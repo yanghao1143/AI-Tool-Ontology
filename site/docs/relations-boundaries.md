@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3763** 个实例、**6244** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3801** 个实例、**6282** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -427,6 +427,9 @@
 | entry_2_1_332_ultrareview_post_direct_comment | /ultrareview --post posts the PR comment directly when findings arrive and prints the comment link, instead of starting a second cloud session to post it | official-public-docs-derived | Official changelog: /ultrareview --post now posts the PR comment directly when findings arrive and prints the comment link, instead of starting a second cloud session to post it. The entry hangs off the existing UltraReview command anchor and records this delivery-flow change. |
 | entry_2_1_330_runner_permission_prompt_transfer_vanishing_tool_call | 2.1.330 Self-hosted runner: tool calls behind a permission prompt no longer vanish with no result when a new runner takes over, telemetry off | official-changelog-derived-entry | Official changelog 2.1.330: in self-hosted runner sessions with telemetry off, a tool call behind a permission prompt could vanish with no result when a new runner took over the prompt; the fix preserves the prompt handoff result. Records runner handoff boundary; no queue internals. |
 | entry_2_1_330_runner_403_logged_bad_secret_reason_prefix | 2.1.330 Self-hosted runner: a 403 such as an IP allowlist is logged with the server reason first, not as a bad secret or token | official-changelog-derived-entry | Official changelog 2.1.330: a 403, such as from an IP allowlist, was previously logged as a bad secret or token; most such lines now lead with the server reason so existing alert wording matches. Records log classification boundary; credentials are never recorded here. |
+| entry_2_1_332_ultrareview_no_merge_base_review_all_tracked | 无合并基准的仓库 UltraReview 改为评审全部已跟踪文件 | official-documentation-entry | 修复 /ultrareview 在仓库无 merge base 时拒绝运行；现在提供评审全部已跟踪文件的选项。 |
+| doc_approvals_troubleshooting_flow | Claude Approvals 排障流程：检查未出现、线程解决后仍不通过、策略文件被拒与分类器无答案 | official-documentation-entry | Approvals 排障按顺序核对：PR 与策略文件是否生效、检查是否因 GitHub IP 允许列表缺失而未出现；评审线程解决后检查仍不通过；Approvals 通过但 GitHub 仍阻断合并；策略文件被拒的拒绝消息；分类器未给出答案或其定义被拒绝。 |
+| doc_code_review_troubleshooting_flow | Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题 | official-documentation-entry | 排障从 PR 上的 Claude Code Review check run 标题入手：queued/in progress 等待完成；found no issues 表示未发表 findings；skipped — no new changes 与 not repeated — earlier findings still open 表示自动评审未随最新 push 运行，可评论 @claude review 再次触发；failed 或 timed-out 可重新触发；declined 的检查摘要若命名预算或花费限额，按 Review 限额与组织额度路径排查。其余分支：未显示为内联评论的缺失 findings、REVIEW.md 相关问题、仓库未加入 Add a repository 或测试 PR 上无 check run 的设置问题。 |
 
 ## 核心能力
 
@@ -1866,6 +1869,18 @@
 | entry_2_1_330_grep_line_break_no_multiline_rejected_pattern | Grep 模式含换行且未开 multiline 时报无匹配改为报告被拒模式 | official-documentation-entry | 修复模式含换行但未启用 multiline 时 Grep 报无匹配；现在报告被拒绝的模式。 |
 | entry_2_1_330_notebook_bom_invalid_json_read_edit | 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 | official-documentation-entry | 修复保存带字节顺序标记的笔记本被 Read 与 NotebookEdit 报告为非法 JSON 的问题。 |
 | entry_2_1_330_vscode_fork_last_reply | VS Code /fork 在最后一条回复之后分叉会话 | official-documentation-entry | VS Code 新增 /fork，在最后一条回复之后分叉对话（不再覆盖原会话计划文件时给出警告）。 |
+| entry_2_1_332_dictation_10000_chars_not_lost | 口述文本超过 10,000 字符不再丢失 | official-documentation-entry | 修复 tap-mode 语音口述中超过 10,000 字符的文本被丢弃的问题。 |
+| entry_2_1_332_ctrl_c_background_subagent_report_new_turn | 停止含未读子代理报告的后台代理时 Ctrl+C 不再误开新回合 | official-documentation-entry | 修复后台代理被停止且存在未读子代理报告时，Ctrl+C 启动新回合、双击 Ctrl+C 无法退出的问题。 |
+| entry_2_1_332_mcp_transient_refresh_clears_slash_commands_resources | MCP 提示词/资源刷新的瞬时错误不再清空服务器斜杠命令与资源 | official-documentation-entry | 修复 MCP 服务器在提示词或资源刷新期间遇到瞬时错误时，其斜杠命令与资源被清空的问题。 |
+| entry_2_1_332_otel_log_events_outside_turn_async_context | 回合异步上下文外发出的 OTel 日志事件补回交互 span 追踪上下文 | official-documentation-entry | 修复在回合异步上下文之外发出的 OTel 日志事件缺失交互 span trace 上下文的问题。 |
+| entry_2_1_332_session_cost_token_telemetry_double_count | 多条累计 message_delta 帧的会话成本与 token 遥测不再重复计数 | official-documentation-entry | 修复在发出多个累计 message_delta 帧的流上，会话成本与 token 遥测被重复计数的问题。 |
+| entry_2_1_332_advisor_spurious_network_warning | advisor 思考期间不再误报 check your network 网络警告 | official-documentation-entry | 修复 advisor 处于思考状态时出现虚假 check your network 警告的问题。 |
+| entry_2_1_332_doctor_update_hang_shell_config_path_directory | shell-config 路径为目录时 claude update / doctor 与 /status 诊断不再静默挂起 | official-documentation-entry | 修复 shell-config 路径是目录时，claude update、claude doctor 静默挂起且 /status 系统诊断分区空白的问题。 |
+| entry_2_1_332_feature_flags_stale_after_oauth_token_rotate | 长会话 OAuth 令牌轮换后功能标志不再陈旧 | official-documentation-entry | 修复长运行会话在 OAuth 令牌轮换后功能标志保持陈旧的问题。 |
+| entry_2_1_212_keepalive_pool_disabled_after_stale_connection | 陈旧连接错误后关闭保活连接池，重试打开全新套接字 | official-documentation-entry | 保活连接池在遇到陈旧连接错误后被禁用，使重试打开全新套接字，而不是复用失效连接。 |
+| doc_gateway_spend_limit_admin_api | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | official-documentation-entry | 网关通过 admin: 块在 /v1/organizations/spend_limits 提供 Admin API；限额不写在 gateway.yaml，而由 POST 按 {scope, amount, period} 创建或替换。scope 为 user（OIDC sub）、rbac_group（IdP 组）或 organization；amount 为美分整数字符串，null 表示不限额，0 为零限额阻断全部请求；period 为 daily/weekly/monthly，各周期独立强制。超限请求返回 429、error.type billing_error、x-should-retry: false 并带 retry-after。有效限额按用户覆盖、组最严限制、组织默认、不限额顺序解析；admin.group_limit_mode: max 可翻转多组平局裁决为最宽松。 |
+| doc_install_login_troubleshooting_diagnostic_checks | 安装与登录排障诊断：网络连通性、PATH、冲突安装、目录权限与二进制可执行性；安装脚本返回 HTML 错误类别 | official-documentation-entry | 安装失败或无法登录时按症状匹配修复：command not found 与 PATH、本地原生安装目录未入 PATH、where.exe 找不到文件的冲突安装核对、shell 配置目录权限；诊断检查覆盖网络连通性、PATH、冲突安装、目录权限与二进制可执行性。安装脚本返回 HTML 的错误按 Bash/Zsh 首行引用或 PowerShell 解析报错归类；另覆盖 curl 连接/写入失败、Linux 低内存安装被 Killed、EACCES 目录权限、TLS/SSL 与证书吊销检查、版本获取失败、更新下载中断与发布校验失败等类别。 |
+| doc_costs_usage_command_organization_management | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | official-documentation-entry | Claude Code 按 API token 消耗计费；/usage 的 Session 块展示当前会话 token 用量（API 用户相关；Pro/Max/Ultra 订阅者看计划用量条、活动统计与用量分解）。本地美元估算按列表价计算，modelPricing 表生效时采用组织合同费率；Session 总量随 /clear 重置。提示缓存行汇总请求数、缓存服务输入 token 占比、缓存未命中与当前是否 warm。其余覆盖用量额度支出核对、/usage 请求失败处理，以及组织级成本管理与上下文管理、模型选择、扩展思考设置、预处理 hooks 等降本手段。 |
 
 ## 安全与许可边界
 
@@ -2249,6 +2264,7 @@
 | model_openai_o3_series | OpenAI o3 Reasoning Model Series | proprietary-cloud-model-service | o3 系列是 OpenAI o 系列长思考推理模型，面向编码、数学、科学与视觉感知的复杂任务；o3-pro 在 o3 基础上延长思考以提升可靠性，可使用网页搜索、文件分析、视觉推理、Python 与记忆等工具。 |
 | model_openai_o4_mini | OpenAI o4-mini Reasoning Model | proprietary-cloud-model-service | o4-mini 是 o 系列中面向高吞吐、低成本的小型推理模型，在数学、编码与视觉任务上优化效率，支持更高使用额度与工具调用。 |
 | model_openai_gpt_oss | OpenAI gpt-oss Open-Weight Reasoning Models | apache-2.0-open-weight-model-with-usage-policy | gpt-oss-120b 与 gpt-oss-20b 是开放权重 MoE 推理模型，兼容 Responses API，支持指令跟随、函数调用、网页搜索/Python 工具、可调节推理强度、完整 CoT 与结构化输出；可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。 |
+| doc_gcp_anthropic_managed_model_service | Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 | official-documentation-entry | 该服务是 Anthropic 运行、经用户 Google Cloud 项目访问的 Claude API；区别于 Google 管理的 Agent Platform（原 Vertex AI）。前置：账号设置完成的 Google Cloud 项目；运行 Claude Code 的每个 Google 账号或服务账号获 roles/claude.user；项目 ID 与以 wrkspc_ 开头的 workspace ID；账号登录可用 gcloud CLI。 |
 
 ## 仓库/分发制品
 
@@ -2331,6 +2347,7 @@
 | entry_2_1_332_remote_control_waiting_dialog_mcp_queued_status | Remote Control 会话等待对话框或 MCP 队列时不再误报运行中（2.1.332） | official-changelog-documented | 修复桌面应用、VS Code 或 Agent SDK 中会话等待对话框或 MCP 服务器队列时仍显示运行中的状态误报。 |
 | entry_2_1_332_remote_control_idle_during_compact | Remote Control 桌面/VS Code 托管会话在 /compact 运行期间不再显示空闲（2.1.332） | official-changelog-documented | 修复桌面应用或 VS Code 托管的 Remote Control 会话在 /compact 运行期间显示为空闲的问题。 |
 | entry_2_1_332_remote_control_waiting_session_status_mislabeled | Remote Control no longer shows a waiting session as running | configuration-documentation | Remote Control 在桌面应用、VS Code 或 Agent SDK 中，等待中的会话不再被显示为运行状态；记录跨设备会话状态展示边界。 |
+| entry_2_1_212_remote_control_ready_push_notification_optin | 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 | official-documentation-entry | 修复 Remote Control 的 session ready 推送通知在未显式启用 Remote Control 的会话上触发的问题。 |
 
 ## HookEvent
 
@@ -2473,6 +2490,9 @@
 | entry_2_1_332_hook_unending_output_freeze_memory | Hook 无结束输出导致的冻结与内存失控修复（2.1.332） | official-changelog-documented | 修复 Hook 持续打印无结束输出时多数场景下的冻结与内存失控。 |
 | entry_2_1_332_hook_missing_end_output_freeze_memory | Hook without end output: freeze and runaway memory use fixed | configuration-documentation | 修复多数情况下 Hook 输出缺少结束标记导致的冻结与内存失控；记录 Hook 生命周期稳定性边界，不收录内部进程内存实现。 |
 | entry_2_1_331_forked_skill_hook_reason_not_shown_twice | 2.1.332 PreToolUse hook ask reason no longer duplicated for forked skill | official-changelog-entry | Fixed a PreToolUse hook's reason for asking not showing on terminal Read, Grep, Glob, Edit and Write prompts; the forked-skill reason also no longer appears twice. |
+| entry_2_1_332_hook_exit2_stdout_json_schema_validation | Hook stdout JSON 未过 schema 校验时 exit code 2 按文档阻塞 | official-documentation-entry | 修复 Hook 退出码 2 在其 stdout JSON 未通过 schema 校验时未按文档阻塞回合的问题。 |
+| entry_2_1_212_hook_dir_double_star_condition_single_segment_match | 单段 dir/** 的 hook if 条件只匹配 <cwd>/dir；任意深度用 **/dir/** | official-documentation-entry | 单段 dir/** 的 hook if 条件改为只匹配 <cwd>/dir；需要任意深度匹配应写 **/dir/**。deny/ask 权限规则保持任意深度匹配。 |
+| entry_2_1_212_sessionstart_hook_source_fork_not_resume | 会话作为 fork 启动时 SessionStart hook 报告 source 为 fork 而非 resume | official-documentation-entry | SessionStart hooks 在会话作为 fork 开始时报告来源 "fork"，而不是 "resume"。 |
 
 ## MemoryFile
 
@@ -2533,6 +2553,7 @@
 | glossary_claude_directory | .claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory | official-public-docs-derived | 术语表定义：项目根 `.claude/` 目录存放 Claude Code 读取的项目级配置——settings、hooks、skills、subagents、rules 与 auto memory；用户级默认配置位于 `~/.claude/`。 |
 | entry_2_1_332_vscode_compaction_summary_own_prompt_history | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
 | mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
+| entry_2_1_332_memory_frontmatter_inline_hash_truncation | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | official-documentation-entry | 修复保存记忆文件时，frontmatter 值在内联 # 字符处被静默截断的问题。 |
 
 ## PermissionMode
 
@@ -2726,6 +2747,8 @@
 | entry_2_1_332_fixed_temp_folders_piling_up_in_claude_plugins_cache_when_a_downloaded | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place | official-public-changelog-entry | Fixed temp_* folders piling up in ~/.claude/plugins/cache when a downloaded plugin couldn’t be copied into place |
 | entry_2_1_332_fixed_the_plugin_not_cached_error_pointing_to_plugin_instead_of_reload | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins | official-public-changelog-entry | Fixed the plugin “not cached” error pointing to /plugin instead of /reload-plugins, the command that reloads plugins |
 | entry_2_1_332_plugin_manage_plugins_version_row | Manage plugins rows show installed plugin version | official-document-derived-entry | VS Code 与桌面端 Manage plugins 的列表行新增展示已安装插件的版本号。 |
+| entry_2_1_332_plugin_cache_temp_folders_cleanup | 插件下载失败时 ~/.claude/plugins/cache 临时目录不再堆积 | official-documentation-entry | 修复下载插件无法复制到位时，temp_* 文件夹在插件缓存目录持续堆积的问题。 |
+| entry_2_1_332_plugins_settings_cli_flag_not_loading | --settings CLI 标志启用的插件不再加载失败（v2.1.181 回归） | official-documentation-entry | 修复经 --settings CLI 标志启用的插件未加载的回归问题（自 v2.1.181 起）。 |
 
 ## Session
 
@@ -2972,6 +2995,12 @@
 | entry_2_1_330_resume_empty_session_missing_timestamp | --continue/--resume 最后消息时间戳缺失或非法时打开空会话修复 | official-documentation-entry | 修复最后保存消息时间戳缺失或非法时，--continue 与 --resume 打开空会话或失败的问题。 |
 | entry_2_1_330_scheduled_loop_task_30_day_runtime | 循环/定时任务与会话保持运行时最长 30 天生命周期 | official-documentation-entry | 循环定时任务与 /loop 在会话持续运行时最长运行 30 天（原为 7 天），并说明结束时间。 |
 | entry_2_1_330_monitor_keeps_earlier_conversation_in_memory | 运行中的 Monitor 直到结束前保留早前对话于内存 | official-documentation-entry | 运行中的 Monitor 会把早前对话保留在内存直到结束；该项记录该内存保留行为边界。 |
+| entry_2_1_332_code_mode_background_slow_command_empty_output | Code Mode 慢命令转后台且脚本空输出、后台命令时限可见性 | official-documentation-entry | 修复 Code Mode 未告知慢命令已转后台及其脚本空输出；claude -p 与 Agent SDK 后台命令时限也纳入提示。 |
+| entry_2_1_212_background_daemon_control_socket_successor | 后台守护进程关闭时不再删除继任者的控制套接字 | official-documentation-entry | 修复被替换的后台守护进程在关闭时删除继任者控制套接字，导致下一个客户端杀掉健康替换进程的问题。 |
+| entry_2_1_212_idle_parked_background_session_keeps_daemon_alive | ← 或 /background 停放且空闲的后台会话不再无限期保留守护进程与工作进程 | official-documentation-entry | 修复后台会话被停放为空闲后，后台守护进程与 worker 进程无限期存活的问题。 |
+| entry_2_1_212_completed_background_session_remove_via_rm_or_view | 后台服务空闲后已完成后台会话可经 claude rm 或代理视图移除 | official-documentation-entry | 修复后台服务进入空闲后，已完成后台会话无法通过 claude rm 或代理视图删除的问题。 |
+| entry_2_1_212_non_git_folder_background_session_delete_view | 非 Git 文件夹派发的后台会话可从代理视图删除 | official-documentation-entry | 修复从非 Git 文件夹派发的后台会话无法在代理视图删除的问题。 |
+| entry_2_1_212_stopped_background_session_unreadable_folder_restore | 会话存储存在不可读文件夹时，重开停止的后台会话不再丢失已保存对话 | official-documentation-entry | 修复会话存储中存在不可读文件夹时，重开已停止后台会话无法恢复已保存对话的问题。 |
 
 ## Skill
 
@@ -3186,6 +3215,7 @@
 | entry_2_1_330_vscode_hold_enter_rewind_and_double_click_remove_confirm | 2.1.330 VS Code holding Enter on /rewind or double-click Remove/Delete no longer removes a memory, MCP server or plugin marketplace without confirmation | official-changelog-derived-entry | Official changelog 2.1.330: holding Enter on /rewind no longer restores files, and a double click on Remove or Delete no longer removes a memory, MCP server or plugin marketplace without confirmation. Records destructive-action confirmation boundary. |
 | entry_2_1_330_vscode_dialog_selection_drag_edge_closes_loses_text | 2.1.330 VS Code dialogs no longer close and lose typed text when a selection is dragged past their edge | official-changelog-derived-entry | Official changelog 2.1.330: dialogs previously closed and lost typed text when a text selection was dragged past their edge; the fix keeps the dialog and its input. Records client UI behavior only. |
 | entry_2_1_330_vscode_notebook_cell_permission_card_trust_layout | 2.1.330 VS Code Edit Notebook Cell long lines, narrow-panel permission rules, question card marks and post-trust menu chat shift fixed | official-changelog-derived-entry | Official changelog 2.1.330: long lines are no longer cut in the Edit Notebook Cell row; permission rules fit a narrow panel; question card marks are easier to see; menus no longer move the chat after a declined trust prompt. Records client UI layout only. |
+| entry_2_1_332_agent_view_settings_menu_blocked_background | agent-view 会话中 /install-github-app 与 /mcp 设置菜单仅在无终端后台会话被拒 | official-documentation-entry | 修复 /install-github-app 与 /mcp 设置菜单在 agent-view 会话被阻塞；现在仅在无终端附着的后台会话拒绝。 |
 
 ## Tool
 
@@ -3447,6 +3477,7 @@
 | entry_2_1_331_vscode_alt_k_line_range_sends_selected_lines | 2.1.331 VS Code Alt+K @app.ts#5-10 line range sends selected lines, not whole file or first 2,000 lines | official-changelog-derived-entry | Official changelog 2.1.331: Alt+K line ranges such as @app.ts#5-10 previously sent the whole file or its first 2,000 lines; the fix sends the selected line range. Records file-mention range parsing; read-limit internals excluded. |
 | entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link | 2.1.330 VS Code whole-line selections count one fewer in the selection chip, @-mentions and reported range; file links keep the last range line | official-changelog-derived-entry | Official changelog 2.1.330: whole-line selections previously counted one line too many in the selection chip, @-mentions and what Claude was told; file links also omitted the last line of a range. The fix corrects range endpoints. Records mention parsing only. |
 | entry_2_1_330_vscode_advisor_calls_unsupported_content_type | 2.1.330 VS Code advisor calls no longer show Unsupported content type | official-changelog-derived-entry | Official changelog 2.1.330: advisor calls previously rendered as Unsupported content type; the fix addresses the advisor call display. Records client display boundary; advisor model internals excluded. |
+| entry_2_1_212_powershell_51_utf16le_file_output | Windows PowerShell 5.1 的 > 与 >> 不再写出其他工具无法按 UTF-8 读取的 UTF-16LE 文件 | official-documentation-entry | 修复 PowerShell 工具在 Windows PowerShell 5.1 下用 >、>> 写出 UTF-16LE 文件、其他工具无法按 UTF-8 读取的问题。 |
 
 ## 关系清单
 
@@ -9696,6 +9727,44 @@
 | 带 BOM 的 Jupyter 笔记本被 Read/NotebookEdit 判为非法 JSON 修复 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | notebook BOM invalid JSON |
 | 运行中的 Monitor 直到结束前保留早前对话于内存 | 集成 | Monitor 后台监控工具 | Monitor conversation memory retention |
 | VS Code /fork 在最后一条回复之后分叉会话 | 集成 | VS Code / Cursor 扩展 | VS Code fork after last reply |
+| 口述文本超过 10,000 字符不再丢失 | 集成 | 语音口述输入 Tap-mode Voice Dictation | dictation 10k character loss fix |
+| 插件下载失败时 ~/.claude/plugins/cache 临时目录不再堆积 | 集成 | Skill / Plugin 检索与执行 | plugin cache temp folder cleanup |
+| Code Mode 慢命令转后台且脚本空输出、后台命令时限可见性 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | Code Mode background slow command empty output |
+| 停止含未读子代理报告的后台代理时 Ctrl+C 不再误开新回合 | 集成 | SubagentHandback 子代理结果回交工具 | Ctrl+C subagent report new turn |
+| MCP 提示词/资源刷新的瞬时错误不再清空服务器斜杠命令与资源 | 集成 | MCP 资源与工具调用 | MCP transient refresh clears commands/resources |
+| 回合异步上下文外发出的 OTel 日志事件补回交互 span 追踪上下文 | 集成 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | OTel log events outside async context |
+| 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | 集成 | Auto Memory 自动记忆 | memory frontmatter inline hash truncation |
+| 多条累计 message_delta 帧的会话成本与 token 遥测不再重复计数 | 集成 | OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本 | telemetry double count message_delta |
+| advisor 思考期间不再误报 check your network 网络警告 | 集成 | --advisor 服务端 advisor 工具模型指定 | advisor spurious network warning |
+| Hook stdout JSON 未过 schema 校验时 exit code 2 按文档阻塞 | 集成 | Hooks 生命周期钩子 | hook exit 2 stdout JSON schema validation |
+| 无合并基准的仓库 UltraReview 改为评审全部已跟踪文件 | 集成 | claude ultrareview 非交互代码审查 | UltraReview no merge base fallback |
+| shell-config 路径为目录时 claude update / doctor 与 /status 诊断不再静默挂起 | 集成 | claude doctor 安装与设置只读诊断 | doctor/update hang on directory shell-config |
+| 长会话 OAuth 令牌轮换后功能标志不再陈旧 | 集成 | 会话恢复 Resume/Continue | feature flags stale after token rotation |
+| --settings CLI 标志启用的插件不再加载失败（v2.1.181 回归） | 集成 | Skill / Plugin 检索与执行 | plugins enabled via settings CLI flag |
+| agent-view 会话中 /install-github-app 与 /mcp 设置菜单仅在无终端后台会话被拒 | 集成 | 终端 CLI 形态 | agent-view settings menu background-only refusal |
+| Windows PowerShell 5.1 的 > 与 >> 不再写出其他工具无法按 UTF-8 读取的 UTF-16LE 文件 | 集成 | PowerShell 原生命令执行工具 | PowerShell 5.1 UTF-16LE output fix |
+| 后台守护进程关闭时不再删除继任者的控制套接字 | 集成 | Background session 后台会话 | background daemon control socket successor |
+| ← 或 /background 停放且空闲的后台会话不再无限期保留守护进程与工作进程 | 集成 | Background session 后台会话 | idle parked background session daemon |
+| 后台服务空闲后已完成后台会话可经 claude rm 或代理视图移除 | 集成 | Background session 后台会话 | completed background session removal |
+| 非 Git 文件夹派发的后台会话可从代理视图删除 | 集成 | Background session 后台会话 | non-git folder background session delete |
+| 会话存储存在不可读文件夹时，重开停止的后台会话不再丢失已保存对话 | 集成 | Transcript 存储位置与保留配置 | unreadable folder session restore |
+| 未显式启用 Remote Control 的会话不再触发 session ready 推送通知 | 集成 | Remote Control 跨设备会话遥控 | Remote Control ready push opt-in |
+| claude rc 在主目录的工作区信任错误说明信任从不保存并建议项目目录运行 | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor | rc workspace trust home directory |
+| 单段 dir/** 的 hook if 条件只匹配 <cwd>/dir；任意深度用 **/dir/** | 集成 | SessionStart / Setup | hook dir/** condition segment match |
+| 使用 -m/--magic-file 或 -f/--files-from 的 file 命令需权限而非自动按只读放行 | 受边界约束 | Shell 执行 Bash / PowerShell / Monitor | magic file command permission required |
+| 陈旧连接错误后关闭保活连接池，重试打开全新套接字 | 集成 | WebFetch 网页内容抓取工具 | keep-alive pool stale connection disable |
+| 会话作为 fork 启动时 SessionStart hook 报告 source 为 fork 而非 resume | 集成 | SessionStart / Setup | SessionStart hook source fork |
+| Approvals 策略与 GitHub 分支规则交互：required reviews、CODEOWNERS、merge queue 与放宽策略的权限 | 受边界约束 | Claude Approvals PR 检查与审批策略评估 | Approvals policy versus GitHub branch rules, CODEOWNERS and merge queue |
+| Claude Approvals 排障流程：检查未出现、线程解决后仍不通过、策略文件被拒与分类器无答案 | 集成 | Claude Approvals PR 检查与审批策略评估 | Approvals troubleshooting decision flow |
+| Claude apps 网关 AWS 参考架构：内部 ALB、ECS Fargate/EKS、ECR、私有子网 RDS PostgreSQL、Secrets Manager 与 Bedrock IAM 角色 | 集成 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | Gateway AWS reference architecture components |
+| Claude apps 网关 Google Cloud 参考架构：Cloud Run（linux/amd64）、Artifact Registry、Cloud SQL PostgreSQL、服务账号 IAM 与 Private Services Access | 集成 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | Gateway GCP reference architecture components |
+| 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 集成 | Gateway required listen block: bind address, public origin and optional TLS | Gateway spend-limit Admin API and enforcement |
+| Auto mode 服务端分类器资格：网关透传 beta 头与 safeguards、保留 safeguard_results；不可用时关闭服务端分类器请求 | 受边界约束 | 服务端分类器默认自动模式（auto mode server-side classifier） | Auto mode server-side classifier eligibility and gateway passthrough |
+| Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 | 集成 | Claude Model / Managed Model Channel | Anthropic-managed Claude Models on Google Cloud offering |
+| Code Review 排障：check-run 标题进度、跳过/超时/预算拒绝、缺失内联 findings 与 REVIEW.md/仓库设置问题 | 集成 | Whole GitHub organization coverage requires owner, github.com, and spend limit | Code Review troubleshooting check-run flow |
+| PR Steward 未启动排障：draft/fork/bot/无写权限/禁用标记/并发 watch、Manual 或 Off 设置与排除账号、评论原因分类及 auto-fix 不可用 | 集成 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off | PR Steward non-start skip conditions and troubleshooting comments |
+| 安装与登录排障诊断：网络连通性、PATH、冲突安装、目录权限与二进制可执行性；安装脚本返回 HTML 错误类别 | 集成 | claude doctor 安装与设置只读诊断 | Install and login troubleshooting diagnostic checks |
+| 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | 集成 | /usage 在多历史会话场景的峰值内存与速度改进 | Usage-based cost tracking and organization cost management |
 
 ## 边界规则
 

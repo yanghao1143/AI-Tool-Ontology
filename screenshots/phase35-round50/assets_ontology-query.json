@@ -1,0 +1,4205 @@
+{
+  "ontology": {
+    "namespace": "https://yanghao1143.github.io/ai-tool-ontology/ontology#",
+    "title": "AI Tool Ontology · AI 工具与代理生态本体",
+    "version": "1.0.0",
+    "generated_at": "2026-11-28",
+    "classes": [
+      {
+        "id": "Product",
+        "label": "产品/运行形态",
+        "definition": "面向用户交付的产品、代理运行形态或接入载体。"
+      },
+      {
+        "id": "AgentSDK",
+        "label": "代理 SDK",
+        "definition": "把代理循环、工具、权限、会话等能力嵌入应用的开发库。"
+      },
+      {
+        "id": "ClientSDK",
+        "label": "模型 Client SDK",
+        "definition": "直接调用模型服务的开发库；不自带完整代理 harness。"
+      },
+      {
+        "id": "Protocol",
+        "label": "协议/标准",
+        "definition": "客户端、服务端和外部工具之间交互的规范。"
+      },
+      {
+        "id": "SDKImplementation",
+        "label": "协议 SDK 实现",
+        "definition": "按协议规范提供客户端或服务端能力的编程语言实现。"
+      },
+      {
+        "id": "CIIntegration",
+        "label": "CI/自动化集成",
+        "definition": "在代码托管平台或流水线中触发代理完成任务的集成组件。"
+      },
+      {
+        "id": "Capability",
+        "label": "核心能力",
+        "definition": "工具、代理或产品对外可描述的能力模块或行为。"
+      },
+      {
+        "id": "SecurityBoundary",
+        "label": "安全与许可边界",
+        "definition": "组件之间在权限、网络、文件系统、许可证和商标上的隔离或约束。"
+      },
+      {
+        "id": "ModelService",
+        "label": "模型与托管服务",
+        "definition": "模型服务、托管端点或由厂商与云平台提供的模型调用通道。"
+      },
+      {
+        "id": "RepositoryArtifact",
+        "label": "仓库/分发制品",
+        "definition": "公开仓库、npm/PyPI 包、二进制或示例配置等可追溯制品。"
+      }
+    ],
+    "relation_types": [
+      {
+        "id": "implements",
+        "label": "实现",
+        "definition": "实例实现或遵循某个类、协议或规范。"
+      },
+      {
+        "id": "depends_on",
+        "label": "依赖",
+        "definition": "运行或构建时需要另一个组件提供能力或制品。"
+      },
+      {
+        "id": "integrates_with",
+        "label": "集成",
+        "definition": "组件与另一组件连接，交换上下文、工具结果或任务状态。"
+      },
+      {
+        "id": "exposes",
+        "label": "暴露能力",
+        "definition": "产品或 SDK 对外提供某项能力。"
+      },
+      {
+        "id": "delegates_to",
+        "label": "委派",
+        "definition": "主代理把专项子任务交给子代理或 SDK/Action 执行。"
+      },
+      {
+        "id": "connects_via",
+        "label": "经由协议连通",
+        "definition": "两个组件通过明确协议、传输层或接口发生交互。"
+      },
+      {
+        "id": "constrained_by",
+        "label": "受边界约束",
+        "definition": "组件受到许可证、权限、网络、文件系统或商标规则约束。"
+      },
+      {
+        "id": "bundles",
+        "label": "捆绑",
+        "definition": "制品中包含或调用另一专有/开源组件。"
+      },
+      {
+        "id": "communicates_with",
+        "label": "通信",
+        "definition": "运行时通过 API、CLI、stdout/stdin、MCP 或网络通道交换消息。"
+      }
+    ]
+  },
+  "instances": [
+    {
+      "id": "claude_code_cli",
+      "class": "Product",
+      "label": "Claude Code CLI",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "本地终端运行；编辑、命令、网络调用受权限模式审批或分类系统约束",
+      "summary": "官方命令行代理编码工具，读取代码库、编辑文件、执行命令并协作 Git 工作流。",
+      "sources": [
+        "https://code.claude.com/docs/en",
+        "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+      ],
+      "attributes": {
+        "surfaces": "terminal",
+        "runtime_platforms": [
+          "macOS",
+          "Linux",
+          "Windows"
+        ],
+        "binary_model": "包装层 + 平台编译二进制；CLI 源码非开放分发"
+      }
+    },
+    {
+      "id": "claude_code_ide_extensions",
+      "class": "Product",
+      "label": "Claude Code IDE / Desktop / Web Surfaces",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。",
+      "sources": [
+        "https://code.claude.com/docs/en",
+        "https://code.claude.com"
+      ],
+      "attributes": {
+        "surfaces": [
+          "VS Code",
+          "JetBrains",
+          "Desktop",
+          "Web",
+          "Mobile"
+        ],
+        "shared_config": [
+          "CLAUDE.md",
+          "settings",
+          "MCP servers"
+        ]
+      }
+    },
+    {
+      "id": "agent_sdk_python",
+      "class": "AgentSDK",
+      "label": "Claude Agent SDK (Python wrapper)",
+      "license_status": "mixed-source-verify-license",
+      "summary": "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "exposed_capabilities": [
+          "tools",
+          "hooks",
+          "subagents",
+          "MCP",
+          "permissions",
+          "sessions",
+          "skills",
+          "commands",
+          "memory",
+          "plugins"
+        ],
+        "boundary_note": "MIT 不覆盖模型服务、CLI 二进制和 Anthropic 商标。"
+      }
+    },
+    {
+      "id": "agent_sdk_typescript",
+      "class": "AgentSDK",
+      "label": "Claude Agent SDK (TypeScript)",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "TypeScript Agent SDK 受 Anthropic Commercial Terms 约束，保留权利。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "exposed_capabilities": [
+          "tools",
+          "hooks",
+          "subagents",
+          "MCP",
+          "permissions",
+          "sessions",
+          "skills",
+          "commands",
+          "memory",
+          "plugins"
+        ]
+      }
+    },
+    {
+      "id": "client_sdk_python_typescript",
+      "class": "ClientSDK",
+      "label": "Anthropic Client SDK (Python / TypeScript)",
+      "license_status": "open-source-verify-license-file",
+      "summary": "直接访问 Claude API 的客户端库；工具循环通常由调用方自行实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "boundary_note": "Client SDK ≠ Agent SDK；不自带 Claude Code 完整代理 harness。"
+      }
+    },
+    {
+      "id": "mcp_protocol",
+      "class": "Protocol",
+      "label": "Model Context Protocol (MCP)",
+      "license_status": "open-standard-license-transition",
+      "summary": "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。",
+      "sources": [
+        "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/"
+      ],
+      "attributes": {
+        "transport": [
+          "stdio",
+          "Streamable HTTP",
+          "HTTP+SSE legacy"
+        ],
+        "objects": [
+          "Resources",
+          "Tools",
+          "Prompts",
+          "Sampling",
+          "Roots",
+          "Tasks"
+        ],
+        "license_note": "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。"
+      }
+    },
+    {
+      "id": "mcp_typescript_sdk",
+      "class": "SDKImplementation",
+      "label": "MCP TypeScript SDK",
+      "license_status": "mixed-mit-apache-transition",
+      "summary": "构建 MCP Server / Client 的 TS 实现，支持 stdio 与 Streamable HTTP。",
+      "sources": [
+        "https://www.npmjs.com/package/@modelcontextprotocol/sdk"
+      ],
+      "attributes": {
+        "sdk_lines": "v1 维护；v2 拆分为 server/client 独立包"
+      }
+    },
+    {
+      "id": "mcp_python_sdk",
+      "class": "SDKImplementation",
+      "label": "MCP Python SDK",
+      "license_status": "mit",
+      "summary": "Python MCP Server / Client 实现，要求 Python ≥ 3.10。",
+      "sources": [
+        "https://pypi.org/project/mcp/1.7.0/"
+      ]
+    },
+    {
+      "id": "claude_code_action",
+      "class": "CIIntegration",
+      "label": "anthropics/claude-code-action",
+      "license_status": "mit-verify-repo-license",
+      "summary": "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。",
+      "sources": [
+        "https://code.claude.com/docs/en/github-actions",
+        "https://context7.com/anthropics/claude-code-action"
+      ],
+      "attributes": {
+        "auth_modes": [
+          "Anthropic API Key",
+          "Claude OAuth Token",
+          "Bedrock",
+          "Vertex AI",
+          "Microsoft Foundry",
+          "OIDC federation"
+        ],
+        "permissions": [
+          "Contents read/write",
+          "Issues read/write",
+          "Pull Requests read/write"
+        ]
+      }
+    },
+    {
+      "id": "model_service_claude",
+      "class": "ModelService",
+      "label": "Claude Model / Managed Model Channel",
+      "license_status": "proprietary-model-weights-not-published",
+      "summary": "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。",
+      "sources": [
+        "https://www.anthropic.com/claude-code"
+      ]
+    },
+    {
+      "id": "cap_codebase_understanding",
+      "class": "Capability",
+      "label": "代码库理解与搜索",
+      "summary": "通过代理式搜索理解项目结构、依赖和跨文件关系。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "cap_multi_file_editing",
+      "class": "Capability",
+      "label": "跨文件修改",
+      "summary": "按任务在多个文件中协调编辑，并结合测试/构建命令验证。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "cap_git_workflow",
+      "class": "Capability",
+      "label": "Git 分支、提交与 PR 协作",
+      "summary": "支持分支、提交信息、Issue/PR 协作和流水线集成。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "cap_subagents",
+      "class": "Capability",
+      "label": "子代理编排",
+      "summary": "主代理拆分专项子任务，生成子代理并汇总结果。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "cap_mcp_tools",
+      "class": "Capability",
+      "label": "MCP 外部工具与上下文接入",
+      "summary": "通过 MCP 连接数据源、工单、聊天工具和自定义内部工具。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "cap_skills_hooks_memory",
+      "class": "Capability",
+      "label": "Skills、Hooks、Memory 与插件",
+      "summary": "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。",
+      "license_status": "capability-derived"
+    },
+    {
+      "id": "boundary_license",
+      "class": "SecurityBoundary",
+      "label": "许可证与商用条款边界",
+      "summary": "区分 CLI 专有、SDK 包装层开源、模型服务专有；商用前核对 Commercial/Consumer Terms。",
+      "license_status": "boundary-or-capability-derived"
+    },
+    {
+      "id": "boundary_permission_sandbox",
+      "class": "SecurityBoundary",
+      "label": "权限与沙箱边界",
+      "summary": "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。",
+      "license_status": "boundary-or-capability-derived"
+    },
+    {
+      "id": "boundary_network",
+      "class": "SecurityBoundary",
+      "label": "网络与外部服务边界",
+      "summary": "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。",
+      "license_status": "boundary-or-capability-derived"
+    },
+    {
+      "id": "boundary_trademark",
+      "class": "SecurityBoundary",
+      "label": "商标与品牌边界",
+      "summary": "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。",
+      "license_status": "boundary-or-capability-derived"
+    },
+    {
+      "id": "repo_claude_code",
+      "class": "RepositoryArtifact",
+      "label": "anthropics/claude-code public repository",
+      "license_status": "public-repo-proprietary-license",
+      "summary": "公开仓库承载 README、更新记录、插件/示例、脚本、devcontainer 和 Issue Tracker；不是完整 CLI 源码分发。",
+      "sources": [
+        "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+      ]
+    },
+    {
+      "id": "npm_claude_code",
+      "class": "RepositoryArtifact",
+      "label": "@anthropic-ai/claude-code npm package",
+      "license_status": "proprietary-package-license-file",
+      "summary": "官方 npm 分发包；许可证指向仓库 LICENSE，非 MIT/Apache/GPL。",
+      "sources": [
+        "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+      ]
+    },
+    {
+      "id": "mem_claude_md",
+      "class": "Capability",
+      "label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "license_status": "configuration-documentation",
+      "summary": "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ]
+    },
+    {
+      "id": "mem_auto_memory",
+      "class": "Capability",
+      "label": "Auto Memory 自动记忆",
+      "license_status": "local-markdown-files",
+      "summary": "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ]
+    },
+    {
+      "id": "ctx_session_transcript",
+      "class": "Capability",
+      "label": "会话记录与上下文衔接",
+      "license_status": "local-transcript-files",
+      "summary": "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions"
+      ]
+    },
+    {
+      "id": "ctx_compact_clear",
+      "class": "Capability",
+      "label": "压缩、清理与上下文窗口管理",
+      "license_status": "session-context-management",
+      "summary": "/compact 将历史替换为摘要；/clear 清空上下文；/context 查看占用；根目录 CLAUDE.md 在压缩后会重新读入。",
+      "sources": [
+        "https://code.claude.com/docs/en/sessions",
+        "https://code.claude.com/docs/en/memory"
+      ]
+    },
+    {
+      "id": "tool_file_read",
+      "class": "Capability",
+      "label": "文件读取工具 Read",
+      "license_status": "built-in-tool",
+      "summary": "读取文件内容；工作目录外路径会触发读取权限检查。"
+    },
+    {
+      "id": "tool_file_edit",
+      "class": "Capability",
+      "label": "文件编辑工具 Edit / Write / NotebookEdit",
+      "license_status": "built-in-tool",
+      "summary": "定向修改文件、写入文件、编辑 Jupyter Notebook 单元格；写操作通常需要权限审批。"
+    },
+    {
+      "id": "tool_shell",
+      "class": "Capability",
+      "label": "Shell 执行 Bash / PowerShell / Monitor",
+      "license_status": "built-in-tool",
+      "summary": "执行命令；Monitor 后台跟踪命令输出、日志或 WebSocket 事件；PowerShell 按平台可用。"
+    },
+    {
+      "id": "tool_search_files",
+      "class": "Capability",
+      "label": "文件搜索 Glob / Grep",
+      "license_status": "built-in-tool-optional-default",
+      "summary": "Glob 按模式找文件；Grep 按内容搜索；macOS/Linux/WSL 默认可能由 Bash 内 find/grep 替代。"
+    },
+    {
+      "id": "tool_web",
+      "class": "Capability",
+      "label": "WebFetch / WebSearch",
+      "license_status": "built-in-tool",
+      "summary": "抓取指定 URL 内容；执行网页搜索。"
+    },
+    {
+      "id": "tool_agent_message",
+      "class": "Capability",
+      "label": "Agent / SendMessage / ListAgents",
+      "license_status": "built-in-agent-tool",
+      "summary": "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。"
+    },
+    {
+      "id": "tool_mcp_resources",
+      "class": "Capability",
+      "label": "MCP 资源与工具调用",
+      "license_status": "mcp-integration-tool",
+      "summary": "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。"
+    },
+    {
+      "id": "tool_plan_worktree",
+      "class": "Capability",
+      "label": "计划模式与 Worktree 工具",
+      "license_status": "built-in-tool",
+      "summary": "EnterPlanMode/ExitPlanMode 先设计后编码；EnterWorktree/ExitWorktree 创建隔离 git worktree。"
+    },
+    {
+      "id": "tool_plugin_skill",
+      "class": "Capability",
+      "label": "Skill / Plugin 检索与执行",
+      "license_status": "extension-tool",
+      "summary": "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。"
+    },
+    {
+      "id": "tool_schedule_notify",
+      "class": "Capability",
+      "label": "定时、通知与反馈工具",
+      "license_status": "session-cloud-tool",
+      "summary": "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。"
+    },
+    {
+      "id": "hook_lifecycle",
+      "class": "Capability",
+      "label": "Hooks 生命周期钩子",
+      "license_status": "configuration-hooks",
+      "summary": "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ]
+    },
+    {
+      "id": "surface_terminal",
+      "class": "Surface",
+      "label": "终端 CLI 形态",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "命令行完整 CLI，文件编辑、命令执行、项目管理均在终端完成"
+    },
+    {
+      "id": "surface_vscode",
+      "class": "Surface",
+      "label": "VS Code / Cursor 扩展",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "编辑器内联 diff、@-mention、计划评审与会话历史"
+    },
+    {
+      "id": "surface_jetbrains",
+      "class": "Surface",
+      "label": "JetBrains IDE 插件",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "IntelliJ/PyCharm/WebStorm 等交互 diff 与选择上下文共享；依赖独立安装的 CLI"
+    },
+    {
+      "id": "surface_desktop",
+      "class": "Surface",
+      "label": "桌面应用",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话"
+    },
+    {
+      "id": "surface_web",
+      "class": "Surface",
+      "label": "Web 浏览器形态",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "浏览器内无本地环境启动长任务，可处理本地不存在的仓库与并行会话"
+    },
+    {
+      "id": "session_transcript",
+      "class": "Session",
+      "label": "本地 transcript 会话记录",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "消息、工具调用与结果持续写入本地 .jsonl transcript，支撑 resume/continue/branch/fork"
+    },
+    {
+      "id": "session_resume",
+      "class": "Session",
+      "label": "会话恢复 Resume/Continue",
+      "license_status": "capability-derived",
+      "summary": "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复"
+    },
+    {
+      "id": "session_branch",
+      "class": "Session",
+      "label": "会话分支 Branch / Fork",
+      "license_status": "capability-derived",
+      "summary": "/branch 或 --fork-session 复制对话历史；原会话保持不变，新分支独立会话 ID"
+    },
+    {
+      "id": "session_compact",
+      "class": "Session",
+      "label": "上下文压缩 Compact",
+      "license_status": "capability-derived",
+      "summary": "/compact 用摘要替换历史；根目录 CLAUDE.md 压缩后重读注入；嵌套指令按需重载"
+    },
+    {
+      "id": "session_clear",
+      "class": "Session",
+      "label": "上下文清理 Clear",
+      "license_status": "capability-derived",
+      "summary": "/clear 开启空上下文；前一会话保存，可 /resume 或回退菜单恢复"
+    },
+    {
+      "id": "perm_manual",
+      "class": "PermissionMode",
+      "label": "手动审批模式 Manual",
+      "license_status": "capability-derived",
+      "summary": "工作目录内工具调用按规则逐条提示审批；文件读取类工具对目录外路径仍提示"
+    },
+    {
+      "id": "perm_auto",
+      "class": "PermissionMode",
+      "label": "自动分类模式 Auto",
+      "license_status": "capability-derived",
+      "summary": "分类器替代用户决定多数权限提示；PermissionDenied 可经 retry 标记允许重试"
+    },
+    {
+      "id": "perm_plan",
+      "class": "PermissionMode",
+      "label": "计划模式 Plan",
+      "license_status": "capability-derived",
+      "summary": "先设计方案再编码；ExitPlanMode 提交计划待批准；恢复时满足条件可回到计划模式"
+    },
+    {
+      "id": "perm_bypass",
+      "class": "PermissionMode",
+      "label": "绕过权限 BypassPermissions",
+      "license_status": "capability-derived",
+      "summary": "跳过权限审批；由启动标志或 permissions.defaultMode 配置；恢复路径受规则约束"
+    },
+    {
+      "id": "hook_session_start",
+      "class": "HookEvent",
+      "label": "SessionStart / Setup",
+      "license_status": "capability-derived",
+      "summary": "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备"
+    },
+    {
+      "id": "hook_user_prompt",
+      "class": "HookEvent",
+      "label": "UserPromptSubmit / UserPromptExpansion",
+      "license_status": "capability-derived",
+      "summary": "提示提交后、模型处理前触发；命令展开前可阻断扩展"
+    },
+    {
+      "id": "hook_pre_tool_use",
+      "class": "HookEvent",
+      "label": "PreToolUse",
+      "license_status": "capability-derived",
+      "summary": "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文"
+    },
+    {
+      "id": "hook_post_tool_use",
+      "class": "HookEvent",
+      "label": "PostToolUse / PostToolUseFailure / PostToolBatch",
+      "license_status": "capability-derived",
+      "summary": "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch"
+    },
+    {
+      "id": "hook_permission",
+      "class": "HookEvent",
+      "label": "PermissionRequest / PermissionDenied",
+      "license_status": "capability-derived",
+      "summary": "权限决策节点；PermissionDenied 可返回 retry:true 允许模型重试被拒工具"
+    },
+    {
+      "id": "hook_file_changed",
+      "class": "HookEvent",
+      "label": "FileChanged",
+      "license_status": "capability-derived",
+      "summary": "文件变更后触发；无决策控制，不能阻断写入"
+    },
+    {
+      "id": "hook_pre_skill_shell",
+      "class": "HookEvent",
+      "label": "PreSkillShellCommand",
+      "license_status": "capability-derived",
+      "summary": "技能注入 Shell 命令运行前拦截；可阻断命令，不能批准或修改命令"
+    },
+    {
+      "id": "skill_workflow",
+      "class": "Skill",
+      "label": "可复用技能工作流",
+      "license_status": "capability-derived",
+      "summary": "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks"
+    },
+    {
+      "id": "plugin_bundle",
+      "class": "Plugin",
+      "label": "插件打包单元",
+      "license_status": "capability-derived",
+      "summary": "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索"
+    },
+    {
+      "id": "mem_agents_md",
+      "class": "MemoryFile",
+      "label": "AGENTS.md 指令文件",
+      "license_status": "capability-derived",
+      "summary": "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载"
+    },
+    {
+      "id": "mem_local_md",
+      "class": "MemoryFile",
+      "label": "CLAUDE.local.md 本地私有指令",
+      "license_status": "capability-derived",
+      "summary": "不纳入版本控制的项目私有偏好；与 CLAUDE.md 同级加载，建议加入 .gitignore"
+    },
+    {
+      "id": "mem_topic_file",
+      "class": "MemoryFile",
+      "label": "Auto Memory 主题文件",
+      "license_status": "capability-derived",
+      "summary": "按主题拆分的记忆条目（user/feedback/project/reference）；启动不加载，按需由文件工具读取"
+    },
+    {
+      "id": "tool_artifact",
+      "class": "Tool",
+      "label": "Artifact 制品发布工具",
+      "license_status": "capability-derived",
+      "summary": "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享"
+    },
+    {
+      "id": "tool_ask_user",
+      "class": "Tool",
+      "label": "AskUserQuestion 提问工具",
+      "license_status": "capability-derived",
+      "summary": "多选问题收集需求或澄清歧义；问题默认保持开放直到作答"
+    },
+    {
+      "id": "tool_lsp",
+      "class": "Tool",
+      "label": "LSP 语言服务器工具",
+      "license_status": "capability-derived",
+      "summary": "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能"
+    },
+    {
+      "id": "tool_monitor",
+      "class": "Tool",
+      "label": "Monitor 后台监控工具",
+      "license_status": "capability-derived",
+      "summary": "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件"
+    },
+    {
+      "id": "tool_task",
+      "class": "Tool",
+      "label": "Task 任务清单工具组",
+      "license_status": "capability-derived",
+      "summary": "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复"
+    },
+    {
+      "id": "tool_workflow",
+      "class": "Tool",
+      "label": "Workflow 动态工作流工具",
+      "license_status": "capability-derived",
+      "summary": "后台编排多个子代理并返回合并结果的脚本化工作流"
+    },
+    {
+      "id": "tool_cron_remote",
+      "class": "Tool",
+      "label": "RemoteTrigger 云端定时任务工具",
+      "license_status": "capability-derived",
+      "summary": "创建/更新/运行/列出 claude.ai 云端定时任务；受套餐与托管渠道限制"
+    },
+    {
+      "id": "tool_send_message",
+      "class": "Tool",
+      "label": "SendMessage 跨代理/会话消息",
+      "license_status": "capability-derived",
+      "summary": "向队友、子代理或其他本地/远端会话发消息；可附 5–10 词摘要预览"
+    },
+    {
+      "id": "tool_list_agents",
+      "class": "Tool",
+      "label": "ListAgents 代理列表工具",
+      "license_status": "capability-derived",
+      "summary": "列出可 SendMessage 的子代理、队友、其他本地会话及云端/远程会话"
+    },
+    {
+      "id": "tool_mcp_wait",
+      "class": "Tool",
+      "label": "WaitForMcpServers 等待 MCP 服务",
+      "license_status": "capability-derived",
+      "summary": "等待后台仍在连接的 MCP Server；ToolSearch 启用时由 ToolSearch 承担等待"
+    },
+    {
+      "id": "ci_gitlab_pipeline",
+      "class": "CIIntegration",
+      "label": "GitLab CI/CD 流水线集成",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道"
+    },
+    {
+      "id": "chan_remote_control",
+      "class": "Product",
+      "label": "Remote Control 跨设备会话遥控",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态"
+    },
+    {
+      "id": "chan_dispatch",
+      "class": "Product",
+      "label": "Dispatch 任务派发通道",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "从手机派发任务并在桌面应用打开对应会话"
+    },
+    {
+      "id": "chan_channels",
+      "class": "Product",
+      "label": "Channels 事件接入通道",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Telegram/Discord/iMessage/Webhook 等外部事件推入会话"
+    },
+    {
+      "id": "sched_cloud",
+      "class": "Capability",
+      "label": "云端定时任务 Cloud Scheduled Tasks",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建"
+    },
+    {
+      "id": "sched_desktop",
+      "class": "Capability",
+      "label": "桌面本地定时任务 Desktop Scheduled Tasks",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "本机运行，直接访问本地文件与工具；与云端定时任务并列"
+    },
+    {
+      "id": "sched_loop",
+      "class": "Capability",
+      "label": "CLI 会话内 /loop 轮询",
+      "license_status": "capability-derived",
+      "summary": "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务"
+    },
+    {
+      "id": "action_interactive",
+      "class": "Capability",
+      "label": "GitHub Action 交互模式",
+      "license_status": "capability-derived",
+      "summary": "无 prompt 输入时等待触发短语（默认 @claude），在 Issue/PR 评论、评审或新建 Issue 中响应"
+    },
+    {
+      "id": "action_automation",
+      "class": "Capability",
+      "label": "GitHub Action 自动化模式",
+      "license_status": "capability-derived",
+      "summary": "提供 prompt 输入后不等提及直接运行；结果默认进 workflow 日志，可按提示发布到 Issue/PR"
+    },
+    {
+      "id": "tool_end_conversation",
+      "class": "Tool",
+      "label": "EndConversation 结束会话工具",
+      "license_status": "capability-derived",
+      "summary": "会话持续出现辱骂输入或用户确认结束时终止会话；不触发 PreToolUse/PostToolUse"
+    },
+    {
+      "id": "tool_enter_worktree",
+      "class": "Tool",
+      "label": "EnterWorktree 进入 Git Worktree 工具",
+      "license_status": "capability-derived",
+      "summary": "创建隔离 git worktree 并切入，或切换到已有 worktree"
+    },
+    {
+      "id": "tool_exit_worktree",
+      "class": "Tool",
+      "label": "ExitWorktree 退出 Worktree 工具",
+      "license_status": "capability-derived",
+      "summary": "离开 worktree 会话回到原目录；在自身独立工作目录运行的子代理不可用"
+    },
+    {
+      "id": "tool_list_mcp_resources",
+      "class": "Tool",
+      "label": "ListMcpResourcesTool MCP 资源列表工具",
+      "license_status": "capability-derived",
+      "summary": "列出已连接 MCP Server 暴露的资源；桌面应用与第三方提供商不可用"
+    },
+    {
+      "id": "tool_read_mcp_resource",
+      "class": "Tool",
+      "label": "ReadMcpResourceTool MCP 资源读取工具",
+      "license_status": "capability-derived",
+      "summary": "按 URI 读取指定 MCP 资源"
+    },
+    {
+      "id": "tool_repl",
+      "class": "Tool",
+      "label": "REPL JavaScript 执行工具",
+      "license_status": "capability-derived",
+      "summary": "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用"
+    },
+    {
+      "id": "tool_report_findings",
+      "class": "Tool",
+      "label": "ReportFindings 代码审查结论工具",
+      "license_status": "capability-derived",
+      "summary": "以结构化列表报告审查发现，每条含文件、摘要与失败场景，可带 category 标签"
+    },
+    {
+      "id": "tool_schedule_wakeup",
+      "class": "Tool",
+      "label": "ScheduleWakeup 自节奏循环唤醒工具",
+      "license_status": "capability-derived",
+      "summary": "为自节奏 /loop 重排下一轮迭代（1 分钟到 1 小时）；stop:true 取消待唤醒"
+    },
+    {
+      "id": "tool_search_plugins",
+      "class": "Tool",
+      "label": "SearchPlugins 插件目录检索工具",
+      "license_status": "capability-derived",
+      "summary": "检索 claude.ai 插件目录；与 ListPlugins 同会话可用"
+    },
+    {
+      "id": "tool_search_skills",
+      "class": "Tool",
+      "label": "SearchSkills 技能目录检索工具",
+      "license_status": "capability-derived",
+      "summary": "检索 claude.ai 技能；与 ListPlugins 同会话可用"
+    },
+    {
+      "id": "tool_send_feedback",
+      "class": "Tool",
+      "label": "SendFeedback 反馈草稿工具",
+      "license_status": "capability-derived",
+      "summary": "起草产品问题或会话行为反馈报告，排队待用户审阅后再发送，不主动外发"
+    },
+    {
+      "id": "tool_send_user_file",
+      "class": "Tool",
+      "label": "SendUserFile 文件送达工具",
+      "license_status": "capability-derived",
+      "summary": "将会话生成的报告、图、截图或制品发送到设备；display 控制 render/attach 展示方式"
+    },
+    {
+      "id": "tool_share_onboarding",
+      "class": "Tool",
+      "label": "ShareOnboardingGuide 入职指南分享工具",
+      "license_status": "capability-derived",
+      "summary": "上传 ONBOARDING.md 返回共享链接；Team/Enterprise 订阅可用，由 /team-onboarding 调用"
+    },
+    {
+      "id": "tool_subagent_handback",
+      "class": "Tool",
+      "label": "SubagentHandback 子代理结果回交工具",
+      "license_status": "capability-derived",
+      "summary": "把子代理最终报告交付给接收会话；仅 auto 模式，分类器审阅后投递"
+    },
+    {
+      "id": "tool_suggest_plugin",
+      "class": "Tool",
+      "label": "SuggestPluginInstall 插件建议卡片工具",
+      "license_status": "capability-derived",
+      "summary": "展示可添加的建议插件卡片；与 ListPlugins 同会话可用"
+    },
+    {
+      "id": "tool_suggest_skills",
+      "class": "Tool",
+      "label": "SuggestSkills 技能建议卡片工具",
+      "license_status": "capability-derived",
+      "summary": "展示可添加的 claude.ai 技能卡片；与 ListPlugins 同会话可用"
+    },
+    {
+      "id": "tool_task_get",
+      "class": "Tool",
+      "label": "TaskGet 任务详情工具",
+      "license_status": "capability-derived",
+      "summary": "按 ID 检索指定任务完整详情；默认仅部分模型提供，可 opt-in"
+    },
+    {
+      "id": "tool_task_output",
+      "class": "Tool",
+      "label": "TaskOutput 后台任务输出工具",
+      "license_status": "capability-derived",
+      "summary": "v2.1.277 已移除；后台任务输出改由 Read 读取输出文件"
+    },
+    {
+      "id": "tool_tool_search",
+      "class": "Tool",
+      "label": "ToolSearch 延迟工具检索加载工具",
+      "license_status": "capability-derived",
+      "summary": "工具搜索启用时检索并加载延迟注册的工具"
+    },
+    {
+      "id": "managed_agents",
+      "class": "Product",
+      "label": "Managed Agents 托管代理",
+      "license_status": "proprietary-model-weights-not-published",
+      "summary": "Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。"
+    },
+    {
+      "id": "cli_subprocess_mode",
+      "class": "Surface",
+      "label": "CLI 子进程调用模式（-p / JSON 输出）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "以子进程方式运行 CLI，使用 -p 标志与 --output-format json，供 Python/TypeScript 以外的语言驱动同一代理循环。"
+    },
+    {
+      "id": "tool_bash",
+      "class": "Tool",
+      "label": "Bash Shell 命令执行工具",
+      "license_status": "built-in-tool",
+      "summary": "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用"
+    },
+    {
+      "id": "tool_power_shell",
+      "class": "Tool",
+      "label": "PowerShell 原生命令执行工具",
+      "license_status": "built-in-tool",
+      "summary": "按平台原生执行 PowerShell 命令；可用性受操作系统限制"
+    },
+    {
+      "id": "tool_glob",
+      "class": "Tool",
+      "label": "Glob 文件模式匹配工具",
+      "license_status": "built-in-tool-optional-default",
+      "summary": "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代"
+    },
+    {
+      "id": "tool_grep",
+      "class": "Tool",
+      "label": "Grep 文件内容搜索工具",
+      "license_status": "built-in-tool-optional-default",
+      "summary": "按内容模式搜索文件；默认可选，常由 Bash grep 替代"
+    },
+    {
+      "id": "tool_notebook_edit",
+      "class": "Tool",
+      "label": "NotebookEdit Jupyter 单元格编辑工具",
+      "license_status": "built-in-tool",
+      "summary": "修改 Jupyter Notebook 单元格内容"
+    },
+    {
+      "id": "tool_list_plugins",
+      "class": "Tool",
+      "label": "ListPlugins 插件列表工具",
+      "license_status": "extension-tool",
+      "summary": "列出当前 claude.ai 账号启用的插件；需云端会话或桌面应用，第三方提供商不可用"
+    },
+    {
+      "id": "tool_list_skills",
+      "class": "Tool",
+      "label": "ListSkills 技能列表工具",
+      "license_status": "extension-tool",
+      "summary": "列出账号启用的技能；可用会话与 ListPlugins 相同"
+    },
+    {
+      "id": "tool_push_notification",
+      "class": "Tool",
+      "label": "PushNotification 桌面/手机推送通知工具",
+      "license_status": "session-cloud-tool",
+      "summary": "本地会话发桌面通知；Remote Control 或云端会话可发手机推送；经 Anthropic 托管基础设施，Bedrock/Foundry 等渠道不可用"
+    },
+    {
+      "id": "tool_skill_exec",
+      "class": "Tool",
+      "label": "Skill 技能执行工具",
+      "license_status": "extension-tool",
+      "summary": "在主会话执行技能；可提示设置 allowed-tools、disallowed-tools、hooks，支持 MCP Server 提供的技能"
+    },
+    {
+      "id": "tool_task_create",
+      "class": "Tool",
+      "label": "TaskCreate 任务清单创建工具",
+      "license_status": "built-in-task-tool",
+      "summary": "在任务列表新建任务；默认仅列出的模型提供，其他模型需 opt-in"
+    },
+    {
+      "id": "tool_task_list",
+      "class": "Tool",
+      "label": "TaskList 任务清单列表工具",
+      "license_status": "built-in-task-tool",
+      "summary": "列出全部任务及当前状态；模型可用性同 TaskCreate"
+    },
+    {
+      "id": "tool_task_stop",
+      "class": "Tool",
+      "label": "TaskStop 后台任务停止工具",
+      "license_status": "built-in-task-tool",
+      "summary": "按 ID 停止运行中的后台任务；也可停止队友或命名后台代理；无匹配时列出运行中代理"
+    },
+    {
+      "id": "tool_task_update",
+      "class": "Tool",
+      "label": "TaskUpdate 任务状态更新工具",
+      "license_status": "built-in-task-tool",
+      "summary": "更新任务状态、依赖、详情或删除任务；模型可用性同 TaskCreate"
+    },
+    {
+      "id": "tool_todo_write",
+      "class": "Tool",
+      "label": "TodoWrite 会话待办清单工具",
+      "license_status": "built-in-task-tool",
+      "summary": "管理会话任务清单；默认禁用，让位给 Task 工具组；可经环境变量 CLAUDE_CODE_ENABLE_TASKS=0 恢复"
+    },
+    {
+      "id": "tool_propose_skills",
+      "class": "Tool",
+      "label": "propose_skills 技能建议卡片工具",
+      "license_status": "extension-tool",
+      "summary": "展示待审阅并保存到账号的技能卡片；部分云端会话（如 Cowork）可用"
+    },
+    {
+      "id": "settings_user",
+      "class": "Capability",
+      "label": "用户级用户设置文件 ~/.claude/settings.json",
+      "license_status": "configuration-documentation",
+      "summary": "个人偏好、主题、编辑器模式、默认模型与个人权限规则；在本机所有项目生效"
+    },
+    {
+      "id": "settings_project_shared",
+      "class": "Capability",
+      "label": "共享项目设置 .claude/settings.json",
+      "license_status": "configuration-documentation",
+      "summary": "团队权限、hooks、插件与项目所需环境变量；仓库中提交供队友使用"
+    },
+    {
+      "id": "settings_project_local",
+      "class": "Capability",
+      "label": "项目本地设置 .claude/settings.local.json",
+      "license_status": "configuration-documentation",
+      "summary": "单项目个人覆盖；Claude Code 写入时不纳入 git；allow 规则免工作区信任步骤生效"
+    },
+    {
+      "id": "settings_managed",
+      "class": "Capability",
+      "label": "托管设置 managed-settings.json / MDM / 控制台",
+      "license_status": "configuration-documentation",
+      "summary": "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键"
+    },
+    {
+      "id": "settings_precedence",
+      "class": "Capability",
+      "label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "license_status": "configuration-documentation",
+      "summary": "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定"
+    },
+    {
+      "id": "session_picker",
+      "class": "Session",
+      "label": "会话选择器 Session Picker",
+      "license_status": "capability-derived",
+      "summary": "--resume 打开的会话选择界面；可按名称/ID/transcript 路径或 PR 过滤恢复会话"
+    },
+    {
+      "id": "session_naming",
+      "class": "Session",
+      "label": "会话命名与生成标题",
+      "license_status": "capability-derived",
+      "summary": "启动 -n、会话内 /rename、选择器 Ctrl+R 或 Remote Control 改名；未命名会话由后台小模型生成标题，默认目录名不是恢复句柄"
+    },
+    {
+      "id": "session_checkpoint",
+      "class": "Session",
+      "label": "检查点回溯 Checkpointing",
+      "license_status": "capability-derived",
+      "summary": "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制"
+    },
+    {
+      "id": "session_script_export",
+      "class": "Session",
+      "label": "脚本结构化会话接口（JSON / transcript 路径 / 事件流）",
+      "license_status": "capability-derived",
+      "summary": "-p --output-format json/stream-json 输出结果、会话 ID、用量与成本；Hook 与状态栏命令接收 transcript_path；Agent SDK 按消息接收"
+    },
+    {
+      "id": "session_transcript_storage",
+      "class": "MemoryFile",
+      "label": "Transcript 存储位置与保留配置",
+      "license_status": "configuration-documentation",
+      "summary": "默认 ~/.claude/projects/<project>/<session-id>.jsonl；存储位置、项目目录名、保留天数与本地 GC 可经环境变量或 settings 配置；条目格式为内部实现，不建议脚本直接解析"
+    },
+    {
+      "id": "hook_session_end",
+      "class": "HookEvent",
+      "label": "SessionEnd 会话结束事件",
+      "license_status": "official-public-documentation",
+      "summary": "会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。",
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "source_kind": "official-doc",
+        "ingestion_phase": "45-minute cron increment",
+        "repaired_from": "missing required display/source fields"
+      }
+    },
+    {
+      "id": "hook_stop",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "Stop 停止事件",
+      "summary": "per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话"
+    },
+    {
+      "id": "hook_stop_failure",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "StopFailure 停止失败事件",
+      "summary": "per-turn 事件；停止失败时触发，按错误类型匹配（rate_limit/auth/billing/model_not_found 等）；决策输出被忽略"
+    },
+    {
+      "id": "hook_notification",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "Notification 通知事件",
+      "summary": "Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制"
+    },
+    {
+      "id": "hook_message_display",
+      "class": "HookEvent",
+      "label": "MessageDisplay 消息展示事件",
+      "license_status": "official-public-documentation",
+      "summary": "助手消息文本展示期间触发；无 matcher 支持，消息每次出现都会触发。",
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "source_kind": "official-doc",
+        "ingestion_phase": "45-minute cron increment",
+        "repaired_from": "missing required display/source fields"
+      }
+    },
+    {
+      "id": "hook_subagent_start",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "SubagentStart 子代理启动事件",
+      "summary": "按代理类型匹配（general-purpose/Explore/Plan/自定义或插件代理名）；无阻断能力"
+    },
+    {
+      "id": "hook_subagent_stop",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "SubagentStop 子代理停止事件",
+      "summary": "按代理类型匹配；exit 2 可阻止子代理停止"
+    },
+    {
+      "id": "hook_pre_compact",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "PreCompact 压缩前事件",
+      "summary": "按压缩触发原因匹配 manual/auto；上下文压缩前触发"
+    },
+    {
+      "id": "hook_post_compact",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "PostCompact 压缩后事件",
+      "summary": "按压缩触发原因匹配 manual/auto；上下文压缩后触发"
+    },
+    {
+      "id": "hook_config_change",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "ConfigChange 配置变更事件",
+      "summary": "按配置来源匹配 user/project/local/policy_settings/skills；exit 2 可阻止配置生效（policy_settings 除外）"
+    },
+    {
+      "id": "hook_teammate_idle",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "TeammateIdle 队友空闲事件",
+      "summary": "队友代理进入空闲时触发；exit 2 可阻止其空闲、继续工作；无 matcher"
+    },
+    {
+      "id": "hook_task_created",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "TaskCreated 任务创建事件",
+      "summary": "任务创建时触发；exit 2 可回滚任务创建；无 matcher"
+    },
+    {
+      "id": "hook_task_completed",
+      "class": "HookEvent",
+      "label": "capability-derived",
+      "license_status": "TaskCompleted 任务完成事件",
+      "summary": "任务完成标记时触发；exit 2 可阻止标记完成；无 matcher"
+    },
+    {
+      "id": "hook_pre_model_switch",
+      "class": "HookEvent",
+      "label": "PreModelSwitch 模型切换前事件",
+      "license_status": "official-public-documentation",
+      "summary": "按切换目标模型规范名匹配；在模型切换发生前触发。",
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "source_kind": "official-doc",
+        "ingestion_phase": "45-minute cron increment",
+        "repaired_from": "missing required display/source fields"
+      }
+    },
+    {
+      "id": "hook_post_model_switch",
+      "class": "HookEvent",
+      "label": "PostModelSwitch 模型切换后事件",
+      "license_status": "official-public-documentation",
+      "summary": "按切换后的模型规范名匹配；在模型切换发生后触发。",
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "source_kind": "official-doc",
+        "ingestion_phase": "45-minute cron increment",
+        "repaired_from": "missing required display/source fields"
+      }
+    },
+    {
+      "id": "hook_instructions_loaded",
+      "class": "HookEvent",
+      "label": "InstructionsLoaded 指令文件加载事件",
+      "license_status": "能力派生",
+      "summary": "CLAUDE.md 或 .claude/rules/*.md 加载进上下文时触发；会话开始及会话中惰性加载时均触发，无决策控制"
+    },
+    {
+      "id": "hook_cwd_changed",
+      "class": "HookEvent",
+      "label": "CwdChanged 工作目录变更事件",
+      "license_status": "能力派生",
+      "summary": "工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理"
+    },
+    {
+      "id": "hook_directory_added",
+      "class": "HookEvent",
+      "label": "DirectoryAdded 工作目录添加事件",
+      "license_status": "能力派生",
+      "summary": "会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配"
+    },
+    {
+      "id": "hook_worktree_create",
+      "class": "HookEvent",
+      "label": "WorktreeCreate 工作树创建事件",
+      "license_status": "能力派生",
+      "summary": "经 --worktree、isolation: worktree 或后台会话创建 git worktree 时触发；替代默认 git 行为"
+    },
+    {
+      "id": "hook_worktree_remove",
+      "class": "HookEvent",
+      "label": "WorktreeRemove 工作树移除事件",
+      "license_status": "能力派生",
+      "summary": "移除由 WorktreeCreate 钩子创建的 worktree 时触发"
+    },
+    {
+      "id": "hook_elicitation",
+      "class": "HookEvent",
+      "label": "Elicitation MCP 用户输入请求事件",
+      "license_status": "能力派生",
+      "summary": "MCP Server 在工具调用期间请求用户输入时触发；按 MCP 服务器名匹配"
+    },
+    {
+      "id": "hook_elicitation_result",
+      "class": "HookEvent",
+      "label": "ElicitationResult MCP 输入结果事件",
+      "license_status": "能力派生",
+      "summary": "用户响应 MCP elicitation 之后、响应发回服务器之前触发；按 MCP 服务器名匹配"
+    },
+    {
+      "id": "session_script_json",
+      "class": "Session",
+      "label": "脚本结构化会话接口 -p JSON / stream-json",
+      "license_status": "能力派生",
+      "summary": "非交互运行 claude -p 以 --output-format json 或 stream-json 获取结果、会话 ID、用量与成本等结构化数据；可经 --resume 按会话 ID 追问"
+    },
+    {
+      "id": "session_export",
+      "class": "Session",
+      "label": "/export 会话导出",
+      "license_status": "能力派生",
+      "summary": "把当前会话复制到剪贴板或存为纯文本文件；消息与工具输出渲染为可读文本；区别于脚本解析用的 transcript 路径与 JSON 输出"
+    },
+    {
+      "id": "mem_memory_md_index",
+      "class": "MemoryFile",
+      "label": "MEMORY.md 记忆索引文件",
+      "license_status": "local-markdown-files",
+      "summary": "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简"
+    },
+    {
+      "id": "mem_frontmatter_timestamp",
+      "class": "MemoryFile",
+      "label": "记忆文件 frontmatter 与 modified 时间戳",
+      "license_status": "local-markdown-files",
+      "summary": "YAML frontmatter 记录记忆类型与 modified ISO8601 时间戳；时间戳标明事实新旧，供回读时判断时效性"
+    },
+    {
+      "id": "mem_subagent_memory",
+      "class": "MemoryFile",
+      "label": "子代理独立 Auto Memory 目录",
+      "license_status": "local-markdown-files",
+      "summary": "主会话 auto memory 默认不载入子代理；fork 例外继承父对话与 system prompt；子代理自身记忆由 memory 字段开启，独立目录"
+    },
+    {
+      "id": "mem_retention_sweep",
+      "class": "Capability",
+      "label": "记忆保留与 transcript 清理扫描",
+      "license_status": "session-context-management",
+      "summary": "cleanupPeriodDays 到期删除旧 transcript；记忆目录中的 MEMORY.md 与主题文件排除在保留扫描之外，留存到人工或 Claude 编辑删除"
+    },
+    {
+      "id": "mem_compaction_reinject",
+      "class": "Capability",
+      "label": "压缩后指令重读重注入机制",
+      "license_status": "session-context-management",
+      "summary": "/compact 后根目录 CLAUDE.md 从磁盘重读并重注入会话；子目录嵌套指令与路径规则按需再次加载"
+    },
+    {
+      "id": "mem_on_demand_recall",
+      "class": "Capability",
+      "label": "按需记忆回读（文件工具触发）",
+      "license_status": "session-context-management",
+      "summary": "主题记忆文件启动不加载；会话中需要相关信息时由标准文件工具按需读取，对应界面 Saved/Recalled memories 提示"
+    },
+    {
+      "id": "mem_scope_user_project",
+      "class": "Capability",
+      "label": "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享",
+      "license_status": "configuration-documentation",
+      "summary": "CLAUDE.md 分用户/项目/组织作用域；同一 git 仓库所有 worktree 与子目录共享一个 auto memory 目录；机器本地不跨机器云同步"
+    },
+    {
+      "id": "sa_explore",
+      "class": "Capability",
+      "label": "Explore 只读探索子代理",
+      "license_status": "capability-derived",
+      "summary": "快速只读代理，代码库搜索与分析；Write/Edit 被拒；彻底度 quick/medium/very thorough"
+    },
+    {
+      "id": "sa_plan",
+      "class": "Capability",
+      "label": "Plan 计划研究子代理",
+      "license_status": "capability-derived",
+      "summary": "计划模式下收集上下文的只读研究代理；探索输出留在独立上下文，主会话保持只读"
+    },
+    {
+      "id": "sa_general",
+      "class": "Capability",
+      "label": "General-purpose 通用子代理",
+      "license_status": "capability-derived",
+      "summary": "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定"
+    },
+    {
+      "id": "sa_agent_definition",
+      "class": "Capability",
+      "label": "子代理定义（prompt/frontmatter 字段集）",
+      "license_status": "configuration-documentation",
+      "summary": "文件或 --agents JSON 定义子代理；字段 prompt/description/tools/disallowedTools/model/permissionMode/mcpServers/hooks/maxTurns/memory/isolation 等"
+    },
+    {
+      "id": "sa_scope",
+      "class": "Capability",
+      "label": "子代理作用域：用户/项目/托管/插件/CLI 临时",
+      "license_status": "configuration-documentation",
+      "summary": "用户级跨项目复用；项目级 .claude/agents；托管同名优先；插件自动加载；--agents 仅当次会话不落盘"
+    },
+    {
+      "id": "sa_delegation",
+      "class": "Capability",
+      "label": "委派模式：自然语言 / @-mention / 会话级 --agent",
+      "license_status": "configuration-documentation",
+      "summary": "自然语言由 Claude 决定；@-mention 保证单次运行；--agent 让整会话以该子代理运行"
+    },
+    {
+      "id": "sa_context",
+      "class": "Capability",
+      "label": "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册",
+      "license_status": "configuration-documentation",
+      "summary": "启动注入各级 CLAUDE.md、Git 状态快照、skills 预载；名册列 main 与命名代理作为 SendMessage 目标"
+    },
+    {
+      "id": "sa_fork_mode",
+      "class": "Capability",
+      "label": "Fork 模式与子代理等待开关",
+      "license_status": "configuration-documentation",
+      "summary": "fork 模式允许 Claude 自行启动 fork；可经 permissions.deny Agent(fork) 或 CLAUDE_CODE_FORK_SUBAGENT=0 关闭"
+    },
+    {
+      "id": "session_resume_state",
+      "class": "Session",
+      "label": "恢复状态还原：历史/中断工具/模型/后台任务",
+      "license_status": "capability-derived",
+      "summary": "恢复 transcript 还原消息与工具结果；中断工具不重跑；模型沿用原会话；后台子代理/Bash/workflow 以未完成备注出现"
+    },
+    {
+      "id": "session_perm_resume",
+      "class": "Session",
+      "label": "恢复时权限模式还原规则",
+      "license_status": "capability-derived",
+      "summary": "终端还原原权限模式；非交互 -p 按新运行默认；计划模式满足条件恢复；--permission-mode 等标志可覆盖"
+    },
+    {
+      "id": "session_title_gen",
+      "class": "Session",
+      "label": "标题生成：后台小模型摘要首条提示",
+      "license_status": "capability-derived",
+      "summary": "未命名会话由后台小/快模型生成标题；计划接受后替换为计划标题；目录名+后缀的默认显示名不能作为 resume 句柄"
+    },
+    {
+      "id": "session_purge",
+      "class": "Session",
+      "label": "会话清理：claude purge / claude rm",
+      "license_status": "capability-derived",
+      "summary": "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回"
+    },
+    {
+      "id": "feat_mods",
+      "class": "Capability",
+      "label": "Claude Mods 插件深度行为修改机制",
+      "license_status": "capability-derived",
+      "summary": "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离"
+    },
+    {
+      "id": "feat_you_should_know",
+      "class": "Capability",
+      "label": "You should know 内置监督侧代理",
+      "license_status": "capability-derived",
+      "summary": "内置 Mod：侧代理后台观察，标记用户或主代理可能遗漏事项；首方会话开启遥测时经 /plugin enable 启用"
+    },
+    {
+      "id": "feat_agent_spawn",
+      "class": "Capability",
+      "label": "agent.spawn 队友派生与代理状态查询",
+      "license_status": "capability-derived",
+      "summary": "2.1.289 新增 agent.spawn；钩子事件携带统一 agent id；$.agent.list() 含 idle/waiting 状态"
+    },
+    {
+      "id": "feat_gateway_headers",
+      "class": "Capability",
+      "label": "LLM 网关提示头（类/类型/时长/压缩标记）",
+      "license_status": "capability-derived",
+      "summary": "2.1.273 新增 request-class/agent-type/prev-tool-durations/compaction/context-compacted 请求头；CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 opt-in"
+    },
+    {
+      "id": "feat_otel_prompt_text",
+      "class": "Capability",
+      "label": "OpenTelemetry user_prompt prompt_text 字段",
+      "license_status": "capability-derived",
+      "summary": "2.1.287 新增 prompt_text，供嵌套点键后端；与 prompt 同级丢弃或脱敏"
+    },
+    {
+      "id": "feat_mcp_disconnect",
+      "class": "Capability",
+      "label": "MCP 断线通知与自动重连放弃提示",
+      "license_status": "capability-derived",
+      "summary": "会话中 MCP 断开且重连放弃时通知，指向 /mcp"
+    },
+    {
+      "id": "feat_autocompact_model",
+      "class": "Capability",
+      "label": "按模型保存自动压缩窗口",
+      "license_status": "capability-derived",
+      "summary": "/autocompact 压缩窗口按模型分别保存；切模型时各自保留设置"
+    },
+    {
+      "id": "feat_perm_stack_count",
+      "class": "Capability",
+      "label": "堆叠权限请求计数提示（如 2 of 5）",
+      "license_status": "capability-derived",
+      "summary": "多权限请求堆叠时提示显示序号计数"
+    },
+    {
+      "id": "community_leak_event",
+      "class": "SecurityBoundary",
+      "label": "社区泄露源码事件背景（2026-03 npm source map）",
+      "license_status": "unverified-community-source",
+      "summary": "社区报道：npm source map 曾暴露未混淆 TS 源码；本体仅记录事件与公开主题，不收录内部源码文件、密钥或未公开算法；来源未经官方确认"
+    },
+    {
+      "id": "internal_undocumented",
+      "class": "Capability",
+      "label": "未公开内部特性（社区传闻，官方文档未列）",
+      "license_status": "unverified-community-source",
+      "summary": "社区讨论的内部代号/后台守护/隐藏功能；官方未记载，状态不可核实；仅作闭源边界观察对象，不作可用能力引用"
+    },
+    {
+      "id": "internal_prompt_builder",
+      "class": "Capability",
+      "label": "系统提示词分段构建与缓存分界（社区逆向观察）",
+      "license_status": "unverified-community-source",
+      "summary": "社区观察：提示词由分段 builder 运行时组装，静态/动态段间存在缓存分界；内部函数名与 token 数值不入库"
+    },
+    {
+      "id": "internal_classifier",
+      "class": "Capability",
+      "label": "两段式自动审批分类器（社区逆向观察）",
+      "license_status": "unverified-community-source",
+      "summary": "社区观察：自动权限模式存在快慢两段分类；官方文档仅描述权限模式与审批规则，内部实现细节不收录"
+    },
+    {
+      "id": "community_reimpl",
+      "class": "Product",
+      "label": "社区第三方重实现项目（非 Anthropic 官方）",
+      "license_status": "third-party-open-source",
+      "summary": "泄露事件后出现的第三方 Python/Rust 复刻与逆向工具；与官方 CLI/SDK 无授权关系；许可证以各项目仓库为准"
+    },
+    {
+      "id": "closed_attestation",
+      "class": "SecurityBoundary",
+      "label": "第三方客户端限制与请求校验（社区逆向观察）",
+      "license_status": "unverified-community-source",
+      "summary": "社区报道：官方对非官方客户端存在连接限制与完整性校验；本体只登记边界主题，不收录签名算法、常量、绕过方法"
+    },
+    {
+      "id": "perm_rule_allow",
+      "class": "PermissionMode",
+      "label": "Allow 权限规则（免手动审批）",
+      "license_status": "configuration-documentation",
+      "summary": "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外"
+    },
+    {
+      "id": "perm_rule_ask",
+      "class": "PermissionMode",
+      "label": "Ask 权限规则（每次确认）",
+      "license_status": "configuration-documentation",
+      "summary": "命中规则时每次调用都提示确认；与 allow 同优先级时，命中 ask 仍会提示，更具体的 allow 不能覆盖"
+    },
+    {
+      "id": "perm_rule_deny",
+      "class": "PermissionMode",
+      "label": "Deny 权限规则（阻止调用）",
+      "license_status": "configuration-documentation",
+      "summary": "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除"
+    },
+    {
+      "id": "perm_rule_eval_order",
+      "class": "Capability",
+      "label": "权限规则求值顺序：deny → ask → allow",
+      "license_status": "configuration-documentation",
+      "summary": "规则按固定顺序求值，首个匹配决定结果；规则特异性不改变顺序；宽 deny 可拦截同时匹配窄 allow 的调用"
+    },
+    {
+      "id": "perm_param_match",
+      "class": "Capability",
+      "label": "工具输入参数匹配规则 Tool(param:value)",
+      "license_status": "configuration-documentation",
+      "summary": "deny/ask 规则可按工具顶层标量参数匹配（如 Agent(model:opus)、Bash(run_in_background:true)）；嵌套对象/数组字段不可匹配；值支持 * 通配；主内容字段（command/file_path/path/url）不按此方式匹配"
+    },
+    {
+      "id": "perm_wildcard_pattern",
+      "class": "Capability",
+      "label": "权限规则通配符模式（* 与 :* 后缀）",
+      "license_status": "configuration-documentation",
+      "summary": "* 匹配任意字符序列；尾随带空格的 * 也匹配裸命令；:* 后缀等价尾随通配；空格位置影响匹配；规则由 Claude Code 强制执行，模型提示或 CLAUDE.md 不改变授权"
+    },
+    {
+      "id": "perm_additional_dirs",
+      "class": "Capability",
+      "label": "附加工作目录权限范围",
+      "license_status": "configuration-documentation",
+      "summary": "只读工具在工作目录与附加目录范围内免提示；additionalDirectories 规则需在文件夹受信任后生效"
+    },
+    {
+      "id": "settings_cli_override",
+      "class": "Capability",
+      "label": "命令行 --settings 会话级覆盖",
+      "license_status": "configuration-documentation",
+      "summary": "启动时以 JSON 内联或文件路径传入 --settings；层级位于用户/项目/本地文件之上、托管设置之下；不能设置 Managed 或 Global config 键；仅当次会话生效"
+    },
+    {
+      "id": "settings_env_var_pair",
+      "class": "Capability",
+      "label": "环境变量与设置键配对覆盖",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量不属于设置层级栈；某行为同时有 shell 变量与设置键时按配对关系决定先后（如 ANTHROPIC_MODEL 覆盖文件 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置时生效）"
+    },
+    {
+      "id": "settings_list_merge",
+      "class": "Capability",
+      "label": "列表型设置键合并而非覆盖",
+      "license_status": "configuration-documentation",
+      "summary": "列表类权限/插件键在多来源间合并；共享仓库文件中部分敏感键按 Scope 不生效；allow 规则、附加目录、市场与多数 env 值需文件夹受信任后才应用，deny/ask 立即生效"
+    },
+    {
+      "id": "settings_cloud_session_scope",
+      "class": "Capability",
+      "label": "云会话设置可达范围",
+      "license_status": "configuration-documentation",
+      "summary": "云会话运行于仓库新克隆；用户与项目本地设置不读取；托管 managed-settings.json/MDM 不到达云会话，仅服务器托管设置可达；项目线程内共享项目文件的权限规则、hooks、env 不应用"
+    },
+    {
+      "id": "wf_codebase_overview",
+      "class": "Skill",
+      "label": "工作流：代码库概览与定位相关代码",
+      "license_status": "configuration-documentation",
+      "summary": "先宽后窄提问：高层概览 → 架构模式 → 数据模型 → 认证等专项；定位与某功能相关的代码；适配 monorepo/大型仓库配置"
+    },
+    {
+      "id": "wf_bug_fix",
+      "class": "Skill",
+      "label": "工作流：错误复现与修复",
+      "license_status": "configuration-documentation",
+      "summary": "提供报错信息与复现命令/堆栈 → 请求修复建议 → 应用修复；需说明间歇性或稳定复现步骤"
+    },
+    {
+      "id": "wf_refactor",
+      "class": "Skill",
+      "label": "工作流：安全重构",
+      "license_status": "configuration-documentation",
+      "summary": "识别遗留 API → 获取重构建议 → 保持行为不变地改造 → 跑测试验证；小步可测增量，必要时保持向后兼容"
+    },
+    {
+      "id": "wf_test_generation",
+      "class": "Skill",
+      "label": "工作流：测试补全与用例生成",
+      "license_status": "configuration-documentation",
+      "summary": "识别未覆盖函数 → 生成测试脚手架 → 补充边界/错误条件/异常输入用例 → 运行并修复失败；沿用项目既有测试风格与框架"
+    },
+    {
+      "id": "wf_pull_request",
+      "class": "Skill",
+      "label": "工作流：变更总结与 PR 创建",
+      "license_status": "configuration-documentation",
+      "summary": "总结变更 → 创建 PR → 补充描述上下文；会话经 gh pr create / glab mr create 或处理既有 PR 与 PR 关联；claude --from-pr <id> 按 PR 过滤会话选择器"
+    },
+    {
+      "id": "wf_documentation",
+      "class": "Skill",
+      "label": "工作流：文档补全与规范核对",
+      "license_status": "configuration-documentation",
+      "summary": "识别缺注释函数 → 生成 JSDoc/docstring 等文档 → 补充示例与上下文 → 核对项目文档规范；指定文档风格与公开 API/复杂逻辑覆盖"
+    },
+    {
+      "id": "wf_image_context",
+      "class": "Skill",
+      "label": "工作流：图片作为上下文输入",
+      "license_status": "configuration-documentation",
+      "summary": "拖拽粘贴或提供图片路径；图片用于错误截图、UI 设计稿、数据库结构图等视觉上下文；可由视觉内容生成 CSS/HTML 建议；单会话可使用多张图片"
+    },
+    {
+      "id": "wf_parallel_worktree",
+      "class": "Skill",
+      "label": "工作流：worktree 并行会话隔离",
+      "license_status": "configuration-documentation",
+      "summary": "claude --worktree <name> 在独立分支检出中启动隔离会话；多终端并行编辑互不冲突；仓库需至少一次提交；清理与 .worktreeinclude 见 Worktrees 文档"
+    },
+    {
+      "id": "wf_plan_before_edit",
+      "class": "Skill",
+      "label": "工作流：编辑前计划评审",
+      "license_status": "configuration-documentation",
+      "summary": "plan 模式下只读文件并提出计划，批准前不落盘；claude --permission-mode plan 或会话内 Shift+Tab 切换；状态栏显示 plan mode on"
+    },
+    {
+      "id": "wf_pipe_noninteractive",
+      "class": "Skill",
+      "label": "工作流：管道输入与非交互批处理",
+      "license_status": "configuration-documentation",
+      "summary": "stdin 管道（如 git log | claude -p）配合 -p 非交互模式用于 CI、pre-commit 与批量处理；输出格式、权限标志与 fan-out 见非交互模式文档"
+    },
+    {
+      "id": "team_lead",
+      "class": "Capability",
+      "label": "Team lead 团队主会话（协调者）",
+      "license_status": "capability-derived",
+      "summary": "Agent team 中负责派生 teammates、分配任务、综合结果的主 Claude Code 会话；成员记录在团队 config 的 members 数组，agent type 为 team-lead"
+    },
+    {
+      "id": "team_teammate",
+      "class": "Capability",
+      "label": "Teammate 独立队友会话",
+      "license_status": "capability-derived",
+      "summary": "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定"
+    },
+    {
+      "id": "team_task_list",
+      "class": "Capability",
+      "label": "共享任务列表（pending/in-progress/completed/依赖阻塞）",
+      "license_status": "configuration-documentation",
+      "summary": "团队协作的共享工作项清单；任务有 pending、in progress、completed 三态，依赖未完成时显示 blocked；无 Task 工具的代理改走消息协调"
+    },
+    {
+      "id": "team_mailbox",
+      "class": "Capability",
+      "label": "Agent mailbox 消息邮箱（JSON 收件箱文件）",
+      "license_status": "configuration-documentation",
+      "summary": "代理间消息系统；每个代理邮箱为 ~/.claude/teams/{team}/inboxes/{agent}.json；写入收件箱文件成功才标记已发送；格式不符条目读取时报错并剔除"
+    },
+    {
+      "id": "team_file_lock",
+      "class": "Capability",
+      "label": "任务认领文件锁（防并发竞态）",
+      "license_status": "configuration-documentation",
+      "summary": "多队友同时认领同一任务时用文件锁防止竞态；lead 可显式分配，队友完成任务后可自认领下一个未分配且未阻塞任务"
+    },
+    {
+      "id": "team_context_scope",
+      "class": "Capability",
+      "label": "队友上下文加载：项目上下文与派生提示，不带主会话历史",
+      "license_status": "configuration-documentation",
+      "summary": "派生时队友加载同常规会话的 CLAUDE.md、MCP、skills 与 lead 的派生提示；lead 对话历史不继承；--setting-sources 受限列表同样作用于队友"
+    },
+    {
+      "id": "team_roles_reuse",
+      "class": "Capability",
+      "label": "队友角色复用子代理定义",
+      "license_status": "configuration-documentation",
+      "summary": "可复用队友角色通过子代理定义声明；团队 config 含 members 名称与 agent id；项目目录下 .claude/teams/teams.json 不被识别为配置文件"
+    },
+    {
+      "id": "checkpoint_snapshot_100",
+      "class": "Session",
+      "label": "检查点快照保留：最近 100 个检查点文件快照",
+      "license_status": "capability-derived",
+      "summary": "每个启动一轮的提示生成新检查点；会话内保留最近 100 个检查点文件快照；淘汰旧检查点时删除无剩余引用的快照，每文件首份快照作为 VS Code 会话 diff 基线保留"
+    },
+    {
+      "id": "checkpoint_rewind_actions",
+      "class": "Session",
+      "label": "/rewind 菜单操作：还原代码/对话/单向/总结",
+      "license_status": "capability-derived",
+      "summary": "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现"
+    },
+    {
+      "id": "checkpoint_limits",
+      "class": "SecurityBoundary",
+      "label": "检查点追踪边界：Bash/子代理/外部改动不完整还原",
+      "license_status": "capability-derived",
+      "summary": "仅追踪当前会话文件编辑工具改动；Bash 单独改动的文件、多数子代理编辑、会话外手动改动、并发会话改动、符号/硬链接路径不被检查点回滚；检查点不能替代版本控制"
+    },
+    {
+      "id": "checkpoint_resume_persist",
+      "class": "Session",
+      "label": "检查点随会话持久化，恢复后仍可 /rewind",
+      "license_status": "capability-derived",
+      "summary": "检查点与会话一并保存，resume 后可继续回退；快照按保留扫描默认约 30 天清理，快照缺失时回退可能报 No files were restored；cleanupPeriodDays 可调"
+    },
+    {
+      "id": "settings_state_dotclaude",
+      "class": "MemoryFile",
+      "label": "~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键）",
+      "license_status": "configuration-documentation",
+      "summary": "客户端自行写入，用户无需编辑；保存账号详情、MCP 服务器配置、每项目信任决策与 /config 写入的全局配置键"
+    },
+    {
+      "id": "settings_managed_model_lock",
+      "class": "Capability",
+      "label": "托管模型约束：availableModels / deniedModels 锁定（model 默认值非锁）",
+      "license_status": "configuration-documentation",
+      "summary": "托管 model 仅为起始默认值；可用模型与拒绝模型分别由 availableModels、deniedModels 锁定；--model 只能在组织允许的模型范围内选择"
+    },
+    {
+      "id": "settings_cloud_repo_keys",
+      "class": "Capability",
+      "label": "多云仓库云会话仅读取 enabledPlugins 与 extraKnownMarketplaces",
+      "license_status": "configuration-documentation",
+      "summary": "Anthropic 托管环境多仓库会话启动于克隆目录之上，仅读取各仓库 settings.json 的 enabledPlugins 与 extraKnownMarketplaces；权限规则、hooks、env 及其他键不生效；声明的市场与插件在云会话仍不加载"
+    },
+    {
+      "id": "tool_read",
+      "class": "Tool",
+      "label": "Read 文件读取工具",
+      "license_status": "capability-derived",
+      "summary": "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认"
+    },
+    {
+      "id": "tool_write",
+      "class": "Tool",
+      "label": "Write 文件创建/覆盖工具",
+      "license_status": "capability-derived",
+      "summary": "创建或整体覆盖文件；文件修改类操作在手动模式下需审批，授权仅持续到会话结束"
+    },
+    {
+      "id": "tool_edit",
+      "class": "Tool",
+      "label": "Edit 定向编辑工具",
+      "license_status": "capability-derived",
+      "summary": "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件"
+    },
+    {
+      "id": "tool_web_fetch",
+      "class": "Tool",
+      "label": "WebFetch 网页内容抓取工具",
+      "license_status": "capability-derived",
+      "summary": "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存"
+    },
+    {
+      "id": "tool_web_search",
+      "class": "Tool",
+      "label": "WebSearch 网络搜索工具",
+      "license_status": "capability-derived",
+      "summary": "执行网络检索；手动模式需审批；授权可按仓库永久保存"
+    },
+    {
+      "id": "tool_enter_plan_mode",
+      "class": "Tool",
+      "label": "EnterPlanMode 进入计划模式工具",
+      "license_status": "capability-derived",
+      "summary": "切换到计划模式，在编码前先设计方案；只读研究阶段由 Plan 子代理配合"
+    },
+    {
+      "id": "tool_exit_plan_mode",
+      "class": "Tool",
+      "label": "ExitPlanMode 提交计划审批并退出计划模式工具",
+      "license_status": "capability-derived",
+      "summary": "向用户展示计划等待批准后退出计划模式；被 deny 规则移除时计划模式无法还原"
+    },
+    {
+      "id": "tool_agent",
+      "class": "Tool",
+      "label": "Agent 子代理派生工具",
+      "license_status": "capability-derived",
+      "summary": "派生拥有独立上下文窗口的子代理处理任务；启用 agent teams 时携带 name 的调用可启动队友而非子代理"
+    },
+    {
+      "id": "tool_cron_create",
+      "class": "Tool",
+      "label": "CronCreate 会话内定时任务创建工具",
+      "license_status": "capability-derived",
+      "summary": "在当前会话内调度循环或一次性提示任务；属于会话级定时任务，区别于云端 RemoteTrigger 任务"
+    },
+    {
+      "id": "tool_cron_delete",
+      "class": "Tool",
+      "label": "CronDelete 会话内定时任务取消工具",
+      "license_status": "capability-derived",
+      "summary": "按 ID 取消会话内已调度的定时任务"
+    },
+    {
+      "id": "tool_cron_list",
+      "class": "Tool",
+      "label": "CronList 会话内定时任务列表工具",
+      "license_status": "capability-derived",
+      "summary": "列出当前会话内全部已调度定时任务"
+    },
+    {
+      "id": "tool_remote_trigger",
+      "class": "Tool",
+      "label": "RemoteTrigger 云端定时任务工具",
+      "license_status": "capability-derived",
+      "summary": "在 claude.ai 创建/更新/运行/列出云端调度任务（原 routines），支撑 /schedule；需订阅套餐，Bedrock/Vertex/Foundry 等第三方通道不可用"
+    },
+    {
+      "id": "perm_default",
+      "class": "PermissionMode",
+      "label": "default 手动权限模式（Manual 别名）",
+      "license_status": "configuration-documentation",
+      "summary": "每个工具首次使用时提示审批；CLI/IDE/桌面称 Manual，manual 为接受的别名；与 auto（分类器审批）、plan、bypassPermissions 并列"
+    },
+    {
+      "id": "cfg_user_settings",
+      "class": "Capability",
+      "label": "用户级设置 ~/.claude/settings.json",
+      "license_status": "configuration-documentation",
+      "summary": "个人偏好：主题、编辑器模式、默认模型、个人权限规则；作用于本机所有项目，优先级最低"
+    },
+    {
+      "id": "cfg_project_shared",
+      "class": "Capability",
+      "label": "共享项目设置 .claude/settings.json",
+      "license_status": "configuration-documentation",
+      "summary": "团队提交到仓库的权限规则、Hooks、插件与项目所需环境变量；对克隆仓库的全体成员生效；部分作用域键被忽略且需工作区信任"
+    },
+    {
+      "id": "cfg_project_local",
+      "class": "Capability",
+      "label": "项目本地设置 .claude/settings.local.json",
+      "license_status": "configuration-documentation",
+      "summary": "本人在单一项目的个人覆盖与测试；不进 git；未跟踪时其 allow 规则跳过信任步骤；常驻审批保存到此处"
+    },
+    {
+      "id": "cfg_precedence_stack",
+      "class": "Capability",
+      "label": "设置优先级栈：托管 > 命令行 > 项目本地 > 共享项目 > 用户",
+      "license_status": "configuration-documentation",
+      "summary": "同名键取最高层级值；托管设置不可被本地文件或 --settings 覆盖；环境变量不在栈内，按变量-键配对规则单独判定"
+    },
+    {
+      "id": "cfg_list_merge",
+      "class": "Capability",
+      "label": "列表型设置键合并而非整体覆盖",
+      "license_status": "configuration-documentation",
+      "summary": "数组/列表类配置在层级间合并保留；env 块内遥测导出变量等少数键不适用共享文件"
+    },
+    {
+      "id": "set_config_menu",
+      "class": "Capability",
+      "label": "/config 配置菜单（主题/编辑器模式/verbose 等个人选项）",
+      "license_status": "configuration-documentation",
+      "summary": "终端内 /config 打开 Config 标签；多数选项写入 ~/.claude/settings.json，输出样式写 settings.local.json，全局配置写 ~/.claude.json；VS Code 面板与桌面应用不打开该菜单"
+    },
+    {
+      "id": "set_fallback_model",
+      "class": "Capability",
+      "label": "fallbackModel 有序回退模型链",
+      "license_status": "configuration-documentation",
+      "summary": "有序模型回退链，位置即优先级；不跨文件合并，整体取最高优先级文件定义的值"
+    },
+    {
+      "id": "set_model_picker",
+      "class": "Capability",
+      "label": "modelPicker 模型选择器列表与替换标志",
+      "license_status": "configuration-documentation",
+      "summary": "选择器行列表加 replace 标志；不合并两行来源，整体取托管/--settings/用户设置中最高定义者，项目与本地设置忽略"
+    },
+    {
+      "id": "set_model_settings",
+      "class": "Capability",
+      "label": "modelSettings 分模型设置（与 effortLevel 联合解析）",
+      "license_status": "configuration-documentation",
+      "summary": "按单个模型解析的设置条目；与 effortLevel 一起确定某模型适用的文件值"
+    },
+    {
+      "id": "set_managed_restrictive",
+      "class": "Capability",
+      "label": "托管设置优先级例外：限制性键可覆盖托管默认",
+      "license_status": "configuration-documentation",
+      "summary": "少量限制类键（禁连接器、禁制品、隔离机器、读写目录限制、denyInsteadOfPrompting、远程控制开关、跨会话入站、effort 上限等）从非托管范围取更严值，覆盖托管的宽松默认"
+    },
+    {
+      "id": "set_env_pairing",
+      "class": "Capability",
+      "label": "环境变量与设置键配对覆盖规则（非层级栈）",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量不占设置层级；行为同时有 shell 变量与设置键时按配对规则决定：如 ANTHROPIC_MODEL 覆盖任意文件 model，ANTHROPIC_DEFAULT_MODEL 仅在文件未设 model 时生效"
+    },
+    {
+      "id": "mcp_transport_stdio",
+      "class": "Protocol",
+      "label": "MCP stdio 本地进程传输",
+      "license_status": "open-standard-license-transition",
+      "summary": "本地进程 Server，经 stdin/stdout 通信；适合需要直接系统访问或自定义脚本的工具；进程环境注入 CLAUDE_PROJECT_DIR 稳定项目根"
+    },
+    {
+      "id": "mcp_transport_http_sse_ws",
+      "class": "Protocol",
+      "label": "MCP HTTP / SSE / WebSocket 远程传输",
+      "license_status": "open-standard-license-transition",
+      "summary": "远程端点传输：http 端点、SSE、ws(wss)；http/sse/ws 条目共享 url/headers/headersHelper/timeout/alwaysLoad 字段；ws 仅 header 认证"
+    },
+    {
+      "id": "mcp_cli_add",
+      "class": "Capability",
+      "label": "claude mcp add / add-json 配置命令",
+      "license_status": "configuration-documentation",
+      "summary": "CLI 注册 MCP Server：--transport、--env、--scope、--header；add-json 接收 mcpServers 内部对象；-- 分隔 Claude 自身选项与 Server 命令参数"
+    },
+    {
+      "id": "mcp_roots_list",
+      "class": "Protocol",
+      "label": "MCP roots/list 工作目录边界请求",
+      "license_status": "open-standard-license-transition",
+      "summary": "Server 经 roots/list 查询允许文件目录；Claude Code 回启动目录与 --add-dir/additionalDirectories 授予的附加目录；集合变化时发 notifications/roots/list_changed"
+    },
+    {
+      "id": "mcp_server_shutdown",
+      "class": "Capability",
+      "label": "stdio Server 断开时的进程信号收尾顺序",
+      "license_status": "configuration-documentation",
+      "summary": "断连时先发终止信号等待退出再强制停止：macOS/Linux 依次 SIGINT→SIGTERM(100ms)→SIGKILL(再 400ms)；Windows 先关 stdin，300ms 后结束进程树"
+    },
+    {
+      "id": "mcp_plugin_naming",
+      "class": "Capability",
+      "label": "插件捆绑 MCP 的工具名与作用域命名规则",
+      "license_status": "configuration-documentation",
+      "summary": "插件 Server 工具全名 mcp__plugin_<plugin>_<server>__<tool>；Server 作用域名 plugin:<plugin>:<server>；权限规则/技能 allowed-tools/子代理 tools/钩子匹配须用全名"
+    },
+    {
+      "id": "mcp_code_as_server",
+      "class": "Capability",
+      "label": "claude mcp serve 将 Claude Code 自身作为 MCP Server",
+      "license_status": "configuration-documentation",
+      "summary": "claude mcp serve 以 stdio MCP 服务对外暴露，供其他应用（如 Claude Desktop）连接；启动后静默等待客户端连接"
+    },
+    {
+      "id": "cli_add_dir",
+      "class": "Capability",
+      "label": "--add-dir 附加工作目录授权",
+      "license_status": "configuration-documentation",
+      "summary": "为会话添加可读可编辑的附加目录；校验路径为存在目录；不继承这些目录下多数 .claude/ 配置；持久化用 permissions.additionalDirectories 设置"
+    },
+    {
+      "id": "cli_advisor",
+      "class": "Capability",
+      "label": "--advisor 服务端 advisor 工具模型指定",
+      "license_status": "configuration-documentation",
+      "summary": "会话启用服务端 advisor 工具并指定模型别名 fable/opus/sonnet 或完整 ID；优先级高于 advisorModel 设置；fable 需 Fable 访问权限"
+    },
+    {
+      "id": "cli_restricted",
+      "class": "PermissionMode",
+      "label": "--restricted 受限评测模式",
+      "license_status": "capability-derived",
+      "summary": "共享机器评测 harness 驱动时使用：移除运行命令/代码的内置工具与 WebFetch（除非 --tools 单独命名）；文件工具限制在工作目录；仅加载托管与 --settings；拒绝 bypassPermissions 与云会话创建"
+    },
+    {
+      "id": "cli_safe_mode",
+      "class": "Capability",
+      "label": "--safe-mode 全自定义禁用排障模式",
+      "license_status": "configuration-documentation",
+      "summary": "禁用 CLAUDE.md、技能、插件、钩子、MCP、自定义命令/代理、输出样式、工作流、主题、键位、状态栏、LSP、auto memory；认证、模型选择、内置工具与权限正常；与 --bare 区别：托管策略钩子/状态栏等仍按策略生效"
+    },
+    {
+      "id": "cli_teammate_mode",
+      "class": "Capability",
+      "label": "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）",
+      "license_status": "configuration-documentation",
+      "summary": "指定 agent team 队友展示方式：in-process 默认、auto、tmux、iterm2；覆盖 teammateMode 设置"
+    },
+    {
+      "id": "cli_system_prompt_flags",
+      "class": "Capability",
+      "label": "--system-prompt / --system-prompt-file / --system-prompt-snapshot",
+      "license_status": "configuration-documentation",
+      "summary": "自定义系统提示词：整体替换文本、从文件加载、或 snapshot off 让每次请求重建提示词而非复用首条请求记录；跨 --continue 迭代追加提示词时使用"
+    },
+    {
+      "id": "cli_tools_allowlist",
+      "class": "Capability",
+      "label": "--tools 内置工具允许清单限制",
+      "license_status": "configuration-documentation",
+      "summary": "限制会话可用内置工具：\"\" 全禁、default 默认集、具名工具列表；不影响 MCP 工具，拒绝 MCP 用 --disallowedTools；命名任务跟踪工具即开启对应会话能力"
+    },
+    {
+      "id": "cli_session_persistence",
+      "class": "Capability",
+      "label": "--no-session-persistence 关闭会话落盘",
+      "license_status": "configuration-documentation",
+      "summary": "打印模式下禁用会话持久化，会话不存盘不可恢复；等价环境变量 CLAUDE_CODE_SKIP_PROMPT_HISTORY 在任意模式生效"
+    },
+    {
+      "id": "sdk_cap_builtin_tools",
+      "class": "AgentSDK",
+      "label": "SDK 内置工具能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "Agent SDK 向嵌入应用暴露 Read/Write/Edit/Bash/Web 等内置工具；与 CLI 同一套工具集"
+    },
+    {
+      "id": "sdk_cap_hooks",
+      "class": "AgentSDK",
+      "label": "SDK Hooks 生命周期钩子",
+      "license_status": "mixed-source-verify-license",
+      "summary": "应用可在代理生命周期关键节点挂载自定义代码；SDK 内 Hooks 配置与 CLI 同源"
+    },
+    {
+      "id": "sdk_cap_subagents",
+      "class": "AgentSDK",
+      "label": "SDK 子代理派生能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI"
+    },
+    {
+      "id": "sdk_cap_permissions",
+      "class": "AgentSDK",
+      "label": "SDK 权限控制能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "SDK 控制哪些工具自动运行、哪些需审批；权限规则可在嵌入应用中配置"
+    },
+    {
+      "id": "sdk_cap_sessions",
+      "class": "AgentSDK",
+      "label": "SDK 会话持久与恢复能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "SDK 会话可跨多次调用保持上下文，支持后续 resume 或 fork；会话存储可外接"
+    },
+    {
+      "id": "sdk_cap_skills_memory",
+      "class": "AgentSDK",
+      "label": "SDK 技能/命令/记忆自动加载",
+      "license_status": "mixed-source-verify-license",
+      "summary": "Skills、commands、memory 从项目 .claude/ 与用户 ~/.claude/ 自动加载，行为与 CLI 一致"
+    },
+    {
+      "id": "sdk_cap_plugins",
+      "class": "AgentSDK",
+      "label": "SDK 插件打包加载能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "插件打包 skills、agents、hooks、MCP server；可按本地路径在 SDK 中加载"
+    },
+    {
+      "id": "sdk_stream_response",
+      "class": "AgentSDK",
+      "label": "SDK 实时流式响应接口",
+      "license_status": "capability-derived",
+      "summary": "应用可实时接收代理消息流；对应 SDK Input/Output 章节的 stream responses"
+    },
+    {
+      "id": "sdk_structured_output",
+      "class": "AgentSDK",
+      "label": "SDK 结构化输出接口",
+      "license_status": "capability-derived",
+      "summary": "代理结果以结构化形式返回应用；对应 Get structured output from agents 章节"
+    },
+    {
+      "id": "sdk_external_tools_mcp",
+      "class": "AgentSDK",
+      "label": "SDK 外接 MCP 工具能力",
+      "license_status": "mixed-source-verify-license",
+      "summary": "应用经 MCP 连接外部工具与数据源；工具搜索可扩展到大量工具场景"
+    },
+    {
+      "id": "sdk_cost_usage_track",
+      "class": "AgentSDK",
+      "label": "SDK 成本与用量追踪",
+      "license_status": "capability-derived",
+      "summary": "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节"
+    },
+    {
+      "id": "sdk_todos_track",
+      "class": "AgentSDK",
+      "label": "SDK 待办跟踪能力",
+      "license_status": "capability-derived",
+      "summary": "代理任务待办在 SDK 中可被跟踪；对应 Track todos 章节"
+    },
+    {
+      "id": "ci_mode_interactive",
+      "class": "CIIntegration",
+      "label": "Action 交互模式（@claude 触发短语）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "工作流未提供 prompt 输入时，Claude 等待 issue/PR 评论、PR review 或 issue 标题正文中的触发短语（默认 @claude）后响应；结果以评论发布"
+    },
+    {
+      "id": "ci_mode_automation",
+      "class": "CIIntegration",
+      "label": "Action 自动化模式（prompt 输入直跑）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "工作流提供 prompt 输入时不等提及直接运行；结果默认进 workflow run 日志，提示要求且具备发布工具时可评论到 issue/PR"
+    },
+    {
+      "id": "ci_trigger_write_access",
+      "class": "CIIntegration",
+      "label": "触发者写权限检查",
+      "license_status": "configuration-documentation",
+      "summary": "issue/PR 事件中触发用户须有仓库写权限；无写权限者可列入 allowed_non_write_users 并自带 github_token；无作者事件（如 schedule）跳过该检查"
+    },
+    {
+      "id": "ci_trigger_human_actor",
+      "class": "CIIntegration",
+      "label": "触发者人类身份检查（防机器人循环）",
+      "license_status": "configuration-documentation",
+      "summary": "除列入 allowed_bots 的机器人外拒绝 bot actor 触发；计划任务归属的仓库用户若为 bot 也需列入白名单，防止机器人循环触发 Claude"
+    },
+    {
+      "id": "ci_action_params",
+      "class": "CIIntegration",
+      "label": "Action 常用输入参数集",
+      "license_status": "configuration-documentation",
+      "summary": "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry"
+    },
+    {
+      "id": "ci_schedule_run",
+      "class": "CIIntegration",
+      "label": "定时计划工作流运行（cron schedule）",
+      "license_status": "configuration-documentation",
+      "summary": "自动化模式可由 GitHub cron schedule 触发；计划工作流只在默认分支运行，公开仓库 60 天无活动后 schedule 被禁用"
+    },
+    {
+      "id": "ci_secrets_boundary",
+      "class": "SecurityBoundary",
+      "label": "CI 凭证保密边界（GitHub Secrets）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "API key/OAuth token 不得提交仓库代码，一律存 GitHub Secrets 由 workflow 引用；工作流仅授予所需权限，合并前复核 Claude 改动"
+    },
+    {
+      "id": "hook_cadence_session",
+      "class": "HookEvent",
+      "label": "Hook 事件节奏：每会话级（SessionStart / SessionEnd）",
+      "license_status": "configuration-documentation",
+      "summary": "Hook 事件按触发节奏分组；每会话级在会话开始或结束时触发一次"
+    },
+    {
+      "id": "hook_cadence_turn",
+      "class": "HookEvent",
+      "label": "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）",
+      "license_status": "configuration-documentation",
+      "summary": "每回合级事件在一次用户或自主回合前后触发"
+    },
+    {
+      "id": "hook_cadence_toolcall",
+      "class": "HookEvent",
+      "label": "Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse）",
+      "license_status": "configuration-documentation",
+      "summary": "工具调用级事件在代理循环内每个工具调用前后触发；EndConversation 调用跳过两者"
+    },
+    {
+      "id": "hook_event_user_prompt_expansion",
+      "class": "HookEvent",
+      "label": "UserPromptExpansion 提示词展开事件",
+      "license_status": "capability-derived",
+      "summary": "用户命令展开为提示词、到达模型之前触发；可阻止展开"
+    },
+    {
+      "id": "hook_event_permission_request",
+      "class": "HookEvent",
+      "label": "PermissionRequest 权限请求事件",
+      "license_status": "capability-derived",
+      "summary": "工具调用需要权限决策时触发"
+    },
+    {
+      "id": "hook_event_permission_denied",
+      "class": "HookEvent",
+      "label": "PermissionDenied 自动模式拒绝事件",
+      "license_status": "capability-derived",
+      "summary": "auto 模式拒绝工具调用时触发；hookSpecificOutput.retry=true 告知模型可重试被拒调用；分类器无裁决时 retry 被忽略"
+    },
+    {
+      "id": "hook_event_post_tool_use_failure",
+      "class": "HookEvent",
+      "label": "PostToolUseFailure 工具失败事件",
+      "license_status": "capability-derived",
+      "summary": "工具调用执行失败后触发；与成功后的 PostToolUse 并列。"
+    },
+    {
+      "id": "hook_event_post_tool_batch",
+      "class": "HookEvent",
+      "label": "PostToolUseFailure 后批量并行工具回调事件",
+      "license_status": "capability-derived",
+      "summary": "一批并行工具调用全部解析完成、下一次模型调用之前触发"
+    },
+    {
+      "id": "hook_matcher_group",
+      "class": "Capability",
+      "label": "Hook matcher 匹配组过滤层",
+      "license_status": "configuration-documentation",
+      "summary": "Hook 配置三层嵌套：事件 → matcher 匹配组（按工具名等过滤）→ handler 处理器；匹配组决定事件何时下发到处理器"
+    },
+    {
+      "id": "hook_handler_types",
+      "class": "Capability",
+      "label": "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理",
+      "license_status": "configuration-documentation",
+      "summary": "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策"
+    },
+    {
+      "id": "hook_decision_precedence",
+      "class": "Capability",
+      "label": "Hook 决策优先级 deny > defer > ask > allow",
+      "license_status": "configuration-documentation",
+      "summary": "多个 PreToolUse Hook 返回不同决策时按 deny 优先；退出码 2 等同 deny，stderr 作为拒绝原因；ask 提示标注来源 [settings]/[plugin:name]/[skill]"
+    },
+    {
+      "id": "skill_frontmatter_fields",
+      "class": "Capability",
+      "label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "license_status": "configuration-documentation",
+      "summary": "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用"
+    },
+    {
+      "id": "skill_compaction_budget",
+      "class": "Capability",
+      "label": "压缩后技能保留预算（每技能前 5000 tokens / 合计 25000）",
+      "license_status": "capability-derived",
+      "summary": "Auto-compaction 后重新挂载最近调用技能；每技能保留前 5000 tokens，合计共享 25000 tokens 预算，按最近调用优先填充，旧技能可能被整体丢弃"
+    },
+    {
+      "id": "skill_arg_placeholder",
+      "class": "Capability",
+      "label": "技能参数占位符 $ARGUMENTS",
+      "license_status": "configuration-documentation",
+      "summary": "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参"
+    },
+    {
+      "id": "skill_command_legacy",
+      "class": "Skill",
+      "label": "旧版命令文件 .claude/commands/（已并入 Skills 兼容保留）",
+      "license_status": "configuration-documentation",
+      "summary": "自定义命令已合并入技能；旧 .claude/commands/ Markdown 文件继续可用；多文件需求可迁移为技能"
+    },
+    {
+      "id": "skill_disable_setting",
+      "class": "Capability",
+      "label": "disableBundledSkills 内置技能关闭设置",
+      "license_status": "configuration-documentation",
+      "summary": "设置项用于关闭随附的 bundled skills；个别技能依赖动态工作流等特定功能才可用"
+    },
+    {
+      "id": "mcp_scope_project_file",
+      "class": "Capability",
+      "label": "项目级 MCP 配置 .mcp.json（团队共享与审批）",
+      "license_status": "configuration-documentation",
+      "summary": "项目根目录 .mcp.json 提交版本控制共享 MCP 配置；交互会话使用前需审批；-p、SDK、云会话与 bypassPermissions 场景跳过提示；claude mcp reset-project-choices 重置审批选择"
+    },
+    {
+      "id": "mcp_type_sdk_host",
+      "class": "Protocol",
+      "label": "type: sdk 进程内 Server（仅 SDK 宿主应用可注册）",
+      "license_status": "configuration-documentation",
+      "summary": ".mcp.json / ~/.claude.json / 设置中的 sdk 类型条目仅 Agent SDK 或桌面等宿主应用可注册；CLI 读取时跳过并报告跳过原因"
+    },
+    {
+      "id": "mcp_provenance_source",
+      "class": "Capability",
+      "label": "MCP Server 来源 provenance（plugin/sdk/user/project 等）",
+      "license_status": "capability-derived",
+      "summary": "PreToolUse 输入 mcp_server.source 标注服务器定义来源；信任决策基于 source 而非名称或 mcp__server__ 前缀；未识别来源按 McpServerProvenance 保守处理"
+    },
+    {
+      "id": "mcp_managed_config",
+      "class": "Capability",
+      "label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "license_status": "configuration-documentation",
+      "summary": "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示"
+    },
+    {
+      "id": "cli_cmd_update",
+      "class": "Capability",
+      "label": "claude update 版本更新命令",
+      "license_status": "configuration-documentation",
+      "summary": "把 CLI 更新到最新版本；独立于会话内运行，属于 CLI 自维护命令族"
+    },
+    {
+      "id": "cli_cmd_install",
+      "class": "Capability",
+      "label": "claude install [version] 原生二进制安装/重装",
+      "license_status": "configuration-documentation",
+      "summary": "安装或重装原生二进制；可指定版本号、stable 或 latest"
+    },
+    {
+      "id": "cli_cmd_auth_login",
+      "class": "Capability",
+      "label": "claude auth login 登录命令（--email/--sso/--console）",
+      "license_status": "configuration-documentation",
+      "summary": "登录 Anthropic 账户；--email 预填邮箱，--sso 强制 SSO，--console 以 Console API 用量计费而非订阅"
+    },
+    {
+      "id": "cli_cmd_auth_logout",
+      "class": "Capability",
+      "label": "claude auth logout 登出命令",
+      "license_status": "configuration-documentation",
+      "summary": "从当前 Anthropic 账户登出；与 auth status 同属认证命令族"
+    },
+    {
+      "id": "cli_cmd_auth_status",
+      "class": "Capability",
+      "label": "claude auth status 认证状态 JSON 查询",
+      "license_status": "configuration-documentation",
+      "summary": "输出认证状态 JSON；--text 人类可读；已登录退出码 0，否则 1；authMethod 取值 none/claude.ai/oauth_token/api_key/api_key_helper/third_party"
+    },
+    {
+      "id": "cli_cmd_agents_view",
+      "class": "Capability",
+      "label": "claude agents 代理视图（后台会话监控与派发）",
+      "license_status": "configuration-documentation",
+      "summary": "打开 agent view 监控并派发并行后台会话；--cwd 过滤目录，--json 输出脚本可读数组，--all 含已完成会话；可传权限模式/模型/effort/agent 默认值"
+    },
+    {
+      "id": "cli_cmd_attach",
+      "class": "Capability",
+      "label": "claude attach 附加到后台会话",
+      "license_status": "configuration-documentation",
+      "summary": "在当前终端接入指定后台会话；可按会话 ID 或部分名称匹配"
+    },
+    {
+      "id": "cli_cmd_auto_mode_defaults",
+      "class": "Capability",
+      "label": "claude auto-mode defaults 内置分类规则导出",
+      "license_status": "configuration-documentation",
+      "summary": "打印 auto mode 内置分类器规则 JSON；--label 按前缀过滤；auto-mode config 查看叠加设置后的有效配置"
+    },
+    {
+      "id": "cli_cmd_auto_mode_reset",
+      "class": "Capability",
+      "label": "claude auto-mode reset 分类配置重置",
+      "license_status": "configuration-documentation",
+      "summary": "从用户设置文件移除 autoMode 段恢复默认；需确认，-y 跳过；托管设置与 --settings 规则仍生效"
+    },
+    {
+      "id": "cli_cmd_daemon_logs",
+      "class": "Capability",
+      "label": "claude daemon logs 后台监督进程日志跟随",
+      "license_status": "configuration-documentation",
+      "summary": "跟踪 ~/.claude/daemon.log 后台会话监督进程日志，新行实时输出，Ctrl+C 停止"
+    },
+    {
+      "id": "cli_cmd_daemon_run",
+      "class": "Capability",
+      "label": "claude daemon run 前台运行监督进程",
+      "license_status": "configuration-documentation",
+      "summary": "在当前终端前台运行后台会话监督进程并打印日志"
+    },
+    {
+      "id": "cli_cmd_daemon_status",
+      "class": "Capability",
+      "label": "claude daemon status 监督进程状态诊断",
+      "license_status": "configuration-documentation",
+      "summary": "输出监督进程状态、版本、socket 目录与 worker 数量；未运行退出码 1"
+    },
+    {
+      "id": "cli_cmd_daemon_stop",
+      "class": "Capability",
+      "label": "claude daemon stop 停止监督进程",
+      "license_status": "configuration-documentation",
+      "summary": "停止监督进程及其托管会话；--keep-workers 保留后台会话供下一监督进程重连；--any 确认停止按需监督进程"
+    },
+    {
+      "id": "cli_cmd_doctor",
+      "class": "Capability",
+      "label": "claude doctor 安装与设置只读诊断",
+      "license_status": "configuration-documentation",
+      "summary": "不启动会话即打印安装健康、设置文件校验错误、Remote Control 资格；会话内可修复的检查对应 /doctor"
+    },
+    {
+      "id": "cli_cmd_import",
+      "class": "Capability",
+      "label": "claude import 跨代理配置导入",
+      "license_status": "configuration-documentation",
+      "summary": "启动交互会话运行 /import，把其他编码代理的配置迁入；支持 --dry-run 与 --yes；部分云平台与关闭特性拉取时不可用"
+    },
+    {
+      "id": "cli_cmd_logs",
+      "class": "Capability",
+      "label": "claude logs 后台会话近期输出查询",
+      "license_status": "configuration-documentation",
+      "summary": "打印指定后台会话的近期输出；可按 ID 或部分名称定位"
+    },
+    {
+      "id": "cli_cmd_mcp_login",
+      "class": "Capability",
+      "label": "claude mcp login MCP Server OAuth 登录",
+      "license_status": "configuration-documentation",
+      "summary": "不打开交互 /mcp 面板运行指定 Server 的 OAuth 流程；覆盖 HTTP/SSE/claude.ai 连接器；--no-browser 在 SSH 下输出授权 URL"
+    },
+    {
+      "id": "cli_cmd_mcp_logout",
+      "class": "Capability",
+      "label": "claude mcp logout 清除 MCP Server OAuth 凭证",
+      "license_status": "configuration-documentation",
+      "summary": "清除指定 MCP Server 已存储的 OAuth 凭证"
+    },
+    {
+      "id": "cli_cmd_respawn",
+      "class": "Capability",
+      "label": "claude respawn 重启后台会话",
+      "license_status": "configuration-documentation",
+      "summary": "重启运行中或已停止的后台会话并保留对话；--all 重启全部运行中会话，用于加载更新后的二进制"
+    },
+    {
+      "id": "cli_cmd_stop",
+      "class": "Capability",
+      "label": "claude stop / kill 停止后台会话",
+      "license_status": "configuration-documentation",
+      "summary": "停止指定后台会话；kill 为别名"
+    },
+    {
+      "id": "cli_cmd_self_hosted_runner",
+      "class": "Capability",
+      "label": "claude self-hosted-runner 自托管环境注册进程",
+      "license_status": "configuration-documentation",
+      "summary": "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner"
+    },
+    {
+      "id": "cli_cmd_setup_token",
+      "class": "Capability",
+      "label": "claude setup-token CI/脚本长生命周期令牌生成",
+      "license_status": "configuration-documentation",
+      "summary": "生成供 CI 与脚本使用的长生命周期 OAuth 令牌；令牌打印到终端不落盘；需 Claude 订阅"
+    },
+    {
+      "id": "cli_cmd_ultrareview",
+      "class": "Capability",
+      "label": "claude ultrareview 非交互代码审查",
+      "license_status": "configuration-documentation",
+      "summary": "非交互运行 ultrareview；发现打印到 stdout，成功退出 0 失败 1；--json 原始载荷，--timeout 覆盖默认 45 分钟，--post 把结论发到 PR"
+    },
+    {
+      "id": "cli_cmd_gateway",
+      "class": "Capability",
+      "label": "claude gateway 自托管 Claude apps 网关服务",
+      "license_status": "configuration-documentation",
+      "summary": "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml"
+    },
+    {
+      "id": "wf_find_relevant_code",
+      "class": "Capability",
+      "label": "定位相关代码（探索式窄化提问流程）",
+      "license_status": "configuration-documentation",
+      "summary": "先宽后窄的探索流程：概览问题切入，再针对架构模式、数据模型、认证等具体区域深挖；请求项目术语表"
+    },
+    {
+      "id": "wf_notes_noncode_folder",
+      "class": "Capability",
+      "label": "笔记与非代码目录工作流",
+      "license_status": "configuration-documentation",
+      "summary": "Claude Code 可在笔记库、文档目录或 Markdown 集合中搜索、编辑、重组；.claude/ 目录与其他工具配置目录并存无冲突；文件每次工具调用时新鲜读取"
+    },
+    {
+      "id": "wf_schedule_options",
+      "class": "Capability",
+      "label": "定时任务四类落点选择（云端/桌面/CI/会话内 loop）",
+      "license_status": "configuration-documentation",
+      "summary": "按运行位置选择：Cloud scheduled tasks 设备关机仍运行；Desktop scheduled tasks 访问本地文件；GitHub Actions 绑定仓库事件；/loop 在当前 CLI 会话内轮询，--resume/--continue 恢复未过期固定间隔循环"
+    },
+    {
+      "id": "cfg_managed_restrictive_exceptions",
+      "class": "Capability",
+      "label": "托管优先级例外：限制性值覆盖托管设置",
+      "license_status": "configuration-documentation",
+      "summary": "少数限制类键允许更低作用域的限制性值覆盖托管设置，如禁用连接器、关闭 Artifact、隔离对等机器、阻断工作目录外读写、denyInsteadOfPrompting；版本要求按各键记录"
+    },
+    {
+      "id": "perm_bare_tool_removal",
+      "class": "PermissionMode",
+      "label": "裸工具名 Deny：整工具移出上下文",
+      "license_status": "capability-derived",
+      "summary": "裸工具名如 Bash 的 Deny 规则把工具从模型上下文整体移除；会话中途加入则下一工具调用即不可用；作用域规则 Bash(rm *) 保留工具仅拦截匹配调用；EndConversation 例外不能被移除"
+    },
+    {
+      "id": "perm_workspace_trust",
+      "class": "PermissionMode",
+      "label": "工作区信任对话框与 allow 规则生效前提",
+      "license_status": "capability-derived",
+      "summary": "项目 .claude/settings.json 的 allow 规则与 additionalDirectories 须先接受工作区信任；deny/ask 不受信任影响；仓库内信任按 git 根键定，worktree 用主检出根；非交互 -p 与 SDK 会话不弹对话框"
+    },
+    {
+      "id": "perm_protected_paths",
+      "class": "SecurityBoundary",
+      "label": "受保护路径（.git / .claude 目录）写入限制",
+      "license_status": "capability-derived",
+      "summary": "bypassPermissions 模式跳过审批提示，但受保护路径仍属隔离范围；规则由客户端强制而非模型指令，CLAUDE.md 提示不能改变允许范围"
+    },
+    {
+      "id": "perm_hook_block_overrides",
+      "class": "PermissionMode",
+      "label": "阻塞型 Hook 优先于 Allow 规则",
+      "license_status": "configuration-documentation",
+      "summary": "PreToolUse Hook 退出码 2 在权限规则求值前阻止工具调用；即使存在 allow 规则，阻塞 Hook 仍生效；可配合 Bash allow 清单与 Hook 拒绝特定命令"
+    },
+    {
+      "id": "perm_rule_no_match_warning",
+      "class": "PermissionMode",
+      "label": "未匹配已知工具的规则启动告警",
+      "license_status": "configuration-documentation",
+      "summary": "Deny/Ask 规则工具名匹配不到已知工具时启动告警以捕捉拼写错误；含 _ 或 * 的工具名以及已被移除的工具名豁免检查"
+    },
+    {
+      "id": "team_experimental_flag",
+      "class": "Capability",
+      "label": "Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS",
+      "license_status": "configuration-documentation",
+      "summary": "团队协作默认关闭；settings.json env 或环境变量置 1 启用；启用后 Claude 自行命名的子代理可能以 teammate 形式启动；teammate 派生须交互会话，-p 非交互与 Agent SDK 不派生队友"
+    },
+    {
+      "id": "team_panel_ui",
+      "class": "Capability",
+      "label": "代理面板：队友选择/消息/空闲折叠显示",
+      "license_status": "configuration-documentation",
+      "summary": "主会话终端代理面板列出队友；上下箭头选择、Enter 打开 transcript 并直接发消息、Esc 清除选择或中断当前回合；空闲队友超过三个折叠为计数行；全部空闲 30 秒后隐藏"
+    },
+    {
+      "id": "team_task_claim_mode",
+      "class": "Capability",
+      "label": "任务分派模式：Lead 指派与队友自认领",
+      "license_status": "configuration-documentation",
+      "summary": "Lead 显式指派任务；队友完成后可自行认领下一个未分配、未阻塞任务；无 Task 工具的代理改用消息协调；依赖任务在前置完成后自动解除阻塞"
+    },
+    {
+      "id": "team_mailbox_validation",
+      "class": "Capability",
+      "label": "Mailbox 条目格式校验与写失败语义",
+      "license_status": "configuration-documentation",
+      "summary": "邮箱为 JSON 文件；读取时校验条目格式，不符条目报错并剔除、有效消息照常投递；收件邮箱文件写成功才记为已发送，写失败（磁盘满/目录不可写）发件代理收到错误且消息未送达"
+    },
+    {
+      "id": "team_storage_layout",
+      "class": "Capability",
+      "label": "团队本地存储布局：config.json 与 tasks 目录",
+      "license_status": "configuration-documentation",
+      "summary": "团队配置 ~/.claude/teams/{team-name}/config.json（会话结束移除，含成员名称与 agent id，Lead 类型为 team-lead）；任务列表 ~/.claude/tasks/{team-name}/ 会话结束后留盘，保留期受 cleanupPeriodDays 控制；无项目级团队配置文件"
+    },
+    {
+      "id": "wf_pr_session_link",
+      "class": "Capability",
+      "label": "会话与 PR 关联及 --from-pr 恢复",
+      "license_status": "configuration-documentation",
+      "summary": "gh pr create / glab mr create 或处理已有 PR 时会话链接到 PR；claude --from-pr <number> 打开筛选到该 PR 关联会话的选择器，也可在 /resume 选择器粘贴 PR URL"
+    },
+    {
+      "id": "wf_file_mention",
+      "class": "Capability",
+      "label": "@ 文件/目录/MCP 资源引用语法与限制",
+      "license_status": "configuration-documentation",
+      "summary": "@ 前缀把文件内容纳入对话（Read 默认 25000 token，大于 256KB 文本不纳入）；目录引用仅列文件清单；同时带上文件目录及父目录 CLAUDE.md；CLAUDE_CODE_DISABLE_FILE_MENTIONS=1 可关闭内容注入；@ 引用不触发 PreToolUse Hook"
+    },
+    {
+      "id": "wf_spawn_model_choice",
+      "class": "Capability",
+      "label": "队友模型选择优先级（派生提示指定优先）",
+      "license_status": "configuration-documentation",
+      "summary": "队友模型按派生提示中为该队友指定的模型最先适用；其余按子代理模型解析顺序；可在派生指令中直接指定每个队友使用的模型"
+    },
+    {
+      "id": "mcp_connection_status",
+      "class": "Protocol",
+      "label": "MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）",
+      "license_status": "configuration-documentation",
+      "summary": "mcp list 状态覆盖：已连接、工具拉取失败、需认证、连接失败/错误、待项目审批、项目内禁用、组织托管策略阻止；每种状态对应不同排查入口"
+    },
+    {
+      "id": "mcp_server_scope",
+      "class": "Protocol",
+      "label": "MCP Server 注册作用域（local/project/user）与配置文件",
+      "license_status": "configuration-documentation",
+      "summary": "mcp add 默认 local 配置（当前项目当前用户）；user 作用域一次注册供全部项目；项目级 .mcp.json 随仓库提交，首次见到需用户审批；审批选择可经 mcp reset-project-choices 重置"
+    },
+    {
+      "id": "mcp_oauth_signin",
+      "class": "Protocol",
+      "label": "MCP OAuth 浏览器登录流程与静态 Token Header 备选",
+      "license_status": "configuration-documentation",
+      "summary": "托管服务经 /mcp 面板 Authenticate 触发浏览器 OAuth 授权；静态 Token 认证在 add 时以 --header Authorization Bearer 传入；登录失败或浏览器未打开走排查流程"
+    },
+    {
+      "id": "feat_gateway_bedrock_role",
+      "class": "ModelService",
+      "label": "网关 Bedrock assume_role 跨账号 IAM 角色",
+      "license_status": "capability-derived",
+      "summary": "Claude apps gateway Bedrock 上游经 STS 假定 IAM 角色调用 Bedrock，可跨 AWS 账号；可选每开发者一个会话"
+    },
+    {
+      "id": "feat_gateway_guardrail",
+      "class": "ModelService",
+      "label": "网关 Bedrock 上游 guardrail {id,version} 绑定",
+      "license_status": "capability-derived",
+      "summary": "对每条经上游发出的请求套用 Amazon Bedrock guardrail；须对所有 Bedrock 上游统一设置或全部不设"
+    },
+    {
+      "id": "feat_commit_attribution_off",
+      "class": "Capability",
+      "label": "settings attribution:false 隐藏提交与 PR 署名",
+      "license_status": "configuration-documentation",
+      "summary": "settings.json 中 attribution 置 false 隐藏所有提交和 PR 署名；旧版 CLI 会跳过含该对象的设置文件，跨版本共享文件时保留对象形式"
+    },
+    {
+      "id": "feat_fast_mode_remote",
+      "class": "Capability",
+      "label": "Remote 会话 Fast mode（host 设置或 /fast）",
+      "license_status": "capability-derived",
+      "summary": "云端与自托管 runner 的远程会话支持快速模式；主机 fast-mode 设置或会话内 /fast 在组织允许时生效；关闭与组织禁用状态有独立反馈路径"
+    },
+    {
+      "id": "feat_plugin_eval",
+      "class": "Capability",
+      "label": "claude plugin eval 插件评测套件运行",
+      "license_status": "configuration-documentation",
+      "summary": "运行插件 eval 测试套件并得到可复现的评分结果，输出 JSON 与 HTML 报告"
+    },
+    {
+      "id": "feat_output_style",
+      "class": "Capability",
+      "label": "/output-style 输出风格列表与切换",
+      "license_status": "configuration-documentation",
+      "summary": "列出并切换输出风格；支持 Remote Control 以及云端和其他无头会话"
+    },
+    {
+      "id": "feat_bash_edit_diff",
+      "class": "Capability",
+      "label": "Bash 工具结果附带文件改动 diff（bashEditDiffEnabled）",
+      "license_status": "configuration-documentation",
+      "summary": "Bash 命令处理文件编辑时，工具结果附带该命令改动文件的 diff；受 bashEditDiffEnabled 设置控制"
+    },
+    {
+      "id": "feat_otel_repo_attributes",
+      "class": "Capability",
+      "label": "OTel 指标事件仓库属性标记 OTEL_METRICS_INCLUDE_REPOSITORY",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量为 OpenTelemetry 指标与事件打上 vcs.* 仓库属性；提交事件在 OTEL_LOG_TOOL_DETAILS 下带 vcs.ref.head.* 属性"
+    },
+    {
+      "id": "feat_max_effort_level",
+      "class": "Capability",
+      "label": "maxEffortLevel 设置限制努力级别上限",
+      "license_status": "configuration-documentation",
+      "summary": "顶层或 modelSettings 内分模型设置；对所有提供商（含 Bedrock/Vertex/Foundry）限制 effort level 上限；用户仍可选更低级别"
+    },
+    {
+      "id": "feat_system_prompt_snapshot",
+      "class": "Capability",
+      "label": "--system-prompt-snapshot off 每请求新鲜渲染提示词",
+      "license_status": "configuration-documentation",
+      "summary": "关闭后每个请求重新渲染系统提示词，不复用会话记录的提示词；用于提示词文本迭代调试"
+    },
+    {
+      "id": "feat_per_command_allowed_domains",
+      "class": "PermissionMode",
+      "label": "自动模式沙箱命令级 allowed_domains",
+      "license_status": "configuration-documentation",
+      "summary": "Bash/PowerShell/Monitor 在带沙箱的自动模式下可按命令配置允许域名；命令所需主机单独评审并仅对该命令开放，其他主机拒绝"
+    },
+    {
+      "id": "feat_subagent_omit_claude_md",
+      "class": "Capability",
+      "label": "子代理 omitClaudeMd 跳过用户/项目/本地 CLAUDE.md",
+      "license_status": "configuration-documentation",
+      "summary": "agent frontmatter 与 --agents JSON 支持 omitClaudeMd；自定义与插件子代理运行时不加载用户、项目、本地 CLAUDE.md；托管策略文件仍加载"
+    },
+    {
+      "id": "surface_terminal_cli",
+      "class": "Surface",
+      "label": "Terminal CLI 终端命令行形态",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道"
+    },
+    {
+      "id": "install_native_script",
+      "class": "RepositoryArtifact",
+      "label": "原生安装脚本（install.sh / install.ps1 / install.cmd）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方推荐安装渠道；macOS/Linux/WSL 用 curl 脚本，Windows PowerShell 与 CMD 分别提供脚本；安装完成后 claude --version 校验"
+    },
+    {
+      "id": "install_homebrew",
+      "class": "RepositoryArtifact",
+      "label": "Homebrew 安装渠道（claude-code / claude-code@latest cask）",
+      "license_status": "third-party-package-manager",
+      "summary": "macOS 包管理器渠道；Homebrew 安装不自动更新，需 brew upgrade 手动升级；两个 cask 分别跟踪稳定与最新通道"
+    },
+    {
+      "id": "install_winget",
+      "class": "RepositoryArtifact",
+      "label": "WinGet 安装渠道（Anthropic.ClaudeCode）",
+      "license_status": "third-party-package-manager",
+      "summary": "Windows 包管理器渠道；WinGet 安装不自动更新，需 winget upgrade 定期获取功能与安全修复"
+    },
+    {
+      "id": "chan_teleport",
+      "class": "Channel",
+      "label": "--teleport 会话迁移（云端/移动端拉回终端）",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "在 Web 或移动 App 启动长任务后，用 claude --teleport 拉回终端继续；需要 claude.ai 订阅"
+    },
+    {
+      "id": "chan_desktop_handoff",
+      "class": "Channel",
+      "label": "/desktop 终端会话移交桌面应用",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "/desktop 将当前终端会话移交桌面应用做可视化 diff 评审；需要 claude.ai 订阅；macOS 与 x64 Windows 可用"
+    },
+    {
+      "id": "feat_third_party_provider",
+      "class": "Capability",
+      "label": "第三方模型提供商接入（Bedrock / Vertex / Foundry）",
+      "license_status": "configuration-documentation",
+      "summary": "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置"
+    },
+    {
+      "id": "chan_telegram",
+      "class": "Channel",
+      "label": "Telegram 频道插件",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方研究预览频道插件；DM 按发送者白名单准入，配对码完成 bootstrap；经 --channels 启用"
+    },
+    {
+      "id": "chan_discord",
+      "class": "Channel",
+      "label": "Discord 频道插件",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方研究预览频道插件；DM 白名单配对；启动命令 claude --channels plugin:discord@claude-plugins-official"
+    },
+    {
+      "id": "chan_imessage",
+      "class": "Channel",
+      "label": "iMessage 频道插件",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方研究预览频道插件；给自己发消息自动绕过准入，其他联系人经 /imessage:access allow 添加"
+    },
+    {
+      "id": "chan_fakechat",
+      "class": "Channel",
+      "label": "Fakechat 本地演示频道",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "官方演示频道，本地 localhost:8787 聊天 UI；无需认证与外部服务；用于频道机制联调"
+    },
+    {
+      "id": "chan_allowlist",
+      "class": "Capability",
+      "label": "频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins）",
+      "license_status": "configuration-documentation",
+      "summary": "channelsEnabled 为总开关；allowedChannelPlugins 可替换官方白名单，限定插件与 marketplace；Team/Enterprise 需 Owner 启用"
+    },
+    {
+      "id": "chan_permission_relay",
+      "class": "Capability",
+      "label": "频道权限提示远程转发（permission relay）",
+      "license_status": "configuration-documentation",
+      "summary": "声明该能力的频道可把离线期间的权限审批提示转发给远端，由白名单发送者批准或拒绝；未声明则会话暂停等待本地响应"
+    },
+    {
+      "id": "wf_cli_pipe",
+      "class": "Capability",
+      "label": "CLI 管道非交互批处理（-p 输入流串联）",
+      "license_status": "configuration-documentation",
+      "summary": "日志/git diff 经管道喂给 claude -p 做摘要、翻译、安全审查；用于 CI、pre-commit 与批量处理；支持输出格式与 fan-out 模式"
+    },
+    {
+      "id": "wf_disable_file_mentions",
+      "class": "Capability",
+      "label": "@ 文件引用关闭开关（CLAUDE_CODE_DISABLE_FILE_MENTIONS）",
+      "license_status": "configuration-documentation",
+      "summary": "置 1 后 @ 文件/目录引用不再带入内容与目录清单，仅传路径由文件工具读取；v2.1.299+；配合 Read deny 规则控制读取范围"
+    },
+    {
+      "id": "wf_self_capability_qa",
+      "class": "Capability",
+      "label": "基于文档的自身能力问答（/powerup 交互课程）",
+      "license_status": "capability-derived",
+      "summary": "Claude 可依据当前官方文档回答自身功能与限制；/powerup 提供带动画演示的交互式课程"
+    },
+    {
+      "id": "mcp_status_tools_fetch",
+      "class": "Capability",
+      "label": "MCP 状态：已连接但工具列表获取失败",
+      "license_status": "capability-derived",
+      "summary": "服务器连通但无法列出工具；经 claude mcp get <name> 查看错误详情"
+    },
+    {
+      "id": "mcp_status_disabled",
+      "class": "Capability",
+      "label": "MCP 状态：项目内禁用（disabledMcpServers）",
+      "license_status": "capability-derived",
+      "summary": "服务器被项目 disabledMcpServers 列表关闭；可经 /mcp 重新启用，无需移除配置"
+    },
+    {
+      "id": "mcp_status_blocked_policy",
+      "class": "Capability",
+      "label": "MCP 状态：被企业托管策略阻止",
+      "license_status": "capability-derived",
+      "summary": "组织策略封禁该服务器时不发起连接；需管理员确认策略来源"
+    },
+    {
+      "id": "mcp_cmd_remove",
+      "class": "Tool",
+      "label": "claude mcp remove 服务器移除命令",
+      "license_status": "capability-derived",
+      "summary": "实验结束后按名称从配置移除 MCP 服务器；与 add 命令对应"
+    },
+    {
+      "id": "mcp_reset_project_choices",
+      "class": "Tool",
+      "label": "claude mcp reset-project-choices 重置项目审批",
+      "license_status": "capability-derived",
+      "summary": "撤销已忽略的项目级服务器审批选择；重启会话后重新弹出批准提示"
+    },
+    {
+      "id": "mcp_config_fields",
+      "class": "Capability",
+      "label": "MCP 配置条目字段：HTTP url / stdio command+args",
+      "license_status": "configuration-documentation",
+      "summary": ".mcp.json 与 CLI 配置按类型区分字段：HTTP 服务器用 url 端点；stdio 服务器用 command 与 args 启动程序"
+    },
+    {
+      "id": "bp_claude_md_scope",
+      "class": "Capability",
+      "label": "CLAUDE.md 写入范围原则：只记录代码读不到的信息",
+      "license_status": "configuration-documentation",
+      "summary": "可从仓库代码找到且模型会主动查找的内容不写入；只保留会议决策、部署流程、测试环境变量、反复纠正过的规则等仓库外或难挖掘信息"
+    },
+    {
+      "id": "bp_prompt_specificity",
+      "class": "Capability",
+      "label": "具体提示词写法：文件、症状、验收标准前置",
+      "license_status": "configuration-documentation",
+      "summary": "提示词命名文件、描述症状、写明修复验收标准；偏好的方案选择也需前置说明；已有素材用 @ 文件、截图或管道输入直接交给模型"
+    },
+    {
+      "id": "bp_effort_control",
+      "class": "Capability",
+      "label": "推理强度由 effort level 控制，普通措辞不提升档位",
+      "license_status": "configuration-documentation",
+      "summary": "think step by step / be thorough 属普通提示文本，只在当前 effort 设定内微调；推理深度由 effort level 控制；ultrathink 可单轮请求更深推理而不改 effort 设定"
+    },
+    {
+      "id": "bp_worktree_include",
+      "class": "Capability",
+      "label": ".worktreeinclude 工作tree复制文件清单",
+      "license_status": "configuration-documentation",
+      "summary": "仓库根目录 .worktreeinclude（语法同 .gitignore）列出需复制到每个新建 worktree 的 gitignore 文件，如 .env；仅适合小文件，目录复制改用 worktree.symlinkDirectories 设置"
+    },
+    {
+      "id": "bp_batch_migrate",
+      "class": "Capability",
+      "label": "/batch 大规模机械改动拆分工作流",
+      "license_status": "capability-derived",
+      "summary": "跨多文件的大型机械改动由 /batch 拆为 5–30 个单元并先展示计划；批准后每个单元独立 worktree，分别开 PR 或汇报结果"
+    },
+    {
+      "id": "bp_init_command",
+      "class": "Tool",
+      "label": "/init 从代码库生成初始 CLAUDE.md",
+      "license_status": "capability-derived",
+      "summary": "/init 依据仓库结构生成起始版 CLAUDE.md；后续工作以删减冗余行为主"
+    },
+    {
+      "id": "bp_btw_command",
+      "class": "Tool",
+      "label": "/btw 不入历史的快速问答",
+      "license_status": "capability-derived",
+      "summary": "/btw 回答一次性小问题，不向会话历史追加条目"
+    },
+    {
+      "id": "bp_context_all",
+      "class": "Tool",
+      "label": "/context all 确认已加载指令文件",
+      "license_status": "capability-derived",
+      "summary": "会话内 /context all 用于核对 CLAUDE.md 等指令文件是否已被模型加载"
+    },
+    {
+      "id": "plugin_manifest",
+      "class": "Plugin",
+      "label": "插件清单 .claude-plugin/plugin.json",
+      "license_status": "configuration-documentation",
+      "summary": "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体"
+    },
+    {
+      "id": "plugin_marketplace",
+      "class": "Plugin",
+      "label": "插件市场 marketplace.json 目录仓库",
+      "license_status": "configuration-documentation",
+      "summary": "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official"
+    },
+    {
+      "id": "plugin_tier",
+      "class": "SecurityBoundary",
+      "label": "市场分层：官方 / 社区 / 第三方",
+      "license_status": "configuration-documentation",
+      "summary": "官方与社区名称仅限 github.com/anthropics/ 仓库来源；其余均为第三方；插件以用户权限运行，安装前需审查信任与安全"
+    },
+    {
+      "id": "plugin_load_layers",
+      "class": "Capability",
+      "label": "插件加载三层：设置清单 / 磁盘缓存 / 会话加载",
+      "license_status": "configuration-documentation",
+      "summary": "设置记录已添加市场与启用插件；~/.claude/plugins/ 存放拉取安装内容；会话启动时加载或经重载生效；各层有优先级规则"
+    },
+    {
+      "id": "plugin_install_scope",
+      "class": "Capability",
+      "label": "插件安装作用域：用户 / 项目 / 本地",
+      "license_status": "configuration-documentation",
+      "summary": "用户级本机全部项目启用；项目级经提交的 .claude/settings.json 对仓库协作者启用，各自本机安装；本地级仅当前仓库对当前用户启用；云会话不加载本地设置中的插件"
+    },
+    {
+      "id": "plugin_footprint_context",
+      "class": "Capability",
+      "label": "插件上下文占用与用量计费",
+      "license_status": "capability-derived",
+      "summary": "启用插件的每个可自主调用 skill/agent/command，其名称与描述每轮进入上下文；对应 token 计入用量并压缩上下文空间；可在市场页或安装后查看占用，闲置插件可禁用"
+    },
+    {
+      "id": "bp_determinism_split",
+      "class": "Capability",
+      "label": "指令确定性分层：模型决策 vs harness 强制",
+      "license_status": "configuration-documentation",
+      "summary": "非确定性指令（prompt/CLAUDE.md/skill）由模型理解并遵循，无强制保证；确定性配置（Hook、deny 规则、托管设置）由 harness 每次强制执行"
+    },
+    {
+      "id": "bp_goal_condition",
+      "class": "Capability",
+      "label": "/goal 目标条件检查（独立模型逐轮校验完成条件）",
+      "license_status": "configuration-documentation",
+      "summary": "/goal 设定完成条件，独立模型在每轮后对照会话校验；未满足则继续运行，主要用于后台长任务防止带进度摘要提前结束"
+    },
+    {
+      "id": "bp_stop_hook_enforce",
+      "class": "Capability",
+      "label": "Stop Hook 强制收尾检查（退出码 2 送回继续）",
+      "license_status": "configuration-documentation",
+      "summary": "Claude 试图结束回合时运行 Stop Hook 脚本；脚本退出码 2 把 Claude 送回继续工作；由 harness 强制执行，直到检查通过或达到阻塞上限"
+    },
+    {
+      "id": "bp_code_review_subagent",
+      "class": "Capability",
+      "label": "/code-review 独立子代理评审（未见对话历史）",
+      "license_status": "configuration-documentation",
+      "summary": "在全新子代理中评审 diff，未见过产生代码的推理过程，不受既有思路影响；属于独立审查而非任务委派"
+    },
+    {
+      "id": "bp_unattended_precheck",
+      "class": "Capability",
+      "label": "无人值守运行五项前置检查",
+      "license_status": "configuration-documentation",
+      "summary": "放开任务前确认：完成标准明确、可自检、可触范围受限、有停止上限（max-turns/max-budget）、结果去向与人工审批人；对应后台长任务风险控制"
+    },
+    {
+      "id": "bp_turn_budget",
+      "class": "Capability",
+      "label": "回合数与花费上限（--max-turns / --max-budget-usd / spend limit）",
+      "license_status": "configuration-documentation",
+      "summary": "非交互运行可设置回合上限与美元预算上限，配合托管花费限额；作为无人值守任务的停止边界"
+    },
+    {
+      "id": "bp_ultrathink_turn",
+      "class": "Capability",
+      "label": "ultrathink 单回合深度推理提示词",
+      "license_status": "configuration-documentation",
+      "summary": "仅作用于当前单回合的深度推理，不改变全局 effort 设置；与 /effort 级别控制区分"
+    },
+    {
+      "id": "bp_self_check_passfail",
+      "class": "Capability",
+      "label": "可运行的 pass/fail 自检闭环（测试/构建退出码/lint/截图比对）",
+      "license_status": "configuration-documentation",
+      "summary": "给 Claude 可读取结果的可执行检查（测试、构建退出码、linter、fixture diff、截图比对）；Claude 自行修复后复跑，无需人工盯守"
+    },
+    {
+      "id": "chan_claude_slack",
+      "class": "Channel",
+      "label": "Claude in Slack：频道/线程 @Claude 触发云会话",
+      "license_status": "capability-derived",
+      "summary": "在团队频道或线程中 @Claude 提及，由云端会话派生任务；与本地 Channels 推送、Remote Control、普通 MCP Server 场景区分"
+    },
+    {
+      "id": "chan_permission_relay_gate",
+      "class": "Channel",
+      "label": "Channel 权限转发受发送者白名单门禁约束",
+      "license_status": "configuration-documentation",
+      "summary": "声明权限转发能力的频道，可代批/代拒工具调用；仅白名单内可信发送者拥有该权限；白名单由配对码审批或 handle 授权建立"
+    },
+    {
+      "id": "chan_managed_enable",
+      "class": "Channel",
+      "label": "Channels 托管开关与允许插件清单（channelsEnabled / allowedChannelPlugins）",
+      "license_status": "configuration-documentation",
+      "summary": "Team/Enterprise 与托管组织可经 channelsEnabled 控制可用性；allowedChannelPlugins 替换默认官方白名单，限定插件与市场来源"
+    },
+    {
+      "id": "chan_dev_flag",
+      "class": "Channel",
+      "label": "开发频道加载标志 --dangerously-load-development-channels",
+      "license_status": "configuration-documentation",
+      "summary": "研究预览期用于测试自建频道；接受 plugin:<name>@<marketplace> 或 server:<name> 形式；预览期 --channels 与该标志不显示在 claude --help"
+    },
+    {
+      "id": "chan_webhook_receiver",
+      "class": "Capability",
+      "label": "频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话",
+      "license_status": "capability-derived",
+      "summary": "外部服务 webhook 到达已打开本地文件与调试记忆的运行中会话；区别于普通 MCP Server 的按需查询，频道主动推送事件"
+    },
+    {
+      "id": "chan_pairing_code",
+      "class": "Channel",
+      "label": "频道配对码流程（Telegram/Discord 私信配对后加入白名单）",
+      "license_status": "configuration-documentation",
+      "summary": "先给 bot 发消息获得配对码，会话内审批通过后发送者 ID 进入白名单；iMessage 自发消息绕过门禁，其他联系人按 handle 授权"
+    },
+    {
+      "id": "mem_custom_directory",
+      "class": "MemoryFile",
+      "label": "autoMemoryDirectory 自定义记忆目录设置",
+      "license_status": "configuration-documentation",
+      "summary": "settings.json 经 autoMemoryDirectory 指定记忆目录，取值须绝对路径或 ~/ 开头；项目级设置在工作区信任规则下生效；blockReadsOutsideWorkingDirectories 开启时不加载仓库设置所选目录"
+    },
+    {
+      "id": "mem_toggle_scope",
+      "class": "MemoryFile",
+      "label": "Auto Memory 开关作用域与限制（/memory 切换 / autoMemoryEnabled / 环境变量）",
+      "license_status": "configuration-documentation",
+      "summary": "本地会话默认开启；自托管环境默认关闭；后台会话与被 Claude 会话派生的子会话内无法重新开启；/memory 切换写入用户设置，也可按项目关闭或经 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 禁用"
+    },
+    {
+      "id": "mem_project_instructions_mode",
+      "class": "MemoryFile",
+      "label": "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）",
+      "license_status": "configuration-documentation",
+      "summary": "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围"
+    },
+    {
+      "id": "mem_symlink_import",
+      "class": "MemoryFile",
+      "label": "CLAUDE.md 引用 AGENTS.md：@ 导入与符号链接约束",
+      "license_status": "configuration-documentation",
+      "summary": "CLAUDE.md 内 @AGENTS.md 先读导入文件再读其余指令；符号链接方案下 Edit/Write 拒绝穿链接写入；Windows 克隆场景建议使用导入而非链接"
+    },
+    {
+      "id": "wf_powerup_lesson",
+      "class": "Capability",
+      "label": "/powerup 交互式功能演示课程",
+      "license_status": "configuration-documentation",
+      "summary": "运行 /powerup 打开带动画演示的交互教学，展示 Claude Code 功能用法；区别于基于文档的自身能力问答"
+    },
+    {
+      "id": "wf_monorepo_overview",
+      "class": "Capability",
+      "label": "Monorepo / 大型仓库概览流程",
+      "license_status": "configuration-documentation",
+      "summary": "大型代码库先取高层概览，再按子目录窄化提问；项目词汇表与编码约定单独询问；大型仓库配置见官方 monorepos 子页（本轮不可达未入库细节）"
+    },
+    {
+      "id": "wf_bug_repro_trace",
+      "class": "Capability",
+      "label": "错误复现与堆栈追踪工作流",
+      "license_status": "configuration-documentation",
+      "summary": "修复 Bug 时先提供复现命令与堆栈、复现步骤、间歇性或稳定特征；再由 Claude 给修复建议并落盘验证"
+    },
+    {
+      "id": "wf_refactor_incremental",
+      "class": "Capability",
+      "label": "小步可测重构工作流",
+      "license_status": "configuration-documentation",
+      "summary": "识别旧 API → 给现代模式建议 → 保持行为兼容地改动 → 跑测试验证；重构以小而可测的增量推进"
+    },
+    {
+      "id": "wf_test_edge_cases",
+      "class": "Capability",
+      "label": "边界条件测试补全工作流",
+      "license_status": "configuration-documentation",
+      "summary": "定位未覆盖函数 → 生成测试脚手架 → 补错误条件、边界值、异常输入等边界用例；测试风格沿用项目既有框架与断言模式"
+    },
+    {
+      "id": "wf_pr_glab_mr",
+      "class": "Capability",
+      "label": "GitLab MR 创建（glab mr create）",
+      "license_status": "configuration-documentation",
+      "summary": "除 gh pr create 外，Claude 也可经 glab mr create 创建 GitLab MR；会话与 PR/MR 关联后可凭编号或 URL 在选择器中恢复"
+    },
+    {
+      "id": "wf_attach_image_modes",
+      "class": "Capability",
+      "label": "图片上下文三种附加方式",
+      "license_status": "configuration-documentation",
+      "summary": "拖拽到窗口、CLI 粘贴（Ctrl+V；Windows/WSL 为 Alt+V）、直接给图片路径；会话内可附多张图片作为视觉上下文"
+    },
+    {
+      "id": "wf_docs_style",
+      "class": "Capability",
+      "label": "文档补全风格指定工作流",
+      "license_status": "configuration-documentation",
+      "summary": "补文档时指定风格（JSDoc/docstrings 等）、要求示例、优先覆盖公开 API、接口与复杂逻辑；先识别未文档化代码再生成并核对"
+    },
+    {
+      "id": "set_env_block",
+      "class": "Capability",
+      "label": "设置文件 env 块（普通键，走优先级栈）",
+      "license_status": "configuration-documentation",
+      "summary": "settings 文件内 env 块是普通设置键，按托管 > 命令行 > 项目本地 > 共享项目 > 用户的优先级栈处理；与独立环境变量配对规则不同"
+    },
+    {
+      "id": "set_env_var_pair",
+      "class": "Capability",
+      "label": "环境变量与设置键配对覆盖规则",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量不在优先级栈层级内；成对存在时按配对规则判定：如 ANTHROPIC_MODEL 覆盖任何文件的 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置 model 时生效"
+    },
+    {
+      "id": "set_except_disable_connectors",
+      "class": "Capability",
+      "label": "托管优先级例外：disableClaudeAiConnectors",
+      "license_status": "configuration-documentation",
+      "summary": "安全敏感例外键：任意作用域 true 可覆盖托管 false；同类例外含 isolatePeerMachines、读写目录阻断、denyInsteadOfPrompting、autoMode.classifyAllShell、maxEffortLevel 最低上限等"
+    },
+    {
+      "id": "set_managed_model_lock",
+      "class": "Capability",
+      "label": "托管模型锁定 availableModels / deniedModels",
+      "license_status": "configuration-documentation",
+      "summary": "托管 model 只是起始默认值，锁定由 availableModels 与 deniedModels 承担；托管清单生效时用户/项目/本地追加条目被忽略，非托管作用域数组照常合并"
+    },
+    {
+      "id": "set_provider_host_override",
+      "class": "Capability",
+      "label": "宿主嵌入应用模型配置覆盖（PROVIDER_MANAGED_BY_HOST）",
+      "license_status": "configuration-documentation",
+      "summary": "嵌入 Claude Code 的应用设置 CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST 后，其模型配置覆盖各托管来源的 model/fallbackModel/modelPicker/modelOverrides 及托管 env 块内模型选择变量"
+    },
+    {
+      "id": "set_config_global_file",
+      "class": "Capability",
+      "label": "~/.claude.json 全局自持状态文件",
+      "license_status": "configuration-documentation",
+      "summary": "Claude Code 自行写入的第五个文件，不需用户编辑；存放账户信息、MCP 配置、项目级信任决策等状态与 /config 写入的全局配置键"
+    },
+    {
+      "id": "set_key_isolate_peer_machines",
+      "class": "Capability",
+      "label": "isolatePeerMachines 跨机器会话隔离提示",
+      "license_status": "configuration-documentation",
+      "summary": "另一台机器上的会话向本机发消息前先询问；作用域 Any file；属代理/会话/worktree 分组"
+    },
+    {
+      "id": "set_key_language",
+      "class": "Capability",
+      "label": "language 响应语言设置键",
+      "license_status": "configuration-documentation",
+      "summary": "让 Claude 以非英语语言回复；作用域 Any file；模型与响应分组"
+    },
+    {
+      "id": "set_key_theme",
+      "class": "Capability",
+      "label": "theme 界面颜色主题键",
+      "license_status": "configuration-documentation",
+      "summary": "auto/dark/light/色盲友好/ANSI/自定义主题；自定义主题来自 ~/.claude/themes 或插件；作用域 Any file"
+    },
+    {
+      "id": "set_key_time_format",
+      "class": "Capability",
+      "label": "timeFormat 界面时间格式键",
+      "license_status": "configuration-documentation",
+      "summary": "12/24 小时制、UTC 或 strftime 模式；作用域 Any file；界面与终端分组"
+    },
+    {
+      "id": "set_key_verbose",
+      "class": "Capability",
+      "label": "verbose 完整工具输出键",
+      "license_status": "configuration-documentation",
+      "summary": "true 时内联显示每次工具调用完整输入输出；默认折叠为摘要；viewMode 优先；可由 --verbose 单会话覆盖"
+    },
+    {
+      "id": "set_key_view_mode",
+      "class": "Capability",
+      "label": "viewMode 会话视图模式键",
+      "license_status": "configuration-documentation",
+      "summary": "default/verbose/focus 三种启动视图；粘性 /focus 选择与该键优先于 verbose"
+    },
+    {
+      "id": "set_key_editor_mode",
+      "class": "Capability",
+      "label": "editorMode 输入键绑定模式",
+      "license_status": "configuration-documentation",
+      "summary": "normal 标准绑定或 vim 模式（NORMAL/INSERT/VISUAL）；/config 中 Editor mode 写入用户设置"
+    },
+    {
+      "id": "set_key_skill_overrides",
+      "class": "Capability",
+      "label": "skillOverrides 技能可见性覆盖键",
+      "license_status": "configuration-documentation",
+      "summary": "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置"
+    },
+    {
+      "id": "set_key_sync_skills",
+      "class": "Capability",
+      "label": "syncClaudeAiSkills 账号技能同步开关",
+      "license_status": "configuration-documentation",
+      "summary": "false 停止下载 claude.ai 账号启用的同步技能并停止加载已同步副本；仅 honor false；作用域 User/local/managed"
+    },
+    {
+      "id": "set_key_allowed_channel_plugins",
+      "class": "Capability",
+      "label": "allowedChannelPlugins 频道插件白名单键",
+      "license_status": "configuration-documentation",
+      "summary": "托管作用域；按 marketplace+plugin 限定可向会话推消息的频道插件；空数组阻断全部频道插件，开发频道除外"
+    },
+    {
+      "id": "set_key_blocked_marketplaces",
+      "class": "Capability",
+      "label": "blockedMarketplaces 插件市场屏蔽名单",
+      "license_status": "configuration-documentation",
+      "summary": "组织层面屏蔽插件市场来源；Claude Code 加载时检查该屏蔽列表"
+    },
+    {
+      "id": "set_key_model_settings_entry",
+      "class": "Capability",
+      "label": "modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow）",
+      "license_status": "configuration-documentation",
+      "summary": "按模型规范名映射 effortLevel、maxEffortLevel、autoCompactWindow；模型级条目优先于同文件顶层同名键；别名/日期后缀/[1m] 匹配同一条目"
+    },
+    {
+      "id": "wf_pr_review_refine",
+      "class": "Capability",
+      "label": "PR 描述完善与风险提示流程",
+      "license_status": "configuration-documentation",
+      "summary": "生成 PR 后可要求补充上下文与安全改进说明；提交前应人工评审并请 Claude 标出潜在风险与注意事项"
+    },
+    {
+      "id": "wf_image_drag_paste",
+      "class": "Capability",
+      "label": "图片拖放/粘贴/路径三种附加方式细节",
+      "license_status": "configuration-documentation",
+      "summary": "拖放入窗口、Ctrl+V（Windows/WSL Alt+V）粘贴、或提供图片路径；支持多图；引用链接 Cmd/Ctrl+Click 在查看器打开"
+    },
+    {
+      "id": "wf_mention_context_budget",
+      "class": "Capability",
+      "label": "@ 引用 token 预算与大小上限",
+      "license_status": "configuration-documentation",
+      "summary": "单文件在 Read 工具默认 25000 token 限额内纳入；大于 256KB 文本文件不纳入；目录引用只列文件清单不含内容；@ 引用附带目录及父目录 CLAUDE.md"
+    },
+    {
+      "id": "wf_mention_hook_gap",
+      "class": "Capability",
+      "label": "@ 引用不触发 PreToolUse Hook 的边界",
+      "license_status": "configuration-documentation",
+      "summary": "@ 直接纳入文件时不产生工具调用，PreToolUse Hook 不运行；需管控读取路径时用 Read deny 规则或关闭文件引用"
+    },
+    {
+      "id": "wf_plan_mode_toggle",
+      "class": "Capability",
+      "label": "计划模式会话内切换（Shift+Tab）",
+      "license_status": "configuration-documentation",
+      "summary": "除 --permission-mode plan 外，会话内按 Shift+Tab 循环到状态栏显示 plan mode on；批准前不写盘"
+    },
+    {
+      "id": "flag_debug",
+      "class": "Tool",
+      "label": "--debug / --debug-file 调试日志开关与日志路径",
+      "license_status": "capability-derived",
+      "summary": "--debug 按过滤器（如 mcp,startup）开启调试；--debug-file 指定日志文件路径并隐式开启调试，优先级高于 CLAUDE_CODE_DEBUG_LOGS_DIR"
+    },
+    {
+      "id": "flag_disable_slash",
+      "class": "Tool",
+      "label": "--disable-slash-commands 禁用技能与命令",
+      "license_status": "capability-derived",
+      "summary": "本次会话禁用全部 skills 与斜杠命令"
+    },
+    {
+      "id": "flag_environment",
+      "class": "Tool",
+      "label": "--environment 自托管云环境会话 ID",
+      "license_status": "capability-derived",
+      "summary": "在给定 ID（ccpool_ 前缀）的自托管环境上创建新云会话；v2.1.224 起可用，部分标志组合被拒绝"
+    },
+    {
+      "id": "flag_exclude_dynamic_prompt",
+      "class": "Tool",
+      "label": "--exclude-dynamic-system-prompt-sections 动态提示段外移",
+      "license_status": "capability-derived",
+      "summary": "把用户相关动态上下文（如记忆目录）从系统提示移入首条用户消息，提升跨用户/机器的提示缓存复用；仅默认系统提示生效，受 --system-prompt 覆盖"
+    },
+    {
+      "id": "flag_exec",
+      "class": "Tool",
+      "label": "--exec PTY 后台 shell 任务",
+      "license_status": "capability-derived",
+      "summary": "以 PTY 后台作业方式运行 shell 命令而不启动 Claude 会话；配合 --bg 从 shell 启动"
+    },
+    {
+      "id": "flag_forward_subagent_text",
+      "class": "Tool",
+      "label": "--forward-subagent-text 子代理文本与思考块转发",
+      "license_status": "capability-derived",
+      "summary": "在输出流中以 assistant/user 消息（带 parent_tool_use_id）转发子代理文本与思考块，可重建子代理 transcript；需 --print 与 stream-json；可用环境变量 CLAUDE_CODE_FORWARD_SUBAGENT_TEXT 开启"
+    },
+    {
+      "id": "flag_json_schema",
+      "class": "Tool",
+      "label": "--json-schema 结构化输出 JSON Schema",
+      "license_status": "capability-derived",
+      "summary": "为 print 模式结构化输出指定 JSON Schema；非法 schema 退出报错；format 关键字作为标注接受，不做客户端校验"
+    },
+    {
+      "id": "flag_maintenance",
+      "class": "Tool",
+      "label": "--maintenance 启动前维护 Hooks 运行",
+      "license_status": "capability-derived",
+      "summary": "print 模式下在会话前以 maintenance matcher 运行 Setup Hooks"
+    },
+    {
+      "id": "flag_max_budget",
+      "class": "Tool",
+      "label": "--max-budget-usd 花费上限（美元）",
+      "license_status": "capability-derived",
+      "summary": "print 模式 API 估算花费达到上限即停止；子代理花费计入上限；可能略超上限需留余量；恢复既有会话的历史总额不计入；v2.1.217 起强制执行停止后台子代理"
+    },
+    {
+      "id": "flag_max_turns",
+      "class": "Tool",
+      "label": "--max-turns 代理回合数上限",
+      "license_status": "capability-derived",
+      "summary": "print 模式限制代理回合数，默认不限；stream-json 下回合截止时仍排队的消息保留到下一回合并使用自身限额"
+    },
+    {
+      "id": "flag_no_chrome",
+      "class": "Tool",
+      "label": "--no-chrome 禁用 Chrome 浏览器集成",
+      "license_status": "capability-derived",
+      "summary": "本次会话关闭 Chrome 浏览器集成"
+    },
+    {
+      "id": "flag_permission_prompts",
+      "class": "Tool",
+      "label": "--permission-prompts 无人值守审批应答方式",
+      "license_status": "capability-derived",
+      "summary": "print 模式设置谁应答权限提示：默认 host 交给 SDK 宿主或 permission-prompt-tool；none 表示无人应答，提示改为拒绝；v2.1.259 起可用"
+    },
+    {
+      "id": "flag_plugin_dir",
+      "class": "Tool",
+      "label": "--plugin-dir 目录/zip 本地插件加载",
+      "license_status": "capability-derived",
+      "summary": "本次会话从目录、.zip 或插件文件夹加载插件；每个标志一个路径，可重复；文件夹形态需 v2.1.265 起"
+    },
+    {
+      "id": "flag_plugin_url",
+      "class": "Tool",
+      "label": "--plugin-url URL 插件归档加载",
+      "license_status": "capability-derived",
+      "summary": "本次会话从 URL 拉取插件 .zip；可重复标志或单值内空格分隔多个 URL"
+    },
+    {
+      "id": "flag_prompt_suggestions",
+      "class": "Tool",
+      "label": "--prompt-suggestions 预测下一条用户提示消息",
+      "license_status": "capability-derived",
+      "summary": "每个产生预测的回合输出 prompt_suggestion 消息；短对话可能不产生；需 --print、stream-json 与 --verbose"
+    },
+    {
+      "id": "setting_cross_session_inbound",
+      "class": "Capability",
+      "label": "crossSessionInbound 跨会话入站接收档位",
+      "license_status": "configuration-documentation",
+      "summary": "accept < hold < refuse 从严档位；项目/本地文件中更严的值覆盖托管、--settings 与用户值；非更严值被忽略"
+    },
+    {
+      "id": "setting_sync_ai_plugins",
+      "class": "Capability",
+      "label": "syncClaudeAiPlugins 与 claude.ai 插件同步开关",
+      "license_status": "configuration-documentation",
+      "summary": "false 可来自托管/--settings/用户/项目本地任一来源，覆盖托管 true；项目文件中的 false 被忽略"
+    },
+    {
+      "id": "setting_artifact_tool",
+      "class": "Capability",
+      "label": "enableArtifact / disableArtifact Artifact 工具开关",
+      "license_status": "configuration-documentation",
+      "summary": "false 或 disableArtifact:true 来自任一来源即关闭，且托管 true 无法重新打开；v2.1.242 起"
+    },
+    {
+      "id": "setting_block_reads_outside",
+      "class": "PermissionMode",
+      "label": "permissions.blockReadsOutsideWorkingDirectories 工作区外读阻断",
+      "license_status": "configuration-documentation",
+      "summary": "true 来自任一来源覆盖托管 false；v2.1.257 起"
+    },
+    {
+      "id": "setting_block_writes_outside",
+      "class": "PermissionMode",
+      "label": "permissions.blockWritesOutsideWorkingDirectories 工作区外写阻断",
+      "license_status": "configuration-documentation",
+      "summary": "true 来自任一来源覆盖托管 false；v2.1.314 起"
+    },
+    {
+      "id": "setting_deny_instead_prompting",
+      "class": "PermissionMode",
+      "label": "permissions.denyInsteadOfPrompting 拒绝替代提示",
+      "license_status": "configuration-documentation",
+      "summary": "true 来自用户设置或 --settings 覆盖托管 false；v2.1.319 起"
+    },
+    {
+      "id": "setting_auto_classify_all_shell",
+      "class": "Capability",
+      "label": "autoMode.classifyAllShell 全部 shell 命令分类开关",
+      "license_status": "configuration-documentation",
+      "summary": "true 来自用户设置或 --settings 覆盖托管 false"
+    },
+    {
+      "id": "setting_remote_control_startup",
+      "class": "Capability",
+      "label": "remoteControlAtStartup 启动时遥控连接开关",
+      "license_status": "configuration-documentation",
+      "summary": "false 来自项目/本地设置覆盖托管 true；项目或本地的 true 被忽略"
+    },
+    {
+      "id": "setting_use_auto_mode_plan",
+      "class": "Capability",
+      "label": "useAutoModeDuringPlan 计划模式内自动模式开关",
+      "license_status": "configuration-documentation",
+      "summary": "false 来自托管/--settings/用户/项目本地覆盖托管 true；项目文件中的 false 被忽略"
+    },
+    {
+      "id": "setting_advisor_model",
+      "class": "Capability",
+      "label": "advisorModel 服务端顾问模型配置",
+      "license_status": "configuration-documentation",
+      "summary": "--advisor 标志按会话覆盖该设置；取值可为别名 fable/opus/sonnet 或完整模型 ID；fable 需对应访问权限"
+    },
+    {
+      "id": "cloud_settings_scope",
+      "class": "Capability",
+      "label": "云会话设置可达范围规则",
+      "license_status": "configuration-documentation",
+      "summary": "项目内云线程不读取仓库 settings.json 的权限规则/hooks/env；多仓库托管环境只读 enabledPlugins 与 extraKnownMarketplaces；用户与项目本地设置不读；设备托管文件不达云会话，服务端托管设置可达"
+    },
+    {
+      "id": "cap_code_mode",
+      "class": "Capability",
+      "label": "Code Mode 代码模式（实验特性，JS 批量工具调用）",
+      "license_status": "capability-derived",
+      "summary": "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复"
+    },
+    {
+      "id": "code_mode_perm_review",
+      "class": "PermissionMode",
+      "label": "Code Mode 权限审查：分类器审查代码而非逐个工具调用",
+      "license_status": "capability-derived",
+      "summary": "auto/bypass 模式下分类器审查整段代码；运行时计算出的值（如搜索得到的路径）不可见；PreToolUse hook 可匹配 REPL 并从 tool_input.code 读取 JS；ask 规则可要求逐段代码审批"
+    },
+    {
+      "id": "code_mode_limits",
+      "class": "Capability",
+      "label": "Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝",
+      "license_status": "capability-derived",
+      "summary": "Code Mode 会话仅可在开启状态恢复；非后台代码最长运行十分钟；PreToolUse hook 不匹配时默认拒绝工具调用；仅终端交互会话可用，VS Code 面板/桌面应用/云会话不支持"
+    },
+    {
+      "id": "env_code_mode",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE 环境变量开关",
+      "license_status": "configuration-documentation",
+      "summary": "Code Mode 开启开关：shell 导出或用户设置置 1；任一位置置 0 即关闭；恢复旧 Code Mode 会话时须保持变量为 1"
+    },
+    {
+      "id": "setting_disable_connectors",
+      "class": "Capability",
+      "label": "disableClaudeAiConnectors 托管例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任意作用域 true 即生效，即使托管源设为 false；限制 claude.ai 连接器接入"
+    },
+    {
+      "id": "setting_artifact_toggle",
+      "class": "Capability",
+      "label": "enableArtifact / disableArtifact Artifact 工具开关例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任意作用域 false 或 disableArtifact:true 生效，即使托管源设 true；一旦关闭无法再由其他设置重新打开；需 v2.1.242+"
+    },
+    {
+      "id": "setting_isolate_peer",
+      "class": "Capability",
+      "label": "isolatePeerMachines 对等机器隔离例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任意作用域 true 生效，覆盖托管 false；隔离本机其他对等 Claude Code 机器"
+    },
+    {
+      "id": "setting_block_reads",
+      "class": "Capability",
+      "label": "blockReadsOutsideWorkingDirectories 工作区外读阻断例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任意作用域 true 生效，覆盖托管 false；需 v2.1.257+"
+    },
+    {
+      "id": "setting_deny_instead_prompt",
+      "class": "Capability",
+      "label": "denyInsteadOfPrompting 例外键（用户/命令行作用域）",
+      "license_status": "configuration-documentation",
+      "summary": "~/.claude/settings.json 或 --settings 中 true 生效，覆盖托管 false；需 v2.1.319+"
+    },
+    {
+      "id": "setting_classify_all_shell",
+      "class": "Capability",
+      "label": "autoMode.classifyAllShell 全 Shell 分类例外键",
+      "license_status": "configuration-documentation",
+      "summary": "用户设置或 --settings 中 true 生效，覆盖托管 false；auto 模式对全部 Shell 命令走分类器"
+    },
+    {
+      "id": "setting_remote_startup",
+      "class": "Capability",
+      "label": "remoteControlAtStartup 启动遥控例外键（项目/本地作用域）",
+      "license_status": "configuration-documentation",
+      "summary": ".claude/settings.json 或本地文件 false 生效，覆盖托管 true；项目/本地 true 被忽略"
+    },
+    {
+      "id": "setting_cross_inbound",
+      "class": "Capability",
+      "label": "crossSessionInbound 跨会话入站严格值例外键",
+      "license_status": "configuration-documentation",
+      "summary": "accept < hold < refuse 严格度阶梯；项目/本地更严格值覆盖托管、--settings 与用户值；非更严格值被忽略"
+    },
+    {
+      "id": "setting_autocompact_plan",
+      "class": "Capability",
+      "label": "useAutoModeDuringPlan 计划模式 auto 例外键",
+      "license_status": "configuration-documentation",
+      "summary": "托管/--settings/用户/本地任一 false 生效，覆盖获胜托管源 true；项目 settings.json 的 false 被忽略"
+    },
+    {
+      "id": "setting_sync_skills",
+      "class": "Capability",
+      "label": "syncClaudeAiSkills 技能同步例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任一来源 false 生效，覆盖获胜托管源 true；项目 settings.json 的 false 被忽略"
+    },
+    {
+      "id": "setting_sync_plugins",
+      "class": "Capability",
+      "label": "syncClaudeAiPlugins 插件同步例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任一来源 false 生效，覆盖获胜托管源 true；项目 settings.json 的 false 被忽略"
+    },
+    {
+      "id": "setting_max_effort",
+      "class": "Capability",
+      "label": "maxEffortLevel 推理强度上限最低值例外键",
+      "license_status": "configuration-documentation",
+      "summary": "任意作用域（含 --settings）更低上限生效，覆盖托管更高上限；取最低上限；需 v2.1.267+"
+    },
+    {
+      "id": "setting_host_provider_managed",
+      "class": "Capability",
+      "label": "宿主嵌入应用模型配置覆盖（CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST）",
+      "license_status": "configuration-documentation",
+      "summary": "嵌入 Claude Code 的宿主应用置该标志后，其模型配置覆盖各托管源的 model/fallbackModel/modelPicker/modelOverrides 及托管 env 中的模型选择变量"
+    },
+    {
+      "id": "mcp_discovery_cache",
+      "class": "Protocol",
+      "label": "MCP 服务器发现缓存（cached 状态）",
+      "license_status": "configuration-documentation",
+      "summary": "工具列表来自前序会话发现缓存而非启动连接；cached 状态标注缓存时长与工具数；MCP_DISCOVERY_CACHE=1/0 开关；禁用或清除认证、重连会丢弃缓存条目；需 v2.1.221+"
+    },
+    {
+      "id": "mcp_wait_tool",
+      "class": "Tool",
+      "label": "WaitForMcpServers 等待未连接 MCP 服务器工具",
+      "license_status": "capability-derived",
+      "summary": "未启用工具搜索时使用；服务器后台连接期间 Claude 等待其完成；工具搜索开启时等待发生在 ToolSearch 调用内部；恢复会话后首次连接最多持有调用 10 秒"
+    },
+    {
+      "id": "mcp_list_changed",
+      "class": "Protocol",
+      "label": "MCP list_changed 动态工具更新通知",
+      "license_status": "capability-derived",
+      "summary": "服务器连接中变更工具/提示/资源并发送 list_changed；交互终端拉取更新列表；-p 非交互与 Agent SDK 仅刷新工具列表；刷新失败保留先前发现的条目直至下次成功"
+    },
+    {
+      "id": "mcp_app_ui_resource",
+      "class": "Protocol",
+      "label": "MCP Apps UI 资源（ui:// URI / HTML profile）",
+      "license_status": "capability-derived",
+      "summary": "供宿主应用渲染的页面资源，非供 Claude 阅读的内容；不出现在 @ 建议与资源列表工具结果；仅提供 UI 资源的服务器资源列表为空；按 URI 读取仍可用"
+    },
+    {
+      "id": "mcp_tool_search_threshold",
+      "class": "Capability",
+      "label": "MCP 工具搜索阈值模式 ENABLE_TOOL_SEARCH=auto / auto:N",
+      "license_status": "configuration-documentation",
+      "summary": "auto 阈值模式：工具定义合计低于上下文窗口 10% 时前置加载，达到 10% 以上启用工具搜索；auto:N 自定义百分比 0-100；false 全部前置加载；旧模型与部分云部署不支持工具搜索"
+    },
+    {
+      "id": "mcp_protocol_generation",
+      "class": "Protocol",
+      "label": "MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION",
+      "license_status": "configuration-documentation",
+      "summary": "MCP_SDK_GENERATION 选 v1/v2 运行时代际；MCP_PROTOCOL_NEGOTIATION 控制是否向服务器询问新协议修订（auto/legacy）；未设置时 stdio 可跳过询问"
+    },
+    {
+      "id": "perm_mode_tool_table",
+      "class": "PermissionMode",
+      "label": "各工具类型 Manual 模式审批行为表",
+      "license_status": "capability-derived",
+      "summary": "只读文件/Grep 在工作区与附加目录内免审批；Bash 除内置只读命令外需确认；文件修改需确认；WebFetch 除预批准文档域名外需确认；WebSearch 需确认"
+    },
+    {
+      "id": "perm_pattern_depth",
+      "class": "PermissionMode",
+      "label": "规则模式匹配深度：锚定与 gitignore 语义",
+      "license_status": "configuration-documentation",
+      "summary": "裸文件名按 gitignore 语义任意深度匹配；单段目录模式在 Allow 下只匹配 cwd 锚定位置，Deny/Ask 下任意深度匹配；绝对路径与 **/ 形状在各规则类型下深度一致"
+    },
+    {
+      "id": "perm_mcp_rule_pattern",
+      "class": "PermissionMode",
+      "label": "MCP 工具规则命名：mcp__server__tool 与通配符",
+      "license_status": "configuration-documentation",
+      "summary": "整服务器 mcp__<server>__*；单工具 mcp__<server>__<tool>；特殊字符转下划线；插件服务器用插件作用域形式；服务器名含 __ 或结尾 _ 时用通配符整名"
+    },
+    {
+      "id": "perm_plan_hook_approval",
+      "class": "PermissionMode",
+      "label": "计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行",
+      "license_status": "capability-derived",
+      "summary": "plan 模式下除 ExitPlanMode 外，PreToolUse 的 allow 对文件编辑等非只读调用无效；updatedInput 仍生效；Mod 的 tool.check 同样只能阻断不能放行"
+    },
+    {
+      "id": "perm_trust_key_scope",
+      "class": "PermissionMode",
+      "label": "工作区信任键定范围：仓库根 / 启动目录 / 主检出",
+      "license_status": "configuration-documentation",
+      "summary": "仓库内信任绑定 git 根（子模块除外）；worktree 用主检出根；仓库外绑定启动目录及其子目录；家目录启动仅当会话有效不落盘；后台会话启动前同样检查信任"
+    },
+    {
+      "id": "perm_approval_save_scope",
+      "class": "PermissionMode",
+      "label": "永久审批规则落盘位置与有效期",
+      "license_status": "configuration-documentation",
+      "summary": "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘"
+    },
+    {
+      "id": "perm_end_conversation_exempt",
+      "class": "PermissionMode",
+      "label": "EndConversation 工具豁免裸名移除",
+      "license_status": "capability-derived",
+      "summary": "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示"
+    },
+    {
+      "id": "perm_rule_specificity",
+      "class": "PermissionMode",
+      "label": "规则特异性不改变求值顺序：deny > ask > allow",
+      "license_status": "configuration-documentation",
+      "summary": "首个按顺序匹配的规则决定结果；宽 Deny 可覆盖窄 Allow，Allow 不能在 Deny 内开例外；Ask 与 Allow 之间同理"
+    },
+    {
+      "id": "wf_overview_broad_to_narrow",
+      "class": "Capability",
+      "label": "代码库概览：宽泛提问到窄化组件的探索顺序",
+      "license_status": "configuration-documentation",
+      "summary": "先求高层概览，再逐层下钻架构模式、数据模型、认证流程；先宽后窄，可索取项目术语表"
+    },
+    {
+      "id": "wf_pr_summary_review",
+      "class": "Capability",
+      "label": "PR 创建：变更摘要 → 生成 PR → 评审完善描述与风险提示",
+      "license_status": "configuration-documentation",
+      "summary": "先汇总模块变更，再生成 PR；提交前评审生成内容并要求高亮潜在风险；会话经 gh pr create / glab mr create 或既有 PR 工作关联"
+    },
+    {
+      "id": "wf_delegate_research",
+      "class": "Capability",
+      "label": "委派研究给子代理：只回传结论以保持主上下文清洁",
+      "license_status": "configuration-documentation",
+      "summary": "大型代码库探索在子代理独立上下文读文件，仅汇报摘要；衔接子代理委派模式"
+    },
+    {
+      "id": "tool_suggest_plugin_install",
+      "class": "Tool",
+      "label": "SuggestPluginInstall 推荐插件安装卡片",
+      "license_status": "capability-derived",
+      "summary": "展示可添加插件的推荐卡片；与 ListPlugins 同会话可用；卡片由用户确认后才安装"
+    },
+    {
+      "id": "tool_task_output_removed",
+      "class": "Tool",
+      "label": "TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件",
+      "license_status": "capability-derived",
+      "summary": "TaskOutput 在 v2.1.277 移除；后台任务输出改由 Read 工具读取输出文件；保留条目记录工具退役边界，避免引用已删除接口"
+    },
+    {
+      "id": "cfg_config_menu_save_targets",
+      "class": "Capability",
+      "label": "/config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件）",
+      "license_status": "configuration-documentation",
+      "summary": "/config 多数选项写入 ~/.claude/settings.json；输出风格写入 .claude/settings.local.json；全局配置选项写入 ~/.claude.json；菜单仅列个人常用项，不覆盖全部设置键"
+    },
+    {
+      "id": "cfg_model_picker_unsaved",
+      "class": "Capability",
+      "label": "/model 选择器 s 键切换不保存为用户默认",
+      "license_status": "configuration-documentation",
+      "summary": "/model 选择器中按 s 仅切换当前会话模型，不写入用户默认；/model 正常保存的值作为新会话默认；effort 同理区分会话级与默认保存"
+    },
+    {
+      "id": "hook_user_prompt_submit",
+      "class": "HookEvent",
+      "label": "UserPromptSubmit 提示词提交事件",
+      "license_status": "capability-derived",
+      "summary": "提示词提交后、Claude 处理前触发；Claude Code 自主启动的回合同样触发；无 matcher 支持，每次发生都触发"
+    },
+    {
+      "id": "set_allowed_providers",
+      "class": "PermissionMode",
+      "label": "allowedProviders 托管设置：限定可用 API 提供商",
+      "license_status": "configuration-documentation",
+      "summary": "托管设置键，限制机器可使用的 API 提供商：Anthropic API、自定义端点、Bedrock、Mantle、Vertex AI、Foundry、Claude Platform on AWS、Cloud gateway。"
+    },
+    {
+      "id": "env_nonstreaming_timeout_retries",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量：限制非流式兜底请求超时后的重复重发次数，防止超时请求无限重试。"
+    },
+    {
+      "id": "feat_set_model_mid_session",
+      "class": "Capability",
+      "label": "会话中途切模型 set_model / Agent SDK setModel 窗口沿用修复",
+      "license_status": "changelog-derived",
+      "summary": "SDK setModel 等 set_model 请求切换模型后，新模型应正确应用输出 token 上限与自动压缩窗口，而非沿用内置默认值。"
+    },
+    {
+      "id": "feat_otel_resource_attributes",
+      "class": "Capability",
+      "label": "telemetry.resource_attributes 固定标签（网关/Desktop/登录会话）",
+      "license_status": "changelog-derived",
+      "summary": "Claude apps gateway 配置项，为 Claude Desktop 与 /login 会话的遥测打上固定标签。"
+    },
+    {
+      "id": "feat_plugin_configure",
+      "class": "Plugin",
+      "label": "claude plugin configure 插件选项查看与 stdin 写入",
+      "license_status": "changelog-derived",
+      "summary": "命令展示插件选项及未设置项；--values-stdin 从标准输入读取并保存新值。"
+    },
+    {
+      "id": "feat_plugin_install_config",
+      "class": "Plugin",
+      "label": "plugin install --config 安装期配置捆绑 MCP 服务器",
+      "license_status": "changelog-derived",
+      "summary": "<server>.<key>=<value> 语法在安装时设置 .mcpb 捆绑 MCP 服务器自身配置，无需进入 /plugin → Configure。"
+    },
+    {
+      "id": "feat_desktop_policy_blocks",
+      "class": "PermissionMode",
+      "label": "desktop 策略块键（blockReadsOutsideWorkingDirectories / disableBypassPermissionsMode）",
+      "license_status": "changelog-derived",
+      "summary": "Claude apps gateway Desktop 策略块支持的较新策略键：工作区外读阻断、禁用 bypassPermissions 模式。"
+    },
+    {
+      "id": "feat_insights_auto_mode",
+      "class": "Capability",
+      "label": "/insights 自动模式权限提示估算建议",
+      "license_status": "changelog-derived",
+      "summary": "分析近期会话，估算自动模式可代为处理多少权限提示，给出 auto mode 建议。"
+    },
+    {
+      "id": "feat_artifact_watch_limit",
+      "class": "Capability",
+      "label": "Artifact 同时可监听发布数量上限（5 → 10）",
+      "license_status": "changelog-derived",
+      "summary": "一个会话可同时监听最多 10 个已发布 Artifact 的外部重发布，此前上限为 5。"
+    },
+    {
+      "id": "feat_auto_mode_default_start",
+      "class": "PermissionMode",
+      "label": "未配置权限模式时终端/VS Code 默认进入 auto mode",
+      "license_status": "changelog-derived",
+      "summary": "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。"
+    },
+    {
+      "id": "hook_matcher_field",
+      "class": "HookEvent",
+      "label": "Hook matcher 按事件类型匹配不同字段",
+      "license_status": "configuration-documentation",
+      "summary": "工具事件匹配 tool_name；SessionStart 匹配启动方式；Notification 匹配通知类型；ConfigChange 匹配配置来源；无 matcher 支持的事件忽略该字段"
+    },
+    {
+      "id": "hook_matcher_regex",
+      "class": "HookEvent",
+      "label": "matcher 字面匹配与正则路径规则",
+      "license_status": "configuration-documentation",
+      "summary": "| 分隔多值为字面匹配；其余字符走 JS 正则未锚定；FileChanged/StopFailure 仅允许字母数字下划线与 |；整串匹配需 ^...$ 锚定"
+    },
+    {
+      "id": "hook_if_field",
+      "class": "HookEvent",
+      "label": "Hook 处理器 if 字段按权限规则语法过滤工具参数",
+      "license_status": "configuration-documentation",
+      "summary": "工具事件可在单个处理器上设 if，用权限规则语法同时匹配工具名与参数，如 Bash(git *)、Edit(*.ts)"
+    },
+    {
+      "id": "hook_exit2_block_matrix",
+      "class": "HookEvent",
+      "label": "Exit code 2 阻塞能力矩阵（按事件区分）",
+      "license_status": "configuration-documentation",
+      "summary": "PreToolUse/UserPromptSubmit/Stop/SubagentStop/TaskCreated 等可阻断；PostToolUse/Notification/SessionEnd 等已发生或不可阻止，退出码仅回显 stderr；PermissionDenied 用 JSON retry 控制重试"
+    },
+    {
+      "id": "hook_session_start_async",
+      "class": "HookEvent",
+      "label": "SessionStart 后台运行与等待语义",
+      "license_status": "configuration-documentation",
+      "summary": "交互启动/resume/clear 时 SessionStart 在后台运行，用户可先输入；首条回复等待钩子完成；会话内 /resume 切换等待钩子结束；Esc 可收回提示不发送"
+    },
+    {
+      "id": "settings_strict_json",
+      "class": "Capability",
+      "label": "设置文件严格 JSON 语法与 Settings Error 报告",
+      "license_status": "configuration-documentation",
+      "summary": "设置文件不允许 // 注释或尾逗号；语法错误在下次启动报告为 Settings Error"
+    },
+    {
+      "id": "settings_managed_sources_combine",
+      "class": "Capability",
+      "label": "托管来源合并规则（availableModels 等列表不跨托管源合并）",
+      "license_status": "configuration-documentation",
+      "summary": "托管设置间列表不合并，按来源优先级取其一；非托管作用域数组照常合并；嵌入宿主提供模型列表时另有例外"
+    },
+    {
+      "id": "settings_repo_file_scope",
+      "class": "Capability",
+      "label": "仓库共享设置文件的作用域键限制",
+      "license_status": "configuration-documentation",
+      "summary": "标记 User/local/managed 等作用域的键不从 .claude/settings.json 生效；Global config 键仅来自 ~/.claude.json；env 块内遥测导出变量同样受限"
+    },
+    {
+      "id": "settings_cowork_policy",
+      "class": "Capability",
+      "label": "Cowork 桌面会话策略读取规则",
+      "license_status": "configuration-documentation",
+      "summary": "桌面应用内 Cowork 会话不从 claude.ai 控制台拉取服务器托管设置；读取部署到设备的策略，除非组织配置 requireCoworkFullVmSandbox"
+    },
+    {
+      "id": "settings_cloud_thread_scope",
+      "class": "Capability",
+      "label": "云会话线程设置可达范围",
+      "license_status": "configuration-documentation",
+      "summary": "项目云线程中仓库 .claude/settings.json 的权限规则、hooks、env 均不生效；云会话配置改环境变量；CLAUDE.md、skills、MCP、插件、凭证随设置携带"
+    },
+    {
+      "id": "settings_config_dir",
+      "class": "Capability",
+      "label": "CLAUDE_CONFIG_DIR 自定义配置目录",
+      "license_status": "configuration-documentation",
+      "summary": "设置、会话历史、插件存储到指定目录；Windows 下 ~/.claude 对应 %USERPROFILE%\\.claude"
+    },
+    {
+      "id": "wf_bug_repro_stacktrace",
+      "class": "Capability",
+      "label": "错误修复流程：复现命令与堆栈追踪输入",
+      "license_status": "configuration-documentation",
+      "summary": "向代理提供复现命令、堆栈、复现步骤与是否间歇性；先给修复建议再应用改动"
+    },
+    {
+      "id": "wf_refactor_small_steps",
+      "class": "Capability",
+      "label": "小步可测重构流程与向后兼容要求",
+      "license_status": "configuration-documentation",
+      "summary": "识别遗留 API → 建议重构方案 → 保持行为不变应用改动 → 跑测试验证；按小步可测增量推进，必要时保持向后兼容"
+    },
+    {
+      "id": "wf_test_style_match",
+      "class": "Capability",
+      "label": "测试生成匹配项目既有模式与边界用例",
+      "license_status": "configuration-documentation",
+      "summary": "代理参照现有测试文件的框架、断言风格生成用例；可要求补充错误条件、边界值、异常输入等易遗漏场景"
+    },
+    {
+      "id": "wf_notes_vault",
+      "class": "Capability",
+      "label": "笔记与非代码目录工作流",
+      "license_status": "configuration-documentation",
+      "summary": "可在笔记库、文档目录或 Markdown 集合中运行，搜索编辑重组内容；.claude/ 与 CLAUDE.md 与其他工具配置目录共存；文件每次工具调用时新鲜读取"
+    },
+    {
+      "id": "env_web_fetch_disable",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_WEB_FETCH 关闭 WebFetch 工具开关",
+      "license_status": "configuration-documentation",
+      "summary": "环境变量置位后禁用 WebFetch 工具；2.1.287 changelog 新增"
+    },
+    {
+      "id": "flag_desktop_open",
+      "class": "Capability",
+      "label": "claude --desktop 在当前目录或指定会话打开桌面应用",
+      "license_status": "configuration-documentation",
+      "summary": "--desktop 启动桌面应用；可配合 --continue / --resume <id> 打开既有会话；2.1.287 新增"
+    },
+    {
+      "id": "setting_max_prose_width",
+      "class": "Capability",
+      "label": "maxProseWidth 宽终端正文宽度上限",
+      "license_status": "configuration-documentation",
+      "summary": "限制 Claude 散文在宽终端中的排版宽度；表格与代码块保持全宽；2.1.282 新增"
+    },
+    {
+      "id": "setting_max_mcp_desc_len",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH MCP 描述长度上限",
+      "license_status": "configuration-documentation",
+      "summary": "调整会话内所有 MCP 服务器工具描述与服务器指令的 2048 字符上限；2.1.282 新增"
+    },
+    {
+      "id": "setting_available_models_match",
+      "class": "PermissionMode",
+      "label": "availableModelsMatch 托管模型版本精确匹配规则",
+      "license_status": "configuration-documentation",
+      "summary": "值为 exact 时 availableModels 条目仅允许所命名的模型版本；新版本在列入前保持阻断；2.1.283 新增"
+    },
+    {
+      "id": "setting_load_test_mode",
+      "class": "Capability",
+      "label": "load_test_mode 网关配置块（请求构造签名但不发上游）",
+      "license_status": "configuration-documentation",
+      "summary": "Claude apps 网关 opt-in 配置：请求被构造与签名但不发送上游，客户端收到 canned 回复，用于部署压测；2.1.283 新增"
+    },
+    {
+      "id": "setting_chrome_mcp_allow",
+      "class": "PermissionMode",
+      "label": "allowClaudeInChromeWithManagedMcp 托管 MCP 下允许 Chrome 运行",
+      "license_status": "configuration-documentation",
+      "summary": "托管设置：允许 claude --chrome 与独占 managed-mcp.json 并存；Chrome 被阻断时错误信息命名该设置；2.1.282 新增"
+    },
+    {
+      "id": "gateway_readiness_grace",
+      "class": "Capability",
+      "label": "store.readiness_grace_seconds 网关就绪宽限时长",
+      "license_status": "configuration-documentation",
+      "summary": "Claude apps 网关配置：/readyz 在 Postgres 短故障（如故障切换）期间保持就绪的宽限秒数；2.1.282 新增"
+    },
+    {
+      "id": "gateway_prompt_id_header",
+      "class": "Capability",
+      "label": "x-claude-code-prompt-id 网关提示头（按用户提示分组请求）",
+      "license_status": "capability-derived",
+      "summary": "2.1.283 新增网关提示头，供 LLM 网关将服务同一用户提示的请求分组；随 CLAUDE_CODE_GATEWAY_HINT_HEADERS=1 opt-in"
+    },
+    {
+      "id": "otel_tool_output_span",
+      "class": "Capability",
+      "label": "tool.output OTel span 事件纳入 MCP/WebFetch/WebSearch 输出",
+      "license_status": "capability-derived",
+      "summary": "OTEL_LOG_TOOL_CONTENT=1 时，MCP 工具、WebFetch、WebSearch 输出进入 tool.output span 事件；2.1.283 新增"
+    },
+    {
+      "id": "otel_hook_exec_size",
+      "class": "Capability",
+      "label": "hook_execution_complete 事件记录 Hook 输出体积与超限落盘数",
+      "license_status": "capability-derived",
+      "summary": "Hook 执行完成 OTel 事件新增输出大小与超大输出保存到文件的数量；2.1.282 新增"
+    },
+    {
+      "id": "cmd_doctor_prompt_audit",
+      "class": "Capability",
+      "label": "/doctor prompt-audit（别名 /checkup prompt-audit）提示词审计",
+      "license_status": "configuration-documentation",
+      "summary": "审计 CLAUDE.md 文件、技能、代理与命令中为旧模型编写的提示模式；2.1.283 新增"
+    },
+    {
+      "id": "cmd_status_telemetry_notice",
+      "class": "Capability",
+      "label": "启动通知与 /status、doctor 中被忽略的遥测变量清单",
+      "license_status": "capability-derived",
+      "summary": "启动通知及 /status、claude doctor 条目列出项目设置文件中被忽略或关闭遥测的变量；2.1.282 新增"
+    },
+    {
+      "id": "provider_mantle",
+      "class": "ModelService",
+      "label": "Mantle 上游提供商（Amazon Bedrock Mantle 端点）",
+      "license_status": "proprietary-model-weights-not-published",
+      "summary": "Claude apps 网关新增的 mantle 上游提供商，对应 Amazon Bedrock 的 Mantle 端点；2.1.283 新增"
+    },
+    {
+      "id": "provider_opus55",
+      "class": "ModelService",
+      "label": "Claude Opus 5.5（claude-opus-5-5，默认 Opus 模型）",
+      "license_status": "proprietary-model-weights-not-published",
+      "summary": "2.1.282 新增并成为默认 Opus 模型；1M 上下文；模型权重未公开，经 API 或合规模型通道调用"
+    },
+    {
+      "id": "guide_academy",
+      "class": "Skill",
+      "label": "Claude Academy 免费自学课程（Code 101 / Code in Action）",
+      "license_status": "documentation-public",
+      "summary": "官方自助课程集合，含 Claude Code 101 与 Claude Code in Action；文档导航条目"
+    },
+    {
+      "id": "guide_troubleshooting",
+      "class": "Capability",
+      "label": "Troubleshooting 常见问题排障指南",
+      "license_status": "documentation-public",
+      "summary": "官方文档排障章节，汇集安装、登录、会话、工具等常见问题的解决方案；文档导航条目"
+    },
+    {
+      "id": "skill_claude_api",
+      "class": "Skill",
+      "label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "license_status": "documentation-public",
+      "summary": "内置技能更新为推荐使用 ant apply 将 Managed Agents 资源保持为版本受控文件；2.1.282 changelog 记录"
+    },
+    {
+      "id": "setting_host_managed_settings",
+      "class": "Capability",
+      "label": "宿主嵌入 managedSettings 策略选项（SDK 传入）",
+      "license_status": "configuration-documentation",
+      "summary": "嵌入宿主应用经 SDK managedSettings 选项下发策略；与 claude.ai 控制台、MDM/managed-settings.json 同属托管设置来源层"
+    },
+    {
+      "id": "setting_cowork_sandbox_policy",
+      "class": "Capability",
+      "label": "Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox",
+      "license_status": "configuration-documentation",
+      "summary": "桌面 Cowork 会话默认读取部署到本机的策略；若组织桌面配置设置 requireCoworkFullVmSandbox，则改取服务器托管设置"
+    },
+    {
+      "id": "setting_repo_key_trust_gate",
+      "class": "Capability",
+      "label": "仓库共享设置键的信任门禁（allow/additionalDirectories/marketplace/env）",
+      "license_status": "configuration-documentation",
+      "summary": "permissions.allow、additionalDirectories、extraKnownMarketplaces 及多数 env 值在队友信任目录前不生效；deny 与 ask 规则即时生效"
+    },
+    {
+      "id": "setting_global_config_file",
+      "class": "MemoryFile",
+      "label": "全局配置键载体 ~/.claude.json（账号/MCP/项目状态/全局键）",
+      "license_status": "configuration-documentation",
+      "summary": "~/.claude.json 由 Claude Code 自持写入：账号详情、MCP 配置、每项目信任状态与 /config 全局配置键；全局配置键只能从此文件生效"
+    },
+    {
+      "id": "mcp_bare_elicitation_capability",
+      "class": "Capability",
+      "label": "MCP bareElicitationCapability 配置项（URL 提示兼容）",
+      "license_status": "configuration-documentation",
+      "summary": "2025-11-25 协议 MCP 服务器 URL 提示（如登录）；升级后服务器无法连接时，在其 MCP 配置条目加 bareElicitationCapability: true"
+    },
+    {
+      "id": "plugin_install_registry_only",
+      "class": "Plugin",
+      "label": "插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包",
+      "license_status": "configuration-documentation",
+      "summary": "2.1.287 起插件安装拒绝 npm 来源中的 git 仓库或本地文件夹；插件依赖只从 registry 包安装"
+    },
+    {
+      "id": "feat_plugin_live_reload",
+      "class": "Capability",
+      "label": "插件安装/启停菜单关闭即生效，无需 /reload-plugins",
+      "license_status": "capability-derived",
+      "summary": "2.1.269 改进：/plugin 内安装、启用或禁用在关闭菜单时生效；/reload-plugins 命令此后不再需要"
+    },
+    {
+      "id": "setting_gateway_discovery_timeout",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS 网关模型发现超时",
+      "license_status": "configuration-documentation",
+      "summary": "扩展 LLM 网关 /v1/models 发现超时（默认 3 秒）；网关模型列表拉取慢时调大该毫秒值"
+    },
+    {
+      "id": "feat_agents_view_n_filter",
+      "class": "Capability",
+      "label": "代理视图 n:<text> 名称与任务过滤（Enter 最佳匹配）",
+      "license_status": "capability-derived",
+      "summary": "2.1.287 新增 agents 视图 n: 过滤器，匹配会话名与任务；折叠分组内显示匹配项，Enter 打开最佳匹配会话；Ctrl+F 搜索同规则"
+    },
+    {
+      "id": "feat_bg_limit_unattended_only",
+      "class": "Capability",
+      "label": "后台命令时限仅无人值守会话（-p/SDK/CI/云）适用",
+      "license_status": "capability-derived",
+      "summary": "2.1.289 变更：后台命令时间限制只施加于无人值守会话；终端、桌面应用与 VS Code 会话无该时限"
+    },
+    {
+      "id": "feat_interrupted_hint_queue",
+      "class": "Capability",
+      "label": "中断行提示：ctrl+enter 排队消息后的替代操作提示",
+      "license_status": "capability-derived",
+      "summary": "2.1.289 修复：ctrl+enter 发送排队消息后，Interrupted 行不再显示错误的 “What should Claude do instead?” 提示"
+    },
+    {
+      "id": "mcp_always_load_false",
+      "class": "Capability",
+      "label": "MCP alwaysLoad:false 服务器首回合不阻塞等待",
+      "license_status": "configuration-documentation",
+      "summary": "云会话改进：新会话首回合不再等待配置 alwaysLoad: false 的 stdio MCP 服务器；按需连接的服务器不阻塞首轮"
+    },
+    {
+      "id": "skill_when_to_use",
+      "class"
