@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4327** 个实例、**9022** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4332** 个实例、**9028** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2062,6 +2062,8 @@
 | style_builtin_concise | Concise built-in output style | official-document-derived-entry | Response leads with the result; lead-in, narration and recap are removed; simple answers in one to three sentences; explicit detail requests and safety-critical content stay full length. Requires v2.1.237 or later. |
 | style_builtin_explanatory | Explanatory built-in output style | official-document-derived-entry | Keeps Default behavior and adds short Insight blocks that explain choices behind the code; each Insight carries two or three points about the codebase or the written code. |
 | style_builtin_learning | Learning built-in output style | official-document-derived-entry | Reuses Explanatory Insight blocks and leaves small code pieces for the user to write at genuine design decisions such as error handling, data structures, or multi-approach business logic. |
+| entry_2_1_329_managed_settings_approval_frozen_screen_resume_picker | Managed-settings approval no longer leaves a frozen screen behind resume picker or trust dialog | official-changelog-derived | Official 2.1.329 changelog fix: approving managed settings no longer leaves an empty frozen screen when the --resume picker, folder trust dialog, or another setup screen was still waiting. Records the startup dialog/waiting-screen boundary; managed policy file contents and approval internals excluded. |
+| entry_2_1_330_maxtokens_limit_automatic_retry_restored | Automatic retry restored when max_tokens exceeds a model or gateway output-token limit | official-changelog-derived | Official changelog history: 2.1.326-style automatic retry at the max_tokens error limit was removed in 2.1.329, then reverted/restored in 2.1.330. Behind a gateway whose model accepts fewer output tokens, CLAUDE_CODE_MAX_OUTPUT_TOKENS can be set to that limit. Records the retry-versus-output-token-limit boundary; retry budget internals remain with the model-call retry anchor. |
 
 ## 安全与许可边界
 
@@ -3647,6 +3649,9 @@
 | entry_2_1_331_vscode_diff_tabs_order_later_edit_cancels_earlier | VS Code diff tabs: approval-waiting subagent tabs keep order; later edit no longer cancels an earlier one | official-public-documentation-entry | 2.1.331 changelog 修复：多个子代理等待审批时，diff 标签页不再乱序；同一文件的后续编辑不再取消更早的待处理编辑。边界：仅 VS Code 扩展界面标签页与编辑队列行为，不改变审批权限规则或子代理通信协议。 |
 | entry_2_1_331_vscode_helper_process_per_tab_no_browser | VS Code: @-mention helper process no longer lingers per tab when no browser is connected | official-public-documentation-entry | 2.1.331 changelog 修复：无浏览器连接时，每个标签页不再残留一个 @-mention 辅助进程；Claude in Chrome 服务不可达的例外情形除外。边界：属于编辑器辅助进程生命周期修复，不涉及权限审批、模型调用或会话状态。 |
 | surface_gemini_ide_companion | Gemini CLI IDE companion extension surface | official-documentation-surface | IDE 伴侣插件接口规范定义了让 Gemini CLI 进入 IDE 模式的对接契约，覆盖编辑器上下文、diff 展示等能力；VS Code 场景由官方扩展提供原生支持。 |
+| entry_2_1_329_vscode_ime_composing_focus_permission_prompt | VS Code IME composing keys no longer move focus or decline a permission prompt (#106358) | official-changelog-derived | Official 2.1.329 changelog fix: while an input method editor (IME) is composing, pressed keys no longer move focus onto or decline a permission prompt, run menu rows, or close dialogs. Records the public input-method keyboard/permission-prompt boundary; IME engine internals excluded. |
+| entry_2_1_329_vscode_ime_up_key_composing_text_overwrite | VS Code Up key no longer replaces text an IME is composing in the message box (#101294) | official-changelog-derived | Official 2.1.329 changelog fix: pressing Up no longer places an earlier recalled message over the text an input method editor is currently composing in the message box. Records the public Up-key history/composition boundary; distinct from the 2.1.332 composing-word underline fix. |
+| entry_2_1_329_fullscreen_panel_question_cutoff_short_window_layout | Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | official-changelog-derived | Official 2.1.329 changelog fix: panels and questions are no longer cut off at the prompt in fullscreen; in short windows the /help menu, history search, and background tasks list keep their rows or titles, and dialog tables no longer wrap improperly. Records a TUI/IDE layout visibility boundary, not a new runtime. |
 
 ## Tool
 
@@ -12981,6 +12986,12 @@
 | claude self-hosted-runner 自托管环境注册进程 | 经由协议连通 | Self-hosted Environment: named runner group routed sessions | Runner 注册并轮询所属 Environment 分组 |
 | Self-hosted Environment: named runner group routed sessions | 受边界约束 | Environment secret (environment key) shared runner credential | Environment 分组受共享环境密钥边界约束 |
 | Self-hosted Environment: named runner group routed sessions | 集成 | Environment pool / pool_id API spelling alias | Environment 在 API/指标中以 pool/pool_id 拼写出现 |
+| VS Code IME composing keys no longer move focus or decline a permission prompt (#106358) | 集成 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | IME 键盘行为挂到 VS Code 扩展表面锚点 |
+| VS Code Up key no longer replaces text an IME is composing in the message box (#101294) | 集成 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | Up 键组合行为挂到 VS Code 扩展表面锚点 |
+| Managed-settings approval no longer leaves a frozen screen behind resume picker or trust dialog | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置审批等待屏幕挂到托管设置锚点 |
+| Managed-settings approval no longer leaves a frozen screen behind resume picker or trust dialog | 受边界约束 | 会话恢复 Resume/Continue | 等待中的恢复选择器/信任对话框受会话恢复边界约束 |
+| Fullscreen panels and questions no longer cut off; short windows keep /help, history search and tasks-list rows and titles | 集成 | Fullscreen renderer: terminal alternate-screen drawing, visible-message rendering and mouse support | 短窗口面板与问题可见性挂到全屏渲染器锚点 |
+| Automatic retry restored when max_tokens exceeds a model or gateway output-token limit | 集成 | API 请求重试预算按整个模型调用共享；流式与非流式兜底、中途断连不再另起预算 | max_tokens 限额重试挂到模型调用共享重试预算锚点 |
 
 ## 边界规则
 
