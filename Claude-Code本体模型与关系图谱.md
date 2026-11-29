@@ -4638,6 +4638,10 @@
 | cli_cmd_mcp | 核心能力 | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
 | cli_cmd_plugin | Plugin | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | configuration-documentation | 插件 CLI 父命令；子命令覆盖安装、选项配置、离线校验与市场管理，插件清单与市场边界由既有插件条目承载 |
 | cli_cmd_remote_control | 产品/运行形态 | claude remote-control（别名 rc）Remote Control 服务端命令 | configuration-documentation | 启动 Remote Control 服务端，从 claude.ai 或 Claude 应用遥控本机会话；服务端模式不打开本地交互会话 |
+| repo_dashscope_sdk_python_github | 仓库/分发制品 | dashscope/dashscope-sdk-python Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Python 官方客户端库 dashscope 的上游 GitHub 仓库，承载文本生成、多模态对话、Embedding、语音与应用调用等 SDK 源码与发布材料；2.0 起提供资源式 dashscope.Client。 |
+| repo_dashscope_sdk_nodejs_github | 仓库/分发制品 | dashscope/dashscope-sdk-nodejs Official GitHub Repository | official-client-sdk-verify-repository-license | DashScope Node.js 官方客户端（npm 包 dashscope-sdk-official）的上游 GitHub 仓库，覆盖单/多轮文本、流式对话、OpenAI 兼容 Chat Completions、图像视频异步任务、多模态对话、Embedding、语音与 Omni Realtime 等接口。 |
+| repo_agentscope_github | 仓库/分发制品 | agentscope-ai/agentscope Official GitHub Repository | open-source-agent-framework-verify-repository | AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。 |
+| api_model_studio_managed_agents | APISurface | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | platform-api-documentation-service-terms-separate | Model Studio 托管代理 API：通过 DashScope SDK 的 agentstudio Client 创建 Agent、Environment、Session，打开事件流订阅并提交任务；支持会话级 Agent 配置覆盖与会话级 MCP 请求头，Python 与 Java SDK 均提供示例。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -13987,6 +13991,14 @@
 | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | 经由协议连通 | Model Context Protocol (MCP) | CLI reference https://code.claude.com/docs/en/cli-reference |
 | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | 集成 | 插件市场 marketplace.json 目录仓库 | CLI reference https://code.claude.com/docs/en/cli-reference |
 | claude remote-control（别名 rc）Remote Control 服务端命令 | exposes_surface | Remote Control 跨设备会话遥控 | CLI reference https://code.claude.com/docs/en/cli-reference |
+| Alibaba Cloud Model Studio · Qwen | offers | dashscope/dashscope-sdk-python Official GitHub Repository |  |
+| DashScope Python SDK (`dashscope`) | 捆绑 | dashscope/dashscope-sdk-python Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | dashscope/dashscope-sdk-nodejs Official GitHub Repository |  |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 捆绑 | dashscope/dashscope-sdk-nodejs Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | agentscope-ai/agentscope Official GitHub Repository |  |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | offers | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
+| Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | 集成 | DashScope Python SDK (`dashscope`) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

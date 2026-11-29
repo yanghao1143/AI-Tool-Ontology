@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4617** 个实例、**9344** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4621** 个实例、**9352** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2777,6 +2777,9 @@
 | repo_genai_dotnet | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
 | doc_action_examples_directory | Action 官方 examples 工作流目录 | unlicensed-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
 | repo_openai_cli | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | apache-2.0-open-source-cli-repository-verify-license | OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。 |
+| repo_dashscope_sdk_python_github | dashscope/dashscope-sdk-python Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Python 官方客户端库 dashscope 的上游 GitHub 仓库，承载文本生成、多模态对话、Embedding、语音与应用调用等 SDK 源码与发布材料；2.0 起提供资源式 dashscope.Client。 |
+| repo_dashscope_sdk_nodejs_github | dashscope/dashscope-sdk-nodejs Official GitHub Repository | official-client-sdk-verify-repository-license | DashScope Node.js 官方客户端（npm 包 dashscope-sdk-official）的上游 GitHub 仓库，覆盖单/多轮文本、流式对话、OpenAI 兼容 Chat Completions、图像视频异步任务、多模态对话、Embedding、语音与 Omni Realtime 等接口。 |
+| repo_agentscope_github | agentscope-ai/agentscope Official GitHub Repository | open-source-agent-framework-verify-repository | AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。 |
 
 ## Channel
 
@@ -13589,6 +13592,14 @@
 | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | 经由协议连通 | Model Context Protocol (MCP) | CLI reference https://code.claude.com/docs/en/cli-reference |
 | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | 集成 | 插件市场 marketplace.json 目录仓库 | CLI reference https://code.claude.com/docs/en/cli-reference |
 | claude remote-control（别名 rc）Remote Control 服务端命令 | 暴露接入面 | Remote Control 跨设备会话遥控 | CLI reference https://code.claude.com/docs/en/cli-reference |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-sdk-python Official GitHub Repository |  |
+| DashScope Python SDK (`dashscope`) | 捆绑 | dashscope/dashscope-sdk-python Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-sdk-nodejs Official GitHub Repository |  |
+| DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | 捆绑 | dashscope/dashscope-sdk-nodejs Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope Official GitHub Repository |  |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) |  |
+| Alibaba Cloud Model Studio Managed Agents API (agentstudio Client) | 集成 | DashScope Python SDK (`dashscope`) |  |
 
 ## 边界规则
 
