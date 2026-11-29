@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5043** 个实例、**10160** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5046** 个实例、**10166** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -296,6 +296,9 @@
 | doc_sdk_python_cli_json_decode_error | CLIJSONDecodeError：Python Agent SDK JSON 解析或超缓冲消息异常 | official-doc-derived | 官方 Python Agent SDK 参考：CLIJSONDecodeError 在 CLI 输出 JSON 解析失败，或单条 CLI 消息长度超过 max_buffer_size 时抛出；两类触发条件均来自公开参考文档。 |
 | doc_sdk_python_sdk_plugin_config | SdkPluginConfig：Python Agent SDK 插件加载配置 | official-doc-derived | 官方 Python Agent SDK 参考：SdkPluginConfig 是用于 SDK 内加载插件的 TypedDict；公开字段为本地类型标记与路径，记录配置契约，不收录插件内部目录结构。 |
 | doc_sdk_python_hook_context | HookContext：Python Agent SDK 钩子回调上下文 | official-doc-derived | 官方 Python Agent SDK 参考：HookContext 是传给钩子回调的上下文信息；公开参考列出可选 signal 字段，作为未来中止信号支持，当前不把未公开能力写成已实现事实。 |
+| doc_sdk_subagent_dynamic_factory_definition | Agent SDK 动态代理工厂：按运行时条件返回 AgentDefinition | official-public-docs-derived | Official Agent SDK subagents documentation: a factory function returns an AgentDefinition based on runtime conditions; the agent definition is created at query time, so each request can use a different strictness prompt, tool list and model. Boundary: this records the public SDK composition pattern only, not internal runtime scheduling or unpublished model internals. |
+| doc_sdk_agent_definition_skills_preload_limit | AgentDefinition.skills 预载上限：仅前 32 个不同技能；未列出技能仍可经 Skill 工具调用 | official-public-docs-derived | Official Agent SDK subagents documentation: the skills field lists skill names preloaded into the agent's context at startup; at most the first 32 distinct names are preloaded. Skills absent from the list remain invocable through the Skill tool. Boundary: this describes context preloading, not permission approval; tool and skill access still follow the official permission and MCP/tool rules. |
+| doc_sdk_agent_definition_background_invocation_status | AgentDefinition.background 与子代理等待状态：默认 async_launched，需要结果时阻塞为 completed | official-public-docs-derived | Official Agent SDK subagents documentation: a spawned subagent runs in the background by default; the Agent tool result has status async_launched and the report arrives in a later turn. Claude waits when its next action needs the report: the call blocks and returns status completed. Prompt wording or the definition's background: true flag controls this choice. Boundary: the status describes SDK invocation result flow; approval, sandbox limits and resource quotas remain separate official boundaries. |
 
 ## 模型 Client SDK
 
@@ -14776,6 +14779,12 @@
 | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
 | class:Skill | 归类为 | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | TBox classification edge |
 | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills doc entry anchored to existing Skill frontmatter field group |
+| class:AgentSDK | 归类为 | Agent SDK 动态代理工厂：按运行时条件返回 AgentDefinition | TBox classification edge |
+| Agent SDK 动态代理工厂：按运行时条件返回 AgentDefinition | 集成 | SDK 子代理派生能力 | Official SDK subagent composition entry anchored to existing SDK subagent capability |
+| class:AgentSDK | 归类为 | AgentDefinition.skills 预载上限：仅前 32 个不同技能；未列出技能仍可经 Skill 工具调用 | TBox classification edge |
+| AgentDefinition.skills 预载上限：仅前 32 个不同技能；未列出技能仍可经 Skill 工具调用 | 集成 | SDK 子代理派生能力 | Official SDK AgentDefinition field boundary anchored to existing SDK subagent capability |
+| class:AgentSDK | 归类为 | AgentDefinition.background 与子代理等待状态：默认 async_launched，需要结果时阻塞为 completed | TBox classification edge |
+| AgentDefinition.background 与子代理等待状态：默认 async_launched，需要结果时阻塞为 completed | 集成 | SDK 子代理派生能力 | Official SDK subagent invocation-status entry anchored to existing SDK subagent capability |
 
 ## 边界规则
 

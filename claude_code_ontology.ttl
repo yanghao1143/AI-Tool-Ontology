@@ -25257,6 +25257,21 @@
     rdfs:comment "Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_subagent_dynamic_factory_definition a :AgentSDK ;
+    rdfs:label "Agent SDK 动态代理工厂：按运行时条件返回 AgentDefinition" ;
+    rdfs:comment "Official Agent SDK subagents documentation: a factory function returns an AgentDefinition based on runtime conditions; the agent definition is created at query time, so each request can use a different strictness prompt, tool list and model. Boundary: this records the public SDK composition pattern only, not internal runtime scheduling or unpublished model internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_agent_definition_skills_preload_limit a :AgentSDK ;
+    rdfs:label "AgentDefinition.skills 预载上限：仅前 32 个不同技能；未列出技能仍可经 Skill 工具调用" ;
+    rdfs:comment "Official Agent SDK subagents documentation: the skills field lists skill names preloaded into the agent's context at startup; at most the first 32 distinct names are preloaded. Skills absent from the list remain invocable through the Skill tool. Boundary: this describes context preloading, not permission approval; tool and skill access still follow the official permission and MCP/tool rules." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_agent_definition_background_invocation_status a :AgentSDK ;
+    rdfs:label "AgentDefinition.background 与子代理等待状态：默认 async_launched，需要结果时阻塞为 completed" ;
+    rdfs:comment "Official Agent SDK subagents documentation: a spawned subagent runs in the background by default; the Agent tool result has status async_launched and the report arrives in a later turn. Claude waits when its next action needs the report: the call blocks and returns status completed. Prompt wording or the definition's background: true flag controls this choice. Boundary: the status describes SDK invocation result flow; approval, sandbox limits and resource quotas remain separate official boundaries." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -55736,3 +55751,21 @@
 
 :skill_frontmatter_inert_spec_fields_metadata_map :integrates_with :skill_frontmatter_fields ;
     :relationNote "Official Skills doc entry anchored to existing Skill frontmatter field group" .
+
+:class:AgentSDK :instance_of :doc_sdk_subagent_dynamic_factory_definition ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_subagent_dynamic_factory_definition :integrates_with :sdk_cap_subagents ;
+    :relationNote "Official SDK subagent composition entry anchored to existing SDK subagent capability" .
+
+:class:AgentSDK :instance_of :doc_sdk_agent_definition_skills_preload_limit ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_agent_definition_skills_preload_limit :integrates_with :sdk_cap_subagents ;
+    :relationNote "Official SDK AgentDefinition field boundary anchored to existing SDK subagent capability" .
+
+:class:AgentSDK :instance_of :doc_sdk_agent_definition_background_invocation_status ;
+    :relationNote "TBox classification edge" .
+
+:doc_sdk_agent_definition_background_invocation_status :integrates_with :sdk_cap_subagents ;
+    :relationNote "Official SDK subagent invocation-status entry anchored to existing SDK subagent capability" .
