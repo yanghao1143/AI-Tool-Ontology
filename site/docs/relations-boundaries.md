@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4911** 个实例、**9832** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4913** 个实例、**9838** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2417,6 +2417,8 @@
 | env_mcp_client_secret | MCP_CLIENT_SECRET 预配置凭证 OAuth 客户端密钥环境变量 | official-doc-derived | 官方 env-vars 文档：为需要预配置凭证的 MCP 服务器提供 OAuth client secret；配合 --client-secret 可避免添加服务器时的交互式密钥提示。该变量仅承载接入凭证配置，不等同于服务器授权认证结果。 |
 | env_mcp_discovery_cache_strikes | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | official-doc-derived | 官方 env-vars 文档：启动时若发现缓存条目老于 MCP_DISCOVERY_CACHE_TTL_S，Claude Code 在后台刷新；该变量设定连续刷新失败多少次后丢弃缓存条目，并在下一次启动直连服务器，默认 1。网络偶发断线时可调高，避免一次刷新失败即丢弃条目；要求 Claude Code v2.1.238 或更高版本。 |
 | env_mcp_oauth_callback_port | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | official-doc-derived | 官方 env-vars 文档：为预配置凭证方式添加 MCP 服务器时，固定 OAuth 重定向回调端口；作为命令行 --callback-port 的环境变量替代方案。端口绑定与回调可达性属于本地客户端连接边界。 |
+| cap_chrome_native_host_computer_name_labeling | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | official-changelog-derived-entry | Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。 |
+| cap_background_shell_command_time_limit | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | official-changelog-derived-entry | Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。 |
 
 ## 安全与许可边界
 
@@ -14331,6 +14333,12 @@
 | MCP_DISCOVERY_CACHE_STRIKES 发现缓存连续刷新失败丢弃阈值 | 依赖 | MCP_DISCOVERY_CACHE_TTL_S 环境变量 | 失败阈值与缓存 TTL 刷新规则配套 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | Model Context Protocol (MCP) | MCP OAuth 本地回调连接配置 |
 | MCP_OAUTH_CALLBACK_PORT OAuth 重定向回调固定端口环境变量 | 集成 | MCP OAuth pre-configured client credentials (`clientId` / `clientSecret`) | 预配置凭证服务器回调端口配置通道 |
+| Capability | 归类为 | Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 |  |
+| Capability | 归类为 | 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude |  |
+| Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注 | 集成 | Claude in Chrome 浏览器集成 | Chrome 集成浏览器识别标签能力 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Bash Shell 命令执行工具 | 后台 Bash 命令时限与停止通知 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | PowerShell 原生命令工具 | 后台 PowerShell 命令时限与停止通知 |
+| 后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude | 集成 | Background session 后台会话 | 后台会话生命周期衔接 |
 
 ## 边界规则
 

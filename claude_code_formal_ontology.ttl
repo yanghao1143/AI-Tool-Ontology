@@ -393,6 +393,22 @@ cc:cap_auto_mode_prompt_cache_reused_after_resume a cc:Capability ;
     cc:rel_integrates_with cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:cap_background_shell_command_time_limit a cc:Capability ;
+    rdfs:label "后台 Bash/PowerShell 命令时限：run_in_background timeout 默认 30 分钟、上限 2 小时；停止时通知 Claude" ;
+    rdfs:comment "Changelog：后台 Bash 与 PowerShell 命令按 run_in_background 配置的 timeout 停止；默认 30 分钟，最大 2 小时；命令被停止时 Claude 会收到通知。该生命周期时限区别于内存压力回收机制，也不同于 MCP serve 的 backgroundOutputPath 输出路径。" ;
+    cc:attribute_default_timeout_minutes "30" ;
+    cc:attribute_max_timeout_hours "2" ;
+    cc:attribute_scope "background shell lifecycle" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-changelog-derived-entry" ;
+    cc:note_integrates_with "后台 Bash 命令时限与停止通知",
+        "后台 PowerShell 命令时限与停止通知",
+        "后台会话生命周期衔接" ;
+    cc:rel_integrates_with cc:bg_session,
+        cc:tool_bash,
+        cc:tool_powershell ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:cap_background_workflow_row_progress_fields a cc:Capability ;
     rdfs:label "后台工作流行展示名称、进度、代理数、耗时与 token" ;
     rdfs:comment "The background workflow row shows name, progress bar, agent count on wide terminals, elapsed time, total tokens and large-workflow warning." ;
@@ -421,6 +437,16 @@ cc:cap_batch_worktree_hook_support a cc:Capability ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_worktree_create ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:cap_chrome_native_host_computer_name_labeling a cc:Capability ;
+    rdfs:label "Chrome 原生宿主上报计算机名，连接浏览器按计算机而非 Browser 1/Browser 2 标注" ;
+    rdfs:comment "Changelog 2.1.332：Claude in Chrome 的原生消息宿主上报计算机名称；已连接浏览器按计算机标注，而不是通用的 Browser 1 / Browser 2。该条目只记录浏览器识别标签行为，不涉及站点权限、认证或设备凭据。" ;
+    cc:attribute_scope "browser labeling" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-changelog-derived-entry" ;
+    cc:note_integrates_with "Chrome 集成浏览器识别标签能力" ;
+    cc:rel_integrates_with cc:chrome_integration ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:cap_claude_md_startup_notice_instruction_file_count a cc:Capability ;
@@ -46647,15 +46673,6 @@ cc:tool_glob a cc:Tool ;
         cc:doc_env_glob_timeout_seconds ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
-cc:tool_powershell a cc:Tool ;
-    rdfs:label "PowerShell 原生命令工具" ;
-    rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "official-doc" ;
-    cc:rel_integrates_with cc:env_powershell_respect_execution_policy,
-        cc:tool_bash .
-
 cc:checkpoint_rewind_actions a cc:Session ;
     rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
     rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
@@ -46749,6 +46766,15 @@ cc:tool_lsp a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
         cc:tool_file_read .
+
+cc:tool_powershell a cc:Tool ;
+    rdfs:label "PowerShell 原生命令工具" ;
+    rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "official-doc" ;
+    cc:rel_integrates_with cc:env_powershell_respect_execution_policy,
+        cc:tool_bash .
 
 cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
@@ -46942,16 +46968,6 @@ cc:cap_codebase_understanding a cc:Capability ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:chrome_integration a cc:Surface ;
-    rdfs:label "Claude in Chrome 浏览器集成" ;
-    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
-    cc:attribute_boundary "network and site-read permission rules" ;
-    cc:attribute_domain "browser debugging" ;
-    cc:licenseStatus "public-product-browser-surface" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_desktop ;
-    cc:source "https://code.claude.com/docs/en" .
-
 cc:hook_handler_types a cc:Capability ;
     rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
     rdfs:comment "命中匹配组后运行的处理器形态；命令经 stdin 收 JSON 输入，HTTP 经 POST 请求体；处理器可检查输入、采取动作并返回决策" ;
@@ -47057,6 +47073,16 @@ cc:bp_goal_condition a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
+
+cc:chrome_integration a cc:Surface ;
+    rdfs:label "Claude in Chrome 浏览器集成" ;
+    rdfs:comment "连接 Claude Code 与 Chrome 浏览器的产品形态，支持实时 Web 应用调试；公开文档与权限边界单独记录。" ;
+    cc:attribute_boundary "network and site-read permission rules" ;
+    cc:attribute_domain "browser debugging" ;
+    cc:licenseStatus "public-product-browser-surface" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en" .
 
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
     rdfs:label "Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs" ;
@@ -47896,15 +47922,6 @@ cc:PluginSkill a owl:Class ;
         cc:plugin_subagent,
         cc:skill_mcp_server_unsupported_local_features .
 
-cc:bg_session a cc:Session ;
-    rdfs:label "Background session 后台会话" ;
-    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
-    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
-    cc:attribute_related_docs "background sessions" ;
-    cc:attribute_surface "terminal/IDE/desktop/web" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
     rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
@@ -47940,6 +47957,15 @@ cc:tool_agent_message a cc:Capability ;
     cc:licenseStatus "built-in-agent-tool" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_subagents .
+
+cc:bg_session a cc:Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
+    cc:attribute_related_docs "background sessions" ;
+    cc:attribute_surface "terminal/IDE/desktop/web" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
@@ -48058,6 +48084,13 @@ cc:model_gemini_series a cc:ModelService ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
+cc:skill_workflow a cc:Skill ;
+    rdfs:label "可复用技能工作流" ;
+    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill .
+
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -48072,13 +48105,6 @@ cc:tool_bash a cc:Tool ;
         cc:env_bash_maintain_project_working_dir,
         cc:tool_agent_message,
         cc:tool_monitor .
-
-cc:skill_workflow a cc:Skill ;
-    rdfs:label "可复用技能工作流" ;
-    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_plugin_skill .
 
 cc:tool_workflow a cc:Tool ;
     rdfs:label "Workflow 动态工作流工具" ;
@@ -51332,9 +51358,11 @@ cc:Capability a owl:Class ;
         cc:cap_artifact_design_plain_prose_skill,
         cc:cap_auto_mode_denial_outcome_scope,
         cc:cap_auto_mode_prompt_cache_reused_after_resume,
+        cc:cap_background_shell_command_time_limit,
         cc:cap_background_workflow_row_progress_fields,
         cc:cap_bash_edit_diff_snapshot_cleanup,
         cc:cap_batch_worktree_hook_support,
+        cc:cap_chrome_native_host_computer_name_labeling,
         cc:cap_claude_md_startup_notice_instruction_file_count,
         cc:cap_code_mode,
         cc:cap_codebase_understanding,
