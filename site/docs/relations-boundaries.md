@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4989** 个实例、**10028** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4993** 个实例、**10037** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3038,6 +3038,9 @@
 | repo_qwen3_github | QwenLM/Qwen3 Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3 是 Qwen3 开源权重语言模型系列的官方 GitHub 仓库，承载 dense 与 MoE 模型的发布材料、示例、文档与讨论；与本体中 Qwen3 开放权重模型锚点关联，云端托管调用走 Model Studio / DashScope，分开建模。 |
 | repo_qwen_image_github | QwenLM/Qwen-Image Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen-Image 是 Qwen 开放权重图像模型的官方 GitHub 仓库，覆盖 Qwen-Image 文生图与 Qwen-Image-Edit 图像编辑变体；20B MMDiT 图像基础模型强调复杂文字渲染与精确编辑。仓库与本体中百炼托管 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
 | repo_qwen38_github | QwenLM/Qwen3.8 Official GitHub Repository | open-source-repository-apache-2.0-verify-weight-model-card | QwenLM/Qwen3.8 是 Qwen3.5、Qwen3.6、Qwen3.8 开放模型系列的官方 GitHub 仓库，发布系列说明、Issues 与 Discussions 协作入口；仓库与本体中对应开放权重模型锚点关联。 |
+| repo_qwen_audio_github | QwenLM/Qwen-Audio Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-Audio 是 Qwen-Audio 音频语言模型（语音理解与音频对话）的官方 GitHub 仓库，属于 Qwen-Audio 语音模型家族的早期开源权重发布材料；与本体中 Qwen-Audio 语音模型家族条目关联，云端托管调用走 Model Studio / DashScope，分开建模。 |
+| repo_qwen3_asr_toolkit_github | QwenLM/Qwen3-ASR-Toolkit Official GitHub Repository | open-source-sdk-mit-verify-repository | QwenLM/Qwen3-ASR-Toolkit 是官方 Python 工具包仓库，提供 Qwen3-ASR API 的并行高吞吐调用、健壮长音频转写与多采样率支持；与本体中 Qwen-Audio 语音模型家族及 Qwen3-ASR 开源仓库条目关联。 |
+| repo_qwen_cookbook_github | QwenLM/Qwen-Cookbook Official GitHub Repository | open-source-examples-repository-verify-license-per-file | QwenLM/Qwen-Cookbook 是 Qwen 官方开源示例与指南仓库，汇集代码片段、进阶用法与构建 Qwen 应用的操作 walkthrough；与本体中 Qwen-Agent 框架及 Qwen 模型系列条目关联，作为开发者示例制品记录。 |
 
 ## Channel
 
@@ -14598,6 +14601,15 @@
 | class:SecurityBoundary | 归类为 | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | hooks worker 崩溃卸载规则归属安全边界类 |
 | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Mod plugin.register event: intervene before another mod's hooks module loads | 卸载规则作用于 plugin.register 加载判定所共享的 Mod hooks worker 生命周期 |
 | Mod hooks-worker crash unloading boundary（hooks worker 崩溃卸载规则） | 集成 | Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed | 非内置 Mod 被卸载时内置 guard Mod 继续运行；边界与内置守卫衔接 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Audio Official GitHub Repository |  |
+| QwenLM/Qwen-Audio Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-ASR-Toolkit Official GitHub Repository |  |
+| QwenLM/Qwen3-ASR-Toolkit Official GitHub Repository | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Cookbook Official GitHub Repository |  |
+| QwenLM/Qwen-Cookbook Official GitHub Repository | 集成 | Qwen-Agent Framework |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Live-Harness Official GitHub Repository |  |
+| QwenLM/Qwen-Live-Harness Official GitHub Repository | 集成 | Qwen-Agent Framework |  |
+| QwenLM/Qwen-Live-Harness Official GitHub Repository | 经由协议连通 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
 
 ## 边界规则
 
