@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>3082</strong> 个实例、<strong>5298</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>3091</strong> 个实例、<strong>5307</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -9838,6 +9838,24 @@
 <td>official-public-docs-derived</td>
 <td>Projects support batching work into threads and collecting thread results; the batch workflow separates task dispatch, thread execution, result review and follow-up control.</td>
 </tr>
+<tr>
+<td>doc_mod_next_signal_abort</td>
+<td>Mod next.signal: AbortSignal that aborts when the hook event is abandoned</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: inside a Mod hook, next.signal is an AbortSignal that aborts when the event is abandoned. Hooks observe it to cancel in-flight background work rather than waiting for a completed abandoned event. The entry records this documented abort-signal contract; signal implementation and event teardown internals are not modeled.</td>
+</tr>
+<tr>
+<td>doc_mod_next_origin_plugin_tier</td>
+<td>Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: next.origin carries { plugin, tier } of whoever fired the event. Claude Code itself is { plugin: 'engine', tier: 'core' }; a Mod's tier is its priority group in the order Mods run: prepend, user, append, or builtin. Hooks should check next.origin.plugin before refusing an event that also fires for Claude Code's own actions. The entry records this documented source-marker boundary only.</td>
+</tr>
+<tr>
+<td>doc_mod_next_to_tier_skip</td>
+<td>Mod next.to(e, tier): skip to a later Mod tier; restricted to prependPlugins/appendPlugins Mods</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: next.to(e, tier) skips to a later tier, which may be append, builtin, or core; next.to(e, 'append') skips the Mods a user installed. Only a Mod listed in prependPlugins or appendPlugins may call it. The entry records the documented tier-skip operation, allowed targets and caller restriction; it does not model the internal priority scheduler.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -12782,6 +12800,30 @@
 <td>Multiple PreToolUse hook decisions: deny over defer over ask over allow priority</td>
 <td>official-public-docs-derived</td>
 <td>Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_judge_event</td>
+<td>Mod tool.judge event: Auto Mode classifier decision hook before a call is judged</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.judge fires when Auto Mode is about to ask its classifier about a tool call (requires Claude Code v2.1.326 or later). The hook returns next(e) to pass the event on unchanged or { decision } to supply a decision. The entry records the documented event trigger, version gate and return contract; it does not model classifier internals or model selection.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_run_event</td>
+<td>Mod tool.run event: hook after an allowed call passes approval and before it executes</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.run fires when an allowed call is about to run (requires Claude Code v2.1.326 or later). The hook returns next(e), { deny: reason }, or { result }. The entry records the documented pre-execution event and return shapes; it sits after tool.call and tool.check approval decisions and does not alter those decisions.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_describe_event</td>
+<td>Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.describe runs once for each tool when its description is first sent to Claude, and a second time for an MCP tool when Claude loads it through tool search, with e.description holding the loaded tool's text. The hook returns { description }, optionally with isDeferred true to place the tool behind tool search or false to load it upfront; breakPromptCache: true sends the changed description on the next turn. The entry records this documented description and deferred-loading boundary only.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_offer_event</td>
+<td>Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.offer fires while Claude Code builds Claude's tool list and again when a tool is called (requires Claude Code v2.1.328 or later). The hook returns next(e) or { isOffered: false } to withhold the tool. Calling $.ui.invalidate('tool.offer') reruns the hook; returning { isOffered, breakPromptCache: true } refreshes the list and starts the prompt cache over (invalidate refresh requires Claude Code v2.1.331 or later). The entry records the documented offer-list hook and refresh boundary.</td>
 </tr>
 </tbody>
 </table>
@@ -49408,6 +49450,60 @@
 <td>受边界约束</td>
 <td>Channel plugins shareable via marketplace remain outside the approved channel allowlist</td>
 <td>Channel plugin restriction attaches to the existing marketplace/allowlist security boundary.</td>
+</tr>
+<tr>
+<td>Mod tool.judge event: Auto Mode classifier decision hook before a call is judged</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>tool.judge belongs to the documented Mods hook event surface mounted on the Mods capability entry.</td>
+</tr>
+<tr>
+<td>Mod tool.run event: hook after an allowed call passes approval and before it executes</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>tool.run belongs to the documented Mods hook event surface mounted on the Mods capability entry.</td>
+</tr>
+<tr>
+<td>Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>tool.describe belongs to the documented Mods hook event surface mounted on the Mods capability entry.</td>
+</tr>
+<tr>
+<td>Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>tool.offer belongs to the documented Mods hook event surface mounted on the Mods capability entry.</td>
+</tr>
+<tr>
+<td>Mod next.signal: AbortSignal that aborts when the hook event is abandoned</td>
+<td>集成</td>
+<td>Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain</td>
+<td>next.signal is a middleware field carried on the existing Mod event handler chain anchor.</td>
+</tr>
+<tr>
+<td>Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action</td>
+<td>集成</td>
+<td>Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain</td>
+<td>next.origin is a middleware field carried on the existing Mod event handler chain anchor.</td>
+</tr>
+<tr>
+<td>Mod next.to(e, tier): skip to a later Mod tier; restricted to prependPlugins/appendPlugins Mods</td>
+<td>集成</td>
+<td>Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain</td>
+<td>next.to tier skip operates within the existing Mod event middleware chain anchor.</td>
+</tr>
+<tr>
+<td>Mod tool.check e.agentId: subagent or in-process teammate call marker; absent on main conversation</td>
+<td>集成</td>
+<td>Mod tool.check e.isReadOnly read-only tool-call report</td>
+<td>e.agentId sits alongside the documented tool.check read-only field on the tool.check hook family anchor.</td>
+</tr>
+<tr>
+<td>Mod tool.check e.ceiling: organization-set ask ceiling for a connector tool in reaching sessions</td>
+<td>集成</td>
+<td>Mod tool.check e.isReadOnly read-only tool-call report</td>
+<td>e.ceiling sits alongside the documented tool.check read-only field on the tool.check hook family anchor.</td>
 </tr>
 </tbody>
 </table>

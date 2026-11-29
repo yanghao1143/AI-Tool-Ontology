@@ -15452,6 +15452,51 @@
     rdfs:comment "Channel enterprise controls can restrict which channel plugins may run; unapproved channel plugins remain outside the allowlist and cannot substitute for the approved connector configuration." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_mod_tool_judge_event a :HookEvent ;
+    rdfs:label "Mod tool.judge event: Auto Mode classifier decision hook before a call is judged" ;
+    rdfs:comment "Official Mods reference: tool.judge fires when Auto Mode is about to ask its classifier about a tool call (requires Claude Code v2.1.326 or later). The hook returns next(e) to pass the event on unchanged or { decision } to supply a decision. The entry records the documented event trigger, version gate and return contract; it does not model classifier internals or model selection." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_run_event a :HookEvent ;
+    rdfs:label "Mod tool.run event: hook after an allowed call passes approval and before it executes" ;
+    rdfs:comment "Official Mods reference: tool.run fires when an allowed call is about to run (requires Claude Code v2.1.326 or later). The hook returns next(e), { deny: reason }, or { result }. The entry records the documented pre-execution event and return shapes; it sits after tool.call and tool.check approval decisions and does not alter those decisions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_describe_event a :HookEvent ;
+    rdfs:label "Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag" ;
+    rdfs:comment "Official Mods reference: tool.describe runs once for each tool when its description is first sent to Claude, and a second time for an MCP tool when Claude loads it through tool search, with e.description holding the loaded tool's text. The hook returns { description }, optionally with isDeferred true to place the tool behind tool search or false to load it upfront; breakPromptCache: true sends the changed description on the next turn. The entry records this documented description and deferred-loading boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_offer_event a :HookEvent ;
+    rdfs:label "Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary" ;
+    rdfs:comment "Official Mods reference: tool.offer fires while Claude Code builds Claude's tool list and again when a tool is called (requires Claude Code v2.1.328 or later). The hook returns next(e) or { isOffered: false } to withhold the tool. Calling $.ui.invalidate('tool.offer') reruns the hook; returning { isOffered, breakPromptCache: true } refreshes the list and starts the prompt cache over (invalidate refresh requires Claude Code v2.1.331 or later). The entry records the documented offer-list hook and refresh boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_next_signal_abort a :Capability ;
+    rdfs:label "Mod next.signal: AbortSignal that aborts when the hook event is abandoned" ;
+    rdfs:comment "Official Mods reference: inside a Mod hook, next.signal is an AbortSignal that aborts when the event is abandoned. Hooks observe it to cancel in-flight background work rather than waiting for a completed abandoned event. The entry records this documented abort-signal contract; signal implementation and event teardown internals are not modeled." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_next_origin_plugin_tier a :Capability ;
+    rdfs:label "Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action" ;
+    rdfs:comment "Official Mods reference: next.origin carries { plugin, tier } of whoever fired the event. Claude Code itself is { plugin: 'engine', tier: 'core' }; a Mod's tier is its priority group in the order Mods run: prepend, user, append, or builtin. Hooks should check next.origin.plugin before refusing an event that also fires for Claude Code's own actions. The entry records this documented source-marker boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_next_to_tier_skip a :Capability ;
+    rdfs:label "Mod next.to(e, tier): skip to a later Mod tier; restricted to prependPlugins/appendPlugins Mods" ;
+    rdfs:comment "Official Mods reference: next.to(e, tier) skips to a later tier, which may be append, builtin, or core; next.to(e, 'append') skips the Mods a user installed. Only a Mod listed in prependPlugins or appendPlugins may call it. The entry records the documented tier-skip operation, allowed targets and caller restriction; it does not model the internal priority scheduler." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_check_agent_id_field a :PermissionBoundary ;
+    rdfs:label "Mod tool.check e.agentId: subagent or in-process teammate call marker; absent on main conversation" ;
+    rdfs:comment "Official Mods reference: on a tool.check hook, e.agentId is set when a subagent or an in-process teammate makes the call, and is absent when the main conversation does. The field requires Claude Code v2.1.290 or later. The entry records this documented caller-identification boundary; matching subagent permission rules remain separate existing permission entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_check_ceiling_field a :PermissionBoundary ;
+    rdfs:label "Mod tool.check e.ceiling: organization-set ask ceiling for a connector tool in reaching sessions" ;
+    rdfs:comment "Official Mods reference: on a tool.check hook, e.ceiling is ask for a connector tool that the organization set to ask, in sessions where that setting reaches Claude Code. The field requires Claude Code v2.1.290 or later. The entry records this documented organization approval-ceiling boundary alongside the e.agentId caller marker; connector tool approval configuration itself remains an existing MCP permission entry." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :fix_vscode_signin_auth_code_step_back_same_method ;
     :relationNote "类到实例的层级归类关系，供按类查询其全部实例" .
 
@@ -31345,3 +31390,30 @@
 
 :doc_channel_restrict_plugins :constrained_by :doc_channel_plugin_marketplace_allowlist_boundary ;
     :relationNote "Channel plugin restriction attaches to the existing marketplace/allowlist security boundary." .
+
+:doc_mod_tool_judge_event :integrates_with :feat_mods ;
+    :relationNote "tool.judge belongs to the documented Mods hook event surface mounted on the Mods capability entry." .
+
+:doc_mod_tool_run_event :integrates_with :feat_mods ;
+    :relationNote "tool.run belongs to the documented Mods hook event surface mounted on the Mods capability entry." .
+
+:doc_mod_tool_describe_event :integrates_with :feat_mods ;
+    :relationNote "tool.describe belongs to the documented Mods hook event surface mounted on the Mods capability entry." .
+
+:doc_mod_tool_offer_event :integrates_with :feat_mods ;
+    :relationNote "tool.offer belongs to the documented Mods hook event surface mounted on the Mods capability entry." .
+
+:doc_mod_next_signal_abort :integrates_with :mod_event_middleware_observe_rewrite_answer ;
+    :relationNote "next.signal is a middleware field carried on the existing Mod event handler chain anchor." .
+
+:doc_mod_next_origin_plugin_tier :integrates_with :mod_event_middleware_observe_rewrite_answer ;
+    :relationNote "next.origin is a middleware field carried on the existing Mod event handler chain anchor." .
+
+:doc_mod_next_to_tier_skip :integrates_with :mod_event_middleware_observe_rewrite_answer ;
+    :relationNote "next.to tier skip operates within the existing Mod event middleware chain anchor." .
+
+:doc_mod_tool_check_agent_id_field :integrates_with :doc_mod_tool_check_readonly_flag ;
+    :relationNote "e.agentId sits alongside the documented tool.check read-only field on the tool.check hook family anchor." .
+
+:doc_mod_tool_check_ceiling_field :integrates_with :doc_mod_tool_check_readonly_flag ;
+    :relationNote "e.ceiling sits alongside the documented tool.check read-only field on the tool.check hook family anchor." .
