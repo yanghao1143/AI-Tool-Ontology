@@ -2454,7 +2454,7 @@
 | doc_scheduled_loop_cron_interval_conversion | 会话内循环间隔到 cron 表达式的单位、取整与步进边界（interval to cron conversion） | official-doc-derived | 官方定时任务文档：提供间隔时，/loop 将提示词间隔转换为 cron 表达式、安排作业并确认节拍与作业 ID。支持单位 s、m、h、d；秒按 cron 一分钟粒度向上取整；无法对齐到干净 cron 步进的间隔（如 7m、90m）取整到最近的可用步进，Claude 会说明所选结果。条目只记录公开时间表达式转换规则，不收录调度器内部队列或后台作业持久化实现。 |
 | env_otel_metrics_temporality_preference | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | official-public-docs-derived | Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention. |
 | doc_cache_gateway_cache_control_marker_boundary | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
-| fix_hook_tool_nontext_scalar_output_api400 | 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | official-public-docs-derived | 工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。 |
+| fix_hook_tool_nontext_scalar_output_api400 | 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | official-public-docs-derived | 工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。 |
 
 ## 安全与许可边界
 
@@ -14638,10 +14638,10 @@
 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 受边界约束 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | PR Steward agent runs under the hosted session token and permission-prompt isolation boundary. |
 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward 不批准、不合并 PR 的权限边界 | Session environment isolation sits alongside the no-approval/no-merge Steward boundary. |
 | PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示 | 集成 | PR Steward Anthropic-hosted service refuses approval, branch protection/ruleset/status/check-run writes, branch deletion and tags | Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf. |
-| class:Capability | 归类为 | 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 归类到 Capability |
-| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | Hook 输出类型契约与工具结果契约相连 |
-| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | 工具结果内容块类型边界相连 |
-| 工具/Hook 标量非文本结果触发 API 400 的会话恢复修复 | 依赖 | 会话恢复 Resume/Continue | 修复范围覆盖恢复后的会话 |
+| class:Capability | 归类为 | 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | 归类到 Capability |
+| 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Hook 输入输出与退出码契约（JSON input/output、Exit code output） | Hook 输出类型契约与工具结果契约相连 |
+| 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | 集成 | Tool result content array accepts text, image, audio, resource and resource_link blocks | 工具结果内容块类型边界相连 |
+| 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | 依赖 | 会话恢复 Resume/Continue | 修复范围覆盖恢复后的会话 |
 | class:Session | 归类为 | 大历史云会话转录加载期容器停止后无法唤醒修复 | 归类到 Session |
 | 大历史云会话转录加载期容器停止后无法唤醒修复 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 云会话生命周期概念相连 |
 | 大历史云会话转录加载期容器停止后无法唤醒修复 | 集成 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | 云端运行位置边界相连 |
