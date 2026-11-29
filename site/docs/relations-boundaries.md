@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**3879** 个实例、**6363** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**3914** 个实例、**6402** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -45,6 +45,7 @@
 | entry_2_1_332_remote_control_session_waits_not_running_dialog_mcp | Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question | official-documentation-entry | 2.1.332: Remote Control no longer shows a desktop app, VS Code or Agent SDK session as running while it waits on a dialog or an MCP server's question. |
 | entry_2_1_332_remote_control_quota_reset_no_false_limit_to_clients | a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset | official-documentation-entry | 2.1.332: a usage limit is no longer reported as reached to Remote Control, IDE and SDK clients after it had already reset. |
 | entry_2_1_332_vscode_queued_messages_files_reverse_order_fix | VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened | official-documentation-entry | 2.1.332: VS Code fixed queued messages and attached files showing in reverse order after a conversation was reopened. |
+| entry_2_1_330_ultrareview_cost_confirmation_monthly_spend_left | UltraReview Team/Enterprise cost confirmation shows remaining monthly spend limit (2.1.330) | official-documentation-changelog-entry | Improved: /ultrareview cost confirmation on Team and Enterprise plans says how much of the monthly spend limit is left when that is less than a review usually costs. |
 
 ## 代理 SDK
 
@@ -342,6 +343,9 @@
 | entry_2_1_331_headless_mcp_server_auth_after_refused_call_later_succeeds | Headless session MCP server not marked needing auth after one refused call when later calls succeed (2.1.331) | official-public-changelog-entry | 无头会话中 MCP 服务器在一次被拒绝调用后不再被标记需要认证；后续调用成功即可使用。 |
 | entry_2_1_330_mcp_permission_prompt_tool_call_dashed_lines_like_edit | MCP and other tool permission prompts show tool call between dashed lines matching file edit prompts (2.1.330) | official-public-changelog-entry | MCP 及其他工具权限提示在虚线之间展示工具调用，与文件编辑提示一致。 |
 | entry_2_1_330_headless_mcp_remote_first_connect_transient_retry_no_slowest_wait | Headless MCP startup retries a remote server whose first connect fails transiently without waiting for slowest server (2.1.330) | official-public-changelog-entry | 无头模式 MCP 启动时，首次连接瞬时失败的远端服务器被重试，不必等待最慢服务器完成连接。 |
+| entry_2_1_332_sse_mcp_event_stream_reconnect_hang | SSE MCP servers recover after event stream cut; no manual reconnect hang (2.1.332) | official-documentation-changelog-entry | Fix: SSE MCP servers hung or refused every tool call after the event stream was cut and returned on a new endpoint (or not at all); they no longer require a manual reconnect to recover. |
+| entry_2_1_331_mcp_malformed_reply_tool_call_30min_hang | MCP tool calls no longer hang up to 30 minutes on malformed local/WebSocket replies (2.1.331) | official-documentation-changelog-entry | Fix: MCP tool calls hung for up to 30 minutes on some malformed replies from a local or WebSocket server; malformed-response handling now fails promptly. |
+| entry_2_1_331_custom_endpoint_tool_call_missing_name_crash | Custom API endpoint tool call without name fails cleanly; session continues (2.1.331) | official-documentation-changelog-entry | Fix: a crash occurred when a custom API endpoint returned a tool call with no tool name; the call now fails with an error and the session continues. |
 
 ## 协议 SDK 实现
 
@@ -1899,6 +1903,7 @@
 | entry_2_1_332_otel_assistant_response_sendusermessage_cowork | OpenTelemetry assistant_response event for SendUserMessage/Cowork message tool text when logging on (2.1.332) | official-public-changelog-entry | 响应日志开启时，为 SendUserMessage 或 Cowork 消息工具发出的文本新增 assistant_response OTel 事件。 |
 | entry_2_1_330_foreground_subagent_missing_task_tracking_tools | Foreground subagents no longer miss TaskCreate/Get/Update/List and TodoWrite when enabled (2.1.330) | official-public-changelog-entry | 前台子代理在启用任务跟踪工具时不再缺失 TaskCreate/Get/Update/List 与 TodoWrite。 |
 | cap_adk_builtin_evaluation | ADK built-in agent evaluation | official-documentation-capability | ADK 内置评估能力，可针对预定义测试用例同时评估代理最终响应质量与逐步执行轨迹；用于在部署前系统化衡量代理表现。 |
+| agent_sdk_openai_runner | Agents SDK · Runner（代理运行编排器） | open-source-sdk-documented-capability | Runner 从起始 Agent 执行代理循环：调用输入、生成最终输出即终止；遇到交接则切换到新 Agent；否则执行工具调用并回到循环。支持上下文、max_turns、RunHooks、RunConfig、错误处理器、session、conversation_id 与 previous_response_id。 |
 
 ## 安全与许可边界
 
@@ -2324,6 +2329,7 @@
 | repo_qwen_github | QwenLM/Qwen3 GitHub Repository | open-source-repository-verify-license-per-model-card | Qwen 官方 GitHub 组织下的 Qwen3 模型与相关开源项目仓库，承载开源权重发布、示例与工具链；API 托管调用走 Model Studio/DashScope，二者边界分开。 |
 | repo_openai_codex | openai/codex 官方代码仓库 | apache-2.0-open-source-cli-repository-verify-license | openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。 |
 | repo_qwen_agent_github | QwenLM/Qwen-Agent 官方仓库 | open-source-agent-framework-repository-verify-license | QwenLM/Qwen-Agent 是 Qwen-Agent 框架的官方开源仓库；框架提供 LLM、Prompt、Assistant、工具等原子与高层组件，封装工具调用模板与解析，内置 RAG、代码解释器、GUI 与 MCP 可选依赖，并可连接 DashScope 或自管 OpenAI 兼容模型服务。 |
+| repo_openai_agents_python | openai/openai-agents-python 官方代码仓库 | open-source-sdk-repository-verify-license | openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。 |
 
 ## Channel
 
@@ -3065,6 +3071,11 @@
 | entry_2_1_330_cloud_session_long_filename_attachment_reaches_session | Files with very long names attached to a cloud session now reach it (2.1.330) | official-public-changelog-entry | 附到云端会话的超长文件名文件可正常送达会话。 |
 | entry_2_1_330_cloud_remote_env_reads_newest_20_environments | Cloud session creation and /remote-env no longer read only newest 20 of account environments (2.1.330) | official-public-changelog-entry | 云端会话创建与 /remote-env 不再只读取账户环境中最新的 20 个。 |
 | entry_2_1_330_remote_control_message_read_arrival_queued_on_resume | Remote Control marks message read when Claude starts on it; queued message lost on terminal quit arrives next resume (2.1.330) | official-public-changelog-entry | Remote Control 在 Claude 开始处理消息时才标记已读；终端退出时仍排队的消息会在下次恢复时送达。 |
+| entry_2_1_332_compact_repeated_failure_prompt_too_long | Repeated auto-compaction failure no longer ends turn on Prompt-is-too-long (2.1.332) | official-documentation-changelog-entry | Fix: turns that repeatedly failed auto-compaction ended with 'Prompt is too long'; now one further compaction at the context limit can keep the session going. |
+| entry_2_1_332_vscode_rewind_checking_code_changes_hang | VS Code /rewind no longer stuck on Checking code changes when process hung at start (2.1.332) | official-documentation-changelog-entry | Fix: in VS Code, Rewind stayed on 'Checking code changes…' while Claude's process hung at its start; checkpoint/rewind startup path corrected. |
+| entry_2_1_331_vscode_fork_overwrites_original_plan_file | Forked conversation no longer overwrites original plan file; uncopyable plan warns (2.1.331) | official-documentation-changelog-entry | Fix: a forked conversation overwrote the original conversation's plan file; a fork or rewind that cannot copy the plan now shows a warning instead. |
+| session_openai_conversation_id | Responses API · conversationId（服务端对话资源） | proprietary-cloud-api-session-primitive | conversationId 是 OpenAI 托管的服务端对话状态标识，可跨 worker 或服务共享；与 previousResponseId 互斥，适合需要命名对话资源、跨系统复用的场景；客户端管理历史时不应与 session 层重复叠加。 |
+| session_openai_previous_response_id | Responses API · previousResponseId（响应链续接原语） | proprietary-cloud-api-session-primitive | previousResponseId 是 Responses API 最简的服务端续接原语：下一回合只传新用户输入与上一响应 ID，无需创建完整对话资源；与 conversationId 互斥。 |
 
 ## Skill
 
@@ -3155,6 +3166,7 @@
 | entry_2_1_332_mcp_skills_server_prefix_menu | MCP server skills appear as `server:skill` in the `/` menu; other skills keep their names | official-public-docs-derived | 2.1.332 beta: skills exposed from MCP servers render with a `server:skill` prefix in the slash menu; local and built-in skills retain their original names. |
 | entry_2_1_332_dictation_stop_on_send_or_interrupt | Tap-mode dictation stops on send, edit, panel cover, or recorder loss | configuration-documentation | 语音口述在发送提示词时停止；提示词被编辑、面板遮挡，或连接/独立录音程序丢失时停止并说明原因。记录停止条件边界，不收录音频内部编码或采集策略。 |
 | entry_2_1_331_mid_session_repository_skills_plugins_claudemd_late_load | Repositories added mid-session in cloud/SDK sessions load skills, plugins and CLAUDE.md after directory change (2.1.331) | official-public-changelog-entry | 云端与 SDK 会话中途加入的仓库，在切换目录后加载其技能、插件与 CLAUDE.md，不再滞后。 |
+| entry_2_1_331_vscode_fix_with_claude_code_quick_fix | VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) | official-documentation-changelog-entry | Added: 'Fix with Claude Code' as a quick fix for errors and warnings and for failed tests in the test peek and Test Results view; it puts the problem into the chat. |
 
 ## Surface
 
@@ -3288,6 +3300,13 @@
 | entry_2_1_332_vscode_desktop_resumed_session_early_messages_notice | Resumed session earlier-messages notice added in VS Code/Desktop Code tab (2.1.332) | official-public-changelog-entry | 恢复会话时早期消息未加载的提示，在 VS Code 与桌面端 Code 标签页补齐，与终端既有提示一致。 |
 | entry_2_1_332_vscode_diff_close_unapplied_split_copy_notification | More proposed-diff close notifications; split copy of answered diff stops diff notifications (2.1.332) | official-public-changelog-entry | 关闭未应用的建议 diff 时在更多场景通知；已答复 diff 的分屏副本不再继续显示 diff 通知。 |
 | entry_2_1_331_windows_piped_input_raw_mode_unsupported_exits_p | Windows interactive claude with piped/redirected input reports why Raw mode unsupported and exits; use -p (2.1.331) | official-public-changelog-entry | Windows 上输入被管道或重定向时，交互式 claude 不再挂起或崩溃，说明原因并退出；管道输入应使用 -p。 |
+| entry_2_1_332_fullscreen_footer_label_wrap_selection | Fullscreen footer right-hand label no longer wraps and shifts selected text (2.1.332) | official-documentation-changelog-entry | Fix: selecting text in fullscreen pushed the footer's right-hand label onto a second row, moving text under the mouse so the wrong line could be copied; layout wrap corrected. |
+| entry_2_1_332_pasted_image_link_enter_swallow_fix | Pasted image-name links/relative paths no longer appear late and swallow Enter (2.1.332) | official-documentation-changelog-entry | Fix: pasted links and relative paths ending in an image file name appeared late and swallowed an Enter pressed right after; prompt submission timing corrected. |
+| entry_2_1_331_vscode_large_selection_prompt_too_long_notice | VS Code warns before sending very large selection/attachment; names oversized part (2.1.331) | official-documentation-changelog-entry | Added: a notice before sending a very large selection or attached text file; under 'Prompt is too long' it names the large part and the next step to take. |
+| entry_2_1_331_vscode_at_file_menu_open_tabs_mru_first | @ file menu lists open editor-tab files first, most recently used on top (2.1.331) | official-documentation-changelog-entry | Improved: the @ file menu lists the files of open editor tabs first, with the most recently used on top, before other workspace files. |
+| entry_2_1_331_hold_to_talk_dictation_busy_loses_words | Hold-to-talk dictation no longer stops early or loses words while Code is busy (2.1.331) | official-documentation-changelog-entry | Fix: hold-to-talk dictation stopped early and lost words when Claude Code was busy; voice input capture timing corrected. |
+| entry_2_1_330_vscode_pin_prompt_setting | claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.pinPrompt setting to let your message scroll away instead of staying pinned in the VS Code prompt area. |
+| entry_2_1_330_vscode_context_usage_threshold_setting | claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) | official-documentation-changelog-entry | Added: the claudeCode.contextUsageThreshold setting controlling when the context usage indicator appears. |
 
 ## Tool
 
@@ -3553,6 +3572,18 @@
 | entry_2_1_332_at_mentioned_file_over_2000_lines_notice | @-mentioned file over 2,000 lines size notice (2.1.332) | proprietary-all-rights-reserved | 带扩展名的 @提及文本文件即使前 2,000 行超出读取上限也不再静默丢弃，Claude 会获知文件大小与截断情况。 |
 | entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background | SDK message with priority now no longer cancels running web fetch or web search; it keeps loading in background (2.1.330) | official-public-changelog-entry | SDK 会话中优先级 now 的消息不再取消正在运行的网页抓取或搜索；它们在后台继续加载。 |
 | tool_gemini_read_many_files | Gemini CLI read_many_files multi-file read tool | official-documentation-builtin-tool | read_many_files 是 Gemini CLI 的专用多文件读取工具，一次性读取多个文件或目录内容；由 packages/core 管理工具定义、schema 与执行结果返回。 |
+| entry_2_1_332_at_mention_file_over_2000_lines_size_hint | @-mentioned file over 2,000 lines reports size and read guidance instead of being dropped (2.1.332) | official-documentation-changelog-entry | Fix: an @-mentioned text file with an extension was silently dropped when even its first 2,000 lines exceeded the read limit; Claude is now told its size and how to read it. |
+| entry_2_1_332_grep_o_empty_match_multiline_non_utf8_fixes | Grep -o empty-match, multiline empty line and non-UTF-8 line-number fixes (2.1.332) | official-documentation-changelog-entry | Fix: Grep -o missed an empty match at the end of a file with no trailing newline; -o with multiline added an empty line or misnumbered lines in non-UTF-8 files; -A context handling corrected alongside. |
+| entry_2_1_331_vscode_notebook_add_cell_to_chat | VS Code 'Add Cell to Chat' attaches notebook cell with outputs or error (2.1.331) | official-documentation-changelog-entry | Added: 'Add Cell to Chat' on the notebook cell menu, which attaches a cell together with its outputs or error to the chat prompt. |
+| entry_2_1_331_at_mention_line_range_attaches_whole_file | @file#10-12 line-range mention attaches selected lines, not the whole file (2.1.331) | official-documentation-changelog-entry | Fix: @-mentions written as @file#10-12 attached the whole file instead of those lines; line-range attachment now respects the requested range. |
+| entry_2_1_330_vscode_workflows_agent_map_view | VS Code /workflows opens the agent map of running workflows (2.1.330) | official-documentation-changelog-entry | Added: /workflows opens the agent map showing currently running workflows in the VS Code surface. |
+| entry_2_1_330_notebook_bom_invalid_json_read_notebookedit | BOM-saved Jupyter notebooks no longer flagged invalid JSON by Read and NotebookEdit (2.1.330) | official-documentation-changelog-entry | Fix: Jupyter notebooks saved with a byte order mark were reported as invalid JSON by the Read and NotebookEdit tools; BOM handling corrected. |
+| entry_2_1_330_read_page_range_two_page_spread_split | Read page range no longer shows both halves of a scanned two-page spread on each page (2.1.330) | official-documentation-changelog-entry | Fix: Read with a page range showed both halves of a scanned two-page spread on each of its pages; scanned-page splitting corrected. |
+| entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact | Mermaid diagrams in HTML artifacts keep line breaks and class stereotypes (2.1.330) | official-documentation-changelog-entry | Fix: line breaks and class stereotypes were missing from Mermaid diagrams in HTML artifacts; artifact diagram rendering corrected. |
+| tool_openai_web_search | OpenAI Web Search Tool（托管网页搜索） | official-hosted-api-tool | WebSearchTool 是 Responses API / Agents SDK 的托管工具，让代理检索网页；支持过滤器、用户位置、搜索上下文大小、外部网页访问、文本/图像内容类型与图像结果设置。 |
+| tool_openai_file_search | OpenAI File Search Tool（向量库文件检索） | official-hosted-api-tool | FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。 |
+| tool_openai_code_interpreter | OpenAI Code Interpreter Tool（沙箱代码执行） | official-hosted-api-tool | CodeInterpreterTool 让模型在托管沙箱中生成并执行代码；Assistants API 下按会话计费，会话默认活跃一小时；第三方工具调用的执行不由 OpenAI 托管。 |
+| tool_openai_computer_use | OpenAI Computer Use Tool（计算机操作代理工具） | official-hosted-api-tool | Computer use 工具在 Responses API 中由 CUA（Computer-Using Agent）模型驱动，把模型生成的鼠标与键盘动作转换为环境内可执行命令，用于自动化桌面与浏览器任务；属研究预览能力。 |
 
 ## 关系清单
 
@@ -9921,6 +9952,45 @@
 | Google AI / Gemini | 提供 | Gemini 3 Flash model family | Google 提供 Gemini 3 Flash 模型服务。 |
 | Gemini 3.1 Pro model family | 依赖 | Google Gemini Model Service | 3.1 Pro 归属于 Gemini 模型服务家族。 |
 | Google AI / Gemini | 提供 | Gemini 3.1 Pro model family | Google 提供 Gemini 3.1 Pro 模型服务。 |
+| Repeated auto-compaction failure no longer ends turn on Prompt-is-too-long (2.1.332) | 集成 | 上下文压缩 Compact | changelog 2.1.332 |
+| SSE MCP servers recover after event stream cut; no manual reconnect hang (2.1.332) | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | changelog 2.1.332 |
+| Fullscreen footer right-hand label no longer wraps and shifts selected text (2.1.332) | 集成 | 终端 CLI 形态 | changelog 2.1.332 |
+| @-mentioned file over 2,000 lines reports size and read guidance instead of being dropped (2.1.332) | 集成 | Read 文件读取工具 | changelog 2.1.332 |
+| Grep -o empty-match, multiline empty line and non-UTF-8 line-number fixes (2.1.332) | 集成 | Grep 文件内容搜索工具 | changelog 2.1.332 |
+| Pasted image-name links/relative paths no longer appear late and swallow Enter (2.1.332) | 集成 | 终端 CLI 形态 | changelog 2.1.332 |
+| VS Code /rewind no longer stuck on Checking code changes when process hung at start (2.1.332) | 集成 | 检查点回溯 Checkpointing | changelog 2.1.332 |
+| VS Code warns before sending very large selection/attachment; names oversized part (2.1.331) | 集成 | VS Code / Cursor 扩展 | changelog 2.1.331 |
+| VS Code 'Add Cell to Chat' attaches notebook cell with outputs or error (2.1.331) | 集成 | NotebookEdit Jupyter 单元格编辑工具 | changelog 2.1.331 |
+| VS Code 'Fix with Claude Code' quick fix for errors, warnings and failed tests (2.1.331) | 集成 | Skill / Plugin 检索与执行 | changelog 2.1.331 |
+| Permission cards show only Yes/No under allowManagedPermissionRulesOnly (2.1.331) | 受边界约束 | PermissionDenied 自动模式拒绝事件 | changelog 2.1.331 |
+| @ file menu lists open editor-tab files first, most recently used on top (2.1.331) | 集成 | VS Code / Cursor 扩展 | changelog 2.1.331 |
+| MCP tool calls no longer hang up to 30 minutes on malformed local/WebSocket replies (2.1.331) | 集成 | MCP HTTP / SSE / WebSocket 远程传输 | changelog 2.1.331 |
+| Hold-to-talk dictation no longer stops early or loses words while Code is busy (2.1.331) | 集成 | 终端 CLI 形态 | changelog 2.1.331 |
+| Custom API endpoint tool call without name fails cleanly; session continues (2.1.331) | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | changelog 2.1.331 |
+| @file#10-12 line-range mention attaches selected lines, not the whole file (2.1.331) | 集成 | Read 文件读取工具 | changelog 2.1.331 |
+| Forked conversation no longer overwrites original plan file; uncopyable plan warns (2.1.331) | 集成 | 会话分支 Branch / Fork | changelog 2.1.331 |
+| VS Code /workflows opens the agent map of running workflows (2.1.330) | 集成 | Workflow 动态工作流工具 | changelog 2.1.330 |
+| claudeCode.escapeStopsClaude setting disables Escape stopping Claude (2.1.330) | 受边界约束 | VS Code / Cursor 扩展 | changelog 2.1.330 |
+| claudeCode.pinPrompt setting lets message scroll away instead of staying pinned (2.1.330) | 集成 | VS Code / Cursor 扩展 | changelog 2.1.330 |
+| claudeCode.contextUsageThreshold sets when context indicator shows (2.1.330) | 集成 | VS Code / Cursor 扩展 | changelog 2.1.330 |
+| deniedMcpServers name entry hides only the named connector; URL denies all at URL (2.1.330) | 受边界约束 | 插件捆绑 MCP 的工具名与作用域命名规则 | changelog 2.1.330 |
+| /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 集成 | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | changelog 2.1.330 |
+| UltraReview Team/Enterprise cost confirmation shows remaining monthly spend limit (2.1.330) | 集成 | UltraReview premium usage-credit billing: three one-time free Pro/Max/Ultra runs, then size-dependent credits | changelog 2.1.330 |
+| BOM-saved Jupyter notebooks no longer flagged invalid JSON by Read and NotebookEdit (2.1.330) | 集成 | NotebookEdit Jupyter 单元格编辑工具 | changelog 2.1.330 |
+| Read page range no longer shows both halves of a scanned two-page spread on each page (2.1.330) | 集成 | Read 文件读取工具 | changelog 2.1.330 |
+| Mermaid diagrams in HTML artifacts keep line breaks and class stereotypes (2.1.330) | 集成 | Artifact 制品发布工具 | changelog 2.1.330 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Runner（代理运行编排器） | Agents SDK 暴露 Runner 作为代理运行编排器。 |
+| OpenAI Agents SDK | 暴露能力 | OpenAI Web Search Tool（托管网页搜索） | SDK 接入托管 Web Search 工具。 |
+| OpenAI Agents SDK | 暴露能力 | OpenAI File Search Tool（向量库文件检索） | SDK 接入托管 File Search 工具。 |
+| OpenAI Agents SDK | 暴露能力 | OpenAI Code Interpreter Tool（沙箱代码执行） | SDK 接入托管 Code Interpreter 工具。 |
+| OpenAI Agents SDK | 暴露能力 | OpenAI Computer Use Tool（计算机操作代理工具） | SDK 接入 Responses API Computer Use 工具。 |
+| OpenAI Agents SDK | 集成 | Responses API · conversationId（服务端对话资源） | Runner 可挂接 conversationId 服务端对话状态。 |
+| OpenAI Agents SDK | 集成 | Responses API · previousResponseId（响应链续接原语） | Runner 可使用 previousResponseId 续接响应链。 |
+| OpenAI Agents SDK | documented_by | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。 |
+| OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI Responses Compatible Format | Web Search 工具经 Responses API 调用。 |
+| OpenAI File Search Tool（向量库文件检索） | 集成 | OpenAI Responses Compatible Format | File Search 工具经 Responses API 调用。 |
+| OpenAI Code Interpreter Tool（沙箱代码执行） | 集成 | OpenAI Responses Compatible Format | Code Interpreter 工具经 Responses API 调用。 |
+| OpenAI Computer Use Tool（计算机操作代理工具） | 集成 | OpenAI Responses Compatible Format | Computer Use 工具经 Responses API 调用。 |
 
 ## 边界规则
 
