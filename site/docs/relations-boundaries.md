@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4095** 个实例、**6594** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4097** 个实例、**6597** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -1965,6 +1965,7 @@
 | entry_2_1_317_design_sync_system_moved_to_claude_notice_before_build | /design-sync 预先说明设计系统已迁移到 Claude，并在构建前停止，而非上传时才失败 | official-document-derived-entry | /design-sync 在设计系统已迁移到 Claude 时提前说明，并在开始构建前停止，避免流程进行到上传阶段才失败。 |
 | entry_2_1_317_gateway_unreachable_startup_error_network_tls_vs_signin | 必需 Claude apps 网关不可达的启动错误指向网络而非登录，并说明网关 TLS 证书无法验证的情形 | official-document-derived-entry | 必需的 Claude apps 网关无法到达时，启动错误指向网络问题而非登录；并说明网关 TLS 证书无法验证时的情况。 |
 | entry_2_1_317_remote_control_fork_name_numbering_default | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” | official-document-derived-entry | 应用未设置分支名称时，长分支名保留 “(fork)” 结尾；claude remote-control 会话中 “Name (fork)” 的再分支命名为 “Name (fork 2)”。 |
+| capability_qwen3_hybrid_thinking | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) | open-weight-model-capability-apache-2.0-documentation | Qwen3 在单一模型内集成思考模式（复杂多步推理、数学、编码）与非思考模式（快速上下文对话），无需切换专用聊天或推理模型；支持思考预算调节、119 种语言方言、编码与代理任务及 MCP 支持。 |
 
 ## 安全与许可边界
 
@@ -10337,6 +10338,9 @@
 | 退出时“Resume this session with”提示在 --resume 前列出启动标志（如 --chrome --debug）以便重复 | 集成 | 会话恢复 Resume/Continue | 恢复提示启动标志顺序。 |
 | Runner 遇到非 501/529 的 5xx 后下次轮询新建连接，而非复用失败连接；会话与 Runner 各自适用 | 集成 | 自托管 Runner checkout 生命周期钩子 | Runner 5xx/心跳断连恢复连接流程。 |
 | 应用未设分支名时：长名保留 “(fork)” 后缀；claude remote-control 中 “Name (fork)” 的分支为 “Name (fork 2)” | 集成 | Remote Control 跨设备会话遥控 | 远程控制分支命名规则。 |
+| Qwen3 Open-Weight Model Series | 暴露能力 | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) | Qwen3 open-weight family exposes the documented hybrid thinking capability |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Qwen-Audio speech family exposes the Realtime WebSocket API surface |
+| Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 集成 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | Realtime Node.js SDK drives the Qwen-Audio Realtime WebSocket session and events |
 
 ## 边界规则
 
