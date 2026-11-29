@@ -4923,6 +4923,10 @@
 | doc_action_repo_skill_checkout_order | PluginSkill | Repository skill files load after actions/checkout; packaged plugin skills use marketplaces and plugins inputs | official-public-docs-derived | For a skill stored in the repository .claude/skills directory, run actions/checkout before the anthropics/claude-code-action step so the skill files are present when the Action starts. A skill packaged in a plugin is installed through the plugin_marketplaces and plugins inputs and referenced by its namespaced name. Boundary: entry ordering and input wiring only; this does not grant skill execution authority beyond the configured permissions. |
 | doc_action_claude_args_cli_option_passthrough | CI/自动化集成 | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools | official-public-docs-derived | The Action forwards the claude_args line to the Claude Code CLI. Common forwarded arguments limit conversation turns (--max-turns), select the model (--model), point to an MCP configuration file (--mcp-config), and list allowed tools (--allowedTools or --allowed-tools). Boundary: argument passthrough does not change repository write permissions or approval policy. |
 | doc_action_uninstall_workflow_secret_app_removal_sequence | 安全与许可边界 | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | official-public-docs-derived | To remove the Claude Code GitHub Action, delete workflows that use anthropics/claude-code-action from .github/workflows; remove ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN from repository-level and shared organization-level Actions secrets; uninstall the Claude GitHub App unless it remains required for another Claude Code integration. Boundary: decommission order and credential cleanup only; no internal secret value or token material is recorded. |
+| doc_skill_distribution_scopes | Skill | 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | official-public-documentation-entry | 官方 Skills 文档按受众区分三种分发范围：项目技能把 .claude/skills/ 提交进版本控制；插件在插件内创建 skills/ 目录；组织级技能通过托管设置部署。边界：该条目只记录分发位置与作用域，不声明许可证或跨组织认证。 |
+| doc_skill_visual_output_html_pattern | Skill | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | official-public-documentation-entry | Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。 |
+| doc_bundled_run_verify_recipe_skills | Skill | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | official-public-documentation-entry | /run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。 |
+| doc_memory_default_project_directory_worktree_share | MemoryFile | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -14727,6 +14731,18 @@
 | class:CIIntegration | instance_of | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools |  |
 | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | 受边界约束 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow |  |
 | class:SecurityBoundary | instance_of | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App |  |
+| class:Skill | instance_of | 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | Skill 类到技能实例的归类边 |
+| 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | 技能分发范围挂接到 Agent Skills 开放标准条目 |
+| 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | 集成 | Per-package .claude/skills directory and SKILL.md scoped skill boundary | 项目技能分发目录与包级技能目录边界相连 |
+| class:Skill | instance_of | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | Skill 类到技能实例的归类边 |
+| 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | HTML 可视化技能模式挂接到 Agent Skills 开放标准条目 |
+| 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | 脚本与支撑文件经由技能目录变量引用 |
+| class:Skill | instance_of | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | Skill 类到技能实例的归类边 |
+| 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | 内置运行/验证技能挂接到 Agent Skills 开放标准条目 |
+| 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | 集成 | Per-package .claude/skills directory and SKILL.md scoped skill boundary | 记录下来的配方技能落到项目或包级技能目录 |
+| class:MemoryFile | instance_of | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | MemoryFile 类到记忆目录实例的归类边 |
+| 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | MEMORY.md 记忆索引文件 | 默认记忆目录由 MEMORY.md 索引文件锚定 |
+| 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | autoMemoryDirectory 自定义记忆目录设置 | 默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

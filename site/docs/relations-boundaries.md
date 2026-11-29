@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**4902** 个实例、**9799** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**4906** 个实例、**9811** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3283,6 +3283,7 @@
 | doc_rules_user_level_preferences_file | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | official-public-docs-derived | Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor. |
 | entry_2_1_325_temp_scratchpad_folder_kept_files_note | 临时草稿文件夹提示：需保留的文件应移出可清空的临时 scratchpad 目录 | official-document-derived-entry | Claude 的指令提示会说明：希望保留的文件应移出临时 scratchpad 文件夹；该目录可被清空，不保证持久留存。 |
 | mem_gemini_memport | Gemini CLI Memport @-import processor for GEMINI.md | official-documentation-memory | Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 |
+| doc_memory_default_project_directory_worktree_share | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
 
 ## PermissionMode
 
@@ -3988,6 +3989,9 @@
 | wf_recipe_quick_codebase_overview | Get a quick codebase overview：快速代码库概览配方 | official-public-documentation-entry | 官方 Common workflows 配方：面向快速摸清代码库整体结构的提问组织方式；先高层概览再深入架构与数据模型，与既有宽到窄代码库概览工作流衔接。 |
 | wf_recipe_reference_files_directories | Reference files and directories：引用文件与目录的工作流 | official-public-documentation-entry | 官方 Common workflows 配方：在提示中引用文件与目录的方式与上下文边界；引用范围、文件 mention 预算与禁用文件 mention 规则由既有工具条目覆盖。 |
 | wf_recipe_example_questions | Example questions：能力询问示例问题集 | official-public-documentation-entry | 官方 Common workflows 配方：示例问题用于询问 Claude 自身能力与可用操作；与既有能力自检问答工作流衔接，示例问题不等于工具调用清单。 |
+| doc_skill_distribution_scopes | 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | official-public-documentation-entry | 官方 Skills 文档按受众区分三种分发范围：项目技能把 .claude/skills/ 提交进版本控制；插件在插件内创建 skills/ 目录；组织级技能通过托管设置部署。边界：该条目只记录分发位置与作用域，不声明许可证或跨组织认证。 |
+| doc_skill_visual_output_html_pattern | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | official-public-documentation-entry | Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。 |
+| doc_bundled_run_verify_recipe_skills | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | official-public-documentation-entry | /run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。 |
 
 ## Surface
 
@@ -14289,6 +14293,18 @@
 | class:CIIntegration | 归类为 | Action claude_args forwards CLI options: --max-turns, --model, --mcp-config, --allowedTools |  |
 | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App | 受边界约束 | Claude Action organization rollout: organization-level GitHub App, shared Actions secret and reusable or per-repo workflow |  |
 | class:SecurityBoundary | 归类为 | Action removal sequence: delete workflow files, remove Action secrets, then uninstall the GitHub App |  |
+| class:Skill | 归类为 | 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | Skill 类到技能实例的归类边 |
+| 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | 技能分发范围挂接到 Agent Skills 开放标准条目 |
+| 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | 集成 | Per-package .claude/skills directory and SKILL.md scoped skill boundary | 项目技能分发目录与包级技能目录边界相连 |
+| class:Skill | 归类为 | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | Skill 类到技能实例的归类边 |
+| 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | HTML 可视化技能模式挂接到 Agent Skills 开放标准条目 |
+| 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | 集成 | Skill supporting files and scripts are referenced through the skill directory via ${CLAUDE_SKILL_DIR} | 脚本与支撑文件经由技能目录变量引用 |
+| class:Skill | 归类为 | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | Skill 类到技能实例的归类边 |
+| 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | 集成 | Agent Skills open standard; Claude Code adds invocation control, subagent execution and dynamic context injection | 内置运行/验证技能挂接到 Agent Skills 开放标准条目 |
+| 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | 集成 | Per-package .claude/skills directory and SKILL.md scoped skill boundary | 记录下来的配方技能落到项目或包级技能目录 |
+| class:MemoryFile | 归类为 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | MemoryFile 类到记忆目录实例的归类边 |
+| 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | MEMORY.md 记忆索引文件 | 默认记忆目录由 MEMORY.md 索引文件锚定 |
+| 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 集成 | autoMemoryDirectory 自定义记忆目录设置 | 默认目录与 autoMemoryDirectory 自定义目录覆盖规则相连 |
 
 ## 边界规则
 
