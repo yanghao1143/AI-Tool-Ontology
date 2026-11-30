@@ -5372,6 +5372,7 @@
 | repo_agentscope_java_github | 仓库与分发制品 | agentscope-ai/agentscope-java Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。 |
 | sdk_impl_agentscope_typescript | 协议 SDK 实现 | AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`) | open-source-agent-framework-apache-2.0-verify-repository | AgentScope TypeScript/JavaScript 是官方 Node 与浏览器语言实现，包名 `@agentscope-ai/agentscope`；提供 ReAct 代理、工具、技能、人机协同、记忆、规划、实时语音与 MCP 接入等框架抽象。 |
 | repo_agentscope_typescript_github | 仓库与分发制品 | agentscope-ai/agentscope-typescript Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。 |
+| entry_2_1_331_vscode_logout_revoke_unconfirmed_warning | 交互形态 | VS Code 登出撤销请求未确认警告（logout revoke warning） | official-changelog-derived-entry | 2.1.331 VS Code 登出流程中，若 claude.ai 登录撤销请求未被确认，界面展示警告并链接到撤销页面；该条目只记录 UI 提示与边界：警告本身不完成本地凭证清除，也不代替服务端令牌撤销。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16282,6 +16283,9 @@
 | agentscope-ai/agentscope-typescript Official GitHub Repository | 由公开文档说明 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope framework documentation anchors this language repository. |
 | Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-typescript Official GitHub Repository | Alibaba / AgentScope official open-source repository. |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope-typescript Official GitHub Repository | AgentScope framework distributes or references this language implementation repository. |
+| class:Surface | 归类为 | VS Code 登出撤销请求未确认警告（logout revoke warning） | TBox Surface 标准类挂载 |
+| VS Code / Cursor 扩展 | 提供能力 | VS Code 登出撤销请求未确认警告（logout revoke warning） | VS Code 扩展暴露登出撤销未确认警告界面 |
+| VS Code 登出撤销请求未确认警告（logout revoke warning） | 集成 | claude auth logout 登出命令 | 警告面关联登出命令；提示不执行服务端撤销或本地凭证清理 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

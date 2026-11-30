@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5329** 个实例、**10905** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5330** 个实例、**10908** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4518,6 +4518,7 @@
 | doc_gateway_desktop_mdm_bootstrap_url | `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | official-public-docs-derived | 官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。 |
 | entry_2_1_330_vscode_session_group_move_up_down_menu | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | official-public-docs-derived | 2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。 |
 | doc_interactive_transcript_viewer | Transcript viewer（交互式会话转录查看器） | official-public-docs-derived | 交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。 |
+| entry_2_1_331_vscode_logout_revoke_unconfirmed_warning | VS Code 登出撤销请求未确认警告（logout revoke warning） | official-changelog-derived-entry | 2.1.331 VS Code 登出流程中，若 claude.ai 登录撤销请求未被确认，界面展示警告并链接到撤销页面；该条目只记录 UI 提示与边界：警告本身不完成本地凭证清除，也不代替服务端令牌撤销。 |
 
 ## Tool
 
@@ -15768,6 +15769,9 @@
 | agentscope-ai/agentscope-typescript Official GitHub Repository | documented_by | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope framework documentation anchors this language repository. |
 | Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-typescript Official GitHub Repository | Alibaba / AgentScope official open-source repository. |
 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope-typescript Official GitHub Repository | AgentScope framework distributes or references this language implementation repository. |
+| class:Surface | 归类为 | VS Code 登出撤销请求未确认警告（logout revoke warning） | TBox Surface 标准类挂载 |
+| VS Code / Cursor 扩展 | 暴露能力 | VS Code 登出撤销请求未确认警告（logout revoke warning） | VS Code 扩展暴露登出撤销未确认警告界面 |
+| VS Code 登出撤销请求未确认警告（logout revoke warning） | 集成 | claude auth logout 登出命令 | 警告面关联登出命令；提示不执行服务端撤销或本地凭证清理 |
 
 ## 边界规则
 
