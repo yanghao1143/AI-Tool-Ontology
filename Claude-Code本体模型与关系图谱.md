@@ -5531,6 +5531,11 @@
 | env_slack_channel_id | 会话 | CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | configuration-documentation | For a Claude Tag session, the ID of the Slack channel or direct message that the session serves or that its thread is in, such as C0123ABCDE. Can be unset independently from the thread URL. Boundary: Slack channel identifier correlation only. |
 | env_slack_thread_ts | 会话 | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, that thread's Slack timestamp, such as 1700000000.000100. Can be unset, and can be set when the thread URL variable is unset. Boundary: thread timestamp correlation only. |
 | env_slack_thread_url | 会话 | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only. |
+| repo_openai_apps_sdk_ui | 仓库与分发制品 | openai/apps-sdk-ui 官方 ChatGPT Apps SDK React 设计系统组件仓库（`@openai/apps-sdk-ui`） | mit-verify-repository-license | 源码、React/Tailwind 组件与 MIT LICENSE 以官方仓库为准；组件库不替代 Apps SDK 宿主协议、ChatGPT 订阅条款或模型可用性。 |
+| repo_openai_swarm | 仓库与分发制品 | openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时） | mit-verify-repository-license | Swarm 为实验性、教学用途仓库；README 明确已由生产就绪的 OpenAI Agents SDK 取代，生产场景应迁移到 Agents SDK。源码与 MIT LICENSE 以官方仓库为准。 |
+| repo_openai_retrieval_plugin | 仓库与分发制品 | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） | mit-verify-repository-license | 仓库为独立语义检索后端；原生文件检索能力由既有 File Search 工具节点承载，本仓库仅登记为已停用插件模型配套的官方检索后端制品，不另立平行检索语义。MIT LICENSE 以官方仓库为准。 |
+| repo_openai_codemod | 仓库与分发制品 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | apache-2.0-verify-repository-license | 源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。 |
+| plugin_openai_codemod | 插件 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | apache-2.0-verify-repository-license | 插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16735,6 +16740,12 @@
 | CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack channel identifier variable; mounted to the Slack session channel entry. |
 | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread timestamp variable; mounted to the Slack session channel entry. |
 | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread URL variable; mounted to the Slack session channel entry. |
+| class:RepositoryArtifact | 归类为 | openai/apps-sdk-ui 官方 ChatGPT Apps SDK React 设计系统组件仓库（`@openai/apps-sdk-ui`） |  |
+| class:RepositoryArtifact | 归类为 | openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） |  |
+| class:RepositoryArtifact | 归类为 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） |  |
+| class:Plugin | 归类为 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） |  |
+| OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | 由公开文档说明 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | CodeMod 插件实例挂接其官方源码仓库。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
