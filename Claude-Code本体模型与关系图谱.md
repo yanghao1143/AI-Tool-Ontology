@@ -5300,6 +5300,8 @@
 | boundary_cloud_bundle_sensitive_file_uncommitted_exclusion | 安全与许可边界 | 云会话打包上传敏感文件未提交改动排除边界 | official-doc-derived | macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。 |
 | ci_gemini_cli_action | 流水线集成 | google-github-actions/run-gemini-cli GitHub Action | apache-2.0-verify-repository-license | 官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。 |
 | repo_gemini_cli_action_github | 仓库与分发制品 | google-github-actions/run-gemini-cli Official GitHub Repository | official-open-source-repository-verify-apache-2-0 | run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。 |
+| product_bailian_cli | 编程代理 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | apache-2.0-open-source-cli-source-cloud-service-terms-separate | Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。 |
+| repo_modelstudio_cli_github | 仓库与分发制品 | modelstudioai/cli Official GitHub Repository | apache-2.0-open-source-repository-verify-license | modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16062,6 +16064,10 @@
 | Google AI / Gemini | 提供 | google-github-actions/run-gemini-cli Official GitHub Repository |  |
 | class:CIIntegration | 归类为 | google-github-actions/run-gemini-cli GitHub Action | TBox classification edge |
 | class:RepositoryArtifact | 归类为 | google-github-actions/run-gemini-cli Official GitHub Repository | TBox classification edge |
+| CodingAgent | 归类为 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/cli Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | Alibaba Model Studio offers the official Bailian CLI. |
+| Bailian CLI（Model Studio / DashScope 官方命令行代理） | 由公开文档说明 | modelstudioai/cli Official GitHub Repository | CLI product is documented by its official source repository. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
