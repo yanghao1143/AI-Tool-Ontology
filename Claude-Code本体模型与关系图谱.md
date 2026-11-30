@@ -5376,6 +5376,7 @@
 | doc_security_cli_shell_scan_runtime_boundary | 安全与许可边界 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | official-doc-derived | Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation. |
 | doc_sandbox_jest_watchman_incompatibility_boundary | 安全与许可边界 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
 | entry_2_1_332_mcp_protocol_response_metadata_cache_fields | 协议规范 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
+| repo_antigravity_sdk_python | 仓库与分发制品 | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16295,6 +16296,8 @@
 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 受边界约束 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed. |
 | class:Protocol | 归类为 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix |  |
 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
+| class:RepositoryArtifact | 归类为 | google-antigravity/antigravity-sdk-python official GitHub repository | TBox class membership; official public Antigravity SDK documentation and GitHub repository. |
+| google-antigravity/antigravity-sdk-python official GitHub repository | 实现 | Antigravity Python SDK (`google-antigravity`) | The official Python repository implements the Antigravity Python SDK implementation. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

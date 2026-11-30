@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5334** 个实例、**10916** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5336** 个实例、**10921** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -358,6 +358,7 @@
 | sdk_openai_guardrails_typescript | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | mit-verify-repository-license | OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。 |
 | sdk_openai_chatkit_python | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。 |
 | sdk_openai_chatkit_typescript | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。 |
+| sdk_openai_auth_javascript | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | official-open-source-sdk-apache-2-0-verify-repository | 官方 Sign in with ChatGPT 前端认证 SDK：`@openai/auth` 提供 DOM 按钮、共享交互状态与 TypeScript 契约，`@openai/auth-react` 提供 React 组件、hooks 与头像。SDK 只衔接宿主应用既有认证流程；回调凭证核验、令牌校验和应用会话创建由宿主后端完成。 |
 
 ## 协议/标准
 
@@ -3282,6 +3283,7 @@
 | repo_agentscope_java_github | agentscope-ai/agentscope-java Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。 |
 | repo_agentscope_typescript_github | agentscope-ai/agentscope-typescript Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。 |
 | repo_antigravity_sdk_python | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
+| repo_openai_auth_javascript | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
 
 ## Channel
 
@@ -15784,6 +15786,11 @@
 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
 | class:RepositoryArtifact | 归类为 | google-antigravity/antigravity-sdk-python official GitHub repository | TBox class membership; official public Antigravity SDK documentation and GitHub repository. |
 | google-antigravity/antigravity-sdk-python official GitHub repository | 实现 | Antigravity Python SDK (`google-antigravity`) | The official Python repository implements the Antigravity Python SDK implementation. |
+| class:ClientSDK | 归类为 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） |  |
+| class:RepositoryArtifact | 归类为 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 |  |
+| OpenAI | 提供 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | OpenAI 提供官方 Sign in with ChatGPT 前端认证 SDK。 |
+| OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | documented_by | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | Auth SDK 实例挂接其官方源码仓库。 |
+| openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | 实现 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 官方仓库实现对应 Sign in with ChatGPT Auth SDK。 |
 
 ## 边界规则
 
