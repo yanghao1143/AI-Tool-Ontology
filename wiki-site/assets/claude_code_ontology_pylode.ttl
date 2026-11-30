@@ -8144,6 +8144,32 @@ cc:doc_rules_user_level_preferences_file a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory.md" .
 
+cc:doc_runner_debug_token_dir_boundary a cc:Capability ;
+    rdfs:label "--debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界）" ;
+    rdfs:comment "把 live token 写入磁盘供检查；仅调试用途，生产环境禁用。边界：本体只记录该调试开关存在及其禁用边界，不记录任何 token 值、令牌常量或目录下凭证。" ;
+    cc:attribute_boundary_note "diagnostic-only, production forbidden; token values and constants excluded" ;
+    cc:attribute_concept "runner-debug-token-dir" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR" ;
+    cc:attribute_flag "--debug-token-dir" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:doc_runner_pool_secret_file_deprecated a cc:Capability ;
+    rdfs:label "--pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界）" ;
+    rdfs:comment "旧版标志与环境变量仍可用，但会向 stderr 打印弃用提示；与 SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET 区分：后者直接携带密钥值而非文件路径；早于 2.1.216 的 preview-program Runner 构建只识别旧名称。边界：仅记录配置退役状态，不收录任何密钥值或文件内容。" ;
+    cc:attribute_boundary_note "deprecated configuration; credential value and file contents excluded from ontology" ;
+    cc:attribute_concept "runner-deprecated-pool-secret-file" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_POOL_SECRET" ;
+    cc:attribute_flag "--pool-secret-file" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
 cc:doc_sandbox_approach_scope_docker_effort_comparison a cc:SecurityBoundary ;
     rdfs:label "Sandbox approach comparison: Bash/Monitor child processes, runtime, dev container, custom container, VM and cloud session isolation scope" ;
     rdfs:comment "官方沙箱环境文档：内置 Bash 工具隔离 Bash、PowerShell 与 Monitor 命令及其子进程；沙箱运行时、开发容器、自定义容器与 VM 把整个 Claude Code 进程纳入边界，文件工具、MCP 服务器和 hooks 也受约束；云会话默认在 Anthropic 托管 VM 中运行。各方案按隔离对象、是否需要 Docker与配置 effort 比较；沙箱只降低突破影响，不消除网络外泄或可写目录修改风险。" ;
@@ -22451,6 +22477,70 @@ cc:env_bs_as_ctrl_backspace a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_cc_byoc_enable_datadog a cc:PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关" ;
+    rdfs:comment "自托管环境默认关闭；置位后允许向 browser-intake-us5-datadoghq.com:443 上传 Anthropic 错误报告。属遥测出站边界，开关默认关闭。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "遥测错误上报出站边界开关" ;
+    cc:rel_constrained_by cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_disable_artifact a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关" ;
+    rdfs:comment "在 runner 上置位后，无论组织设置如何均保持产物工具禁用；影响会话内插件安装相关的产物注册表网络访问。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 产物工具强制禁用" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_disable_nonessential_traffic a cc:PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关" ;
+    rdfs:comment "会话环境置位后，Claude Code 不提供内置 gh，且会话无 gh GitHub API 访问；用于压缩非必要内置工具与网络出站。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "非必要内置工具与网络出站抑制边界" ;
+    cc:rel_constrained_by cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_environment_kind a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入" ;
+    rdfs:comment "自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "环境类型注入到自托管 runner 子进程" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_mcp_startup_wait_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒" ;
+    rdfs:comment "Runner 环境中 MCP 服务器启动等待时长配置；不改变等待覆盖的服务器集合；需 Claude Code v2.1.274 或更高版本。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "MCP 启动等待时间窗配置" ;
+    cc:rel_integrates_with cc:mcp_managed_config ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_mcp_config a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径" ;
+    rdfs:comment "指向 CLAUDE_CONFIG_DIR 内由控制平面下发的 MCP 服务器配置文件；wrapper 重建子进程环境时需保留该路径指向的配置。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "远程下发 MCP 配置文件位置" ;
+    cc:rel_integrates_with cc:mcp_managed_config ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_session_id a cc:Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式）" ;
+    rdfs:comment "远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_depends_on "远程会话标识，对应 runner 会话 ID" ;
+    cc:rel_depends_on cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_session_uuid a cc:Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式" ;
+    rdfs:comment "同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_depends_on "会话 ID 的 UUID 规范形式" ;
+    cc:rel_depends_on cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:env_ccr_force_bundle a cc:Capability ;
     rdfs:label "CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库" ;
     rdfs:comment "CCR_FORCE_BUNDLE=1 强制 claude --cloud 打包并上传本地仓库，而不是从远程仓库克隆；条目记录云会话仓库获取方式选择，不收录上传凭证、压缩内部结构或远端进程。" ;
@@ -22472,6 +22562,17 @@ cc:env_checkpoint_disable_file_checkpointing a cc:Capability ;
     cc:rel_integrates_with cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:env_claude_code_auto_background_worker_checkin_seconds a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.283 移除；由 CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE 取代。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    cc:attribute_area "retired-environment-variable" ;
+    cc:attribute_concept "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS" ;
+    cc:attribute_variable "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" ;
+    cc:rel_constrained_by cc:doc_provider_authentication_switch_env_vars ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_claude_code_auto_compact_window a cc:Capability ;
     rdfs:label "CLAUDE_CODE_AUTO_COMPACT_WINDOW：自动压缩触发窗口（≥100000 tokens）" ;
@@ -22498,6 +22599,17 @@ cc:env_claude_code_child_session_nested_detection a cc:Session ;
     cc:rel_integrates_with cc:env_session_id_subprocess ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_claude_code_connect_timeout_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.186 移除且现为 no-op；连接/TLS/响应头超时改由 API_TIMEOUT_MS 等控制。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    cc:attribute_area "retired-environment-variable" ;
+    cc:attribute_concept "CLAUDE_CODE_CONNECT_TIMEOUT_MS" ;
+    cc:attribute_variable "CLAUDE_CODE_CONNECT_TIMEOUT_MS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" ;
+    cc:rel_constrained_by cc:doc_provider_authentication_switch_env_vars ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_claude_code_disable_alternate_screen a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN 关闭全屏渲染、回退经典主屏渲染器" ;
     rdfs:comment "官方 env-vars 文档：置 1 关闭全屏渲染并使用经典主屏渲染器，对话留在终端原生回滚缓冲区，便于 Cmd+F 与 tmux 复制；优先级高于 CLAUDE_CODE_NO_FLICKER 与 tui 设置；不适用于 agent view 打开的后台会话。" ;
@@ -22506,6 +22618,17 @@ cc:env_claude_code_disable_alternate_screen a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_goal_haiku_model_global_background_use ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_claude_code_enable_opus_4_7_fast_mode a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.142 移除；fast mode 默认从 Opus 4.6 切到 Opus 4.7。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    cc:attribute_area "retired-environment-variable" ;
+    cc:attribute_concept "CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE" ;
+    cc:attribute_variable "CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" ;
+    cc:rel_constrained_by cc:doc_provider_authentication_switch_env_vars ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_claude_code_max_context_tokens a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_CONTEXT_TOKENS：覆盖当前模型假定的上下文窗口大小" ;
@@ -22518,6 +22641,17 @@ cc:env_claude_code_max_context_tokens a cc:Capability ;
     cc:rel_integrates_with cc:ctx_compact_clear ;
     cc:source "https://code.claude.com/docs/en/env-vars.md",
         "https://code.claude.com/docs/en/model-config.md" .
+
+cc:env_claude_code_opus_4_6_fast_mode_override a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.160 移除且现为 no-op；此前将 fast mode 固定到 Opus 4.6。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    cc:attribute_area "retired-environment-variable" ;
+    cc:attribute_concept "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE" ;
+    cc:attribute_variable "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" ;
+    cc:rel_constrained_by cc:doc_provider_authentication_switch_env_vars ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_claude_code_remote a cc:Capability ;
     rdfs:label "CLAUDE_CODE_REMOTE 远程 Web 环境标记变量" ;
@@ -22553,6 +22687,17 @@ cc:env_claude_profile a cc:Capability ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:settings_cli_override ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_claude_subagent_bg_shell_max_ms a cc:Capability ;
+    rdfs:label "CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.260 移除且现为 no-op；此前限制后台 Shell 命令最长运行时长。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    cc:attribute_area "retired-environment-variable" ;
+    cc:attribute_concept "CLAUDE_SUBAGENT_BG_SHELL_MAX_MS" ;
+    cc:attribute_variable "CLAUDE_SUBAGENT_BG_SHELL_MAX_MS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" ;
+    cc:rel_constrained_by cc:doc_provider_authentication_switch_env_vars ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_client_cert a cc:Capability ;
@@ -24122,6 +24267,41 @@ cc:env_retry_watchdog_usage_limit_recheck_ms a cc:Capability ;
     cc:note_integrates_with "env-vars documentation" ;
     cc:rel_integrates_with cc:session_compact .
 
+cc:env_runner_base_dir a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根" ;
+    rdfs:comment "仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。" ;
+    cc:attribute_concept "runner-checkout-base-directory" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_BASE_DIR" ;
+    cc:attribute_flag "--base-dir" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 检出与会话工作目录根配置" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_checkout_path a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径" ;
+    rdfs:comment "checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。" ;
+    cc:attribute_concept "runner-checkout-hook-working-tree-path" ;
+    cc:attribute_env "CLAUDE_RUNNER_CHECKOUT_PATH" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "checkout 钩子工作树落盘路径配置" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_runner_client_label a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量" ;
+    rdfs:comment "官方自托管 Runner 参考：--client-label 对应环境变量 SELF_HOSTED_RUNNER_CLIENT_LABEL；Runner 注册时上报该标签，并作为 claude_code_self_hosted_runner_info 指标的 client_label 标签；默认取主机 hostname。仅注册标识，不含凭证；需 Claude Code v2.1.248 或更高版本。" ;
+    cc:attribute_concept "runner-registration-client-label" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_CLIENT_LABEL" ;
+    cc:attribute_flag "--client-label" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 注册上报标签配置" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
 cc:env_runner_correlation_id a cc:Session ;
     rdfs:label "CLAUDE_RUNNER_CORRELATION_ID spawn-runner 钩子关联 ID 注入" ;
     rdfs:comment "官方 CLI 参考：使用 --environment 时，将关联 ID 作为 CLAUDE_RUNNER_CORRELATION_ID 传入 spawn-runner 钩子环境；要求 Claude Code v2.1.328 及以上。边界：仅传递关联标识。" ;
@@ -24129,6 +24309,165 @@ cc:env_runner_correlation_id a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_defer_shutdown_max_min a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS / --defer-shutdown-max-min Runner 首轮信号延迟排空上限" ;
+    rdfs:comment "首个 SIGTERM/SIGINT 到来时继续服务已挂载会话而非立即排空，在该上限（分钟，默认 0）之后释放仍挂载的会话并退出；需先抬高主机 stop timeout。" ;
+    cc:attribute_concept "runner-deferred-shutdown-max" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS" ;
+    cc:attribute_flag "--defer-shutdown-max-min" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_drain_grace_sec a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长" ;
+    rdfs:comment "收到停机信号或到达退役时间后，在活动会话结束前控制 Runner 退出时机：0 立即退出不再轮询更多会话；正值为会话完成后的排空宽限。要求先抬高主机 stop timeout；需 Claude Code v2.1.238 或更高版本。仅配置项，不含会话或凭证内容。" ;
+    cc:attribute_concept "runner-shutdown-drain-grace" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_DRAIN_GRACE_MS" ;
+    cc:attribute_flag "--drain-grace-sec" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_fetch_depth a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度" ;
+    rdfs:comment "Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner Git 克隆抓取深度" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_runner_fetch_server_progress_cap_ms a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限" ;
+    rdfs:comment "Runner git fetch 每次尝试等待服务器首批数据的毫秒上限；默认 600000ms；0 或 off 关闭该等待，无数据两分钟后截断；其余整数值钳制在 120000–1800000ms（2 至 30 分钟）；需 Claude Code v2.1.295 或更高版本。" ;
+    cc:attribute_concept "runner-git-fetch-progress-wait-cap" ;
+    cc:attribute_env "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner Git 抓取首数据等待超时配置" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_git_host_rewrite a cc:Capability ;
+    rdfs:label "--git-host-rewrite Runner 克隆前 Git HTTPS 主机名改写（split-horizon DNS）" ;
+    rdfs:comment "克隆前把 https://<from>/... 源 URL 改写为 https://<to>/...，用于 split-horizon DNS；仅命令行标志、不可重复；无对应环境变量。" ;
+    cc:attribute_concept "runner-git-host-rewrite" ;
+    cc:attribute_env "None" ;
+    cc:attribute_flag "--git-host-rewrite" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_git_ssh_rewrite a cc:Capability ;
+    rdfs:label "--git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机）" ;
+    rdfs:comment "克隆前把 https://<host>/... 源 URL 改写为 git@<host>:...，用于仅支持 SSH 的 Git 主机；仅命令行标志、不可重复；无对应环境变量。" ;
+    cc:attribute_concept "runner-git-ssh-rewrite" ;
+    cc:attribute_env "None" ;
+    cc:attribute_flag "--git-ssh-rewrite" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_hold_idle_file a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_HOLD_IDLE_FILE / --hold-idle-file Runner 空闲会话保持文件" ;
+    rdfs:comment "主机持续改动该文件以在 Runner 上保持一个空闲会话（配合 --max-hold-min 使用）；需 Claude Code v2.1.311 或更高版本。" ;
+    cc:attribute_concept "runner-idle-session-hold-file" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_HOLD_IDLE_FILE" ;
+    cc:attribute_flag "--hold-idle-file" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_lock_to_account a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT / --lock-to-account Runner 启动预锁定账号" ;
+    rdfs:comment "启动时把 Runner 预锁定到特定账号，而非在首个会话时锁定；接受组织内的邮箱地址或用户 ID；预锁定 Runner 不会自动拾取其他账号的会话。" ;
+    cc:attribute_concept "runner-account-lock" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT" ;
+    cc:attribute_flag "--lock-to-account" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_max_hold_min a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_MAX_HOLD_MS / --max-hold-min Runner 空闲会话保持上限" ;
+    rdfs:comment "配合 --hold-idle-file，空闲 N 分钟后仍释放被保持会话（默认 1440 分钟）；取值等于或低于 --release-idle-session-min 时不保持任何内容，0 关闭保持；需 Claude Code v2.1.311 或更高版本。" ;
+    cc:attribute_concept "runner-idle-hold-max" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_MAX_HOLD_MS" ;
+    cc:attribute_flag "--max-hold-min" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_post_session_hook_timeout_sec a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS / --post-session-hook-timeout-sec Runner 会话后 Hook 超时预算" ;
+    rdfs:comment "每次会话结束（含 Runner 停机）时 post-session hook 的执行时间预算（默认 60 秒）；需 Claude Code v2.1.311 或更高版本。" ;
+    cc:attribute_concept "runner-post-session-hook-timeout" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS" ;
+    cc:attribute_flag "--post-session-hook-timeout-sec" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_repo_ref a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_REPO_REF Runner 检出引用" ;
+    rdfs:comment "按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 检出的 Git 引用" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_runner_retire_at a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_RETIRE_AT / --retire-at Runner 绝对时间戳退役" ;
+    rdfs:comment "在指定 Unix 秒级时间戳退役 Runner，供在已知时刻终止 Runner 的基础设施使用；生命周期章节描述释放顺序与余量估算；早于 2001 或晚于 5138 年的取值被标志拒绝并被环境变量忽略。" ;
+    cc:attribute_concept "runner-scheduled-retire" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_RETIRE_AT" ;
+    cc:attribute_flag "--retire-at" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_server_auto_mode_lists a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS / --server-auto-mode-lists 服务端自动模式规则列表选择" ;
+    rdfs:comment "控制随会话由控制平面下发的 auto mode 分类器规则列表可到达会话的范围：all、no-allow 或 none；非法值在启动时停止 Runner；需 Claude Code v2.1.295 或更高版本。" ;
+    cc:attribute_concept "runner-server-auto-mode-lists" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS" ;
+    cc:attribute_flag "--server-auto-mode-lists" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:env_runner_session_stop_grace_sec a cc:Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限" ;
+    rdfs:comment "会话结束后等待 Claude 子进程干净退出再强杀的时长（默认 5 秒）；子进程自身的 SessionEnd hook 需要更多时间时应抬高该值；需 Claude Code v2.1.295 或更高版本。" ;
+    cc:attribute_concept "runner-session-stop-grace" ;
+    cc:attribute_env "SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS" ;
+    cc:attribute_flag "--session-stop-grace-sec" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
 cc:env_runner_session_uuid a cc:Session ;
     rdfs:label "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入" ;
@@ -24138,6 +24477,17 @@ cc:env_runner_session_uuid a cc:Session ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:env_runner_skip_git_verify a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验" ;
+    rdfs:comment "置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。" ;
+    cc:attribute_concept "runner-checkout-skip-git-presence-verify" ;
+    cc:attribute_env "CLAUDE_RUNNER_SKIP_GIT_VERIFY" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "checkout 后 Git 存在性校验跳过边界配置" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
 cc:env_runner_spawn_reason a cc:Session ;
     rdfs:label "CLAUDE_RUNNER_SPAWN_REASON Runner 派生原因注入 spawn-runner 钩子" ;
     rdfs:comment "官方 changelog：编排器 spawn-runner 钩子环境中加入派生原因（例如 runner 类型），说明 Anthropic 为何发送该请求。边界：只记录派生原因，不控制派生决策。" ;
@@ -24145,6 +24495,14 @@ cc:env_runner_spawn_reason a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_use_git_proxy a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关" ;
+    rdfs:comment "置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner Git 服务代理请求开关" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
 cc:env_script_caps a cc:Capability ;
     rdfs:label "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限" ;
@@ -24520,6 +24878,226 @@ cc:env_vertex_project_id a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "官方 env-vars 文档；第三方提供商认证切换环境变量分组" ;
     cc:rel_integrates_with cc:doc_provider_authentication_switch_env_vars ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_3_5_haiku a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Haiku 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_3_5_HAIKU" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_3_5_HAIKU" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_3_5_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_3_5_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_3_5_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_3_7_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.7 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_3_7_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_3_7_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_0_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_0_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_0_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_0_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_0_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_0_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_1_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_1_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_1_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_5_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_5_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_5_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_5_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_5_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_5_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_6_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_6_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_6_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_6_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_6_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_6_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_7_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.7 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_7_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_7_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_4_8_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.8 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_4_8_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_4_8_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_5_5_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_5_5_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_5_5_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_5_opus a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_5_OPUS" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_5_OPUS" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_5_sonnet a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_5_SONNET" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_5_SONNET" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_fable_5 a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_FABLE_5" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_FABLE_5" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_fable_5_1 a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_FABLE_5_1" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_FABLE_5_1" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_fable_5_2 a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.2 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_FABLE_5_2" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_FABLE_5_2" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_haiku_4_5 a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_HAIKU_4_5" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_HAIKU_4_5" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_vertex_region_claude_haiku_5_5 a cc:Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    cc:attribute_area "vertex-region-routing-configuration" ;
+    cc:attribute_concept "VERTEX_REGION_CLAUDE_HAIKU_5_5" ;
+    cc:attribute_variable "VERTEX_REGION_CLAUDE_HAIKU_5_5" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_warn_disk_free_gib a cc:Capability ;
@@ -35250,8 +35828,14 @@ cc:vendor_google a cc:Vendor ;
         cc:model_gemini_31_pro,
         cc:model_gemini_35_flash,
         cc:model_gemini_35_flash_lite,
+        cc:model_gemini_35_live_translate,
+        cc:model_gemini_35_transcribe,
         cc:model_gemini_36_flash,
         cc:model_gemini_38_flash,
+        cc:model_gemini_38_flash_lite_tts,
+        cc:model_gemini_38_flash_tts,
+        cc:model_gemini_38_live,
+        cc:model_gemini_38_live_extended_thinking,
         cc:model_gemini_3_flash,
         cc:model_gemini_4_argon,
         cc:model_gemini_4_carbon,
@@ -35259,15 +35843,21 @@ cc:vendor_google a cc:Vendor ;
         cc:model_gemini_4_neon,
         cc:model_gemini_deep_research_max,
         cc:model_gemini_embedding,
+        cc:model_gemini_embedding_2,
         cc:model_gemini_live,
         cc:model_gemini_live_translate,
         cc:model_gemini_lyria,
         cc:model_gemini_nano_banana,
         cc:model_gemini_omni_flash,
         cc:model_gemini_robotics,
+        cc:model_gemini_robotics_er_2,
         cc:model_gemini_series,
         cc:model_gemini_transcribe,
         cc:model_gemini_tts,
+        cc:model_lyria_35,
+        cc:model_lyria_3_clip,
+        cc:model_lyria_3_pro,
+        cc:model_lyria_realtime,
         cc:product_antigravity,
         cc:product_gemini_api_cli,
         cc:product_gemini_app,
@@ -43754,6 +44344,28 @@ cc:model_gemini_35_flash_lite a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models?hl=zh-tw" .
 
+cc:model_gemini_35_live_translate a cc:ModelService ;
+    rdfs:label "Gemini 3.5 Live Translate real-time speech-to-speech translation model" ;
+    rdfs:comment "Gemini 3.5 Live Translate：低延迟实时语音到语音翻译模型，支持 70 余种语言；归属 Gemini Live Translate 翻译模型家族。" ;
+    cc:attribute_family "Gemini 3 Live Translate tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_live_translate ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_35_transcribe a cc:ModelService ;
+    rdfs:label "Gemini 3.5 Transcribe low-latency speech-to-text model" ;
+    rdfs:comment "Gemini 3.5 Transcribe：低延迟语音转文字模型，支持语句级语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini Transcribe 语音模型家族。" ;
+    cc:attribute_family "Gemini 3 Transcribe tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_transcribe ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
 cc:model_gemini_36_flash a cc:ModelService ;
     rdfs:label "Gemini 3.6 Flash model family" ;
     rdfs:comment "Gemini 3.6 Flash 上一代稳定 Flash 模型，在速度与多模态能力之间取得平衡，覆盖通用代理与日常任务；归属 Gemini 模型服务家族，经 Gemini API / Interactions API 调用。" ;
@@ -43774,6 +44386,50 @@ cc:model_gemini_38_flash a cc:ModelService ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_depends_on "3.8 Flash 归属 Gemini 模型服务家族。" ;
     cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_38_flash_lite_tts a cc:ModelService ;
+    rdfs:label "Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model" ;
+    rdfs:comment "Gemini 3.8 Flash-Lite TTS：面向高吞吐生产、实时语音代理级联与语音复制的快速、低成本语音合成模型；归属 Gemini TTS 语音合成模型家族。" ;
+    cc:attribute_family "Gemini 3 TTS tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_tts ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_38_flash_tts a cc:ModelService ;
+    rdfs:label "Gemini 3.8 Flash TTS flagship creative text-to-speech model" ;
+    rdfs:comment "Gemini 3.8 Flash TTS：旗舰创意语音合成模型，提供录音室级语音保真度、表现力配音、语音设计与语音复制；归属 Gemini TTS 语音合成模型家族。" ;
+    cc:attribute_family "Gemini 3 TTS tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_tts ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_38_live a cc:ModelService ;
+    rdfs:label "Gemini 3.8 Live default Live API voice model" ;
+    rdfs:comment "Gemini 3.8 Live：面向多数低延迟语音代理体验、无推理延迟的默认 Live API 音频模型；归属 Gemini Live API 音频模型家族。" ;
+    cc:attribute_family "Gemini 3 Live tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_live ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_38_live_extended_thinking a cc:ModelService ;
+    rdfs:label "Gemini 3.8 Live Extended Thinking high-reasoning Live model" ;
+    rdfs:comment "Gemini 3.8 Live Extended Thinking：高推理 Live API 音频模型，用于需要较强后台推理的语音交互；归属 Gemini Live API 音频模型家族。" ;
+    cc:attribute_family "Gemini 3 Live tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_live ;
     cc:source "https://ai.google.dev/gemini-api/docs/models" .
 
 cc:model_gemini_3_flash a cc:ModelService ;
@@ -43852,45 +44508,16 @@ cc:model_gemini_deep_research_max a cc:ModelService ;
     cc:source "https://ai.google.dev/gemini-api/docs/deep-research",
         "https://ai.google.dev/gemini-api/docs/models" .
 
-cc:model_gemini_embedding a cc:ModelService ;
-    rdfs:label "Gemini Embedding model family" ;
-    rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
-    cc:attribute_media "embedding" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "Embedding models served under Gemini model service" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
-
-cc:model_gemini_live a cc:ModelService ;
-    rdfs:label "Gemini Live API audio model family" ;
-    rdfs:comment "Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。" ;
-    cc:attribute_media "audio/live-streaming" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "Live audio models under Gemini service" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
-
-cc:model_gemini_live_translate a cc:ModelService ;
-    rdfs:label "Gemini Live Translate real-time speech-to-speech translation model" ;
-    rdfs:comment "Gemini 3.5 Live Translate 低延迟实时语音到语音翻译模型，支持 70 余种语言；属 Live API 语音模型方向，与文本 TTS、语音转文本条目分开建模。" ;
-    cc:attribute_media "speech-translation" ;
-    cc:attribute_provider "Google" ;
+cc:model_gemini_embedding_2 a cc:ModelService ;
+    rdfs:label "Gemini Embedding 2 multimodal embedding model" ;
+    rdfs:comment "Gemini Embedding 2：首个多模态嵌入模型，将文本、图像、视频、音频与 PDF 映射到统一嵌入空间，支撑高级语义搜索与 RAG；经 Gemini API 调用，归属 Gemini 模型服务家族。" ;
+    cc:attribute_family "Gemini Embedding tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_depends_on cc:model_gemini_embedding ;
     cc:source "https://ai.google.dev/gemini-api/docs/models" .
-
-cc:model_gemini_lyria a cc:ModelService ;
-    rdfs:label "Lyria music generation model family" ;
-    rdfs:comment "Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。" ;
-    cc:attribute_audio_format "['MP3', 'WAV']" ;
-    cc:attribute_media "music-generation" ;
-    cc:attribute_model_ids "['lyria-3-clip-preview', 'lyria-3.5']" ;
-    cc:attribute_provider "Google" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "Lyria 音乐生成模型归属 Gemini API 模型服务体系。" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/music-generation" .
 
 cc:model_gemini_nano_banana a cc:ModelService ;
     rdfs:label "Nano Banana image generation/editing family" ;
@@ -43911,34 +44538,16 @@ cc:model_gemini_omni_flash a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models" .
 
-cc:model_gemini_robotics a cc:ModelService ;
-    rdfs:label "Gemini Robotics ER embodied reasoning model" ;
-    rdfs:comment "Gemini Robotics ER 系列具身推理模型，提供视频理解、空间推理、多步工具调度与多机器人协作；已停用型号不纳入新工程。" ;
-    cc:attribute_domain "robotics" ;
-    cc:attribute_status "ER 2 active; earlier versions deprecated" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "Robotics models served under Gemini model service" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
-
-cc:model_gemini_transcribe a cc:ModelService ;
-    rdfs:label "Gemini Transcribe speech-to-text model family" ;
-    rdfs:comment "Gemini 3.5 Transcribe 低延迟语音转文本模型，支持按语句的语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini API Audio 模型族。" ;
-    cc:attribute_media "speech-to-text" ;
-    cc:attribute_provider "Google" ;
+cc:model_gemini_robotics_er_2 a cc:ModelService ;
+    rdfs:label "Gemini Robotics ER 2 embodied reasoning model" ;
+    rdfs:comment "Gemini Robotics ER 2：具身推理模型，提供高级视频理解、空间推理、多步工具编排与多机器人协作能力；经 Gemini API 调用，归属 Gemini 模型服务家族。" ;
+    cc:attribute_family "Gemini Robotics ER tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_depends_on "" ;
-    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_depends_on cc:model_gemini_robotics ;
     cc:source "https://ai.google.dev/gemini-api/docs/models" .
-
-cc:model_gemini_tts a cc:ModelService ;
-    rdfs:label "Gemini TTS text-to-speech model family" ;
-    rdfs:comment "Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。" ;
-    cc:attribute_media "text-to-speech" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "TTS models under Gemini service" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
 cc:model_glm_series a cc:ModelService ;
     rdfs:label "GLM Model Service on Zhipu Open Platform" ;
@@ -43979,6 +44588,50 @@ cc:model_kimi_series a cc:ModelService ;
         cc:proto_openai_responses ;
     cc:source "https://platform.kimi.ai/docs/overview#get-started",
         "https://platform.kimi.com/docs/api/overview" .
+
+cc:model_lyria_35 a cc:ModelService ;
+    rdfs:label "Lyria 3.5 flagship music generation model" ;
+    rdfs:comment "Lyria 3.5：旗舰音乐生成模型，针对结构复杂连贯的完整歌曲进行优化；经 Gemini API 音乐生成接口调用，归属 Lyria 音乐生成模型家族。" ;
+    cc:attribute_family "Lyria 3 tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_lyria ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_lyria_3_clip a cc:ModelService ;
+    rdfs:label "Lyria 3 Clip short musical clip generation model" ;
+    rdfs:comment "Lyria 3 Clip：面向最长 30 秒短音乐片段、循环与预览生成优化的音乐模型；归属 Lyria 音乐生成模型家族。" ;
+    cc:attribute_family "Lyria 3 tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_lyria ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_lyria_3_pro a cc:ModelService ;
+    rdfs:label "Lyria 3 Pro previous-generation full-song music generation model" ;
+    rdfs:comment "Lyria 3 Pro：上一代完整歌曲音乐生成模型；归属 Lyria 音乐生成模型家族。" ;
+    cc:attribute_family "Lyria 3 tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_lyria ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_lyria_realtime a cc:ModelService ;
+    rdfs:label "Lyria RealTime high-fidelity real-time streaming music generation model" ;
+    rdfs:comment "Lyria RealTime：高保真音乐生成模型，提供细粒度创作控制与实时流式生成能力；归属 Lyria 音乐生成模型家族。" ;
+    cc:attribute_family "Lyria RealTime tier" ;
+    cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_lyria ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
 
 cc:model_meta_llama a cc:ModelService ;
     rdfs:label "Meta Llama Model Service" ;
@@ -47679,20 +48332,6 @@ cc:doc_prompt_library_related_workflows_practices_external_blog a cc:Integration
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/prompt-library.md" .
 
-cc:doc_provider_authentication_switch_env_vars a cc:PermissionMode ;
-    rdfs:label "提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关" ;
-    rdfs:comment "官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。" ;
-    cc:attribute_boundary "各提供商支持的特性、模型与认证要求以官方可用性矩阵和提供商文档为准。" ;
-    cc:attribute_concept "provider authentication switch environment variables" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_deployment_anthropic_console ;
-    cc:rel_integrates_with cc:doc_deployment_aws_bedrock_platform,
-        cc:doc_deployment_gcp_agent_platform,
-        cc:doc_deployment_microsoft_foundry_azure ;
-    cc:source "https://code.claude.com/docs/en/feature-availability.md" .
-
 cc:doc_sandbox_custom_proxy a cc:IntegrationArtifact ;
     rdfs:label "Sandbox custom localhost proxy ports and corporate upstream proxy configuration" ;
     rdfs:comment "Official sandboxing docs: sandbox traffic can be directed to a proxy on the same machine through httpProxyPort and socksProxyPort settings; for a corporate upstream proxy, HTTPS_PROXY/HTTP_PROXY/NO_PROXY retain Claude Code domain allowlisting before tunneling approved connections onward." ;
@@ -48734,6 +49373,45 @@ cc:mod_test_kit_no_session_network a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_plugin_eval ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
+
+cc:model_gemini_embedding a cc:ModelService ;
+    rdfs:label "Gemini Embedding model family" ;
+    rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
+    cc:attribute_media "embedding" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Embedding models served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_live_translate a cc:ModelService ;
+    rdfs:label "Gemini Live Translate real-time speech-to-speech translation model" ;
+    rdfs:comment "Gemini 3.5 Live Translate 低延迟实时语音到语音翻译模型，支持 70 余种语言；属 Live API 语音模型方向，与文本 TTS、语音转文本条目分开建模。" ;
+    cc:attribute_media "speech-translation" ;
+    cc:attribute_provider "Google" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+
+cc:model_gemini_robotics a cc:ModelService ;
+    rdfs:label "Gemini Robotics ER embodied reasoning model" ;
+    rdfs:comment "Gemini Robotics ER 系列具身推理模型，提供视频理解、空间推理、多步工具调度与多机器人协作；已停用型号不纳入新工程。" ;
+    cc:attribute_domain "robotics" ;
+    cc:attribute_status "ER 2 active; earlier versions deprecated" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Robotics models served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_transcribe a cc:ModelService ;
+    rdfs:label "Gemini Transcribe speech-to-text model family" ;
+    rdfs:comment "Gemini 3.5 Transcribe 低延迟语音转文本模型，支持按语句的语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini API Audio 模型族。" ;
+    cc:attribute_media "speech-to-text" ;
+    cc:attribute_provider "Google" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models" .
 
 cc:model_openai_audio_transcription a cc:ModelService ;
     rdfs:label "OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1）" ;
@@ -50728,6 +51406,24 @@ cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_event_matcher_filter ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
+cc:model_gemini_live a cc:ModelService ;
+    rdfs:label "Gemini Live API audio model family" ;
+    rdfs:comment "Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。" ;
+    cc:attribute_media "audio/live-streaming" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Live audio models under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
+cc:model_gemini_tts a cc:ModelService ;
+    rdfs:label "Gemini TTS text-to-speech model family" ;
+    rdfs:comment "Gemini TTS 文本转语音模型家族（如 2.5 Flash/Pro TTS、3.8 Flash / Flash-Lite TTS），提供风格与语速可控的语音合成。" ;
+    cc:attribute_media "text-to-speech" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "TTS models under Gemini service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
 cc:model_qwen38_open_weights a cc:ModelService ;
     rdfs:label "Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM)" ;
     rdfs:comment "QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。" ;
@@ -51327,13 +52023,6 @@ cc:chan_permission_relay a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:channel_vertex_agent_platform a cc:Channel ;
-    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
-    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
-    cc:licenseStatus "cloud-enterprise-channel-entry" ;
-    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
-        "https://google.github.io/adk-docs/" .
 
 cc:cli_add_dir a cc:Capability ;
     rdfs:label "--add-dir 附加工作目录授权" ;
@@ -52409,6 +53098,18 @@ cc:mem_rules_directory a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:model_gemini_lyria a cc:ModelService ;
+    rdfs:label "Lyria music generation model family" ;
+    rdfs:comment "Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。" ;
+    cc:attribute_audio_format "['MP3', 'WAV']" ;
+    cc:attribute_media "music-generation" ;
+    cc:attribute_model_ids "['lyria-3-clip-preview', 'lyria-3.5']" ;
+    cc:attribute_provider "Google" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Lyria 音乐生成模型归属 Gemini API 模型服务体系。" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/music-generation" .
+
 cc:model_qwen_vl_family a cc:ModelService ;
     rdfs:label "Qwen-VL Multimodal Model Family" ;
     rdfs:comment "Qwen-VL 家族处理图像、视频等多模态输入；Model Studio 多模态对话端点（multimodal-generation/generation）提供 qwen3-vl-plus 等托管模型调用，开源版本权重在官方模型平台分发。" ;
@@ -52755,6 +53456,20 @@ cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     cc:note_implements "" ;
     cc:rel_implements cc:mcp_scope_project_file ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_provider_authentication_switch_env_vars a cc:PermissionMode ;
+    rdfs:label "提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关" ;
+    rdfs:comment "官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。" ;
+    cc:attribute_boundary "各提供商支持的特性、模型与认证要求以官方可用性矩阵和提供商文档为准。" ;
+    cc:attribute_concept "provider authentication switch environment variables" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_deployment_anthropic_console ;
+    cc:rel_integrates_with cc:doc_deployment_aws_bedrock_platform,
+        cc:doc_deployment_gcp_agent_platform,
+        cc:doc_deployment_microsoft_foundry_azure ;
+    cc:source "https://code.claude.com/docs/en/feature-availability.md" .
 
 cc:doc_routine_schedule_trigger a cc:CIIntegration ;
     rdfs:label "定时任务 Schedule trigger：周期、单次未来时间或自定义 cron" ;
@@ -53436,13 +54151,6 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:mcp_managed_config a cc:Capability ;
-    rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
-    rdfs:comment "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
     rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
@@ -53562,6 +54270,13 @@ cc:feat_gateway_store_timeout a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:mcp_managed_config a cc:Capability ;
+    rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
+    rdfs:comment "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:product_gemini_cli a cc:CodingAgent ;
     rdfs:label "Gemini CLI" ;
@@ -54256,6 +54971,13 @@ cc:settings_precedence a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:channel_vertex_agent_platform a cc:Channel ;
+    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
+    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
+    cc:licenseStatus "cloud-enterprise-channel-entry" ;
+    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
+        "https://google.github.io/adk-docs/" .
+
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
     rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
@@ -54478,38 +55200,12 @@ cc:ci_code_review_service a cc:CIIntegration ;
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_connects_via cc:selfhost_environment_group ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
     rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
-
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:APISurface a owl:Class ;
     rdfs:label "接入面" ;
@@ -54553,6 +55249,19 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:surface_desktop a cc:Surface ;
     rdfs:label "桌面应用" ;
@@ -54692,6 +55401,19 @@ cc:tool_plugin_skill a cc:Capability ;
     cc:licenseStatus "extension-tool" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_connects_via cc:selfhost_environment_group ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:env_nonstreaming_timeout_retries a cc:Capability ;
     rdfs:label "CLAUDE_CODE_NONSTREAMING_TIMEOUT_RETRIES 超时重发上限" ;
@@ -55929,6 +56651,31 @@ cc:boundary_permission_sandbox a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_network,
         cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
 
+cc:mcp_protocol a cc:Protocol ;
+    rdfs:label "Model Context Protocol (MCP)" ;
+    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
+    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
+    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
+    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
+        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
+    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
+    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
+        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
+        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
+        cc:doc_env_mcp_local_connection_batch_size,
+        cc:doc_env_mcp_remote_connection_batch_size,
+        cc:env_mcp_allowlist_environment,
+        cc:env_mcp_auto_background_ms,
+        cc:env_mcp_disable_task_background,
+        cc:env_mcp_tool_idle_timeout ;
+    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
+        "https://pypi.org/project/mcp/1.7.0/" .
+
 cc:ModelService a owl:Class ;
     rdfs:label "模型服务" ;
     cc:rel_instance_of cc:agent_antigravity_managed,
@@ -56030,8 +56777,14 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_31_pro,
         cc:model_gemini_35_flash,
         cc:model_gemini_35_flash_lite,
+        cc:model_gemini_35_live_translate,
+        cc:model_gemini_35_transcribe,
         cc:model_gemini_36_flash,
         cc:model_gemini_38_flash,
+        cc:model_gemini_38_flash_lite_tts,
+        cc:model_gemini_38_flash_tts,
+        cc:model_gemini_38_live,
+        cc:model_gemini_38_live_extended_thinking,
         cc:model_gemini_3_flash,
         cc:model_gemini_4_argon,
         cc:model_gemini_4_carbon,
@@ -56039,18 +56792,24 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_4_neon,
         cc:model_gemini_deep_research_max,
         cc:model_gemini_embedding,
+        cc:model_gemini_embedding_2,
         cc:model_gemini_live,
         cc:model_gemini_live_translate,
         cc:model_gemini_lyria,
         cc:model_gemini_nano_banana,
         cc:model_gemini_omni_flash,
         cc:model_gemini_robotics,
+        cc:model_gemini_robotics_er_2,
         cc:model_gemini_series,
         cc:model_gemini_transcribe,
         cc:model_gemini_tts,
         cc:model_glm_series,
         cc:model_hunyuan_series,
         cc:model_kimi_series,
+        cc:model_lyria_35,
+        cc:model_lyria_3_clip,
+        cc:model_lyria_3_pro,
+        cc:model_lyria_realtime,
         cc:model_meta_llama,
         cc:model_minimax_series,
         cc:model_mistral,
@@ -56087,31 +56846,6 @@ cc:ModelService a owl:Class ;
         cc:provider_mantle,
         cc:provider_opus55,
         cc:review_third_party_provider_requires_claude_org .
-
-cc:mcp_protocol a cc:Protocol ;
-    rdfs:label "Model Context Protocol (MCP)" ;
-    rdfs:comment "标准化 AI 客户端与外部资源、工具、提示模板之间连接的开放协议。" ;
-    cc:attribute_license_note "新代码/规范贡献按 Apache-2.0；未取得再许可同意的旧代码仍为 MIT；文档（规范除外）按 CC-BY-4.0 核对。" ;
-    cc:attribute_objects "['Resources', 'Tools', 'Prompts', 'Sampling', 'Roots', 'Tasks']" ;
-    cc:attribute_transport "['stdio', 'Streamable HTTP', 'HTTP+SSE legacy']" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:doc_llm_gateway_protocol_api_formats_headers_passthrough_features,
-        cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count ;
-    cc:rel_constrained_by cc:doc_perm_mcp_org_ask_connector_boundary ;
-    cc:rel_integrates_with cc:ch_headless_mcp_auth_after_refused_call_fix,
-        cc:ch_headless_mcp_transient_connect_retry_without_slowest_server,
-        cc:ch_mcp_protocol_version_change_reconnect_duplicate_call_fix,
-        cc:doc_env_mcp_local_connection_batch_size,
-        cc:doc_env_mcp_remote_connection_batch_size,
-        cc:env_mcp_allowlist_environment,
-        cc:env_mcp_auto_background_ms,
-        cc:env_mcp_disable_task_background,
-        cc:env_mcp_tool_idle_timeout ;
-    cc:source "http://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/HEAD/LICENSE",
-        "https://pypi.org/project/mcp/1.7.0/" .
 
 cc:Surface a owl:Class ;
     rdfs:label "交互形态" ;
@@ -56998,6 +57732,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_332_windows_startup_stability_fix,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
+        cc:env_cc_byoc_enable_datadog,
+        cc:env_cc_disable_nonessential_traffic,
         cc:env_disable_permission_prompt_notify_hooks,
         cc:env_force_hyperlink_terminal_fallback,
         cc:fix_artifact_attached_file_approval_cloud_remote_control,
@@ -57682,6 +58418,8 @@ cc:Session a owl:Class ;
         cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
         cc:entry_2_1_332_worktree_rules_files_second_send,
         cc:env_bridge_session_id,
+        cc:env_cc_remote_session_id,
+        cc:env_cc_remote_session_uuid,
         cc:env_claude_code_child_session_nested_detection,
         cc:env_claudecode_subprocess_marker,
         cc:env_exit_after_stop_delay,
@@ -58750,6 +59488,8 @@ cc:Capability a owl:Class ;
         cc:doc_rc_default_spawn_mode_project,
         cc:doc_routine_prompt_repo_connector_saved_configuration,
         cc:doc_routine_usage_limits_subscription_consumption,
+        cc:doc_runner_debug_token_dir_boundary,
+        cc:doc_runner_pool_secret_file_deprecated,
         cc:doc_runtime_error_reference_surface_scope,
         cc:doc_scheduled_loop_cron_interval_conversion,
         cc:doc_scheduled_loop_detach_keeps_running,
@@ -59286,15 +60026,24 @@ cc:Capability a owl:Class ;
         cc:env_bg_tasks_report_running,
         cc:env_bs_as_ctrl_backspace,
         cc:env_byte_stream_idle_timeout_ms,
+        cc:env_cc_disable_artifact,
+        cc:env_cc_environment_kind,
+        cc:env_cc_mcp_startup_wait_ms,
+        cc:env_cc_remote_mcp_config,
         cc:env_ccr_force_bundle,
         cc:env_checkpoint_disable_file_checkpointing,
+        cc:env_claude_code_auto_background_worker_checkin_seconds,
         cc:env_claude_code_auto_compact_window,
+        cc:env_claude_code_connect_timeout_ms,
         cc:env_claude_code_disable_alternate_screen,
+        cc:env_claude_code_enable_opus_4_7_fast_mode,
         cc:env_claude_code_max_context_tokens,
+        cc:env_claude_code_opus_4_6_fast_mode_override,
         cc:env_claude_code_remote,
         cc:env_claude_code_shell,
         cc:env_claude_pid,
         cc:env_claude_profile,
+        cc:env_claude_subagent_bg_shell_max_ms,
         cc:env_client_cert,
         cc:env_client_key,
         cc:env_client_key_passphrase,
@@ -59469,6 +60218,25 @@ cc:Capability a owl:Class ;
         cc:env_resume_shows_cut_off_calls,
         cc:env_retry_watchdog_max_wait_ms,
         cc:env_retry_watchdog_usage_limit_recheck_ms,
+        cc:env_runner_base_dir,
+        cc:env_runner_checkout_path,
+        cc:env_runner_client_label,
+        cc:env_runner_defer_shutdown_max_min,
+        cc:env_runner_drain_grace_sec,
+        cc:env_runner_fetch_depth,
+        cc:env_runner_fetch_server_progress_cap_ms,
+        cc:env_runner_git_host_rewrite,
+        cc:env_runner_git_ssh_rewrite,
+        cc:env_runner_hold_idle_file,
+        cc:env_runner_lock_to_account,
+        cc:env_runner_max_hold_min,
+        cc:env_runner_post_session_hook_timeout_sec,
+        cc:env_runner_repo_ref,
+        cc:env_runner_retire_at,
+        cc:env_runner_server_auto_mode_lists,
+        cc:env_runner_session_stop_grace_sec,
+        cc:env_runner_skip_git_verify,
+        cc:env_runner_use_git_proxy,
         cc:env_script_caps,
         cc:env_scroll_speed,
         cc:env_send_feedback,
@@ -59509,6 +60277,26 @@ cc:Capability a owl:Class ;
         cc:env_transcript_local_gc,
         cc:env_use_builtin_ripgrep,
         cc:env_vertex_project_id,
+        cc:env_vertex_region_claude_3_5_haiku,
+        cc:env_vertex_region_claude_3_5_sonnet,
+        cc:env_vertex_region_claude_3_7_sonnet,
+        cc:env_vertex_region_claude_4_0_opus,
+        cc:env_vertex_region_claude_4_0_sonnet,
+        cc:env_vertex_region_claude_4_1_opus,
+        cc:env_vertex_region_claude_4_5_opus,
+        cc:env_vertex_region_claude_4_5_sonnet,
+        cc:env_vertex_region_claude_4_6_opus,
+        cc:env_vertex_region_claude_4_6_sonnet,
+        cc:env_vertex_region_claude_4_7_opus,
+        cc:env_vertex_region_claude_4_8_opus,
+        cc:env_vertex_region_claude_5_5_opus,
+        cc:env_vertex_region_claude_5_opus,
+        cc:env_vertex_region_claude_5_sonnet,
+        cc:env_vertex_region_claude_fable_5,
+        cc:env_vertex_region_claude_fable_5_1,
+        cc:env_vertex_region_claude_fable_5_2,
+        cc:env_vertex_region_claude_haiku_4_5,
+        cc:env_vertex_region_claude_haiku_5_5,
         cc:env_warn_disk_free_gib,
         cc:env_warn_memory_free_gib,
         cc:env_web_fetch_disable,
