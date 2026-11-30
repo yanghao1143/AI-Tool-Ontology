@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5238** 个实例、**10700** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5245** 个实例、**10722** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2564,6 +2564,8 @@
 | cap_openai_agents_model_settings | Agents SDK · ModelSettings 模型调用参数 | open-source-sdk-documented-capability | ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。 |
 | doc_slack_routing_mode_code_only_code_chat | Slack Routing Mode: Code only and Code + Chat mention routing | official-public-docs-derived | Official Slack page Routing Mode: Code only routes every @mention to a Claude Code session; Code + Chat analyzes each message and routes coding tasks to Claude Code while other requests go to Claude Chat. If Chat answered but a coding session was intended, the Switch to code repo… action selects a repository and starts a Claude Code session with the original message. The entry records documented routing behavior, not Slack app internals, repository permissions, or approval policy. |
 | cap_gemini_thinking | Gemini model thinking process and thought-step reasoning capability | official-documentation-capability | Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。 |
+| cap_adk_evaluation_criteria | ADK evaluation criteria and metrics | official-documentation-capability | ADK 评估标准覆盖工具轨迹、响应匹配、Vertex 连贯性、LLM 语义评判、rubric 质量、幻觉与安全性、多轮任务成功度、轨迹与工具使用质量，并补充工具调用次数、模型调用次数、Token 用量与调用时长等运行指标。 |
+| cap_adk_live_voice_architectures | ADK Live voice architecture: speech-to-speech and cascade | official-documentation-capability | ADK Live 提供两种语音架构：Speech-to-speech 由单一原生音频模型经 Gemini Live API 端到端处理语音输入、推理与输出；Cascade 顺序串联 STT、文本推理 LLM 与 TTS，便于在合成前检查或修改文本。两种架构复用同一 ADK 运行时的会话循环、请求队列、事件流、工具、回调与工作流。 |
 
 ## 安全与许可边界
 
@@ -2962,6 +2964,10 @@
 | doc_desktop_linux_unmet_dependencies_diagnosis | apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb | official-public-docs-derived | 官方 Desktop Linux 文档：报 unmet dependencies / unsatisfied dependencies 时按命名依赖判断：libc6 (>=2.34) 表示发行版旧于包支持范围（Ubuntu 20.04 为 libc6 2.31），应升级到 Ubuntu 22.04+ 或 Debian 12+；缺失依赖以 :amd64 / :arm64 后缀显示不可安装，说明下载了与本机架构不符的 .deb，应按 dpkg --print-architecture 取匹配包，或改用 apt 仓库由其选择架构。 |
 | doc_desktop_linux_root_launch_sandbox_boundary | Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行 | official-public-docs-derived | 官方 Desktop Linux 文档：若 claude-desktop 以 root 启动并退出 “Running as root without --no-sandbox is not supported”，应改用普通用户登录后启动应用；官方路径不支持以 root 运行桌面应用。本边界记录运行身份要求，不提供关闭沙箱或以 root 绕过的步骤。 |
 | security_gitlab_token_family_secret_redaction | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | official-public-changelog | Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure. |
+| doc_plugin_marketplace_missing_manifest_file | Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source | official-public-document | 官方插件市场排障文档：Claude Code 克隆或下载市场后，若预期路径内没有 `.claude-plugin/marketplace.json`，添加命令会报告 Marketplace file not found。默认位置为仓库根目录 `.claude-plugin/marketplace.json`；市场所有者需把清单放到预期位置后重新添加，外部使用者则应向发布者索取实际发布的来源。条目记录清单缺失位置与排障边界，不收录私有仓库内容。 |
+| doc_plugin_marketplace_ssh_host_key_unknown | SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | official-public-document | 官方插件市场排障文档：经 SSH 添加市场时，未连接过的主机因主机密钥未接受而克隆失败；主机密钥变更时错误指向需要移除旧密钥。Claude Code 以 StrictHostKeyChecking=yes 克隆，不会自动接受指纹；先在终端连接接受指纹后重试，公开仓库也可改用 HTTPS URL 避开 SSH。条目记录主机密钥确认边界，不记录私钥、已知主机文件内容或绕过主机校验的步骤。 |
+| doc_plugin_root_windows_git_bash_path_separator | Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | official-public-document | 官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 `${CLAUDE_PLUGIN_ROOT}` 为 `C:/Users/...` 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。 |
+| doc_plugin_url_marketplace_relative_source_refused | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official-public-document | 官方插件市场排障文档：用户通过 `https://example.com/marketplace.json` URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；`./plugins/my-plugin` 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。 |
 
 ## 模型与托管服务
 
@@ -15480,6 +15486,28 @@
 | Qwen Model Service on DashScope / Model Studio | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 经由协议连通 | OpenAI Responses Compatible Format |  |
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| class:SecurityBoundary | 归类为 | Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source | official Claude Code plugin troubleshooting documentation |
+| Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code plugin troubleshooting documentation |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source | official Claude Code plugin troubleshooting documentation |
+| class:SecurityBoundary | 归类为 | SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | official Claude Code plugin troubleshooting documentation |
+| SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code plugin troubleshooting documentation |
+| SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | 集成 | 插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand | official Claude Code plugin troubleshooting documentation |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | official Claude Code plugin troubleshooting documentation |
+| class:SecurityBoundary | 归类为 | Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | official Claude Code plugin troubleshooting documentation |
+| Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code plugin troubleshooting documentation |
+| Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | 集成 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | official Claude Code plugin troubleshooting documentation |
+| class:SecurityBoundary | 归类为 | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official Claude Code plugin troubleshooting documentation |
+| URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code plugin troubleshooting documentation |
+| URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | 集成 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | official Claude Code plugin troubleshooting documentation |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official Claude Code plugin troubleshooting documentation |
+| class:PermissionBoundary | 归类为 | Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer | official Claude Code plugin troubleshooting documentation |
+| Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer | 集成 | 插件市场 marketplace.json 目录仓库 | official Claude Code plugin troubleshooting documentation |
+| Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer | 集成 | CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录 | official Claude Code plugin troubleshooting documentation |
+| 插件市场 marketplace.json 目录仓库 | 受边界约束 | Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer | official Claude Code plugin troubleshooting documentation |
+| class:Capability | 归类为 | ADK evaluation criteria and metrics | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK evaluation criteria and metrics | ADK framework exposes this documented capability. |
+| class:Capability | 归类为 | ADK Live voice architecture: speech-to-speech and cascade | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Live voice architecture: speech-to-speech and cascade | ADK framework exposes this documented capability. |
 
 ## 边界规则
 
