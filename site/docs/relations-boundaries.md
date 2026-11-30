@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5510** 个实例、**11239** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5518** 个实例、**11255** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2687,6 +2687,12 @@
 | doc_mod_api_store_compare_set | Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） | official-public-changelog-entry | 2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。 |
 | doc_mod_api_register_dispose | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | official-public-changelog-entry | 2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。 |
 | doc_mod_api_ask_render_site | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | official-public-changelog-entry | 2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。 |
+| doc_mod_api_model_stream | Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口 | official-public-changelog-entry | 插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。 |
+| doc_mod_api_session_wait_until | Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒） | official-public-changelog-entry | 插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。 |
+| doc_mod_site_command_row | Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件 | official-public-changelog-entry | ui.render 钩子以 component: "CommandRow" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。 |
+| doc_mod_site_placeholder | Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关） | official-public-changelog-entry | ui.render 钩子以 component: "Placeholder" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。 |
+| feat_workflow_stop_single_running_agent | Workflow 停止单个运行中代理：同一工作流其余代理继续运行 | official-public-changelog-entry | 动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。 |
+| feat_artifact_upload_size_limit_32mib | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | official-public-changelog-entry | Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。 |
 
 ## 安全与许可边界
 
@@ -3108,6 +3114,7 @@
 | doc_security_cli_shell_scan_runtime_boundary | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | official-doc-derived | Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation. |
 | doc_sandbox_jest_watchman_incompatibility_boundary | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
 | boundary_openai_fence | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | mit-verify-repository-license | openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。 |
+| doc_runner_resumed_subagent_unpushed_changes_notice | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | official-public-changelog-entry | 子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。 |
 
 ## 模型与托管服务
 
@@ -4375,6 +4382,7 @@
 | env_slack_channel_id | CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | configuration-documentation | For a Claude Tag session, the ID of the Slack channel or direct message that the session serves or that its thread is in, such as C0123ABCDE. Can be unset independently from the thread URL. Boundary: Slack channel identifier correlation only. |
 | env_slack_thread_ts | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, that thread's Slack timestamp, such as 1700000000.000100. Can be unset, and can be set when the thread URL variable is unset. Boundary: thread timestamp correlation only. |
 | env_slack_thread_url | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only. |
+| doc_stream_json_keep_alive_line | stream-json `keep_alive` 行：空闲期保活事件流 | official-public-changelog-entry | stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。 |
 
 ## Skill
 
@@ -16275,6 +16283,22 @@
 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | 集成 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws |  |
 | class:Capability | 归类为 | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id |  |
 | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | 集成 | AskUserQuestion 多选澄清提问工具 |  |
+| class:Capability | 归类为 | Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口 | TBox 标准类归属 |
+| Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | 模型 API 命名空间下的流式完成方法 |
+| class:Capability | 归类为 | Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒） | TBox 标准类归属 |
+| Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | 会话 API 命名空间下的退出等待方法 |
+| class:Capability | 归类为 | Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件 | TBox 标准类归属 |
+| Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件 | 集成 | Claude Mods 插件深度行为修改机制 | Mods 界面渲染组件之一 |
+| class:Capability | 归类为 | Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关） | TBox 标准类归属 |
+| Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关） | 集成 | Claude Mods 插件深度行为修改机制 | Mods 界面渲染组件之一 |
+| class:Capability | 归类为 | Workflow 停止单个运行中代理：同一工作流其余代理继续运行 | TBox 标准类归属 |
+| Workflow 停止单个运行中代理：同一工作流其余代理继续运行 | 集成 | Workflow 动态工作流工具 | Workflow 工具内的代理粒度控制 |
+| class:SecurityBoundary | 归类为 | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | TBox 标准类归属 |
+| Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 恢复场景下的工作区状态告知 |
+| class:Session | 归类为 | stream-json `keep_alive` 行：空闲期保活事件流 | TBox 标准类归属 |
+| stream-json `keep_alive` 行：空闲期保活事件流 | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 脚本结构化会话事件流的保活协议行 |
+| class:Capability | 归类为 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | TBox 标准类归属 |
+| Artifact 工具资产上传上限 32 MiB（原 20 MiB） | 集成 | Artifact 制品发布工具 | Artifact 工具资产上传的体积上限 |
 
 ## 边界规则
 

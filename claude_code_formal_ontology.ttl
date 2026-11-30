@@ -6329,17 +6329,18 @@ cc:doc_mod_api_method_event a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_api_model_complete_fork a cc:Capability ;
-    rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
-    rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
-    cc:attribute_complete_context "no CLAUDE.md/project context, no tools" ;
-    cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
-    cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
-    cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
+cc:doc_mod_api_model_stream a cc:Capability ;
+    rdfs:label "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口" ;
+    rdfs:comment "插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "stream" ;
+    cc:attribute_namespace "$.model" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "模型 API 命名空间下的流式完成方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_model_complete_fork ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_api_register_dispose a cc:Capability ;
     rdfs:label "Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法" ;
@@ -6385,6 +6386,19 @@ cc:doc_mod_api_session_messages_by_id a cc:Capability ;
     cc:attribute_origin "changelog-2.1.333" ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_session_wait_until a cc:Capability ;
+    rdfs:label "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）" ;
+    rdfs:comment "插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "waitUntil" ;
+    cc:attribute_namespace "$.session" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "会话 API 命名空间下的退出等待方法" ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
@@ -6868,6 +6882,18 @@ cc:doc_mod_site_command_output a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
+cc:doc_mod_site_command_row a cc:Capability ;
+    rdfs:label "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件" ;
+    rdfs:comment "ui.render 钩子以 component: \"CommandRow\" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。" ;
+    cc:attribute_component "CommandRow" ;
+    cc:attribute_kind "mod_render_site" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Mods 界面渲染组件之一" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
+
 cc:doc_mod_site_info_notice a cc:Capability ;
     rdfs:label "Mod render site InfoNotice: text and command props; notice text prefixed notice:; Terminal" ;
     rdfs:comment "Official Mods reference: InfoNotice carries the text and command props; the notice's text is prefixed with notice:. The site renders on Terminal. The entry records this documented information-notice row site; the notice command remains a display reference rather than an executed tool call." ;
@@ -6891,6 +6917,19 @@ cc:doc_mod_site_list_layout_order a cc:Capability ;
     cc:rel_integrates_with cc:mod_render_site_interface_layout ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_site_placeholder a cc:Capability ;
+    rdfs:label "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）" ;
+    rdfs:comment "ui.render 钩子以 component: \"Placeholder\" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。" ;
+    cc:attribute_component "Placeholder" ;
+    cc:attribute_kind "mod_render_site" ;
+    cc:attribute_related_setting "plugin Example prompts switch" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Mods 界面渲染组件之一" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_site_session_mode a cc:Capability ;
     rdfs:label "Mod render site SessionMode: modes prop; one instance; Terminal and Desktop" ;
@@ -8329,6 +8368,18 @@ cc:doc_runner_pool_secret_file_deprecated a cc:Capability ;
     cc:note_integrates_with "Official self-hosted runner configuration flag/env mounted to the runner process" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:doc_runner_resumed_subagent_unpushed_changes_notice a cc:SecurityBoundary ;
+    rdfs:label "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失" ;
+    rdfs:comment "子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。" ;
+    cc:attribute_condition "subagent resumed by new Claude Code process on any runner" ;
+    cc:attribute_kind "runner_resume_notice" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "自托管 Runner 恢复场景下的工作区状态告知" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference" .
 
 cc:doc_sandbox_approach_scope_docker_effort_comparison a cc:SecurityBoundary ;
     rdfs:label "Sandbox approach comparison: Bash/Monitor child processes, runtime, dev container, custom container, VM and cloud session isolation scope" ;
@@ -11159,6 +11210,19 @@ cc:doc_stream_first_byte_deadline_mechanism a cc:Capability ;
     cc:rel_constrained_by cc:boundary_network ;
     cc:rel_integrates_with cc:env_stream_first_byte_timeout_ms ;
     cc:source "https://code.claude.com/docs/en/network-config" .
+
+cc:doc_stream_json_keep_alive_line a cc:Session ;
+    rdfs:label "stream-json `keep_alive` 行：空闲期保活事件流" ;
+    rdfs:comment "stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。" ;
+    cc:attribute_format "stream-json" ;
+    cc:attribute_kind "stream_protocol_line" ;
+    cc:attribute_line "keep_alive" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "脚本结构化会话事件流的保活协议行" ;
+    cc:rel_integrates_with cc:session_script_export ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/headless" .
 
 cc:doc_stream_message_flow_assistantmessage_per_block a cc:AgentSDK ;
     rdfs:label "每个非空内容块完成时发出 AssistantMessage；文本块与工具调用可分别产生独立消息" ;
@@ -25778,6 +25842,19 @@ cc:feat_artifact_tab_icons a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:feat_artifact_upload_size_limit_32mib a cc:Capability ;
+    rdfs:label "Artifact 工具资产上传上限 32 MiB（原 20 MiB）" ;
+    rdfs:comment "Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。" ;
+    cc:attribute_kind "artifact_upload_limit" ;
+    cc:attribute_limit_mib "32" ;
+    cc:attribute_previous_limit_mib "20" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Artifact 工具资产上传的体积上限" ;
+    cc:rel_integrates_with cc:tool_artifact ;
+    cc:source "https://code.claude.com/docs/en/artifacts",
+        "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_auth_config_directory a cc:Capability ;
     rdfs:label "auth status --json 输出 configDirectory 字段" ;
     rdfs:comment "2.1.268：claude auth status --json 返回配置目录路径字段" ;
@@ -26827,6 +26904,18 @@ cc:feat_workflow_max_concurrent_agents a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_workflow_stop_single_running_agent a cc:Capability ;
+    rdfs:label "Workflow 停止单个运行中代理：同一工作流其余代理继续运行" ;
+    rdfs:comment "动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。" ;
+    cc:attribute_kind "workflow_agent_control" ;
+    cc:attribute_scope "single running agent" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Workflow 工具内的代理粒度控制" ;
+    cc:rel_integrates_with cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/workflows" .
 
 cc:feat_workload_identity_federation a cc:SecurityBoundary ;
     rdfs:label "工作负载身份联邦 profile 共享 jti 复用 401 修复" ;
@@ -39645,6 +39734,18 @@ cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
+cc:doc_mod_api_model_complete_fork a cc:Capability ;
+    rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
+    rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
+    cc:attribute_complete_context "no CLAUDE.md/project context, no tools" ;
+    cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
+    cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
+    cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
 cc:doc_mod_api_store_namespace a cc:Capability ;
     rdfs:label "Mods API `$.store`: plugin-private JSON key-value store kept between sessions" ;
     rdfs:comment "Official Mods API documentation: $.store is a JSON key-value store belonging to the plugin itself, kept between sessions. Records the documented namespace and persistence boundary only; stored keys, values and internal serialization are not part of this entry." ;
@@ -51508,17 +51609,6 @@ cc:doc_mcp_server_disable_toggle_panel a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:mcp_status_disabled ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_mod_api_session_messages_usage a cc:Capability ;
-    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
-    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
-    cc:attribute_messages_shape "{ role, text, toolUses }" ;
-    cc:attribute_methods "['messages', 'usage']" ;
-    cc:attribute_namespace "$.session" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_model_automatic_content_based_fallback a cc:Capability ;
     rdfs:label "Automatic content-based fallback for classifier-flagged requests" ;
     rdfs:comment "Documented automatic fallback applies to content flagged by safety classifiers for the listed Fable, Opus 5.5, Sonnet 5.5 and Opus 5 model families; availability-based overloaded/unavailable-model fallback is a separate fallbackModel chain topic." ;
@@ -52267,13 +52357,6 @@ cc:session_purge a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript_storage .
 
-cc:session_script_export a cc:Session ;
-    rdfs:label "脚本结构化会话接口（JSON / transcript 路径 / 事件流）" ;
-    rdfs:comment "-p --output-format json/stream-json 输出结果、会话 ID、用量与成本；Hook 与状态栏命令接收 transcript_path；Agent SDK 按消息接收" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:ctx_session_transcript .
-
 cc:set_config_menu a cc:Capability ;
     rdfs:label "/config 配置菜单（主题/编辑器模式/verbose 等个人选项）" ;
     rdfs:comment "终端内 /config 打开 Config 标签；多数选项写入 ~/.claude/settings.json，输出样式写 settings.local.json，全局配置写 ~/.claude.json；VS Code 面板与桌面应用不打开该菜单" ;
@@ -52686,6 +52769,17 @@ cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundar
     cc:attribute_origin "official-public-docs" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_mod_api_session_messages_usage a cc:Capability ;
+    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
+    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
+    cc:attribute_messages_shape "{ role, text, toolUses }" ;
+    cc:attribute_methods "['messages', 'usage']" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_ui_layout_text_markdown_code_box_input a cc:Capability ;
     rdfs:label "Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes" ;
@@ -53222,6 +53316,13 @@ cc:sdk_cap_permissions a cc:AgentSDK ;
         cc:doc_sdk_permission_prompts_none,
         cc:doc_sdk_permissions_page,
         cc:doc_sdk_user_input_page .
+
+cc:session_script_export a cc:Session ;
+    rdfs:label "脚本结构化会话接口（JSON / transcript 路径 / 事件流）" ;
+    rdfs:comment "-p --output-format json/stream-json 输出结果、会话 ID、用量与成本；Hook 与状态栏命令接收 transcript_path；Agent SDK 按消息接收" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:ctx_session_transcript .
 
 cc:setting_managed_source a cc:Capability ;
     rdfs:label "托管设置来源：managed-settings.json / MDM / 服务端控制台 / 宿主 SDK" ;
@@ -55825,15 +55926,6 @@ cc:tool_bash a cc:Tool ;
         cc:tool_agent_message,
         cc:tool_monitor .
 
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_delegates_to cc:cap_subagents ;
-    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
-
 cc:model_gemini_series a cc:ModelService ;
     rdfs:label "Google Gemini Model Service" ;
     rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
@@ -55852,6 +55944,15 @@ cc:model_gemini_series a cc:ModelService ;
     cc:rel_serves_backend_for cc:product_gemini_cli ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
+
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_delegates_to cc:cap_subagents ;
+    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -58785,6 +58886,7 @@ cc:Session a owl:Class ;
         cc:doc_shell_mode_exclamation_prefix,
         cc:doc_ship_watch_end_cases_checkout_session,
         cc:doc_ship_watch_non_github_host_7d_limit,
+        cc:doc_stream_json_keep_alive_line,
         cc:doc_subagent_autocompact_transcript_boundary,
         cc:doc_subagent_startup_isolated_context,
         cc:doc_team_enabled_delegation_teammate_boundary,
@@ -59247,6 +59349,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
         cc:doc_remote_trusted_devices,
         cc:doc_routine_personal_account_not_shared_boundary,
+        cc:doc_runner_resumed_subagent_unpushed_changes_notice,
         cc:doc_sandbox_approach_scope_docker_effort_comparison,
         cc:doc_sandbox_filesystem_isolation,
         cc:doc_sandbox_jest_watchman_incompatibility_boundary,
@@ -59948,12 +60051,14 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_mcp_call_namespace,
         cc:doc_mod_api_model_background_session_messages,
         cc:doc_mod_api_model_complete_fork,
+        cc:doc_mod_api_model_stream,
         cc:doc_mod_api_process_namespace,
         cc:doc_mod_api_register_dispose,
         cc:doc_mod_api_session_append,
         cc:doc_mod_api_session_load,
         cc:doc_mod_api_session_messages_by_id,
         cc:doc_mod_api_session_messages_usage,
+        cc:doc_mod_api_session_wait_until,
         cc:doc_mod_api_settings_read,
         cc:doc_mod_api_store_compare_set,
         cc:doc_mod_api_store_namespace,
@@ -59976,8 +60081,10 @@ cc:Capability a owl:Class ;
         cc:doc_mod_site_agent_row,
         cc:doc_mod_site_beside_prompt,
         cc:doc_mod_site_command_output,
+        cc:doc_mod_site_command_row,
         cc:doc_mod_site_info_notice,
         cc:doc_mod_site_list_layout_order,
+        cc:doc_mod_site_placeholder,
         cc:doc_mod_site_session_mode,
         cc:doc_mod_site_tool_group,
         cc:doc_mod_site_tool_progress,
@@ -60873,6 +60980,7 @@ cc:Capability a owl:Class ;
         cc:feat_artifact_large_page_compressed_upload,
         cc:feat_artifact_publish_suggested_same_step,
         cc:feat_artifact_tab_icons,
+        cc:feat_artifact_upload_size_limit_32mib,
         cc:feat_artifact_watch_limit,
         cc:feat_auth_config_directory,
         cc:feat_autocompact_model,
@@ -60998,6 +61106,7 @@ cc:Capability a owl:Class ;
         cc:feat_webfetch_deadline,
         cc:feat_workflow_fallback_model,
         cc:feat_workflow_max_concurrent_agents,
+        cc:feat_workflow_stop_single_running_agent,
         cc:feat_worktree_hard_link_checkout_refuse,
         cc:feat_worktree_submodule_removal_safety_check,
         cc:feat_you_should_know,

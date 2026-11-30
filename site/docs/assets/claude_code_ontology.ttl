@@ -27140,6 +27140,586 @@
     rdfs:comment "官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。" ;
     :licenseStatus "proprietary-cli-flag-documented-publicly" .
 
+:env_cc_environment_kind a :Capability ;
+    rdfs:label "CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入" ;
+    rdfs:comment "自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_mcp_startup_wait_ms a :Capability ;
+    rdfs:label "CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒" ;
+    rdfs:comment "Runner 环境中 MCP 服务器启动等待时长配置；不改变等待覆盖的服务器集合；需 Claude Code v2.1.274 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_remote_mcp_config a :Capability ;
+    rdfs:label "CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径" ;
+    rdfs:comment "指向 CLAUDE_CONFIG_DIR 内由控制平面下发的 MCP 服务器配置文件；wrapper 重建子进程环境时需保留该路径指向的配置。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_remote_session_id a :Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式）" ;
+    rdfs:comment "远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_remote_session_uuid a :Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式" ;
+    rdfs:comment "同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_byoc_enable_datadog a :PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关" ;
+    rdfs:comment "自托管环境默认关闭；置位后允许向 browser-intake-us5-datadoghq.com:443 上传 Anthropic 错误报告。属遥测出站边界，开关默认关闭。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_disable_artifact a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关" ;
+    rdfs:comment "在 runner 上置位后，无论组织设置如何均保持产物工具禁用；影响会话内插件安装相关的产物注册表网络访问。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_cc_disable_nonessential_traffic a :PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关" ;
+    rdfs:comment "会话环境置位后，Claude Code 不提供内置 gh，且会话无 gh GitHub API 访问；用于压缩非必要内置工具与网络出站。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_fetch_depth a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度" ;
+    rdfs:comment "Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_repo_ref a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_REPO_REF Runner 检出引用" ;
+    rdfs:comment "按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_use_git_proxy a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关" ;
+    rdfs:comment "置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_client_label a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量" ;
+    rdfs:comment "官方自托管 Runner 参考：--client-label 对应环境变量 SELF_HOSTED_RUNNER_CLIENT_LABEL；Runner 注册时上报该标签，并作为 claude_code_self_hosted_runner_info 指标的 client_label 标签；默认取主机 hostname。仅注册标识，不含凭证；需 Claude Code v2.1.248 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_fetch_server_progress_cap_ms a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限" ;
+    rdfs:comment "Runner git fetch 每次尝试等待服务器首批数据的毫秒上限；默认 600000ms；0 或 off 关闭该等待，无数据两分钟后截断；其余整数值钳制在 120000–1800000ms（2 至 30 分钟）；需 Claude Code v2.1.295 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_checkout_path a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径" ;
+    rdfs:comment "checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_skip_git_verify a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验" ;
+    rdfs:comment "置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_base_dir a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根" ;
+    rdfs:comment "仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。" ;
+    :licenseStatus "configuration-documentation" .
+
+:model_gemini_embedding_2 a :ModelService ;
+    rdfs:label "Gemini Embedding 2 multimodal embedding model" ;
+    rdfs:comment "Gemini Embedding 2：首个多模态嵌入模型，将文本、图像、视频、音频与 PDF 映射到统一嵌入空间，支撑高级语义搜索与 RAG；经 Gemini API 调用，归属 Gemini 模型服务家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_robotics_er_2 a :ModelService ;
+    rdfs:label "Gemini Robotics ER 2 embodied reasoning model" ;
+    rdfs:comment "Gemini Robotics ER 2：具身推理模型，提供高级视频理解、空间推理、多步工具编排与多机器人协作能力；经 Gemini API 调用，归属 Gemini 模型服务家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_38_live a :ModelService ;
+    rdfs:label "Gemini 3.8 Live default Live API voice model" ;
+    rdfs:comment "Gemini 3.8 Live：面向多数低延迟语音代理体验、无推理延迟的默认 Live API 音频模型；归属 Gemini Live API 音频模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_38_live_extended_thinking a :ModelService ;
+    rdfs:label "Gemini 3.8 Live Extended Thinking high-reasoning Live model" ;
+    rdfs:comment "Gemini 3.8 Live Extended Thinking：高推理 Live API 音频模型，用于需要较强后台推理的语音交互；归属 Gemini Live API 音频模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_38_flash_tts a :ModelService ;
+    rdfs:label "Gemini 3.8 Flash TTS flagship creative text-to-speech model" ;
+    rdfs:comment "Gemini 3.8 Flash TTS：旗舰创意语音合成模型，提供录音室级语音保真度、表现力配音、语音设计与语音复制；归属 Gemini TTS 语音合成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_38_flash_lite_tts a :ModelService ;
+    rdfs:label "Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model" ;
+    rdfs:comment "Gemini 3.8 Flash-Lite TTS：面向高吞吐生产、实时语音代理级联与语音复制的快速、低成本语音合成模型；归属 Gemini TTS 语音合成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_35_transcribe a :ModelService ;
+    rdfs:label "Gemini 3.5 Transcribe low-latency speech-to-text model" ;
+    rdfs:comment "Gemini 3.5 Transcribe：低延迟语音转文字模型，支持语句级语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini Transcribe 语音模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_gemini_35_live_translate a :ModelService ;
+    rdfs:label "Gemini 3.5 Live Translate real-time speech-to-speech translation model" ;
+    rdfs:comment "Gemini 3.5 Live Translate：低延迟实时语音到语音翻译模型，支持 70 余种语言；归属 Gemini Live Translate 翻译模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_lyria_35 a :ModelService ;
+    rdfs:label "Lyria 3.5 flagship music generation model" ;
+    rdfs:comment "Lyria 3.5：旗舰音乐生成模型，针对结构复杂连贯的完整歌曲进行优化；经 Gemini API 音乐生成接口调用，归属 Lyria 音乐生成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_lyria_3_clip a :ModelService ;
+    rdfs:label "Lyria 3 Clip short musical clip generation model" ;
+    rdfs:comment "Lyria 3 Clip：面向最长 30 秒短音乐片段、循环与预览生成优化的音乐模型；归属 Lyria 音乐生成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_lyria_3_pro a :ModelService ;
+    rdfs:label "Lyria 3 Pro previous-generation full-song music generation model" ;
+    rdfs:comment "Lyria 3 Pro：上一代完整歌曲音乐生成模型；归属 Lyria 音乐生成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_lyria_realtime a :ModelService ;
+    rdfs:label "Lyria RealTime high-fidelity real-time streaming music generation model" ;
+    rdfs:comment "Lyria RealTime：高保真音乐生成模型，提供细粒度创作控制与实时流式生成能力；归属 Lyria 音乐生成模型家族。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:env_vertex_region_claude_3_5_haiku a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Haiku 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_3_5_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_3_7_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.7 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_0_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_0_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_1_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_5_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_5_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_6_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_6_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_7_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.7 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_4_8_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.8 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_5_5_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_5_opus a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_5_sonnet a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_fable_5 a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_fable_5_1 a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_fable_5_2 a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.2 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_haiku_4_5 a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_vertex_region_claude_haiku_5_5 a :Capability ;
+    rdfs:label "VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量" ;
+    rdfs:comment "官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_claude_code_auto_background_worker_checkin_seconds a :Capability ;
+    rdfs:label "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.283 移除；由 CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE 取代。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_claude_code_connect_timeout_ms a :Capability ;
+    rdfs:label "CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.186 移除且现为 no-op；连接/TLS/响应头超时改由 API_TIMEOUT_MS 等控制。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_claude_code_enable_opus_4_7_fast_mode a :Capability ;
+    rdfs:label "CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.142 移除；fast mode 默认从 Opus 4.6 切到 Opus 4.7。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_claude_code_opus_4_6_fast_mode_override a :Capability ;
+    rdfs:label "CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.160 移除且现为 no-op；此前将 fast mode 固定到 Opus 4.6。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_claude_subagent_bg_shell_max_ms a :Capability ;
+    rdfs:label "CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op）" ;
+    rdfs:comment "官方 env-vars 退役边界：v2.1.260 移除且现为 no-op；此前限制后台 Shell 命令最长运行时长。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。" ;
+    :licenseStatus "official-doc-derived" .
+
+:env_runner_drain_grace_sec a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长" ;
+    rdfs:comment "收到停机信号或到达退役时间后，在活动会话结束前控制 Runner 退出时机：0 立即退出不再轮询更多会话；正值为会话完成后的排空宽限。要求先抬高主机 stop timeout；需 Claude Code v2.1.238 或更高版本。仅配置项，不含会话或凭证内容。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_session_stop_grace_sec a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限" ;
+    rdfs:comment "会话结束后等待 Claude 子进程干净退出再强杀的时长（默认 5 秒）；子进程自身的 SessionEnd hook 需要更多时间时应抬高该值；需 Claude Code v2.1.295 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_defer_shutdown_max_min a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS / --defer-shutdown-max-min Runner 首轮信号延迟排空上限" ;
+    rdfs:comment "首个 SIGTERM/SIGINT 到来时继续服务已挂载会话而非立即排空，在该上限（分钟，默认 0）之后释放仍挂载的会话并退出；需先抬高主机 stop timeout。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_lock_to_account a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT / --lock-to-account Runner 启动预锁定账号" ;
+    rdfs:comment "启动时把 Runner 预锁定到特定账号，而非在首个会话时锁定；接受组织内的邮箱地址或用户 ID；预锁定 Runner 不会自动拾取其他账号的会话。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_post_session_hook_timeout_sec a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS / --post-session-hook-timeout-sec Runner 会话后 Hook 超时预算" ;
+    rdfs:comment "每次会话结束（含 Runner 停机）时 post-session hook 的执行时间预算（默认 60 秒）；需 Claude Code v2.1.311 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_server_auto_mode_lists a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS / --server-auto-mode-lists 服务端自动模式规则列表选择" ;
+    rdfs:comment "控制随会话由控制平面下发的 auto mode 分类器规则列表可到达会话的范围：all、no-allow 或 none；非法值在启动时停止 Runner；需 Claude Code v2.1.295 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_hold_idle_file a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_HOLD_IDLE_FILE / --hold-idle-file Runner 空闲会话保持文件" ;
+    rdfs:comment "主机持续改动该文件以在 Runner 上保持一个空闲会话（配合 --max-hold-min 使用）；需 Claude Code v2.1.311 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_max_hold_min a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_MAX_HOLD_MS / --max-hold-min Runner 空闲会话保持上限" ;
+    rdfs:comment "配合 --hold-idle-file，空闲 N 分钟后仍释放被保持会话（默认 1440 分钟）；取值等于或低于 --release-idle-session-min 时不保持任何内容，0 关闭保持；需 Claude Code v2.1.311 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_retire_at a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_RETIRE_AT / --retire-at Runner 绝对时间戳退役" ;
+    rdfs:comment "在指定 Unix 秒级时间戳退役 Runner，供在已知时刻终止 Runner 的基础设施使用；生命周期章节描述释放顺序与余量估算；早于 2001 或晚于 5138 年的取值被标志拒绝并被环境变量忽略。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_git_host_rewrite a :Capability ;
+    rdfs:label "--git-host-rewrite Runner 克隆前 Git HTTPS 主机名改写（split-horizon DNS）" ;
+    rdfs:comment "克隆前把 https://<from>/... 源 URL 改写为 https://<to>/...，用于 split-horizon DNS；仅命令行标志、不可重复；无对应环境变量。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_git_ssh_rewrite a :Capability ;
+    rdfs:label "--git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机）" ;
+    rdfs:comment "克隆前把 https://<host>/... 源 URL 改写为 git@<host>:...，用于仅支持 SSH 的 Git 主机；仅命令行标志、不可重复；无对应环境变量。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_runner_pool_secret_file_deprecated a :Capability ;
+    rdfs:label "--pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界）" ;
+    rdfs:comment "旧版标志与环境变量仍可用，但会向 stderr 打印弃用提示；与 SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET 区分：后者直接携带密钥值而非文件路径；早于 2.1.216 的 preview-program Runner 构建只识别旧名称。边界：仅记录配置退役状态，不收录任何密钥值或文件内容。" ;
+    :licenseStatus "configuration-documentation" .
+
+:doc_runner_debug_token_dir_boundary a :Capability ;
+    rdfs:label "--debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界）" ;
+    rdfs:comment "把 live token 写入磁盘供检查；仅调试用途，生产环境禁用。边界：本体只记录该调试开关存在及其禁用边界，不记录任何 token 值、令牌常量或目录下凭证。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_account_email a :Session ;
+    rdfs:label "CLAUDE_RUNNER_ACCOUNT_EMAIL Runner 入队账号邮箱（PII，禁止记录日志）" ;
+    rdfs:comment "Spawn/post-session hook variable carrying the email of the account that enqueued the session; empty when unavailable. Treat as personally identifiable information: do not log, write to disk, or forward outside the session container. Boundary: account routing/PII correlation only, not a credential." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_account_id a :Session ;
+    rdfs:label "CLAUDE_RUNNER_ACCOUNT_ID Runner 入队账号标识（路由/计费，非去重键）" ;
+    rdfs:comment "Tagged ID of the account that enqueued the session, used for per-account routing, quota, or chargeback; not a deduplication key and empty when unavailable. Boundary: account identifier only, not a secret or authorization claim." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_alive_every_ms a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_ALIVE_EVERY_MS Runner 子进程存活上报周期（毫秒）" ;
+    rdfs:comment "Runner-side interval, in milliseconds, at which the child reports it is alive when a turn starts before the child initializes. Boundary: liveness timing correlation only; not session content or an authorization claim." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_api_base_url a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_API_BASE_URL Runner 会话作用域调用的 Anthropic API 基址" ;
+    rdfs:comment "Anthropic API base URL used for session-scoped runner calls. Boundary: endpoint configuration only; does not hold credentials, tokens, or model identifiers." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_attempt a :Session ;
+    rdfs:label "CLAUDE_RUNNER_ATTEMPT Runner 每会话日志计数（非重试/请求计数）" ;
+    rdfs:comment "Per-session counter intended for logging; it is not a retry count or a request count, and is 0 for pre-warming requests (a request for an existing session can also carry 0). Boundary: logging correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_client_platform a :Session ;
+    rdfs:label "CLAUDE_RUNNER_CLIENT_PLATFORM 创建会话的客户端表面标识" ;
+    rdfs:comment "Client surface that created the session, such as web_claude_ai, desktop_app, ios, claude_code_cli, or scheduled_trigger; recorded once at session creation and unset when unavailable. Boundary: adoption-analytics surface identifier; treat as PII per official guidance." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_debug_log_path a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_DEBUG_LOG_PATH Hook 运行期间会话调试日志磁盘路径" ;
+    rdfs:comment "Path to the session's debug log, still on disk while the hook runs. Boundary: filesystem path correlation only; hook implementations must not exfiltrate log contents." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_meta_size a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_META_SIZE Runner 注册元数据 label size 读取占位" ;
+    rdfs:comment "Orchestrator hook reads label size as ${CLAUDE_RUNNER_META_SIZE:-}; the variable may be unset. Boundary: registration metadata size correlation only, not a credential or session content." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_order_server_time a :Session ;
+    rdfs:label "CLAUDE_RUNNER_ORDER_SERVER_TIME 工单 JWT 校验所用服务端时间（容忍时钟偏移）" ;
+    rdfs:comment "Server time taken from the poll response HTTP Date header; when the hook verifies the work-order JWT exp, compare against this value instead of the local clock to tolerate skew. Empty when unavailable. Boundary: clock reference for token expiry check only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_primary_repo_revision a :Session ;
+    rdfs:label "CLAUDE_RUNNER_PRIMARY_REPO_REVISION 会话首个 Git 源的分支/SHA/标签/引用" ;
+    rdfs:comment "Revision of the session's first git source: branch, SHA, tag, or full reference name; empty when unspecified. Used to route to a runner with that repository pre-warmed. Boundary: source revision correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_primary_repo_url a :Session ;
+    rdfs:label "CLAUDE_RUNNER_PRIMARY_REPO_URL 会话首个 Git 源仓库 URL（预热路由）" ;
+    rdfs:comment "URL of the session's first git source, for routing to a runner with that repository pre-warmed; empty when the session has no git sources. Boundary: repository source correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_repo_sources a :Session ;
+    rdfs:label "CLAUDE_RUNNER_REPO_SOURCES 会话全部 Git 源 {url, revision} JSON 数组" ;
+    rdfs:comment "JSON array of {url, revision} for all the session's git sources, for hooks that route on a secondary repository; empty when there are no sources. Boundary: source list correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_repo_url a :Session ;
+    rdfs:label "CLAUDE_RUNNER_REPO_URL 改写后待克隆仓库 URL" ;
+    rdfs:comment "Repository URL to clone, after any --git-host-rewrite and --git-ssh-rewrite have been applied. Boundary: clone source URL correlation only; distinct from CLAUDE_RUNNER_REPO_REF, which records the requested revision." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_workspace_paths a :Session ;
+    rdfs:label "CLAUDE_RUNNER_WORKSPACE_PATHS 会话工作树绝对路径（冒号分隔）" ;
+    rdfs:comment "Colon-separated absolute paths of the session's working trees; empty for zero-repo sessions. Boundary: filesystem workspace path correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_work_order_file a :Session ;
+    rdfs:label "CLAUDE_RUNNER_WORK_ORDER_FILE 注册工单签名 JWT 临时文件路径" ;
+    rdfs:comment "Path to a temp file containing the signed work-order JWT the new runner registers with; deleted after the hook exits. Boundary: do not log the file's contents; the variable names a file path, not the token value." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_session_ingress_token_file a :PermissionBoundary ;
+    rdfs:label "CLAUDE_SESSION_INGRESS_TOKEN_FILE 会话 JWT 刷新后保持新鲜的临时文件路径" ;
+    rdfs:comment "Absolute path to a per-session file holding the current session JWT, kept fresh across token refreshes; shell subprocesses read it for their Authorization header when downloading artifacts. Boundary: path to credential storage only; token value and constants are not modeled." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_host_config_dir a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_HOST_CONFIG_DIR Runner 读取 .claude.json 的主机配置目录" ;
+    rdfs:comment "When set, the runner reads .claude.json from that directory instead; pointing the variable at an empty directory disables MCP seeding too. Boundary: configuration directory override; MCP server loading otherwise continues from official defaults." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_slack_channel_id a :Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID" ;
+    rdfs:comment "For a Claude Tag session, the ID of the Slack channel or direct message that the session serves or that its thread is in, such as C0123ABCDE. Can be unset independently from the thread URL. Boundary: Slack channel identifier correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_slack_thread_ts a :Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳" ;
+    rdfs:comment "For a Claude Tag session that belongs to one Slack thread, that thread's Slack timestamp, such as 1700000000.000100. Can be unset, and can be set when the thread URL variable is unset. Boundary: thread timestamp correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:env_slack_thread_url a :Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接" ;
+    rdfs:comment "For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only." ;
+    :licenseStatus "configuration-documentation" .
+
+:repo_openai_apps_sdk_ui a :RepositoryArtifact ;
+    rdfs:label "openai/apps-sdk-ui 官方 ChatGPT Apps SDK React 设计系统组件仓库（`@openai/apps-sdk-ui`）" ;
+    rdfs:comment "源码、React/Tailwind 组件与 MIT LICENSE 以官方仓库为准；组件库不替代 Apps SDK 宿主协议、ChatGPT 订阅条款或模型可用性。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_swarm a :RepositoryArtifact ;
+    rdfs:label "openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时）" ;
+    rdfs:comment "Swarm 为实验性、教学用途仓库；README 明确已由生产就绪的 OpenAI Agents SDK 取代，生产场景应迁移到 Agents SDK。源码与 MIT LICENSE 以官方仓库为准。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_retrieval_plugin a :RepositoryArtifact ;
+    rdfs:label "openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套）" ;
+    rdfs:comment "仓库为独立语义检索后端；原生文件检索能力由既有 File Search 工具节点承载，本仓库仅登记为已停用插件模型配套的官方检索后端制品，不另立平行检索语义。MIT LICENSE 以官方仓库为准。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_codemod a :RepositoryArtifact ;
+    rdfs:label "openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0）" ;
+    rdfs:comment "源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
+:plugin_openai_codemod a :Plugin ;
+    rdfs:label "OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包）" ;
+    rdfs:comment "插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
+:env_cc_disable_powershell_parser_overlap a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试" ;
+    rdfs:comment "置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_vscode_new_look_setting a :Capability ;
+    rdfs:label "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）" ;
+    rdfs:comment "VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:api_gateway_spend_limit_reached_error_code a :APISurface ;
+    rdfs:label "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）" ;
+    rdfs:comment "用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_otel_plugin_event_record a :Capability ;
+    rdfs:label "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录" ;
+    rdfs:comment "任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_session_end a :HookEvent ;
+    rdfs:label "Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason" ;
+    rdfs:comment "2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_session_state a :HookEvent ;
+    rdfs:label "Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听" ;
+    rdfs:comment "2.1.333 changelog：新增 session.state 事件推送会话忙、等待、空闲状态，state 字段可经 $.session.info() 读取；通配 * 与 session.* 过滤器上的既有 Hook 开始接收该事件。仅记录公开状态事件，不记录内部调度实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_session_load a :HookEvent ;
+    rdfs:label "Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听" ;
+    rdfs:comment "2.1.333 changelog：session.load 事件在 /resume、/clear、/branch、/rewind 时派发，Mod 可否决该会话加载动作；通配 * 与 session.* Hook 开始接收。记录公开的会话切换事件与否决边界，不涉及内部会话存储格式。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_load a :Capability ;
+    rdfs:label "Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口" ;
+    rdfs:comment "2.1.333 changelog：$.session.load 供 Mod 在回合之间恢复、清空、分支或回退对话；与会话加载事件 session.load 配对，操作边界以官方 API 文档与权限规则为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_ui_render a :Capability ;
+    rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
+    rdfs:comment "2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_ui_key a :HookEvent ;
+    rdfs:label "Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作" ;
+    rdfs:comment "2.1.333 changelog：ui.key 事件在终端提示行、面板内或提示词上方捕获按键；具名 Hook 可 pass 放行、take 拦截，或替换为编辑/移动动作。记录公开按键事件与改写边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_append a :Capability ;
+    rdfs:label "Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容" ;
+    rdfs:comment "2.1.333 changelog：Mod 用 $.session.append 追加的行可命名并附 data，由 $.session.messages({ name }) 按名读回；命名单行本身可以没有内容。公开会话行扩展能力，不记录 transcript 磁盘格式。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_messages_by_id a :Capability ;
+    rdfs:label "Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息" ;
+    rdfs:comment "2.1.333 changelog：$.session.messages({ id }) 让终端会话里的 Mod 读取同一项目其他已保存会话；另一条目记录读取当前会话自上次压缩以来各行（带 handle）。访问范围与权限以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_http_stream a :Capability ;
+    rdfs:label "Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口" ;
+    rdfs:comment "2.1.333 changelog：$.http.stream 供 Mod 在响应体到达时逐段读取；与 $.http.fetch 请求能力分开建模。网络出口范围受官方网络策略与 Mod 权限边界约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_fs_compare_set a :Capability ;
+    rdfs:label "Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件" ;
+    rdfs:comment "2.1.333 changelog：Mod 文件操作支持版本比对：$.fs.stat 返回 version，$.fs.write 与 $.fs.remove 可带 ifVersion，仅在版本匹配时写入或删除。公开文件一致性原语，不收录内部文件锁实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_store_compare_set a :Capability ;
+    rdfs:label "Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）" ;
+    rdfs:comment "2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_register_dispose a :Capability ;
+    rdfs:label "Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法" ;
+    rdfs:comment "2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_ask_render_site a :Capability ;
+    rdfs:label "Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id" ;
+    rdfs:comment "2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_model_stream a :Capability ;
+    rdfs:label "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口" ;
+    rdfs:comment "插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_wait_until a :Capability ;
+    rdfs:label "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）" ;
+    rdfs:comment "插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_site_command_row a :Capability ;
+    rdfs:label "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件" ;
+    rdfs:comment "ui.render 钩子以 component: \"CommandRow\" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_site_placeholder a :Capability ;
+    rdfs:label "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）" ;
+    rdfs:comment "ui.render 钩子以 component: \"Placeholder\" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_workflow_stop_single_running_agent a :Capability ;
+    rdfs:label "Workflow 停止单个运行中代理：同一工作流其余代理继续运行" ;
+    rdfs:comment "动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_runner_resumed_subagent_unpushed_changes_notice a :SecurityBoundary ;
+    rdfs:label "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失" ;
+    rdfs:comment "子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_stream_json_keep_alive_line a :Session ;
+    rdfs:label "stream-json `keep_alive` 行：空闲期保活事件流" ;
+    rdfs:comment "stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_artifact_upload_size_limit_32mib a :Capability ;
+    rdfs:label "Artifact 工具资产上传上限 32 MiB（原 20 MiB）" ;
+    rdfs:comment "Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -60367,3 +60947,540 @@
 
 :class:Session :instance_of :cli_flag_remote_deprecated_alias ;
     :relationNote "" .
+
+:env_cc_environment_kind :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "环境类型注入到自托管 runner 子进程" .
+
+:env_cc_mcp_startup_wait_ms :integrates_with :mcp_managed_config ;
+    :relationNote "MCP 启动等待时间窗配置" .
+
+:env_cc_remote_mcp_config :integrates_with :mcp_managed_config ;
+    :relationNote "远程下发 MCP 配置文件位置" .
+
+:env_cc_remote_session_id :depends_on :session_checkpoint ;
+    :relationNote "远程会话标识，对应 runner 会话 ID" .
+
+:env_cc_remote_session_uuid :depends_on :session_checkpoint ;
+    :relationNote "会话 ID 的 UUID 规范形式" .
+
+:env_cc_byoc_enable_datadog :constrained_by :cli_cmd_self_hosted_runner ;
+    :relationNote "遥测错误上报出站边界开关" .
+
+:env_cc_disable_artifact :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 产物工具强制禁用" .
+
+:env_cc_disable_nonessential_traffic :constrained_by :cli_cmd_self_hosted_runner ;
+    :relationNote "非必要内置工具与网络出站抑制边界" .
+
+:env_runner_fetch_depth :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner Git 克隆抓取深度" .
+
+:env_runner_repo_ref :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 检出的 Git 引用" .
+
+:env_runner_use_git_proxy :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner Git 服务代理请求开关" .
+
+:env_runner_client_label :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 注册上报标签配置" .
+
+:env_runner_fetch_server_progress_cap_ms :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner Git 抓取首数据等待超时配置" .
+
+:env_runner_checkout_path :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "checkout 钩子工作树落盘路径配置" .
+
+:env_runner_skip_git_verify :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "checkout 后 Git 存在性校验跳过边界配置" .
+
+:env_runner_base_dir :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 检出与会话工作目录根配置" .
+
+:class:ModelService :instance_of :model_gemini_embedding_2 ;
+    :relationNote "" .
+
+:model_gemini_embedding_2 :depends_on :model_gemini_embedding ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_embedding_2 ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_robotics_er_2 ;
+    :relationNote "" .
+
+:model_gemini_robotics_er_2 :depends_on :model_gemini_robotics ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_robotics_er_2 ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_38_live ;
+    :relationNote "" .
+
+:model_gemini_38_live :depends_on :model_gemini_live ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_38_live ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_38_live_extended_thinking ;
+    :relationNote "" .
+
+:model_gemini_38_live_extended_thinking :depends_on :model_gemini_live ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_38_live_extended_thinking ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_38_flash_tts ;
+    :relationNote "" .
+
+:model_gemini_38_flash_tts :depends_on :model_gemini_tts ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_38_flash_tts ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_38_flash_lite_tts ;
+    :relationNote "" .
+
+:model_gemini_38_flash_lite_tts :depends_on :model_gemini_tts ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_38_flash_lite_tts ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_35_transcribe ;
+    :relationNote "" .
+
+:model_gemini_35_transcribe :depends_on :model_gemini_transcribe ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_35_transcribe ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_gemini_35_live_translate ;
+    :relationNote "" .
+
+:model_gemini_35_live_translate :depends_on :model_gemini_live_translate ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_35_live_translate ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_lyria_35 ;
+    :relationNote "" .
+
+:model_lyria_35 :depends_on :model_gemini_lyria ;
+    :relationNote "" .
+
+:vendor_google :offers :model_lyria_35 ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_lyria_3_clip ;
+    :relationNote "" .
+
+:model_lyria_3_clip :depends_on :model_gemini_lyria ;
+    :relationNote "" .
+
+:vendor_google :offers :model_lyria_3_clip ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_lyria_3_pro ;
+    :relationNote "" .
+
+:model_lyria_3_pro :depends_on :model_gemini_lyria ;
+    :relationNote "" .
+
+:vendor_google :offers :model_lyria_3_pro ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_lyria_realtime ;
+    :relationNote "" .
+
+:model_lyria_realtime :depends_on :model_gemini_lyria ;
+    :relationNote "" .
+
+:vendor_google :offers :model_lyria_realtime ;
+    :relationNote "" .
+
+:env_vertex_region_claude_3_5_haiku :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_3_5_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_3_7_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_0_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_0_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_1_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_5_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_5_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_6_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_6_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_7_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_4_8_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_5_5_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_5_opus :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_5_sonnet :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_fable_5 :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_fable_5_1 :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_fable_5_2 :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_haiku_4_5 :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_vertex_region_claude_haiku_5_5 :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置" .
+
+:env_claude_code_auto_background_worker_checkin_seconds :constrained_by :doc_provider_authentication_switch_env_vars ;
+    :relationNote "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" .
+
+:env_claude_code_connect_timeout_ms :constrained_by :doc_provider_authentication_switch_env_vars ;
+    :relationNote "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" .
+
+:env_claude_code_enable_opus_4_7_fast_mode :constrained_by :doc_provider_authentication_switch_env_vars ;
+    :relationNote "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" .
+
+:env_claude_code_opus_4_6_fast_mode_override :constrained_by :doc_provider_authentication_switch_env_vars ;
+    :relationNote "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" .
+
+:env_claude_subagent_bg_shell_max_ms :constrained_by :doc_provider_authentication_switch_env_vars ;
+    :relationNote "官方 env-vars 文档；退役环境变量边界，不表示当前可用配置" .
+
+:Capability :instance_of :env_runner_drain_grace_sec ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_drain_grace_sec :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_session_stop_grace_sec ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_session_stop_grace_sec :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_defer_shutdown_max_min ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_defer_shutdown_max_min :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_lock_to_account ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_lock_to_account :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_post_session_hook_timeout_sec ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_post_session_hook_timeout_sec :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_server_auto_mode_lists ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_server_auto_mode_lists :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_hold_idle_file ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_hold_idle_file :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_max_hold_min ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_max_hold_min :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_retire_at ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_retire_at :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_git_host_rewrite ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_git_host_rewrite :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :env_runner_git_ssh_rewrite ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:env_runner_git_ssh_rewrite :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :doc_runner_pool_secret_file_deprecated ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:doc_runner_pool_secret_file_deprecated :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:Capability :instance_of :doc_runner_debug_token_dir_boundary ;
+    :relationNote "TBox Capability class; official self-hosted runner configuration documented in public reference" .
+
+:doc_runner_debug_token_dir_boundary :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner configuration flag/env mounted to the runner process" .
+
+:env_runner_account_email :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner hook variable mounted to the runner process; PII correlation boundary per official config docs." .
+
+:env_runner_account_id :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner hook variable mounted to the runner process; account routing identifier boundary." .
+
+:env_runner_alive_every_ms :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner liveness configuration variable mounted to the runner process." .
+
+:env_runner_api_base_url :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner session-scoped API endpoint configuration variable." .
+
+:env_runner_attempt :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner hook counter variable mounted to the runner process." .
+
+:env_runner_client_platform :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner client-surface identifier variable mounted to the runner process." .
+
+:env_runner_debug_log_path :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner hook debug-log path variable." .
+
+:env_runner_meta_size :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner registration metadata variable." .
+
+:env_runner_order_server_time :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner work-order timing variable mounted to the runner process." .
+
+:env_runner_primary_repo_revision :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner primary-repository revision variable." .
+
+:env_runner_primary_repo_url :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner primary-repository URL variable." .
+
+:env_runner_repo_sources :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner git-sources array variable." .
+
+:env_runner_repo_url :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner clone-source URL variable." .
+
+:env_runner_workspace_paths :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner workspace-paths variable." .
+
+:env_runner_work_order_file :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner work-order file path variable; token content excluded per red-line." .
+
+:env_session_ingress_token_file :constrained_by :cli_cmd_self_hosted_runner ;
+    :relationNote "Official session ingress token file path boundary; credential content excluded per red-line." .
+
+:env_runner_host_config_dir :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official self-hosted runner host configuration directory variable." .
+
+:env_slack_channel_id :integrates_with :chan_claude_slack ;
+    :relationNote "Official Claude Tag Slack channel identifier variable; mounted to the Slack session channel entry." .
+
+:env_slack_thread_ts :integrates_with :chan_claude_slack ;
+    :relationNote "Official Claude Tag Slack thread timestamp variable; mounted to the Slack session channel entry." .
+
+:env_slack_thread_url :integrates_with :chan_claude_slack ;
+    :relationNote "Official Claude Tag Slack thread URL variable; mounted to the Slack session channel entry." .
+
+:class:RepositoryArtifact :instance_of :repo_openai_apps_sdk_ui ;
+    :relationNote "" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_swarm ;
+    :relationNote "" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_retrieval_plugin ;
+    :relationNote "" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_codemod ;
+    :relationNote "" .
+
+:class:Plugin :instance_of :plugin_openai_codemod ;
+    :relationNote "" .
+
+:plugin_openai_codemod :documented_by :repo_openai_codemod ;
+    :relationNote "CodeMod 插件实例挂接其官方源码仓库。" .
+
+:class:Capability :instance_of :env_cc_disable_powershell_parser_overlap ;
+    :relationNote "TBox 标准类归属" .
+
+:env_cc_disable_powershell_parser_overlap :integrates_with :surface_terminal_cli ;
+    :relationNote "本地终端 CLI 启动解析阶段配置" .
+
+:class:Capability :instance_of :feat_vscode_new_look_setting ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_vscode_new_look_setting :integrates_with :claude_code_ide_extensions ;
+    :relationNote "IDE 表面内的扩展设置项" .
+
+:class:APISurface :instance_of :api_gateway_spend_limit_reached_error_code ;
+    :relationNote "TBox 标准类归属" .
+
+:api_gateway_spend_limit_reached_error_code :integrates_with :doc_gateway_spend_limit_admin_api ;
+    :relationNote "网关花费限额管理面下的响应错误细节" .
+
+:class:Capability :instance_of :doc_mod_otel_plugin_event_record ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_otel_plugin_event_record :integrates_with :feat_mods ;
+    :relationNote "Mods 机制内的插件遥测记录出口" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_end ;
+    :relationNote "" .
+
+:doc_mod_event_session_end :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_state ;
+    :relationNote "" .
+
+:doc_mod_event_session_state :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_load ;
+    :relationNote "" .
+
+:doc_mod_event_session_load :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_load ;
+    :relationNote "" .
+
+:doc_mod_api_session_load :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_ui_render ;
+    :relationNote "" .
+
+:doc_mod_api_ui_render :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_key ;
+    :relationNote "" .
+
+:doc_mod_event_ui_key :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_append ;
+    :relationNote "" .
+
+:doc_mod_api_session_append :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_messages_by_id ;
+    :relationNote "" .
+
+:doc_mod_api_session_messages_by_id :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_http_stream ;
+    :relationNote "" .
+
+:doc_mod_api_http_stream :integrates_with :doc_mod_api_http_fetch_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_fs_compare_set ;
+    :relationNote "" .
+
+:doc_mod_api_fs_compare_set :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_store_compare_set ;
+    :relationNote "" .
+
+:doc_mod_api_store_compare_set :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_register_dispose ;
+    :relationNote "" .
+
+:doc_mod_api_register_dispose :integrates_with :doc_mod_api_command_register ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_ask_render_site ;
+    :relationNote "" .
+
+:doc_mod_api_ask_render_site :integrates_with :tool_ask_user_question ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_model_stream ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_api_model_stream :integrates_with :doc_mod_api_model_complete_fork ;
+    :relationNote "模型 API 命名空间下的流式完成方法" .
+
+:class:Capability :instance_of :doc_mod_api_session_wait_until ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_api_session_wait_until :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "会话 API 命名空间下的退出等待方法" .
+
+:class:Capability :instance_of :doc_mod_site_command_row ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_site_command_row :integrates_with :feat_mods ;
+    :relationNote "Mods 界面渲染组件之一" .
+
+:class:Capability :instance_of :doc_mod_site_placeholder ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_site_placeholder :integrates_with :feat_mods ;
+    :relationNote "Mods 界面渲染组件之一" .
+
+:class:Capability :instance_of :feat_workflow_stop_single_running_agent ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_workflow_stop_single_running_agent :integrates_with :tool_workflow ;
+    :relationNote "Workflow 工具内的代理粒度控制" .
+
+:class:SecurityBoundary :instance_of :doc_runner_resumed_subagent_unpushed_changes_notice ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_runner_resumed_subagent_unpushed_changes_notice :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 恢复场景下的工作区状态告知" .
+
+:class:Session :instance_of :doc_stream_json_keep_alive_line ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_stream_json_keep_alive_line :integrates_with :session_script_export ;
+    :relationNote "脚本结构化会话事件流的保活协议行" .
+
+:class:Capability :instance_of :feat_artifact_upload_size_limit_32mib ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_artifact_upload_size_limit_32mib :integrates_with :tool_artifact ;
+    :relationNote "Artifact 工具资产上传的体积上限" .

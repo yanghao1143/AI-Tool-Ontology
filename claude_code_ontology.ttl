@@ -27680,6 +27680,46 @@
     rdfs:comment "2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_mod_api_model_stream a :Capability ;
+    rdfs:label "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口" ;
+    rdfs:comment "插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_wait_until a :Capability ;
+    rdfs:label "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）" ;
+    rdfs:comment "插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_site_command_row a :Capability ;
+    rdfs:label "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件" ;
+    rdfs:comment "ui.render 钩子以 component: \"CommandRow\" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_site_placeholder a :Capability ;
+    rdfs:label "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）" ;
+    rdfs:comment "ui.render 钩子以 component: \"Placeholder\" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_workflow_stop_single_running_agent a :Capability ;
+    rdfs:label "Workflow 停止单个运行中代理：同一工作流其余代理继续运行" ;
+    rdfs:comment "动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_runner_resumed_subagent_unpushed_changes_notice a :SecurityBoundary ;
+    rdfs:label "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失" ;
+    rdfs:comment "子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_stream_json_keep_alive_line a :Session ;
+    rdfs:label "stream-json `keep_alive` 行：空闲期保活事件流" ;
+    rdfs:comment "stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_artifact_upload_size_limit_32mib a :Capability ;
+    rdfs:label "Artifact 工具资产上传上限 32 MiB（原 20 MiB）" ;
+    rdfs:comment "Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -61396,3 +61436,51 @@
 
 :doc_mod_api_ask_render_site :integrates_with :tool_ask_user_question ;
     :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_model_stream ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_api_model_stream :integrates_with :doc_mod_api_model_complete_fork ;
+    :relationNote "模型 API 命名空间下的流式完成方法" .
+
+:class:Capability :instance_of :doc_mod_api_session_wait_until ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_api_session_wait_until :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "会话 API 命名空间下的退出等待方法" .
+
+:class:Capability :instance_of :doc_mod_site_command_row ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_site_command_row :integrates_with :feat_mods ;
+    :relationNote "Mods 界面渲染组件之一" .
+
+:class:Capability :instance_of :doc_mod_site_placeholder ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_site_placeholder :integrates_with :feat_mods ;
+    :relationNote "Mods 界面渲染组件之一" .
+
+:class:Capability :instance_of :feat_workflow_stop_single_running_agent ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_workflow_stop_single_running_agent :integrates_with :tool_workflow ;
+    :relationNote "Workflow 工具内的代理粒度控制" .
+
+:class:SecurityBoundary :instance_of :doc_runner_resumed_subagent_unpushed_changes_notice ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_runner_resumed_subagent_unpushed_changes_notice :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 恢复场景下的工作区状态告知" .
+
+:class:Session :instance_of :doc_stream_json_keep_alive_line ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_stream_json_keep_alive_line :integrates_with :session_script_export ;
+    :relationNote "脚本结构化会话事件流的保活协议行" .
+
+:class:Capability :instance_of :feat_artifact_upload_size_limit_32mib ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_artifact_upload_size_limit_32mib :integrates_with :tool_artifact ;
+    :relationNote "Artifact 工具资产上传的体积上限" .

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5510</strong> 个实例、<strong>11239</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5518</strong> 个实例、<strong>11255</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17044,6 +17044,42 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。</td>
 </tr>
+<tr>
+<td>doc_mod_api_model_stream</td>
+<td>Mods API <code>$.model.stream</code>：模型完成回复按写出片段逐段读取的流式入口</td>
+<td>official-public-changelog-entry</td>
+<td>插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_wait_until</td>
+<td>Mods API <code>$.session.waitUntil</code>：退出前等待插件登记工作（上限约 30 秒）</td>
+<td>official-public-changelog-entry</td>
+<td>插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。</td>
+</tr>
+<tr>
+<td>doc_mod_site_command_row</td>
+<td>Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件</td>
+<td>official-public-changelog-entry</td>
+<td>ui.render 钩子以 component: "CommandRow" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。</td>
+</tr>
+<tr>
+<td>doc_mod_site_placeholder</td>
+<td>Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）</td>
+<td>official-public-changelog-entry</td>
+<td>ui.render 钩子以 component: "Placeholder" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。</td>
+</tr>
+<tr>
+<td>feat_workflow_stop_single_running_agent</td>
+<td>Workflow 停止单个运行中代理：同一工作流其余代理继续运行</td>
+<td>official-public-changelog-entry</td>
+<td>动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。</td>
+</tr>
+<tr>
+<td>feat_artifact_upload_size_limit_32mib</td>
+<td>Artifact 工具资产上传上限 32 MiB（原 20 MiB）</td>
+<td>official-public-changelog-entry</td>
+<td>Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -19552,6 +19588,12 @@
 <td>OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界</td>
 <td>mit-verify-repository-license</td>
 <td>openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。</td>
+</tr>
+<tr>
+<td>doc_runner_resumed_subagent_unpushed_changes_notice</td>
+<td>Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失</td>
+<td>official-public-changelog-entry</td>
+<td>子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。</td>
 </tr>
 </tbody>
 </table>
@@ -27018,6 +27060,12 @@
 <td>CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接</td>
 <td>configuration-documentation</td>
 <td>For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only.</td>
+</tr>
+<tr>
+<td>doc_stream_json_keep_alive_line</td>
+<td>stream-json <code>keep_alive</code> 行：空闲期保活事件流</td>
+<td>official-public-changelog-entry</td>
+<td>stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。</td>
 </tr>
 </tbody>
 </table>
@@ -98350,6 +98398,102 @@
 <td>集成</td>
 <td>AskUserQuestion 多选澄清提问工具</td>
 <td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.model.stream</code>：模型完成回复按写出片段逐段读取的流式入口</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Mods API <code>$.model.stream</code>：模型完成回复按写出片段逐段读取的流式入口</td>
+<td>集成</td>
+<td>Mods API <code>$.model.complete</code> vs <code>$.model.fork</code>: standalone prompt request vs conversation repeated with appended prompt</td>
+<td>模型 API 命名空间下的流式完成方法</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.waitUntil</code>：退出前等待插件登记工作（上限约 30 秒）</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.waitUntil</code>：退出前等待插件登记工作（上限约 30 秒）</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>会话 API 命名空间下的退出等待方法</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>Mods 界面渲染组件之一</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>Mods 界面渲染组件之一</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Workflow 停止单个运行中代理：同一工作流其余代理继续运行</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Workflow 停止单个运行中代理：同一工作流其余代理继续运行</td>
+<td>集成</td>
+<td>Workflow 动态工作流工具</td>
+<td>Workflow 工具内的代理粒度控制</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>自托管 Runner 恢复场景下的工作区状态告知</td>
+</tr>
+<tr>
+<td>class:Session</td>
+<td>归类为</td>
+<td>stream-json <code>keep_alive</code> 行：空闲期保活事件流</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>stream-json <code>keep_alive</code> 行：空闲期保活事件流</td>
+<td>集成</td>
+<td>脚本结构化会话接口（JSON / transcript 路径 / 事件流）</td>
+<td>脚本结构化会话事件流的保活协议行</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Artifact 工具资产上传上限 32 MiB（原 20 MiB）</td>
+<td>TBox 标准类归属</td>
+</tr>
+<tr>
+<td>Artifact 工具资产上传上限 32 MiB（原 20 MiB）</td>
+<td>集成</td>
+<td>Artifact 制品发布工具</td>
+<td>Artifact 工具资产上传的体积上限</td>
 </tr>
 </tbody>
 </table>

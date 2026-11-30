@@ -78671,6 +78671,139 @@
         "concept": "mod-render-site",
         "render_site": "Ask"
       }
+    },
+    {
+      "id": "doc_mod_api_model_stream",
+      "class": "Capability",
+      "label": "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口",
+      "license_status": "official-public-changelog-entry",
+      "summary": "插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "kind": "mod_api_method",
+        "namespace": "$.model",
+        "method": "stream",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_wait_until",
+      "class": "Capability",
+      "label": "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "kind": "mod_api_method",
+        "namespace": "$.session",
+        "method": "waitUntil",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_mod_site_command_row",
+      "class": "Capability",
+      "label": "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件",
+      "license_status": "official-public-changelog-entry",
+      "summary": "ui.render 钩子以 component: \"CommandRow\" 匹配，props 携带命令名 name 与来源 source；插件可自定义斜杠菜单命令行外观。仅界面渲染位，不承载命令注册、命名空间归属或权限判定。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "kind": "mod_render_site",
+        "component": "CommandRow",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_mod_site_placeholder",
+      "class": "Capability",
+      "label": "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "ui.render 钩子以 component: \"Placeholder\" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "kind": "mod_render_site",
+        "component": "Placeholder",
+        "related_setting": "plugin Example prompts switch",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "feat_workflow_stop_single_running_agent",
+      "class": "Capability",
+      "label": "Workflow 停止单个运行中代理：同一工作流其余代理继续运行",
+      "license_status": "official-public-changelog-entry",
+      "summary": "动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/workflows"
+      ],
+      "attributes": {
+        "kind": "workflow_agent_control",
+        "scope": "single running agent",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_runner_resumed_subagent_unpushed_changes_notice",
+      "class": "SecurityBoundary",
+      "label": "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失",
+      "license_status": "official-public-changelog-entry",
+      "summary": "子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference"
+      ],
+      "attributes": {
+        "kind": "runner_resume_notice",
+        "condition": "subagent resumed by new Claude Code process on any runner",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_stream_json_keep_alive_line",
+      "class": "Session",
+      "label": "stream-json `keep_alive` 行：空闲期保活事件流",
+      "license_status": "official-public-changelog-entry",
+      "summary": "stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/headless"
+      ],
+      "attributes": {
+        "kind": "stream_protocol_line",
+        "line": "keep_alive",
+        "format": "stream-json",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "feat_artifact_upload_size_limit_32mib",
+      "class": "Capability",
+      "label": "Artifact 工具资产上传上限 32 MiB（原 20 MiB）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/artifacts"
+      ],
+      "attributes": {
+        "kind": "artifact_upload_limit",
+        "limit_mib": 32,
+        "previous_limit_mib": 20,
+        "version": "2.1.333"
+      }
     }
   ],
   "relations": [
@@ -179836,6 +179969,150 @@
       "target_id": "tool_ask_user_question",
       "target_label": "",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mod_api_model_stream",
+      "target_label": "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_api_model_stream",
+      "source_label": "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_model_complete_fork",
+      "target_label": "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt",
+      "channel_or_note": "模型 API 命名空间下的流式完成方法"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mod_api_session_wait_until",
+      "target_label": "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_api_session_wait_until",
+      "source_label": "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "会话 API 命名空间下的退出等待方法"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mod_site_command_row",
+      "target_label": "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_site_command_row",
+      "source_label": "Mod 渲染位 CommandRow：绘制命令斜杠菜单标签的行组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "Mods 界面渲染组件之一"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_mod_site_placeholder",
+      "target_label": "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_site_placeholder",
+      "source_label": "Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "Mods 界面渲染组件之一"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_workflow_stop_single_running_agent",
+      "target_label": "Workflow 停止单个运行中代理：同一工作流其余代理继续运行",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "feat_workflow_stop_single_running_agent",
+      "source_label": "Workflow 停止单个运行中代理：同一工作流其余代理继续运行",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "channel_or_note": "Workflow 工具内的代理粒度控制"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_runner_resumed_subagent_unpushed_changes_notice",
+      "target_label": "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_runner_resumed_subagent_unpushed_changes_notice",
+      "source_label": "Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "自托管 Runner 恢复场景下的工作区状态告知"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_stream_json_keep_alive_line",
+      "target_label": "stream-json `keep_alive` 行：空闲期保活事件流",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_stream_json_keep_alive_line",
+      "source_label": "stream-json `keep_alive` 行：空闲期保活事件流",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_script_export",
+      "target_label": "脚本结构化会话接口（JSON / transcript 路径 / 事件流）",
+      "channel_or_note": "脚本结构化会话事件流的保活协议行"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "feat_artifact_upload_size_limit_32mib",
+      "target_label": "Artifact 工具资产上传上限 32 MiB（原 20 MiB）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "feat_artifact_upload_size_limit_32mib",
+      "source_label": "Artifact 工具资产上传上限 32 MiB（原 20 MiB）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "Artifact 工具资产上传的体积上限"
     }
   ],
   "boundaries": [
