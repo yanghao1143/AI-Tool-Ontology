@@ -5318,6 +5318,11 @@
 | doc_gateway_client_tls_fingerprint_pin | 安全与许可边界 | CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | official-public-docs-derived | CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。 |
 | doc_gateway_org_telemetry_content_nonstorage_boundary | 安全与许可边界 | 网关组织遥测：提示词与补全内容不落库边界 | official-public-docs-derived | 网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。 |
 | doc_gateway_ci_unattended_no_service_token_boundary | 安全与许可边界 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
+| product_qwenpaw | 产品形态 | QwenPaw Personal AI Assistant (AgentScope) | apache-2.0-open-source-repository-verify-license | QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。 |
+| repo_qwenpaw_github | 仓库与分发制品 | agentscope-ai/QwenPaw Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/QwenPaw 是 QwenPaw 个人助理的官方 GitHub 仓库，承载 Python 源码、Console/TUI/桌面端文档、渠道、技能与插件、MCP、记忆配置、发布说明和示例；本节点作为产品源码制品挂载，不建模为模型服务或独立 SDK。 |
+| boundary_qwenpaw_security_controls | 安全与许可边界 | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary | boundary-or-capability-derived | QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。 |
+| doc_gateway_optional_login_notice_config | 能力项 | Gateway optional login_notice sign-in notice configuration section | official-public-docs-derived | The optional login_notice string appears to developers when they sign in to the self-hosted Claude apps gateway. Anyone who can reach the gateway can read it; it is a sign-in notice or presentation setting, not an authentication or authorization rule. |
+| doc_gateway_optional_enforcement_fail_open_closed | 权限边界 | Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior | official-public-docs-derived | The optional enforcement section governs spend-limit enforcement failure behavior: fail-open or fail-closed. It bounds how gateway spend limits behave on enforcement-related errors; it does not by itself define model routing, pricing, or session policy. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16115,6 +16120,12 @@
 | 网关组织遥测：提示词与补全内容不落库边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 边界适用于 Claude apps 网关服务与其组织遥测收集口径。 |
 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：无人值守流水线认证限制作用于网关登录流程。 |
 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 受边界约束 | anthropics/claude-code-action | GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenPaw Personal AI Assistant (AgentScope) | AgentScope-team open-source assistant product under the Alibaba Qwen/AgentScope ecosystem. |
+| QwenPaw Personal AI Assistant (AgentScope) | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | QwenPaw is built on AgentScope, AgentScope Runtime, and ReMe per official documentation. |
+| QwenPaw Personal AI Assistant (AgentScope) | 由公开文档说明 | agentscope-ai/QwenPaw Official GitHub Repository |  |
+| QwenPaw Personal AI Assistant (AgentScope) | 受边界约束 | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional login_notice sign-in notice configuration section | Optional sign-in notice section mounted on the self-hosted Claude apps gateway. |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior | Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

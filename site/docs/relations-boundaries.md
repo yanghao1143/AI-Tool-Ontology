@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5278** 个实例、**10796** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5280** 个实例、**10798** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2579,6 +2579,7 @@
 | cap_qwen_code_channel_session_scope | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
 | cap_adk_visual_builder | ADK Visual Builder graphical agent and workflow authoring environment | official-documentation-capability | The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments. |
 | cap_headless_mcp_config_validation_errors | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | official-public-docs-derived | Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state. |
+| doc_gateway_optional_login_notice_config | Gateway optional login_notice sign-in notice configuration section | official-public-docs-derived | The optional login_notice string appears to developers when they sign in to the self-hosted Claude apps gateway. Anyone who can reach the gateway can read it; it is a sign-in notice or presentation setting, not an authentication or authorization rule. |
 
 ## 安全与许可边界
 
@@ -15614,6 +15615,8 @@
 | QwenPaw Personal AI Assistant (AgentScope) | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | QwenPaw is built on AgentScope, AgentScope Runtime, and ReMe per official documentation. |
 | QwenPaw Personal AI Assistant (AgentScope) | documented_by | agentscope-ai/QwenPaw Official GitHub Repository |  |
 | QwenPaw Personal AI Assistant (AgentScope) | 受边界约束 | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional login_notice sign-in notice configuration section | Optional sign-in notice section mounted on the self-hosted Claude apps gateway. |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior | Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway. |
 
 ## 边界规则
 
