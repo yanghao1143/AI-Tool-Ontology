@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5221** 个实例、**10660** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5223** 个实例、**10664** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2561,6 +2561,7 @@
 | cap_openai_agents_run_config | Agents SDK · RunConfig 单次运行配置 | open-source-sdk-documented-capability | RunConfig 承载单次代理运行的配置：model、model_provider、model_settings、移交输入过滤器与历史映射、输入/输出护栏、追踪开关与追踪元数据、会话输入回调、模型输入过滤器、工具错误格式化器、会话设置、沙箱与工具执行配置，以及工具未找到与工具重名策略；RunOptions 另携带 context、max_turns、hooks 与 run_config。 |
 | cap_openai_agents_tool_context | Agents SDK · ToolContext 工具调用上下文 | open-source-sdk-documented-capability | 函数工具调用接收 ToolContext，承载 run_config、tool_name、tool_arguments、tool_call_id、tool_call、tool_namespace、agent、qualified_tool_name、context、usage 与 tool_input；对象提供工具审批、拒绝辅助方法以及审批状态查询。该上下文用于向工具函数、回调与钩子传递依赖和运行信息，不作为模型可见输入。 |
 | cap_openai_agents_model_settings | Agents SDK · ModelSettings 模型调用参数 | open-source-sdk-documented-capability | ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。 |
+| doc_slack_routing_mode_code_only_code_chat | Slack Routing Mode: Code only and Code + Chat mention routing | official-public-docs-derived | Official Slack page Routing Mode: Code only routes every @mention to a Claude Code session; Code + Chat analyzes each message and routes coding tasks to Claude Code while other requests go to Claude Chat. If Chat answered but a coding session was intended, the Switch to code repo… action selects a repository and starts a Claude Code session with the original message. The entry records documented routing behavior, not Slack app internals, repository permissions, or approval policy. |
 
 ## 安全与许可边界
 
@@ -15427,6 +15428,10 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite |  |
 | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
 | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
+| Slack Routing Mode: Code only and Code + Chat mention routing | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Slack routing-mode setting anchored to existing Slack channel. |
+| Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) | 受边界约束 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | Documented Foundry Azure RBAC role requirement anchored to existing Foundry deployment instance. |
+| Capability | 归类为 | Slack Routing Mode: Code only and Code + Chat mention routing |  |
+| PermissionBoundary | 归类为 | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) |  |
 
 ## 边界规则
 
