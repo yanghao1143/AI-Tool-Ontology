@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5488** 个实例、**11199** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5493** 个实例、**11205** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3399,6 +3399,10 @@
 | repo_funasr_github | modelscope/FunASR Official Open-Source ASR Toolkit Repository | mit-verify-repository-license | modelscope/FunASR 是开源语音识别（ASR）工具链官方 GitHub 仓库，提供 VAD、标点、ITN、说话人识别、流式 WebSocket 部署与 FunASR Python 包；框架层与 Qwen-Audio 家族托管识别模型区分。 |
 | repo_qwenaudio_funasr_github | QwenAudio/Fun-ASR Official ASR Model Repository | apache-2.0-open-source-repository-verify-repository-license | QwenAudio/Fun-ASR 是 Fun-ASR-Nano / MLT 模型家族与 LLM-ASR 身份的官方 GitHub 仓库，记录模型文档、权重发布、能力范围（语种/方言/热词/时间戳/说话人）及 Transformers、vLLM、GGUF 集成；服务实现链接至 FunASR 工具链。 |
 | repo_qwenaudio_sensevoice_github | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | mit-verify-repository-license | QwenAudio/SenseVoice 是 SenseVoice 语音理解基础模型官方 GitHub 仓库，覆盖 ASR、语种识别（LID）、情绪识别（SER）与音频事件检测（AED）；模型侧仓库，通用推理框架与部署服务由 FunASR 仓库承载。 |
+| repo_openai_apps_sdk_ui | openai/apps-sdk-ui 官方 ChatGPT Apps SDK React 设计系统组件仓库（`@openai/apps-sdk-ui`） | mit-verify-repository-license | 源码、React/Tailwind 组件与 MIT LICENSE 以官方仓库为准；组件库不替代 Apps SDK 宿主协议、ChatGPT 订阅条款或模型可用性。 |
+| repo_openai_swarm | openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时） | mit-verify-repository-license | Swarm 为实验性、教学用途仓库；README 明确已由生产就绪的 OpenAI Agents SDK 取代，生产场景应迁移到 Agents SDK。源码与 MIT LICENSE 以官方仓库为准。 |
+| repo_openai_retrieval_plugin | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） | mit-verify-repository-license | 仓库为独立语义检索后端；原生文件检索能力由既有 File Search 工具节点承载，本仓库仅登记为已停用插件模型配套的官方检索后端制品，不另立平行检索语义。MIT LICENSE 以官方仓库为准。 |
+| repo_openai_codemod | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | apache-2.0-verify-repository-license | 源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。 |
 
 ## Channel
 
@@ -3958,6 +3962,7 @@
 | plugin_openai_developers_cursor | OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-cursor 是 OpenAI 面向 Cursor 的官方插件包：插件清单声明 OpenAI Developers 扩展，mcp.json 配置公开 OpenAI Docs MCP 服务器；skills 覆盖 OpenAI 产品/API/模型/SDK 文档检索、本地 API Key 引导、API 故障排查、Agents SDK 规划与 ChatGPT Apps 项目实现。 |
 | plugin_openai_developers_claude | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-claude 是 OpenAI 面向 Claude Code 的官方插件包：marketplace 与 plugin 清单声明 OpenAI Developers 扩展，.mcp.json 捆绑公开 OpenAI Docs MCP 服务器；skills 覆盖产品、API、模型、SDK、提示词与模型升级咨询，以及 API Key 引导、故障排查、Agents SDK 规划和 ChatGPT Apps 项目实现/提交指引。 |
 | plugin_openai_codex_claude_code | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | apache-2.0-verify-repository-license | openai/codex-plugin-cc 在 Claude Code 内提供 Codex 委托工作流：/codex:review 与 /codex:adversarial-review 执行只读代码审查；/codex:rescue、/codex:transfer、/codex:status、/codex:result 和 /codex:cancel 处理任务委托、会话迁移、后台任务与结果读取。插件包装本机 Codex CLI 与 Codex app server，不启动独立 Codex 运行时。 |
+| plugin_openai_codemod | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | apache-2.0-verify-repository-license | 插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。 |
 
 ## Session
 
@@ -16214,6 +16219,12 @@
 | CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack channel identifier variable; mounted to the Slack session channel entry. |
 | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread timestamp variable; mounted to the Slack session channel entry. |
 | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread URL variable; mounted to the Slack session channel entry. |
+| class:RepositoryArtifact | 归类为 | openai/apps-sdk-ui 官方 ChatGPT Apps SDK React 设计系统组件仓库（`@openai/apps-sdk-ui`） |  |
+| class:RepositoryArtifact | 归类为 | openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） |  |
+| class:RepositoryArtifact | 归类为 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） |  |
+| class:Plugin | 归类为 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） |  |
+| OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | documented_by | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | CodeMod 插件实例挂接其官方源码仓库。 |
 
 ## 边界规则
 
