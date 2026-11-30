@@ -34476,6 +34476,7 @@ cc:vendor_alibaba a cc:Vendor ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_offers "",
         "AgentScope 开源多代理框架与 Runtime",
+        "AgentScope-team open-source assistant product under the Alibaba Qwen/AgentScope ecosystem.",
         "Alibaba Model Studio offers the official Bailian CLI.",
         "Alibaba offers the official DashScope C# client SDK",
         "Alibaba offers the official Model Studio realtime Go SDK",
@@ -34517,6 +34518,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:product_bailian_cli,
         cc:product_model_studio,
         cc:product_qwen_code_cli,
+        cc:product_qwenpaw,
         cc:repo_agentscope_github,
         cc:repo_dashscope_sdk_java_github,
         cc:repo_dashscope_sdk_nodejs_github,
@@ -35262,21 +35264,6 @@ cc:agent_gemini_deep_research a cc:ModelService ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
-cc:agent_sdk_agentscope a cc:AgentSDK ;
-    rdfs:label "AgentScope Multi-Agent Framework & Runtime (Alibaba)" ;
-    rdfs:comment "阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。" ;
-    cc:attribute_features "['multi-agent orchestration', 'tool calling', 'memory and state', 'RAG', 'evaluation', 'runtime sandbox', 'container deployment']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository" ;
-    cc:note_bundles "" ;
-    cc:note_depends_on "AgentScope 适配层可对接 DashScope Qwen 模型服务" ;
-    cc:note_integrates_with "两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用" ;
-    cc:rel_bundles cc:repo_agentscope_github ;
-    cc:rel_depends_on cc:model_qwen_series ;
-    cc:rel_integrates_with cc:agent_sdk_qwen_agent ;
-    cc:source "https://agentscope.io/",
-        "https://help.aliyun.com/en/cs/user-guide/use-agentscope-to-quickly-build-ai-agent-in-acs-cluster" .
-
 cc:agent_type_allowlist a cc:PermissionMode ;
     rdfs:label "Agent(agent_type) 子代理类型白名单" ;
     rdfs:comment "限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。" ;
@@ -35457,6 +35444,15 @@ cc:boundary_qwen_code_channel_pairing a cc:SecurityBoundary ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:source "https://github.com/QwenLM/qwen-code",
         "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/" .
+
+cc:boundary_qwenpaw_security_controls a cc:SecurityBoundary ;
+    rdfs:label "QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary" ;
+    rdfs:comment "QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。" ;
+    cc:attribute_controls "['kernel-level sandbox', 'Tool Guard', 'File Guard', 'Skill Scanner', 'Access Policy']" ;
+    cc:attribute_secret_boundary "Model provider keys and runtime secrets are configured separately from memory and skill data in official deployment documentation." ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:source "https://github.com/agentscope-ai/QwenPaw",
+        "https://qwenpaw.agentscope.io/docs/" .
 
 cc:boundary_sdk_messages_sampling_params_not_options_fields a cc:SecurityBoundary ;
     rdfs:label "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露" ;
@@ -43651,6 +43647,24 @@ cc:product_openai_custom_gpts a cc:Product ;
     cc:rel_integrates_with cc:product_chatgpt_app ;
     cc:source "https://help.openai.com/articles/8554407-gpts-in-chatgpt" .
 
+cc:product_qwenpaw a cc:Product ;
+    rdfs:label "QwenPaw Personal AI Assistant (AgentScope)" ;
+    rdfs:comment "QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。" ;
+    cc:attribute_deployment "['local runtime', 'Docker', 'desktop app', 'AgentScope Platform', 'ModelScope Studio']" ;
+    cc:attribute_model_routing "optional local runtime or configured cloud model provider" ;
+    cc:attribute_official_boundary "Open-source application license is separate from external model, channel, and hosted deployment terms." ;
+    cc:attribute_organization "AgentScope team" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:note_constrained_by "" ;
+    cc:note_documented_by "" ;
+    cc:note_integrates_with "QwenPaw is built on AgentScope, AgentScope Runtime, and ReMe per official documentation." ;
+    cc:rel_constrained_by cc:boundary_qwenpaw_security_controls ;
+    cc:rel_documented_by cc:repo_qwenpaw_github ;
+    cc:rel_integrates_with cc:agent_sdk_agentscope ;
+    cc:source "https://github.com/agentscope-ai/QwenPaw",
+        "https://pypi.org/project/qwenpaw/",
+        "https://qwenpaw.agentscope.io/docs/" .
+
 cc:proto_a2a a cc:Protocol ;
     rdfs:label "Agent2Agent (A2A) Protocol" ;
     rdfs:comment "Agent2Agent 代理间通信协议参考条目；用于区分代理间任务通道与 MCP 工具上下文通道。" ;
@@ -44182,6 +44196,18 @@ cc:repo_qwen_modelscope a cc:RepositoryArtifact ;
         cc:model_qwen_vl_family ;
     cc:source "https://qwen.readthedocs.io/en/v3.0/_sources/index.rst.txt",
         "https://www.modelscope.cn/organization/Qwen" .
+
+cc:repo_qwenpaw_github a cc:RepositoryArtifact ;
+    rdfs:label "agentscope-ai/QwenPaw Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/QwenPaw 是 QwenPaw 个人助理的官方 GitHub 仓库，承载 Python 源码、Console/TUI/桌面端文档、渠道、技能与插件、MCP、记忆配置、发布说明和示例；本节点作为产品源码制品挂载，不建模为模型服务或独立 SDK。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_organization "agentscope-ai" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "QwenPaw" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:source "https://github.com/agentscope-ai/QwenPaw",
+        "https://pypi.org/project/qwenpaw/" .
 
 cc:repo_qwq32b_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/QwQ-32B Official GitHub Repository" ;
@@ -45470,6 +45496,21 @@ cc:agent_adk_runner a cc:AgentSDK ;
     cc:rel_depends_on cc:agent_google_adk ;
     cc:rel_integrates_with cc:agent_adk_session_service ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
+
+cc:agent_sdk_agentscope a cc:AgentSDK ;
+    rdfs:label "AgentScope Multi-Agent Framework & Runtime (Alibaba)" ;
+    rdfs:comment "阿里巴巴 AgentScope 多代理开发框架与配套 Runtime：ReAct 代理、工具调用、对话状态与记忆、多代理管道编排、RAG、评估与 Studio；Runtime 提供沙箱化工具执行与生产部署，可部署到 Model Studio 应用平台或 ACS 容器集群。" ;
+    cc:attribute_features "['multi-agent orchestration', 'tool calling', 'memory and state', 'RAG', 'evaluation', 'runtime sandbox', 'container deployment']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository" ;
+    cc:note_bundles "" ;
+    cc:note_depends_on "AgentScope 适配层可对接 DashScope Qwen 模型服务" ;
+    cc:note_integrates_with "两个阿里代理框架并列；AgentScope 偏多代理编排与 Runtime，Qwen-Agent 偏 Qwen 模型工具调用" ;
+    cc:rel_bundles cc:repo_agentscope_github ;
+    cc:rel_depends_on cc:model_qwen_series ;
+    cc:rel_integrates_with cc:agent_sdk_qwen_agent ;
+    cc:source "https://agentscope.io/",
+        "https://help.aliyun.com/en/cs/user-guide/use-agentscope-to-quickly-build-ai-agent-in-acs-cluster" .
 
 cc:agent_sdk_openai_runner a cc:Capability ;
     rdfs:label "Agents SDK · Runner（代理运行编排器）" ;
@@ -53004,70 +53045,6 @@ cc:plugin_marketplace a cc:Plugin ;
         cc:improvement_marketplace_add_same_name_replace_undo,
         cc:improvement_marketplace_git_address_refusal_plain_error .
 
-cc:Product a owl:Class ;
-    rdfs:label "产品形态" ;
-    cc:rel_instance_of cc:chan_channels,
-        cc:chan_dispatch,
-        cc:chan_remote_control,
-        cc:claude_code_cli,
-        cc:claude_code_ide_extensions,
-        cc:cli_cmd_remote_control,
-        cc:community_reimpl,
-        cc:comp_gemini_cli_client,
-        cc:comp_gemini_cli_core,
-        cc:doc_claude_ship_agent_trio_overview,
-        cc:doc_cli_command_surface_reference,
-        cc:doc_deployment_anthropic_console,
-        cc:doc_deployment_claude_for_enterprise,
-        cc:doc_deployment_claude_for_teams,
-        cc:doc_desktop_platform_installers,
-        cc:doc_enterprise_deployment_comparison,
-        cc:doc_enterprise_deployment_option_comparison_overview,
-        cc:doc_managed_agents_runner_ownership_boundary,
-        cc:doc_project_create,
-        cc:doc_project_when_to_use,
-        cc:doc_rc_start_session,
-        cc:doc_sdk_managed_agents_comparison,
-        cc:doc_team_teammate_early_stop_recovery,
-        cc:doc_ultrareview_pricing_free_run_allocation,
-        cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks,
-        cc:entry_2_1_307_runner_checkout_hook_timeout_30_min_default,
-        cc:entry_2_1_309_self_hosted_runner_interrupted_tool_call_outcome_unknown,
-        cc:entry_2_1_321_remote_control_settings_file_argument,
-        cc:entry_2_1_330_headless_full_disk_file_output_exit_code,
-        cc:entry_2_1_330_remote_control_mobile_diff_pr_buttons_hidden_stopped_working,
-        cc:entry_2_1_330_remote_control_stop_note_terminal_as_typed,
-        cc:entry_2_1_330_ultrareview_cost_confirmation_monthly_spend_left,
-        cc:entry_2_1_331_remote_control_message_above_finishing_reply,
-        cc:entry_2_1_331_remote_control_subagent_no_steps_windows,
-        cc:entry_2_1_331_startup_session_model_list_wait_reduction,
-        cc:entry_2_1_331_windows_managed_registry_check_before_upgrade,
-        cc:entry_2_1_332_remote_control_idle_while_compact_runs,
-        cc:entry_2_1_332_remote_control_quota_reset_no_false_limit_to_clients,
-        cc:entry_2_1_332_remote_control_session_waits_not_running_dialog_mcp,
-        cc:entry_2_1_332_remote_control_waiting_dialog_mcp_question,
-        cc:entry_2_1_332_vscode_queued_messages_files_reverse_order_fix,
-        cc:entry_markdown_artifact_styled_document_page,
-        cc:managed_agents,
-        cc:product_adk_cli,
-        cc:product_antigravity,
-        cc:product_chatgpt_app,
-        cc:product_chatgpt_business,
-        cc:product_chatgpt_enterprise,
-        cc:product_chatgpt_pro,
-        cc:product_gemini_app,
-        cc:product_model_studio,
-        cc:product_notebooklm,
-        cc:product_openai_agent_builder,
-        cc:product_openai_cli,
-        cc:product_openai_codex_cloud,
-        cc:product_openai_codex_security,
-        cc:product_openai_custom_gpts,
-        cc:product_openai_sandbox_agents,
-        cc:review_plan_team_enterprise_eligibility,
-        cc:sdk_comparison_cli_client_managed,
-        cc:team_split_pane_mode .
-
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
@@ -53132,6 +53109,71 @@ cc:MemoryFile a owl:Class ;
         cc:setting_global_config_file,
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
+
+cc:Product a owl:Class ;
+    rdfs:label "产品形态" ;
+    cc:rel_instance_of cc:chan_channels,
+        cc:chan_dispatch,
+        cc:chan_remote_control,
+        cc:claude_code_cli,
+        cc:claude_code_ide_extensions,
+        cc:cli_cmd_remote_control,
+        cc:community_reimpl,
+        cc:comp_gemini_cli_client,
+        cc:comp_gemini_cli_core,
+        cc:doc_claude_ship_agent_trio_overview,
+        cc:doc_cli_command_surface_reference,
+        cc:doc_deployment_anthropic_console,
+        cc:doc_deployment_claude_for_enterprise,
+        cc:doc_deployment_claude_for_teams,
+        cc:doc_desktop_platform_installers,
+        cc:doc_enterprise_deployment_comparison,
+        cc:doc_enterprise_deployment_option_comparison_overview,
+        cc:doc_managed_agents_runner_ownership_boundary,
+        cc:doc_project_create,
+        cc:doc_project_when_to_use,
+        cc:doc_rc_start_session,
+        cc:doc_sdk_managed_agents_comparison,
+        cc:doc_team_teammate_early_stop_recovery,
+        cc:doc_ultrareview_pricing_free_run_allocation,
+        cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks,
+        cc:entry_2_1_307_runner_checkout_hook_timeout_30_min_default,
+        cc:entry_2_1_309_self_hosted_runner_interrupted_tool_call_outcome_unknown,
+        cc:entry_2_1_321_remote_control_settings_file_argument,
+        cc:entry_2_1_330_headless_full_disk_file_output_exit_code,
+        cc:entry_2_1_330_remote_control_mobile_diff_pr_buttons_hidden_stopped_working,
+        cc:entry_2_1_330_remote_control_stop_note_terminal_as_typed,
+        cc:entry_2_1_330_ultrareview_cost_confirmation_monthly_spend_left,
+        cc:entry_2_1_331_remote_control_message_above_finishing_reply,
+        cc:entry_2_1_331_remote_control_subagent_no_steps_windows,
+        cc:entry_2_1_331_startup_session_model_list_wait_reduction,
+        cc:entry_2_1_331_windows_managed_registry_check_before_upgrade,
+        cc:entry_2_1_332_remote_control_idle_while_compact_runs,
+        cc:entry_2_1_332_remote_control_quota_reset_no_false_limit_to_clients,
+        cc:entry_2_1_332_remote_control_session_waits_not_running_dialog_mcp,
+        cc:entry_2_1_332_remote_control_waiting_dialog_mcp_question,
+        cc:entry_2_1_332_vscode_queued_messages_files_reverse_order_fix,
+        cc:entry_markdown_artifact_styled_document_page,
+        cc:managed_agents,
+        cc:product_adk_cli,
+        cc:product_antigravity,
+        cc:product_chatgpt_app,
+        cc:product_chatgpt_business,
+        cc:product_chatgpt_enterprise,
+        cc:product_chatgpt_pro,
+        cc:product_gemini_app,
+        cc:product_model_studio,
+        cc:product_notebooklm,
+        cc:product_openai_agent_builder,
+        cc:product_openai_cli,
+        cc:product_openai_codex_cloud,
+        cc:product_openai_codex_security,
+        cc:product_openai_custom_gpts,
+        cc:product_openai_sandbox_agents,
+        cc:product_qwenpaw,
+        cc:review_plan_team_enterprise_eligibility,
+        cc:sdk_comparison_cli_client_managed,
+        cc:team_split_pane_mode .
 
 cc:chan_remote_control a cc:Product ;
     rdfs:label "Remote Control 跨设备会话遥控" ;
@@ -53461,6 +53503,7 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_qwen_mm_plugins_github,
         cc:repo_qwen_modelscope,
         cc:repo_qwen_open_computer_use_github,
+        cc:repo_qwenpaw_github,
         cc:repo_qwq32b_github,
         cc:team_inbox_file .
 
@@ -55934,6 +55977,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
         cc:boundary_qwen_code_channel_pairing,
+        cc:boundary_qwenpaw_security_controls,
         cc:boundary_sdk_messages_sampling_params_not_options_fields,
         cc:boundary_trademark,
         cc:chan_inbound_sender_gate,

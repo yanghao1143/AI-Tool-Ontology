@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5275** 个实例、**10792** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5278** 个实例、**10796** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -69,6 +69,7 @@
 | product_adk_cli | ADK Agents CLI | official-documentation-capability | ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。 |
 | product_openai_agent_builder | OpenAI Agent Builder（可视化代理工作流编排画布） | organization-agent-platform-entry-verify-terms | Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。 |
 | product_openai_codex_security | OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | mixed-product-verify-official-terms | Codex Security 用于发现、调查并修复代码漏洞：可在 Codex 会话中使用安全工作流，也可通过 @openai/codex-security CLI、TypeScript SDK 和自动化/GitHub Action 扫描仓库、选定路径或 Git 变更，校验候选发现、生成补丁并验证修复。 |
+| product_qwenpaw | QwenPaw Personal AI Assistant (AgentScope) | apache-2.0-open-source-repository-verify-license | QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。 |
 
 ## 代理 SDK
 
@@ -2986,6 +2987,7 @@
 | doc_gateway_client_tls_fingerprint_pin | CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | official-public-docs-derived | CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。 |
 | doc_gateway_org_telemetry_content_nonstorage_boundary | 网关组织遥测：提示词与补全内容不落库边界 | official-public-docs-derived | 网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。 |
 | doc_gateway_ci_unattended_no_service_token_boundary | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
+| boundary_qwenpaw_security_controls | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary | boundary-or-capability-derived | QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。 |
 
 ## 模型与托管服务
 
@@ -3232,6 +3234,7 @@
 | repo_openai_codex_action | openai/codex-action 官方 GitHub Action 源码仓库 | apache-2.0-verify-repository-license | Codex Action 的官方源码仓库，README 记录工作流示例、输入项、权限剖面、安全策略和 runner 操作系统边界；仓库源码许可证为 Apache License 2.0。 |
 | repo_openai_codex_security | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | apache-2.0-verify-repository-license | Codex Security 官方源码仓库，承载 CLI、TypeScript SDK、安全工作流文档、扫描/发现状态存储与 GitHub Action 自动化；仓库源码许可证为 Apache License 2.0。 |
 | repo_openai_mcp_tunnel_client | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | apache-2.0-verify-repository-license | Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。 |
+| repo_qwenpaw_github | agentscope-ai/QwenPaw Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/QwenPaw 是 QwenPaw 个人助理的官方 GitHub 仓库，承载 Python 源码、Console/TUI/桌面端文档、渠道、技能与插件、MCP、记忆配置、发布说明和示例；本节点作为产品源码制品挂载，不建模为模型服务或独立 SDK。 |
 
 ## Channel
 
@@ -15607,6 +15610,10 @@
 | 网关组织遥测：提示词与补全内容不落库边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 边界适用于 Claude apps 网关服务与其组织遥测收集口径。 |
 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：无人值守流水线认证限制作用于网关登录流程。 |
 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 受边界约束 | anthropics/claude-code-action | GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenPaw Personal AI Assistant (AgentScope) | AgentScope-team open-source assistant product under the Alibaba Qwen/AgentScope ecosystem. |
+| QwenPaw Personal AI Assistant (AgentScope) | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | QwenPaw is built on AgentScope, AgentScope Runtime, and ReMe per official documentation. |
+| QwenPaw Personal AI Assistant (AgentScope) | documented_by | agentscope-ai/QwenPaw Official GitHub Repository |  |
+| QwenPaw Personal AI Assistant (AgentScope) | 受边界约束 | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary |  |
 
 ## 边界规则
 

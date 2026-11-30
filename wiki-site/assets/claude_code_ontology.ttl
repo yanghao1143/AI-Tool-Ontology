@@ -26475,6 +26475,51 @@
     rdfs:comment "Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。" ;
     :licenseStatus "apache-2.0-verify-repository-license" .
 
+:doc_statusline_agent_type_payload_field a :Surface ;
+    rdfs:label "Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON" ;
+    rdfs:comment "Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_headless_mcp_config_validation_errors a :Capability ;
+    rdfs:label "Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries" ;
+    rdfs:comment "Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_desktop_mdm_bootstrap_url a :Surface ;
+    rdfs:label "`bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`）" ;
+    rdfs:comment "官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_client_tls_fingerprint_pin a :SecurityBoundary ;
+    rdfs:label "CLI 网关 TLS 叶子证书指纹与主机名钉扎边界" ;
+    rdfs:comment "CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_org_telemetry_content_nonstorage_boundary a :SecurityBoundary ;
+    rdfs:label "网关组织遥测：提示词与补全内容不落库边界" ;
+    rdfs:comment "网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_ci_unattended_no_service_token_boundary a :SecurityBoundary ;
+    rdfs:label "网关无人值守流水线：无服务令牌、浏览器设备流边界" ;
+    rdfs:comment "网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:product_qwenpaw a :Product ;
+    rdfs:label "QwenPaw Personal AI Assistant (AgentScope)" ;
+    rdfs:comment "QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。" ;
+    :licenseStatus "apache-2.0-open-source-repository-verify-license" .
+
+:repo_qwenpaw_github a :RepositoryArtifact ;
+    rdfs:label "agentscope-ai/QwenPaw Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/QwenPaw 是 QwenPaw 个人助理的官方 GitHub 仓库，承载 Python 源码、Console/TUI/桌面端文档、渠道、技能与插件、MCP、记忆配置、发布说明和示例；本节点作为产品源码制品挂载，不建模为模型服务或独立 SDK。" ;
+    :licenseStatus "apache-2.0-open-source-repository-verify-license" .
+
+:boundary_qwenpaw_security_controls a :SecurityBoundary ;
+    rdfs:label "QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary" ;
+    rdfs:comment "QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。" ;
+    :licenseStatus "boundary-or-capability-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -58817,3 +58862,48 @@
 
 :repo_openai_mcp_tunnel_client :implements :tool_openai_mcp_tunnel_client ;
     :relationNote "官方仓库实现 Secure MCP Tunnel 客户侧工具。" .
+
+:doc_statusline_agent_type_payload_field :integrates_with :doc_statusline_available_json_fields ;
+    :relationNote "agentType is a subagentStatusLine field delivered through the statusline stdin JSON payload" .
+
+:cap_headless_mcp_config_validation_errors :integrates_with :cli_flag_mcp_config ;
+    :relationNote "validation errors apply to servers supplied through --mcp-config" .
+
+:cap_headless_mcp_config_validation_errors :integrates_with :entry_2_1_332_input_format_stream_json_mcp_startup_wait ;
+    :relationNote "mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling" .
+
+:doc_gateway_desktop_mdm_bootstrap_url :integrates_with :cli_cmd_gateway ;
+    :relationNote "官方 Claude apps gateway 文档：Desktop MDM 引导端点接入自托管网关。" .
+
+:doc_gateway_desktop_mdm_bootstrap_url :integrates_with :doc_desktop_code_tab_surface ;
+    :relationNote "官方 Desktop Code tab 接入面与网关引导配置对应。" .
+
+:doc_gateway_client_tls_fingerprint_pin :integrates_with :cli_cmd_gateway ;
+    :relationNote "官方网关文档：客户端证书指纹钉扎属于网关连接安全边界。" .
+
+:doc_gateway_client_tls_fingerprint_pin :constrained_by :boundary_network ;
+    :relationNote "证书钉扎与代理例外受网络和外部服务边界约束。" .
+
+:doc_gateway_org_telemetry_content_nonstorage_boundary :integrates_with :doc_gateway_telemetry_forward_to_destination ;
+    :relationNote "遥测内容不落库边界挂到网关 OTLP 目的地配置节点。" .
+
+:doc_gateway_org_telemetry_content_nonstorage_boundary :integrates_with :cli_cmd_gateway ;
+    :relationNote "边界适用于 Claude apps 网关服务与其组织遥测收集口径。" .
+
+:doc_gateway_ci_unattended_no_service_token_boundary :integrates_with :cli_cmd_gateway ;
+    :relationNote "官方网关文档：无人值守流水线认证限制作用于网关登录流程。" .
+
+:doc_gateway_ci_unattended_no_service_token_boundary :constrained_by :claude_code_action ;
+    :relationNote "GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。" .
+
+:vendor_alibaba :offers :product_qwenpaw ;
+    :relationNote "AgentScope-team open-source assistant product under the Alibaba Qwen/AgentScope ecosystem." .
+
+:product_qwenpaw :integrates_with :agent_sdk_agentscope ;
+    :relationNote "QwenPaw is built on AgentScope, AgentScope Runtime, and ReMe per official documentation." .
+
+:product_qwenpaw :documented_by :repo_qwenpaw_github ;
+    :relationNote "" .
+
+:product_qwenpaw :constrained_by :boundary_qwenpaw_security_controls ;
+    :relationNote "" .
