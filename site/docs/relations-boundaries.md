@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5357** 个实例、**10969** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5362** 个实例、**10978** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3298,6 +3298,10 @@
 | repo_agentscope_reme_github | agentscope-ai/ReMe Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/ReMe 是 ReMe 官方源码仓库；根目录 LICENSE 为 Apache-2.0，承载文件原生记忆模型、记忆索引、主动运行时、Studio 与代理集成代码。索引和派生缓存可由用户持有的 Markdown 源文件重建。 |
 | repo_dashscope_cookbook_github | dashscope/dash-cookbook Official DashScope Examples Repository | apache-2.0-open-source-repository-verify-license | dashscope/dash-cookbook 是 DashScope / Model Studio 官方示例与 Notebook 仓库，覆盖基础 LLM 调用、Embedding 与向量检索、RAG、Assistant API、多代理应用和 DashVector 示例；示例仅为开发指南，不构成模型权重许可证或云端 API 服务条款。 |
 | repo_agentscope_skills_github | agentscope-ai/agentscope-skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/agentscope-skills 是官方 Skill 源码仓库；根目录 LICENSE 为 Apache-2.0，承载可复制到代理技能目录的独立知识包。Skill 包只提供上下文指引，不改变底层模型或 AgentScope 框架的服务条款。 |
+| repo_agents_cli_github | google/agents-cli official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the ADK Agents CLI toolchain. The Python package metadata identifies google-agents-cli, Apache-2.0 licensing, and a Google LLC author; the repository README documents the CLI and skills for building and deploying agents on Google Cloud. Repository source license remains separate from hosted model-service and platform terms. |
+| repo_adk_web_github | google/adk-web official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the ADK Web built-in developer UI. The README describes it as the ADK web interface used to develop and debug agents; the root LICENSE identifies Apache-2.0. The repository is a client-side development surface source and does not imply production hosting qualification beyond the ADK documentation. |
+| repo_gemini_skills_github | google-gemini/gemini-skills official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public GitHub organization repository containing reusable Gemini API, SDK and model-interaction skill packs. The README lists Gemini API development, Gemini API CLI, Live API and Omni Flash skills and describes installation into supported coding assistants; the root LICENSE identifies Apache-2.0. The README's unsupported-project disclaimer does not change the public repository Apache license record. |
+| repo_adk_docs_github | google/adk-docs official ADK documentation source repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance. |
 
 ## Channel
 
@@ -4358,6 +4362,7 @@
 | skill_simplify_command | /simplify bundled cleanup and reuse skill | official-doc-derived | 官方命令参考：/simplify 评审已修改代码的清理机会并应用修复；四个评审代理并行覆盖复用既有 helper、简化、效率与抽象层级是否合适；不查找正确性 bug，正确性问题用 /code-review；可传入路径或 PR 引用限定目标。 |
 | skill_dataviz_command | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
 | skill_agentscope_skills | AgentScope Skills Official Skill Pack Collection | apache-2.0-open-source-repository-verify-license | agentscope-skills 是 AgentScope 生态与 QwenPaw 应用的官方 Skill 包集合，可安装到 Claude Code、Cursor 等兼容编码助手；现有 AgentScope 库 Skill 与 nano-memory 持久记忆工作流，为代理提供 API、设计模式、示例和最佳实践上下文。 |
+| skill_gemini_api_skills | Gemini API official Skill pack collection | apache-2.0-open-source-repository-verify-license | Collection of official public skill packs for Gemini API, SDK and model/agent interactions. The repository README groups skills for API application development, shell-based Gemini API CLI use, bidirectional Live API applications and Omni Flash video generation; the corresponding source repository carries the Apache-2.0 license record. |
 
 ## Surface
 
@@ -15859,6 +15864,15 @@
 | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | 集成 | PowerShell 原生命令工具 | official-doc: PowerShell benign exit-code result semantics |
 | class:Tool | 归类为 | Read 大文件分页读取与整文件 256 KB 拒绝边界 |  |
 | class:Tool | 归类为 | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 |  |
+| class:RepositoryArtifact | 归类为 | google/agents-cli official GitHub repository | TBox class membership; official ADK Agents CLI source repository. |
+| ADK Agents CLI | 捆绑 | google/agents-cli official GitHub repository | The ADK Agents CLI product corresponds to its official source repository artifact. |
+| class:RepositoryArtifact | 归类为 | google/adk-web official GitHub repository | TBox class membership; repository artifact for the existing ADK web development surface. |
+| ADK web interface browser development surface | 捆绑 | google/adk-web official GitHub repository | The ADK web development surface corresponds to its official source repository artifact. |
+| class:Skill | 归类为 | Gemini API official Skill pack collection | TBox class membership; official public Gemini API skill pack collection. |
+| class:RepositoryArtifact | 归类为 | google-gemini/gemini-skills official GitHub repository | TBox class membership; official public Gemini skills source repository. |
+| Gemini API official Skill pack collection | documented_by | google-gemini/gemini-skills official GitHub repository | The skill pack collection is documented and anchored by its official source repository README and LICENSE. |
+| class:RepositoryArtifact | 归类为 | google/adk-docs official ADK documentation source repository | TBox class membership; official ADK documentation source repository. |
+| google/adk-docs official ADK documentation source repository | documented_by | Google Agent Development Kit (ADK) | The ADK documentation repository anchors the existing ADK framework documentation entry. |
 
 ## 边界规则
 
