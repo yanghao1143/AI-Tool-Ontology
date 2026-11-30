@@ -5375,6 +5375,7 @@
 | entry_2_1_331_vscode_logout_revoke_unconfirmed_warning | 交互形态 | VS Code 登出撤销请求未确认警告（logout revoke warning） | official-changelog-derived-entry | 2.1.331 VS Code 登出流程中，若 claude.ai 登录撤销请求未被确认，界面展示警告并链接到撤销页面；该条目只记录 UI 提示与边界：警告本身不完成本地凭证清除，也不代替服务端令牌撤销。 |
 | doc_security_cli_shell_scan_runtime_boundary | 安全与许可边界 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | official-doc-derived | Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation. |
 | doc_sandbox_jest_watchman_incompatibility_boundary | 安全与许可边界 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
+| entry_2_1_332_mcp_protocol_response_metadata_cache_fields | 协议规范 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16292,6 +16293,8 @@
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 受边界约束 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | Shell CLI scan runs in the plugin sandbox; authentication uses the active Claude Code login or provider environment variables. |
 | class:SecurityBoundary | 归类为 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | TBox SecurityBoundary standard class membership edge. |
 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 受边界约束 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed. |
+| class:Protocol | 归类为 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix |  |
+| MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

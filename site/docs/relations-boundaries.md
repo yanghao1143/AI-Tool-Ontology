@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5332** 个实例、**10912** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5333** 个实例、**10914** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -452,6 +452,7 @@
 | doc_mcp_root_schema_combinator_flatten | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | official-public-docs-derived | 官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。 |
 | doc_mcp_websocket_install_option | MCP remote WebSocket server installation option (Option 4) | official-public-documentation-entry | Official MCP documentation: WebSocket servers hold a persistent bidirectional connection suited to remote MCP servers that push events unprompted; HTTP is preferred for request-only servers because HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither. Entry records the transport-selection boundary and excludes server credentials. |
 | doc_mcp_connector_session_reach | How claude.ai connectors reach Claude Code by session type | official-public-documentation-entry | Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync. |
+| entry_2_1_332_mcp_protocol_response_metadata_cache_fields | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
 
 ## 协议 SDK 实现
 
@@ -15778,6 +15779,8 @@
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 受边界约束 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | Shell CLI scan runs in the plugin sandbox; authentication uses the active Claude Code login or provider environment variables. |
 | class:SecurityBoundary | 归类为 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | TBox SecurityBoundary standard class membership edge. |
 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 受边界约束 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed. |
+| class:Protocol | 归类为 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix |  |
+| MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
 
 ## 边界规则
 
