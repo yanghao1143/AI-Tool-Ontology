@@ -2443,7 +2443,7 @@
 | doc_vscode_latex_math_panel_rendering | VS Code 面板 LaTeX 数学渲染：独立行块公式与同行内联公式规则 | official-doc-derived | 展示型数学公式为独立成行的 $$ … $$ 或 \[ … \] 块，或 math 语言围栏代码块；内联公式为在同一行内开闭的 $…$ 或 \(…\)；面板不把行内公式误判为块级数学。 |
 | doc_otel_enduser_tenant_resource_attributes | OTel end-user and tenant resource attributes for per-call tool and MCP attribution | official-public-docs-derived | Official Agent SDK observability docs: inject enduser.id and tenant.id as resource attributes on each query() call so tool calls and MCP activity can be attributed to the application end user; the CLI also attaches identity attributes from the credential used by the request. This entry records the public resource-attribute attribution boundary only; identity resolution, exporter transport and internal telemetry algorithms are not expanded. |
 | cap_adk_multi_agent | ADK Multi-Agent 层级组合与委派 | official-documentation-capability | ADK 支持多个专业化代理按层级组合，构建模块化、可扩展的多代理应用，并完成复杂协调与任务委派。 |
-| cap_adk_deployment_targets | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker 接入自定义基础设施。 |
+| cap_adk_deployment_targets | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE | official-documentation-capability | ADK 代理可容器化后在本地运行，部署到 Vertex AI Agent Engine，或通过 Cloud Run、Docker、Google Kubernetes Engine（GKE）接入自定义基础设施。 |
 | doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export | iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt | official-public-documentation-entry | 官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。 |
 | tmux_terminal_passthrough_extended_keys_config | tmux allow-passthrough、focus-events 与 extended-keys 终端配置 | official-doc-derived | 官方 terminal-config 文档：Claude Code 运行在 tmux 内时，Shift+Enter 默认提交而非插入换行，桌面通知也无法到达外层终端。~/.tmux.conf 设置 allow-passthrough on、focus-events on、extended-keys on 以及 terminal-features xterm*:extkeys；需 detach/reattach 并重启 Claude Code 生效。allow-passthrough 还支持可见面板向 Ghostty、Kitty 或 iTerm2 转发通知；Mod Image 绘制额外需要 focus-events 及文档列出的 tmux 条件。 |
 | doc_custom_theme_json_file | ~/.claude/themes/<slug>.json 自定义主题文件（name、base、overrides） | official-doc-derived | 官方 terminal-config 文档：/theme 的 New custom theme 交互式创建主题；文件名去掉 .json 即为主题 slug，主题偏好存储为 custom:<slug>。可选字段 name 为显示标签，base 为内置预设（dark、light、dark-daltonized、light-daltonized、dark-ansi、light-ansi），overrides 将颜色令牌名映射到颜色值；未列出的令牌回落到基础预设。颜色值接受 #rrggbb、#rgb、rgb(r,g,b)、ansi256(n) 或 ansi:<标准 ANSI 颜色名>；未知令牌与无效颜色值被忽略。Claude Code 不控制终端应用自身的配色方案。 |
@@ -14473,9 +14473,9 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Multi-Agent 层级组合与委派 | ADK 框架暴露多代理层级组合能力。 |
 | class:Tool | 归类为 | ADK 预置 Search 与 Code Exec 工具 |  |
 | ADK 预置 Search 与 Code Exec 工具 | 集成 | Google Agent Development Kit (ADK) |  |
-| class:Capability | 归类为 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
-| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | ADK 框架暴露部署目标能力。 |
-| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| class:Capability | 归类为 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE | ADK 框架暴露部署目标能力。 |
+| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
 | class:Tool | 归类为 | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
 | Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
 | class:PermissionBoundary | 归类为 | Shared session link: stop-opening causes and unrecoverable revocation cases |  |
