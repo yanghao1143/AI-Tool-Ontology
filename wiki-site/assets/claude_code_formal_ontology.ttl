@@ -4594,6 +4594,17 @@ cc:doc_foundry_rbac_entra_roles_boundary a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/azure-ai-foundry" .
 
+cc:doc_gateway_admin_pooled_budget_order a cc:Capability ;
+    rdfs:label "网关管理员合并预算组的限额顺序与冲突规则" ;
+    rdfs:comment "官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。" ;
+    cc:attribute_boundary "记录公开预算归属顺序、规则键与版本启动边界；不推断内部计费账本、支付结算或未公开限额算法。" ;
+    cc:attribute_concept "Gateway admin pooled budget selection order and conflict rule" ;
+    cc:attribute_section "admin" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。" ;
+    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_aws_deployment_architecture a cc:IntegrationArtifact ;
     rdfs:label "Claude apps 网关 AWS 参考架构：内部 ALB、ECS Fargate/EKS、ECR、私有子网 RDS PostgreSQL、Secrets Manager 与 Bedrock IAM 角色" ;
     rdfs:comment "官方 AWS 部署参考：网关作为网络内私有 HTTPS 端点；内部 Application Load Balancer 在 443 面向企业网络，网关服务在 8080；容器运行于 ECS on Fargate 或 EKS Deployment；镜像存于 Amazon ECR；会话状态存私有子网、不公开的 Amazon RDS for PostgreSQL；JWT 签名密钥、OIDC 客户端密钥与 Postgres URL 存 AWS Secrets Manager；Bedrock 请求经任务角色或 IRSA 绑定的 IAM 角色发起，开发者机器不落模型凭证。" ;
@@ -4669,6 +4680,28 @@ cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
     cc:rel_connects_via cc:gateway_hint_headers ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-protocol" .
 
+cc:doc_gateway_jwt_secret_staged_rotation a cc:SecurityBoundary ;
+    rdfs:label "网关会话 JWT 签名密钥分阶段轮换边界" ;
+    rdfs:comment "会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。" ;
+    cc:attribute_boundary "记录公开轮换步骤、本地验证与无逐会话撤销边界；不收录密钥材料、令牌内部声明格式细节或绕过本地验证的方法。" ;
+    cc:attribute_concept "Gateway session JWT signing secret staged rotation and local validation boundary" ;
+    cc:attribute_section "JWT secret rotation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。" ;
+    cc:rel_integrates_with cc:doc_gateway_required_session_config ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
+
+cc:doc_gateway_models_catalog_upstream_mapping a cc:Capability ;
+    rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
+    rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
+    cc:attribute_boundary "记录公开目录配置、上游匹配规则与启动校验边界；不收录未发布模型代号、私有部署模型清单或提供商内部路由策略。" ;
+    cc:attribute_concept "Gateway admin-curated model catalog and per-upstream model ID mapping" ;
+    cc:attribute_section "models" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "模型目录与上游 ID 映射属于自托管网关配置能力。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_no_non_claude_model_route a cc:SecurityBoundary ;
     rdfs:label "Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway" ;
     rdfs:comment "Official gateway documentation: Anthropic does not endorse, maintain, or audit third-party gateway products, and does not support routing Claude Code to non-Claude models through any gateway. The entry records this documented unsupported-route boundary; a separate existing entry covers provider-key server-side placement on other LLM gateways." ;
@@ -4692,6 +4725,20 @@ cc:doc_gateway_org_telemetry_content_nonstorage_boundary a cc:SecurityBoundary ;
         cc:doc_gateway_telemetry_forward_to_destination ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
 
+cc:doc_gateway_plugin_marketplace_client_direct_boundary a cc:SecurityBoundary ;
+    rdfs:label "插件市场由开发者机器直连、不经网关的网络边界" ;
+    rdfs:comment "Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。" ;
+    cc:attribute_boundary "记录直连拓扑、首次注册时机、托管拦截口径与前置配置边界；不收录市场内部文件结构、插件源码或网络凭证。" ;
+    cc:attribute_concept "Plugin marketplace requests reach developer machines directly rather than through the gateway" ;
+    cc:attribute_section "Plugin marketplace requests" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "市场直连请求受客户端网络访问控制与外部服务边界约束。" ;
+    cc:note_integrates_with "插件市场直连边界说明网关不转发开发者机器的市场请求。" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md",
+        "https://code.claude.com/docs/en/claude-apps-gateway.md" .
+
 cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
     rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
     rdfs:comment "官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。" ;
@@ -4714,6 +4761,17 @@ cc:doc_gateway_provider_credential_shared_org a cc:SecurityBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_llm_gateway_provider_key_server_side_developer_credentials ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
+
+cc:doc_gateway_upstream_concurrency_limit a cc:IntegrationArtifact ;
+    rdfs:label "网关单副本上游并发请求上限与排队边界" ;
+    rdfs:comment "默认每个网关副本最多同时向发送 256 个上游请求；流式响应在流结束前持续占用名额。达到上限后新请求在网关内等待空闲槽位，表现为启动缓慢或暂时挂起。可通过容器环境变量 `BUN_CONFIG_MAX_HTTP_REQUESTS` 设置 1 到 65535 的整数上限后重启；扩容副本或提高单副本上限是两条调整路径。CPU 自动扩容若只按 CPU 触发，请求排队可能不会触发扩缩容。" ;
+    cc:attribute_boundary "记录公开并发默认值、排队行为、环境变量范围与扩容注意事项；不推断内部 HTTP 框架实现、连接池细节或提供商配额。" ;
+    cc:attribute_concept "Gateway replica upstream concurrent request cap and queueing boundary" ;
+    cc:attribute_section "Concurrent upstream requests" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "单副本上游并发上限与排队行为作用于网关运行副本。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
 cc:doc_gcp_anthropic_managed_model_service a cc:ModelService ;
     rdfs:label "Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费" ;
@@ -31232,6 +31290,15 @@ cc:repo_adk_python a cc:RepositoryArtifact ;
     cc:source "http://google.github.io/adk-docs/contributing-guide/",
         "https://github.com/google/adk-python" .
 
+cc:repo_openai_terraform_provider a cc:RepositoryArtifact ;
+    rdfs:label "openai/terraform-provider-openai 官方 Terraform 提供者仓库" ;
+    rdfs:comment "OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。" ;
+    cc:attribute_artifact_role "infrastructure-as-code-provider-repository" ;
+    cc:attribute_language "HCL / Go" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:source "https://github.com/openai/terraform-provider-openai" .
+
 cc:repo_openai_tiktoken a cc:RepositoryArtifact ;
     rdfs:label "openai/tiktoken 官方 BPE 分词器仓库" ;
     rdfs:comment "tiktoken 是 OpenAI 官方维护的快速 BPE tokenizer 仓库，用于 OpenAI 模型相关文本的 token 计数；它属于本地客户端辅助库，不等同于服务端模型服务、API 用量计费或模型权重分发。" ;
@@ -37462,15 +37529,6 @@ cc:doc_footer_badge_link_constraints a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary a cc:SecurityBoundary ;
-    rdfs:label "Gateway optional admin block authenticates Admin API static keys or group JWT membership" ;
-    rdfs:comment "The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing." ;
-    cc:attribute_boundary_note "Admin API authentication and audit attribution are separate from spend-limit enforcement, developer sign-in, and upstream routing." ;
-    cc:attribute_section "admin" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
 cc:doc_gateway_optional_enforcement_fail_open_closed a cc:PermissionBoundary ;
     rdfs:label "Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior" ;
     rdfs:comment "The optional enforcement section governs spend-limit enforcement failure behavior: fail-open or fail-closed. It bounds how gateway spend limits behave on enforcement-related errors; it does not by itself define model routing, pricing, or session policy." ;
@@ -37521,14 +37579,6 @@ cc:doc_gateway_required_oidc_config a cc:Capability ;
     rdfs:label "Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions" ;
     rdfs:comment "The oidc block connects the identity provider and decides who may sign in. issuer and client_id are required; client_secret is omitted only with private_key_jwt authentication. allowed_email_domains and allowed_groups restrict sign-in independently." ;
     cc:attribute_section "oidc" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
-cc:doc_gateway_required_session_config a cc:Capability ;
-    rdfs:label "Gateway required session block mints bearer tokens with secret and lifetime" ;
-    rdfs:comment "The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section." ;
-    cc:attribute_section "session" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
@@ -43884,6 +43934,26 @@ cc:repo_openai_go a cc:RepositoryArtifact ;
     cc:rel_implements cc:sdk_openai_go ;
     cc:source "https://github.com/openai/openai-go" .
 
+cc:repo_openai_guardrails_js a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库" ;
+    rdfs:comment "openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。" ;
+    cc:attribute_artifact_role "official-client-sdk-repository" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_license "MIT" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:source "https://github.com/openai/openai-guardrails-js",
+        "https://openai.github.io/openai-guardrails-js/" .
+
+cc:repo_openai_guardrails_python a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-guardrails-python 官方 Guardrails Python 仓库" ;
+    rdfs:comment "openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。" ;
+    cc:attribute_artifact_role "official-client-sdk-repository" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "MIT" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:source "https://github.com/openai/openai-guardrails-python",
+        "https://openai.github.io/openai-guardrails-python/" .
+
 cc:repo_openai_java a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-java 官方 Java SDK 仓库" ;
     rdfs:comment "OpenAI 官方 Java SDK 源码仓库，承载 `com.openai:openai-java` 的类型化请求/响应与客户端实现。" ;
@@ -43940,6 +44010,15 @@ cc:repo_openai_ruby a cc:RepositoryArtifact ;
     cc:note_implements "官方仓库实现 Ruby SDK" ;
     cc:rel_implements cc:sdk_openai_ruby ;
     cc:source "https://github.com/openai/openai-ruby" .
+
+cc:repo_openai_whisper a cc:RepositoryArtifact ;
+    rdfs:label "openai/whisper 官方 Whisper 开源代码与模型仓库" ;
+    rdfs:comment "Whisper 是 OpenAI 官方通用语音识别项目，代码与模型权重在 MIT 许可证下公开；仓库承载语音识别、多语言转写、语音翻译与语言识别相关模型、代码与示例。它与托管音频 API 中的 legacy whisper-1 分开标注：开放分发的本地模型仓库不代表 OpenAI 托管推理服务、API 配额或云端模型部署。" ;
+    cc:attribute_artifact_role "open-source-model-and-code-repository" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "MIT" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:source "https://github.com/openai/whisper" .
 
 cc:repo_qwen25_coder_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen2.5-Coder Official GitHub Repository" ;
@@ -44434,6 +44513,32 @@ cc:sdk_impl_genai_typescript a cc:SDKImplementation ;
     cc:source "http://googleapis.github.io/js-genai/release_docs/index.html",
         "https://ai.google.dev/gemini-api/docs/libraries",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/sdks/overview" .
+
+cc:sdk_openai_guardrails_python a cc:ClientSDK ;
+    rdfs:label "OpenAI Guardrails Python 客户端库（`openai-guardrails`）" ;
+    rdfs:comment "OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "MIT" ;
+    cc:attribute_package "openai-guardrails" ;
+    cc:attribute_runtime "Python" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_openai_guardrails_python ;
+    cc:source "https://github.com/openai/openai-guardrails-python",
+        "https://openai.github.io/openai-guardrails-python/" .
+
+cc:sdk_openai_guardrails_typescript a cc:ClientSDK ;
+    rdfs:label "OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`）" ;
+    rdfs:comment "OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_license "MIT" ;
+    cc:attribute_package "@openai/guardrails" ;
+    cc:attribute_runtime "Node.js" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_openai_guardrails_js ;
+    cc:source "https://github.com/openai/openai-guardrails-js",
+        "https://openai.github.io/openai-guardrails-js/" .
 
 cc:sdk_quickstart_runtime_prerequisites a cc:AgentSDK ;
     rdfs:label "Agent SDK quickstart prerequisites: Node.js 18.14+ or Python 3.10+ and language package install" ;
@@ -46128,6 +46233,15 @@ cc:doc_fork_inherits_parent_conversation a cc:Session ;
     cc:rel_integrates_with cc:sa_fork_mode ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary a cc:SecurityBoundary ;
+    rdfs:label "Gateway optional admin block authenticates Admin API static keys or group JWT membership" ;
+    rdfs:comment "The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing." ;
+    cc:attribute_boundary_note "Admin API authentication and audit attribution are separate from spend-limit enforcement, developer sign-in, and upstream routing." ;
+    cc:attribute_section "admin" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_required_listen_config a cc:Capability ;
     rdfs:label "Gateway required listen block: bind address, public origin and optional TLS" ;
     rdfs:comment "The listen block controls where the gateway serves: host binds by default to 0.0.0.0, port to 8080, and public_url is required unless host is loopback. TLS certificate and key paths are optional; trusted_proxies governs client-IP resolution for allowed frontends." ;
@@ -46140,6 +46254,14 @@ cc:doc_gateway_required_postgres_store a cc:Capability ;
     rdfs:label "Gateway required PostgreSQL store holds device grants and rate-limit counters" ;
     rdfs:comment "The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections." ;
     cc:attribute_section "store" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_session_config a cc:Capability ;
+    rdfs:label "Gateway required session block mints bearer tokens with secret and lifetime" ;
+    rdfs:comment "The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section." ;
+    cc:attribute_section "session" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
@@ -47585,7 +47707,9 @@ cc:model_openai_audio_transcription a cc:ModelService ;
     cc:attribute_endpoints "['/v1/audio/transcriptions', '/v1/audio/translations']" ;
     cc:attribute_legacy_model "whisper-1" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_documented_by "" ;
     cc:note_integrates_with "持续音频流转写与 Realtime API 实时语音能力衔接" ;
+    cc:rel_documented_by cc:repo_openai_whisper ;
     cc:rel_integrates_with cc:api_openai_realtime ;
     cc:source "https://help.openai.com/articles/7031512-audio-api-faq",
         "https://openai.com/index/introducing-next-generation-audio-models/" .
@@ -50327,7 +50451,8 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "SDK 暴露实时代理能力",
         "SDK 暴露流式中间输出",
         "SDK 暴露语音管线" ;
-    cc:note_integrates_with "Runner 可使用 previousResponseId 续接响应链。",
+    cc:note_integrates_with "",
+        "Runner 可使用 previousResponseId 续接响应链。",
         "Runner 可挂接 conversationId 服务端对话状态。",
         "SDK 内置 MCP 工具调用集成" ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
@@ -50381,7 +50506,9 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_file_search,
         cc:tool_openai_tool_search,
         cc:tool_openai_web_search ;
-    cc:rel_integrates_with cc:session_openai_conversation_id,
+    cc:rel_integrates_with cc:sdk_openai_guardrails_python,
+        cc:sdk_openai_guardrails_typescript,
+        cc:session_openai_conversation_id,
         cc:session_openai_previous_response_id,
         cc:tool_openai_agents_mcp ;
     cc:source "https://openai.github.io/openai-agents-js/",
@@ -52376,54 +52503,10 @@ cc:tool_send_feedback a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
-cc:ClientSDK a owl:Class ;
-    rdfs:label "客户端 SDK" ;
-    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
-        cc:client_sdk_dashscope_go_realtime,
-        cc:client_sdk_dashscope_java,
-        cc:client_sdk_dashscope_nodejs,
-        cc:client_sdk_dashscope_python,
-        cc:client_sdk_python_typescript,
-        cc:client_sdk_qwen_multimodal_mobile,
-        cc:sdk_genai_csharp,
-        cc:sdk_genai_go,
-        cc:sdk_genai_java,
-        cc:sdk_genai_python,
-        cc:sdk_genai_typescript,
-        cc:sdk_openai_codex_security_typescript,
-        cc:sdk_openai_dotnet,
-        cc:sdk_openai_go,
-        cc:sdk_openai_java,
-        cc:sdk_openai_python,
-        cc:sdk_openai_ruby,
-        cc:sdk_openai_typescript .
-
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
-
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "",
-        "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
-        "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
-        "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
-        cc:doc_gateway_optional_enforcement_fail_open_closed,
-        cc:doc_gateway_optional_login_notice_config,
-        cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
 
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
@@ -52520,6 +52603,30 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
+cc:ClientSDK a owl:Class ;
+    rdfs:label "客户端 SDK" ;
+    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
+        cc:client_sdk_dashscope_go_realtime,
+        cc:client_sdk_dashscope_java,
+        cc:client_sdk_dashscope_nodejs,
+        cc:client_sdk_dashscope_python,
+        cc:client_sdk_python_typescript,
+        cc:client_sdk_qwen_multimodal_mobile,
+        cc:sdk_genai_csharp,
+        cc:sdk_genai_go,
+        cc:sdk_genai_java,
+        cc:sdk_genai_python,
+        cc:sdk_genai_typescript,
+        cc:sdk_openai_codex_security_typescript,
+        cc:sdk_openai_dotnet,
+        cc:sdk_openai_go,
+        cc:sdk_openai_guardrails_python,
+        cc:sdk_openai_guardrails_typescript,
+        cc:sdk_openai_java,
+        cc:sdk_openai_python,
+        cc:sdk_openai_ruby,
+        cc:sdk_openai_typescript .
+
 cc:Vendor a owl:Class ;
     rdfs:label "提供方" ;
     cc:rel_instance_of cc:vendor_alibaba,
@@ -52594,6 +52701,28 @@ cc:CodingAgent a owl:Class ;
         cc:product_gemini_cli,
         cc:product_openai_codex,
         cc:product_qwen_code_cli .
+
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "",
+        "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
+        "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
+        "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
+        cc:doc_gateway_optional_enforcement_fail_open_closed,
+        cc:doc_gateway_optional_login_notice_config,
+        cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
 
 cc:feat_third_party_provider a cc:Capability ;
     rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
@@ -53561,13 +53690,17 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_openai_cookbook,
         cc:repo_openai_dotnet,
         cc:repo_openai_go,
+        cc:repo_openai_guardrails_js,
+        cc:repo_openai_guardrails_python,
         cc:repo_openai_java,
         cc:repo_openai_mcp_tunnel_client,
         cc:repo_openai_node,
         cc:repo_openai_openapi,
         cc:repo_openai_python,
         cc:repo_openai_ruby,
+        cc:repo_openai_terraform_provider,
         cc:repo_openai_tiktoken,
+        cc:repo_openai_whisper,
         cc:repo_qwen25_coder_github,
         cc:repo_qwen25_github,
         cc:repo_qwen25_omni_github,
@@ -53739,6 +53872,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_directory_session_concurrent_crash_file,
         cc:doc_gateway_aws_deployment_architecture,
         cc:doc_gateway_gcp_deployment_architecture,
+        cc:doc_gateway_upstream_concurrency_limit,
         cc:doc_jetbrains_remote_dev_plugin_host_install,
         cc:doc_managed_settings_audit_event_fields,
         cc:doc_marketplace_host_private_access_company_rollout_size_limits,
@@ -56158,9 +56292,11 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_ci_unattended_no_service_token_boundary,
         cc:doc_gateway_client_tls_fingerprint_pin,
         cc:doc_gateway_developer_credential_per_dev,
+        cc:doc_gateway_jwt_secret_staged_rotation,
         cc:doc_gateway_no_non_claude_model_route,
         cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
         cc:doc_gateway_org_telemetry_content_nonstorage_boundary,
+        cc:doc_gateway_plugin_marketplace_client_direct_boundary,
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,
@@ -56847,6 +56983,8 @@ cc:Capability a owl:Class ;
         cc:doc_feature_context_cost_tradeoff,
         cc:doc_feature_setup_overtime_additive_context_layering,
         cc:doc_fork_vs_subagent_cache_and_isolation,
+        cc:doc_gateway_admin_pooled_budget_order,
+        cc:doc_gateway_models_catalog_upstream_mapping,
         cc:doc_gateway_optional_login_notice_config,
         cc:doc_gateway_optional_managed_settings_policy,
         cc:doc_gateway_optional_pricing_rate_multiplier,

@@ -26560,6 +26560,61 @@
     rdfs:comment "Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。" ;
     :licenseStatus "official-documentation-capability" .
 
+:doc_gateway_admin_pooled_budget_order a :Capability ;
+    rdfs:label "网关管理员合并预算组的限额顺序与冲突规则" ;
+    rdfs:comment "官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_models_catalog_upstream_mapping a :Capability ;
+    rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
+    rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_upstream_concurrency_limit a :IntegrationArtifact ;
+    rdfs:label "网关单副本上游并发请求上限与排队边界" ;
+    rdfs:comment "默认每个网关副本最多同时向发送 256 个上游请求；流式响应在流结束前持续占用名额。达到上限后新请求在网关内等待空闲槽位，表现为启动缓慢或暂时挂起。可通过容器环境变量 `BUN_CONFIG_MAX_HTTP_REQUESTS` 设置 1 到 65535 的整数上限后重启；扩容副本或提高单副本上限是两条调整路径。CPU 自动扩容若只按 CPU 触发，请求排队可能不会触发扩缩容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_jwt_secret_staged_rotation a :SecurityBoundary ;
+    rdfs:label "网关会话 JWT 签名密钥分阶段轮换边界" ;
+    rdfs:comment "会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_gateway_plugin_marketplace_client_direct_boundary a :SecurityBoundary ;
+    rdfs:label "插件市场由开发者机器直连、不经网关的网络边界" ;
+    rdfs:comment "Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:repo_openai_whisper a :RepositoryArtifact ;
+    rdfs:label "openai/whisper 官方 Whisper 开源代码与模型仓库" ;
+    rdfs:comment "Whisper 是 OpenAI 官方通用语音识别项目，代码与模型权重在 MIT 许可证下公开；仓库承载语音识别、多语言转写、语音翻译与语言识别相关模型、代码与示例。它与托管音频 API 中的 legacy whisper-1 分开标注：开放分发的本地模型仓库不代表 OpenAI 托管推理服务、API 配额或云端模型部署。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:sdk_openai_guardrails_python a :ClientSDK ;
+    rdfs:label "OpenAI Guardrails Python 客户端库（`openai-guardrails`）" ;
+    rdfs:comment "OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_guardrails_python a :RepositoryArtifact ;
+    rdfs:label "openai/openai-guardrails-python 官方 Guardrails Python 仓库" ;
+    rdfs:comment "openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:sdk_openai_guardrails_typescript a :ClientSDK ;
+    rdfs:label "OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`）" ;
+    rdfs:comment "OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_guardrails_js a :RepositoryArtifact ;
+    rdfs:label "openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库" ;
+    rdfs:comment "openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:repo_openai_terraform_provider a :RepositoryArtifact ;
+    rdfs:label "openai/terraform-provider-openai 官方 Terraform 提供者仓库" ;
+    rdfs:comment "OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -58989,3 +59044,36 @@
 
 :class:Capability :instance_of :cap_gemini_document_understanding ;
     :relationNote "TBox class membership; official public Gemini API documentation." .
+
+:doc_gateway_admin_pooled_budget_order :integrates_with :doc_gateway_optional_admin_api_keys_and_group_jwt_boundary ;
+    :relationNote "合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。" .
+
+:doc_gateway_models_catalog_upstream_mapping :integrates_with :cli_cmd_gateway ;
+    :relationNote "模型目录与上游 ID 映射属于自托管网关配置能力。" .
+
+:doc_gateway_upstream_concurrency_limit :integrates_with :cli_cmd_gateway ;
+    :relationNote "单副本上游并发上限与排队行为作用于网关运行副本。" .
+
+:doc_gateway_jwt_secret_staged_rotation :integrates_with :doc_gateway_required_session_config ;
+    :relationNote "JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。" .
+
+:doc_gateway_plugin_marketplace_client_direct_boundary :integrates_with :cli_cmd_gateway ;
+    :relationNote "插件市场直连边界说明网关不转发开发者机器的市场请求。" .
+
+:doc_gateway_plugin_marketplace_client_direct_boundary :constrained_by :boundary_network ;
+    :relationNote "市场直连请求受客户端网络访问控制与外部服务边界约束。" .
+
+:model_openai_audio_transcription :documented_by :repo_openai_whisper ;
+    :relationNote "" .
+
+:sdk_openai_guardrails_python :documented_by :repo_openai_guardrails_python ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :integrates_with :sdk_openai_guardrails_python ;
+    :relationNote "" .
+
+:sdk_openai_guardrails_typescript :documented_by :repo_openai_guardrails_js ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :integrates_with :sdk_openai_guardrails_typescript ;
+    :relationNote "" .

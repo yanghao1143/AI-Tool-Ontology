@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5283</strong> 个实例、<strong>10801</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5291</strong> 个实例、<strong>10816</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16414,6 +16414,36 @@
 <td>official-public-docs-derived</td>
 <td>The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover.</td>
 </tr>
+<tr>
+<td>cap_gemini_function_calling</td>
+<td>Gemini Function Calling（工具调用能力）</td>
+<td>official-documentation-capability</td>
+<td>Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。</td>
+</tr>
+<tr>
+<td>cap_gemini_structured_outputs</td>
+<td>Gemini Structured Outputs（JSON Schema 结构化响应）</td>
+<td>official-documentation-capability</td>
+<td>Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。</td>
+</tr>
+<tr>
+<td>cap_gemini_document_understanding</td>
+<td>Gemini Document Understanding（PDF 多模态文档理解）</td>
+<td>official-documentation-capability</td>
+<td>Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。</td>
+</tr>
+<tr>
+<td>doc_gateway_admin_pooled_budget_order</td>
+<td>网关管理员合并预算组的限额顺序与冲突规则</td>
+<td>official-public-docs-derived</td>
+<td>官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。<code>pooled_conflict_rule</code> 可取 <code>default_order</code>（限额最大者优先，同限额按组名升序）或 <code>priority_list</code>（按 <code>pooled_priority_order</code> 列出的组顺序，其余组再按组名排列）。只列组而未声明 <code>priority_list</code> 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。</td>
+</tr>
+<tr>
+<td>doc_gateway_models_catalog_upstream_mapping</td>
+<td>网关 <code>models</code> 管理员模型目录与上游模型 ID 映射</td>
+<td>official-public-docs-derived</td>
+<td>可选 <code>models</code> 块是管理员维护的模型目录，服务于 <code>/v1/models</code>，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。<code>auto_include_builtin_models: false</code> 时只暴露目录下列出的模型。每个 <code>upstream_model</code> 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18856,6 +18886,18 @@
 <td>Gateway optional admin block authenticates Admin API static keys or group JWT membership</td>
 <td>official-public-docs-derived</td>
 <td>The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing.</td>
+</tr>
+<tr>
+<td>doc_gateway_jwt_secret_staged_rotation</td>
+<td>网关会话 JWT 签名密钥分阶段轮换边界</td>
+<td>official-public-docs-derived</td>
+<td>会话签名密钥需分阶段轮换：先生成新密钥并前置到 <code>session.jwt_secret</code> 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 <code>ttl_hours</code> 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。</td>
+</tr>
+<tr>
+<td>doc_gateway_plugin_marketplace_client_direct_boundary</td>
+<td>插件市场由开发者机器直连、不经网关的网络边界</td>
+<td>official-public-docs-derived</td>
+<td>Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 <code>downloads.claude.ai</code> 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 <code>strictKnownMarketplaces</code> 白名单、<code>blockedMarketplaces</code> 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。</td>
 </tr>
 </tbody>
 </table>
@@ -94438,6 +94480,96 @@
 <td>暴露能力</td>
 <td>Gateway ordered upstreams fail over on selected upstream and transport errors</td>
 <td>Required upstreams configuration exposes ordered selection and failover conditions.</td>
+</tr>
+<tr>
+<td>Google Gemini Model Service</td>
+<td>暴露能力</td>
+<td>Gemini Function Calling（工具调用能力）</td>
+<td>Gemini Model Service 暴露该项公开能力</td>
+</tr>
+<tr>
+<td>Gemini Interactions API</td>
+<td>集成</td>
+<td>Gemini Function Calling（工具调用能力）</td>
+<td>Interactions API 承载函数声明与 function_call 步骤</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Gemini Function Calling（工具调用能力）</td>
+<td>TBox class membership; official public Gemini API documentation.</td>
+</tr>
+<tr>
+<td>Google Gemini Model Service</td>
+<td>暴露能力</td>
+<td>Gemini Structured Outputs（JSON Schema 结构化响应）</td>
+<td>Gemini Model Service 暴露该项公开能力</td>
+</tr>
+<tr>
+<td>Gemini Interactions API</td>
+<td>集成</td>
+<td>Gemini Structured Outputs（JSON Schema 结构化响应）</td>
+<td>Interactions API 通过 response_format 绑定 JSON Schema</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Gemini Structured Outputs（JSON Schema 结构化响应）</td>
+<td>TBox class membership; official public Gemini API documentation.</td>
+</tr>
+<tr>
+<td>Google Gemini Model Service</td>
+<td>暴露能力</td>
+<td>Gemini Document Understanding（PDF 多模态文档理解）</td>
+<td>Gemini Model Service 暴露该项公开能力</td>
+</tr>
+<tr>
+<td>Gemini Interactions API</td>
+<td>集成</td>
+<td>Gemini Document Understanding（PDF 多模态文档理解）</td>
+<td>Interactions API 接收内联 PDF 或 Files API URI 文档输入</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Gemini Document Understanding（PDF 多模态文档理解）</td>
+<td>TBox class membership; official public Gemini API documentation.</td>
+</tr>
+<tr>
+<td>网关管理员合并预算组的限额顺序与冲突规则</td>
+<td>集成</td>
+<td>Gateway optional admin block authenticates Admin API static keys or group JWT membership</td>
+<td>合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。</td>
+</tr>
+<tr>
+<td>网关 <code>models</code> 管理员模型目录与上游模型 ID 映射</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>模型目录与上游 ID 映射属于自托管网关配置能力。</td>
+</tr>
+<tr>
+<td>网关单副本上游并发请求上限与排队边界</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>单副本上游并发上限与排队行为作用于网关运行副本。</td>
+</tr>
+<tr>
+<td>网关会话 JWT 签名密钥分阶段轮换边界</td>
+<td>集成</td>
+<td>Gateway required session block mints bearer tokens with secret and lifetime</td>
+<td>JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。</td>
+</tr>
+<tr>
+<td>插件市场由开发者机器直连、不经网关的网络边界</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>插件市场直连边界说明网关不转发开发者机器的市场请求。</td>
+</tr>
+<tr>
+<td>插件市场由开发者机器直连、不经网关的网络边界</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>市场直连请求受客户端网络访问控制与外部服务边界约束。</td>
 </tr>
 </tbody>
 </table>

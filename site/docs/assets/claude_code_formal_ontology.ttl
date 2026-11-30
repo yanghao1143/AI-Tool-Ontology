@@ -4594,6 +4594,17 @@ cc:doc_foundry_rbac_entra_roles_boundary a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_deployment_microsoft_foundry_azure ;
     cc:source "https://code.claude.com/docs/en/azure-ai-foundry" .
 
+cc:doc_gateway_admin_pooled_budget_order a cc:Capability ;
+    rdfs:label "网关管理员合并预算组的限额顺序与冲突规则" ;
+    rdfs:comment "官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。" ;
+    cc:attribute_boundary "记录公开预算归属顺序、规则键与版本启动边界；不推断内部计费账本、支付结算或未公开限额算法。" ;
+    cc:attribute_concept "Gateway admin pooled budget selection order and conflict rule" ;
+    cc:attribute_section "admin" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。" ;
+    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_aws_deployment_architecture a cc:IntegrationArtifact ;
     rdfs:label "Claude apps 网关 AWS 参考架构：内部 ALB、ECS Fargate/EKS、ECR、私有子网 RDS PostgreSQL、Secrets Manager 与 Bedrock IAM 角色" ;
     rdfs:comment "官方 AWS 部署参考：网关作为网络内私有 HTTPS 端点；内部 Application Load Balancer 在 443 面向企业网络，网关服务在 8080；容器运行于 ECS on Fargate 或 EKS Deployment；镜像存于 Amazon ECR；会话状态存私有子网、不公开的 Amazon RDS for PostgreSQL；JWT 签名密钥、OIDC 客户端密钥与 Postgres URL 存 AWS Secrets Manager；Bedrock 请求经任务角色或 IRSA 绑定的 IAM 角色发起，开发者机器不落模型凭证。" ;
@@ -4669,6 +4680,28 @@ cc:doc_gateway_hint_request_class_and_agent_type_headers a cc:Protocol ;
     cc:rel_connects_via cc:gateway_hint_headers ;
     cc:source "https://code.claude.com/docs/en/llm-gateway-protocol" .
 
+cc:doc_gateway_jwt_secret_staged_rotation a cc:SecurityBoundary ;
+    rdfs:label "网关会话 JWT 签名密钥分阶段轮换边界" ;
+    rdfs:comment "会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。" ;
+    cc:attribute_boundary "记录公开轮换步骤、本地验证与无逐会话撤销边界；不收录密钥材料、令牌内部声明格式细节或绕过本地验证的方法。" ;
+    cc:attribute_concept "Gateway session JWT signing secret staged rotation and local validation boundary" ;
+    cc:attribute_section "JWT secret rotation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。" ;
+    cc:rel_integrates_with cc:doc_gateway_required_session_config ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
+
+cc:doc_gateway_models_catalog_upstream_mapping a cc:Capability ;
+    rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
+    rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
+    cc:attribute_boundary "记录公开目录配置、上游匹配规则与启动校验边界；不收录未发布模型代号、私有部署模型清单或提供商内部路由策略。" ;
+    cc:attribute_concept "Gateway admin-curated model catalog and per-upstream model ID mapping" ;
+    cc:attribute_section "models" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "模型目录与上游 ID 映射属于自托管网关配置能力。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_no_non_claude_model_route a cc:SecurityBoundary ;
     rdfs:label "Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway" ;
     rdfs:comment "Official gateway documentation: Anthropic does not endorse, maintain, or audit third-party gateway products, and does not support routing Claude Code to non-Claude models through any gateway. The entry records this documented unsupported-route boundary; a separate existing entry covers provider-key server-side placement on other LLM gateways." ;
@@ -4692,6 +4725,20 @@ cc:doc_gateway_org_telemetry_content_nonstorage_boundary a cc:SecurityBoundary ;
         cc:doc_gateway_telemetry_forward_to_destination ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
 
+cc:doc_gateway_plugin_marketplace_client_direct_boundary a cc:SecurityBoundary ;
+    rdfs:label "插件市场由开发者机器直连、不经网关的网络边界" ;
+    rdfs:comment "Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。" ;
+    cc:attribute_boundary "记录直连拓扑、首次注册时机、托管拦截口径与前置配置边界；不收录市场内部文件结构、插件源码或网络凭证。" ;
+    cc:attribute_concept "Plugin marketplace requests reach developer machines directly rather than through the gateway" ;
+    cc:attribute_section "Plugin marketplace requests" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "市场直连请求受客户端网络访问控制与外部服务边界约束。" ;
+    cc:note_integrates_with "插件市场直连边界说明网关不转发开发者机器的市场请求。" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md",
+        "https://code.claude.com/docs/en/claude-apps-gateway.md" .
+
 cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
     rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
     rdfs:comment "官方企业部署文档：组织代理或 LLM 网关可通过 ANTHROPIC_BASE_URL、ANTHROPIC_AWS_BASE_URL、ANTHROPIC_BEDROCK_BASE_URL、ANTHROPIC_VERTEX_BASE_URL、ANTHROPIC_FOUNDRY_BASE_URL 路由对应提供商；本条只记录公开变量与路由边界，不记录密钥或请求内部结构。" ;
@@ -4714,6 +4761,17 @@ cc:doc_gateway_provider_credential_shared_org a cc:SecurityBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_llm_gateway_provider_key_server_side_developer_credentials ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
+
+cc:doc_gateway_upstream_concurrency_limit a cc:IntegrationArtifact ;
+    rdfs:label "网关单副本上游并发请求上限与排队边界" ;
+    rdfs:comment "默认每个网关副本最多同时向发送 256 个上游请求；流式响应在流结束前持续占用名额。达到上限后新请求在网关内等待空闲槽位，表现为启动缓慢或暂时挂起。可通过容器环境变量 `BUN_CONFIG_MAX_HTTP_REQUESTS` 设置 1 到 65535 的整数上限后重启；扩容副本或提高单副本上限是两条调整路径。CPU 自动扩容若只按 CPU 触发，请求排队可能不会触发扩缩容。" ;
+    cc:attribute_boundary "记录公开并发默认值、排队行为、环境变量范围与扩容注意事项；不推断内部 HTTP 框架实现、连接池细节或提供商配额。" ;
+    cc:attribute_concept "Gateway replica upstream concurrent request cap and queueing boundary" ;
+    cc:attribute_section "Concurrent upstream requests" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "单副本上游并发上限与排队行为作用于网关运行副本。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
 cc:doc_gcp_anthropic_managed_model_service a cc:ModelService ;
     rdfs:label "Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费" ;
@@ -37462,6 +37520,24 @@ cc:doc_footer_badge_link_constraints a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_gateway_optional_enforcement_fail_open_closed a cc:PermissionBoundary ;
+    rdfs:label "Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior" ;
+    rdfs:comment "The optional enforcement section governs spend-limit enforcement failure behavior: fail-open or fail-closed. It bounds how gateway spend limits behave on enforcement-related errors; it does not by itself define model routing, pricing, or session policy." ;
+    cc:attribute_boundary_note "Failure-mode configuration belongs to gateway spend-limit enforcement; model selection and upstream routing remain separate gateway sections." ;
+    cc:attribute_section "enforcement" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_optional_login_notice_config a cc:Capability ;
+    rdfs:label "Gateway optional login_notice sign-in notice configuration section" ;
+    rdfs:comment "The optional login_notice string appears to developers when they sign in to the self-hosted Claude apps gateway. Anyone who can reach the gateway can read it; it is a sign-in notice or presentation setting, not an authentication or authorization rule." ;
+    cc:attribute_boundary_note "The notice is readable by reachers of the gateway; it does not grant identity, permissions, or spend-limit exemptions." ;
+    cc:attribute_section "login_notice" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_optional_managed_settings_policy a cc:Capability ;
     rdfs:label "Gateway optional managed section applies settings policies by IdP group" ;
     rdfs:comment "The optional managed section supplies managed-settings policies keyed to identity-provider groups. It governs which hosted Claude Code settings reach a signed-in developer, not upstream model routing by itself." ;
@@ -37476,6 +37552,18 @@ cc:doc_gateway_optional_pricing_rate_multiplier a cc:Capability ;
     cc:attribute_section "pricing" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "Pricing multiplier section exposes per-upstream and per-model rate override entries." ;
+    cc:rel_exposes cc:doc_gateway_pricing_upstream_model_rate_overrides ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_pricing_upstream_model_rate_overrides a cc:Capability ;
+    rdfs:label "Gateway pricing overrides apply per-upstream and per-model contracted USD rates" ;
+    rdfs:comment "The optional pricing.overrides list maps an upstream and model to contracted input, output, cache_read, and cache_write USD rates. These supplements to the multiplier remain spend-meter estimates rather than invoices. The block requires an admin block or, in v2.1.268 and later, a managed policy with at least one policy; it does not set provider list prices or a billing ledger." ;
+    cc:attribute_boundary_note "Local gateway pricing estimates and contract-rate presentation remain separate from authoritative provider billing and invoices." ;
+    cc:attribute_fields "['overrides', 'upstream', 'model', 'input', 'output', 'cache_read', 'cache_write']" ;
+    cc:attribute_section "pricing" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
 cc:doc_gateway_required_oidc_config a cc:Capability ;
@@ -37486,28 +37574,32 @@ cc:doc_gateway_required_oidc_config a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
-cc:doc_gateway_required_session_config a cc:Capability ;
-    rdfs:label "Gateway required session block mints bearer tokens with secret and lifetime" ;
-    rdfs:comment "The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section." ;
-    cc:attribute_section "session" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
 cc:doc_gateway_required_upstreams_config a cc:Capability ;
     rdfs:label "Gateway required upstreams block selects the inference destination" ;
     rdfs:comment "upstreams defines where inference goes: Anthropic, Amazon Bedrock, Claude Platform on AWS, Google Cloud Anthropic-managed models, Google Cloud Agent Platform, or Microsoft Foundry. It is a required gateway configuration section." ;
     cc:attribute_section "upstreams" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_gateway_upstream_static_headers ;
+    cc:note_exposes "",
+        "Required upstreams configuration exposes ordered selection and failover conditions." ;
+    cc:rel_exposes cc:doc_gateway_upstream_ordered_failover_conditions,
+        cc:doc_gateway_upstream_static_headers ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
 cc:doc_gateway_secret_env_file_expansion a cc:Capability ;
     rdfs:label "Gateway gateway.yaml secrets use ${VAR} environment expansion or ${file:/path} contents" ;
     rdfs:comment "Do not write client_secret, jwt_secret, or postgres_url directly into gateway.yaml. ${VAR} resolves an environment variable and fails at boot if undefined; ${file:/path} trims an absolute file's contents. A file reference must be the entire field value, not embedded in a longer string." ;
     cc:attribute_section "secret expansion" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_upstream_ordered_failover_conditions a cc:Capability ;
+    rdfs:label "Gateway ordered upstreams fail over on selected upstream and transport errors" ;
+    rdfs:comment "The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover." ;
+    cc:attribute_boundary_note "Failover selection covers upstream routing availability; it does not alter model identity, request permissions, provider credentials, or pricing." ;
+    cc:attribute_failover_status_codes "['5xx', '429', '401', '403', '404', 'timeout']" ;
+    cc:attribute_section "upstreams" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
@@ -45628,6 +45720,34 @@ cc:bp_context_all a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_compaction_reinject .
 
+cc:cap_gemini_document_understanding a cc:Capability ;
+    rdfs:label "Gemini Document Understanding（PDF 多模态文档理解）" ;
+    rdfs:comment "Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。" ;
+    cc:attribute_document_modalities "['native text', 'images', 'diagrams', 'charts', 'tables', 'layout']" ;
+    cc:attribute_files_api_retention_hours "48" ;
+    cc:attribute_page_token_estimate "258" ;
+    cc:attribute_pdf_limit "50MB or 1000 pages" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/document-processing" .
+
+cc:cap_gemini_function_calling a cc:Capability ;
+    rdfs:label "Gemini Function Calling（工具调用能力）" ;
+    rdfs:comment "Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。" ;
+    cc:attribute_declaration_fields "['type', 'name', 'description', 'parameters']" ;
+    cc:attribute_framework "Gemini Interactions API" ;
+    cc:attribute_mechanism "function declaration -> function_call step -> application execution -> tool result -> final response" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/function-calling" .
+
+cc:cap_gemini_structured_outputs a cc:Capability ;
+    rdfs:label "Gemini Structured Outputs（JSON Schema 结构化响应）" ;
+    rdfs:comment "Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。" ;
+    cc:attribute_response_mime_type "application/json" ;
+    cc:attribute_schema_formats "['JSON Schema', 'Pydantic', 'Zod']" ;
+    cc:attribute_supported_type_subset "['string', 'number', 'integer', 'boolean', 'object', 'array', 'null']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/structured-output" .
+
 cc:cap_openai_realtime_approvals a cc:Capability ;
     rdfs:label "Realtime Agent · 工具审批、中断与回放跟踪" ;
     rdfs:comment "Realtime 代理运行内的工具审批流程，并记录中断事件与回放跟踪；与实时会话生命周期、移交和护栏并列管理。" ;
@@ -46049,6 +46169,15 @@ cc:doc_fork_inherits_parent_conversation a cc:Session ;
     cc:rel_integrates_with cc:sa_fork_mode ;
     cc:source "https://code.claude.com/docs/en/subagents" .
 
+cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary a cc:SecurityBoundary ;
+    rdfs:label "Gateway optional admin block authenticates Admin API static keys or group JWT membership" ;
+    rdfs:comment "The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing." ;
+    cc:attribute_boundary_note "Admin API authentication and audit attribution are separate from spend-limit enforcement, developer sign-in, and upstream routing." ;
+    cc:attribute_section "admin" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_required_listen_config a cc:Capability ;
     rdfs:label "Gateway required listen block: bind address, public origin and optional TLS" ;
     rdfs:comment "The listen block controls where the gateway serves: host binds by default to 0.0.0.0, port to 8080, and public_url is required unless host is loopback. TLS certificate and key paths are optional; trusted_proxies governs client-IP resolution for allowed frontends." ;
@@ -46061,6 +46190,14 @@ cc:doc_gateway_required_postgres_store a cc:Capability ;
     rdfs:label "Gateway required PostgreSQL store holds device grants and rate-limit counters" ;
     rdfs:comment "The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections." ;
     cc:attribute_section "store" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
+cc:doc_gateway_required_session_config a cc:Capability ;
+    rdfs:label "Gateway required session block mints bearer tokens with secret and lifetime" ;
+    rdfs:comment "The session block defines the bearer tokens the gateway mints for session access, including the secret used to sign or verify them and their lifetime. This is a required gateway configuration section." ;
+    cc:attribute_section "session" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
@@ -51029,6 +51166,9 @@ cc:api_gemini_interactions a cc:APISurface ;
         "Interactions API 暴露 Computer Use 内置工具。",
         "Interactions API 暴露模型思考步骤与推理摘要能力。",
         "Interactions API 暴露该内置工具。" ;
+    cc:note_integrates_with "Interactions API 承载函数声明与 function_call 步骤",
+        "Interactions API 接收内联 PDF 或 Files API URI 文档输入",
+        "Interactions API 通过 response_format 绑定 JSON Schema" ;
     cc:rel_exposes cc:cap_gemini_thinking,
         cc:tool_gemini_code_execution,
         cc:tool_gemini_computer_use,
@@ -51036,6 +51176,9 @@ cc:api_gemini_interactions a cc:APISurface ;
         cc:tool_gemini_maps_grounding,
         cc:tool_gemini_search_grounding,
         cc:tool_gemini_url_context ;
+    cc:rel_integrates_with cc:cap_gemini_document_understanding,
+        cc:cap_gemini_function_calling,
+        cc:cap_gemini_structured_outputs ;
     cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
@@ -52318,22 +52461,6 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
 
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
-
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
     rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
@@ -52503,6 +52630,28 @@ cc:CodingAgent a owl:Class ;
         cc:product_gemini_cli,
         cc:product_openai_codex,
         cc:product_qwen_code_cli .
+
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "",
+        "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
+        "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
+        "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
+        cc:doc_gateway_optional_enforcement_fail_open_closed,
+        cc:doc_gateway_optional_login_notice_config,
+        cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
 
 cc:feat_third_party_provider a cc:Capability ;
     rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
@@ -52849,8 +52998,12 @@ cc:model_gemini_series a cc:ModelService ;
     cc:attribute_open_weights_status "not-documented-as-public-in-this-registry" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes "Gemini Model Service 暴露该项公开能力" ;
     cc:note_exposes_surface "Gemini 模型服务经由 Interactions API 暴露代理式多轮接入面" ;
     cc:note_serves_backend_for "Gemini 模型服务作为 Gemini CLI 的后端模型（按 TBox 域/值域方向建模）。" ;
+    cc:rel_exposes cc:cap_gemini_document_understanding,
+        cc:cap_gemini_function_calling,
+        cc:cap_gemini_structured_outputs ;
     cc:rel_exposes_surface cc:api_gemini_interactions ;
     cc:rel_serves_backend_for cc:product_gemini_cli ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
@@ -53644,6 +53797,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_directory_session_concurrent_crash_file,
         cc:doc_gateway_aws_deployment_architecture,
         cc:doc_gateway_gcp_deployment_architecture,
+        cc:doc_gateway_upstream_concurrency_limit,
         cc:doc_jetbrains_remote_dev_plugin_host_install,
         cc:doc_managed_settings_audit_event_fields,
         cc:doc_marketplace_host_private_access_company_rollout_size_limits,
@@ -54988,6 +55142,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_desktop_wsl_trust_scope_plugins_limits,
         cc:doc_feedback_survey_rating_only_transcript_optin_retention_boundary,
         cc:doc_foundry_rbac_entra_roles_boundary,
+        cc:doc_gateway_optional_enforcement_fail_open_closed,
         cc:doc_ghes_marketplace_hostpattern_allowlist,
         cc:doc_goal_unrecoverable_error_clears_goal,
         cc:doc_headless_permission_prompts_none_unattended,
@@ -56062,8 +56217,11 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_gateway_ci_unattended_no_service_token_boundary,
         cc:doc_gateway_client_tls_fingerprint_pin,
         cc:doc_gateway_developer_credential_per_dev,
+        cc:doc_gateway_jwt_secret_staged_rotation,
         cc:doc_gateway_no_non_claude_model_route,
+        cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
         cc:doc_gateway_org_telemetry_content_nonstorage_boundary,
+        cc:doc_gateway_plugin_marketplace_client_direct_boundary,
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,
@@ -56442,7 +56600,10 @@ cc:Capability a owl:Class ;
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
         cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_document_understanding,
+        cc:cap_gemini_function_calling,
         cc:cap_gemini_headless,
+        cc:cap_gemini_structured_outputs,
         cc:cap_gemini_telemetry,
         cc:cap_gemini_thinking,
         cc:cap_gemini_token_caching,
@@ -56747,8 +56908,12 @@ cc:Capability a owl:Class ;
         cc:doc_feature_context_cost_tradeoff,
         cc:doc_feature_setup_overtime_additive_context_layering,
         cc:doc_fork_vs_subagent_cache_and_isolation,
+        cc:doc_gateway_admin_pooled_budget_order,
+        cc:doc_gateway_models_catalog_upstream_mapping,
+        cc:doc_gateway_optional_login_notice_config,
         cc:doc_gateway_optional_managed_settings_policy,
         cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_pricing_upstream_model_rate_overrides,
         cc:doc_gateway_required_listen_config,
         cc:doc_gateway_required_oidc_config,
         cc:doc_gateway_required_postgres_store,
@@ -56757,6 +56922,7 @@ cc:Capability a owl:Class ;
         cc:doc_gateway_secret_env_file_expansion,
         cc:doc_gateway_spend_limit_admin_api,
         cc:doc_gateway_telemetry_forward_to_destination,
+        cc:doc_gateway_upstream_ordered_failover_conditions,
         cc:doc_gateway_upstream_static_headers,
         cc:doc_goal_condition_writing_boundary,
         cc:doc_goal_evaluator_small_fast_model_no_tools,

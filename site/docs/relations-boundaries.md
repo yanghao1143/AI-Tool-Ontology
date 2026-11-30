@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5286** 个实例、**10810** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5297** 个实例、**10821** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -354,6 +354,8 @@
 | sdk_openai_ruby | OpenAI Ruby API library (`openai-ruby`) | apache-2.0-verify-repository-license | OpenAI 官方 Ruby 库（gem `openai`，Ruby 3.3.0+），使用标准库 net/http 传输并附带连接池，提供类型化文档串、RBS 与 RBI 类型声明，访问 OpenAI REST API。 |
 | client_sdk_qwen_multimodal_mobile | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | official-client-sdk-verify-package | 阿里云 Model Studio 通义 Qwen 实时多模态交互官方客户端 SDK 套件，覆盖 Android、iOS、HarmonyOS、Android Lite、iOS Lite 以及嵌入式 C/C++ 方向；入口为 MultiModalDialog，支持 WebSocket 与 RTC 链路、语音对话、文本/图像/视频交互、VQA 与 LiveAI 视频通话场景。 |
 | sdk_openai_codex_security_typescript | Codex Security TypeScript SDK（`@openai/codex-security`） | apache-2.0-verify-repository-license | Codex Security 的官方 TypeScript 自动化 SDK，导出 CodexSecurity 客户端，用于在自动化流程中发起扫描、读取云端发现并接入安全修复工作流；SDK 源码许可证与托管云服务条款分开。 |
+| sdk_openai_guardrails_python | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | mit-verify-repository-license | OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。 |
+| sdk_openai_guardrails_typescript | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | mit-verify-repository-license | OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。 |
 
 ## 协议/标准
 
@@ -2585,6 +2587,8 @@
 | cap_gemini_function_calling | Gemini Function Calling（工具调用能力） | official-documentation-capability | Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。 |
 | cap_gemini_structured_outputs | Gemini Structured Outputs（JSON Schema 结构化响应） | official-documentation-capability | Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。 |
 | cap_gemini_document_understanding | Gemini Document Understanding（PDF 多模态文档理解） | official-documentation-capability | Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。 |
+| doc_gateway_admin_pooled_budget_order | 网关管理员合并预算组的限额顺序与冲突规则 | official-public-docs-derived | 官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。 |
+| doc_gateway_models_catalog_upstream_mapping | 网关 `models` 管理员模型目录与上游模型 ID 映射 | official-public-docs-derived | 可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。 |
 
 ## 安全与许可边界
 
@@ -2995,6 +2999,8 @@
 | doc_gateway_ci_unattended_no_service_token_boundary | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
 | boundary_qwenpaw_security_controls | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary | boundary-or-capability-derived | QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。 |
 | doc_gateway_optional_admin_api_keys_and_group_jwt_boundary | Gateway optional admin block authenticates Admin API static keys or group JWT membership | official-public-docs-derived | The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing. |
+| doc_gateway_jwt_secret_staged_rotation | 网关会话 JWT 签名密钥分阶段轮换边界 | official-public-docs-derived | 会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。 |
+| doc_gateway_plugin_marketplace_client_direct_boundary | 插件市场由开发者机器直连、不经网关的网络边界 | official-public-docs-derived | Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。 |
 
 ## 模型与托管服务
 
@@ -3242,6 +3248,10 @@
 | repo_openai_codex_security | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | apache-2.0-verify-repository-license | Codex Security 官方源码仓库，承载 CLI、TypeScript SDK、安全工作流文档、扫描/发现状态存储与 GitHub Action 自动化；仓库源码许可证为 Apache License 2.0。 |
 | repo_openai_mcp_tunnel_client | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | apache-2.0-verify-repository-license | Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。 |
 | repo_qwenpaw_github | agentscope-ai/QwenPaw Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/QwenPaw 是 QwenPaw 个人助理的官方 GitHub 仓库，承载 Python 源码、Console/TUI/桌面端文档、渠道、技能与插件、MCP、记忆配置、发布说明和示例；本节点作为产品源码制品挂载，不建模为模型服务或独立 SDK。 |
+| repo_openai_whisper | openai/whisper 官方 Whisper 开源代码与模型仓库 | mit-verify-repository-license | Whisper 是 OpenAI 官方通用语音识别项目，代码与模型权重在 MIT 许可证下公开；仓库承载语音识别、多语言转写、语音翻译与语言识别相关模型、代码与示例。它与托管音频 API 中的 legacy whisper-1 分开标注：开放分发的本地模型仓库不代表 OpenAI 托管推理服务、API 配额或云端模型部署。 |
+| repo_openai_guardrails_python | openai/openai-guardrails-python 官方 Guardrails Python 仓库 | mit-verify-repository-license | openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。 |
+| repo_openai_guardrails_js | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | mit-verify-repository-license | openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。 |
+| repo_openai_terraform_provider | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。 |
 
 ## Channel
 
@@ -15635,6 +15645,17 @@
 | Google Gemini Model Service | 暴露能力 | Gemini Document Understanding（PDF 多模态文档理解） | Gemini Model Service 暴露该项公开能力 |
 | Gemini Interactions API | 集成 | Gemini Document Understanding（PDF 多模态文档理解） | Interactions API 接收内联 PDF 或 Files API URI 文档输入 |
 | class:Capability | 归类为 | Gemini Document Understanding（PDF 多模态文档理解） | TBox class membership; official public Gemini API documentation. |
+| 网关管理员合并预算组的限额顺序与冲突规则 | 集成 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | 合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。 |
+| 网关 `models` 管理员模型目录与上游模型 ID 映射 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 模型目录与上游 ID 映射属于自托管网关配置能力。 |
+| 网关单副本上游并发请求上限与排队边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 单副本上游并发上限与排队行为作用于网关运行副本。 |
+| 网关会话 JWT 签名密钥分阶段轮换边界 | 集成 | Gateway required session block mints bearer tokens with secret and lifetime | JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。 |
+| 插件市场由开发者机器直连、不经网关的网络边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 插件市场直连边界说明网关不转发开发者机器的市场请求。 |
+| 插件市场由开发者机器直连、不经网关的网络边界 | 受边界约束 | 网络与外部服务边界 | 市场直连请求受客户端网络访问控制与外部服务边界约束。 |
+| OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | documented_by | openai/whisper 官方 Whisper 开源代码与模型仓库 |  |
+| OpenAI Guardrails Python 客户端库（`openai-guardrails`） | documented_by | openai/openai-guardrails-python 官方 Guardrails Python 仓库 |  |
+| OpenAI Agents SDK | 集成 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） |  |
+| OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | documented_by | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 |  |
+| OpenAI Agents SDK | 集成 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） |  |
 
 ## 边界规则
 

@@ -5326,6 +5326,20 @@
 | doc_gateway_optional_admin_api_keys_and_group_jwt_boundary | 安全与许可边界 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | official-public-docs-derived | The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing. |
 | doc_gateway_pricing_upstream_model_rate_overrides | 能力项 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official-public-docs-derived | The optional pricing.overrides list maps an upstream and model to contracted input, output, cache_read, and cache_write USD rates. These supplements to the multiplier remain spend-meter estimates rather than invoices. The block requires an admin block or, in v2.1.268 and later, a managed policy with at least one policy; it does not set provider list prices or a billing ledger. |
 | doc_gateway_upstream_ordered_failover_conditions | 能力项 | Gateway ordered upstreams fail over on selected upstream and transport errors | official-public-docs-derived | The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover. |
+| cap_gemini_function_calling | 能力项 | Gemini Function Calling（工具调用能力） | official-documentation-capability | Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。 |
+| cap_gemini_structured_outputs | 能力项 | Gemini Structured Outputs（JSON Schema 结构化响应） | official-documentation-capability | Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。 |
+| cap_gemini_document_understanding | 能力项 | Gemini Document Understanding（PDF 多模态文档理解） | official-documentation-capability | Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。 |
+| doc_gateway_admin_pooled_budget_order | 能力项 | 网关管理员合并预算组的限额顺序与冲突规则 | official-public-docs-derived | 官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。 |
+| doc_gateway_models_catalog_upstream_mapping | 能力项 | 网关 `models` 管理员模型目录与上游模型 ID 映射 | official-public-docs-derived | 可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。 |
+| doc_gateway_upstream_concurrency_limit | 集成制品 | 网关单副本上游并发请求上限与排队边界 | official-public-docs-derived | 默认每个网关副本最多同时向发送 256 个上游请求；流式响应在流结束前持续占用名额。达到上限后新请求在网关内等待空闲槽位，表现为启动缓慢或暂时挂起。可通过容器环境变量 `BUN_CONFIG_MAX_HTTP_REQUESTS` 设置 1 到 65535 的整数上限后重启；扩容副本或提高单副本上限是两条调整路径。CPU 自动扩容若只按 CPU 触发，请求排队可能不会触发扩缩容。 |
+| doc_gateway_jwt_secret_staged_rotation | 安全与许可边界 | 网关会话 JWT 签名密钥分阶段轮换边界 | official-public-docs-derived | 会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。 |
+| doc_gateway_plugin_marketplace_client_direct_boundary | 安全与许可边界 | 插件市场由开发者机器直连、不经网关的网络边界 | official-public-docs-derived | Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。 |
+| repo_openai_whisper | 仓库与分发制品 | openai/whisper 官方 Whisper 开源代码与模型仓库 | mit-verify-repository-license | Whisper 是 OpenAI 官方通用语音识别项目，代码与模型权重在 MIT 许可证下公开；仓库承载语音识别、多语言转写、语音翻译与语言识别相关模型、代码与示例。它与托管音频 API 中的 legacy whisper-1 分开标注：开放分发的本地模型仓库不代表 OpenAI 托管推理服务、API 配额或云端模型部署。 |
+| sdk_openai_guardrails_python | 客户端 SDK | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | mit-verify-repository-license | OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。 |
+| repo_openai_guardrails_python | 仓库与分发制品 | openai/openai-guardrails-python 官方 Guardrails Python 仓库 | mit-verify-repository-license | openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。 |
+| sdk_openai_guardrails_typescript | 客户端 SDK | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | mit-verify-repository-license | OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。 |
+| repo_openai_guardrails_js | 仓库与分发制品 | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | mit-verify-repository-license | openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。 |
+| repo_openai_terraform_provider | 仓库与分发制品 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16132,6 +16146,26 @@
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | Optional gateway admin block mounts Admin API key and group-JWT authentication boundary. |
 | Gateway optional pricing section sets contracted rates and spend-meter multiplier | 提供能力 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | Pricing multiplier section exposes per-upstream and per-model rate override entries. |
 | Gateway required upstreams block selects the inference destination | 提供能力 | Gateway ordered upstreams fail over on selected upstream and transport errors | Required upstreams configuration exposes ordered selection and failover conditions. |
+| Google Gemini Model Service | 提供能力 | Gemini Function Calling（工具调用能力） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Function Calling（工具调用能力） | Interactions API 承载函数声明与 function_call 步骤 |
+| class:Capability | 归类为 | Gemini Function Calling（工具调用能力） | TBox class membership; official public Gemini API documentation. |
+| Google Gemini Model Service | 提供能力 | Gemini Structured Outputs（JSON Schema 结构化响应） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Structured Outputs（JSON Schema 结构化响应） | Interactions API 通过 response_format 绑定 JSON Schema |
+| class:Capability | 归类为 | Gemini Structured Outputs（JSON Schema 结构化响应） | TBox class membership; official public Gemini API documentation. |
+| Google Gemini Model Service | 提供能力 | Gemini Document Understanding（PDF 多模态文档理解） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Document Understanding（PDF 多模态文档理解） | Interactions API 接收内联 PDF 或 Files API URI 文档输入 |
+| class:Capability | 归类为 | Gemini Document Understanding（PDF 多模态文档理解） | TBox class membership; official public Gemini API documentation. |
+| 网关管理员合并预算组的限额顺序与冲突规则 | 集成 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | 合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。 |
+| 网关 `models` 管理员模型目录与上游模型 ID 映射 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 模型目录与上游 ID 映射属于自托管网关配置能力。 |
+| 网关单副本上游并发请求上限与排队边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 单副本上游并发上限与排队行为作用于网关运行副本。 |
+| 网关会话 JWT 签名密钥分阶段轮换边界 | 集成 | Gateway required session block mints bearer tokens with secret and lifetime | JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。 |
+| 插件市场由开发者机器直连、不经网关的网络边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 插件市场直连边界说明网关不转发开发者机器的市场请求。 |
+| 插件市场由开发者机器直连、不经网关的网络边界 | 受边界约束 | 网络与外部服务边界 | 市场直连请求受客户端网络访问控制与外部服务边界约束。 |
+| OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1） | 由公开文档说明 | openai/whisper 官方 Whisper 开源代码与模型仓库 |  |
+| OpenAI Guardrails Python 客户端库（`openai-guardrails`） | 由公开文档说明 | openai/openai-guardrails-python 官方 Guardrails Python 仓库 |  |
+| OpenAI Agents SDK | 集成 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） |  |
+| OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | 由公开文档说明 | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 |  |
+| OpenAI Agents SDK | 集成 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

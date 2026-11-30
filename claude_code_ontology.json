@@ -74802,6 +74802,184 @@
         "page_token_estimate": 258,
         "files_api_retention_hours": 48
       }
+    },
+    {
+      "id": "doc_gateway_admin_pooled_budget_order",
+      "class": "Capability",
+      "label": "网关管理员合并预算组的限额顺序与冲突规则",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-config.md"
+      ],
+      "attributes": {
+        "concept": "Gateway admin pooled budget selection order and conflict rule",
+        "section": "admin",
+        "boundary": "记录公开预算归属顺序、规则键与版本启动边界；不推断内部计费账本、支付结算或未公开限额算法。"
+      }
+    },
+    {
+      "id": "doc_gateway_models_catalog_upstream_mapping",
+      "class": "Capability",
+      "label": "网关 `models` 管理员模型目录与上游模型 ID 映射",
+      "license_status": "official-public-docs-derived",
+      "summary": "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-config.md"
+      ],
+      "attributes": {
+        "concept": "Gateway admin-curated model catalog and per-upstream model ID mapping",
+        "section": "models",
+        "boundary": "记录公开目录配置、上游匹配规则与启动校验边界；不收录未发布模型代号、私有部署模型清单或提供商内部路由策略。"
+      }
+    },
+    {
+      "id": "doc_gateway_upstream_concurrency_limit",
+      "class": "IntegrationArtifact",
+      "label": "网关单副本上游并发请求上限与排队边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "默认每个网关副本最多同时向发送 256 个上游请求；流式响应在流结束前持续占用名额。达到上限后新请求在网关内等待空闲槽位，表现为启动缓慢或暂时挂起。可通过容器环境变量 `BUN_CONFIG_MAX_HTTP_REQUESTS` 设置 1 到 65535 的整数上限后重启；扩容副本或提高单副本上限是两条调整路径。CPU 自动扩容若只按 CPU 触发，请求排队可能不会触发扩缩容。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md"
+      ],
+      "attributes": {
+        "concept": "Gateway replica upstream concurrent request cap and queueing boundary",
+        "section": "Concurrent upstream requests",
+        "boundary": "记录公开并发默认值、排队行为、环境变量范围与扩容注意事项；不推断内部 HTTP 框架实现、连接池细节或提供商配额。"
+      }
+    },
+    {
+      "id": "doc_gateway_jwt_secret_staged_rotation",
+      "class": "SecurityBoundary",
+      "label": "网关会话 JWT 签名密钥分阶段轮换边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md"
+      ],
+      "attributes": {
+        "concept": "Gateway session JWT signing secret staged rotation and local validation boundary",
+        "section": "JWT secret rotation",
+        "boundary": "记录公开轮换步骤、本地验证与无逐会话撤销边界；不收录密钥材料、令牌内部声明格式细节或绕过本地验证的方法。"
+      }
+    },
+    {
+      "id": "doc_gateway_plugin_marketplace_client_direct_boundary",
+      "class": "SecurityBoundary",
+      "label": "插件市场由开发者机器直连、不经网关的网络边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway.md",
+        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md"
+      ],
+      "attributes": {
+        "concept": "Plugin marketplace requests reach developer machines directly rather than through the gateway",
+        "section": "Plugin marketplace requests",
+        "boundary": "记录直连拓扑、首次注册时机、托管拦截口径与前置配置边界；不收录市场内部文件结构、插件源码或网络凭证。"
+      }
+    },
+    {
+      "id": "repo_openai_whisper",
+      "class": "RepositoryArtifact",
+      "label": "openai/whisper 官方 Whisper 开源代码与模型仓库",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "仓库代码与模型权重按 LICENSE 以 MIT 发布；该本地开源仓库不等同于托管 API 中的 whisper-1 模型服务，也不包含私有训练数据或服务端部署细节。",
+      "summary": "Whisper 是 OpenAI 官方通用语音识别项目，代码与模型权重在 MIT 许可证下公开；仓库承载语音识别、多语言转写、语音翻译与语言识别相关模型、代码与示例。它与托管音频 API 中的 legacy whisper-1 分开标注：开放分发的本地模型仓库不代表 OpenAI 托管推理服务、API 配额或云端模型部署。",
+      "sources": [
+        "https://github.com/openai/whisper"
+      ],
+      "attributes": {
+        "language": "Python",
+        "license": "MIT",
+        "artifact_role": "open-source-model-and-code-repository"
+      }
+    },
+    {
+      "id": "sdk_openai_guardrails_python",
+      "class": "ClientSDK",
+      "label": "OpenAI Guardrails Python 客户端库（`openai-guardrails`）",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "客户端库许可证以官方仓库 LICENSE 为准；OpenAI API、模型服务、密钥与调用配额不在本地 SDK 许可证覆盖范围内。",
+      "summary": "OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。",
+      "sources": [
+        "https://github.com/openai/openai-guardrails-python",
+        "https://openai.github.io/openai-guardrails-python/"
+      ],
+      "attributes": {
+        "package": "openai-guardrails",
+        "runtime": "Python",
+        "license": "MIT",
+        "language": "Python"
+      }
+    },
+    {
+      "id": "repo_openai_guardrails_python",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-guardrails-python 官方 Guardrails Python 仓库",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "源码许可证、依赖与示例以官方仓库 LICENSE 与 README 为准；仓库不替代 OpenAI 服务端策略、审计或 API 数据处理条款。",
+      "summary": "openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。",
+      "sources": [
+        "https://github.com/openai/openai-guardrails-python",
+        "https://openai.github.io/openai-guardrails-python/"
+      ],
+      "attributes": {
+        "language": "Python",
+        "license": "MIT",
+        "artifact_role": "official-client-sdk-repository"
+      }
+    },
+    {
+      "id": "sdk_openai_guardrails_typescript",
+      "class": "ClientSDK",
+      "label": "OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`）",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "客户端库许可证以官方仓库 LICENSE 为准；OpenAI API、模型服务、密钥与调用配额不在本地 SDK 许可证覆盖范围内。",
+      "summary": "OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。",
+      "sources": [
+        "https://github.com/openai/openai-guardrails-js",
+        "https://openai.github.io/openai-guardrails-js/"
+      ],
+      "attributes": {
+        "package": "@openai/guardrails",
+        "runtime": "Node.js",
+        "license": "MIT",
+        "language": "TypeScript"
+      }
+    },
+    {
+      "id": "repo_openai_guardrails_js",
+      "class": "RepositoryArtifact",
+      "label": "openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库",
+      "license_status": "mit-verify-repository-license",
+      "permissions": "源码许可证、依赖与示例以官方仓库 LICENSE 与 README 为准；仓库不替代 OpenAI 服务端策略、审计或 API 数据处理条款。",
+      "summary": "openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。",
+      "sources": [
+        "https://github.com/openai/openai-guardrails-js",
+        "https://openai.github.io/openai-guardrails-js/"
+      ],
+      "attributes": {
+        "language": "TypeScript",
+        "license": "MIT",
+        "artifact_role": "official-client-sdk-repository"
+      }
+    },
+    {
+      "id": "repo_openai_terraform_provider",
+      "class": "RepositoryArtifact",
+      "label": "openai/terraform-provider-openai 官方 Terraform 提供者仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "Terraform 提供者源码许可证以官方仓库 LICENSE 为准；提供者管理的组织、身份、配额与 Webhook 资源仍受 OpenAI 服务端 API、认证与权限策略约束。",
+      "summary": "OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。",
+      "sources": [
+        "https://github.com/openai/terraform-provider-openai"
+      ],
+      "attributes": {
+        "language": "HCL / Go",
+        "license": "Apache-2.0",
+        "artifact_role": "infrastructure-as-code-provider-repository"
+      }
     }
   ],
   "relations": [
@@ -172106,6 +172284,105 @@
       "target_id": "cap_gemini_document_understanding",
       "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
       "channel_or_note": "TBox class membership; official public Gemini API documentation."
+    },
+    {
+      "source_id": "doc_gateway_admin_pooled_budget_order",
+      "source_label": "网关管理员合并预算组的限额顺序与冲突规则",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_optional_admin_api_keys_and_group_jwt_boundary",
+      "target_label": "Gateway optional admin block authenticates Admin API static keys or group JWT membership",
+      "channel_or_note": "合并预算顺序规则挂载到网关 Admin API 配置与认证边界节点。"
+    },
+    {
+      "source_id": "doc_gateway_models_catalog_upstream_mapping",
+      "source_label": "网关 `models` 管理员模型目录与上游模型 ID 映射",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": "模型目录与上游 ID 映射属于自托管网关配置能力。"
+    },
+    {
+      "source_id": "doc_gateway_upstream_concurrency_limit",
+      "source_label": "网关单副本上游并发请求上限与排队边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": "单副本上游并发上限与排队行为作用于网关运行副本。"
+    },
+    {
+      "source_id": "doc_gateway_jwt_secret_staged_rotation",
+      "source_label": "网关会话 JWT 签名密钥分阶段轮换边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_required_session_config",
+      "target_label": "Gateway required session block mints bearer tokens with secret and lifetime",
+      "channel_or_note": "JWT 密钥轮换边界挂到网关会话签名与令牌生命周期配置。"
+    },
+    {
+      "source_id": "doc_gateway_plugin_marketplace_client_direct_boundary",
+      "source_label": "插件市场由开发者机器直连、不经网关的网络边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_gateway",
+      "target_label": "claude gateway 自托管 Claude apps 网关服务",
+      "channel_or_note": "插件市场直连边界说明网关不转发开发者机器的市场请求。"
+    },
+    {
+      "source_id": "doc_gateway_plugin_marketplace_client_direct_boundary",
+      "source_label": "插件市场由开发者机器直连、不经网关的网络边界",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_network",
+      "target_label": "网络与外部服务边界",
+      "channel_or_note": "市场直连请求受客户端网络访问控制与外部服务边界约束。"
+    },
+    {
+      "source_id": "model_openai_audio_transcription",
+      "source_label": "OpenAI Speech-to-Text Transcription Models（gpt-4o-transcribe / gpt-4o-mini-transcribe / whisper-1）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_openai_whisper",
+      "target_label": "openai/whisper 官方 Whisper 开源代码与模型仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "sdk_openai_guardrails_python",
+      "source_label": "OpenAI Guardrails Python 客户端库（`openai-guardrails`）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_openai_guardrails_python",
+      "target_label": "openai/openai-guardrails-python 官方 Guardrails Python 仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_openai_guardrails_python",
+      "target_label": "OpenAI Guardrails Python 客户端库（`openai-guardrails`）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "sdk_openai_guardrails_typescript",
+      "source_label": "OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_openai_guardrails_js",
+      "target_label": "openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_openai_guardrails_typescript",
+      "target_label": "OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`）",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [
