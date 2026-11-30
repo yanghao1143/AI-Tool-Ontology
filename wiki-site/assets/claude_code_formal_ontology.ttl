@@ -7426,12 +7426,14 @@ cc:doc_plugin_claude_security_scan a cc:Plugin ;
     cc:note_bundles "Plugin bundles the attack-surface analysis slash-command capability.",
         "Plugin bundles the threat-model slash-command capability.",
         "Plugin exposes the scan effort levels as bundled slash-command capabilities." ;
-    cc:note_constrained_by "Report patches are independently reviewed and applied manually; the plugin does not apply changes automatically." ;
+    cc:note_constrained_by "Report patches are independently reviewed and applied manually; the plugin does not apply changes automatically.",
+        "Shell CLI scan runs in the plugin sandbox; authentication uses the active Claude Code login or provider environment variables." ;
     cc:note_integrates_with "The plugin loads inside a Claude Code session and runs the scan workflow there." ;
     cc:rel_bundles cc:doc_security_attack_surface_analysis,
         cc:doc_security_scan_effort_low_medium_high,
         cc:doc_security_threat_model_command ;
-    cc:rel_constrained_by cc:doc_security_patch_manual_apply_boundary ;
+    cc:rel_constrained_by cc:doc_security_cli_shell_scan_runtime_boundary,
+        cc:doc_security_patch_manual_apply_boundary ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/claude-security.md" .
 
@@ -38801,6 +38803,15 @@ cc:doc_sandbox_excluded_commands a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_sandbox_os_enforcement ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
+cc:doc_sandbox_jest_watchman_incompatibility_boundary a cc:SecurityBoundary ;
+    rdfs:label "Jest/Watchman sandbox incompatibility: use jest --no-watchman" ;
+    rdfs:comment "Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation." ;
+    cc:attribute_affected_command "Jest" ;
+    cc:attribute_incompatible_tool "Watchman" ;
+    cc:attribute_workaround_command "jest --no-watchman" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/sandboxing.md" .
+
 cc:doc_scheduled_task_loop_md_default_prompt a cc:Capability ;
     rdfs:label "loop.md customizes the bare /loop default maintenance prompt" ;
     rdfs:comment "A project loop.md file replaces the built-in /loop maintenance prompt for bare /loop; it supplies one default prompt and does not become a list of separate scheduled tasks, while an explicit command-line prompt overrides it." ;
@@ -39960,6 +39971,16 @@ cc:doc_security_attack_surface_analysis a cc:Skill ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
+cc:doc_security_cli_shell_scan_runtime_boundary a cc:SecurityBoundary ;
+    rdfs:label "claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary" ;
+    rdfs:comment "Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation." ;
+    cc:attribute_command "claude-security" ;
+    cc:attribute_credential_source "active Claude Code login or provider environment variables" ;
+    cc:attribute_execution_boundary "plugin sandbox" ;
+    cc:attribute_scan_scope "current folder" ;
+    cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-security.md" .
 
 cc:doc_security_patch_manual_apply_boundary a cc:SecurityBoundary ;
@@ -51732,8 +51753,10 @@ cc:doc_sandbox_os_enforcement a cc:SecurityBoundary ;
     cc:attribute_boundary_note "OS enforcement on the running process; permission rules decide before a tool runs" ;
     cc:attribute_primitives "{'macOS': 'Seatbelt', 'Linux/WSL2': 'bubblewrap'}" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_sandbox_network_isolation ;
+    cc:note_constrained_by "",
+        "Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed." ;
+    cc:rel_constrained_by cc:doc_sandbox_jest_watchman_incompatibility_boundary,
+        cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
 cc:doc_sdk_custom_tool_annotation_and_access_policy a cc:Tool ;
@@ -56852,6 +56875,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_routine_personal_account_not_shared_boundary,
         cc:doc_sandbox_approach_scope_docker_effort_comparison,
         cc:doc_sandbox_filesystem_isolation,
+        cc:doc_sandbox_jest_watchman_incompatibility_boundary,
         cc:doc_sandbox_mask_credentials,
         cc:doc_sandbox_mask_entry_extract_decode_fields,
         cc:doc_sandbox_network_isolation,
@@ -56881,6 +56905,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_sdk_stream_cutoff_missing_delta_boundary,
         cc:doc_sdk_stream_event_subagent_exclusion_boundary,
         cc:doc_sdk_structured_output_format_annotation_not_enforced,
+        cc:doc_security_cli_shell_scan_runtime_boundary,
         cc:doc_security_patch_manual_apply_boundary,
         cc:doc_security_review_independence_nonblocking_defense_boundary,
         cc:doc_security_trust_center_compliance_reports,
