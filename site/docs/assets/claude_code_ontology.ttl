@@ -25907,6 +25907,111 @@
     rdfs:comment "The official hosting documentation states token cost usually exceeds container infrastructure cost by an order of magnitude or more. A minimally provisioned container runs roughly $0.05 per hour, while one long agent session can spend dollars in tokens. Per-session token accounting belongs to cost tracking; this entry separates infrastructure sizing from authoritative billing, which remains covered by the client-side estimate boundary." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_plugin_eval_case_fixture_context_block a :Capability ;
+    rdfs:label "Plugin eval fixture context block: case.yaml scaffold_script, history_file transcript and add_dirs seed repeatable case files and conversation state" ;
+    rdfs:comment "Official plugin-evals documentation: when a case needs more than a prompt, a case.yaml beside prompt.md carries a context block. scaffold_script names a Bash fixture script that runs as the user outside the agent sandbox and only when --scaffold is passed; history_file points to a .jsonl transcript continued as the next user turn; add_dirs lists fixture directories readable during the run. case.yaml also requires schema_version and name. Fixture setup keeps runs repeatable; project configuration written by the scaffold script is not loaded because runs are isolated." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_eval_mock_mcp_server_substitute_layout a :Tool ;
+    rdfs:label "Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant" ;
+    rdfs:comment "Official plugin-evals documentation: a plugin whose skills call MCP tools can be evaluated without the real service. One Markdown mock file per tool sits under evals/mocks/<server>/<tool>.md for the suite, or under a case-local mocks/ directory. Claude Code registers the substitute under the server's own name; a mocked tool answers from the file and is allowed without an --allow-tools grant, while a tool with no mock file is unavailable. The plugin's real MCP servers do not start unless a real-server flag is passed." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_eval_mock_expect_error_agent_type_input_assertion a :Capability ;
+    rdfs:label "Eval MCP mock controls: expect guards input, error:true returns a tool error, type:agent answers through the judge model under a four-times-max-turns shared budget" ;
+    rdfs:comment "Official plugin-evals documentation: a mock file's expect block guards the call input; a violating call aborts the run with score 0 and records why. error:true returns the body as a tool error instead of a normal answer. type:agent makes the judge model answer as the server from the body instructions. Agent mocks share one per-run budget of four times the case's max_turns; a call past that budget aborts the run with score 0. Mock files may substitute call input fields and referenced fixture file contents." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off a :Capability ;
+    rdfs:label "Eval real MCP server flags: --allow-real-servers starts un-mocked real processes while mocked tools still answer; --mocks off ignores mocks and starts every declared server" ;
+    rdfs:comment "Official plugin-evals documentation: --allow-real-servers starts the real process for each server that has no mock, keeping mocked tools answering from their files. --mocks off ignores the mocks/ directory entirely and starts every server the plugin declares. Either way real MCP processes run as the user outside the run sandbox, and their tools need a named --allow-tools grant; mocked MCP tools need no grant. Real-server selection is a test-isolation control, not a production deployment description." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted a :Skill ;
+    rdfs:label "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存" ;
+    rdfs:comment "官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_332_routine_editable_artifact_republish_without_ask a :PermissionBoundary ;
+    rdfs:label "定时或立即运行的例行任务可复用可编辑 Artifact 页面而不询问；公开制品、首次发布与删除仍需确认" ;
+    rdfs:comment "官方 changelog：scheduled 与 Run now 的例行任务可把数据保存到一个可编辑 Artifact 并重新发布该页面，无需再次询问；公开 Artifact、首次发布和删除仍会请求确认。边界：免询问只适用于例行任务上下文中的可编辑复用/重发布，不覆盖公开共享、首次发布或删除动作。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper a :SecurityBoundary ;
+    rdfs:label "Self-hosted session token: in-session wrapper decode-token checks signature and expiry only; issuer, audience and role must be compared explicitly" ;
+    rdfs:comment "Official self-hosted identity documentation: a wrapper script running inside the session can use the runner binary's self-hosted-runner decode-token subcommand instead of a JWT library. The subcommand reads the token from a positional argument, CLAUDE_CODE_SESSION_ACCESS_TOKEN, or piped stdin, strips the sk-ant-cc- prefix, verifies the signature against the published JWKS, checks expiry, and prints claims as JSON. It performs signature and expiry checks only; it does not check iss, aud, or ccr:role, so those claims must be read from the printed JSON and compared explicitly when the wrapper makes an authorization decision." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_auto_mode_classifier_config_scope_files a :SecurityBoundary ;
+    rdfs:label "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded" ;
+    rdfs:comment "Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier a :SecurityBoundary ;
+    rdfs:label "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction" ;
+    rdfs:comment "Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_model_input_filter a :Capability ;
+    rdfs:label "Agents SDK · Model Input Filter（模型调用前输入过滤回调）" ;
+    rdfs:comment "RunConfig.call_model_input_filter 在模型调用前编辑准备好的模型输入；回调接收当前代理、上下文与合并后的输入项（存在会话历史时已并入本轮），返回必填 input 为输入项列表的 ModelInputData；Runner 传入输入列表副本，回调可裁剪、替换或重排而不就地改动原始列表。使用会话时回调在历史加载并合并之后运行；使用服务端对话状态时，回调作用于下一次 Responses API 调用的准备载荷；典型用途为脱敏、裁剪过长历史或追加系统指引。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_error_handlers a :Capability ;
+    rdfs:label "Agents SDK · Run Error Handlers（运行错误处理器）" ;
+    rdfs:comment "Runner 各入口接受 error_handlers 字典，按错误类别注册处理器；受支持键为 max_turns、model_refusal 与 invalid_final_output；对应错误触发时可返回受控最终输出，而不是让运行以该错误直接结束。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:boundary_openai_trace_sensitive_data a :SecurityBoundary ;
+    rdfs:label "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）" ;
+    rdfs:comment "RunConfig.trace_include_sensitive_data 配置追踪中是否纳入潜在敏感数据，例如 LLM 与工具调用的输入和输出；是否包含由该运行配置开关决定，与追踪导出目标、workflow 名称和 trace id 等其他追踪配置项分开。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_settings_sandbox_path_prefix_resolution a :SecurityBoundary ;
+    rdfs:label "Sandbox filesystem rule path prefixes: / absolute, ~/ home, ./ project-root for project settings or ~/.claude for user settings" ;
+    rdfs:comment "Official settings-reference: paths in allowWrite, denyWrite, denyRead, allowRead and credentials.files resolve by prefix. A leading / denotes an absolute filesystem-root path; ~/ resolves relative to the home directory; ./ or no prefix resolves relative to the project root for project settings, or to ~/.claude for user settings. The prefix decides how a rule path matches a sandboxed command's filesystem access before any allow/deny decision." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_footer_badge_link_constraints a :SecurityBoundary ;
+    rdfs:label "Footer badge link constraints: locked template origin, 2048-char drop, scheme allowlist, 28-column label truncation, max five badges" ;
+    rdfs:comment "Official settings-reference: each footerLinksRegexes entry's URL, label and badge count are bounded. Captured values are URL-encoded and the constructed URL must share the template's literal origin; a capture may fill a path segment or query value but cannot change where the link points. Constructed URLs longer than 2048 characters are dropped. The scheme must be https, http, or a recognized editor/workspace deep-link scheme. The label defaults to the matched text and is truncated to 28 display columns; at most five badges render, and the oldest badge is displaced by newer matches." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_mask_entry_extract_decode_fields a :SecurityBoundary ;
+    rdfs:label "Mask entry fields: extract regex group-1 capture, decode, mutually exclusive; whole-content sentinel by default; macOS isolation denies before extract/decode" ;
+    rdfs:comment "Official settings-reference: a sandbox mask entry accepts optional extract and decode fields. Without extract or decode, Claude Code replaces the entire file content or environment value with one sentinel. extract is a regular expression with at least one capturing group and masks only the text captured by group 1 of each match, leaving the rest parseable; extract and decode cannot be combined on the same entry. On macOS with filesystem isolation on, Claude Code applies a mask entry as a deny rule before extract or decode runs." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:setting_voice_auto_submit a :Capability ;
+    rdfs:label "voice.autoSubmit hold 模式松开按键即提交提示词开关" ;
+    rdfs:comment "官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。" ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_marketplace_path_pattern_allowlist a :Capability ;
+    rdfs:label "pathPattern 文件系统市场来源正则白名单条目" ;
+    rdfs:comment "官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。" ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_ssh_host_command_start_directory a :IntegrationArtifact ;
+    rdfs:label "sshHostCommands 连接条目可选 startDirectory 启动目录字段" ;
+    rdfs:comment "官方 settings-reference：sshHostCommands 数组条目必填 id、name、command，可选 sshIdentityFile 与 startDirectory；Desktop 不把 command 当作 shell 语法解析，管道与变量不生效。startDirectory 用于指定该命令来源 SSH 连接的启动目录。条目只记录字段职责与可选性边界，不收录主机地址、身份文件内容或连接凭证。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_chrome_form_filling_workflow a :Skill ;
+    rdfs:label "Chrome 表单自动填写流程（Automate form filling workflow）" ;
+    rdfs:comment "官方 Chrome 文档示例：读取本地联系人表格（如 contacts.csv），逐行导航到 CRM 的 Add Contact 页面并填写姓名、邮箱、电话字段；流程属于浏览器数据录入自动化，站点权限与已登录会话边界沿用 Chrome 站点权限规则，不记录表单凭证或站点账号。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_chrome_data_extraction_workflow a :Skill ;
+    rdfs:label "Chrome 网页结构化数据抽取流程（Extract data from web pages workflow）" ;
+    rdfs:comment "官方 Chrome 文档示例：导航到商品列表页，逐项抽取名称、价格、可用性并整理为 CSV 等结构化结果；流程只描述页面读取与本地结构化整理，不包含绕过站点访问控制或保存未授权数据。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_chrome_multisite_workflow a :Skill ;
+    rdfs:label "Chrome 跨站点多标签协作流程（Run multi-site workflows workflow）" ;
+    rdfs:comment "官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57475,3 +57580,198 @@
 
 :doc_sdk_hosting_token_cost_dominates_container_infrastructure :integrates_with :doc_sdk_hosting_resources_1gib_ram_5gib_disk_1cpu_starting_floor ;
     :relationNote "container resource sizing sits alongside token-cost dominance" .
+
+:doc_plugin_eval_case_fixture_context_block :integrates_with :doc_plugin_eval_case_directory_prompt_grader_layout ;
+    :relationNote "case.yaml fixture context belongs to the eval case directory layout" .
+
+:doc_plugin_eval_case_fixture_context_block :integrates_with :doc_plugin_eval_suite_isolated_noneductive_session ;
+    :relationNote "fixture state seeds the fresh isolated non-interactive eval session" .
+
+:doc_plugin_eval_case_fixture_context_block :depends_on :feat_plugin_eval ;
+    :relationNote "fixture context block is a feature of the plugin eval runner" .
+
+:doc_plugin_eval_mock_mcp_server_substitute_layout :integrates_with :feat_plugin_eval ;
+    :relationNote "MCP substitute mocks are part of the plugin eval runner" .
+
+:doc_plugin_eval_mock_mcp_server_substitute_layout :integrates_with :doc_plugin_eval_case_fixture_context_block ;
+    :relationNote "mock files are case-level fixture resources alongside scaffold and history setup" .
+
+:doc_plugin_eval_mock_mcp_server_substitute_layout :connects_via :mcp_protocol ;
+    :relationNote "the substitute stands in for an MCP server connection" .
+
+:doc_plugin_eval_mock_expect_error_agent_type_input_assertion :integrates_with :doc_plugin_eval_mock_mcp_server_substitute_layout ;
+    :relationNote "expect/error/agent-type controls apply to the MCP mock file" .
+
+:doc_plugin_eval_mock_expect_error_agent_type_input_assertion :integrates_with :doc_plugin_eval_case_fixture_context_block ;
+    :relationNote "mock assertions share the repeatable case fixture model" .
+
+:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off :integrates_with :doc_plugin_eval_mock_mcp_server_substitute_layout ;
+    :relationNote "real-server flags determine which mocked substitute servers are bypassed" .
+
+:doc_plugin_eval_real_mcp_server_flags_allow_real_servers_mocks_off :depends_on :feat_plugin_eval ;
+    :relationNote "real-server flags are command options of the plugin eval runner" .
+
+:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :integrates_with :improve_synced_skill_short_name_menu_display ;
+    :relationNote "result note appears alongside claude.ai synced skill presentation" .
+
+:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :depends_on :tool_edit ;
+    :relationNote "Edit result reports account-sync persistence boundary" .
+
+:entry_2_1_332_synced_account_skills_folder_local_write_not_persisted :depends_on :tool_write ;
+    :relationNote "Write result reports account-sync persistence boundary" .
+
+:entry_2_1_332_routine_editable_artifact_republish_without_ask :depends_on :doc_routine_run_now_manage_list_update_cli ;
+    :relationNote "approval boundary applies to scheduled and Run now routine runs" .
+
+:entry_2_1_332_routine_editable_artifact_republish_without_ask :constrained_by :doc_artifact_viewer_editor_role_and_conflict_republish ;
+    :relationNote "editable republish stays within artifact viewer/editor role and republish conflict rules" .
+
+:entry_2_1_332_routine_editable_artifact_republish_without_ask :integrates_with :tool_artifact ;
+    :relationNote "routine run saves and republishes the artifact page through the Artifact tool" .
+
+:feat_vscode_hooks_dialog :integrates_with :hook_lifecycle ;
+    :relationNote "dialog exposes lifecycle hooks registered across settings sources" .
+
+:feat_vscode_hooks_dialog :depends_on :surface_vscode ;
+    :relationNote "Hooks dialog is a VS Code command-menu surface" .
+
+:class:Skill :instance_of :entry_2_1_332_synced_account_skills_folder_local_write_not_persisted ;
+    :relationNote "TBox class membership edge" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_332_routine_editable_artifact_republish_without_ask ;
+    :relationNote "TBox class membership edge" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :constrained_by :doc_self_hosted_session_token_verification_audience_role_expiry ;
+    :relationNote "wrapper decoder sits under the same prefix, signature, issuer, audience, role and expiry verification checklist" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :integrates_with :doc_self_hosted_session_access_token_jwt_identity_boundary ;
+    :relationNote "decode-token operates on the session access token presented as a bearer credential" .
+
+:doc_self_hosted_session_token_decode_token_session_wrapper :integrates_with :doc_self_hosted_session_token_claims_reference ;
+    :relationNote "issuer, audience and role decisions rely on claims printed after the decoder runs" .
+
+:doc_auto_mode_classifier_config_scope_files :constrained_by :cli_cmd_auto_mode_defaults ;
+    :relationNote "config scope applies to the auto-mode classifier defaults and effective configuration" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :settings_user ;
+    :relationNote "personal trusted infrastructure entries come from the developer user settings file" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :settings_managed ;
+    :relationNote "organization-wide trusted infrastructure entries come from managed settings" .
+
+:doc_auto_mode_classifier_config_scope_files :integrates_with :doc_settings_command_line_settings_session_override ;
+    :relationNote "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides" .
+
+:doc_auto_mode_classifier_config_scope_files :constrained_by :doc_auto_mode_trusted_infrastructure_boundary_slots ;
+    :relationNote "scope rules govern where trusted-infrastructure slots may be configured" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :constrained_by :setting_permissions_ask_rule_list ;
+    :relationNote "ask rules define the human checkpoint evaluated before the classifier" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :integrates_with :perm_rule_deny ;
+    :relationNote "deny rules block before the classifier and cannot be overridden by classifier intent" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :integrates_with :doc_sdk_permissions_page ;
+    :relationNote "rule ordering follows the SDK and CLI permissions evaluation flow" .
+
+:doc_auto_mode_ask_checkpoint_rule_order_before_classifier :constrained_by :doc_auto_mode_trusted_infrastructure_boundary_slots ;
+    :relationNote "checkpoint rules protect the same internal/external trust boundary modeled by autoMode.environment" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_model_input_filter ;
+    :relationNote "" .
+
+:cap_openai_agents_model_input_filter :integrates_with :cap_openai_agents_run_execution ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_error_handlers ;
+    :relationNote "" .
+
+:cap_openai_agents_error_handlers :integrates_with :cap_openai_agents_run_execution ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_trace_sensitive_data ;
+    :relationNote "" .
+
+:setting_sandbox_fs_allow_write :constrained_by :doc_settings_sandbox_path_prefix_resolution ;
+    :relationNote "allowWrite rule paths resolve by the documented prefix before write access is judged." .
+
+:setting_sandbox_credentials_files :constrained_by :doc_settings_sandbox_path_prefix_resolution ;
+    :relationNote "credentials.files rule paths resolve by the same prefix scheme as read/write filesystem rules." .
+
+:doc_settings_sandbox_path_prefix_resolution :integrates_with :settings_user ;
+    :relationNote "For user settings, a bare ./ or no prefix resolves to ~/.claude." .
+
+:doc_settings_sandbox_path_prefix_resolution :integrates_with :settings_project_shared ;
+    :relationNote "For project settings, a bare ./ or no prefix resolves relative to the project root." .
+
+:setting_footer_links_regexes :constrained_by :doc_footer_badge_link_constraints ;
+    :relationNote "Rendered footer badge links obey origin, length, scheme, label and count limits." .
+
+:setting_sandbox_credentials_files :constrained_by :doc_sandbox_mask_entry_extract_decode_fields ;
+    :relationNote "File mask entries use the extract/decode field semantics and default whole-content sentinel." .
+
+:setting_sandbox_credentials_env_vars :constrained_by :doc_sandbox_mask_entry_extract_decode_fields ;
+    :relationNote "Environment variable mask entries use the same extract/decode field semantics and whole-value sentinel default." .
+
+:doc_sandbox_mask_entry_extract_decode_fields :constrained_by :doc_sandbox_mask_credentials ;
+    :relationNote "Field-level masking semantics sit under the existing sandbox credential masking sentinel and proxy boundary." .
+
+:class:SecurityBoundary :instance_of :doc_settings_sandbox_path_prefix_resolution ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_footer_badge_link_constraints ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_mask_entry_extract_decode_fields ;
+    :relationNote "" .
+
+:setting_spinner_tips_override :integrates_with :settings_precedence ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_spinner_tips_override :integrates_with :setting_spinner_verbs ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:class:Capability :instance_of :setting_voice_auto_submit ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_voice_auto_submit :integrates_with :cap_voice_dictation ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_voice_auto_submit :integrates_with :setting_voice_enabled ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:class:Capability :instance_of :setting_marketplace_path_pattern_allowlist ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_marketplace_path_pattern_allowlist :integrates_with :plugin_marketplace ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_marketplace_path_pattern_allowlist :constrained_by :doc_setting_strict_known_marketplaces ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:class:IntegrationArtifact :instance_of :setting_ssh_host_command_start_directory ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_ssh_host_command_start_directory :integrates_with :setting_ssh_host_commands ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:setting_ssh_host_command_start_directory :integrates_with :setting_desktop_ssh_configs ;
+    :relationNote "official Claude Code settings-reference and desktop documentation" .
+
+:doc_chrome_form_filling_workflow :integrates_with :chrome_integration ;
+    :relationNote "official Claude Code chrome documentation" .
+
+:class:Skill :instance_of :doc_chrome_form_filling_workflow ;
+    :relationNote "official Claude Code chrome documentation" .
+
+:doc_chrome_data_extraction_workflow :integrates_with :chrome_integration ;
+    :relationNote "official Claude Code chrome documentation" .
+
+:class:Skill :instance_of :doc_chrome_data_extraction_workflow ;
+    :relationNote "official Claude Code chrome documentation" .
+
+:doc_chrome_multisite_workflow :integrates_with :chrome_integration ;
+    :relationNote "official Claude Code chrome documentation" .
+
+:class:Skill :instance_of :doc_chrome_multisite_workflow ;
+    :relationNote "official Claude Code chrome documentation" .

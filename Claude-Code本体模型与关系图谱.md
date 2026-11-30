@@ -5212,6 +5212,9 @@
 | setting_voice_auto_submit | 核心能力 | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official-doc-derived | 官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。 |
 | setting_marketplace_path_pattern_allowlist | 核心能力 | pathPattern 文件系统市场来源正则白名单条目 | official-doc-derived | 官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。 |
 | setting_ssh_host_command_start_directory | IntegrationArtifact | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official-doc-derived | 官方 settings-reference：sshHostCommands 数组条目必填 id、name、command，可选 sshIdentityFile 与 startDirectory；Desktop 不把 command 当作 shell 语法解析，管道与变量不生效。startDirectory 用于指定该命令来源 SSH 连接的启动目录。条目只记录字段职责与可选性边界，不收录主机地址、身份文件内容或连接凭证。 |
+| doc_chrome_form_filling_workflow | Skill | Chrome 表单自动填写流程（Automate form filling workflow） | official-public-docs-derived | 官方 Chrome 文档示例：读取本地联系人表格（如 contacts.csv），逐行导航到 CRM 的 Add Contact 页面并填写姓名、邮箱、电话字段；流程属于浏览器数据录入自动化，站点权限与已登录会话边界沿用 Chrome 站点权限规则，不记录表单凭证或站点账号。 |
+| doc_chrome_data_extraction_workflow | Skill | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official-public-docs-derived | 官方 Chrome 文档示例：导航到商品列表页，逐项抽取名称、价格、可用性并整理为 CSV 等结构化结果；流程只描述页面读取与本地结构化整理，不包含绕过站点访问控制或保存未授权数据。 |
+| doc_chrome_multisite_workflow | Skill | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official-public-docs-derived | 官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15799,6 +15802,12 @@
 | class:IntegrationArtifact | instance_of | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official Claude Code settings-reference and desktop documentation |
 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | official Claude Code settings-reference and desktop documentation |
 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshConfigs distributes shared Desktop SSH connections to a team | official Claude Code settings-reference and desktop documentation |
+| Chrome 表单自动填写流程（Automate form filling workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | instance_of | Chrome 表单自动填写流程（Automate form filling workflow） | official Claude Code chrome documentation |
+| Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | instance_of | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official Claude Code chrome documentation |
+| Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | instance_of | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official Claude Code chrome documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

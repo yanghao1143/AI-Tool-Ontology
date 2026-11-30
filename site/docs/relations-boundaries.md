@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5191** 个实例、**10582** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5194** 个实例、**10588** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4218,6 +4218,9 @@
 | skill_frontmatter_yaml_parse_coercion_rules | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | official-public-docs-derived | Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded. |
 | skill_frontmatter_inert_spec_fields_metadata_map | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | official-public-docs-derived | Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields. |
 | entry_2_1_332_synced_account_skills_folder_local_write_not_persisted | 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | official-public-docs-derived | 官方 changelog：写入或编辑同步到 claude.ai 的 account-skills 文件夹内文件时，工具结果会说明该改动没有保存到账号，并给出保存到账号的路径。边界：本地文件系统改动不等于账号侧同步持久化；账号技能同步、组织开关与权限规则仍是独立边界。 |
+| doc_chrome_form_filling_workflow | Chrome 表单自动填写流程（Automate form filling workflow） | official-public-docs-derived | 官方 Chrome 文档示例：读取本地联系人表格（如 contacts.csv），逐行导航到 CRM 的 Add Contact 页面并填写姓名、邮箱、电话字段；流程属于浏览器数据录入自动化，站点权限与已登录会话边界沿用 Chrome 站点权限规则，不记录表单凭证或站点账号。 |
+| doc_chrome_data_extraction_workflow | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official-public-docs-derived | 官方 Chrome 文档示例：导航到商品列表页，逐项抽取名称、价格、可用性并整理为 CSV 等结构化结果；流程只描述页面读取与本地结构化整理，不包含绕过站点访问控制或保存未授权数据。 |
+| doc_chrome_multisite_workflow | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official-public-docs-derived | 官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。 |
 
 ## Surface
 
@@ -15321,6 +15324,12 @@
 | class:IntegrationArtifact | 归类为 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | official Claude Code settings-reference and desktop documentation |
 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshHostCommands 命令来源主机的 Desktop SSH 连接清单 | official Claude Code settings-reference and desktop documentation |
 | sshHostCommands 连接条目可选 startDirectory 启动目录字段 | 集成 | sshConfigs distributes shared Desktop SSH connections to a team | official Claude Code settings-reference and desktop documentation |
+| Chrome 表单自动填写流程（Automate form filling workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | 归类为 | Chrome 表单自动填写流程（Automate form filling workflow） | official Claude Code chrome documentation |
+| Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | 归类为 | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official Claude Code chrome documentation |
+| Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
+| class:Skill | 归类为 | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official Claude Code chrome documentation |
 
 ## 边界规则
 
