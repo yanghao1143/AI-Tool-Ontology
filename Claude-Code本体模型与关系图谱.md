@@ -5272,6 +5272,9 @@
 | doc_sdk_ts_informational_message | 代理 SDK | SDKInformationalMessage: generic loop text status banner | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKInformationalMessage has type system and subtype informational. It carries warnings, notices and other non-error status lines, plus hook feedback such as a UserPromptSubmit hook block reason. Content renders as plaintext at the reported level; the settings_not_in_effect tag marks skipped or unloaded app/user/project/local settings. |
 | skill_simplify_command | Skill | /simplify bundled cleanup and reuse skill | official-doc-derived | 官方命令参考：/simplify 评审已修改代码的清理机会并应用修复；四个评审代理并行覆盖复用既有 helper、简化、效率与抽象层级是否合适；不查找正确性 bug，正确性问题用 /code-review；可传入路径或 PR 引用限定目标。 |
 | skill_dataviz_command | Skill | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
+| chan_qwen_code_im_repo_channels | Channel | Qwen Code 消息与代码托管频道 | open-source-cli-agent-project-verify-repository | Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。 |
+| boundary_qwen_code_channel_pairing | 安全与许可边界 | Qwen Code 频道配对与白名单边界 | boundary-or-capability-derived | senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。 |
+| cap_qwen_code_channel_session_scope | 核心能力 | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16017,6 +16020,15 @@
 | class:Skill | instance_of | /dataviz bundled chart and dashboard design skill |  |
 | /simplify bundled cleanup and reuse skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
 | /dataviz bundled chart and dashboard design skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
+| class:Channel | instance_of | Qwen Code 消息与代码托管频道 |  |
+| class:SecurityBoundary | instance_of | Qwen Code 频道配对与白名单边界 |  |
+| class:Capability | instance_of | Qwen Code 频道会话作用域 |  |
+| Qwen Code CLI（开源编程代理终端） | 经由协议连通 | Qwen Code 消息与代码托管频道 |  |
+| Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code 频道配对与白名单边界 |  |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code 频道会话作用域 |  |
+| Qwen Code 消息与代码托管频道 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
+| Qwen Code 频道配对与白名单边界 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
+| Qwen Code 频道会话作用域 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
