@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5364** 个实例、**10983** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5371** 个实例、**11000** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -71,6 +71,9 @@
 | product_openai_codex_security | OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | mixed-product-verify-official-terms | Codex Security 用于发现、调查并修复代码漏洞：可在 Codex 会话中使用安全工作流，也可通过 @openai/codex-security CLI、TypeScript SDK 和自动化/GitHub Action 扫描仓库、选定路径或 Git 变更，校验候选发现、生成补丁并验证修复。 |
 | product_qwenpaw | QwenPaw Personal AI Assistant (AgentScope) | apache-2.0-open-source-repository-verify-license | QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。 |
 | product_gemini_api_cli | Gemini API CLI (`gemini-api`) | official-open-source-repository-verify-apache-2-0 | Stateless official CLI binary for shell-access coding agents, assistant tools and scripts. It exposes Gemini text/reasoning models, multimodal file analysis, image/audio/music/video generation and managed-agent runs through standard shell commands, with dry-run request validation, structured JSON/TOON output and background managed-agent interaction IDs. Each invocation runs independently; the calling agent supplies context. This API helper CLI is distinct from the interactive Gemini CLI coding agent. |
+| product_openagentpack | OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | apache-2.0-open-source-repository-verify-license | Official Model Studio open-source control plane for managed AI agents: one `agents.yaml` or directory project declares model, instructions, tools, skills, environment, files and credential references; the CLI runs validate → plan → apply, supports drift recovery and provider portability, and includes a TypeScript SDK. Bailian is one documented provider alongside other supported providers. |
+| product_openagentkit | OpenAgentKit Managed-Agent Application Delivery Kit | apache-2.0-open-source-repository-verify-license | Official Model Studio delivery kit for Managed Agent applications: self-hosted plaza web/H5 experience, admin console, Kit Server, reusable chat UI components, session runtime, React hooks and development skills. It exposes streaming messages, history, attachments, tool approvals, multi-agent cards, files and usage/quota management. |
+| product_openwork | OpenWork Local-First ModelStudio Agent Desktop Application | apache-2.0-open-source-repository-verify-license | Official ModelStudio local-first desktop application for AI agent workflows: multi-session management, local project workspaces, agent conversation and tool-call visibility, code execution and debugging, file/artifact preview, MCP and external tool connections, reusable skills, automated workflows and permission-mode controls for macOS, Windows and Linux. |
 
 ## 代理 SDK
 
@@ -3303,6 +3306,10 @@
 | repo_adk_web_github | google/adk-web official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the ADK Web built-in developer UI. The README describes it as the ADK web interface used to develop and debug agents; the root LICENSE identifies Apache-2.0. The repository is a client-side development surface source and does not imply production hosting qualification beyond the ADK documentation. |
 | repo_gemini_skills_github | google-gemini/gemini-skills official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public GitHub organization repository containing reusable Gemini API, SDK and model-interaction skill packs. The README lists Gemini API development, Gemini API CLI, Live API and Omni Flash skills and describes installation into supported coding assistants; the root LICENSE identifies Apache-2.0. The README's unsupported-project disclaimer does not change the public repository Apache license record. |
 | repo_adk_docs_github | google/adk-docs official ADK documentation source repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance. |
+| repo_openagentpack_github | modelstudioai/OpenAgentPack Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenAgentPack: declarative agent assets, Git/YAML review workflow, Terraform-style state and plan/apply, project Build/Publish snapshots, Playground session preview, provider adapters and the TypeScript SDK. |
+| repo_openagentkit_github | modelstudioai/OpenAgentKit Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenAgentKit, including web experience app, admin console, Kit Server, chat UI components, protocol/SDK session packages, developer skills, architecture/protocol documentation and examples. |
+| repo_openwork_github | modelstudioai/openwork Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenWork, the desktop workspace around an agent runtime: sessions, project context, file previews, permission confirmation, external data sources, tool connections, skills and long-running task management. |
+| repo_modelstudio_cmaas_github | dashscope/dashscope-confidential-maas Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official Confidential Model as a Service (CMaaS) solution repository for Model Studio: attested TEE inference with secure channels, remote attestation and verified software provenance. It includes the Go client SDK, session manager, reference CLI, OpenAI-compatible and Anthropic-compatible proxies and an offline transparency-report audit tool. |
 
 ## Channel
 
@@ -15879,6 +15886,23 @@
 | class:APISurface | 归类为 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） |  |
 | OpenAI | 提供 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | OpenAI 历史上提供 Videos API 接入面；接口已于 2026-09-24 停用。 |
 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | 集成 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | Videos API 由 Sora 2 托管视频模型族完成渲染；接口面与模型权重授权分开标注。 |
+| Product | 归类为 | OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/OpenAgentPack Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | Alibaba Model Studio ecosystem official product entry. |
+| OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | documented_by | modelstudioai/OpenAgentPack Official GitHub Repository | Product is documented by its official source repository. |
+| modelstudioai/OpenAgentPack Official GitHub Repository | documented_by | OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | Repository documentation supports the official product entry. |
+| Product | 归类为 | OpenAgentKit Managed-Agent Application Delivery Kit | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/OpenAgentKit Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | OpenAgentKit Managed-Agent Application Delivery Kit | Alibaba Model Studio ecosystem official product entry. |
+| OpenAgentKit Managed-Agent Application Delivery Kit | documented_by | modelstudioai/OpenAgentKit Official GitHub Repository | Product is documented by its official source repository. |
+| modelstudioai/OpenAgentKit Official GitHub Repository | documented_by | OpenAgentKit Managed-Agent Application Delivery Kit | Repository documentation supports the official product entry. |
+| Product | 归类为 | OpenWork Local-First ModelStudio Agent Desktop Application | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/openwork Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | OpenWork Local-First ModelStudio Agent Desktop Application | Alibaba Model Studio ecosystem official product entry. |
+| OpenWork Local-First ModelStudio Agent Desktop Application | documented_by | modelstudioai/openwork Official GitHub Repository | Product is documented by its official source repository. |
+| modelstudioai/openwork Official GitHub Repository | documented_by | OpenWork Local-First ModelStudio Agent Desktop Application | Repository documentation supports the official product entry. |
+| RepositoryArtifact | 归类为 | dashscope/dashscope-confidential-maas Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-confidential-maas Official GitHub Repository | Alibaba Model Studio official confidential inference solution repository. |
 
 ## 边界规则
 
