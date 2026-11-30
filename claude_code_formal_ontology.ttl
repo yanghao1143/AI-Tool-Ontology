@@ -22451,6 +22451,70 @@ cc:env_bs_as_ctrl_backspace a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_cc_byoc_enable_datadog a cc:PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关" ;
+    rdfs:comment "自托管环境默认关闭；置位后允许向 browser-intake-us5-datadoghq.com:443 上传 Anthropic 错误报告。属遥测出站边界，开关默认关闭。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "遥测错误上报出站边界开关" ;
+    cc:rel_constrained_by cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_disable_artifact a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关" ;
+    rdfs:comment "在 runner 上置位后，无论组织设置如何均保持产物工具禁用；影响会话内插件安装相关的产物注册表网络访问。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 产物工具强制禁用" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_disable_nonessential_traffic a cc:PermissionBoundary ;
+    rdfs:label "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关" ;
+    rdfs:comment "会话环境置位后，Claude Code 不提供内置 gh，且会话无 gh GitHub API 访问；用于压缩非必要内置工具与网络出站。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "非必要内置工具与网络出站抑制边界" ;
+    cc:rel_constrained_by cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_environment_kind a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入" ;
+    rdfs:comment "自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "环境类型注入到自托管 runner 子进程" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_mcp_startup_wait_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒" ;
+    rdfs:comment "Runner 环境中 MCP 服务器启动等待时长配置；不改变等待覆盖的服务器集合；需 Claude Code v2.1.274 或更高版本。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "MCP 启动等待时间窗配置" ;
+    cc:rel_integrates_with cc:mcp_managed_config ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_mcp_config a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径" ;
+    rdfs:comment "指向 CLAUDE_CONFIG_DIR 内由控制平面下发的 MCP 服务器配置文件；wrapper 重建子进程环境时需保留该路径指向的配置。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "远程下发 MCP 配置文件位置" ;
+    cc:rel_integrates_with cc:mcp_managed_config ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_session_id a cc:Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式）" ;
+    rdfs:comment "远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_depends_on "远程会话标识，对应 runner 会话 ID" ;
+    cc:rel_depends_on cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_remote_session_uuid a cc:Session ;
+    rdfs:label "CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式" ;
+    rdfs:comment "同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_depends_on "会话 ID 的 UUID 规范形式" ;
+    cc:rel_depends_on cc:session_checkpoint ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:env_ccr_force_bundle a cc:Capability ;
     rdfs:label "CCR_FORCE_BUNDLE：claude --cloud 强制打包上传本地仓库" ;
     rdfs:comment "CCR_FORCE_BUNDLE=1 强制 claude --cloud 打包并上传本地仓库，而不是从远程仓库克隆；条目记录云会话仓库获取方式选择，不收录上传凭证、压缩内部结构或远端进程。" ;
@@ -24130,6 +24194,22 @@ cc:env_runner_correlation_id a cc:Session ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:env_runner_fetch_depth a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度" ;
+    rdfs:comment "Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner Git 克隆抓取深度" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_runner_repo_ref a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_REPO_REF Runner 检出引用" ;
+    rdfs:comment "按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner 检出的 Git 引用" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:env_runner_session_uuid a cc:Session ;
     rdfs:label "CLAUDE_RUNNER_SESSION_UUID 自托管 Runner 会话 UUID 注入" ;
     rdfs:comment "官方 changelog：自托管 runner 会话与其检出目录同时设置该会话 UUID；用于 runner 会话标识与关联。边界：标识变量，不携带凭证内容。" ;
@@ -24145,6 +24225,14 @@ cc:env_runner_spawn_reason a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_runner_use_git_proxy a cc:Capability ;
+    rdfs:label "CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关" ;
+    rdfs:comment "置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "Runner Git 服务代理请求开关" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
 cc:env_script_caps a cc:Capability ;
     rdfs:label "CLAUDE_CODE_SCRIPT_CAPS 每会话脚本调用次数上限" ;
@@ -53436,13 +53524,6 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
-cc:mcp_managed_config a cc:Capability ;
-    rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
-    rdfs:comment "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
     rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
@@ -53562,6 +53643,13 @@ cc:feat_gateway_store_timeout a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:mcp_managed_config a cc:Capability ;
+    rdfs:label "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单" ;
+    rdfs:comment "组织集中下发固定服务器集：managedMcpServers 提供服务器，allowedMcpServers 与 deniedMcpServers 限制可连范围；被阻断服务器有对应可见提示" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:product_gemini_cli a cc:CodingAgent ;
     rdfs:label "Gemini CLI" ;
@@ -54478,38 +54566,12 @@ cc:ci_code_review_service a cc:CIIntegration ;
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_connects_via cc:selfhost_environment_group ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
     rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
-
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:APISurface a owl:Class ;
     rdfs:label "接入面" ;
@@ -54554,6 +54616,19 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
+
 cc:surface_desktop a cc:Surface ;
     rdfs:label "桌面应用" ;
     rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
@@ -54583,6 +54658,19 @@ cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_connects_via cc:selfhost_environment_group ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -56998,6 +57086,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_332_windows_startup_stability_fix,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
+        cc:env_cc_byoc_enable_datadog,
+        cc:env_cc_disable_nonessential_traffic,
         cc:env_disable_permission_prompt_notify_hooks,
         cc:env_force_hyperlink_terminal_fallback,
         cc:fix_artifact_attached_file_approval_cloud_remote_control,
@@ -57682,6 +57772,8 @@ cc:Session a owl:Class ;
         cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
         cc:entry_2_1_332_worktree_rules_files_second_send,
         cc:env_bridge_session_id,
+        cc:env_cc_remote_session_id,
+        cc:env_cc_remote_session_uuid,
         cc:env_claude_code_child_session_nested_detection,
         cc:env_claudecode_subprocess_marker,
         cc:env_exit_after_stop_delay,
@@ -59286,6 +59378,10 @@ cc:Capability a owl:Class ;
         cc:env_bg_tasks_report_running,
         cc:env_bs_as_ctrl_backspace,
         cc:env_byte_stream_idle_timeout_ms,
+        cc:env_cc_disable_artifact,
+        cc:env_cc_environment_kind,
+        cc:env_cc_mcp_startup_wait_ms,
+        cc:env_cc_remote_mcp_config,
         cc:env_ccr_force_bundle,
         cc:env_checkpoint_disable_file_checkpointing,
         cc:env_claude_code_auto_compact_window,
@@ -59469,6 +59565,9 @@ cc:Capability a owl:Class ;
         cc:env_resume_shows_cut_off_calls,
         cc:env_retry_watchdog_max_wait_ms,
         cc:env_retry_watchdog_usage_limit_recheck_ms,
+        cc:env_runner_fetch_depth,
+        cc:env_runner_repo_ref,
+        cc:env_runner_use_git_proxy,
         cc:env_script_caps,
         cc:env_scroll_speed,
         cc:env_send_feedback,
