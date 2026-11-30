@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5254** 个实例、**10749** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5255** 个实例、**10751** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2974,6 +2974,7 @@
 | doc_plugin_url_marketplace_relative_source_refused | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official-public-document | 官方插件市场排障文档：用户通过 `https://example.com/marketplace.json` URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；`./plugins/my-plugin` 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。 |
 | security_gateway_device_user_code_brute_force_resistance | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | official-public-docs-derived | Official Claude apps gateway deployment documentation: the RFC 8628 device-grant user code is an 8-character code from a 20-character alphabet (20^8 combinations) and expires after 10 minutes. The gateway applies per-IP rate limits to device-grant endpoints; the limits cover the sign-in flow only, not inference. This entry records the public brute-force resistance boundary alongside the existing gateway service and PostgreSQL device-grant/rate-limit store. |
 | boundary_qwen_code_channel_pairing | Qwen Code 频道配对与白名单边界 | boundary-or-capability-derived | senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。 |
+| boundary_cloud_bundle_sensitive_file_uncommitted_exclusion | 云会话打包上传敏感文件未提交改动排除边界 | official-doc-derived | macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。 |
 
 ## 模型与托管服务
 
@@ -15544,6 +15545,8 @@
 | Qwen Code 消息与代码托管频道 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
 | Qwen Code 频道配对与白名单边界 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
 | Qwen Code 频道会话作用域 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
+| class:SecurityBoundary | 归类为 | 云会话打包上传敏感文件未提交改动排除边界 |  |
+| 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | 受边界约束 | 云会话打包上传敏感文件未提交改动排除边界 | cloud local repository bundle sensitive-file exclusion |
 
 ## 边界规则
 
