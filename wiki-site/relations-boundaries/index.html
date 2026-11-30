@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5238</strong> 个实例、<strong>10700</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5245</strong> 个实例、<strong>10722</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16306,6 +16306,18 @@
 <td>official-documentation-capability</td>
 <td>Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。</td>
 </tr>
+<tr>
+<td>cap_adk_evaluation_criteria</td>
+<td>ADK evaluation criteria and metrics</td>
+<td>official-documentation-capability</td>
+<td>ADK 评估标准覆盖工具轨迹、响应匹配、Vertex 连贯性、LLM 语义评判、rubric 质量、幻觉与安全性、多轮任务成功度、轨迹与工具使用质量，并补充工具调用次数、模型调用次数、Token 用量与调用时长等运行指标。</td>
+</tr>
+<tr>
+<td>cap_adk_live_voice_architectures</td>
+<td>ADK Live voice architecture: speech-to-speech and cascade</td>
+<td>official-documentation-capability</td>
+<td>ADK Live 提供两种语音架构：Speech-to-speech 由单一原生音频模型经 Gemini Live API 端到端处理语音输入、推理与输出；Cascade 顺序串联 STT、文本推理 LLM 与 TTS，便于在合成前检查或修改文本。两种架构复用同一 ADK 运行时的会话循环、请求队列、事件流、工具、回调与工作流。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18676,6 +18688,30 @@
 <td>GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护</td>
 <td>official-public-changelog</td>
 <td>Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure.</td>
+</tr>
+<tr>
+<td>doc_plugin_marketplace_missing_manifest_file</td>
+<td>Marketplace clone/download missing <code>.claude-plugin/marketplace.json</code>; add fails until owner places the manifest or publisher exposes the exact source</td>
+<td>official-public-document</td>
+<td>官方插件市场排障文档：Claude Code 克隆或下载市场后，若预期路径内没有 <code>.claude-plugin/marketplace.json</code>，添加命令会报告 Marketplace file not found。默认位置为仓库根目录 <code>.claude-plugin/marketplace.json</code>；市场所有者需把清单放到预期位置后重新添加，外部使用者则应向发布者索取实际发布的来源。条目记录清单缺失位置与排障边界，不收录私有仓库内容。</td>
+</tr>
+<tr>
+<td>doc_plugin_marketplace_ssh_host_key_unknown</td>
+<td>SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL</td>
+<td>official-public-document</td>
+<td>官方插件市场排障文档：经 SSH 添加市场时，未连接过的主机因主机密钥未接受而克隆失败；主机密钥变更时错误指向需要移除旧密钥。Claude Code 以 StrictHostKeyChecking=yes 克隆，不会自动接受指纹；先在终端连接接受指纹后重试，公开仓库也可改用 HTTPS URL 避开 SSH。条目记录主机密钥确认边界，不记录私钥、已知主机文件内容或绕过主机校验的步骤。</td>
+</tr>
+<tr>
+<td>doc_plugin_root_windows_git_bash_path_separator</td>
+<td>Windows Git Bash plugin hooks receive <code>${CLAUDE_PLUGIN_ROOT}</code> with forward slashes; scripts needing backslashes must use exec form or PowerShell shell</td>
+<td>official-public-document</td>
+<td>官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 <code>${CLAUDE_PLUGIN_ROOT}</code> 为 <code>C:/Users/...</code> 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。</td>
+</tr>
+<tr>
+<td>doc_plugin_url_marketplace_relative_source_refused</td>
+<td>URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory</td>
+<td>official-public-document</td>
+<td>官方插件市场排障文档：用户通过 <code>https://example.com/marketplace.json</code> URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；<code>./plugins/my-plugin</code> 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。</td>
 </tr>
 </tbody>
 </table>
@@ -93580,6 +93616,138 @@
 <td>暴露接入面</td>
 <td>Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)</td>
 <td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Marketplace clone/download missing <code>.claude-plugin/marketplace.json</code>; add fails until owner places the manifest or publisher exposes the exact source</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>Marketplace clone/download missing <code>.claude-plugin/marketplace.json</code>; add fails until owner places the manifest or publisher exposes the exact source</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>受边界约束</td>
+<td>Marketplace clone/download missing <code>.claude-plugin/marketplace.json</code>; add fails until owner places the manifest or publisher exposes the exact source</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL</td>
+<td>集成</td>
+<td>插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>受边界约束</td>
+<td>SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Windows Git Bash plugin hooks receive <code>${CLAUDE_PLUGIN_ROOT}</code> with forward slashes; scripts needing backslashes must use exec form or PowerShell shell</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>Windows Git Bash plugin hooks receive <code>${CLAUDE_PLUGIN_ROOT}</code> with forward slashes; scripts needing backslashes must use exec form or PowerShell shell</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>Windows Git Bash plugin hooks receive <code>${CLAUDE_PLUGIN_ROOT}</code> with forward slashes; scripts needing backslashes must use exec form or PowerShell shell</td>
+<td>集成</td>
+<td>Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory</td>
+<td>集成</td>
+<td>Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>受边界约束</td>
+<td>URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Seed-managed marketplace from <code>CLAUDE_CODE_PLUGIN_SEED_DIR</code> is read-only; bulk update skips it and content changes require the seed-image maintainer</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>Seed-managed marketplace from <code>CLAUDE_CODE_PLUGIN_SEED_DIR</code> is read-only; bulk update skips it and content changes require the seed-image maintainer</td>
+<td>集成</td>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>Seed-managed marketplace from <code>CLAUDE_CODE_PLUGIN_SEED_DIR</code> is read-only; bulk update skips it and content changes require the seed-image maintainer</td>
+<td>集成</td>
+<td>CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>插件市场 marketplace.json 目录仓库</td>
+<td>受边界约束</td>
+<td>Seed-managed marketplace from <code>CLAUDE_CODE_PLUGIN_SEED_DIR</code> is read-only; bulk update skips it and content changes require the seed-image maintainer</td>
+<td>official Claude Code plugin troubleshooting documentation</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>ADK evaluation criteria and metrics</td>
+<td>TBox class membership; official public ADK documentation.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK evaluation criteria and metrics</td>
+<td>ADK framework exposes this documented capability.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>ADK Live voice architecture: speech-to-speech and cascade</td>
+<td>TBox class membership; official public ADK documentation.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK Live voice architecture: speech-to-speech and cascade</td>
+<td>ADK framework exposes this documented capability.</td>
 </tr>
 </tbody>
 </table>

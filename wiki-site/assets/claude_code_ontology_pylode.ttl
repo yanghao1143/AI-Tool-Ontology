@@ -31594,6 +31594,27 @@ cc:sdk_todos_track a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_task .
 
+cc:security_gateway_device_user_code_brute_force_resistance a cc:SecurityBoundary ;
+    rdfs:label "Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit" ;
+    rdfs:comment "Official Claude apps gateway deployment documentation: the RFC 8628 device-grant user code is an 8-character code from a 20-character alphabet (20^8 combinations) and expires after 10 minutes. The gateway applies per-IP rate limits to device-grant endpoints; the limits cover the sign-in flow only, not inference. This entry records the public brute-force resistance boundary alongside the existing gateway service and PostgreSQL device-grant/rate-limit store." ;
+    cc:attribute_concept "gateway-device-user-code-brute-force-resistance" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "claude-apps-gateway-deploy" ;
+    cc:attribute_protocol "RFC 8628 device grant" ;
+    cc:attribute_rate_limit_scope "per-IP device-grant endpoints; sign-in flow only, not inference" ;
+    cc:attribute_user_code_alphabet_size "20" ;
+    cc:attribute_user_code_combinations "20^8" ;
+    cc:attribute_user_code_length "8" ;
+    cc:attribute_user_code_ttl_minutes "10" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "The authentication flow remains inside the existing permission/sandbox boundary; this entry does not relax gateway trust." ;
+    cc:note_integrates_with "Anchored to the self-hosted Claude apps gateway service; the boundary applies to its device-grant sign-in flow.",
+        "Device grants and sign-in rate-limit counters persist in the required gateway PostgreSQL store." ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:cli_cmd_gateway,
+        cc:doc_gateway_required_postgres_store ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy" .
+
 cc:security_gitlab_token_family_secret_redaction a cc:SecurityBoundary ;
     rdfs:label "GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护" ;
     rdfs:comment "Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure." ;
@@ -37276,14 +37297,6 @@ cc:doc_gateway_required_oidc_config a cc:Capability ;
     rdfs:label "Gateway required OIDC block: issuer, OAuth client and optional email/group restrictions" ;
     rdfs:comment "The oidc block connects the identity provider and decides who may sign in. issuer and client_id are required; client_secret is omitted only with private_key_jwt authentication. allowed_email_domains and allowed_groups restrict sign-in independently." ;
     cc:attribute_section "oidc" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
-cc:doc_gateway_required_postgres_store a cc:Capability ;
-    rdfs:label "Gateway required PostgreSQL store holds device grants and rate-limit counters" ;
-    rdfs:comment "The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections." ;
-    cc:attribute_section "store" ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
@@ -45735,6 +45748,14 @@ cc:doc_gateway_required_listen_config a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
+cc:doc_gateway_required_postgres_store a cc:Capability ;
+    rdfs:label "Gateway required PostgreSQL store holds device grants and rate-limit counters" ;
+    rdfs:comment "The store section uses PostgreSQL to persist device grants and rate-limit counters across gateway restarts. It is one of the five required gateway.yaml sections." ;
+    cc:attribute_section "store" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_spend_limit_admin_api a cc:Capability ;
     rdfs:label "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序" ;
     rdfs:comment "网关通过 admin: 块在 /v1/organizations/spend_limits 提供 Admin API；限额不写在 gateway.yaml，而由 POST 按 {scope, amount, period} 创建或替换。scope 为 user（OIDC sub）、rbac_group（IdP 组）或 organization；amount 为美分整数字符串，null 表示不限额，0 为零限额阻断全部请求；period 为 daily/weekly/monthly，各周期独立强制。超限请求返回 429、error.type billing_error、x-should-retry: false 并带 retry-after。有效限额按用户覆盖、组最严限制、组织默认、不限额顺序解析；admin.group_limit_mode: max 可翻转多组平局裁决为最宽松。" ;
@@ -51388,22 +51409,6 @@ cc:chan_claude_slack a cc:Channel ;
         cc:entry_2_1_281_slack_file_scan_outage_retry,
         cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix .
 
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
-
 cc:feat_gateway_store_timeout a cc:Capability ;
     rdfs:label "网关 Postgres 连接超时 store.connect_timeout_seconds" ;
     rdfs:comment "Claude apps 网关配置项：延长 Postgres 连接超时，默认 5 秒；数据库不可达时启动错误指向 store.postgres_url 与已配置超时" ;
@@ -51508,6 +51513,22 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
+
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
 
 cc:doc_otel_signal_exporters a cc:Capability ;
     rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
@@ -55819,6 +55840,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:sdk_third_party_claude_login_terms_boundary,
         cc:sdk_third_party_login_terms_boundary,
         cc:sec_cloud_self_hosted_isolation_responsibility_split,
+        cc:security_gateway_device_user_code_brute_force_resistance,
         cc:security_gitlab_token_family_secret_redaction,
         cc:selfhost_environment_secret,
         cc:setting_deep_link_registration_disabled,

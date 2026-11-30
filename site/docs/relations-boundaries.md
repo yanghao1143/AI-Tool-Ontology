@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5245** 个实例、**10722** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5246** 个实例、**10726** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2968,6 +2968,7 @@
 | doc_plugin_marketplace_ssh_host_key_unknown | SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL | official-public-document | 官方插件市场排障文档：经 SSH 添加市场时，未连接过的主机因主机密钥未接受而克隆失败；主机密钥变更时错误指向需要移除旧密钥。Claude Code 以 StrictHostKeyChecking=yes 克隆，不会自动接受指纹；先在终端连接接受指纹后重试，公开仓库也可改用 HTTPS URL 避开 SSH。条目记录主机密钥确认边界，不记录私钥、已知主机文件内容或绕过主机校验的步骤。 |
 | doc_plugin_root_windows_git_bash_path_separator | Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | official-public-document | 官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 `${CLAUDE_PLUGIN_ROOT}` 为 `C:/Users/...` 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。 |
 | doc_plugin_url_marketplace_relative_source_refused | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official-public-document | 官方插件市场排障文档：用户通过 `https://example.com/marketplace.json` URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；`./plugins/my-plugin` 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。 |
+| security_gateway_device_user_code_brute_force_resistance | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | official-public-docs-derived | Official Claude apps gateway deployment documentation: the RFC 8628 device-grant user code is an 8-character code from a 20-character alphabet (20^8 combinations) and expires after 10 minutes. The gateway applies per-IP rate limits to device-grant endpoints; the limits cover the sign-in flow only, not inference. This entry records the public brute-force resistance boundary alongside the existing gateway service and PostgreSQL device-grant/rate-limit store. |
 
 ## 模型与托管服务
 
@@ -15508,6 +15509,10 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK evaluation criteria and metrics | ADK framework exposes this documented capability. |
 | class:Capability | 归类为 | ADK Live voice architecture: speech-to-speech and cascade | TBox class membership; official public ADK documentation. |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Live voice architecture: speech-to-speech and cascade | ADK framework exposes this documented capability. |
+| Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | 集成 | claude gateway 自托管 Claude apps 网关服务 | Anchored to the self-hosted Claude apps gateway service; the boundary applies to its device-grant sign-in flow. |
+| Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | 集成 | Gateway required PostgreSQL store holds device grants and rate-limit counters | Device grants and sign-in rate-limit counters persist in the required gateway PostgreSQL store. |
+| Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | 受边界约束 | 权限与沙箱边界 | The authentication flow remains inside the existing permission/sandbox boundary; this entry does not relax gateway trust. |
+| SecurityBoundary | 归类为 | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit |  |
 
 ## 边界规则
 
