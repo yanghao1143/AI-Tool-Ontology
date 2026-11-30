@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5257** 个实例、**10757** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5259** 个实例、**10761** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3218,6 +3218,7 @@
 | repo_qwen_agentworld_github | QwenLM/Qwen-AgentWorld Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-AgentWorld 是 Qwen-AgentWorld-35B-A3B 模型与 AgentWorldBench 发布材料的官方 GitHub 仓库；正式 ABox 只挂载模型与仓库制品，评测数据集留在候选层。 |
 | repo_qwen_live_delivery_plugin_github | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。 |
 | repo_gemini_cli_action_github | google-github-actions/run-gemini-cli Official GitHub Repository | official-open-source-repository-verify-apache-2-0 | run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。 |
+| repo_modelstudio_cli_github | modelstudioai/cli Official GitHub Repository | apache-2.0-open-source-repository-verify-license | modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。 |
 
 ## Channel
 
@@ -15555,6 +15556,10 @@
 | Google AI / Gemini | 提供 | google-github-actions/run-gemini-cli Official GitHub Repository |  |
 | class:CIIntegration | 归类为 | google-github-actions/run-gemini-cli GitHub Action | TBox classification edge |
 | class:RepositoryArtifact | 归类为 | google-github-actions/run-gemini-cli Official GitHub Repository | TBox classification edge |
+| CodingAgent | 归类为 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/cli Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | Alibaba Model Studio offers the official Bailian CLI. |
+| Bailian CLI（Model Studio / DashScope 官方命令行代理） | documented_by | modelstudioai/cli Official GitHub Repository | CLI product is documented by its official source repository. |
 
 ## 边界规则
 
