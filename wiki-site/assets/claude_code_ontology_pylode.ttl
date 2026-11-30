@@ -34433,6 +34433,7 @@ cc:vendor_alibaba a cc:Vendor ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_offers "",
         "AgentScope 开源多代理框架与 Runtime",
+        "Alibaba Model Studio offers the official Bailian CLI.",
         "Alibaba offers the official DashScope C# client SDK",
         "Alibaba offers the official Model Studio realtime Go SDK",
         "Alibaba 提供 Qwen Code 开源 CLI 编程代理",
@@ -34470,6 +34471,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen_series,
         cc:model_qwen_vl_family,
         cc:model_qwq32b_open_weights,
+        cc:product_bailian_cli,
         cc:product_model_studio,
         cc:product_qwen_code_cli,
         cc:repo_agentscope_github,
@@ -34684,6 +34686,7 @@ cc:vendor_google a cc:Vendor ;
         cc:product_gemini_app,
         cc:product_gemini_cli,
         cc:product_notebooklm,
+        cc:repo_gemini_cli_action_github,
         cc:sdk_impl_genai_csharp,
         cc:sdk_impl_genai_go,
         cc:sdk_impl_genai_java,
@@ -35364,6 +35367,17 @@ cc:boundary_adk_guardrails a cc:SecurityBoundary ;
     cc:attribute_framework "ADK" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://adk.dev/safety/" .
+
+cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
+    rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
+    rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
+    cc:attribute_excluded_file_patterns "['.env', '*.tfvars', 'id_rsa', '*.pem']" ;
+    cc:attribute_excluded_platforms "['macOS', 'Linux', 'WSL']" ;
+    cc:attribute_force_bundle_env "CCR_FORCE_BUNDLE=1" ;
+    cc:attribute_git_filter_managed_files "Git LFS and other git-filter-managed files are left out of the bundle" ;
+    cc:attribute_native_windows_behavior "uncommitted tracked changes upload as-is regardless of file name; stash or revert before cloud session" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web" .
 
 cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     rdfs:label "Codex CLI 本地执行与外发数据边界" ;
@@ -36179,6 +36193,23 @@ cc:checkpoint_midturn_message_no_snapshot a cc:Session ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
 
+cc:ci_gemini_cli_action a cc:CIIntegration ;
+    rdfs:label "google-github-actions/run-gemini-cli GitHub Action" ;
+    rdfs:comment "官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_integration_kind "GitHub Action" ;
+    cc:attribute_organization "google-github-actions" ;
+    cc:attribute_repository "run-gemini-cli" ;
+    cc:attribute_runtime_scope "仓库工作流；GEMINI_API_KEY 以 GitHub Secret 配置，仓库本体不承载凭证" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_bundles "" ;
+    cc:note_documented_by "" ;
+    cc:rel_bundles cc:repo_gemini_cli_action_github ;
+    cc:rel_documented_by cc:repo_gemini_cli_action_github ;
+    cc:source "https://github.com/google-github-actions/run-gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md" .
+
 cc:ci_mode_interactive a cc:CIIntegration ;
     rdfs:label "Action 交互模式（@claude 触发短语）" ;
     rdfs:comment "工作流未提供 prompt 输入时，Claude 等待 issue/PR 评论、PR review 或 issue 标题正文中的触发短语（默认 @claude）后响应；结果以评论发布" ;
@@ -36916,7 +36947,9 @@ cc:doc_cloud_web_quickstart_session a cc:Session ;
     cc:attribute_plan_eligibility "Pro, Max, Ultra, Team plans; Enterprise premium seats or Chat + Claude Code seats" ;
     cc:attribute_runtime "isolated cloud VM, Anthropic-managed by default" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "cloud local repository bundle sensitive-file exclusion" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion ;
     cc:rel_integrates_with cc:glossary_cloud_session ;
     cc:source "https://code.claude.com/docs/en/web-quickstart.md" .
 
@@ -43365,6 +43398,22 @@ cc:product_antigravity a cc:Product ;
     cc:rel_implements cc:sdk_impl_antigravity ;
     cc:source "https://antigravity.google/docs/home?app=antigravity" .
 
+cc:product_bailian_cli a cc:CodingAgent ;
+    rdfs:label "Bailian CLI（Model Studio / DashScope 官方命令行代理）" ;
+    rdfs:comment "Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。" ;
+    cc:attribute_cloud_boundary "CLI source license is separate from Model Studio DashScope cloud API terms, billing and permissions." ;
+    cc:attribute_npm_package "bailian-cli" ;
+    cc:attribute_product_forms "['Terminal CLI', 'Agent-oriented structured tool calls']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "modelstudioai/cli" ;
+    cc:attribute_runtime "Node.js >=18.17" ;
+    cc:attribute_vendor "Alibaba Cloud Model Studio" ;
+    cc:licenseStatus "apache-2.0-open-source-cli-source-cloud-service-terms-separate" ;
+    cc:note_documented_by "CLI product is documented by its official source repository." ;
+    cc:rel_documented_by cc:repo_modelstudio_cli_github ;
+    cc:source "https://github.com/modelstudioai/cli",
+        "https://help.aliyun.com/en/model-studio/cli/overview" .
+
 cc:product_chatgpt_business a cc:Product ;
     rdfs:label "ChatGPT Business（原 Team）团队工作区" ;
     rdfs:comment "ChatGPT Business 是面向 2 人以上团队的自助式工作区计划，分 Standard 与 Premium 席位；提供集中计费、成员/角色管理、用量可见性与额度控制，按席位访问 ChatGPT、ChatGPT Work 与 Codex。" ;
@@ -43601,6 +43650,18 @@ cc:repo_genai_python a cc:RepositoryArtifact ;
     cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
     cc:source "http://googleapis.github.io/python-genai/",
         "https://ai.google.dev/gemini-api/docs/libraries" .
+
+cc:repo_modelstudio_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "modelstudioai/cli Official GitHub Repository" ;
+    rdfs:comment "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_organization "modelstudioai" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "cli" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:source "https://github.com/modelstudioai/cli",
+        "https://help.aliyun.com/en/model-studio/cli/overview" .
 
 cc:repo_openai_agents_js a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-agents-js 官方代码仓库" ;
@@ -48984,6 +49045,19 @@ cc:repo_claude_code a cc:RepositoryArtifact ;
     cc:licenseStatus "public-repo-proprietary-license" ;
     cc:source "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
 
+cc:repo_gemini_cli_action_github a cc:RepositoryArtifact ;
+    rdfs:label "google-github-actions/run-gemini-cli Official GitHub Repository" ;
+    rdfs:comment "run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license_spdx_metadata "Apache-2.0" ;
+    cc:attribute_organization "google-github-actions" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "run-gemini-cli" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:source "https://github.com/google-github-actions/run-gemini-cli",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/LICENSE",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md" .
+
 cc:repo_qwen25_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen2.5 Official GitHub Repository" ;
     rdfs:comment "QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。" ;
@@ -51562,7 +51636,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "Gemini CLI exposes the documented Google authentication entry methods." ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface",
         "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
-    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
+    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
+        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
     cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
     cc:rel_bundles cc:repo_gemini_cli_github,
         cc:tool_gemini_memory,
@@ -51579,7 +51654,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:tool_gemini_cli_tools_api ;
     cc:rel_exposes_surface cc:surface_cloud_shell,
         cc:surface_gemini_ide_companion ;
-    cc:rel_integrates_with cc:surface_gemini_code_assist ;
+    cc:rel_integrates_with cc:ci_gemini_cli_action,
+        cc:surface_gemini_code_assist ;
     cc:rel_serves_backend_for cc:model_gemini_series ;
     cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
@@ -52101,30 +52177,6 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
-cc:CodingAgent a owl:Class ;
-    rdfs:label "编程代理" ;
-    cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
-        cc:doc_context_window_subagent_isolates_large_reads,
-        cc:doc_pr_steward_agent,
-        cc:doc_pr_steward_troubleshooting_start_conditions,
-        cc:doc_steward_excluded_users_author_filter,
-        cc:doc_steward_repository_start_option_modes,
-        cc:doc_steward_spend_cap_and_monthly_limit_pause,
-        cc:doc_team_subagent_definition_reuse_scope,
-        cc:doc_tool_web_fetch_subagent_model_and_disable,
-        cc:fix_code_mode_subagent_ten_minute_script_stall,
-        cc:fix_explore_subagent_inherit_unrecognized_proxy_model,
-        cc:improve_subagent_auto_mode_end_on_report_handback,
-        cc:product_amazon_q_agent,
-        cc:product_cline_agent,
-        cc:product_continue_assistant,
-        cc:product_copilot_cli,
-        cc:product_cursor_agent,
-        cc:product_devin_agent,
-        cc:product_gemini_cli,
-        cc:product_openai_codex,
-        cc:product_qwen_code_cli .
-
 cc:Vendor a owl:Class ;
     rdfs:label "提供方" ;
     cc:rel_instance_of cc:vendor_alibaba,
@@ -52174,6 +52226,31 @@ cc:tool_monitor a cc:Tool ;
         cc:improvement_list_scrollbar_arrows_fullscreen,
         cc:improvement_monitor_event_rows_printed_output_not_description ;
     cc:rel_integrates_with cc:tool_shell .
+
+cc:CodingAgent a owl:Class ;
+    rdfs:label "编程代理" ;
+    cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
+        cc:doc_context_window_subagent_isolates_large_reads,
+        cc:doc_pr_steward_agent,
+        cc:doc_pr_steward_troubleshooting_start_conditions,
+        cc:doc_steward_excluded_users_author_filter,
+        cc:doc_steward_repository_start_option_modes,
+        cc:doc_steward_spend_cap_and_monthly_limit_pause,
+        cc:doc_team_subagent_definition_reuse_scope,
+        cc:doc_tool_web_fetch_subagent_model_and_disable,
+        cc:fix_code_mode_subagent_ten_minute_script_stall,
+        cc:fix_explore_subagent_inherit_unrecognized_proxy_model,
+        cc:improve_subagent_auto_mode_end_on_report_handback,
+        cc:product_amazon_q_agent,
+        cc:product_bailian_cli,
+        cc:product_cline_agent,
+        cc:product_continue_assistant,
+        cc:product_copilot_cli,
+        cc:product_cursor_agent,
+        cc:product_devin_agent,
+        cc:product_gemini_cli,
+        cc:product_openai_codex,
+        cc:product_qwen_code_cli .
 
 cc:feat_third_party_provider a cc:Capability ;
     rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
@@ -52894,91 +52971,6 @@ cc:plugin_bundle a cc:Plugin ;
         cc:hook_lifecycle,
         cc:skill_workflow .
 
-cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库与分发制品" ;
-    cc:rel_instance_of cc:doc_action_examples_directory,
-        cc:doc_claude_approvals_policy_file,
-        cc:doc_claude_dir_file_reference,
-        cc:doc_directory_project_files_committed_shared_home_files_personal,
-        cc:doc_mcp_mcp_json_direct_edit,
-        cc:doc_sandbox_runtime_package,
-        cc:doc_sdk_examples_minimal_demo_repository,
-        cc:doc_sdk_migration_python_package_name,
-        cc:doc_sdk_migration_typescript_package_name,
-        cc:doc_sdk_session_store_key_value_adapter,
-        cc:doc_sdk_session_store_object_store_adapter,
-        cc:doc_sdk_session_store_reference_example_locations,
-        cc:doc_sdk_session_store_relational_document_adapter,
-        cc:fix_git_subdir_plugin_old_git_cache,
-        cc:fix_npm_updater_native_binary_placeholder_stub,
-        cc:fix_plugin_ssh_git_ssh_command,
-        cc:install_homebrew,
-        cc:install_linux_pkg_manager,
-        cc:install_native_script,
-        cc:install_winget,
-        cc:npm_claude_code,
-        cc:repo_adk_go,
-        cc:repo_adk_java,
-        cc:repo_adk_js,
-        cc:repo_adk_kotlin,
-        cc:repo_adk_python,
-        cc:repo_agentscope_github,
-        cc:repo_claude_code,
-        cc:repo_dashscope_sdk_java_github,
-        cc:repo_dashscope_sdk_nodejs_github,
-        cc:repo_dashscope_sdk_python_github,
-        cc:repo_gemini_cli_github,
-        cc:repo_genai_dotnet,
-        cc:repo_genai_go,
-        cc:repo_genai_java,
-        cc:repo_genai_js,
-        cc:repo_genai_python,
-        cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python,
-        cc:repo_openai_cli,
-        cc:repo_openai_codex,
-        cc:repo_openai_cookbook,
-        cc:repo_openai_dotnet,
-        cc:repo_openai_go,
-        cc:repo_openai_java,
-        cc:repo_openai_node,
-        cc:repo_openai_openapi,
-        cc:repo_openai_python,
-        cc:repo_openai_ruby,
-        cc:repo_openai_tiktoken,
-        cc:repo_qwen25_coder_github,
-        cc:repo_qwen25_github,
-        cc:repo_qwen25_omni_github,
-        cc:repo_qwen25_vl_github,
-        cc:repo_qwen38_flash_next_github,
-        cc:repo_qwen38_github,
-        cc:repo_qwen3_asr_github,
-        cc:repo_qwen3_asr_toolkit_github,
-        cc:repo_qwen3_coder_github,
-        cc:repo_qwen3_embedding_github,
-        cc:repo_qwen3_github,
-        cc:repo_qwen3_omni_github,
-        cc:repo_qwen3_tts_github,
-        cc:repo_qwen3_vl_embedding_github,
-        cc:repo_qwen3_vl_github,
-        cc:repo_qwen3guard_github,
-        cc:repo_qwen_agent_github,
-        cc:repo_qwen_agentworld_github,
-        cc:repo_qwen_audio_github,
-        cc:repo_qwen_code_action_github,
-        cc:repo_qwen_code_github,
-        cc:repo_qwen_cookbook_github,
-        cc:repo_qwen_github,
-        cc:repo_qwen_huggingface,
-        cc:repo_qwen_image_21_github,
-        cc:repo_qwen_image_github,
-        cc:repo_qwen_live_delivery_plugin_github,
-        cc:repo_qwen_mm_plugins_github,
-        cc:repo_qwen_modelscope,
-        cc:repo_qwen_open_computer_use_github,
-        cc:repo_qwq32b_github,
-        cc:team_inbox_file .
-
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
     rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
@@ -53069,6 +53061,93 @@ cc:claude_code_cli a cc:Product ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
+
+cc:RepositoryArtifact a owl:Class ;
+    rdfs:label "仓库与分发制品" ;
+    cc:rel_instance_of cc:doc_action_examples_directory,
+        cc:doc_claude_approvals_policy_file,
+        cc:doc_claude_dir_file_reference,
+        cc:doc_directory_project_files_committed_shared_home_files_personal,
+        cc:doc_mcp_mcp_json_direct_edit,
+        cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
+        cc:doc_sdk_migration_python_package_name,
+        cc:doc_sdk_migration_typescript_package_name,
+        cc:doc_sdk_session_store_key_value_adapter,
+        cc:doc_sdk_session_store_object_store_adapter,
+        cc:doc_sdk_session_store_reference_example_locations,
+        cc:doc_sdk_session_store_relational_document_adapter,
+        cc:fix_git_subdir_plugin_old_git_cache,
+        cc:fix_npm_updater_native_binary_placeholder_stub,
+        cc:fix_plugin_ssh_git_ssh_command,
+        cc:install_homebrew,
+        cc:install_linux_pkg_manager,
+        cc:install_native_script,
+        cc:install_winget,
+        cc:npm_claude_code,
+        cc:repo_adk_go,
+        cc:repo_adk_java,
+        cc:repo_adk_js,
+        cc:repo_adk_kotlin,
+        cc:repo_adk_python,
+        cc:repo_agentscope_github,
+        cc:repo_claude_code,
+        cc:repo_dashscope_sdk_java_github,
+        cc:repo_dashscope_sdk_nodejs_github,
+        cc:repo_dashscope_sdk_python_github,
+        cc:repo_gemini_cli_action_github,
+        cc:repo_gemini_cli_github,
+        cc:repo_genai_dotnet,
+        cc:repo_genai_go,
+        cc:repo_genai_java,
+        cc:repo_genai_js,
+        cc:repo_genai_python,
+        cc:repo_modelstudio_cli_github,
+        cc:repo_openai_agents_js,
+        cc:repo_openai_agents_python,
+        cc:repo_openai_cli,
+        cc:repo_openai_codex,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_dotnet,
+        cc:repo_openai_go,
+        cc:repo_openai_java,
+        cc:repo_openai_node,
+        cc:repo_openai_openapi,
+        cc:repo_openai_python,
+        cc:repo_openai_ruby,
+        cc:repo_openai_tiktoken,
+        cc:repo_qwen25_coder_github,
+        cc:repo_qwen25_github,
+        cc:repo_qwen25_omni_github,
+        cc:repo_qwen25_vl_github,
+        cc:repo_qwen38_flash_next_github,
+        cc:repo_qwen38_github,
+        cc:repo_qwen3_asr_github,
+        cc:repo_qwen3_asr_toolkit_github,
+        cc:repo_qwen3_coder_github,
+        cc:repo_qwen3_embedding_github,
+        cc:repo_qwen3_github,
+        cc:repo_qwen3_omni_github,
+        cc:repo_qwen3_tts_github,
+        cc:repo_qwen3_vl_embedding_github,
+        cc:repo_qwen3_vl_github,
+        cc:repo_qwen3guard_github,
+        cc:repo_qwen_agent_github,
+        cc:repo_qwen_agentworld_github,
+        cc:repo_qwen_audio_github,
+        cc:repo_qwen_code_action_github,
+        cc:repo_qwen_code_github,
+        cc:repo_qwen_cookbook_github,
+        cc:repo_qwen_github,
+        cc:repo_qwen_huggingface,
+        cc:repo_qwen_image_21_github,
+        cc:repo_qwen_image_github,
+        cc:repo_qwen_live_delivery_plugin_github,
+        cc:repo_qwen_mm_plugins_github,
+        cc:repo_qwen_modelscope,
+        cc:repo_qwen_open_computer_use_github,
+        cc:repo_qwq32b_github,
+        cc:team_inbox_file .
 
 cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
@@ -53406,6 +53485,7 @@ cc:CIIntegration a owl:Class ;
         cc:approvals_policy_consumes_review_result,
         cc:ci_action_params,
         cc:ci_code_review_service,
+        cc:ci_gemini_cli_action,
         cc:ci_gitlab_pipeline,
         cc:ci_mode_automation,
         cc:ci_mode_interactive,
@@ -55621,6 +55701,7 @@ cc:Session a owl:Class ;
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,

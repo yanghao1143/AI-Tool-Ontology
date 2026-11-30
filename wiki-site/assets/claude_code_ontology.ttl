@@ -26400,6 +26400,31 @@
     rdfs:comment "sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。" ;
     :licenseStatus "official-documentation-capability" .
 
+:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a :SecurityBoundary ;
+    rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
+    rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
+    :licenseStatus "official-doc-derived" .
+
+:ci_gemini_cli_action a :CIIntegration ;
+    rdfs:label "google-github-actions/run-gemini-cli GitHub Action" ;
+    rdfs:comment "官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
+:repo_gemini_cli_action_github a :RepositoryArtifact ;
+    rdfs:label "google-github-actions/run-gemini-cli Official GitHub Repository" ;
+    rdfs:comment "run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。" ;
+    :licenseStatus "official-open-source-repository-verify-apache-2-0" .
+
+:product_bailian_cli a :CodingAgent ;
+    rdfs:label "Bailian CLI（Model Studio / DashScope 官方命令行代理）" ;
+    rdfs:comment "Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。" ;
+    :licenseStatus "apache-2.0-open-source-cli-source-cloud-service-terms-separate" .
+
+:repo_modelstudio_cli_github a :RepositoryArtifact ;
+    rdfs:label "modelstudioai/cli Official GitHub Repository" ;
+    rdfs:comment "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。" ;
+    :licenseStatus "apache-2.0-open-source-repository-verify-license" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -58646,3 +58671,39 @@
 
 :cap_qwen_code_channel_session_scope :documented_by :repo_qwen_code_github ;
     :relationNote "" .
+
+:class:SecurityBoundary :instance_of :boundary_cloud_bundle_sensitive_file_uncommitted_exclusion ;
+    :relationNote "" .
+
+:doc_cloud_web_quickstart_session :constrained_by :boundary_cloud_bundle_sensitive_file_uncommitted_exclusion ;
+    :relationNote "cloud local repository bundle sensitive-file exclusion" .
+
+:product_gemini_cli :integrates_with :ci_gemini_cli_action ;
+    :relationNote "GitHub Action 在仓库流水线中调用 Gemini CLI。" .
+
+:ci_gemini_cli_action :bundles :repo_gemini_cli_action_github ;
+    :relationNote "" .
+
+:ci_gemini_cli_action :documented_by :repo_gemini_cli_action_github ;
+    :relationNote "" .
+
+:vendor_google :offers :repo_gemini_cli_action_github ;
+    :relationNote "" .
+
+:class:CIIntegration :instance_of :ci_gemini_cli_action ;
+    :relationNote "TBox classification edge" .
+
+:class:RepositoryArtifact :instance_of :repo_gemini_cli_action_github ;
+    :relationNote "TBox classification edge" .
+
+:class:CodingAgent :instance_of :product_bailian_cli ;
+    :relationNote "TBox classification edge" .
+
+:class:RepositoryArtifact :instance_of :repo_modelstudio_cli_github ;
+    :relationNote "TBox classification edge" .
+
+:vendor_alibaba :offers :product_bailian_cli ;
+    :relationNote "Alibaba Model Studio offers the official Bailian CLI." .
+
+:product_bailian_cli :documented_by :repo_modelstudio_cli_github ;
+    :relationNote "CLI product is documented by its official source repository." .

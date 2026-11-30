@@ -74181,6 +74181,113 @@
         ],
         "legacy_scope": "thread"
       }
+    },
+    {
+      "id": "boundary_cloud_bundle_sensitive_file_uncommitted_exclusion",
+      "class": "SecurityBoundary",
+      "label": "云会话打包上传敏感文件未提交改动排除边界",
+      "license_status": "official-doc-derived",
+      "summary": "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-code-on-the-web"
+      ],
+      "attributes": {
+        "excluded_platforms": [
+          "macOS",
+          "Linux",
+          "WSL"
+        ],
+        "excluded_file_patterns": [
+          ".env",
+          "*.tfvars",
+          "id_rsa",
+          "*.pem"
+        ],
+        "git_filter_managed_files": "Git LFS and other git-filter-managed files are left out of the bundle",
+        "native_windows_behavior": "uncommitted tracked changes upload as-is regardless of file name; stash or revert before cloud session",
+        "force_bundle_env": "CCR_FORCE_BUNDLE=1"
+      }
+    },
+    {
+      "id": "ci_gemini_cli_action",
+      "class": "CIIntegration",
+      "label": "google-github-actions/run-gemini-cli GitHub Action",
+      "license_status": "apache-2.0-verify-repository-license",
+      "summary": "官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。",
+      "sources": [
+        "https://github.com/google-github-actions/run-gemini-cli",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md",
+        "https://google-gemini.github.io/gemini-cli/"
+      ],
+      "attributes": {
+        "host": "GitHub",
+        "organization": "google-github-actions",
+        "repository": "run-gemini-cli",
+        "integration_kind": "GitHub Action",
+        "runtime_scope": "仓库工作流；GEMINI_API_KEY 以 GitHub Secret 配置，仓库本体不承载凭证"
+      }
+    },
+    {
+      "id": "repo_gemini_cli_action_github",
+      "class": "RepositoryArtifact",
+      "label": "google-github-actions/run-gemini-cli Official GitHub Repository",
+      "license_status": "official-open-source-repository-verify-apache-2-0",
+      "summary": "run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。",
+      "sources": [
+        "https://github.com/google-github-actions/run-gemini-cli",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/LICENSE",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md"
+      ],
+      "attributes": {
+        "host": "GitHub",
+        "organization": "google-github-actions",
+        "repository": "run-gemini-cli",
+        "license_spdx_metadata": "Apache-2.0",
+        "region": "international"
+      }
+    },
+    {
+      "id": "product_bailian_cli",
+      "class": "CodingAgent",
+      "label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "license_status": "apache-2.0-open-source-cli-source-cloud-service-terms-separate",
+      "permissions": "CLI 源码许可证以官方 GitHub 仓库 Apache-2.0 LICENSE 与 package.json 为准；Model Studio / DashScope API Key、计费、模型权限与商业服务条款另计，开源许可证不等同于云端 API 服务条款。",
+      "summary": "Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。",
+      "sources": [
+        "https://help.aliyun.com/en/model-studio/cli/overview",
+        "https://github.com/modelstudioai/cli"
+      ],
+      "attributes": {
+        "region": "international",
+        "vendor": "Alibaba Cloud Model Studio",
+        "product_forms": [
+          "Terminal CLI",
+          "Agent-oriented structured tool calls"
+        ],
+        "runtime": "Node.js >=18.17",
+        "npm_package": "bailian-cli",
+        "repository": "modelstudioai/cli",
+        "cloud_boundary": "CLI source license is separate from Model Studio DashScope cloud API terms, billing and permissions."
+      }
+    },
+    {
+      "id": "repo_modelstudio_cli_github",
+      "class": "RepositoryArtifact",
+      "label": "modelstudioai/cli Official GitHub Repository",
+      "license_status": "apache-2.0-open-source-repository-verify-license",
+      "permissions": "仓库 README、LICENSE、package.json 与依赖声明以官方 GitHub 仓库为准；CLI 连接的 Model Studio / DashScope 商业模型服务条款、API Key 与计费边界不在开源仓库许可证范围内。",
+      "summary": "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。",
+      "sources": [
+        "https://help.aliyun.com/en/model-studio/cli/overview",
+        "https://github.com/modelstudioai/cli"
+      ],
+      "attributes": {
+        "host": "GitHub",
+        "organization": "modelstudioai",
+        "repository": "cli",
+        "region": "international",
+        "license": "Apache-2.0"
+      }
     }
   ],
   "relations": [
@@ -170936,6 +171043,114 @@
       "target_id": "repo_qwen_code_github",
       "target_label": "QwenLM/qwen-code Official GitHub Repository",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_cloud_bundle_sensitive_file_uncommitted_exclusion",
+      "target_label": "云会话打包上传敏感文件未提交改动排除边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_cloud_web_quickstart_session",
+      "source_label": "云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_cloud_bundle_sensitive_file_uncommitted_exclusion",
+      "target_label": "云会话打包上传敏感文件未提交改动排除边界",
+      "channel_or_note": "cloud local repository bundle sensitive-file exclusion"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_gemini_cli_action",
+      "target_label": "google-github-actions/run-gemini-cli GitHub Action",
+      "channel_or_note": "GitHub Action 在仓库流水线中调用 Gemini CLI。"
+    },
+    {
+      "source_id": "ci_gemini_cli_action",
+      "source_label": "google-github-actions/run-gemini-cli GitHub Action",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_gemini_cli_action_github",
+      "target_label": "google-github-actions/run-gemini-cli Official GitHub Repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "ci_gemini_cli_action",
+      "source_label": "google-github-actions/run-gemini-cli GitHub Action",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_action_github",
+      "target_label": "google-github-actions/run-gemini-cli Official GitHub Repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_google",
+      "source_label": "Google AI / Gemini",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "repo_gemini_cli_action_github",
+      "target_label": "google-github-actions/run-gemini-cli Official GitHub Repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "ci_gemini_cli_action",
+      "target_label": "google-github-actions/run-gemini-cli GitHub Action",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "source_label": "class:RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "repo_gemini_cli_action_github",
+      "target_label": "google-github-actions/run-gemini-cli Official GitHub Repository",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:CodingAgent",
+      "source_label": "CodingAgent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "product_bailian_cli",
+      "target_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "source_label": "RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "repo_modelstudio_cli_github",
+      "target_label": "modelstudioai/cli Official GitHub Repository",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "product_bailian_cli",
+      "target_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "channel_or_note": "Alibaba Model Studio offers the official Bailian CLI."
+    },
+    {
+      "source_id": "product_bailian_cli",
+      "source_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_modelstudio_cli_github",
+      "target_label": "modelstudioai/cli Official GitHub Repository",
+      "channel_or_note": "CLI product is documented by its official source repository."
     }
   ],
   "boundaries": [
