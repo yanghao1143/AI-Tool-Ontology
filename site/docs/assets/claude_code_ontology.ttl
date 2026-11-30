@@ -27095,6 +27095,51 @@
     rdfs:comment "QwenAudio/SenseVoice 是 SenseVoice 语音理解基础模型官方 GitHub 仓库，覆盖 ASR、语种识别（LID）、情绪识别（SER）与音频事件检测（AED）；模型侧仓库，通用推理框架与部署服务由 FunASR 仓库承载。" ;
     :licenseStatus "mit-verify-repository-license" .
 
+:cli_flag_bg_background a :Session ;
+    rdfs:label "--bg / --background 后台会话派发标志" ;
+    rdfs:comment "Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules." ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
+:cli_flag_enable_auto_mode_removed a :Capability ;
+    rdfs:label "--enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动" ;
+    rdfs:comment "Official CLI reference: --enable-auto-mode was removed in v2.1.111. Auto mode now lives in the Shift+Tab cycle by default; use --permission-mode auto to start in it. The entry records the retired flag and its successor boundary; it does not retain a live enable/disable auto-mode switch." ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
+:setting_vscode_initial_permission_mode a :PermissionBoundary ;
+    rdfs:label "claudeCode.initialPermissionMode VS Code 用户设置的会话初始权限模式" ;
+    rdfs:comment "官方权限模式文档：VS Code 用户设置 claudeCode.initialPermissionMode 固定新会话起始权限模式，取值 default、manual、acceptEdits、plan、bypassPermissions；不接受 auto，进入 Auto 需留空并在模式指示器选择。边界：VS Code 会话不读取项目 .claude/settings.json 与 .claude/settings.local.json；该设置位于 VS Code 用户设置层级。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_self_hosted_runner_managed_git_ssl_cainfo a :Capability ;
+    rdfs:label "Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理" ;
+    rdfs:comment "官方自托管部署文档：Runner 会话使用 Anthropic 托管 Git 时，GIT_SSL_CAINFO 指定 PEM CA 文件；Runner 自身克隆不读取该变量而校验会话级证书文件，会话内 Git 得到 http.sslCAInfo 与 http.<url>.sslCAInfo 配置，checkout 与 post-session 钩子继承原变量。边界：条目只记录证书信任配置位置与范围，不收录内部证书内容或密钥；需 Claude Code v2.1.283 及以上。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_self_hosted_runner_managed_git_ssl_no_verify a :Capability ;
+    rdfs:label "Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界" ;
+    rdfs:comment "官方自托管部署文档：GIT_SSL_NO_VERIFY 在重新签名代理后不能绕过托管 Git 校验；Runner 自身克隆仍校验 presented 证书，会话内 Git 得到 http.sslVerify=false，同时 http.<url>.sslVerify=true 保持托管 Git 校验开启，checkout/post-session 钩子仅在会话使用托管 Git 仓库时继承对应配置。边界：不收录关闭校验后的内部实现；只记录校验开关作用域。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_self_hosted_runner_pids_max_process_thread_limit a :Capability ;
+    rdfs:label "Runner pids.max cgroup 进程与线程数上限配置" ;
+    rdfs:comment "官方自托管部署文档：pids.max 保存 cgroup 进程/线程数上限；Kubernetes 下由 kubelet podPidsLimit 配置（Pod 规范不可设置），Docker 用 --pids-limit 或 Compose pids_limit，systemd 用 TasksMax，Shell/服务侧用 ulimit -u。达到上限内核拒绝新进程与线程（EAGAIN），命令、构建与测试可能失败。边界：记录各宿主位置与共享范围，不描述内部调度算法。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_self_hosted_runner_shutdown_stop_timeout_grace_period a :Capability ;
+    rdfs:label "Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period" ;
+    rdfs:comment "官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cli_flag_remote_control a :Session ;
+    rdfs:label "`--remote-control` / `--rc`：交互式会话启用 Remote Control 标志" ;
+    rdfs:comment "官方 CLI reference：`claude --remote-control \"My Project\"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。" ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
+:cli_flag_remote_deprecated_alias a :Session ;
+    rdfs:label "`--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式）" ;
+    rdfs:comment "官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。" ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -60247,3 +60292,78 @@
 
 :vendor_alibaba :offers :repo_qwenaudio_sensevoice_github ;
     :relationNote "开源仓库由官方组织维护；云端对应模型服务条款另计" .
+
+:cli_flag_bg_background :exposes :claude_code_cli ;
+    :relationNote "CLI 后台会话派发标志挂接产品 CLI" .
+
+:cli_flag_bg_background :integrates_with :bg_session ;
+    :relationNote "后台标志派发的会话即 Background session" .
+
+:cli_flag_bg_background :integrates_with :doc_agent_view_shell_dispatch ;
+    :relationNote "从 shell 派发代理会话的命令行入口" .
+
+:cli_flag_enable_auto_mode_removed :exposes :claude_code_cli ;
+    :relationNote "已退役标志挂接产品 CLI；仅记录退役边界" .
+
+:cli_flag_enable_auto_mode_removed :integrates_with :env_enable_auto_mode ;
+    :relationNote "旧环境变量同属已兼容无效的 auto-mode 遗留开关体系" .
+
+:class:PermissionBoundary :instance_of :setting_vscode_initial_permission_mode ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_self_hosted_runner_managed_git_ssl_cainfo ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_self_hosted_runner_managed_git_ssl_no_verify ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_self_hosted_runner_pids_max_process_thread_limit ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_self_hosted_runner_shutdown_stop_timeout_grace_period ;
+    :relationNote "" .
+
+:setting_vscode_initial_permission_mode :depends_on :setting_permissions_default_mode ;
+    :relationNote "起始权限模式回落到 permissions.defaultMode 顺序" .
+
+:setting_vscode_initial_permission_mode :integrates_with :claude_code_cli ;
+    :relationNote "VS Code 扩展与同一 CLI 权限模式语义" .
+
+:doc_self_hosted_runner_managed_git_ssl_cainfo :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 部署配置项" .
+
+:doc_self_hosted_runner_managed_git_ssl_no_verify :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 部署配置项" .
+
+:doc_self_hosted_runner_pids_max_process_thread_limit :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 部署配置项" .
+
+:doc_self_hosted_runner_shutdown_stop_timeout_grace_period :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "自托管 Runner 部署配置项" .
+
+:doc_self_hosted_runner_managed_git_ssl_no_verify :constrained_by :boundary_network ;
+    :relationNote "托管 Git 证书校验仍受网络信任边界约束" .
+
+:doc_self_hosted_runner_managed_git_ssl_cainfo :integrates_with :selfhost_environment_group ;
+    :relationNote "Runner 环境分组部署配置" .
+
+:cli_flag_remote_control :exposes :claude_code_cli ;
+    :relationNote "official-doc: Remote Control interactive-session flag mounted to CLI" .
+
+:cli_flag_remote_control :integrates_with :chan_remote_control ;
+    :relationNote "official-doc: flag enables Remote Control on the interactive session" .
+
+:cli_flag_remote_control :integrates_with :doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    :relationNote "official-doc: Remote Control runs the local machine session; cloud session boundary stays separate" .
+
+:cli_flag_remote_deprecated_alias :exposes :claude_code_cli ;
+    :relationNote "official-doc: deprecated --remote alias mounted to CLI" .
+
+:cli_flag_remote_deprecated_alias :integrates_with :cli_flag_cloud_session ;
+    :relationNote "official-doc: --remote deprecated alias resolves to --cloud dispatch flag" .
+
+:class:Session :instance_of :cli_flag_remote_control ;
+    :relationNote "" .
+
+:class:Session :instance_of :cli_flag_remote_deprecated_alias ;
+    :relationNote "" .
