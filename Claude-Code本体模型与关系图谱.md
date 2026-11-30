@@ -5383,6 +5383,9 @@
 | repo_agentscope_samples_github | 仓库与分发制品 | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
 | product_gemini_api_cli | 产品形态 | Gemini API CLI (`gemini-api`) | official-open-source-repository-verify-apache-2-0 | Stateless official CLI binary for shell-access coding agents, assistant tools and scripts. It exposes Gemini text/reasoning models, multimodal file analysis, image/audio/music/video generation and managed-agent runs through standard shell commands, with dry-run request validation, structured JSON/TOON output and background managed-agent interaction IDs. Each invocation runs independently; the calling agent supplies context. This API helper CLI is distinct from the interactive Gemini CLI coding agent. |
 | repo_gemini_api_cli_github | 仓库与分发制品 | google-gemini/gemini-api-cli official GitHub repository | official-open-source-repository-verify-apache-2-0 | Official public source repository for the Gemini API CLI. It carries the CLI source, README documentation and issue tracker; the root LICENSE file identifies Apache-2.0. Model service terms and API-key access remain separate from this repository license. |
+| boundary_openai_fence | 安全与许可边界 | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | mit-verify-repository-license | openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。 |
+| repo_openai_fence | 仓库与分发制品 | openai/fence 官方 GitHub Action 源码仓库 | mit-verify-repository-license | openai/fence 仓库承载 Fence GitHub Action 的源码、实现文档、配置示例、威胁模型、安全指南与测试资产；仓库源码在 MIT 许可证下公开。该仓库节点与运行时安全规则分开建模：开源许可证不覆盖工作流凭证、网络放行策略或 runner 宿主安全责任。 |
+| doc_mcp_missing_server_skills_troubleshooting_checklist | 能力项 | MCP missing-server-skills troubleshooting checklist | official-public-documentation | 官方 MCP 文档的服务器技能缺失排查清单：先核对受支持配置与审批状态，再查看 `claude --debug=mcp` 日志；随后分别处理 /status 功能变量、未知命令、组织连接器限制、技能扫描结果、连接器是否向 Claude 提供技能、已连接服务器协议行，以及启动过慢的 stdio 服务器。条目只记录公开排查流程与边界，不收录内部传输或连接器实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16318,6 +16321,11 @@
 | Google AI / Gemini | 提供 | Gemini API CLI (`gemini-api`) | Google provides the official Gemini API CLI product surface. |
 | Gemini API CLI (`gemini-api`) | 捆绑 | google-gemini/gemini-api-cli official GitHub repository | The CLI product corresponds to its official open-source source repository artifact. |
 | Gemini API CLI (`gemini-api`) | 集成 | Google Gemini Model Service | The CLI calls the Gemini model service and managed-agent capabilities on behalf of the calling shell agent. |
+| class:SecurityBoundary | 归类为 | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 |  |
+| class:RepositoryArtifact | 归类为 | openai/fence 官方 GitHub Action 源码仓库 |  |
+| OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | 由公开文档说明 | openai/fence 官方 GitHub Action 源码仓库 | Fence 运行时边界由官方源码仓库 README、安全指南与 LICENSE 记录。 |
+| MCP missing-server-skills troubleshooting checklist | 集成 | MCP server skills shown as `server:skill` in the `/` menu (beta) | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
+| class:Capability | 归类为 | MCP missing-server-skills troubleshooting checklist | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

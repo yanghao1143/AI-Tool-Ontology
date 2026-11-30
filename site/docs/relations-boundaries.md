@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5340** 个实例、**10930** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5343** 个实例、**10935** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2607,6 +2607,7 @@
 | doc_gateway_spend_limit_effective_audit_admin_endpoints | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views | official-documentation-entry | GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization. |
 | doc_desktop_scheduled_task_local_runtime_conditions | Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | official-public-docs-derived | Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics. |
 | cmd_insights_usage_pattern_report | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
+| doc_mcp_missing_server_skills_troubleshooting_checklist | MCP missing-server-skills troubleshooting checklist | official-public-documentation | 官方 MCP 文档的服务器技能缺失排查清单：先核对受支持配置与审批状态，再查看 `claude --debug=mcp` 日志；随后分别处理 /status 功能变量、未知命令、组织连接器限制、技能扫描结果、连接器是否向 Claude 提供技能、已连接服务器协议行，以及启动过慢的 stdio 服务器。条目只记录公开排查流程与边界，不收录内部传输或连接器实现。 |
 
 ## 安全与许可边界
 
@@ -3027,6 +3028,7 @@
 | boundary_antigravity_local_execution_policy | Antigravity local execution safe defaults, proxying and approval-gate policy boundary | official-doc-derived | Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。 |
 | doc_security_cli_shell_scan_runtime_boundary | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | official-doc-derived | Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation. |
 | doc_sandbox_jest_watchman_incompatibility_boundary | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
+| boundary_openai_fence | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | mit-verify-repository-license | openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。 |
 
 ## 模型与托管服务
 
@@ -3288,6 +3290,7 @@
 | repo_openai_auth_javascript | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
 | repo_agentscope_samples_github | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
 | repo_gemini_api_cli_github | google-gemini/gemini-api-cli official GitHub repository | official-open-source-repository-verify-apache-2-0 | Official public source repository for the Gemini API CLI. It carries the CLI source, README documentation and issue tracker; the root LICENSE file identifies Apache-2.0. Model service terms and API-key access remain separate from this repository license. |
+| repo_openai_fence | openai/fence 官方 GitHub Action 源码仓库 | mit-verify-repository-license | openai/fence 仓库承载 Fence GitHub Action 的源码、实现文档、配置示例、威胁模型、安全指南与测试资产；仓库源码在 MIT 许可证下公开。该仓库节点与运行时安全规则分开建模：开源许可证不覆盖工作流凭证、网络放行策略或 runner 宿主安全责任。 |
 
 ## Channel
 
@@ -15804,6 +15807,11 @@
 | Google AI / Gemini | 提供 | Gemini API CLI (`gemini-api`) | Google provides the official Gemini API CLI product surface. |
 | Gemini API CLI (`gemini-api`) | 捆绑 | google-gemini/gemini-api-cli official GitHub repository | The CLI product corresponds to its official open-source source repository artifact. |
 | Gemini API CLI (`gemini-api`) | 集成 | Google Gemini Model Service | The CLI calls the Gemini model service and managed-agent capabilities on behalf of the calling shell agent. |
+| class:SecurityBoundary | 归类为 | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 |  |
+| class:RepositoryArtifact | 归类为 | openai/fence 官方 GitHub Action 源码仓库 |  |
+| OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | documented_by | openai/fence 官方 GitHub Action 源码仓库 | Fence 运行时边界由官方源码仓库 README、安全指南与 LICENSE 记录。 |
+| MCP missing-server-skills troubleshooting checklist | 集成 | MCP server skills shown as `server:skill` in the `/` menu (beta) | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
+| class:Capability | 归类为 | MCP missing-server-skills troubleshooting checklist | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
 
 ## 边界规则
 

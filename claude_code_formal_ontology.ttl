@@ -248,6 +248,22 @@ cc:boundary_host_identity_vars_ignored_in_config_files a cc:SecurityBoundary ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
 
+cc:boundary_openai_fence a cc:SecurityBoundary ;
+    rdfs:label "OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界" ;
+    rdfs:comment "openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。" ;
+    cc:attribute_action "openai/fence" ;
+    cc:attribute_boundary_scope "['outbound egress allowlist', 'passwordless sudo', 'Docker/container access', 'runner service and socket checks']" ;
+    cc:attribute_license "MIT" ;
+    cc:attribute_limitation "Runner lockdown helper; README states it is not a full sandbox." ;
+    cc:attribute_runtime "GitHub Actions hosted x64 Ubuntu runner" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_documented_by "Fence 运行时边界由官方源码仓库 README、安全指南与 LICENSE 记录。" ;
+    cc:rel_documented_by cc:repo_openai_fence ;
+    cc:source "https://github.com/openai/fence",
+        "https://github.com/openai/fence/blob/main/README.md",
+        "https://github.com/openai/fence/blob/main/docs/security.md",
+        "https://raw.githubusercontent.com/openai/fence/main/LICENSE" .
+
 cc:boundary_otel_logrecord_attribute_count_limit_drop_order a cc:SecurityBoundary ;
     rdfs:label "OpenTelemetry log-record attribute count limit: tool_decision attributes are dropped last-set-first when the SDK limit is lowered" ;
     rdfs:comment "Official monitoring documentation: if OTEL_LOGRECORD_ATTRIBUTE_COUNT_LIMIT is set below the number of attributes on a tool_decision event, the OpenTelemetry SDK drops the attributes Claude Code set last. Documented drop order is parent_agent_id, agent_id, request_id, permission_mode, classifier_category, then classifier_verdict, skipping attributes the event does not carry. parent_agent_id, agent_id and request_id require v2.1.310 or later; permission_mode, classifier_category and classifier_verdict use this order on v2.1.302 or later." ;
@@ -5878,6 +5894,21 @@ cc:doc_mcp_missing_env_var_warning a cc:Capability ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_mcp_project_server_trust_approvals ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_missing_server_skills_troubleshooting_checklist a cc:Capability ;
+    rdfs:label "MCP missing-server-skills troubleshooting checklist" ;
+    rdfs:comment "官方 MCP 文档的服务器技能缺失排查清单：先核对受支持配置与审批状态，再查看 `claude --debug=mcp` 日志；随后分别处理 /status 功能变量、未知命令、组织连接器限制、技能扫描结果、连接器是否向 Claude 提供技能、已连接服务器协议行，以及启动过慢的 stdio 服务器。条目只记录公开排查流程与边界，不收录内部传输或连接器实现。" ;
+    cc:attribute_checks "['Verify supported setup and approval before inspecting the debug log.', 'Unset a /status feature-flag variable such as DISABLE_TELEMETRY and restart Claude Code.', 'Resend an unknown command if Claude treats it as text.', 'Restart Claude Code when a prompt reports the organization cannot read its connector limit.', 'Retry a skill scan after one minute and contact the server owner if it still fails.', 'Ask the connector provider whether it serves skills to Claude Code.', 'Confirm a connected server exposes an MCP Protocol row and supports revision 2026-07-28 or later over HTTP or stdio.', 'For a stdio server taking over three seconds to start, replace the npx command with the installed program and reconnect.']" ;
+    cc:attribute_connector_beta_skill_restriction "During beta, Anthropic keeps skills off for some connectors; no setting changes that." ;
+    cc:attribute_diagnostic_log "claude --debug=mcp" ;
+    cc:attribute_documentation_section "Troubleshoot MCP skills" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_protocol_revision "2026-07-28" ;
+    cc:attribute_stdio_startup_threshold_seconds "3" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry" ;
+    cc:rel_integrates_with cc:entry_2_1_332_mcp_server_skills_beta ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_mcp_oauth_metadata_override a cc:Capability ;
@@ -19629,17 +19660,6 @@ cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_off a cc:Protocol ;
     cc:note_integrates_with "官方 changelog 2.1.332 条目；挂载到既有分组锚点" ;
     cc:rel_integrates_with cc:mcp_transport_http_sse_ws ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:entry_2_1_332_mcp_server_skills_beta a cc:PluginSkill ;
-    rdfs:label "MCP server skills shown as `server:skill` in the `/` menu (beta)" ;
-    rdfs:comment "Changelog 2.1.332: skills supplied by MCP servers appear in the slash menu with the `server:skill` naming form; ordinary skills keep their names. This records the menu naming and beta status, not internal MCP skill transport implementation." ;
-    cc:attribute_menu_pattern "server:skill" ;
-    cc:attribute_status "beta" ;
-    cc:attribute_version "2.1.332" ;
-    cc:licenseStatus "official-changelog-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_plugin_skill ;
-    cc:source "https://code.claude.com/docs/en/changelog.md" .
 
 cc:entry_2_1_332_mcp_signin_expired_mid_session_reauth_hint a cc:Capability ;
     rdfs:label "MCP 服务器登录中途过期提示 `/mcp` 重新认证" ;
@@ -41248,6 +41268,17 @@ cc:entry_2_1_332_mcp_reconnect_disable_all_builtin_count a cc:Protocol ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_mcp_server_skills_beta a cc:PluginSkill ;
+    rdfs:label "MCP server skills shown as `server:skill` in the `/` menu (beta)" ;
+    rdfs:comment "Changelog 2.1.332: skills supplied by MCP servers appear in the slash menu with the `server:skill` naming form; ordinary skills keep their names. This records the menu naming and beta status, not internal MCP skill transport implementation." ;
+    cc:attribute_menu_pattern "server:skill" ;
+    cc:attribute_status "beta" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-changelog-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/changelog.md" .
+
 cc:entry_2_1_332_opus_gateway_refused_model_step_down a cc:ModelService ;
     rdfs:label "`opus` steps down to an answering older model behind a gateway that refuses a model in its own words" ;
     rdfs:comment "网关以自有措辞拒绝某模型时，`opus` 会回退到可应答的旧模型；条目记录模型家族回退边界，不建模网关私有错误策略、未发布模型或服务端路由实现。" ;
@@ -44297,6 +44328,17 @@ cc:repo_openai_dotnet a cc:RepositoryArtifact ;
     cc:note_implements "官方仓库实现 .NET SDK" ;
     cc:rel_implements cc:sdk_openai_dotnet ;
     cc:source "https://github.com/openai/openai-dotnet" .
+
+cc:repo_openai_fence a cc:RepositoryArtifact ;
+    rdfs:label "openai/fence 官方 GitHub Action 源码仓库" ;
+    rdfs:comment "openai/fence 仓库承载 Fence GitHub Action 的源码、实现文档、配置示例、威胁模型、安全指南与测试资产；仓库源码在 MIT 许可证下公开。该仓库节点与运行时安全规则分开建模：开源许可证不覆盖工作流凭证、网络放行策略或 runner 宿主安全责任。" ;
+    cc:attribute_artifact_role "github-action-source-repository" ;
+    cc:attribute_language "TypeScript / Shell" ;
+    cc:attribute_license "MIT" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:source "https://github.com/openai/fence",
+        "https://github.com/openai/fence/blob/main/README.md",
+        "https://raw.githubusercontent.com/openai/fence/main/LICENSE" .
 
 cc:repo_openai_go a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-go 官方 Go SDK 仓库" ;
@@ -54270,110 +54312,6 @@ cc:model_service_claude a cc:ModelService ;
     cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
     cc:source "https://www.anthropic.com/claude-code" .
 
-cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库与分发制品" ;
-    cc:rel_instance_of cc:doc_action_examples_directory,
-        cc:doc_claude_approvals_policy_file,
-        cc:doc_claude_dir_file_reference,
-        cc:doc_directory_project_files_committed_shared_home_files_personal,
-        cc:doc_mcp_mcp_json_direct_edit,
-        cc:doc_sandbox_runtime_package,
-        cc:doc_sdk_examples_minimal_demo_repository,
-        cc:doc_sdk_migration_python_package_name,
-        cc:doc_sdk_migration_typescript_package_name,
-        cc:doc_sdk_session_store_key_value_adapter,
-        cc:doc_sdk_session_store_object_store_adapter,
-        cc:doc_sdk_session_store_reference_example_locations,
-        cc:doc_sdk_session_store_relational_document_adapter,
-        cc:fix_git_subdir_plugin_old_git_cache,
-        cc:fix_npm_updater_native_binary_placeholder_stub,
-        cc:fix_plugin_ssh_git_ssh_command,
-        cc:install_homebrew,
-        cc:install_linux_pkg_manager,
-        cc:install_native_script,
-        cc:install_winget,
-        cc:npm_claude_code,
-        cc:repo_adk_go,
-        cc:repo_adk_java,
-        cc:repo_adk_js,
-        cc:repo_adk_kotlin,
-        cc:repo_adk_python,
-        cc:repo_agentscope_github,
-        cc:repo_agentscope_go_github,
-        cc:repo_agentscope_java_github,
-        cc:repo_agentscope_samples_github,
-        cc:repo_agentscope_typescript_github,
-        cc:repo_antigravity_sdk_python,
-        cc:repo_claude_code,
-        cc:repo_dashscope_sdk_java_github,
-        cc:repo_dashscope_sdk_nodejs_github,
-        cc:repo_dashscope_sdk_python_github,
-        cc:repo_gemini_api_cli_github,
-        cc:repo_gemini_cli_action_github,
-        cc:repo_gemini_cli_github,
-        cc:repo_genai_dotnet,
-        cc:repo_genai_go,
-        cc:repo_genai_java,
-        cc:repo_genai_js,
-        cc:repo_genai_python,
-        cc:repo_modelstudio_cli_github,
-        cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python,
-        cc:repo_openai_auth_javascript,
-        cc:repo_openai_chatkit_js,
-        cc:repo_openai_chatkit_python,
-        cc:repo_openai_cli,
-        cc:repo_openai_codex,
-        cc:repo_openai_codex_action,
-        cc:repo_openai_codex_security,
-        cc:repo_openai_cookbook,
-        cc:repo_openai_dotnet,
-        cc:repo_openai_go,
-        cc:repo_openai_guardrails_js,
-        cc:repo_openai_guardrails_python,
-        cc:repo_openai_java,
-        cc:repo_openai_mcp_tunnel_client,
-        cc:repo_openai_node,
-        cc:repo_openai_openapi,
-        cc:repo_openai_python,
-        cc:repo_openai_ruby,
-        cc:repo_openai_terraform_provider,
-        cc:repo_openai_tiktoken,
-        cc:repo_openai_whisper,
-        cc:repo_qwen25_coder_github,
-        cc:repo_qwen25_github,
-        cc:repo_qwen25_omni_github,
-        cc:repo_qwen25_vl_github,
-        cc:repo_qwen38_flash_next_github,
-        cc:repo_qwen38_github,
-        cc:repo_qwen3_asr_github,
-        cc:repo_qwen3_asr_toolkit_github,
-        cc:repo_qwen3_coder_github,
-        cc:repo_qwen3_embedding_github,
-        cc:repo_qwen3_github,
-        cc:repo_qwen3_omni_github,
-        cc:repo_qwen3_tts_github,
-        cc:repo_qwen3_vl_embedding_github,
-        cc:repo_qwen3_vl_github,
-        cc:repo_qwen3guard_github,
-        cc:repo_qwen_agent_github,
-        cc:repo_qwen_agentworld_github,
-        cc:repo_qwen_audio_github,
-        cc:repo_qwen_code_action_github,
-        cc:repo_qwen_code_github,
-        cc:repo_qwen_cookbook_github,
-        cc:repo_qwen_github,
-        cc:repo_qwen_huggingface,
-        cc:repo_qwen_image_21_github,
-        cc:repo_qwen_image_github,
-        cc:repo_qwen_live_delivery_plugin_github,
-        cc:repo_qwen_mm_plugins_github,
-        cc:repo_qwen_modelscope,
-        cc:repo_qwen_open_computer_use_github,
-        cc:repo_qwenpaw_github,
-        cc:repo_qwq32b_github,
-        cc:team_inbox_file .
-
 cc:PermissionMode a owl:Class ;
     rdfs:label "权限模式" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
@@ -54478,6 +54416,111 @@ cc:PermissionMode a owl:Class ;
         cc:setting_deny_instead_prompting,
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
+
+cc:RepositoryArtifact a owl:Class ;
+    rdfs:label "仓库与分发制品" ;
+    cc:rel_instance_of cc:doc_action_examples_directory,
+        cc:doc_claude_approvals_policy_file,
+        cc:doc_claude_dir_file_reference,
+        cc:doc_directory_project_files_committed_shared_home_files_personal,
+        cc:doc_mcp_mcp_json_direct_edit,
+        cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
+        cc:doc_sdk_migration_python_package_name,
+        cc:doc_sdk_migration_typescript_package_name,
+        cc:doc_sdk_session_store_key_value_adapter,
+        cc:doc_sdk_session_store_object_store_adapter,
+        cc:doc_sdk_session_store_reference_example_locations,
+        cc:doc_sdk_session_store_relational_document_adapter,
+        cc:fix_git_subdir_plugin_old_git_cache,
+        cc:fix_npm_updater_native_binary_placeholder_stub,
+        cc:fix_plugin_ssh_git_ssh_command,
+        cc:install_homebrew,
+        cc:install_linux_pkg_manager,
+        cc:install_native_script,
+        cc:install_winget,
+        cc:npm_claude_code,
+        cc:repo_adk_go,
+        cc:repo_adk_java,
+        cc:repo_adk_js,
+        cc:repo_adk_kotlin,
+        cc:repo_adk_python,
+        cc:repo_agentscope_github,
+        cc:repo_agentscope_go_github,
+        cc:repo_agentscope_java_github,
+        cc:repo_agentscope_samples_github,
+        cc:repo_agentscope_typescript_github,
+        cc:repo_antigravity_sdk_python,
+        cc:repo_claude_code,
+        cc:repo_dashscope_sdk_java_github,
+        cc:repo_dashscope_sdk_nodejs_github,
+        cc:repo_dashscope_sdk_python_github,
+        cc:repo_gemini_api_cli_github,
+        cc:repo_gemini_cli_action_github,
+        cc:repo_gemini_cli_github,
+        cc:repo_genai_dotnet,
+        cc:repo_genai_go,
+        cc:repo_genai_java,
+        cc:repo_genai_js,
+        cc:repo_genai_python,
+        cc:repo_modelstudio_cli_github,
+        cc:repo_openai_agents_js,
+        cc:repo_openai_agents_python,
+        cc:repo_openai_auth_javascript,
+        cc:repo_openai_chatkit_js,
+        cc:repo_openai_chatkit_python,
+        cc:repo_openai_cli,
+        cc:repo_openai_codex,
+        cc:repo_openai_codex_action,
+        cc:repo_openai_codex_security,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_dotnet,
+        cc:repo_openai_fence,
+        cc:repo_openai_go,
+        cc:repo_openai_guardrails_js,
+        cc:repo_openai_guardrails_python,
+        cc:repo_openai_java,
+        cc:repo_openai_mcp_tunnel_client,
+        cc:repo_openai_node,
+        cc:repo_openai_openapi,
+        cc:repo_openai_python,
+        cc:repo_openai_ruby,
+        cc:repo_openai_terraform_provider,
+        cc:repo_openai_tiktoken,
+        cc:repo_openai_whisper,
+        cc:repo_qwen25_coder_github,
+        cc:repo_qwen25_github,
+        cc:repo_qwen25_omni_github,
+        cc:repo_qwen25_vl_github,
+        cc:repo_qwen38_flash_next_github,
+        cc:repo_qwen38_github,
+        cc:repo_qwen3_asr_github,
+        cc:repo_qwen3_asr_toolkit_github,
+        cc:repo_qwen3_coder_github,
+        cc:repo_qwen3_embedding_github,
+        cc:repo_qwen3_github,
+        cc:repo_qwen3_omni_github,
+        cc:repo_qwen3_tts_github,
+        cc:repo_qwen3_vl_embedding_github,
+        cc:repo_qwen3_vl_github,
+        cc:repo_qwen3guard_github,
+        cc:repo_qwen_agent_github,
+        cc:repo_qwen_agentworld_github,
+        cc:repo_qwen_audio_github,
+        cc:repo_qwen_code_action_github,
+        cc:repo_qwen_code_github,
+        cc:repo_qwen_cookbook_github,
+        cc:repo_qwen_github,
+        cc:repo_qwen_huggingface,
+        cc:repo_qwen_image_21_github,
+        cc:repo_qwen_image_github,
+        cc:repo_qwen_live_delivery_plugin_github,
+        cc:repo_qwen_mm_plugins_github,
+        cc:repo_qwen_modelscope,
+        cc:repo_qwen_open_computer_use_github,
+        cc:repo_qwenpaw_github,
+        cc:repo_qwq32b_github,
+        cc:team_inbox_file .
 
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "集成制品" ;
@@ -56842,6 +56885,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_fence,
         cc:boundary_openai_trace_sensitive_data,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
@@ -57690,6 +57734,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_env_var_expansion,
         cc:doc_mcp_idempotent_readonly_tool_annotations,
         cc:doc_mcp_missing_env_var_warning,
+        cc:doc_mcp_missing_server_skills_troubleshooting_checklist,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
         cc:doc_mcp_reserved_builtin_server_name_warning,
