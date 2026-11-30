@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5333** 个实例、**10914** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5334** 个实例、**10916** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3281,6 +3281,7 @@
 | repo_agentscope_go_github | agentscope-ai/agentscope-go Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-go 是 AgentScope Go 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载代理、工具、权限与多代理工作流的 Go 实现。 |
 | repo_agentscope_java_github | agentscope-ai/agentscope-java Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。 |
 | repo_agentscope_typescript_github | agentscope-ai/agentscope-typescript Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。 |
+| repo_antigravity_sdk_python | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
 
 ## Channel
 
@@ -15781,6 +15782,8 @@
 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 受边界约束 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed. |
 | class:Protocol | 归类为 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix |  |
 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
+| class:RepositoryArtifact | 归类为 | google-antigravity/antigravity-sdk-python official GitHub repository | TBox class membership; official public Antigravity SDK documentation and GitHub repository. |
+| google-antigravity/antigravity-sdk-python official GitHub repository | 实现 | Antigravity Python SDK (`google-antigravity`) | The official Python repository implements the Antigravity Python SDK implementation. |
 
 ## 边界规则
 
