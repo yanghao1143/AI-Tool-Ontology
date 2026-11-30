@@ -5244,6 +5244,8 @@
 | client_sdk_qwen_multimodal_mobile | 模型 Client SDK | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | official-client-sdk-verify-package | 阿里云 Model Studio 通义 Qwen 实时多模态交互官方客户端 SDK 套件，覆盖 Android、iOS、HarmonyOS、Android Lite、iOS Lite 以及嵌入式 C/C++ 方向；入口为 MultiModalDialog，支持 WebSocket 与 RTC 链路、语音对话、文本/图像/视频交互、VQA 与 LiveAI 视频通话场景。 |
 | doc_slack_routing_mode_code_only_code_chat | 核心能力 | Slack Routing Mode: Code only and Code + Chat mention routing | official-public-docs-derived | Official Slack page Routing Mode: Code only routes every @mention to a Claude Code session; Code + Chat analyzes each message and routes coding tasks to Claude Code while other requests go to Claude Chat. If Chat answered but a coding session was intended, the Switch to code repo… action selects a repository and starts a Claude Code session with the original message. The entry records documented routing behavior, not Slack app internals, repository permissions, or approval policy. |
 | doc_foundry_rbac_entra_roles_boundary | PermissionBoundary | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) | official-public-docs-derived | Official Microsoft Foundry page: an identity authenticated with Microsoft Entra ID or an Entra-issued bearer token must have the Foundry User or Cognitive Services User role on the Foundry resource. The role may still appear under its previous name, Azure AI User; custom roles are available when the built-in roles do not meet requirements. The entry records this documented Azure RBAC requirement only, not role permission internals, group membership, or token issuance details. |
+| cap_gemini_thinking | 核心能力 | Gemini model thinking process and thought-step reasoning capability | official-documentation-capability | Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。 |
+| model_gemini_lyria | 模型与托管服务 | Lyria music generation model family | proprietary-cloud-model-service | Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15913,6 +15915,11 @@
 | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) | 受边界约束 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | Documented Foundry Azure RBAC role requirement anchored to existing Foundry deployment instance. |
 | Capability | instance_of | Slack Routing Mode: Code only and Code + Chat mention routing |  |
 | PermissionBoundary | instance_of | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) |  |
+| class:Capability | instance_of | Gemini model thinking process and thought-step reasoning capability |  |
+| Gemini Interactions API | 暴露能力 | Gemini model thinking process and thought-step reasoning capability | Interactions API 暴露模型思考步骤与推理摘要能力。 |
+| class:ModelService | instance_of | Lyria music generation model family |  |
+| Google AI / Gemini | offers | Lyria music generation model family |  |
+| Lyria music generation model family | 依赖 | Google Gemini Model Service | Lyria 音乐生成模型归属 Gemini API 模型服务体系。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5223** 个实例、**10664** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5225** 个实例、**10669** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2562,6 +2562,7 @@
 | cap_openai_agents_tool_context | Agents SDK · ToolContext 工具调用上下文 | open-source-sdk-documented-capability | 函数工具调用接收 ToolContext，承载 run_config、tool_name、tool_arguments、tool_call_id、tool_call、tool_namespace、agent、qualified_tool_name、context、usage 与 tool_input；对象提供工具审批、拒绝辅助方法以及审批状态查询。该上下文用于向工具函数、回调与钩子传递依赖和运行信息，不作为模型可见输入。 |
 | cap_openai_agents_model_settings | Agents SDK · ModelSettings 模型调用参数 | open-source-sdk-documented-capability | ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。 |
 | doc_slack_routing_mode_code_only_code_chat | Slack Routing Mode: Code only and Code + Chat mention routing | official-public-docs-derived | Official Slack page Routing Mode: Code only routes every @mention to a Claude Code session; Code + Chat analyzes each message and routes coding tasks to Claude Code while other requests go to Claude Chat. If Chat answered but a coding session was intended, the Switch to code repo… action selects a repository and starts a Claude Code session with the original message. The entry records documented routing behavior, not Slack app internals, repository permissions, or approval policy. |
+| cap_gemini_thinking | Gemini model thinking process and thought-step reasoning capability | official-documentation-capability | Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。 |
 
 ## 安全与许可边界
 
@@ -3110,6 +3111,7 @@
 | model_qwen38_open_weights | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) | open-weight-apache-2.0 | QwenLM/Qwen3.8 仓库聚合 Qwen3.5、Qwen3.6 与最新 Qwen3.8 开放模型系列；Qwen3.8 是首个面向开放发布的 Qwen-Max 级别模型，覆盖编程、专业工作、研究与长程智能体任务。支持通过 reasoning_effort 调节推理深度，并通过 preserve_thinking 保留历史消息中的推理上下文；权重经 Hugging Face 与 ModelScope 分发。 |
 | doc_team_teammate_model_allowlist_substitution | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
 | model_qwen3guard | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) | open-weight-apache-2.0 | Qwen3Guard 是 Qwen 家族的多语言安全护栏模型系列，基于 Qwen3 微调；包含 Gen（离线安全分类、标注与奖励场景）与 Stream（响应生成过程中的实时流式 token 级检测）两个变体，覆盖 0.6B、4B、8B 规模，用于提示与响应的安全分类。本体仅记录官方公开系列定位、变体与分发边界，不收录未公开训练数据细节、内部判定规则或密钥常量。 |
+| model_gemini_lyria | Lyria music generation model family | proprietary-cloud-model-service | Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。 |
 
 ## 仓库/分发制品
 
@@ -15432,6 +15434,11 @@
 | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) | 受边界约束 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | Documented Foundry Azure RBAC role requirement anchored to existing Foundry deployment instance. |
 | Capability | 归类为 | Slack Routing Mode: Code only and Code + Chat mention routing |  |
 | PermissionBoundary | 归类为 | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) |  |
+| class:Capability | 归类为 | Gemini model thinking process and thought-step reasoning capability |  |
+| Gemini Interactions API | 暴露能力 | Gemini model thinking process and thought-step reasoning capability | Interactions API 暴露模型思考步骤与推理摘要能力。 |
+| class:ModelService | 归类为 | Lyria music generation model family |  |
+| Google AI / Gemini | 提供 | Lyria music generation model family |  |
+| Lyria music generation model family | 依赖 | Google Gemini Model Service | Lyria 音乐生成模型归属 Gemini API 模型服务体系。 |
 
 ## 边界规则
 
