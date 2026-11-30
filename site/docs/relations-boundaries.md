@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5520** 个实例、**11259** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5551** 个实例、**11321** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2693,6 +2693,29 @@
 | doc_mod_site_placeholder | Mod 渲染位 Placeholder：空提示框暗色示例行（含 /plugin Example prompts 开关） | official-public-changelog-entry | ui.render 钩子以 component: "Placeholder" 匹配，设置空提示框占位示例文本；/plugin 的 Example prompts 开关可关闭 “Try …” 示例。占位文本为只读渲染属性，不改变提示建议的生成逻辑或命令补全规则。 |
 | feat_workflow_stop_single_running_agent | Workflow 停止单个运行中代理：同一工作流其余代理继续运行 | official-public-changelog-entry | 动态工作流运行中可停止某一个正在运行的代理，同一工作流内其他代理不受影响继续执行；属工作流代理粒度控制，不影响已完成代理的结果汇总或工作流输出合并。 |
 | feat_artifact_upload_size_limit_32mib | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | official-public-changelog-entry | Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。 |
+| entry_2_1_333_mod_prompt_submit_consent | Mods API `$.prompt.submit` consent：应答按压、键入命令或答复所发送的提示记为用户发起的回合 | official-public-changelog-entry | 2.1.333 changelog：Mod 提交提示时新增同意语义；在按压、键入命令或答复后发送的 prompt 计入用户自己发起的 turn。属回合归属与同意边界，不改变工具审批或模型调用权限。 |
+| entry_2_1_333_mod_prompt_submit_wait_false | Mods API `$.prompt.submit` `wait:false`：提示进入当前回合下一步，不等待回合结束 | official-public-changelog-entry | 2.1.333 changelog：`wait:false` 使提交的 prompt 在运行中的下一 step 进入当前回合，而不是阻塞等待该 turn 结束。与同意语义分开建模。 |
+| entry_2_1_333_mod_state_set_transcript | Mods API `$.state.set` `lasts:"transcript"`：值在 resume/fork、rewind 与压缩后保留 | official-public-changelog-entry | 2.1.333 changelog：state.set 增加 transcript 持久化口径；Mod 值在会话恢复、分支、跟随 rewind 并跨越 compaction 后返回。属 Mod 私有状态持久化边界。 |
+| entry_2_1_333_mod_ui_toast_options | Mods API `$.ui.toast` `place`、`key`、`priority`：保留、替换或移除通知栏单行 | official-public-changelog-entry | 2.1.333 changelog：toast 渲染位新增位置、键与优先级选项，Mod 可据此保留、替换或删除通知栏上的一行提示。 |
+| entry_2_1_333_mod_ui_open_wait | Mods API `$.ui.open` `wait`：面板关闭时调用才 resolve，并回传传给 `$.ui.close` 的值 | official-public-changelog-entry | 2.1.333 changelog：ui.open 增加等待语义；调用在 pane 关闭后才 resolve，返回值为传给 ui.close 的值。属面板交互生命周期。 |
+| entry_2_1_333_mod_tool_register_traits | Mods API `$.tool.register` 工具 traits：只读、并发安全、破坏性、运行代码、搜索提示、使用时机与展示标题 | official-public-changelog-entry | 2.1.333 changelog：注册 Mod 工具时可声明 traits（read-only、concurrency-safe、destructive、runs code、search hint、when-to-use 行、display title），供审批与工具选择参考；不改变工具实际权限。 |
+| entry_2_1_333_mod_tool_run_answer_fields | Mod 工具 `tool.run` 应答 `content` 与 `isEnd`：文本/图像块与回合结束标记 | official-public-changelog-entry | 2.1.333 changelog：tool.run 应答新增 content（给 Claude 的文本与图像块）和 isEnd（工具调用后结束当前回合）字段。属工具应答结构，不扩展审批范围。 |
+| entry_2_1_333_mod_noun_streaming_generator | Mod 名词流式方法：`async function*` 生成器，第二参数带 `{ signal }` | official-public-changelog-entry | 2.1.333 changelog：Mod 提供的名词（command/tool/agent 等）方法可写成异步生成器；第二参数无默认值，接收 `{ signal }` 取消信号。 |
+| entry_2_1_333_mod_origin_agent_tool_id | Mod 名词事件 `next.origin` 的 `agentId` 与 `tool_use_id`：区分子代理或工具调用来源 | official-public-changelog-entry | 2.1.333 changelog：Mod 名词事件的 next.origin 增加 agentId 与 tool_use_id，钩子可判断来源是哪个子代理或工具调用。属事件来源标识，不收录内部会话标识常量。 |
+| entry_2_1_333_mod_engine_state_permissions | Mod 只读 `$.state` `engine`：权限模式与规则、MCP 服务器、终端焦点 | official-public-changelog-entry | 2.1.333 changelog：engine 只读状态暴露权限模式与规则、MCP 服务器和终端焦点；Mod 只能读取，不能据此修改权限或连接。 |
+| entry_2_1_333_mod_engine_state_plugins | Mod 只读 `$.state` `engine`：已加载插件清单 | official-public-changelog-entry | 2.1.333 changelog：engine 只读状态的另一视图为已加载插件（loaded plugins）清单；仅读取，不提供卸载或安装动作。 |
+| entry_2_1_333_mod_origin_plugin_id | Mod 自身 `$` 调用 `next.origin` 的 `pluginId` 与 `isOfficial`（适用时） | official-public-changelog-entry | 2.1.333 changelog：Mod 自身 $ 调用的 next.origin 增加 pluginId，适用时带 isOfficial；精确比较 origin 的测试需适配新字段。属来源元数据。 |
+| entry_2_1_333_mod_model_complete_schema_thinking | Mods API `$.model.complete` 的 schema 与 thinking：JSON 回复与扩展思考；结果标注应答模型 | official-public-changelog-entry | 2.1.333 changelog：model.complete 调用支持 schema（JSON 回复）与 thinking（扩展思考）；返回结果现在命名应答所用模型。属模型调用参数与结果元数据。 |
+| entry_2_1_333_mod_session_usage_promptcache | Mod `$.session.usage()` 与 `session.measure` 的 promptCache：缓存是否热、过期时间与上次未命中原因 | official-public-changelog-entry | 2.1.333 changelog：用量指标增加 promptCache 字段，记录提示缓存是否 warm、何时过期以及上次 miss 的原因。属成本/缓存观测边界。 |
+| entry_2_1_333_mod_process_options | Mods API `$.process` 的终端与沙箱选项 | official-public-changelog-entry | 2.1.333 changelog：$.process 为 Mod 进程调用补充终端与沙箱选项；进程出口与文件系统访问仍受 Mod 网络策略与沙箱权限边界约束。 |
+| entry_2_1_333_mod_http_fetch_options | Mods API `$.http.fetch` 选项：base64 请求体、`timeoutMs`（上限十分钟）、`redirect:"manual"` | official-public-changelog-entry | 2.1.333 changelog：http.fetch 支持 { base64 } 请求体、timeoutMs（最长十分钟）与 redirect: "manual"；出站通道受官方网络策略约束。 |
+| entry_2_1_333_mod_fs_mutation_methods | Mods API `$.fs.remove`、`$.fs.rename`、`$.fs.copy` 与 `$.fs.write` 字节写入 | official-public-changelog-entry | 2.1.333 changelog：文件命名空间补充 remove、rename、copy 方法，以及 fs.write 的字节写入；与既有 fs CAS（ifVersion）一致性原语分开建模。 |
+| entry_2_1_333_mod_button_hotkey | Mod Button 热键：`/`、`?` 等标点字符作为按钮快捷键 | official-public-changelog-entry | 2.1.333 changelog：Mod 按钮可把标点字符（如 `/`、`?`）注册为热键。属 UI 按键绑定，不收录内部键码常量。 |
+| entry_2_1_333_plugin_validate_runs_list | `claude plugin validate` Runs 列表：列出插件或市场自身文件命名的命令与服务器 | official-public-changelog-entry | 2.1.333 changelog：plugin validate 增加 Runs 列表，覆盖插件或 marketplace 自身文件所命名的命令与服务器；离线审计口径。 |
+| entry_2_1_333_sdk_bg_wait_ceiling_env | `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`：退出策略变更下不等待后台命令、监控与唤醒任务的开关 | official-public-changelog-entry | 2.1.333 changelog：SDK 会话在宿主退出且无子代理运行时结束后台命令、监控与唤醒；该环境变量置 0 可选择退出此行为。属后台任务退出等待边界，不收录进程内部 PID 常量。 |
+| entry_2_1_333_team_onboarding_session_sharing | `/team-onboarding`：Team/Enterprise 仅在 claude.ai 登录的会话中提供团队分享 | official-public-changelog-entry | 2.1.333 changelog：Team 与 Enterprise 计划的 /team-onboarding 改为只在已登录 claude.ai 的会话里提供团队分享选项。属会话分享适用范围边界。 |
+| entry_2_1_333_you_should_know_repeat_topic | You should know 插件：早前会话话题可能以不同措辞再次出现，完全重复仍被丢弃 | official-public-changelog-entry | 2.1.333 changelog：该内置 Mod 的行为调整为早前会话话题可换措辞再次浮现；字面完全重复仍被去重。属记忆/提示重复判定边界。 |
+| entry_2_1_333_mcp_add_desktop_wsl_skip | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | official-public-changelog-entry | 2.1.333 changelog：WSL 下该命令跳过取值形似 Windows 路径或使用未设置变量的服务器，并说明导入自哪个配置文件。属 MCP 配置导入兼容边界。 |
 
 ## 安全与许可边界
 
@@ -3681,6 +3704,7 @@
 | doc_mod_event_session_state | Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 | official-public-changelog-entry | 2.1.333 changelog：新增 session.state 事件推送会话忙、等待、空闲状态，state 字段可经 $.session.info() 读取；通配 * 与 session.* 过滤器上的既有 Hook 开始接收该事件。仅记录公开状态事件，不记录内部调度实现。 |
 | doc_mod_event_session_load | Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 | official-public-changelog-entry | 2.1.333 changelog：session.load 事件在 /resume、/clear、/branch、/rewind 时派发，Mod 可否决该会话加载动作；通配 * 与 session.* Hook 开始接收。记录公开的会话切换事件与否决边界，不涉及内部会话存储格式。 |
 | doc_mod_event_ui_key | Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 | official-public-changelog-entry | 2.1.333 changelog：ui.key 事件在终端提示行、面板内或提示词上方捕获按键；具名 Hook 可 pass 放行、take 拦截，或替换为编辑/移动动作。记录公开按键事件与改写边界。 |
+| entry_2_1_333_sessionend_hook_linux_background | SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | official-public-changelog-entry | 2.1.333 changelog：传递时限的 SessionEnd Hook 在部分 Linux 主机上也会结束其启动的后台程序；应在时限内完成，或改用 post-session Hook。属 Hook 生命周期边界。 |
 
 ## MemoryFile
 
@@ -4699,6 +4723,13 @@
 | entry_2_1_330_vscode_session_group_move_up_down_menu | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | official-public-docs-derived | 2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。 |
 | doc_interactive_transcript_viewer | Transcript viewer（交互式会话转录查看器） | official-public-docs-derived | 交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。 |
 | entry_2_1_331_vscode_logout_revoke_unconfirmed_warning | VS Code 登出撤销请求未确认警告（logout revoke warning） | official-changelog-derived-entry | 2.1.331 VS Code 登出流程中，若 claude.ai 登录撤销请求未被确认，界面展示警告并链接到撤销页面；该条目只记录 UI 提示与边界：警告本身不完成本地凭证清除，也不代替服务端令牌撤销。 |
+| entry_2_1_333_mod_plugin_used_by_row | `/plugin` Used by 行：列出调用某 Mod 所提供名词的其他 Mod | official-public-changelog-entry | 2.1.333 changelog：插件面板新增 Used by 行，列出调用当前 Mod 提供名词（noun）的其他 Mod。属插件依赖展示表面。 |
+| entry_2_1_333_plugin_builtin_tab | `/plugin` Built-in 标签页：按组列出内置插件，显示组织设置锁定的开关状态 | official-public-changelog-entry | 2.1.333 changelog：/plugin 新增 Built-in 标签页，按组以普通名称列出内置插件，并展示组织设置锁定为开或关的插件。 |
+| entry_2_1_333_vscode_fallback_model_note | [VSCode] 回退模型作答时在对话中给出提示 | official-public-changelog-entry | 2.1.333 changelog：当回退模型回答时，VS Code 面板在对话中追加一条说明。属模型选择提示表面，不改变模型路由或权限。 |
+| entry_2_1_333_vscode_diff_overwrite_hidden_file_note | [VSCode] 覆盖编辑器无法显示的文件时，diff 标签页与权限提示给出说明 | official-public-changelog-entry | 2.1.333 changelog：Claude 写入编辑器无法展示的文件时，diff 标签页与权限提示追加说明。属文件可见性提示边界。 |
+| entry_2_1_333_vscode_mcp_input_panel_notice | [VSCode] MCP 服务器请求面板无法展示的输入时提示（此前静默拒绝） | official-public-changelog-entry | 2.1.333 changelog：MCP 服务器请求输入而面板无法展示时，现在给出通知；此前该请求被静默拒绝。属 MCP 交互可见性边界。 |
+| entry_2_1_333_vscode_held_message_buttons | [VSCode] 跨会话 held message 的 Deny、Deliver、Always deliver 按钮 | official-public-changelog-entry | 2.1.333 changelog：来自其他会话的 held message 在 VS Code 提供 Deny、Deliver 与 Always deliver 操作按钮；与既有跨会话入站控制边界配套。 |
+| entry_2_1_333_vscode_gateway_signin_error_link | [VSCode] Claude 应用网关不再接受会话时，错误提示提供 Sign in 链接 | official-public-changelog-entry | 2.1.333 changelog：当 Claude apps 网关不再接受当前会话时，错误界面给出登录（Sign in）链接。属会话失效引导表面，不记录凭证或令牌。 |
 
 ## Tool
 
@@ -16305,6 +16336,68 @@
 | Gemini CLI | 捆绑 | @google/gemini-cli npm package | CLI 发布包捆绑 @google/gemini-cli npm 分发包 |
 | RepositoryArtifact | 归类为 | @google/gemini-cli-core npm package |  |
 | Gemini CLI local core service (packages/core) | 捆绑 | @google/gemini-cli-core npm package | 核心服务对应 @google/gemini-cli-core npm 分发包 |
+| class:Capability | 归类为 | Mods API `$.prompt.submit` consent：应答按压、键入命令或答复所发送的提示记为用户发起的回合 | changelog-2.1.333 |
+| Mods API `$.prompt.submit` consent：应答按压、键入命令或答复所发送的提示记为用户发起的回合 | 集成 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.prompt.submit` `wait:false`：提示进入当前回合下一步，不等待回合结束 | changelog-2.1.333 |
+| Mods API `$.prompt.submit` `wait:false`：提示进入当前回合下一步，不等待回合结束 | 集成 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.state.set` `lasts:"transcript"`：值在 resume/fork、rewind 与压缩后保留 | changelog-2.1.333 |
+| Mods API `$.state.set` `lasts:"transcript"`：值在 resume/fork、rewind 与压缩后保留 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.ui.toast` `place`、`key`、`priority`：保留、替换或移除通知栏单行 | changelog-2.1.333 |
+| Mods API `$.ui.toast` `place`、`key`、`priority`：保留、替换或移除通知栏单行 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.ui.open` `wait`：面板关闭时调用才 resolve，并回传传给 `$.ui.close` 的值 | changelog-2.1.333 |
+| Mods API `$.ui.open` `wait`：面板关闭时调用才 resolve，并回传传给 `$.ui.close` 的值 | 集成 | Mod dialog holdToasts delays notifications while decision pane shows | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.tool.register` 工具 traits：只读、并发安全、破坏性、运行代码、搜索提示、使用时机与展示标题 | changelog-2.1.333 |
+| Mods API `$.tool.register` 工具 traits：只读、并发安全、破坏性、运行代码、搜索提示、使用时机与展示标题 | 集成 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 工具 `tool.run` 应答 `content` 与 `isEnd`：文本/图像块与回合结束标记 | changelog-2.1.333 |
+| Mod 工具 `tool.run` 应答 `content` 与 `isEnd`：文本/图像块与回合结束标记 | 集成 | Mod tool.run event: hook after an allowed call passes approval and before it executes | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 名词流式方法：`async function*` 生成器，第二参数带 `{ signal }` | changelog-2.1.333 |
+| Mod 名词流式方法：`async function*` 生成器，第二参数带 `{ signal }` | 集成 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 名词事件 `next.origin` 的 `agentId` 与 `tool_use_id`：区分子代理或工具调用来源 | changelog-2.1.333 |
+| Mod 名词事件 `next.origin` 的 `agentId` 与 `tool_use_id`：区分子代理或工具调用来源 | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | changelog-2.1.333 |
+| class:Surface | 归类为 | `/plugin` Used by 行：列出调用某 Mod 所提供名词的其他 Mod | changelog-2.1.333 |
+| `/plugin` Used by 行：列出调用某 Mod 所提供名词的其他 Mod | 集成 | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 只读 `$.state` `engine`：权限模式与规则、MCP 服务器、终端焦点 | changelog-2.1.333 |
+| Mod 只读 `$.state` `engine`：权限模式与规则、MCP 服务器、终端焦点 | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 只读 `$.state` `engine`：已加载插件清单 | changelog-2.1.333 |
+| Mod 只读 `$.state` `engine`：已加载插件清单 | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod 自身 `$` 调用 `next.origin` 的 `pluginId` 与 `isOfficial`（适用时） | changelog-2.1.333 |
+| Mod 自身 `$` 调用 `next.origin` 的 `pluginId` 与 `isOfficial`（适用时） | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.model.complete` 的 schema 与 thinking：JSON 回复与扩展思考；结果标注应答模型 | changelog-2.1.333 |
+| Mods API `$.model.complete` 的 schema 与 thinking：JSON 回复与扩展思考；结果标注应答模型 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod `$.session.usage()` 与 `session.measure` 的 promptCache：缓存是否热、过期时间与上次未命中原因 | changelog-2.1.333 |
+| Mod `$.session.usage()` 与 `session.measure` 的 promptCache：缓存是否热、过期时间与上次未命中原因 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.process` 的终端与沙箱选项 | changelog-2.1.333 |
+| Mods API `$.process` 的终端与沙箱选项 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.http.fetch` 选项：base64 请求体、`timeoutMs`（上限十分钟）、`redirect:"manual"` | changelog-2.1.333 |
+| Mods API `$.http.fetch` 选项：base64 请求体、`timeoutMs`（上限十分钟）、`redirect:"manual"` | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | changelog-2.1.333 |
+| class:Capability | 归类为 | Mods API `$.fs.remove`、`$.fs.rename`、`$.fs.copy` 与 `$.fs.write` 字节写入 | changelog-2.1.333 |
+| Mods API `$.fs.remove`、`$.fs.rename`、`$.fs.copy` 与 `$.fs.write` 字节写入 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | changelog-2.1.333 |
+| class:Capability | 归类为 | Mod Button 热键：`/`、`?` 等标点字符作为按钮快捷键 | changelog-2.1.333 |
+| Mod Button 热键：`/`、`?` 等标点字符作为按钮快捷键 | 集成 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws | changelog-2.1.333 |
+| class:Capability | 归类为 | `claude plugin validate` Runs 列表：列出插件或市场自身文件命名的命令与服务器 | changelog-2.1.333 |
+| `claude plugin validate` Runs 列表：列出插件或市场自身文件命名的命令与服务器 | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | changelog-2.1.333 |
+| class:Surface | 归类为 | `/plugin` Built-in 标签页：按组列出内置插件，显示组织设置锁定的开关状态 | changelog-2.1.333 |
+| `/plugin` Built-in 标签页：按组列出内置插件，显示组织设置锁定的开关状态 | 集成 | claude plugin 插件管理命令（install/configure/validate/marketplace 等子命令分组） | changelog-2.1.333 |
+| class:Surface | 归类为 | [VSCode] 回退模型作答时在对话中给出提示 | changelog-2.1.333 |
+| [VSCode] 回退模型作答时在对话中给出提示 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | changelog-2.1.333 |
+| class:Surface | 归类为 | [VSCode] 覆盖编辑器无法显示的文件时，diff 标签页与权限提示给出说明 | changelog-2.1.333 |
+| [VSCode] 覆盖编辑器无法显示的文件时，diff 标签页与权限提示给出说明 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | changelog-2.1.333 |
+| class:Surface | 归类为 | [VSCode] MCP 服务器请求面板无法展示的输入时提示（此前静默拒绝） | changelog-2.1.333 |
+| [VSCode] MCP 服务器请求面板无法展示的输入时提示（此前静默拒绝） | 集成 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | changelog-2.1.333 |
+| class:Surface | 归类为 | [VSCode] 跨会话 held message 的 Deny、Deliver、Always deliver 按钮 | changelog-2.1.333 |
+| [VSCode] 跨会话 held message 的 Deny、Deliver、Always deliver 按钮 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | changelog-2.1.333 |
+| class:Surface | 归类为 | [VSCode] Claude 应用网关不再接受会话时，错误提示提供 Sign in 链接 | changelog-2.1.333 |
+| [VSCode] Claude 应用网关不再接受会话时，错误提示提供 Sign in 链接 | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | changelog-2.1.333 |
+| class:Capability | 归类为 | `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`：退出策略变更下不等待后台命令、监控与唤醒任务的开关 | changelog-2.1.333 |
+| `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`：退出策略变更下不等待后台命令、监控与唤醒任务的开关 | 集成 | stream-json `keep_alive` 行：空闲期保活事件流 | changelog-2.1.333 |
+| class:Capability | 归类为 | `/team-onboarding`：Team/Enterprise 仅在 claude.ai 登录的会话中提供团队分享 | changelog-2.1.333 |
+| `/team-onboarding`：Team/Enterprise 仅在 claude.ai 登录的会话中提供团队分享 | 集成 | `/team-onboarding`: generate teammate onboarding guide from recent usage history | changelog-2.1.333 |
+| class:Capability | 归类为 | You should know 插件：早前会话话题可能以不同措辞再次出现，完全重复仍被丢弃 | changelog-2.1.333 |
+| You should know 插件：早前会话话题可能以不同措辞再次出现，完全重复仍被丢弃 | 集成 | You Should Know 内置 Mod：侧代理观察并提示遗漏事项 | changelog-2.1.333 |
+| class:HookEvent | 归类为 | SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | changelog-2.1.333 |
+| SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | 集成 | SessionEnd 会话结束事件 | changelog-2.1.333 |
+| class:Capability | 归类为 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | changelog-2.1.333 |
+| `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | 集成 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | changelog-2.1.333 |
 
 ## 边界规则
 
