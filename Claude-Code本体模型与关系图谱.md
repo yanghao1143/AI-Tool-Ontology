@@ -5443,6 +5443,8 @@
 | doc_self_hosted_runner_managed_git_ssl_no_verify | 能力项 | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | official-public-docs-derived | 官方自托管部署文档：GIT_SSL_NO_VERIFY 在重新签名代理后不能绕过托管 Git 校验；Runner 自身克隆仍校验 presented 证书，会话内 Git 得到 http.sslVerify=false，同时 http.<url>.sslVerify=true 保持托管 Git 校验开启，checkout/post-session 钩子仅在会话使用托管 Git 仓库时继承对应配置。边界：不收录关闭校验后的内部实现；只记录校验开关作用域。 |
 | doc_self_hosted_runner_pids_max_process_thread_limit | 能力项 | Runner pids.max cgroup 进程与线程数上限配置 | official-public-docs-derived | 官方自托管部署文档：pids.max 保存 cgroup 进程/线程数上限；Kubernetes 下由 kubelet podPidsLimit 配置（Pod 规范不可设置），Docker 用 --pids-limit 或 Compose pids_limit，systemd 用 TasksMax，Shell/服务侧用 ulimit -u。达到上限内核拒绝新进程与线程（EAGAIN），命令、构建与测试可能失败。边界：记录各宿主位置与共享范围，不描述内部调度算法。 |
 | doc_self_hosted_runner_shutdown_stop_timeout_grace_period | 能力项 | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | official-public-docs-derived | 官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。 |
+| cli_flag_remote_control | 会话 | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`claude --remote-control "My Project"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。 |
+| cli_flag_remote_deprecated_alias | 会话 | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16517,6 +16519,13 @@
 | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
 | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | 受边界约束 | 网络与外部服务边界 | 托管 Git 证书校验仍受网络信任边界约束 |
 | Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 | 集成 | Self-hosted Environment: named runner group routed sessions | Runner 环境分组部署配置 |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 提供能力 | Claude Code CLI | official-doc: Remote Control interactive-session flag mounted to CLI |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 集成 | Remote Control 跨设备会话遥控 | official-doc: flag enables Remote Control on the interactive session |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 集成 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | official-doc: Remote Control runs the local machine session; cloud session boundary stays separate |
+| `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | 提供能力 | Claude Code CLI | official-doc: deprecated --remote alias mounted to CLI |
+| `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | 集成 | --cloud 云会话派发标志 | official-doc: --remote deprecated alias resolves to --cloud dispatch flag |
+| class:Session | 归类为 | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 |  |
+| class:Session | 归类为 | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

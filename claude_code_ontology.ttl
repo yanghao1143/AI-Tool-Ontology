@@ -27130,6 +27130,16 @@
     rdfs:comment "官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:cli_flag_remote_control a :Session ;
+    rdfs:label "`--remote-control` / `--rc`：交互式会话启用 Remote Control 标志" ;
+    rdfs:comment "官方 CLI reference：`claude --remote-control \"My Project\"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。" ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
+:cli_flag_remote_deprecated_alias a :Session ;
+    rdfs:label "`--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式）" ;
+    rdfs:comment "官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。" ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -60336,3 +60346,24 @@
 
 :doc_self_hosted_runner_managed_git_ssl_cainfo :integrates_with :selfhost_environment_group ;
     :relationNote "Runner 环境分组部署配置" .
+
+:cli_flag_remote_control :exposes :claude_code_cli ;
+    :relationNote "official-doc: Remote Control interactive-session flag mounted to CLI" .
+
+:cli_flag_remote_control :integrates_with :chan_remote_control ;
+    :relationNote "official-doc: flag enables Remote Control on the interactive session" .
+
+:cli_flag_remote_control :integrates_with :doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    :relationNote "official-doc: Remote Control runs the local machine session; cloud session boundary stays separate" .
+
+:cli_flag_remote_deprecated_alias :exposes :claude_code_cli ;
+    :relationNote "official-doc: deprecated --remote alias mounted to CLI" .
+
+:cli_flag_remote_deprecated_alias :integrates_with :cli_flag_cloud_session ;
+    :relationNote "official-doc: --remote deprecated alias resolves to --cloud dispatch flag" .
+
+:class:Session :instance_of :cli_flag_remote_control ;
+    :relationNote "" .
+
+:class:Session :instance_of :cli_flag_remote_deprecated_alias ;
+    :relationNote "" .

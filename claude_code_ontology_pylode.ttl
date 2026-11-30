@@ -1551,6 +1551,20 @@ cc:cli_flag_betas a cc:APISurface ;
     cc:rel_connects_via cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:cli_flag_bg_background a cc:Session ;
+    rdfs:label "--bg / --background 后台会话派发标志" ;
+    rdfs:comment "Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules." ;
+    cc:attribute_area "cli-background-dispatch" ;
+    cc:attribute_flag "--bg / --background" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_exposes "CLI 后台会话派发标志挂接产品 CLI" ;
+    cc:note_integrates_with "从 shell 派发代理会话的命令行入口",
+        "后台标志派发的会话即 Background session" ;
+    cc:rel_exposes cc:claude_code_cli ;
+    cc:rel_integrates_with cc:bg_session,
+        cc:doc_agent_view_shell_dispatch ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
 cc:cli_flag_channels a cc:Protocol ;
     rdfs:label "--channels" ;
     rdfs:comment "会话订阅 MCP 服务器的频道通知；值为空格分隔的 plugin:<name>@<marketplace> 条目。" ;
@@ -1593,6 +1607,19 @@ cc:cli_flag_dry_run a cc:Capability ;
     cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
+cc:cli_flag_enable_auto_mode_removed a cc:Capability ;
+    rdfs:label "--enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动" ;
+    rdfs:comment "Official CLI reference: --enable-auto-mode was removed in v2.1.111. Auto mode now lives in the Shift+Tab cycle by default; use --permission-mode auto to start in it. The entry records the retired flag and its successor boundary; it does not retain a live enable/disable auto-mode switch." ;
+    cc:attribute_flag "--enable-auto-mode" ;
+    cc:attribute_removed_version "2.1.111" ;
+    cc:attribute_successor "--permission-mode auto" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_exposes "已退役标志挂接产品 CLI；仅记录退役边界" ;
+    cc:note_integrates_with "旧环境变量同属已兼容无效的 auto-mode 遗留开关体系" ;
+    cc:rel_exposes cc:claude_code_cli ;
+    cc:rel_integrates_with cc:env_enable_auto_mode ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
 cc:cli_flag_exclude_dynamic_prompt_sections a cc:Capability ;
@@ -1703,6 +1730,23 @@ cc:cli_flag_ref a cc:Capability ;
     cc:rel_integrates_with cc:session_picker ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:cli_flag_remote_control a cc:Session ;
+    rdfs:label "`--remote-control` / `--rc`：交互式会话启用 Remote Control 标志" ;
+    rdfs:comment "官方 CLI reference：`claude --remote-control \"My Project\"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。" ;
+    cc:attribute_alias "--rc" ;
+    cc:attribute_concept "cli-remote-control-interactive-flag" ;
+    cc:attribute_flag "--remote-control" ;
+    cc:attribute_mode "interactive-session" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_exposes "official-doc: Remote Control interactive-session flag mounted to CLI" ;
+    cc:note_integrates_with "official-doc: Remote Control runs the local machine session; cloud session boundary stays separate",
+        "official-doc: flag enables Remote Control on the interactive session" ;
+    cc:rel_exposes cc:claude_code_cli ;
+    cc:rel_integrates_with cc:chan_remote_control,
+        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
 cc:cli_flag_remote_control_name_prefix a cc:Session ;
     rdfs:label "--remote-control-session-name-prefix" ;
     rdfs:comment "未显式命名时，为自动生成的 Remote Control 会话名设置前缀；默认使用主机名。" ;
@@ -1710,6 +1754,21 @@ cc:cli_flag_remote_control_name_prefix a cc:Session ;
     cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/cli-reference" .
+
+cc:cli_flag_remote_deprecated_alias a cc:Session ;
+    rdfs:label "`--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式）" ;
+    rdfs:comment "官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。" ;
+    cc:attribute_concept "cli-remote-deprecated-cloud-alias" ;
+    cc:attribute_deprecated "True" ;
+    cc:attribute_flag "--remote" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_successor "--cloud" ;
+    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
+    cc:note_exposes "official-doc: deprecated --remote alias mounted to CLI" ;
+    cc:note_integrates_with "official-doc: --remote deprecated alias resolves to --cloud dispatch flag" ;
+    cc:rel_exposes cc:claude_code_cli ;
+    cc:rel_integrates_with cc:cli_flag_cloud_session ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
 cc:cli_flag_replay_user_messages a cc:Capability ;
@@ -9834,6 +9893,53 @@ cc:doc_self_hosted_runner_idle_release_policy a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:doc_self_hosted_runner_managed_git_ssl_cainfo a cc:Capability ;
+    rdfs:label "Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理" ;
+    rdfs:comment "官方自托管部署文档：Runner 会话使用 Anthropic 托管 Git 时，GIT_SSL_CAINFO 指定 PEM CA 文件；Runner 自身克隆不读取该变量而校验会话级证书文件，会话内 Git 得到 http.sslCAInfo 与 http.<url>.sslCAInfo 配置，checkout 与 post-session 钩子继承原变量。边界：条目只记录证书信任配置位置与范围，不收录内部证书内容或密钥；需 Claude Code v2.1.283 及以上。" ;
+    cc:attribute_area "self-hosted-runner-managed-git" ;
+    cc:attribute_env_var "GIT_SSL_CAINFO" ;
+    cc:attribute_min_version "2.1.283" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Runner 环境分组部署配置",
+        "自托管 Runner 部署配置项" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner,
+        cc:selfhost_environment_group ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:doc_self_hosted_runner_managed_git_ssl_no_verify a cc:Capability ;
+    rdfs:label "Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界" ;
+    rdfs:comment "官方自托管部署文档：GIT_SSL_NO_VERIFY 在重新签名代理后不能绕过托管 Git 校验；Runner 自身克隆仍校验 presented 证书，会话内 Git 得到 http.sslVerify=false，同时 http.<url>.sslVerify=true 保持托管 Git 校验开启，checkout/post-session 钩子仅在会话使用托管 Git 仓库时继承对应配置。边界：不收录关闭校验后的内部实现；只记录校验开关作用域。" ;
+    cc:attribute_area "self-hosted-runner-managed-git" ;
+    cc:attribute_env_var "GIT_SSL_NO_VERIFY" ;
+    cc:attribute_min_version "2.1.283" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "托管 Git 证书校验仍受网络信任边界约束" ;
+    cc:note_integrates_with "自托管 Runner 部署配置项" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:doc_self_hosted_runner_pids_max_process_thread_limit a cc:Capability ;
+    rdfs:label "Runner pids.max cgroup 进程与线程数上限配置" ;
+    rdfs:comment "官方自托管部署文档：pids.max 保存 cgroup 进程/线程数上限；Kubernetes 下由 kubelet podPidsLimit 配置（Pod 规范不可设置），Docker 用 --pids-limit 或 Compose pids_limit，systemd 用 TasksMax，Shell/服务侧用 ulimit -u。达到上限内核拒绝新进程与线程（EAGAIN），命令、构建与测试可能失败。边界：记录各宿主位置与共享范围，不描述内部调度算法。" ;
+    cc:attribute_area "self-hosted-runner-resource-limit" ;
+    cc:attribute_control_file "pids.max" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "自托管 Runner 部署配置项" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:doc_self_hosted_runner_shutdown_stop_timeout_grace_period a cc:Capability ;
+    rdfs:label "Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period" ;
+    rdfs:comment "官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。" ;
+    cc:attribute_area "self-hosted-runner-shutdown" ;
+    cc:attribute_docker_compose "stop_grace_period" ;
+    cc:attribute_kubernetes "terminationGracePeriodSeconds" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "自托管 Runner 部署配置项" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
 cc:doc_self_hosted_scm_connector_reserved_ws_boundary a cc:Channel ;
     rdfs:label "Self-hosted SCM connector: standing orchestrator-to-control-plane WebSocket for internal GHE routing" ;
@@ -23151,16 +23257,6 @@ cc:env_emit_session_state_events a cc:Capability ;
     cc:rel_depends_on cc:tool_schedule_wakeup ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
-cc:env_enable_auto_mode a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_ENABLE_AUTO_MODE" ;
-    rdfs:comment "官方环境变量：Accepted for compatibility with older releases and has no effect. Auto mode is available by default on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, Microsoft Foundry, and s" ;
-    cc:attribute_area "cli-environment-configuration" ;
-    cc:attribute_variable "CLAUDE_CODE_ENABLE_AUTO_MODE" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "env-vars documentation" ;
-    cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
-    cc:source "https://code.claude.com/docs/en/env-vars" .
-
 cc:env_enable_background_plugin_refresh a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_BACKGROUND_PLUGIN_REFRESH" ;
     rdfs:comment "官方环境变量：Set to 1 to refresh plugin state at turn boundaries in non-interactive mode after a background install completes. Off by default because the refresh changes the system prompt mid-session, which i" ;
@@ -33203,16 +33299,6 @@ cc:setting_permissions_allow_rule_list a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:glossary_permission_rule ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:setting_permissions_default_mode a cc:PermissionBoundary ;
-    rdfs:label "permissions.defaultMode 新会话默认权限模式" ;
-    rdfs:comment "为新会话设置默认权限模式；auto 与 bypassPermissions 不能从项目或本地设置生效，需放在用户级或托管设置。" ;
-    cc:attribute_available_modes "['default', 'acceptEdits', 'plan', 'auto', 'dontAsk']" ;
-    cc:attribute_setting_key "permissions.defaultMode" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:glossary_permission_rule ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:setting_permissions_disable_bypass_permissions_mode a cc:PermissionMode ;
     rdfs:label "permissions.disableBypassPermissionsMode: prevent entering bypassPermissions" ;
     rdfs:comment "Official settings reference: this key prevents anyone from entering bypassPermissions mode. Claude Code rejects the --dangerously-skip-permissions flag and ignores an agent definition's permissionMode: bypassPermissions, so a subagent keeps the parent session's permission mode. It is typically delivered through managed settings for organizational policy." ;
@@ -34047,6 +34133,19 @@ cc:setting_voice_auto_submit a cc:Capability ;
         cc:setting_voice_enabled ;
     cc:source "https://code.claude.com/docs/en/desktop",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:setting_vscode_initial_permission_mode a cc:PermissionBoundary ;
+    rdfs:label "claudeCode.initialPermissionMode VS Code 用户设置的会话初始权限模式" ;
+    rdfs:comment "官方权限模式文档：VS Code 用户设置 claudeCode.initialPermissionMode 固定新会话起始权限模式，取值 default、manual、acceptEdits、plan、bypassPermissions；不接受 auto，进入 Auto 需留空并在模式指示器选择。边界：VS Code 会话不读取项目 .claude/settings.json 与 .claude/settings.local.json；该设置位于 VS Code 用户设置层级。" ;
+    cc:attribute_area "permission-mode" ;
+    cc:attribute_host "VS Code extension" ;
+    cc:attribute_setting_key "claudeCode.initialPermissionMode" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "起始权限模式回落到 permissions.defaultMode 顺序" ;
+    cc:note_integrates_with "VS Code 扩展与同一 CLI 权限模式语义" ;
+    cc:rel_depends_on cc:setting_permissions_default_mode ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/permission-modes" .
 
 cc:setting_workflow_keyword_trigger a cc:Capability ;
     rdfs:label "workflowKeywordTriggerEnabled controls the ultracode dynamic-workflow keyword" ;
@@ -42007,6 +42106,16 @@ cc:env_disable_updates a cc:Capability ;
     cc:rel_integrates_with cc:env_disable_feedback_command ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_enable_auto_mode a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_ENABLE_AUTO_MODE" ;
+    rdfs:comment "官方环境变量：Accepted for compatibility with older releases and has no effect. Auto mode is available by default on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, Microsoft Foundry, and s" ;
+    cc:attribute_area "cli-environment-configuration" ;
+    cc:attribute_variable "CLAUDE_CODE_ENABLE_AUTO_MODE" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "env-vars documentation" ;
+    cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_enable_byte_watchdog a cc:Capability ;
     rdfs:label "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）" ;
     rdfs:comment "官方环境变量：启用字节级流式看门狗；Amazon Bedrock 场景另需 CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK=1。事件级流看门狗独立运行，即使此处置 0 仍会中止长时间静默暂停。条目只记录公开开关与适用范围。" ;
@@ -45484,16 +45593,6 @@ cc:sec_cloud_self_hosted_isolation_responsibility_split a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
-cc:selfhost_environment_group a cc:Session ;
-    rdfs:label "Self-hosted Environment: named runner group routed sessions" ;
-    rdfs:comment "Named group of runners managed in claude.ai admin settings; cloud sessions are routed to the Environment rather than to an individual runner." ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_constrained_by "Environment 分组受共享环境密钥边界约束" ;
-    cc:note_integrates_with "Environment 在 API/指标中以 pool/pool_id 拼写出现" ;
-    cc:rel_constrained_by cc:selfhost_environment_secret ;
-    cc:rel_integrates_with cc:selfhost_environment_pool_alias ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments.md" .
-
 cc:selfhost_environment_pool_alias a cc:Session ;
     rdfs:label "Environment pool / pool_id API spelling alias" ;
     rdfs:comment "In API fields, token claims and metric names the Environment appears as pool with ID pool_id; the reference maps the spelling, including deprecated pool flag names." ;
@@ -45745,6 +45844,16 @@ cc:setting_permissions_ask_rule_list a cc:PermissionBoundary ;
     rdfs:comment "列出在本可自动批准的权限模式下仍需确认的工具调用；dontAsk 模式对匹配项改为自动拒绝，Hook/Mod 仍可单独放行。" ;
     cc:attribute_mode_boundary "dontAsk denies matching tool use" ;
     cc:attribute_setting_key "permissions.ask" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:glossary_permission_rule ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
+cc:setting_permissions_default_mode a cc:PermissionBoundary ;
+    rdfs:label "permissions.defaultMode 新会话默认权限模式" ;
+    rdfs:comment "为新会话设置默认权限模式；auto 与 bypassPermissions 不能从项目或本地设置生效，需放在用户级或托管设置。" ;
+    cc:attribute_available_modes "['default', 'acceptEdits', 'plan', 'auto', 'dontAsk']" ;
+    cc:attribute_setting_key "permissions.defaultMode" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:glossary_permission_rule ;
@@ -46828,17 +46937,6 @@ cc:cli_cmd_attach a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_agents_view .
-
-cc:cli_flag_cloud_session a cc:Session ;
-    rdfs:label "--cloud 云会话派发标志" ;
-    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
-    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_constrained_by "--cloud 派发标志受 CLI 单向移交方向边界约束" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:doc_cli_cloud_session_handoff_one_way_boundary ;
-    cc:rel_exposes cc:glossary_cloud_session ;
-    cc:source "https://code.claude.com/docs/en/cli-reference/" .
 
 cc:cli_teammate_mode a cc:Capability ;
     rdfs:label "--teammate-mode 队友显示模式（in-process/auto/tmux/iterm2）" ;
@@ -49377,6 +49475,16 @@ cc:sdk_openai_ruby a cc:ClientSDK ;
     cc:source "https://gemdocs.org/gems/openai",
         "https://github.com/openai/openai-ruby" .
 
+cc:selfhost_environment_group a cc:Session ;
+    rdfs:label "Self-hosted Environment: named runner group routed sessions" ;
+    rdfs:comment "Named group of runners managed in claude.ai admin settings; cloud sessions are routed to the Environment rather than to an individual runner." ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "Environment 分组受共享环境密钥边界约束" ;
+    cc:note_integrates_with "Environment 在 API/指标中以 pool/pool_id 拼写出现" ;
+    cc:rel_constrained_by cc:selfhost_environment_secret ;
+    cc:rel_integrates_with cc:selfhost_environment_pool_alias ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments.md" .
+
 cc:session_naming a cc:Session ;
     rdfs:label "会话命名与生成标题" ;
     rdfs:comment "启动 -n、会话内 /rename、选择器 Ctrl+R 或 Remote Control 改名；未命名会话由后台小模型生成标题，默认目录名不是恢复句柄" ;
@@ -49881,6 +49989,17 @@ cc:cli_cmd_auth_logout a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_auth_status .
+
+cc:cli_flag_cloud_session a cc:Session ;
+    rdfs:label "--cloud 云会话派发标志" ;
+    rdfs:comment "按任务描述创建新云会话；配合 -p 时向既有云会话排队消息。边界为云会话派发，不描述模型或审批规则。" ;
+    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_constrained_by "--cloud 派发标志受 CLI 单向移交方向边界约束" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:doc_cli_cloud_session_handoff_one_way_boundary ;
+    cc:rel_exposes cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/cli-reference/" .
 
 cc:cli_session_persistence a cc:Capability ;
     rdfs:label "--no-session-persistence 关闭会话落盘" ;
@@ -52095,16 +52214,6 @@ cc:client_sdk_dashscope_python a cc:ClientSDK ;
         cc:client_sdk_dashscope_nodejs ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope" .
 
-cc:doc_agent_view_shell_dispatch a cc:Capability ;
-    rdfs:label "从 Shell 派发代理会话（Dispatch from shell）" ;
-    rdfs:comment "官方支持从 shell 命令派发新的后台代理会话；派发后的会话进入代理视图或后台会话列表管理。" ;
-    cc:attribute_area "agent-view" ;
-    cc:attribute_doc_key "shell-dispatch" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_delegates_to "" ;
-    cc:rel_delegates_to cc:bg_session ;
-    cc:source "https://code.claude.com/docs/en/agent-view" .
-
 cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
     rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
     rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
@@ -52161,16 +52270,6 @@ cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     cc:rel_constrained_by cc:doc_project_sandbox_pause_resume_fresh_clone ;
     cc:rel_integrates_with cc:doc_project_usage_limit_auto_continue_setting ;
     cc:source "https://code.claude.com/docs/en/claude-projects.md" .
-
-cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
-    rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
-    rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
-    cc:attribute_cloud_session_runtime "cloud infrastructure, Anthropic-managed by default" ;
-    cc:attribute_remote_control_runtime "local machine" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:chan_remote_control ;
-    cc:source "https://code.claude.com/docs/en/remote-control" .
 
 cc:doc_sandbox_runtime_package a cc:RepositoryArtifact ;
     rdfs:label "@anthropic-ai/sandbox-runtime standalone package used to wrap the Claude Code process" ;
@@ -52432,6 +52531,16 @@ cc:cli_subprocess_mode a cc:Surface ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:claude_code_cli .
 
+cc:doc_agent_view_shell_dispatch a cc:Capability ;
+    rdfs:label "从 Shell 派发代理会话（Dispatch from shell）" ;
+    rdfs:comment "官方支持从 shell 命令派发新的后台代理会话；派发后的会话进入代理视图或后台会话列表管理。" ;
+    cc:attribute_area "agent-view" ;
+    cc:attribute_doc_key "shell-dispatch" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:bg_session ;
+    cc:source "https://code.claude.com/docs/en/agent-view" .
+
 cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
     rdfs:label "Mod plugin.register event: intervene before another mod's hooks module loads" ;
     rdfs:comment "Official Mods reference: plugin.register fires when a hooks module is about to load, or, on v2.1.326 or later, a plugin without one. e.uses lists the module's events, Mods API calls, environment variables and state, as claude plugin validate prints them; each call is written without the $. prefix, such as fs.read. A hook can return { refuse: reason }; on v2.1.326 or later a refusal keeps out the whole plugin, and next({ ...e, provides: { ...e.provides, modules: [] } }) keeps out only its hooks module. Earlier versions ignore provides and load the module." ;
@@ -52451,6 +52560,16 @@ cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifac
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
+    rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
+    rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
+    cc:attribute_cloud_session_runtime "cloud infrastructure, Anthropic-managed by default" ;
+    cc:attribute_remote_control_runtime "local machine" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
 
 cc:doc_sdk_hosting_subprocess_one_session_one_cli_process a cc:AgentSDK ;
     rdfs:label "Agent SDK hosting subprocess: one session maps to one supervised claude CLI process" ;
@@ -54158,19 +54277,6 @@ cc:cap_mcp_tools a cc:Capability ;
     cc:rel_integrates_with cc:doc_error_mcp_tool_invalid_input_schema_exclusion,
         cc:doc_error_mcp_tool_name_128_char_exclusion_debug_log .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_connects_via cc:selfhost_environment_group ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:tool_task a cc:Tool ;
     rdfs:label "Task 任务清单工具组" ;
     rdfs:comment "TaskCreate/Get/List/Update 管理任务列表；TodoWrite 默认禁用，可经环境变量恢复" ;
@@ -54213,15 +54319,6 @@ cc:tool_agent_message a cc:Capability ;
     cc:licenseStatus "built-in-agent-tool" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_subagents .
-
-cc:bg_session a cc:Session ;
-    rdfs:label "Background session 后台会话" ;
-    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
-    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
-    cc:attribute_related_docs "background sessions" ;
-    cc:attribute_surface "terminal/IDE/desktop/web" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
@@ -54330,6 +54427,15 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
         cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:bg_session a cc:Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
+    cc:attribute_related_docs "background sessions" ;
+    cc:attribute_surface "terminal/IDE/desktop/web" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
     rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
@@ -54371,6 +54477,19 @@ cc:ci_code_review_service a cc:CIIntegration ;
     cc:rel_integrates_with cc:claude_code_action,
         cc:wf_pull_request ;
     cc:source "https://code.claude.com/docs/en/code-review" .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_connects_via cc:selfhost_environment_group ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
@@ -54515,15 +54634,6 @@ cc:model_gemini_series a cc:ModelService ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
 
-cc:boundary_network a cc:SecurityBoundary ;
-    rdfs:label "网络与外部服务边界" ;
-    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
-    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
-
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
     rdfs:comment "命令行完整 CLI，文件编辑、命令执行、项目管理均在终端完成" ;
@@ -54534,6 +54644,15 @@ cc:surface_terminal a cc:Surface ;
     cc:rel_exposes cc:doc_interactive_transcript_viewer,
         cc:doc_troubleshooting_terminal_table_row_display_cap ;
     cc:rel_integrates_with cc:doc_tui_fullscreen_alternate_screen_renderer .
+
+cc:boundary_network a cc:SecurityBoundary ;
+    rdfs:label "网络与外部服务边界" ;
+    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
+    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
 cc:tool_mcp_resources a cc:Capability ;
     rdfs:label "MCP 资源与工具调用" ;
@@ -54740,20 +54859,6 @@ cc:MemoryFile a owl:Class ;
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
 
-cc:chan_remote_control a cc:Product ;
-    rdfs:label "Remote Control 跨设备会话遥控" ;
-    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
-    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
-        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
-        cc:claude_code_cli,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
-        cc:fix_remote_control_mac_idle_sleep_mid_turn,
-        cc:fix_remote_control_message_read_on_start_queued_resume .
-
 cc:surface_vscode a cc:Surface ;
     rdfs:label "VS Code / Cursor 扩展" ;
     rdfs:comment "编辑器内联 diff、@-mention、计划评审与会话历史" ;
@@ -54772,6 +54877,20 @@ cc:surface_vscode a cc:Surface ;
         cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
         cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
+
+cc:chan_remote_control a cc:Product ;
+    rdfs:label "Remote Control 跨设备会话遥控" ;
+    rdfs:comment "手机或浏览器连接会话，跟随分支切换；会话不绑定单一运行形态" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "2.1.332: Remote Control session waiting on approval no longer mislabeled as running." ;
+    cc:rel_integrates_with cc:ch_cloud_remote_upload_timeout_30_to_35_seconds_fix,
+        cc:ch_remote_image_over_8000_pixels_scaled_copy_fix,
+        cc:claude_code_cli,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
+        cc:fix_remote_control_mac_idle_sleep_mid_turn,
+        cc:fix_remote_control_message_read_on_start_queued_resume .
 
 cc:Product a owl:Class ;
     rdfs:label "产品形态" ;
@@ -54883,6 +55002,14 @@ cc:cap_subagents a cc:Capability ;
         cc:env_subagent_max_spawn_depth,
         cc:managed_subagent .
 
+cc:session_resume a cc:Session ;
+    rdfs:label "会话恢复 Resume/Continue" ;
+    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json .
+
 cc:claude_code_cli a cc:Product ;
     rdfs:label "Claude Code CLI" ;
     rdfs:comment "官方命令行代理编码工具，读取代码库、编辑文件、执行命令并协作 Git 工作流。" ;
@@ -54958,14 +55085,6 @@ cc:claude_code_cli a cc:Product ;
         cc:surface_web ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
-
-cc:session_resume a cc:Session ;
-    rdfs:label "会话恢复 Resume/Continue" ;
-    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
-        cc:session_script_json .
 
 cc:Protocol a owl:Class ;
     rdfs:label "协议规范" ;
@@ -56953,6 +57072,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:setting_project_mcp_servers_enabled,
         cc:setting_required_maximum_version,
         cc:setting_required_minimum_version,
+        cc:setting_vscode_initial_permission_mode,
         cc:setting_wsl_inherits_windows_settings,
         cc:settings_managed_non_editable_source,
         cc:subagent_background_tool_removal_filter,
@@ -57313,11 +57433,14 @@ cc:Session a owl:Class ;
         cc:checkpoint_snapshot_retention_days_cleanup,
         cc:checkpoint_subagent_edits_not_restored,
         cc:cli_flag_all,
+        cc:cli_flag_bg_background,
         cc:cli_flag_cloud_session,
         cc:cli_flag_cwd,
         cc:cli_flag_from_pr,
         cc:cli_flag_keep_workers,
+        cc:cli_flag_remote_control,
         cc:cli_flag_remote_control_name_prefix,
+        cc:cli_flag_remote_deprecated_alias,
         cc:cli_flag_session_display_name,
         cc:cli_flag_session_id,
         cc:cli_flag_tmux_worktree,
@@ -58323,6 +58446,7 @@ cc:Capability a owl:Class ;
         cc:cli_flag_correlation_id,
         cc:cli_flag_disallowed_tools,
         cc:cli_flag_dry_run,
+        cc:cli_flag_enable_auto_mode_removed,
         cc:cli_flag_exclude_dynamic_prompt_sections,
         cc:cli_flag_hook_label,
         cc:cli_flag_include_partial_messages,
@@ -58665,6 +58789,10 @@ cc:Capability a owl:Class ;
         cc:doc_self_hosted_environments_quickstart,
         cc:doc_self_hosted_mcp_first_turn_wait,
         cc:doc_self_hosted_runner_idle_release_policy,
+        cc:doc_self_hosted_runner_managed_git_ssl_cainfo,
+        cc:doc_self_hosted_runner_managed_git_ssl_no_verify,
+        cc:doc_self_hosted_runner_pids_max_process_thread_limit,
+        cc:doc_self_hosted_runner_shutdown_stop_timeout_grace_period,
         cc:doc_session_script_structured_interfaces,
         cc:doc_session_websearch_call_limit,
         cc:doc_setting_agent_push_notification_enabled,

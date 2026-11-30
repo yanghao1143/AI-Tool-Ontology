@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5400** 个实例、**11069** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5402** 个实例、**11076** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4269,6 +4269,8 @@
 | runner_pool_id_environment_variable | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | configuration-documentation | Runner registration hook variable identifying the environment the new runner joins, represented in ccpool_... form. The variable name retains the older pool wording while CLI flags and env vars otherwise use environment. Boundary: environment identifier only, not an account secret, token, or authorization claim. |
 | runner_exit_reason_session_variable | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | configuration-documentation | Post-session hook variable recording how the session ended. The hook cannot fire after abrupt runner termination such as VM preemption or power loss; workloads needing crash guarantees must snapshot periodically from inside the session. Boundary: records termination reason and lifecycle correlation only, not session contents. |
 | cli_flag_bg_background | --bg / --background 后台会话派发标志 | proprietary-cli-flag-documented-publicly | Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules. |
+| cli_flag_remote_control | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`claude --remote-control "My Project"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。 |
+| cli_flag_remote_deprecated_alias | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。 |
 
 ## Skill
 
@@ -15999,6 +16001,13 @@
 | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
 | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | 受边界约束 | 网络与外部服务边界 | 托管 Git 证书校验仍受网络信任边界约束 |
 | Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 | 集成 | Self-hosted Environment: named runner group routed sessions | Runner 环境分组部署配置 |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 暴露能力 | Claude Code CLI | official-doc: Remote Control interactive-session flag mounted to CLI |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 集成 | Remote Control 跨设备会话遥控 | official-doc: flag enables Remote Control on the interactive session |
+| `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | 集成 | Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure | official-doc: Remote Control runs the local machine session; cloud session boundary stays separate |
+| `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | 暴露能力 | Claude Code CLI | official-doc: deprecated --remote alias mounted to CLI |
+| `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | 集成 | --cloud 云会话派发标志 | official-doc: --remote deprecated alias resolves to --cloud dispatch flag |
+| class:Session | 归类为 | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 |  |
+| class:Session | 归类为 | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） |  |
 
 ## 边界规则
 
