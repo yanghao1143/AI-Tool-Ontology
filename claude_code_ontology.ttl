@@ -26700,6 +26700,26 @@
     rdfs:comment "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology." ;
     :licenseStatus "official-public-docs-derived" .
 
+:boundary_gemini_computer_use_runtime_sandbox a :SecurityBoundary ;
+    rdfs:label "Gemini Computer Use runtime isolation, action handler and safety policy boundary" ;
+    rdfs:comment "Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。" ;
+    :licenseStatus "official-doc-derived" .
+
+:boundary_antigravity_local_execution_policy a :SecurityBoundary ;
+    rdfs:label "Antigravity local execution safe defaults, proxying and approval-gate policy boundary" ;
+    rdfs:comment "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。" ;
+    :licenseStatus "official-doc-derived" .
+
+:integration_antigravity_mcp_tools a :IntegrationArtifact ;
+    rdfs:label "Antigravity SDK MCP external server and tool connector" ;
+    rdfs:comment "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_interactive_transcript_viewer a :Surface ;
+    rdfs:label "Transcript viewer（交互式会话转录查看器）" ;
+    rdfs:comment "交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -59282,3 +59302,39 @@
 
 :doc_ship_agent_turnoff_order_boundary :integrates_with :ci_code_review_service ;
     :relationNote "Code Review is the last agent in the documented turn-off sequence" .
+
+:class:SecurityBoundary :instance_of :boundary_gemini_computer_use_runtime_sandbox ;
+    :relationNote "" .
+
+:api_gemini_interactions :constrained_by :boundary_gemini_computer_use_runtime_sandbox ;
+    :relationNote "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。" .
+
+:class:SecurityBoundary :instance_of :boundary_antigravity_local_execution_policy ;
+    :relationNote "" .
+
+:product_antigravity :constrained_by :boundary_antigravity_local_execution_policy ;
+    :relationNote "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。" .
+
+:class:IntegrationArtifact :instance_of :integration_antigravity_mcp_tools ;
+    :relationNote "" .
+
+:sdk_impl_antigravity :integrates_with :integration_antigravity_mcp_tools ;
+    :relationNote "Antigravity SDK 集成外部 MCP 服务器连接器。" .
+
+:integration_antigravity_mcp_tools :connects_via :mcp_protocol ;
+    :relationNote "MCP 连接器经由 Model Context Protocol 与外部服务器通信。" .
+
+:agent_gemini_deep_research :integrates_with :api_gemini_interactions ;
+    :relationNote "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。" .
+
+:model_gemini_deep_research_max :integrates_with :api_gemini_interactions ;
+    :relationNote "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。" .
+
+:class:Surface :instance_of :doc_interactive_transcript_viewer ;
+    :relationNote "TBox Surface 标准类挂载" .
+
+:surface_terminal :exposes :doc_interactive_transcript_viewer ;
+    :relationNote "终端 CLI 暴露转录查看界面" .
+
+:doc_interactive_transcript_viewer :integrates_with :session_transcript ;
+    :relationNote "查看界面读取会话转录记录；查看器与记录存储分离" .

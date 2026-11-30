@@ -34960,6 +34960,7 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供 o3 系列托管推理模型服务。",
         "OpenAI 提供 o4-mini 托管推理模型服务。",
         "OpenAI 提供官方 .NET SDK",
+        "OpenAI 提供官方 ChatKit SDK。",
         "OpenAI 提供官方 Go SDK",
         "OpenAI 提供官方 Java SDK",
         "OpenAI 提供官方 REST API CLI 产品",
@@ -35004,6 +35005,8 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_openai_codex,
         cc:product_openai_codex_security,
         cc:product_openai_custom_gpts,
+        cc:sdk_openai_chatkit_python,
+        cc:sdk_openai_chatkit_typescript,
         cc:sdk_openai_dotnet,
         cc:sdk_openai_go,
         cc:sdk_openai_java,
@@ -37843,6 +37846,16 @@ cc:doc_hook_timeout_budget a cc:HookEvent ;
     cc:attribute_origin "official-public-docs" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
+
+cc:doc_interactive_transcript_viewer a cc:Surface ;
+    rdfs:label "Transcript viewer（交互式会话转录查看器）" ;
+    rdfs:comment "交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。" ;
+    cc:attribute_area "interactive-mode" ;
+    cc:attribute_surface "terminal" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "查看界面读取会话转录记录；查看器与记录存储分离" ;
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/interactive-mode" .
 
 cc:doc_interrupt_and_queued_steering a cc:Capability ;
     rdfs:label "Interrupt and steer: Esc cancellation versus queued correction" ;
@@ -44069,6 +44082,32 @@ cc:repo_openai_agents_python a cc:RepositoryArtifact ;
     cc:source "https://github.com/openai/openai-agents-python",
         "https://openai.github.io/openai-agents-python/" .
 
+cc:repo_openai_chatkit_js a cc:RepositoryArtifact ;
+    rdfs:label "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库" ;
+    rdfs:comment "openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。" ;
+    cc:attribute_artifact_role "official-client-sdk-repository" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现对应 ChatKit SDK。" ;
+    cc:rel_implements cc:sdk_openai_chatkit_typescript ;
+    cc:source "https://github.com/openai/chatkit-js",
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://raw.githubusercontent.com/openai/chatkit-js/main/LICENSE" .
+
+cc:repo_openai_chatkit_python a cc:RepositoryArtifact ;
+    rdfs:label "openai/chatkit-python 官方 ChatKit Python 仓库" ;
+    rdfs:comment "openai/chatkit-python 是 ChatKit Python 后端 SDK 的官方源码仓库，承载后端 SDK 实现、依赖声明、示例与官方文档链接；仓库 LICENSE 为 Apache License 2.0。" ;
+    cc:attribute_artifact_role "official-client-sdk-repository" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现对应 ChatKit SDK。" ;
+    cc:rel_implements cc:sdk_openai_chatkit_python ;
+    cc:source "https://github.com/openai/chatkit-python",
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://raw.githubusercontent.com/openai/chatkit-python/main/LICENSE" .
+
 cc:repo_openai_cli a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-cli 官方 CLI 源码仓库（Apache-2.0）" ;
     rdfs:comment "OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。" ;
@@ -48541,8 +48580,11 @@ cc:surface_openai_chatkit a cc:Surface ;
     cc:licenseStatus "organization-agent-platform-entry-verify-terms" ;
     cc:note_communicates_with "" ;
     cc:note_exposes_surface "" ;
+    cc:note_integrates_with "ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。" ;
     cc:rel_communicates_with cc:product_openai_agent_builder ;
     cc:rel_exposes_surface cc:api_openai_chatkit_sessions ;
+    cc:rel_integrates_with cc:sdk_openai_chatkit_python,
+        cc:sdk_openai_chatkit_typescript ;
     cc:source "https://platform.openai.com/docs/guides/agent-builder",
         "https://platform.openai.com/docs/guides/agents",
         "https://platform.openai.com/docs/guides/chatkit" .
@@ -49787,6 +49829,34 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
         cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
+
+cc:sdk_openai_chatkit_python a cc:ClientSDK ;
+    rdfs:label "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）" ;
+    rdfs:comment "OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "openai-chatkit" ;
+    cc:attribute_runtime "Python" ;
+    cc:licenseStatus "official-open-source-sdk-apache-2-0-verify-repository" ;
+    cc:note_documented_by "ChatKit SDK 实例挂接其官方源码仓库。" ;
+    cc:rel_documented_by cc:repo_openai_chatkit_python ;
+    cc:source "https://github.com/openai/chatkit-python",
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://raw.githubusercontent.com/openai/chatkit-python/main/pyproject.toml" .
+
+cc:sdk_openai_chatkit_typescript a cc:ClientSDK ;
+    rdfs:label "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）" ;
+    rdfs:comment "OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "@openai/chatkit; @openai/chatkit-react" ;
+    cc:attribute_runtime "Node.js / browser" ;
+    cc:licenseStatus "official-open-source-sdk-apache-2-0-verify-repository" ;
+    cc:note_documented_by "ChatKit SDK 实例挂接其官方源码仓库。" ;
+    cc:rel_documented_by cc:repo_openai_chatkit_js ;
+    cc:source "https://github.com/openai/chatkit-js",
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://raw.githubusercontent.com/openai/chatkit-js/main/package.json" .
 
 cc:sdk_openai_go a cc:ClientSDK ;
     rdfs:label "OpenAI Go API library (`openai-go`)" ;
@@ -52857,30 +52927,6 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
-cc:ClientSDK a owl:Class ;
-    rdfs:label "客户端 SDK" ;
-    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
-        cc:client_sdk_dashscope_go_realtime,
-        cc:client_sdk_dashscope_java,
-        cc:client_sdk_dashscope_nodejs,
-        cc:client_sdk_dashscope_python,
-        cc:client_sdk_python_typescript,
-        cc:client_sdk_qwen_multimodal_mobile,
-        cc:sdk_genai_csharp,
-        cc:sdk_genai_go,
-        cc:sdk_genai_java,
-        cc:sdk_genai_python,
-        cc:sdk_genai_typescript,
-        cc:sdk_openai_codex_security_typescript,
-        cc:sdk_openai_dotnet,
-        cc:sdk_openai_go,
-        cc:sdk_openai_guardrails_python,
-        cc:sdk_openai_guardrails_typescript,
-        cc:sdk_openai_java,
-        cc:sdk_openai_python,
-        cc:sdk_openai_ruby,
-        cc:sdk_openai_typescript .
-
 cc:Vendor a owl:Class ;
     rdfs:label "提供方" ;
     cc:rel_instance_of cc:vendor_alibaba,
@@ -52989,6 +53035,32 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:ClientSDK a owl:Class ;
+    rdfs:label "客户端 SDK" ;
+    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
+        cc:client_sdk_dashscope_go_realtime,
+        cc:client_sdk_dashscope_java,
+        cc:client_sdk_dashscope_nodejs,
+        cc:client_sdk_dashscope_python,
+        cc:client_sdk_python_typescript,
+        cc:client_sdk_qwen_multimodal_mobile,
+        cc:sdk_genai_csharp,
+        cc:sdk_genai_go,
+        cc:sdk_genai_java,
+        cc:sdk_genai_python,
+        cc:sdk_genai_typescript,
+        cc:sdk_openai_chatkit_python,
+        cc:sdk_openai_chatkit_typescript,
+        cc:sdk_openai_codex_security_typescript,
+        cc:sdk_openai_dotnet,
+        cc:sdk_openai_go,
+        cc:sdk_openai_guardrails_python,
+        cc:sdk_openai_guardrails_typescript,
+        cc:sdk_openai_java,
+        cc:sdk_openai_python,
+        cc:sdk_openai_ruby,
+        cc:sdk_openai_typescript .
 
 cc:hook_session_start a cc:HookEvent ;
     rdfs:label "SessionStart / Setup" ;
@@ -53383,9 +53455,11 @@ cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
     rdfs:comment "命令行完整 CLI，文件编辑、命令执行、项目管理均在终端完成" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
+    cc:note_exposes "",
+        "终端 CLI 暴露转录查看界面" ;
     cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_troubleshooting_terminal_table_row_display_cap ;
+    cc:rel_exposes cc:doc_interactive_transcript_viewer,
+        cc:doc_troubleshooting_terminal_table_row_display_cap ;
     cc:rel_integrates_with cc:doc_tui_fullscreen_alternate_screen_renderer .
 
 cc:tool_mcp_resources a cc:Capability ;
@@ -53903,6 +53977,16 @@ cc:Protocol a owl:Class ;
         cc:proto_openai_realtime_transport,
         cc:protocol_acp .
 
+cc:model_service_claude a cc:ModelService ;
+    rdfs:label "Claude Model / Managed Model Channel" ;
+    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
+    cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:fix_streaming_failure_retry_shares_budget_not_fresh ;
+    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
+    cc:source "https://www.anthropic.com/claude-code" .
+
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库与分发制品" ;
     cc:rel_instance_of cc:doc_action_examples_directory,
@@ -53946,6 +54030,8 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_modelstudio_cli_github,
         cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
+        cc:repo_openai_chatkit_js,
+        cc:repo_openai_chatkit_python,
         cc:repo_openai_cli,
         cc:repo_openai_codex,
         cc:repo_openai_codex_action,
@@ -53997,16 +54083,6 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_qwenpaw_github,
         cc:repo_qwq32b_github,
         cc:team_inbox_file .
-
-cc:model_service_claude a cc:ModelService ;
-    rdfs:label "Claude Model / Managed Model Channel" ;
-    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
-    cc:licenseStatus "proprietary-model-weights-not-published" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:fix_streaming_failure_retry_shares_budget_not_fresh ;
-    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
-    cc:source "https://www.anthropic.com/claude-code" .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "权限模式" ;
@@ -54814,6 +54890,7 @@ cc:Surface a owl:Class ;
         cc:doc_desktop_app_quickstart,
         cc:doc_desktop_code_tab_surface,
         cc:doc_gateway_desktop_mdm_bootstrap_url,
+        cc:doc_interactive_transcript_viewer,
         cc:doc_jetbrains_diff_viewer_setting,
         cc:doc_jetbrains_selection_context_sharing,
         cc:doc_keybindings_bindings_array_context_actions,

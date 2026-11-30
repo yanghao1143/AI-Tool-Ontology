@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5317** 个实例、**10870** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5322** 个实例、**10885** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -356,6 +356,8 @@
 | sdk_openai_codex_security_typescript | Codex Security TypeScript SDK（`@openai/codex-security`） | apache-2.0-verify-repository-license | Codex Security 的官方 TypeScript 自动化 SDK，导出 CodexSecurity 客户端，用于在自动化流程中发起扫描、读取云端发现并接入安全修复工作流；SDK 源码许可证与托管云服务条款分开。 |
 | sdk_openai_guardrails_python | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | mit-verify-repository-license | OpenAI Guardrails Python 预览版客户端库封装 OpenAI Python 客户端，对应用输入与输出执行可配置的安全与合规检查；仓库同时提供与 OpenAI Agents SDK 的集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模，不合并为同一节点。 |
 | sdk_openai_guardrails_typescript | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | mit-verify-repository-license | OpenAI Guardrails TypeScript 预览版客户端库封装 OpenAI JavaScript/TypeScript 客户端，提供输入与输出检查；README 说明其支持 Responses 与 Chat Completions 调用路径，并提供 Agents SDK 集成。该独立护栏客户端库与 Agents SDK 内建 Guardrails 能力分开建模。 |
+| sdk_openai_chatkit_python | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。 |
+| sdk_openai_chatkit_typescript | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。 |
 
 ## 协议/标准
 
@@ -3268,6 +3270,8 @@
 | repo_openai_guardrails_python | openai/openai-guardrails-python 官方 Guardrails Python 仓库 | mit-verify-repository-license | openai/openai-guardrails-python 是 Guardrails Python 预览版官方源码仓库，承载输入/输出检查配置、Python 客户端封装、Agents SDK 集成示例与官方文档链接；仓库许可证为 MIT。 |
 | repo_openai_guardrails_js | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | mit-verify-repository-license | openai/openai-guardrails-js 是 Guardrails TypeScript 预览版官方源码仓库，承载 JS/TS 客户端封装、输入/输出检查、配置向导、迁移说明、Agents SDK 集成示例与官方文档；仓库许可证为 MIT。 |
 | repo_openai_terraform_provider | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。 |
+| repo_openai_chatkit_python | openai/chatkit-python 官方 ChatKit Python 仓库 | apache-2.0-verify-repository-license | openai/chatkit-python 是 ChatKit Python 后端 SDK 的官方源码仓库，承载后端 SDK 实现、依赖声明、示例与官方文档链接；仓库 LICENSE 为 Apache License 2.0。 |
+| repo_openai_chatkit_js | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | apache-2.0-verify-repository-license | openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。 |
 
 ## Channel
 
@@ -4507,6 +4511,7 @@
 | doc_statusline_agent_type_payload_field | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | official-public-docs-derived | Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only. |
 | doc_gateway_desktop_mdm_bootstrap_url | `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | official-public-docs-derived | 官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。 |
 | entry_2_1_330_vscode_session_group_move_up_down_menu | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | official-public-docs-derived | 2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。 |
+| doc_interactive_transcript_viewer | Transcript viewer（交互式会话转录查看器） | official-public-docs-derived | 交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。 |
 
 ## Tool
 
@@ -15722,6 +15727,21 @@
 | Antigravity SDK MCP external server and tool connector | 经由协议连通 | Model Context Protocol (MCP) | MCP 连接器经由 Model Context Protocol 与外部服务器通信。 |
 | Gemini Deep Research agentic model | 集成 | Gemini Interactions API | Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。 |
 | Gemini Deep Research Max research synthesis model | 集成 | Gemini Interactions API | Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。 |
+| class:Surface | 归类为 | Transcript viewer（交互式会话转录查看器） | TBox Surface 标准类挂载 |
+| 终端 CLI 形态 | 暴露能力 | Transcript viewer（交互式会话转录查看器） | 终端 CLI 暴露转录查看界面 |
+| Transcript viewer（交互式会话转录查看器） | 集成 | 本地 transcript 会话记录 | 查看界面读取会话转录记录；查看器与记录存储分离 |
+| class:ClientSDK | 归类为 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatkit-python 官方 ChatKit Python 仓库 |  |
+| OpenAI | 提供 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | OpenAI 提供官方 ChatKit SDK。 |
+| OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | documented_by | openai/chatkit-python 官方 ChatKit Python 仓库 | ChatKit SDK 实例挂接其官方源码仓库。 |
+| openai/chatkit-python 官方 ChatKit Python 仓库 | 实现 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | 官方仓库实现对应 ChatKit SDK。 |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
+| class:ClientSDK | 归类为 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 |  |
+| OpenAI | 提供 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | OpenAI 提供官方 ChatKit SDK。 |
+| OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | documented_by | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | ChatKit SDK 实例挂接其官方源码仓库。 |
+| openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | 实现 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | 官方仓库实现对应 ChatKit SDK。 |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
 
 ## 边界规则
 
