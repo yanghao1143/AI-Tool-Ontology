@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5385** 个实例、**11032** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5388** 个实例、**11041** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3194,6 +3194,9 @@
 | model_openai_sora_video | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | proprietary-cloud-model-service | Sora 2 视频生成模型族覆盖提示词生视频、参考图引导、视频续接与定向编辑；公开模型变体为 sora-2 与 sora-2-pro。官方帮助中心记录 Sora Web/App 体验于 2026-04-26 停用，Sora API 于 2026-09-24 停用；该条目作为已停用历史生态记录，不代表当前可调用服务。 |
 | model_piccolo_decision_family | AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | open-weight-apache-2.0-verify-per-model-card | Piccolo is the AgentScope open-weight decision model family. Given a state, question and candidate options, the model returns structured decisions and candidate probabilities for tool review, context retention, data workflows and interactive environments. Foundation and VL checkpoints cover 4B, 9B and 27B sizes; README cards identify Qwen3.5 base models and Apache-2.0 distribution on Hugging Face and ModelScope. |
 | model_gemini_31_flash_lite | Gemini 3.1 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.1 Flash-Lite 模型：3.1 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 档位，以前沿性能对标更大模型并降低成本；经 Gemini API / Interactions API 调用，归属 Gemini 模型服务家族。 |
+| model_gemini_4_carbon | Gemini 4 Carbon frontier long-horizon reasoning model | proprietary-cloud-model-service | Gemini 4 Carbon 面向长程软件工程、网络安全与科学推理的前沿模型，2026-11-10 公开发布；与 Argon 并列于 Gemini 4 代家族，承担复杂多步编码、调试与开放式科研任务。 |
+| model_gemini_4_hydrogen | Gemini 4 Hydrogen fast everyday coding and agentic workflow model | proprietary-cloud-model-service | Gemini 4 Hydrogen 面向日常编码与各类代理工作流的快速执行模型，2026-11-12 全球上线；在 AI Studio 各档位、Gemini API、Gemini App、Google Search 与 Antigravity 可用，与 Carbon、Argon 形成快慢分层。 |
+| model_gemini_4_neon | Gemini 4 Neon balanced depth-and-efficiency agentic model | proprietary-cloud-model-service | Gemini 4 Neon 在 Carbon（深度长程）与 Hydrogen（快速日常）之间取得深度与效率平衡，2026-11-18 GA；为 Antigravity Pro/Ultra 默认模型，Orchestrator 将 Neon 规划器与 Hydrogen 执行器配对；模型源自 Carbon 架构演进。 |
 
 ## 仓库/分发制品
 
@@ -15948,6 +15951,15 @@
 | Gemini 3.1 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.1 Flash-Lite 属 Gemini 模型服务家族 |
 | Google AI / Gemini | 提供 | Gemini 3.1 Flash-Lite model family | Google 提供 Gemini 3.1 Flash-Lite |
 | class:ModelService | 归类为 | Gemini 3.1 Flash-Lite model family |  |
+| class:ModelService | 归类为 | Gemini 4 Carbon frontier long-horizon reasoning model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Carbon frontier long-horizon reasoning model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Carbon frontier long-horizon reasoning model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
+| class:ModelService | 归类为 | Gemini 4 Hydrogen fast everyday coding and agentic workflow model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Hydrogen fast everyday coding and agentic workflow model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Hydrogen fast everyday coding and agentic workflow model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
+| class:ModelService | 归类为 | Gemini 4 Neon balanced depth-and-efficiency agentic model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Neon balanced depth-and-efficiency agentic model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Neon balanced depth-and-efficiency agentic model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
 
 ## 边界规则
 
