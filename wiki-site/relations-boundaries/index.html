@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5201</strong> 个实例、<strong>10615</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5206</strong> 个实例、<strong>10631</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16228,6 +16228,12 @@
 <td>official-doc-derived</td>
 <td>官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。</td>
 </tr>
+<tr>
+<td>doc_code_mode_background_code_duration_boundary</td>
+<td>Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits</td>
+<td>official-public-document</td>
+<td>官方 Code Mode 运行时长边界：长时间构建或测试代码可由 Claude 等待或转入后台运行；后台代码最多可持续两小时。前台等待的代码十分钟后停止；在 Manual 与 acceptEdits 模式下，停留在工具权限提示上的时间不计入这十分钟上限（v2.1.328 之前会计入）。条目区分前台等待与后台代码的时长约束，并挂接到既有 Code Mode 限制与 REPL 工具节点。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18568,6 +18574,12 @@
 <td>ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change</td>
 <td>official-public-document</td>
 <td>官方托管设置安全说明：ConfigChange 钩子用于记录本地设置文件（含 managed-settings.json）的编辑。服务端托管设置到达或刷新、MDM 配置描述文件或注册表策略变化时，Claude Code 不运行这些钩子；钩子也不能阻断 policy_settings 变更。条目记录钩子触发来源与非阻断边界；policy_settings 的 exit 2 阻止例外已由既有 ConfigChange 事件边界覆盖。</td>
+</tr>
+<tr>
+<td>doc_channel_bot_token_local_env_storage_boundary</td>
+<td>Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript</td>
+<td>official-public-document</td>
+<td>官方 Channels 文档：Discord 与 Telegram 频道插件通过各自 configure 命令配置机器人令牌，令牌保存到本地 ~/.claude/channels/<channel>/.env；也可在启动 Claude Code 前把对应令牌放入 shell 环境变量。条目记录令牌的本地配置位置与替代入口；令牌值不写入插件清单、会话记录或本体摘要，频道入站仍受发送者身份与会话边界约束。</td>
 </tr>
 </tbody>
 </table>
@@ -21404,6 +21416,18 @@
 <td>claude_code.hook_execution_start: logged when one or more hooks begin executing for a hook event</td>
 <td>official-public-docs-derived</td>
 <td>官方 monitoring-usage 文档：一个或多个 Hook 针对某 Hook 事件开始执行时记录；与 hook_execution_complete 成对，描述 Hook 执行起点。</td>
+</tr>
+<tr>
+<td>doc_code_mode_repl_posttooluse_output_record</td>
+<td>Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy</td>
+<td>official-public-document</td>
+<td>官方 Code Mode 文档：检查或脱敏代码返回内容时，编写匹配 REPL 工具的 PostToolUse Hook；同一 Hook 在后台代码结束或代码抛出错误时同样运行。Hook 从 tool_response 读取输出记录，公开字段包含 code、result、stdout、stderr 与 toolsUsed；脱敏时返回 tool_response 的修改副本作为 updatedToolOutput。条目只记录 Hook 输入输出记录结构与返回通道，不收录示例机密值或内部脚本。</td>
+</tr>
+<tr>
+<td>doc_code_mode_poll_event_hook_source_boundary</td>
+<td>poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output</td>
+<td>official-public-document</td>
+<td>官方 Code Mode 兼容边界：旧版本依赖 Hook 检查代码输出时，应先把检查迁移到 PostToolUse Hook，再升级到 v2.1.328 或更新版本；若停留在旧版本，Hook 不应在输入 source 为 poll_event 的后台轮询事件上阻断。v2.1.328 及之后 UserPromptSubmit Hook 不再接收代码输出。条目记录公开版本兼容条件与 Hook 事件来源边界，不推断未公开的后台事件调度算法。</td>
 </tr>
 </tbody>
 </table>
@@ -27164,6 +27188,12 @@
 <td>Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App</td>
 <td>official-public-docs-derived</td>
 <td>在另一设备打开 Claude Code 显示的 URL（claude.ai/code），扫描二维码进入 Claude App；<code>claude remote-control</code> 中按空格键切换二维码显示。此接入面区别于 <code>/mobile</code>、<code>/ios</code>、<code>/android</code> 打开应用商店的二维码。</td>
+</tr>
+<tr>
+<td>doc_web_cloud_prefill_query_parameters</td>
+<td>Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect</td>
+<td>official-public-document</td>
+<td>官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。</td>
 </tr>
 </tbody>
 </table>
@@ -92884,6 +92914,102 @@
 <td>集成</td>
 <td>capability-derived</td>
 <td>official Claude Code server-managed settings and managed-settings public documentation</td>
+</tr>
+<tr>
+<td>class:Surface</td>
+<td>归类为</td>
+<td>Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect</td>
+<td>集成</td>
+<td>云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect</td>
+<td>集成</td>
+<td>Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript</td>
+<td>集成</td>
+<td>Discord 频道插件</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript</td>
+<td>集成</td>
+<td>Telegram 频道插件</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript</td>
+<td>受边界约束</td>
+<td>Channel security: sender identity gating, connector permissions and message boundary</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy</td>
+<td>集成</td>
+<td>REPL JavaScript 执行工具</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy</td>
+<td>集成</td>
+<td>PostToolUse / PostToolUseFailure / PostToolBatch</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output</td>
+<td>集成</td>
+<td>REPL JavaScript 执行工具</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output</td>
+<td>集成</td>
+<td>UserPromptSubmit / UserPromptExpansion</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits</td>
+<td>集成</td>
+<td>Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
+</tr>
+<tr>
+<td>Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits</td>
+<td>集成</td>
+<td>REPL JavaScript 执行工具</td>
+<td>official Claude Code public documentation: web quickstart, channels and Code Mode</td>
 </tr>
 </tbody>
 </table>

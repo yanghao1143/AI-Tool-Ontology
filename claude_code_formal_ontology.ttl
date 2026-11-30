@@ -1020,13 +1020,6 @@ cc:chan_dev_flag a cc:Channel ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_tools_allowlist .
 
-cc:chan_discord a cc:Channel ;
-    rdfs:label "Discord 频道插件" ;
-    rdfs:comment "官方研究预览频道插件；DM 白名单配对；启动命令 claude --channels plugin:discord@claude-plugins-official" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:chan_channels .
-
 cc:chan_fakechat a cc:Channel ;
     rdfs:label "Fakechat 本地演示频道" ;
     rdfs:comment "官方演示频道，本地 localhost:8787 聊天 UI；无需认证与外部服务；用于频道机制联调" ;
@@ -1075,13 +1068,6 @@ cc:chan_permission_relay_request_fields a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:chan_permission_relay ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
-
-cc:chan_telegram a cc:Channel ;
-    rdfs:label "Telegram 频道插件" ;
-    rdfs:comment "官方研究预览频道插件；DM 按发送者白名单准入，配对码完成 bootstrap；经 --channels 启用" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:chan_channels .
 
 cc:chan_webhook_receiver a cc:Capability ;
     rdfs:label "频道 Webhook 接收：CI/错误追踪/部署流水线事件推入会话" ;
@@ -1944,13 +1930,6 @@ cc:cmd_team_onboarding a cc:Skill ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
-
-cc:code_mode_limits a cc:Capability ;
-    rdfs:label "Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝" ;
-    rdfs:comment "Code Mode 会话仅可在开启状态恢复；非后台代码最长运行十分钟；PreToolUse hook 不匹配时默认拒绝工具调用；仅终端交互会话可用，VS Code 面板/桌面应用/云会话不支持" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_resume .
 
 cc:code_mode_perm_review a cc:PermissionMode ;
     rdfs:label "Code Mode 权限审查：分类器审查代码而非逐个工具调用" ;
@@ -3025,6 +3004,20 @@ cc:doc_cache_ttl_control_resolution_order a cc:Capability ;
     cc:rel_integrates_with cc:doc_cache_ttl_request_lifetime ;
     cc:source "doc_cache_ttl_request_lifetime" .
 
+cc:doc_channel_bot_token_local_env_storage_boundary a cc:SecurityBoundary ;
+    rdfs:label "Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript" ;
+    rdfs:comment "官方 Channels 文档：Discord 与 Telegram 频道插件通过各自 configure 命令配置机器人令牌，令牌保存到本地 ~/.claude/channels/<channel>/.env；也可在启动 Claude Code 前把对应令牌放入 shell 环境变量。条目记录令牌的本地配置位置与替代入口；令牌值不写入插件清单、会话记录或本体摘要，频道入站仍受发送者身份与会话边界约束。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:26:09Z" ;
+    cc:attribute_topic "channel-bot-token-local-env-storage" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_constrained_by "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:note_integrates_with "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:rel_constrained_by cc:doc_channel_security_boundary ;
+    cc:rel_integrates_with cc:chan_discord,
+        cc:chan_telegram ;
+    cc:source "https://code.claude.com/docs/en/channels" .
+
 cc:doc_channel_experimental_permission_capability_option a cc:Capability ;
     rdfs:label "Channel permission relay is an optional experimental claude/channel/permission capability" ;
     rdfs:comment "Official Channels reference: capabilities.experimental['claude/channel'] is required and registers the notification listener. The optional claude/channel/permission object declares that the channel can receive permission relay requests; omit it or set false to opt out. Before v2.1.234, Claude Code treated false as declared." ;
@@ -3083,14 +3076,6 @@ cc:doc_channel_restrict_plugins a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_channel_plugin_marketplace_allowlist_boundary ;
-    cc:source "https://code.claude.com/docs/en/channels" .
-
-cc:doc_channel_security_boundary a cc:SecurityBoundary ;
-    rdfs:label "Channel security: sender identity gating, connector permissions and message boundary" ;
-    rdfs:comment "Inbound channel security checks sender identity and runs channel/plugin permissions; a chat or room identifier alone does not authorize a message, and channel input remains constrained by the session boundary." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
     cc:source "https://code.claude.com/docs/en/channels" .
 
 cc:doc_channel_server_instructions_context_string a cc:Capability ;
@@ -3591,18 +3576,6 @@ cc:doc_cloud_thread_repo_permission_hooks_env_absent a cc:Capability ;
         "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings" .
 
-cc:doc_cloud_web_quickstart_session a cc:Session ;
-    rdfs:label "云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接" ;
-    rdfs:comment "官方 web-quickstart 文档：云会话运行在默认由 Anthropic 托管的云基础设施上，可从 claude.ai/code 浏览器入口、Claude 移动应用、桌面应用或 claude --cloud 启动；会话在隔离 VM 中克隆选定 GitHub 仓库、完成修改并推送分支供审阅。会话跨设备保留，任务离开本机后仍可继续；需要本地配置、工具或环境的工作更适合本地会话或 Remote Control。云端会话适用 Pro、Max、Ultra 以及 Team 套餐或 Enterprise premium/Chat + Claude Code 席位。" ;
-    cc:attribute_entry_points "['claude.ai/code', 'mobile app', 'Desktop app', 'claude --cloud']" ;
-    cc:attribute_local_config_available "False" ;
-    cc:attribute_plan_eligibility "Pro, Max, Ultra, Team plans; Enterprise premium seats or Chat + Claude Code seats" ;
-    cc:attribute_runtime "isolated cloud VM, Anthropic-managed by default" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:glossary_cloud_session ;
-    cc:source "https://code.claude.com/docs/en/web-quickstart.md" .
-
 cc:doc_code_intelligence_plugins_page a cc:Plugin ;
     rdfs:label "Code intelligence plugins: LSP language-server plugin for live diagnostics and symbol navigation; cloud-session non-start boundary" ;
     rdfs:comment "Official code-intelligence plugins page: a code intelligence plugin connects Claude Code to a language server for one language through LSP, giving live diagnostics (type errors, missing imports introduced by edits) and go-to-definition / references by symbol rather than text search. The plugin connects to the server only; it does not include the language-server binary, which must be installed first, then the plugin, then confirm the server starts. Plugins are installed from Anthropic's official marketplace. Code intelligence plugins work in terminal sessions; in cloud sessions Claude Code does not start plugin language servers, so diagnostics and code navigation are unavailable there. The entry records this documented plugin and LSP activation boundary; the LSP tool activation rule remains the existing LSP tool anchor." ;
@@ -3615,6 +3588,18 @@ cc:doc_code_intelligence_plugins_page a cc:Plugin ;
         cc:tool_lsp ;
     cc:source "https://code.claude.com/docs/en/plugins/code-intelligence.md" .
 
+cc:doc_code_mode_background_code_duration_boundary a cc:Capability ;
+    rdfs:label "Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits" ;
+    rdfs:comment "官方 Code Mode 运行时长边界：长时间构建或测试代码可由 Claude 等待或转入后台运行；后台代码最多可持续两小时。前台等待的代码十分钟后停止；在 Manual 与 acceptEdits 模式下，停留在工具权限提示上的时间不计入这十分钟上限（v2.1.328 之前会计入）。条目区分前台等待与后台代码的时长约束，并挂接到既有 Code Mode 限制与 REPL 工具节点。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:26:09Z" ;
+    cc:attribute_topic "code-mode-background-code-duration-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_integrates_with "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:rel_integrates_with cc:code_mode_limits,
+        cc:tool_repl ;
+    cc:source "https://code.claude.com/docs/en/code-mode" .
+
 cc:doc_code_mode_experimental_javascript_tool_calls_one_step a cc:Capability ;
     rdfs:label "Code Mode experimental JavaScript runs several tool calls in one step inside the session" ;
     rdfs:comment "Official Code Mode documentation: Code Mode is an experimental feature in which Claude writes JavaScript that makes several tool calls in one step; Claude Code runs that code in the session. It differs from direct Bash, Read, or Edit calls that wait for each result before the next decision. Experimental status means the feature may change or be removed in a release." ;
@@ -3623,6 +3608,30 @@ cc:doc_code_mode_experimental_javascript_tool_calls_one_step a cc:Capability ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_code_mode ;
+    cc:source "https://code.claude.com/docs/en/code-mode" .
+
+cc:doc_code_mode_poll_event_hook_source_boundary a cc:HookEvent ;
+    rdfs:label "poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output" ;
+    rdfs:comment "官方 Code Mode 兼容边界：旧版本依赖 Hook 检查代码输出时，应先把检查迁移到 PostToolUse Hook，再升级到 v2.1.328 或更新版本；若停留在旧版本，Hook 不应在输入 source 为 poll_event 的后台轮询事件上阻断。v2.1.328 及之后 UserPromptSubmit Hook 不再接收代码输出。条目记录公开版本兼容条件与 Hook 事件来源边界，不推断未公开的后台事件调度算法。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:26:09Z" ;
+    cc:attribute_topic "code-mode-poll-event-hook-source-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_integrates_with "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:rel_integrates_with cc:hook_user_prompt,
+        cc:tool_repl ;
+    cc:source "https://code.claude.com/docs/en/code-mode" .
+
+cc:doc_code_mode_repl_posttooluse_output_record a cc:HookEvent ;
+    rdfs:label "Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy" ;
+    rdfs:comment "官方 Code Mode 文档：检查或脱敏代码返回内容时，编写匹配 REPL 工具的 PostToolUse Hook；同一 Hook 在后台代码结束或代码抛出错误时同样运行。Hook 从 tool_response 读取输出记录，公开字段包含 code、result、stdout、stderr 与 toolsUsed；脱敏时返回 tool_response 的修改副本作为 updatedToolOutput。条目只记录 Hook 输入输出记录结构与返回通道，不收录示例机密值或内部脚本。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:26:09Z" ;
+    cc:attribute_topic "code-mode-repl-posttooluse-output-record" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_integrates_with "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:rel_integrates_with cc:hook_post_tool_use,
+        cc:tool_repl ;
     cc:source "https://code.claude.com/docs/en/code-mode" .
 
 cc:doc_code_mode_subagent_repl_tool_requirement a cc:Capability ;
@@ -11560,6 +11569,18 @@ cc:doc_vscode_session_group_rightclick_one_group a cc:Surface ;
     cc:rel_integrates_with cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
         cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code" .
+
+cc:doc_web_cloud_prefill_query_parameters a cc:Surface ;
+    rdfs:label "Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect" ;
+    rdfs:comment "官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:26:09Z" ;
+    cc:attribute_topic "cloud-web-session-prefill-query-parameters" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_integrates_with "official Claude Code public documentation: web quickstart, channels and Code Mode" ;
+    cc:rel_integrates_with cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_web_quickstart_session ;
+    cc:source "https://code.claude.com/docs/en/web-quickstart" .
 
 cc:doc_web_fetch_page_character_limits a cc:Tool ;
     rdfs:label "WebFetch page read limits: web-fetch subagent about 48,000 characters; direct WebFetch first 100,000" ;
@@ -29834,13 +29855,6 @@ cc:hook_teammate_idle a cc:HookEvent ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:hook_user_prompt a cc:HookEvent ;
-    rdfs:label "UserPromptSubmit / UserPromptExpansion" ;
-    rdfs:comment "提示提交后、模型处理前触发；命令展开前可阻断扩展" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_lifecycle .
-
 cc:hook_windows_path_separator_normalization a cc:Capability ;
     rdfs:label "Hook 文件路径在 Windows 反斜杠与 POSIX 分隔符之间的归一化" ;
     rdfs:comment "官方 Hooks 文档：Write、Edit、Read 的 tool_input.file_path 始终为绝对路径；Windows 下使用反斜杠分隔符。Hook 规则比较路径前必须归一化分隔符，否则正斜杠规则无法匹配，工具调用会在规则未命中的情况下继续执行。" ;
@@ -35718,6 +35732,13 @@ cc:ch_workflow_subagent_stalled_connection_restart_fix a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:chan_discord a cc:Channel ;
+    rdfs:label "Discord 频道插件" ;
+    rdfs:comment "官方研究预览频道插件；DM 白名单配对；启动命令 claude --channels plugin:discord@claude-plugins-official" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:chan_channels .
+
 cc:chan_dispatch a cc:Product ;
     rdfs:label "Dispatch 任务派发通道" ;
     rdfs:comment "从手机派发任务并在桌面应用打开对应会话" ;
@@ -35744,6 +35765,13 @@ cc:chan_permission_relay_gate a cc:Channel ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_permission_relay .
+
+cc:chan_telegram a cc:Channel ;
+    rdfs:label "Telegram 频道插件" ;
+    rdfs:comment "官方研究预览频道插件；DM 按发送者白名单准入，配对码完成 bootstrap；经 --channels 启用" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:chan_channels .
 
 cc:chan_teleport a cc:Channel ;
     rdfs:label "--teleport 会话迁移（云端/移动端拉回终端）" ;
@@ -35929,6 +35957,13 @@ cc:cmd_skill_doctor a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:cap_skills_hooks_memory ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
+
+cc:code_mode_limits a cc:Capability ;
+    rdfs:label "Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝" ;
+    rdfs:comment "Code Mode 会话仅可在开启状态恢复；非后台代码最长运行十分钟；PreToolUse hook 不匹配时默认拒绝工具调用；仅终端交互会话可用，VS Code 面板/桌面应用/云会话不支持" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_resume .
 
 cc:community_leak_event a cc:SecurityBoundary ;
     rdfs:label "社区泄露源码事件背景（2026-03 npm source map）" ;
@@ -36428,6 +36463,14 @@ cc:doc_channel_plugin_marketplace_allowlist_boundary a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
 
+cc:doc_channel_security_boundary a cc:SecurityBoundary ;
+    rdfs:label "Channel security: sender identity gating, connector permissions and message boundary" ;
+    rdfs:comment "Inbound channel security checks sender identity and runs channel/plugin permissions; a chat or room identifier alone does not authorize a message, and channel input remains constrained by the session boundary." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_channel_inbound_sender_identity_gate ;
+    cc:source "https://code.claude.com/docs/en/channels" .
+
 cc:doc_chrome_site_permissions a cc:PermissionBoundary ;
     rdfs:label "Chrome 站点权限（Site permissions）" ;
     rdfs:comment "浏览器操作按站点请求权限；已允许站点的截图、页面读取等边界由 Chrome 权限提示与规则约束。" ;
@@ -36546,6 +36589,18 @@ cc:doc_cloud_team_enterprise_quick_setup_toggle a cc:Session ;
     cc:attribute_topic "cloud-session-onboarding" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
+
+cc:doc_cloud_web_quickstart_session a cc:Session ;
+    rdfs:label "云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接" ;
+    rdfs:comment "官方 web-quickstart 文档：云会话运行在默认由 Anthropic 托管的云基础设施上，可从 claude.ai/code 浏览器入口、Claude 移动应用、桌面应用或 claude --cloud 启动；会话在隔离 VM 中克隆选定 GitHub 仓库、完成修改并推送分支供审阅。会话跨设备保留，任务离开本机后仍可继续；需要本地配置、工具或环境的工作更适合本地会话或 Remote Control。云端会话适用 Pro、Max、Ultra 以及 Team 套餐或 Enterprise premium/Chat + Claude Code 席位。" ;
+    cc:attribute_entry_points "['claude.ai/code', 'mobile app', 'Desktop app', 'claude --cloud']" ;
+    cc:attribute_local_config_available "False" ;
+    cc:attribute_plan_eligibility "Pro, Max, Ultra, Team plans; Enterprise premium seats or Chat + Claude Code seats" ;
+    cc:attribute_runtime "isolated cloud VM, Anthropic-managed by default" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:glossary_cloud_session ;
+    cc:source "https://code.claude.com/docs/en/web-quickstart.md" .
 
 cc:doc_cloud_web_setup_local_gh_token_transfer a cc:Session ;
     rdfs:label "/web-setup sends the local gh CLI token to the Claude account for cloud GitHub access" ;
@@ -41813,13 +41868,6 @@ cc:hook_post_model_switch a cc:HookEvent ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:hook_post_tool_use a cc:HookEvent ;
-    rdfs:label "PostToolUse / PostToolUseFailure / PostToolBatch" ;
-    rdfs:comment "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_monitor .
-
 cc:hook_pre_skill_shell_refusal a cc:HookEvent ;
     rdfs:label "PreSkillShellCommand 加载期内联 Shell 命令拒绝钩子事件" ;
     rdfs:comment "Skill 或命令加载时触发，可拒绝其内联 Shell 命令；旧版本命名该钩子的设置文件会在启动时弹出对话框。" ;
@@ -41858,6 +41906,13 @@ cc:hook_subagent_stop_input a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_subagent_stop .
+
+cc:hook_user_prompt a cc:HookEvent ;
+    rdfs:label "UserPromptSubmit / UserPromptExpansion" ;
+    rdfs:comment "提示提交后、模型处理前触发；命令展开前可阻断扩展" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_lifecycle .
 
 cc:hook_user_prompt_submit a cc:HookEvent ;
     rdfs:label "UserPromptSubmit 提示词提交事件" ;
@@ -45224,15 +45279,6 @@ cc:doc_cloud_github_proxy_credential_vm_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
-cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
-    rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
-    rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "云任务会话受永久删除与确认边界约束" ;
-    cc:rel_constrained_by cc:doc_cloud_session_delete_permanent_data_boundary ;
-    cc:source "https://code.claude.com/docs/en/cloud-environments",
-        "https://code.claude.com/docs/en/web-quickstart" .
-
 cc:doc_context_window_compaction_survivors a cc:MemoryContext ;
     rdfs:label "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot" ;
     rdfs:comment "Official context-window documentation: after compaction, the system prompt and output style still apply; project-root CLAUDE.md and unscoped rules are reinjected from disk; auto memory is reinjected from disk; skill descriptions are rebuilt from current skills and reinjected; a Git status snapshot present at session start is read fresh from the repository. The entry records what survives rather than transcript message contents." ;
@@ -46586,6 +46632,13 @@ cc:hook_matcher_group a cc:Capability ;
     cc:rel_constrained_by cc:doc_hook_matcher_array_case_sensitive_boundary ;
     cc:rel_integrates_with cc:hook_handler_types .
 
+cc:hook_post_tool_use a cc:HookEvent ;
+    rdfs:label "PostToolUse / PostToolUseFailure / PostToolBatch" ;
+    rdfs:comment "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_monitor .
+
 cc:hook_stop a cc:HookEvent ;
     rdfs:label "capability-derived" ;
     rdfs:comment "per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话" ;
@@ -47303,13 +47356,6 @@ cc:tool_openai_tool_search a cc:Tool ;
     cc:source "https://openai.github.io/openai-agents-python/results/",
         "https://openai.github.io/openai-agents-python/tools/" .
 
-cc:tool_repl a cc:Tool ;
-    rdfs:label "REPL JavaScript 执行工具" ;
-    rdfs:comment "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
-
 cc:tool_task_availability a cc:Capability ;
     rdfs:label "任务跟踪工具模型可用性与 opt-in 开关" ;
     rdfs:comment "TaskCreate/Get/List/Update 与 TodoWrite 默认仅在指定模型族提供；其他模型可经 CLAUDE_CODE_ENABLE_TODO_TOOLS=1、--allowedTools 或 --tools 开启；后台/云会话对所有模型提供；CLAUDE_CODE_ENABLE_TASKS=0 回退 TodoWrite" ;
@@ -47617,6 +47663,15 @@ cc:doc_channel_inbound_sender_identity_gate a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_inbound_sender_gate ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
+    rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
+    rdfs:comment "Official cloud quickstart: after repository preparation and configured setup script, a cloud task gets its own session and its own branch, so tasks do not block each other. At a stopping point Claude pushes the branch to GitHub; the human reviews the diff, leaves inline comments, opens a PR, or sends another message to continue." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "云任务会话受永久删除与确认边界约束" ;
+    cc:rel_constrained_by cc:doc_cloud_session_delete_permanent_data_boundary ;
+    cc:source "https://code.claude.com/docs/en/cloud-environments",
+        "https://code.claude.com/docs/en/web-quickstart" .
 
 cc:doc_computer_use_applies_scope a cc:Capability ;
     rdfs:label "When computer use applies：computer-use 适用场景范围" ;
@@ -49801,6 +49856,13 @@ cc:tool_power_shell a cc:Tool ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_bash .
+
+cc:tool_repl a cc:Tool ;
+    rdfs:label "REPL JavaScript 执行工具" ;
+    rdfs:comment "Code Mode 开启时运行 Claude 编写的 JavaScript；权限检查覆盖其中工具调用" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox .
 
 cc:tool_skill_exec a cc:Tool ;
     rdfs:label "Skill 技能执行工具" ;
@@ -53246,6 +53308,7 @@ cc:Surface a owl:Class ;
         cc:doc_tui_fullscreen_alternate_screen_renderer,
         cc:doc_vscode_extension_page,
         cc:doc_vscode_session_group_rightclick_one_group,
+        cc:doc_web_cloud_prefill_query_parameters,
         cc:entry_2_1_273_mobile_qr_single_app_store_surface,
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state,
         cc:entry_2_1_289_desktop_signin_usage_limit_message,
@@ -53384,6 +53447,8 @@ cc:HookEvent a owl:Class ;
         cc:cli_flag_include_hook_events,
         cc:doc_agent_hook_timeout_turns_no_continue_on_block,
         cc:doc_agent_view_notification_hook_agent_input_completed,
+        cc:doc_code_mode_poll_event_hook_source_boundary,
+        cc:doc_code_mode_repl_posttooluse_output_record,
         cc:doc_feature_hook_mcp_composition,
         cc:doc_hook_agent_based,
         cc:doc_hook_common_handler_fields,
@@ -54898,6 +54963,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier,
         cc:doc_auto_mode_classifier_config_scope_files,
         cc:doc_auto_mode_trusted_infrastructure_boundary_slots,
+        cc:doc_channel_bot_token_local_env_storage_boundary,
         cc:doc_channel_inbound_sender_identity_gate,
         cc:doc_channel_notification_silent_drop_policy,
         cc:doc_channel_plugin_marketplace_allowlist_boundary,
@@ -55567,6 +55633,7 @@ cc:Capability a owl:Class ;
         cc:doc_cloud_diff_raw_git_blob_textconv_boundary,
         cc:doc_cloud_plugin_suggestion_account_scope,
         cc:doc_cloud_thread_repo_permission_hooks_env_absent,
+        cc:doc_code_mode_background_code_duration_boundary,
         cc:doc_code_mode_experimental_javascript_tool_calls_one_step,
         cc:doc_code_mode_subagent_repl_tool_requirement,
         cc:doc_computer_use_applies_scope,
