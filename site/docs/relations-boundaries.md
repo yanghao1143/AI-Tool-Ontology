@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5551** 个实例、**11321** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5552** 个实例、**11323** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3447,6 +3447,7 @@
 | repo_openai_codemod | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | apache-2.0-verify-repository-license | 源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。 |
 | npm_gemini_cli | @google/gemini-cli npm package | apache-2.0-verify-package-metadata | Gemini CLI 官方 npm 分发包（@google/gemini-cli）；发布时打包为单一可执行文件，捆绑其依赖并包含 @google/gemini-cli-core；用户可通过 npm install -g 或 npx 运行。 |
 | npm_gemini_cli_core | @google/gemini-cli-core npm package | apache-2.0-verify-package-metadata | Gemini CLI 核心逻辑 npm 分发包（@google/gemini-cli-core）；负责 Gemini API 请求、认证处理与本地缓存，未被打包为单一可执行文件，以标准 Node.js 包连同自身依赖发布，可在其他项目中独立使用。 |
+| repo_qwen_flashqla_github | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | mit-verify-repository-license | FlashQLA 是 QwenLM 基于 TileLang 构建的高性能线性注意力（GDN Chunked Prefill）算子库，提供前向/反向算子融合、上下文并行（Dual CP）与 NVIDIA Hopper / Blackwell GPU 上的加速；仓库由 Qwen 官方组织维护，属开源工程制品，不等同于 Qwen 模型权重或云端模型服务。 |
 
 ## Channel
 
@@ -16398,6 +16399,8 @@
 | SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | 集成 | SessionEnd 会话结束事件 | changelog-2.1.333 |
 | class:Capability | 归类为 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | changelog-2.1.333 |
 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | 集成 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | changelog-2.1.333 |
+| RepositoryArtifact | 归类为 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | 开源仓库由官方 QwenLM 组织维护；对应云端模型服务条款另计。 |
 
 ## 边界规则
 
