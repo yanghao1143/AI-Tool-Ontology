@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5336** 个实例、**10921** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5337** 个实例、**10923** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2605,6 +2605,7 @@
 | doc_gateway_spend_limit_client_usage_warnings | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | official-documentation-entry | The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled. |
 | doc_gateway_spend_limit_effective_audit_admin_endpoints | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views | official-documentation-entry | GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization. |
 | doc_desktop_scheduled_task_local_runtime_conditions | Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | official-public-docs-derived | Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics. |
+| cmd_insights_usage_pattern_report | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
 
 ## 安全与许可边界
 
@@ -15791,6 +15792,8 @@
 | OpenAI | 提供 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | OpenAI 提供官方 Sign in with ChatGPT 前端认证 SDK。 |
 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | documented_by | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | Auth SDK 实例挂接其官方源码仓库。 |
 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | 实现 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 官方仓库实现对应 Sign in with ChatGPT Auth SDK。 |
+| class:Capability | 归类为 | /insights usage-pattern HTML report |  |
+| /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
 
 ## 边界规则
 

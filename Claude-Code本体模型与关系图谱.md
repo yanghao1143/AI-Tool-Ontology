@@ -5377,6 +5377,9 @@
 | doc_sandbox_jest_watchman_incompatibility_boundary | 安全与许可边界 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
 | entry_2_1_332_mcp_protocol_response_metadata_cache_fields | 协议规范 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
 | repo_antigravity_sdk_python | 仓库与分发制品 | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
+| sdk_openai_auth_javascript | 客户端 SDK | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | official-open-source-sdk-apache-2-0-verify-repository | 官方 Sign in with ChatGPT 前端认证 SDK：`@openai/auth` 提供 DOM 按钮、共享交互状态与 TypeScript 契约，`@openai/auth-react` 提供 React 组件、hooks 与头像。SDK 只衔接宿主应用既有认证流程；回调凭证核验、令牌校验和应用会话创建由宿主后端完成。 |
+| repo_openai_auth_javascript | 仓库与分发制品 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
+| cmd_insights_usage_pattern_report | 能力项 | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16298,6 +16301,13 @@
 | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | 集成 | Model Context Protocol (MCP) | changelog 2.1.332 |
 | class:RepositoryArtifact | 归类为 | google-antigravity/antigravity-sdk-python official GitHub repository | TBox class membership; official public Antigravity SDK documentation and GitHub repository. |
 | google-antigravity/antigravity-sdk-python official GitHub repository | 实现 | Antigravity Python SDK (`google-antigravity`) | The official Python repository implements the Antigravity Python SDK implementation. |
+| class:ClientSDK | 归类为 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） |  |
+| class:RepositoryArtifact | 归类为 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 |  |
+| OpenAI | 提供 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | OpenAI 提供官方 Sign in with ChatGPT 前端认证 SDK。 |
+| OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 由公开文档说明 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | Auth SDK 实例挂接其官方源码仓库。 |
+| openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | 实现 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 官方仓库实现对应 Sign in with ChatGPT Auth SDK。 |
+| class:Capability | 归类为 | /insights usage-pattern HTML report |  |
+| /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
