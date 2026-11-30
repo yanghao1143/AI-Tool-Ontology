@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5388** 个实例、**11041** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5393** 个实例、**11051** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3322,6 +3322,11 @@
 | repo_piccolo_github | agentscope-ai/Piccolo Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Piccolo decision-model family, including model guide, decision playground references, foundation/VL checkpoint metadata and local-run workflow examples. |
 | repo_agentteams_github | agentscope-ai/AgentTeams Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for AgentTeams, covering team delivery workflows, Manager/Worker recovery, task-room archival, approval controls, runtime diagnostics, dashboard coordination and the documented worker runtime integrations. |
 | repo_modelstudio_skills_github | modelstudioai/skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Model Studio verified Agent Skills collection, including optional CLI-linked extension skills and curated third-party workflow packs grouped by development, design, documentation, video production and testing use cases. |
+| repo_wan_video_wan22_github | Wan-Video/Wan2.2 Official Open-Source Video Generation Model Repository | apache-2.0-open-source-repository-verify-repository-license | Wan-Video/Wan2.2 是阿里 Wan 系列开源视频生成模型的官方 GitHub 仓库，承载 Wan2.2 T2V/I2V/TI2V/S2V/Animate 发布材料、推理代码与模型入口；开源权重止于 2.2，云端 Wan2.7/Wan3.0 视频生成由 Model Studio / DashScope API 单独提供。 |
+| repo_cosyvoice_github | FunAudioLLM/CosyVoice Official Multilingual TTS Open-Source Repository | apache-2.0-open-source-repository-verify-repository-license | FunAudioLLM/CosyVoice 是多语言语音合成（TTS）开源模型与推理代码的官方 GitHub 仓库，支持零样本音色克隆、跨语言语音合成与指令控制；与 Qwen-Audio 语音模型家族的云端合成能力区分。 |
+| repo_funasr_github | modelscope/FunASR Official Open-Source ASR Toolkit Repository | mit-verify-repository-license | modelscope/FunASR 是开源语音识别（ASR）工具链官方 GitHub 仓库，提供 VAD、标点、ITN、说话人识别、流式 WebSocket 部署与 FunASR Python 包；框架层与 Qwen-Audio 家族托管识别模型区分。 |
+| repo_qwenaudio_funasr_github | QwenAudio/Fun-ASR Official ASR Model Repository | apache-2.0-open-source-repository-verify-repository-license | QwenAudio/Fun-ASR 是 Fun-ASR-Nano / MLT 模型家族与 LLM-ASR 身份的官方 GitHub 仓库，记录模型文档、权重发布、能力范围（语种/方言/热词/时间戳/说话人）及 Transformers、vLLM、GGUF 集成；服务实现链接至 FunASR 工具链。 |
+| repo_qwenaudio_sensevoice_github | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | mit-verify-repository-license | QwenAudio/SenseVoice 是 SenseVoice 语音理解基础模型官方 GitHub 仓库，覆盖 ASR、语种识别（LID）、情绪识别（SER）与音频事件检测（AED）；模型侧仓库，通用推理框架与部署服务由 FunASR 仓库承载。 |
 
 ## Channel
 
@@ -15960,6 +15965,16 @@
 | class:ModelService | 归类为 | Gemini 4 Neon balanced depth-and-efficiency agentic model |  |
 | Google AI / Gemini | 提供 | Gemini 4 Neon balanced depth-and-efficiency agentic model | Google 提供该 Gemini 4 模型服务。 |
 | Gemini 4 Neon balanced depth-and-efficiency agentic model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
+| RepositoryArtifact | 归类为 | Wan-Video/Wan2.2 Official Open-Source Video Generation Model Repository |  |
+| RepositoryArtifact | 归类为 | FunAudioLLM/CosyVoice Official Multilingual TTS Open-Source Repository |  |
+| RepositoryArtifact | 归类为 | modelscope/FunASR Official Open-Source ASR Toolkit Repository |  |
+| RepositoryArtifact | 归类为 | QwenAudio/Fun-ASR Official ASR Model Repository |  |
+| RepositoryArtifact | 归类为 | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Wan-Video/Wan2.2 Official Open-Source Video Generation Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | FunAudioLLM/CosyVoice Official Multilingual TTS Open-Source Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | modelscope/FunASR Official Open-Source ASR Toolkit Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/Fun-ASR Official ASR Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
 
 ## 边界规则
 
