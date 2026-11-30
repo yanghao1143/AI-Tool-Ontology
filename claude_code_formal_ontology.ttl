@@ -33932,6 +33932,17 @@ cc:subagent_stop_parent_scoped_task_arrays a cc:HookEvent ;
         cc:tool_task_list ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:surface_adk_web_interface a cc:Surface ;
+    rdfs:label "ADK web interface browser development surface" ;
+    rdfs:comment "The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment." ;
+    cc:attribute_channel "browser" ;
+    cc:attribute_deployment_status "development-only-not-production" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "The ADK web development surface runs against the ADK framework." ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/runtime/web-interface/" .
+
 cc:team_experimental_flag a cc:Capability ;
     rdfs:label "Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS" ;
     rdfs:comment "团队协作默认关闭；settings.json env 或环境变量置 1 启用；启用后 Claude 自行命名的子代理可能以 teammate 形式启动；teammate 派生须交互会话，-p 非交互与 Agent SDK 不派生队友" ;
@@ -35329,6 +35340,16 @@ cc:cap_adk_human_input a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/graphs/human-input/" .
 
+cc:cap_adk_live_voice_agents a cc:Capability ;
+    rdfs:label "ADK Live and Voice Agents browser runtime" ;
+    rdfs:comment "ADK Live and Voice Agents run a conversational agent in the adk web browser client, which captures the microphone, plays the agent replies and renders the transcript without separate client application code. The selected model must support a two-way streaming connection. Official quickstarts cover Python and Java; adjacent documented steps cover voice/transcription/turn detection configuration, mid-conversation tools, sessions and events, evaluation, and a custom-server deployment path. This framework runtime is kept separate from the hosted Gemini Live API model family." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_quickstart_languages "['Python', 'Java']" ;
+    cc:attribute_runtime_client "adk web browser client" ;
+    cc:attribute_streaming "two-way streaming connection" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://adk.dev/live/get-started/" .
+
 cc:cap_adk_managed_agents a cc:Capability ;
     rdfs:label "ADK Managed Agents hosted first-party agent runtime" ;
     rdfs:comment "ADK ManagedAgent connects to Google-hosted first-party agents served through the Managed Agents API, available through the Gemini API and Agent Platform. ManagedAgent follows the same BaseAgent contract as other ADK agents and can run standalone or inside an ADK flow; reasoning, tools and the execution environment are operated by Google rather than the developer's own ADK process." ;
@@ -35374,6 +35395,16 @@ cc:cap_adk_planner a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
+cc:cap_adk_resumable_runs a cc:Capability ;
+    rdfs:label "ADK resumable workflow runs after interruption" ;
+    rdfs:comment "ADK Resume records completed workflow tasks through Events and Event Actions. When a Sequential, Loop or Parallel workflow is interrupted, it restores saved sub-agent state and continues only unfinished work; successful tool results are reinstated. Tools are guaranteed to run at least once and may run again on resume, so non-idempotent tools need explicit caution. A stopped workflow must not be modified before resume; resume can use the workflow Invocation ID from event history with the API server, or the Runner async method. ADK Web UI and CLI resume are not currently supported, and Custom Agents require code changes to support resume." ;
+    cc:attribute_capability_kind "resumable-workflow" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_idempotency_caution "tools may run more than once after resume" ;
+    cc:attribute_resume_controls "['invocation-id', 'event-history', 'runner-async']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://adk.dev/runtime/resume/" .
+
 cc:cap_adk_retry_timeout a cc:Capability ;
     rdfs:label "ADK node retry policy and timeout" ;
     rdfs:comment "ADK 可为图工作流节点附加重试策略与超时设置：节点失败时按重试策略再次执行，直至成功或达到最大尝试次数，之后失败才向上游传播；未配置重试策略的节点不自动重试。TypeScript、Java、Kotlin 依赖的工作流 API 属实验性，生产使用前需核对官方状态。" ;
@@ -35382,6 +35413,15 @@ cc:cap_adk_retry_timeout a cc:Capability ;
     cc:attribute_reliability "['retry-policy', 'timeout']" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/graphs/retry/" .
+
+cc:cap_adk_runtime_config a cc:Capability ;
+    rdfs:label "ADK RunConfig runtime behavior configuration" ;
+    rdfs:comment "ADK RunConfig is passed to runner.run_async() or runner.run_live() to override defaults at runtime. It controls streaming mode, speech settings, LLM call limits and live-agent options; for long-running sessions it also controls loaded history and context-window compression. Bidirectional streaming of voice input and output requires additional configuration beyond a simple agent." ;
+    cc:attribute_config_areas "['streaming-mode', 'speech', 'llm-call-limits', 'live-options', 'history-and-compaction']" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_runner_entrypoints "['run_async', 'run_live']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://adk.dev/runtime/runconfig/" .
 
 cc:cap_adk_service_registration a cc:Capability ;
     rdfs:label "ADK custom service registration for sessions, artifacts, memory and A2A stores" ;
@@ -51154,77 +51194,6 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
 
-cc:agent_google_adk a cc:AgentSDK ;
-    rdfs:label "Google Agent Development Kit (ADK)" ;
-    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary.",
-        "ADK workflow continuation is gated by tool confirmation" ;
-    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
-    cc:note_exposes "",
-        "ADK exposes automatic context compression",
-        "ADK exposes built-in OTel-compatible observability signals.",
-        "ADK exposes deferred scheduling for Gemini batch workloads.",
-        "ADK exposes event-triggered ambient agents",
-        "ADK exposes graceful run cancellation and abort-signal propagation.",
-        "ADK exposes model-side context caching",
-        "ADK exposes session- and user-scoped versioned artifact storage.",
-        "ADK exposes the documented Managed Agents runtime capability.",
-        "ADK exposes the documented runtime or framework capability.",
-        "ADK framework exposes this documented workflow capability.",
-        "ADK 提供内置代理评估能力。",
-        "ADK 框架暴露多代理层级组合能力。",
-        "ADK 框架暴露部署目标能力。" ;
-    cc:note_exposes_surface "ADK framework exposes the REST API server runtime surface." ;
-    cc:note_implements "ADK 框架由 Go SDK 实现。",
-        "ADK 框架由 Java SDK 实现。",
-        "ADK 框架由 Kotlin SDK 实现。",
-        "ADK 框架由 Python SDK 实现。",
-        "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "ADK agents integrate the Google Search grounding tool.",
-        "ADK agents integrate the built-in code execution tool.",
-        "ADK integrates MCP external connectors",
-        "ADK integrates OpenAPI-generated REST tools",
-        "ADK loads workflow-lifecycle plugins through callback hooks.",
-        "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
-    cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_constrained_by cc:boundary_adk_guardrails,
-        cc:perm_adk_tool_confirmation ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
-        cc:cap_adk_agent_routing,
-        cc:cap_adk_ambient_agents,
-        cc:cap_adk_artifacts,
-        cc:cap_adk_builtin_evaluation,
-        cc:cap_adk_cancel_runs,
-        cc:cap_adk_context_caching,
-        cc:cap_adk_context_compaction,
-        cc:cap_adk_deferred_scheduling,
-        cc:cap_adk_deployment_targets,
-        cc:cap_adk_dynamic_workflow,
-        cc:cap_adk_human_input,
-        cc:cap_adk_managed_agents,
-        cc:cap_adk_model_routing,
-        cc:cap_adk_multi_agent,
-        cc:cap_adk_observability,
-        cc:cap_adk_planner,
-        cc:cap_adk_retry_timeout,
-        cc:cap_adk_service_registration ;
-    cc:rel_exposes_surface cc:api_adk_rest_server ;
-    cc:rel_implements cc:sdk_impl_adk_go,
-        cc:sdk_impl_adk_java,
-        cc:sdk_impl_adk_kotlin,
-        cc:sdk_impl_adk_python,
-        cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform,
-        cc:integration_adk_mcp_tools,
-        cc:plugin_adk_plugins,
-        cc:tool_adk_code_execution,
-        cc:tool_adk_google_search,
-        cc:tool_adk_openapi_toolset ;
-    cc:source "https://google.github.io/adk-docs/" .
-
 cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
@@ -51275,6 +51244,81 @@ cc:tool_shell a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
+
+cc:agent_google_adk a cc:AgentSDK ;
+    rdfs:label "Google Agent Development Kit (ADK)" ;
+    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary.",
+        "ADK workflow continuation is gated by tool confirmation" ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
+    cc:note_exposes "",
+        "ADK exposes automatic context compression",
+        "ADK exposes built-in OTel-compatible observability signals.",
+        "ADK exposes deferred scheduling for Gemini batch workloads.",
+        "ADK exposes event-triggered ambient agents",
+        "ADK exposes graceful run cancellation and abort-signal propagation.",
+        "ADK exposes model-side context caching",
+        "ADK exposes session- and user-scoped versioned artifact storage.",
+        "ADK exposes the documented Managed Agents runtime capability.",
+        "ADK exposes the documented runtime or framework capability.",
+        "ADK framework exposes this documented runtime capability.",
+        "ADK framework exposes this documented workflow capability.",
+        "ADK 提供内置代理评估能力。",
+        "ADK 框架暴露多代理层级组合能力。",
+        "ADK 框架暴露部署目标能力。" ;
+    cc:note_exposes_surface "ADK framework exposes the REST API server runtime surface." ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Kotlin SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
+    cc:note_integrates_with "ADK agents integrate the Google Search grounding tool.",
+        "ADK agents integrate the built-in code execution tool.",
+        "ADK integrates MCP external connectors",
+        "ADK integrates OpenAPI-generated REST tools",
+        "ADK loads workflow-lifecycle plugins through callback hooks.",
+        "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:rel_connects_via cc:proto_a2a ;
+    cc:rel_constrained_by cc:boundary_adk_guardrails,
+        cc:perm_adk_tool_confirmation ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_routing,
+        cc:cap_adk_ambient_agents,
+        cc:cap_adk_artifacts,
+        cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_cancel_runs,
+        cc:cap_adk_context_caching,
+        cc:cap_adk_context_compaction,
+        cc:cap_adk_deferred_scheduling,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_dynamic_workflow,
+        cc:cap_adk_human_input,
+        cc:cap_adk_live_voice_agents,
+        cc:cap_adk_managed_agents,
+        cc:cap_adk_model_routing,
+        cc:cap_adk_multi_agent,
+        cc:cap_adk_observability,
+        cc:cap_adk_planner,
+        cc:cap_adk_resumable_runs,
+        cc:cap_adk_retry_timeout,
+        cc:cap_adk_runtime_config,
+        cc:cap_adk_service_registration ;
+    cc:rel_exposes_surface cc:api_adk_rest_server ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_kotlin,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform,
+        cc:integration_adk_mcp_tools,
+        cc:plugin_adk_plugins,
+        cc:tool_adk_code_execution,
+        cc:tool_adk_google_search,
+        cc:tool_adk_openapi_toolset ;
+    cc:source "https://google.github.io/adk-docs/" .
 
 cc:claude_code_ide_extensions a cc:Product ;
     rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
@@ -53422,6 +53466,7 @@ cc:Surface a owl:Class ;
         cc:setting_default_to_agents_view,
         cc:setting_ide_auto_connect,
         cc:setting_ide_extension_auto_install,
+        cc:surface_adk_web_interface,
         cc:surface_antigravity_app,
         cc:surface_antigravity_cli,
         cc:surface_antigravity_ide,
@@ -55349,12 +55394,15 @@ cc:Capability a owl:Class ;
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_human_input,
+        cc:cap_adk_live_voice_agents,
         cc:cap_adk_managed_agents,
         cc:cap_adk_model_routing,
         cc:cap_adk_multi_agent,
         cc:cap_adk_observability,
         cc:cap_adk_planner,
+        cc:cap_adk_resumable_runs,
         cc:cap_adk_retry_timeout,
+        cc:cap_adk_runtime_config,
         cc:cap_adk_service_registration,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,

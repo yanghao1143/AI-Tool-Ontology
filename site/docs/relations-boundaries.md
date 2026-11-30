@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5206** 个实例、**10631** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5210** 个实例、**10639** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2552,6 +2552,9 @@
 | setting_voice_auto_submit | voice.autoSubmit hold 模式松开按键即提交提示词开关 | official-doc-derived | 官方 settings-reference：voice 设置对象的 autoSubmit 为布尔值，仅在 hold 模式下生效；松开口述按键时提交提示词。tap 模式由单独的按键启停流程处理；语音口述需要 claude.ai 账户。条目只记录模式适用范围与提交行为，不收录语音识别内部模型或音频处理细节。 |
 | setting_marketplace_path_pattern_allowlist | pathPattern 文件系统市场来源正则白名单条目 | official-doc-derived | 官方 settings-reference：插件市场白名单中的 pathPattern 来源类型要求必填 pathPattern 正则；该正则在 file 与 directory 来源的 path 中任意位置匹配，以 ^ 开头可锁定路径前缀。它与面向网络来源的 hostPattern 互补，用于放行本地文件系统市场目录。条目记录来源匹配规则，不收录仓库私有路径或安装凭证。 |
 | doc_code_mode_background_code_duration_boundary | Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits | official-public-document | 官方 Code Mode 运行时长边界：长时间构建或测试代码可由 Claude 等待或转入后台运行；后台代码最多可持续两小时。前台等待的代码十分钟后停止；在 Manual 与 acceptEdits 模式下，停留在工具权限提示上的时间不计入这十分钟上限（v2.1.328 之前会计入）。条目区分前台等待与后台代码的时长约束，并挂接到既有 Code Mode 限制与 REPL 工具节点。 |
+| cap_adk_resumable_runs | ADK resumable workflow runs after interruption | official-documentation-capability | ADK Resume records completed workflow tasks through Events and Event Actions. When a Sequential, Loop or Parallel workflow is interrupted, it restores saved sub-agent state and continues only unfinished work; successful tool results are reinstated. Tools are guaranteed to run at least once and may run again on resume, so non-idempotent tools need explicit caution. A stopped workflow must not be modified before resume; resume can use the workflow Invocation ID from event history with the API server, or the Runner async method. ADK Web UI and CLI resume are not currently supported, and Custom Agents require code changes to support resume. |
+| cap_adk_live_voice_agents | ADK Live and Voice Agents browser runtime | official-documentation-capability | ADK Live and Voice Agents run a conversational agent in the adk web browser client, which captures the microphone, plays the agent replies and renders the transcript without separate client application code. The selected model must support a two-way streaming connection. Official quickstarts cover Python and Java; adjacent documented steps cover voice/transcription/turn detection configuration, mid-conversation tools, sessions and events, evaluation, and a custom-server deployment path. This framework runtime is kept separate from the hosted Gemini Live API model family. |
+| cap_adk_runtime_config | ADK RunConfig runtime behavior configuration | official-documentation-capability | ADK RunConfig is passed to runner.run_async() or runner.run_live() to override defaults at runtime. It controls streaming mode, speech settings, LLM call limits and live-agent options; for long-running sessions it also controls loaded history and context-window compression. Bidirectional streaming of voice input and output requires additional configuration beyond a simple agent. |
 
 ## 安全与许可边界
 
@@ -4410,6 +4413,7 @@
 | doc_rc_member_enrollment_first_use_flow | Trusted Devices 成员首次使用流程：先完成登录（含 SSO）再确认设备登记 | official-public-docs-derived | 成员在每台设备首次使用时被请求登记；若登录已不新近，先走正常登录流程（含已配置的 SSO），再确认设备登记；日常使用面向已登记设备与已登录会话。该条目只描述成员可见流程，不记录认证令牌或内部凭据结构。 |
 | doc_rc_cross_device_qr_url_join_surface | Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App | official-public-docs-derived | 在另一设备打开 Claude Code 显示的 URL（claude.ai/code），扫描二维码进入 Claude App；`claude remote-control` 中按空格键切换二维码显示。此接入面区别于 `/mobile`、`/ios`、`/android` 打开应用商店的二维码。 |
 | doc_web_cloud_prefill_query_parameters | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | official-public-document | 官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。 |
+| surface_adk_web_interface | ADK web interface browser development surface | official-documentation-capability | The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment. |
 
 ## Tool
 
@@ -15385,6 +15389,14 @@
 | class:Capability | 归类为 | Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits | official Claude Code public documentation: web quickstart, channels and Code Mode |
 | Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits | 集成 | Code Mode 限制：恢复条件、长代码十分钟上限、Hooks 默认拒绝 | official Claude Code public documentation: web quickstart, channels and Code Mode |
 | Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits | 集成 | REPL JavaScript 执行工具 | official Claude Code public documentation: web quickstart, channels and Code Mode |
+| class:Capability | 归类为 | ADK resumable workflow runs after interruption | TBox class membership; official public ADK documentation. |
+| class:Capability | 归类为 | ADK Live and Voice Agents browser runtime | TBox class membership; official public ADK documentation. |
+| class:Capability | 归类为 | ADK RunConfig runtime behavior configuration | TBox class membership; official public ADK documentation. |
+| class:Surface | 归类为 | ADK web interface browser development surface | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK resumable workflow runs after interruption | ADK framework exposes this documented runtime capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Live and Voice Agents browser runtime | ADK framework exposes this documented runtime capability. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK RunConfig runtime behavior configuration | ADK framework exposes this documented runtime capability. |
+| ADK web interface browser development surface | 集成 | Google Agent Development Kit (ADK) | The ADK web development surface runs against the ADK framework. |
 
 ## 边界规则
 

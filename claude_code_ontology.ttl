@@ -26072,6 +26072,26 @@
     rdfs:comment "官方 Code Mode 运行时长边界：长时间构建或测试代码可由 Claude 等待或转入后台运行；后台代码最多可持续两小时。前台等待的代码十分钟后停止；在 Manual 与 acceptEdits 模式下，停留在工具权限提示上的时间不计入这十分钟上限（v2.1.328 之前会计入）。条目区分前台等待与后台代码的时长约束，并挂接到既有 Code Mode 限制与 REPL 工具节点。" ;
     :licenseStatus "official-public-document" .
 
+:cap_adk_resumable_runs a :Capability ;
+    rdfs:label "ADK resumable workflow runs after interruption" ;
+    rdfs:comment "ADK Resume records completed workflow tasks through Events and Event Actions. When a Sequential, Loop or Parallel workflow is interrupted, it restores saved sub-agent state and continues only unfinished work; successful tool results are reinstated. Tools are guaranteed to run at least once and may run again on resume, so non-idempotent tools need explicit caution. A stopped workflow must not be modified before resume; resume can use the workflow Invocation ID from event history with the API server, or the Runner async method. ADK Web UI and CLI resume are not currently supported, and Custom Agents require code changes to support resume." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_live_voice_agents a :Capability ;
+    rdfs:label "ADK Live and Voice Agents browser runtime" ;
+    rdfs:comment "ADK Live and Voice Agents run a conversational agent in the adk web browser client, which captures the microphone, plays the agent replies and renders the transcript without separate client application code. The selected model must support a two-way streaming connection. Official quickstarts cover Python and Java; adjacent documented steps cover voice/transcription/turn detection configuration, mid-conversation tools, sessions and events, evaluation, and a custom-server deployment path. This framework runtime is kept separate from the hosted Gemini Live API model family." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_runtime_config a :Capability ;
+    rdfs:label "ADK RunConfig runtime behavior configuration" ;
+    rdfs:comment "ADK RunConfig is passed to runner.run_async() or runner.run_live() to override defaults at runtime. It controls streaming mode, speech settings, LLM call limits and live-agent options; for long-running sessions it also controls loaded history and context-window compression. Bidirectional streaming of voice input and output requires additional configuration beyond a simple agent." ;
+    :licenseStatus "official-documentation-capability" .
+
+:surface_adk_web_interface a :Surface ;
+    rdfs:label "ADK web interface browser development surface" ;
+    rdfs:comment "The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment." ;
+    :licenseStatus "official-documentation-capability" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57964,3 +57984,27 @@
 
 :doc_code_mode_background_code_duration_boundary :integrates_with :tool_repl ;
     :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:Capability :instance_of :cap_adk_resumable_runs ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Capability :instance_of :cap_adk_live_voice_agents ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Capability :instance_of :cap_adk_runtime_config ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Surface :instance_of :surface_adk_web_interface ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_resumable_runs ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:agent_google_adk :exposes :cap_adk_live_voice_agents ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:agent_google_adk :exposes :cap_adk_runtime_config ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:surface_adk_web_interface :integrates_with :agent_google_adk ;
+    :relationNote "The ADK web development surface runs against the ADK framework." .
