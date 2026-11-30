@@ -34722,6 +34722,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:api_openai_batch,
         cc:api_openai_billing_usage,
         cc:api_openai_chat_completions,
+        cc:api_openai_chatkit_sessions,
         cc:api_openai_embeddings,
         cc:api_openai_files,
         cc:api_openai_fine_tuning,
@@ -34746,6 +34747,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_chatgpt_business,
         cc:product_chatgpt_enterprise,
         cc:product_chatgpt_pro,
+        cc:product_openai_agent_builder,
         cc:product_openai_agents_sdk,
         cc:product_openai_cli,
         cc:product_openai_codex,
@@ -34755,7 +34757,8 @@ cc:vendor_openai a cc:Vendor ;
         cc:sdk_openai_java,
         cc:sdk_openai_python,
         cc:sdk_openai_ruby,
-        cc:sdk_openai_typescript ;
+        cc:sdk_openai_typescript,
+        cc:surface_openai_chatkit ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
 cc:vendor_tencent a cc:Vendor ;
@@ -45195,6 +45198,16 @@ cc:api_openai_chat_completions a cc:APISurface ;
     cc:source "https://github.com/openai/openai-openapi",
         "https://platform.openai.com/docs/api-reference/chat/create" .
 
+cc:api_openai_chatkit_sessions a cc:APISurface ;
+    rdfs:label "OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面）" ;
+    rdfs:comment "ChatKit Sessions 接入面在服务端创建聊天会话：请求携带工作流标识与用户标识，返回供前端打开或刷新会话的客户端密钥。前端组件据此连接 Agent Builder 托管工作流或开发者自托管的代理后端。" ;
+    cc:attribute_api_path "/v1/chatkit/sessions" ;
+    cc:attribute_belongs_to "OpenAI ChatKit" ;
+    cc:attribute_ecosystem_tags "['session-api', 'chatkit', 'agent-workflow']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:source "https://platform.openai.com/docs/guides/chatkit" .
+
 cc:api_openai_fine_tuning a cc:APISurface ;
     rdfs:label "OpenAI Fine-tuning API（微调任务创建 / 列表 / 检索 / 取消接入面）" ;
     rdfs:comment "Fine-tuning API 经 POST /v1/fine_tuning/jobs 创建微调任务，关联训练文件、基础模型与超参数，并提供任务列表、检索与取消等管理操作；微调产出的模型属托管模型服务，训练数据与微调结果的使用条款以平台官方服务条款为准，与开源权重模型分开标注。" ;
@@ -47217,6 +47230,21 @@ cc:plugin_publish_distribution a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/publish.md" .
 
+cc:product_openai_agent_builder a cc:Product ;
+    rdfs:label "OpenAI Agent Builder（可视化代理工作流编排画布）" ;
+    rdfs:comment "Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。" ;
+    cc:attribute_belongs_to "OpenAI AgentKit" ;
+    cc:attribute_ecosystem_tags "['agent-workflow', 'visual-authoring', 'agents-sdk']" ;
+    cc:attribute_product_form "['Web visual canvas', 'workflow authoring', 'versioned workflow publish']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "organization-agent-platform-entry-verify-terms" ;
+    cc:note_communicates_with "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_communicates_with cc:surface_openai_chatkit ;
+    cc:rel_integrates_with cc:product_openai_agents_sdk ;
+    cc:source "https://platform.openai.com/docs/guides/agent-builder",
+        "https://platform.openai.com/docs/guides/agents" .
+
 cc:product_openai_cli a cc:Product ;
     rdfs:label "OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI）" ;
     rdfs:comment "OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。" ;
@@ -47593,6 +47621,22 @@ cc:skill_directory_supporting_files a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_frontmatter_fields ;
     cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:surface_openai_chatkit a cc:Surface ;
+    rdfs:label "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）" ;
+    rdfs:comment "ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。" ;
+    cc:attribute_belongs_to "OpenAI AgentKit" ;
+    cc:attribute_ecosystem_tags "['chat-ui', 'agent-workflow', 'session-client']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_surface_form "['embedded chat widget', 'React bindings', 'hosted or self-hosted advanced integration']" ;
+    cc:licenseStatus "organization-agent-platform-entry-verify-terms" ;
+    cc:note_communicates_with "" ;
+    cc:note_exposes_surface "" ;
+    cc:rel_communicates_with cc:product_openai_agent_builder ;
+    cc:rel_exposes_surface cc:api_openai_chatkit_sessions ;
+    cc:source "https://platform.openai.com/docs/guides/agent-builder",
+        "https://platform.openai.com/docs/guides/agents",
+        "https://platform.openai.com/docs/guides/chatkit" .
 
 cc:surface_qwen_openai_compat_endpoint a cc:APISurface ;
     rdfs:label "DashScope OpenAI-Compatible Chat Completions Endpoint" ;
@@ -48686,110 +48730,6 @@ cc:product_chatgpt_app a cc:Product ;
     cc:source "http://www.shturl.cc/9d3b9e80ee1ef1339222935a9ece75e7",
         "https://openai.com/zh-Hans-CN/api/" .
 
-cc:product_openai_agents_sdk a cc:AgentSDK ;
-    rdfs:label "OpenAI Agents SDK" ;
-    rdfs:comment "OpenAI Agents SDK 提供代理编排、工具、会话、追踪与 MCP 接入能力。" ;
-    cc:attribute_ecosystem_tags "['agent-sdk', 'mcp-client', 'tool-orchestration']" ;
-    cc:attribute_product_forms "['Python SDK', 'TypeScript SDK']" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "organization-public-ecosystem-entry" ;
-    cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
-    cc:note_connects_via "",
-        "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
-    cc:note_constrained_by "" ;
-    cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
-        "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
-        "TypeScript/JavaScript Agents SDK 官方仓库" ;
-    cc:note_exposes "",
-        "Agents SDK 对外提供模型工具调用能力",
-        "Agents SDK 暴露 REPL 交互式演示循环",
-        "Agents SDK 暴露 RealtimeSession 实时会话运行对象。",
-        "Agents SDK 暴露 Responses 历史压缩会话包装器。",
-        "Agents SDK 暴露 Runner 作为代理运行编排器。",
-        "Agents SDK 暴露 Runner 执行编排能力。",
-        "Agents SDK 暴露 SDK 级默认配置",
-        "Agents SDK 暴露 SQLAlchemy 持久会话后端。",
-        "Agents SDK 暴露 Token 用量与成本计量",
-        "Agents SDK 暴露代理克隆与浅拷贝能力。",
-        "Agents SDK 暴露其他内置会话后端实现。",
-        "Agents SDK 暴露实时代理工具审批与中断跟踪。",
-        "Agents SDK 暴露工具结果回灌与停止策略。",
-        "Agents SDK 暴露平台提示词模板与动态提示配置。",
-        "Agents SDK 暴露提供方无关的确定性测试工具集",
-        "Agents SDK 暴露本地运行上下文与模型可见上下文管理",
-        "Agents SDK 暴露沙箱工作区清单与隔离能力。",
-        "Agents SDK 暴露生命周期回调钩子。",
-        "Agents SDK 暴露移交上下文过滤器扩展。",
-        "Agents SDK 暴露运行可视化能力。",
-        "SDK 接入 Responses API Computer Use 工具。",
-        "SDK 接入托管 Code Interpreter 工具。",
-        "SDK 接入托管 File Search 工具。",
-        "SDK 接入托管 Web Search 工具。",
-        "SDK 暴露人工介入机制",
-        "SDK 暴露实时代理能力",
-        "SDK 暴露流式中间输出",
-        "SDK 暴露语音管线" ;
-    cc:note_integrates_with "Runner 可使用 previousResponseId 续接响应链。",
-        "Runner 可挂接 conversationId 服务端对话状态。",
-        "SDK 内置 MCP 工具调用集成" ;
-    cc:rel_bundles cc:product_openai_sandbox_agents ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:proto_openai_realtime_transport ;
-    cc:rel_constrained_by cc:boundary_openai_trace_sensitive_data ;
-    cc:rel_documented_by cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python,
-        cc:repo_openai_cookbook ;
-    cc:rel_exposes cc:agent_sdk_openai_runner,
-        cc:cap_openai_agent_cloning,
-        cc:cap_openai_agents_agent_definition,
-        cc:cap_openai_agents_as_tools,
-        cc:cap_openai_agents_configuration,
-        cc:cap_openai_agents_error_handlers,
-        cc:cap_openai_agents_handoff_filters,
-        cc:cap_openai_agents_lifecycle_hooks,
-        cc:cap_openai_agents_model_input_filter,
-        cc:cap_openai_agents_model_provider,
-        cc:cap_openai_agents_model_settings,
-        cc:cap_openai_agents_repl,
-        cc:cap_openai_agents_results,
-        cc:cap_openai_agents_run_config,
-        cc:cap_openai_agents_run_execution,
-        cc:cap_openai_agents_streaming,
-        cc:cap_openai_agents_testing,
-        cc:cap_openai_agents_tool_context,
-        cc:cap_openai_agents_usage_metrics,
-        cc:cap_openai_agents_visualization,
-        cc:cap_openai_function_calling,
-        cc:cap_openai_function_tools,
-        cc:cap_openai_guardrails,
-        cc:cap_openai_handoffs,
-        cc:cap_openai_human_in_loop,
-        cc:cap_openai_multi_agent_orchestration,
-        cc:cap_openai_prompt_templates,
-        cc:cap_openai_realtime_agents,
-        cc:cap_openai_realtime_approvals,
-        cc:cap_openai_sandbox_workspace_manifest,
-        cc:cap_openai_sessions,
-        cc:cap_openai_tool_use_behavior,
-        cc:cap_openai_tracing,
-        cc:cap_openai_voice_pipeline,
-        cc:memctx_openai_agents_alternative_session_backends,
-        cc:memctx_openai_agents_context,
-        cc:memctx_openai_agents_sqlalchemy_session,
-        cc:memctx_openai_responses_compaction_session,
-        cc:session_openai_realtime_runtime_session,
-        cc:tool_openai_code_interpreter,
-        cc:tool_openai_computer_use,
-        cc:tool_openai_file_search,
-        cc:tool_openai_tool_search,
-        cc:tool_openai_web_search ;
-    cc:rel_integrates_with cc:session_openai_conversation_id,
-        cc:session_openai_previous_response_id,
-        cc:tool_openai_agents_mcp ;
-    cc:source "https://openai.github.io/openai-agents-js/",
-        "https://openai.github.io/openai-agents-python/" .
-
 cc:product_openai_codex a cc:CodingAgent ;
     rdfs:label "OpenAI Codex Agent Surfaces" ;
     rdfs:comment "Codex 是 OpenAI 的编程代理，覆盖桌面 Codex 模式、CLI、IDE 扩展和 Web；公开产品特性包括代理视图、多任务派生、Git 工作树、用量统计、图像附件、待办、Web 搜索、MCP、审批级别和会话压缩。" ;
@@ -49725,6 +49665,110 @@ cc:plugin_load_layers a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_precedence .
+
+cc:product_openai_agents_sdk a cc:AgentSDK ;
+    rdfs:label "OpenAI Agents SDK" ;
+    rdfs:comment "OpenAI Agents SDK 提供代理编排、工具、会话、追踪与 MCP 接入能力。" ;
+    cc:attribute_ecosystem_tags "['agent-sdk', 'mcp-client', 'tool-orchestration']" ;
+    cc:attribute_product_forms "['Python SDK', 'TypeScript SDK']" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:28:37Z" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
+    cc:note_connects_via "",
+        "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
+    cc:note_constrained_by "" ;
+    cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
+        "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
+        "TypeScript/JavaScript Agents SDK 官方仓库" ;
+    cc:note_exposes "",
+        "Agents SDK 对外提供模型工具调用能力",
+        "Agents SDK 暴露 REPL 交互式演示循环",
+        "Agents SDK 暴露 RealtimeSession 实时会话运行对象。",
+        "Agents SDK 暴露 Responses 历史压缩会话包装器。",
+        "Agents SDK 暴露 Runner 作为代理运行编排器。",
+        "Agents SDK 暴露 Runner 执行编排能力。",
+        "Agents SDK 暴露 SDK 级默认配置",
+        "Agents SDK 暴露 SQLAlchemy 持久会话后端。",
+        "Agents SDK 暴露 Token 用量与成本计量",
+        "Agents SDK 暴露代理克隆与浅拷贝能力。",
+        "Agents SDK 暴露其他内置会话后端实现。",
+        "Agents SDK 暴露实时代理工具审批与中断跟踪。",
+        "Agents SDK 暴露工具结果回灌与停止策略。",
+        "Agents SDK 暴露平台提示词模板与动态提示配置。",
+        "Agents SDK 暴露提供方无关的确定性测试工具集",
+        "Agents SDK 暴露本地运行上下文与模型可见上下文管理",
+        "Agents SDK 暴露沙箱工作区清单与隔离能力。",
+        "Agents SDK 暴露生命周期回调钩子。",
+        "Agents SDK 暴露移交上下文过滤器扩展。",
+        "Agents SDK 暴露运行可视化能力。",
+        "SDK 接入 Responses API Computer Use 工具。",
+        "SDK 接入托管 Code Interpreter 工具。",
+        "SDK 接入托管 File Search 工具。",
+        "SDK 接入托管 Web Search 工具。",
+        "SDK 暴露人工介入机制",
+        "SDK 暴露实时代理能力",
+        "SDK 暴露流式中间输出",
+        "SDK 暴露语音管线" ;
+    cc:note_integrates_with "Runner 可使用 previousResponseId 续接响应链。",
+        "Runner 可挂接 conversationId 服务端对话状态。",
+        "SDK 内置 MCP 工具调用集成" ;
+    cc:rel_bundles cc:product_openai_sandbox_agents ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:proto_openai_realtime_transport ;
+    cc:rel_constrained_by cc:boundary_openai_trace_sensitive_data ;
+    cc:rel_documented_by cc:repo_openai_agents_js,
+        cc:repo_openai_agents_python,
+        cc:repo_openai_cookbook ;
+    cc:rel_exposes cc:agent_sdk_openai_runner,
+        cc:cap_openai_agent_cloning,
+        cc:cap_openai_agents_agent_definition,
+        cc:cap_openai_agents_as_tools,
+        cc:cap_openai_agents_configuration,
+        cc:cap_openai_agents_error_handlers,
+        cc:cap_openai_agents_handoff_filters,
+        cc:cap_openai_agents_lifecycle_hooks,
+        cc:cap_openai_agents_model_input_filter,
+        cc:cap_openai_agents_model_provider,
+        cc:cap_openai_agents_model_settings,
+        cc:cap_openai_agents_repl,
+        cc:cap_openai_agents_results,
+        cc:cap_openai_agents_run_config,
+        cc:cap_openai_agents_run_execution,
+        cc:cap_openai_agents_streaming,
+        cc:cap_openai_agents_testing,
+        cc:cap_openai_agents_tool_context,
+        cc:cap_openai_agents_usage_metrics,
+        cc:cap_openai_agents_visualization,
+        cc:cap_openai_function_calling,
+        cc:cap_openai_function_tools,
+        cc:cap_openai_guardrails,
+        cc:cap_openai_handoffs,
+        cc:cap_openai_human_in_loop,
+        cc:cap_openai_multi_agent_orchestration,
+        cc:cap_openai_prompt_templates,
+        cc:cap_openai_realtime_agents,
+        cc:cap_openai_realtime_approvals,
+        cc:cap_openai_sandbox_workspace_manifest,
+        cc:cap_openai_sessions,
+        cc:cap_openai_tool_use_behavior,
+        cc:cap_openai_tracing,
+        cc:cap_openai_voice_pipeline,
+        cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_context,
+        cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_responses_compaction_session,
+        cc:session_openai_realtime_runtime_session,
+        cc:tool_openai_code_interpreter,
+        cc:tool_openai_computer_use,
+        cc:tool_openai_file_search,
+        cc:tool_openai_tool_search,
+        cc:tool_openai_web_search ;
+    cc:rel_integrates_with cc:session_openai_conversation_id,
+        cc:session_openai_previous_response_id,
+        cc:tool_openai_agents_mcp ;
+    cc:source "https://openai.github.io/openai-agents-js/",
+        "https://openai.github.io/openai-agents-python/" .
 
 cc:product_qwen_code_cli a cc:CodingAgent ;
     rdfs:label "Qwen Code CLI（开源编程代理终端）" ;
@@ -52009,38 +52053,6 @@ cc:bg_session a cc:Session ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:APISurface a owl:Class ;
-    rdfs:label "APISurface" ;
-    cc:rel_instance_of cc:api_adk_rest_server,
-        cc:api_dashscope_native_http,
-        cc:api_gemini_interactions,
-        cc:api_gemini_openai_compatible,
-        cc:api_model_studio_anthropic_compat,
-        cc:api_model_studio_managed_agents,
-        cc:api_openai_assistants,
-        cc:api_openai_audio,
-        cc:api_openai_batch,
-        cc:api_openai_billing_usage,
-        cc:api_openai_chat_completions,
-        cc:api_openai_embeddings,
-        cc:api_openai_files,
-        cc:api_openai_fine_tuning,
-        cc:api_openai_images,
-        cc:api_openai_models,
-        cc:api_openai_moderations,
-        cc:api_openai_realtime,
-        cc:api_openai_responses,
-        cc:api_openai_vector_stores,
-        cc:api_qwen_audio_realtime_websocket,
-        cc:cli_flag_betas,
-        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
-        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
-        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
-        cc:proto_anthropic_messages,
-        cc:proto_openai_chat_completions,
-        cc:proto_openai_responses,
-        cc:surface_qwen_openai_compat_endpoint .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "PluginSkill" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -52161,6 +52173,39 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:APISurface a owl:Class ;
+    rdfs:label "APISurface" ;
+    cc:rel_instance_of cc:api_adk_rest_server,
+        cc:api_dashscope_native_http,
+        cc:api_gemini_interactions,
+        cc:api_gemini_openai_compatible,
+        cc:api_model_studio_anthropic_compat,
+        cc:api_model_studio_managed_agents,
+        cc:api_openai_assistants,
+        cc:api_openai_audio,
+        cc:api_openai_batch,
+        cc:api_openai_billing_usage,
+        cc:api_openai_chat_completions,
+        cc:api_openai_chatkit_sessions,
+        cc:api_openai_embeddings,
+        cc:api_openai_files,
+        cc:api_openai_fine_tuning,
+        cc:api_openai_images,
+        cc:api_openai_models,
+        cc:api_openai_moderations,
+        cc:api_openai_realtime,
+        cc:api_openai_responses,
+        cc:api_openai_vector_stores,
+        cc:api_qwen_audio_realtime_websocket,
+        cc:cli_flag_betas,
+        cc:entry_2_1_317_gateway_analytics_cost_admin_api_date_range_grouping,
+        cc:entry_2_1_325_mcp_panel_redirect_url_paste_field,
+        cc:entry_2_1_331_custom_endpoint_tool_call_missing_name,
+        cc:proto_anthropic_messages,
+        cc:proto_openai_chat_completions,
+        cc:proto_openai_responses,
+        cc:surface_qwen_openai_compat_endpoint .
 
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
@@ -52472,6 +52517,7 @@ cc:Product a owl:Class ;
         cc:product_gemini_app,
         cc:product_model_studio,
         cc:product_notebooklm,
+        cc:product_openai_agent_builder,
         cc:product_openai_cli,
         cc:product_openai_codex_cloud,
         cc:product_openai_custom_gpts,
@@ -53826,6 +53872,7 @@ cc:Surface a owl:Class ;
         cc:surface_jetbrains,
         cc:surface_jetbrains_plugin,
         cc:surface_model_studio_console,
+        cc:surface_openai_chatkit,
         cc:surface_qwen_chat_web,
         cc:surface_terminal,
         cc:surface_terminal_cli,

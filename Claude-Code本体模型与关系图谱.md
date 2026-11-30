@@ -5255,6 +5255,9 @@
 | plugin_qwen_live_delivery | PluginSkill | Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | apache-2.0-open-source-repository-verify-license | Qwen-Live-Delivery-Plugin 是面向长任务代理的官方插件包：Live Delivery Skill 选择最小可用首版并迭代交付；Live Delivery MCP 通过 ld_begin、ld_publish、ld_status、ld_done 管理交付计划、版本快照、预算与任务结束；生命周期 Hooks 把用户反馈注入恢复后的上下文或工具调用轮次。启动阶段面向 Codex CLI，支持 Linux 与 macOS、Node.js 22+。 |
 | repo_qwen_live_delivery_plugin_github | 仓库/分发制品 | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。 |
 | doc_plugin_claude_security_scan | Plugin | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | official-public-docs-derived | Official claude-security plugin page: it runs a multi-agent vulnerability scan in a Claude Code session over a whole repository, branch/PR diff, or single commit. Agents map the architecture, hunt vulnerabilities, independently review findings, and write the report. The plugin makes no separate model API call; patches in the report patches/ folder are never applied automatically. |
+| product_openai_agent_builder | 产品/运行形态 | OpenAI Agent Builder（可视化代理工作流编排画布） | organization-agent-platform-entry-verify-terms | Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。 |
+| surface_openai_chatkit | Surface | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | organization-agent-platform-entry-verify-terms | ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。 |
+| api_openai_chatkit_sessions | APISurface | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） | proprietary-cloud-api-surface | ChatKit Sessions 接入面在服务端创建聊天会话：请求携带工作流标识与用户标识，返回供前端打开或刷新会话的客户端密钥。前端组件据此连接 Agent Builder 托管工作流或开发者自托管的代理后端。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15948,6 +15951,13 @@
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting | Plugin exposes the scan effort levels as bundled slash-command capabilities. |
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability | Plugin bundles the threat-model slash-command capability. |
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked | Plugin bundles the attack-surface analysis slash-command capability. |
+| OpenAI | offers | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
+| OpenAI Agent Builder（可视化代理工作流编排画布） | 集成 | OpenAI Agents SDK |  |
+| OpenAI Agent Builder（可视化代理工作流编排画布） | 通信 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） |  |
+| OpenAI | offers | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） |  |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 通信 | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
+| OpenAI | offers | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | exposes_surface | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

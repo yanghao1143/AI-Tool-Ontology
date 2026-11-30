@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5234** 个实例、**10688** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5237** 个实例、**10695** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -67,6 +67,7 @@
 | doc_enterprise_deployment_option_comparison_overview | 企业部署选项概览比较（Teams/Enterprise、Console、Bedrock、AWS Marketplace、Agent Platform、Foundry） | official-public-docs-derived | 企业部署概览页按模型推理运行位置比较各选项：Claude for Teams/Enterprise 自服务订阅、Anthropic Console PAYG、Amazon Bedrock、Claude Platform on AWS（AWS Marketplace 计费）、Google Cloud Agent Platform、Microsoft Foundry；比较维度含计费方式、可用区域、默认开启的提示缓存、认证方式、成本追踪、是否附带 Web 端以及企业功能。在组织自有机架上运行云会话属于 self-hosted environments，是独立于推理提供方的另一轴线。 |
 | product_model_studio | Alibaba Cloud Model Studio (Bailian) Managed Platform | proprietary-cloud-product-service | 阿里云百炼 Model Studio 托管平台：提供模型选型、Prompt 调试、应用构建与部署、托管代理以及模型训练/评估等能力；控制台交互由现有 surface_model_studio_console 建模，原生 HTTP、OpenAI 兼容、Anthropic 兼容与托管代理接入面分别作为独立 APISurface 建模。 |
 | product_adk_cli | ADK Agents CLI | official-documentation-capability | ADK Agents CLI 配合 Antigravity、Claude Code、Codex 等编码代理构建、评估和部署 ADK 代理；安装命令同时安装 agents-cli、ADK Python 包与可用编码代理中的 ADK 技能。云端部署还需 Google Cloud CLI 与 Terraform 等官方前置工具。 |
+| product_openai_agent_builder | OpenAI Agent Builder（可视化代理工作流编排画布） | organization-agent-platform-entry-verify-terms | Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。 |
 
 ## 代理 SDK
 
@@ -4434,6 +4435,7 @@
 | doc_rc_cross_device_qr_url_join_surface | Remote Control 跨设备接入面：浏览器打开 claude.ai/code 并扫码进入 Claude App | official-public-docs-derived | 在另一设备打开 Claude Code 显示的 URL（claude.ai/code），扫描二维码进入 Claude App；`claude remote-control` 中按空格键切换二维码显示。此接入面区别于 `/mobile`、`/ios`、`/android` 打开应用商店的二维码。 |
 | doc_web_cloud_prefill_query_parameters | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | official-public-document | 官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。 |
 | surface_adk_web_interface | ADK web interface browser development surface | official-documentation-capability | The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment. |
+| surface_openai_chatkit | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | organization-agent-platform-entry-verify-terms | ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。 |
 
 ## Tool
 
@@ -15466,6 +15468,13 @@
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting | Plugin exposes the scan effort levels as bundled slash-command capabilities. |
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability | Plugin bundles the threat-model slash-command capability. |
 | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked | Plugin bundles the attack-surface analysis slash-command capability. |
+| OpenAI | 提供 | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
+| OpenAI Agent Builder（可视化代理工作流编排画布） | 集成 | OpenAI Agents SDK |  |
+| OpenAI Agent Builder（可视化代理工作流编排画布） | 通信 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） |  |
+| OpenAI | 提供 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） |  |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 通信 | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
+| OpenAI | 提供 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 暴露接入面 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
 
 ## 边界规则
 
