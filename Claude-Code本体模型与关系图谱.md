@@ -5461,6 +5461,18 @@
 | env_runner_checkout_path | 能力项 | CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径 | configuration-documentation | checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。 |
 | env_runner_skip_git_verify | 能力项 | CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验 | configuration-documentation | 置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。 |
 | env_runner_base_dir | 能力项 | SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根 | configuration-documentation | 仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。 |
+| model_gemini_embedding_2 | 模型服务 | Gemini Embedding 2 multimodal embedding model | proprietary-cloud-model-service | Gemini Embedding 2：首个多模态嵌入模型，将文本、图像、视频、音频与 PDF 映射到统一嵌入空间，支撑高级语义搜索与 RAG；经 Gemini API 调用，归属 Gemini 模型服务家族。 |
+| model_gemini_robotics_er_2 | 模型服务 | Gemini Robotics ER 2 embodied reasoning model | proprietary-cloud-model-service | Gemini Robotics ER 2：具身推理模型，提供高级视频理解、空间推理、多步工具编排与多机器人协作能力；经 Gemini API 调用，归属 Gemini 模型服务家族。 |
+| model_gemini_38_live | 模型服务 | Gemini 3.8 Live default Live API voice model | proprietary-cloud-model-service | Gemini 3.8 Live：面向多数低延迟语音代理体验、无推理延迟的默认 Live API 音频模型；归属 Gemini Live API 音频模型家族。 |
+| model_gemini_38_live_extended_thinking | 模型服务 | Gemini 3.8 Live Extended Thinking high-reasoning Live model | proprietary-cloud-model-service | Gemini 3.8 Live Extended Thinking：高推理 Live API 音频模型，用于需要较强后台推理的语音交互；归属 Gemini Live API 音频模型家族。 |
+| model_gemini_38_flash_tts | 模型服务 | Gemini 3.8 Flash TTS flagship creative text-to-speech model | proprietary-cloud-model-service | Gemini 3.8 Flash TTS：旗舰创意语音合成模型，提供录音室级语音保真度、表现力配音、语音设计与语音复制；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_38_flash_lite_tts | 模型服务 | Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model | proprietary-cloud-model-service | Gemini 3.8 Flash-Lite TTS：面向高吞吐生产、实时语音代理级联与语音复制的快速、低成本语音合成模型；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_35_transcribe | 模型服务 | Gemini 3.5 Transcribe low-latency speech-to-text model | proprietary-cloud-model-service | Gemini 3.5 Transcribe：低延迟语音转文字模型，支持语句级语言检测、说话人分离、词级时间戳与自定义词汇偏置；归属 Gemini Transcribe 语音模型家族。 |
+| model_gemini_35_live_translate | 模型服务 | Gemini 3.5 Live Translate real-time speech-to-speech translation model | proprietary-cloud-model-service | Gemini 3.5 Live Translate：低延迟实时语音到语音翻译模型，支持 70 余种语言；归属 Gemini Live Translate 翻译模型家族。 |
+| model_lyria_35 | 模型服务 | Lyria 3.5 flagship music generation model | proprietary-cloud-model-service | Lyria 3.5：旗舰音乐生成模型，针对结构复杂连贯的完整歌曲进行优化；经 Gemini API 音乐生成接口调用，归属 Lyria 音乐生成模型家族。 |
+| model_lyria_3_clip | 模型服务 | Lyria 3 Clip short musical clip generation model | proprietary-cloud-model-service | Lyria 3 Clip：面向最长 30 秒短音乐片段、循环与预览生成优化的音乐模型；归属 Lyria 音乐生成模型家族。 |
+| model_lyria_3_pro | 模型服务 | Lyria 3 Pro previous-generation full-song music generation model | proprietary-cloud-model-service | Lyria 3 Pro：上一代完整歌曲音乐生成模型；归属 Lyria 音乐生成模型家族。 |
+| model_lyria_realtime | 模型服务 | Lyria RealTime high-fidelity real-time streaming music generation model | proprietary-cloud-model-service | Lyria RealTime：高保真音乐生成模型，提供细粒度创作控制与实时流式生成能力；归属 Lyria 音乐生成模型家族。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16558,6 +16570,42 @@
 | CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径 | 集成 | claude self-hosted-runner 自托管环境注册进程 | checkout 钩子工作树落盘路径配置 |
 | CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验 | 集成 | claude self-hosted-runner 自托管环境注册进程 | checkout 后 Git 存在性校验跳过边界配置 |
 | SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 检出与会话工作目录根配置 |
+| class:ModelService | 归类为 | Gemini Embedding 2 multimodal embedding model |  |
+| Gemini Embedding 2 multimodal embedding model | 依赖 | Gemini Embedding model family |  |
+| Google AI / Gemini | 提供 | Gemini Embedding 2 multimodal embedding model |  |
+| class:ModelService | 归类为 | Gemini Robotics ER 2 embodied reasoning model |  |
+| Gemini Robotics ER 2 embodied reasoning model | 依赖 | Gemini Robotics ER embodied reasoning model |  |
+| Google AI / Gemini | 提供 | Gemini Robotics ER 2 embodied reasoning model |  |
+| class:ModelService | 归类为 | Gemini 3.8 Live default Live API voice model |  |
+| Gemini 3.8 Live default Live API voice model | 依赖 | Gemini Live API audio model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.8 Live default Live API voice model |  |
+| class:ModelService | 归类为 | Gemini 3.8 Live Extended Thinking high-reasoning Live model |  |
+| Gemini 3.8 Live Extended Thinking high-reasoning Live model | 依赖 | Gemini Live API audio model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.8 Live Extended Thinking high-reasoning Live model |  |
+| class:ModelService | 归类为 | Gemini 3.8 Flash TTS flagship creative text-to-speech model |  |
+| Gemini 3.8 Flash TTS flagship creative text-to-speech model | 依赖 | Gemini TTS text-to-speech model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.8 Flash TTS flagship creative text-to-speech model |  |
+| class:ModelService | 归类为 | Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model |  |
+| Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model | 依赖 | Gemini TTS text-to-speech model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model |  |
+| class:ModelService | 归类为 | Gemini 3.5 Transcribe low-latency speech-to-text model |  |
+| Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Gemini Transcribe speech-to-text model family |  |
+| Google AI / Gemini | 提供 | Gemini 3.5 Transcribe low-latency speech-to-text model |  |
+| class:ModelService | 归类为 | Gemini 3.5 Live Translate real-time speech-to-speech translation model |  |
+| Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Gemini Live Translate real-time speech-to-speech translation model |  |
+| Google AI / Gemini | 提供 | Gemini 3.5 Live Translate real-time speech-to-speech translation model |  |
+| class:ModelService | 归类为 | Lyria 3.5 flagship music generation model |  |
+| Lyria 3.5 flagship music generation model | 依赖 | Lyria music generation model family |  |
+| Google AI / Gemini | 提供 | Lyria 3.5 flagship music generation model |  |
+| class:ModelService | 归类为 | Lyria 3 Clip short musical clip generation model |  |
+| Lyria 3 Clip short musical clip generation model | 依赖 | Lyria music generation model family |  |
+| Google AI / Gemini | 提供 | Lyria 3 Clip short musical clip generation model |  |
+| class:ModelService | 归类为 | Lyria 3 Pro previous-generation full-song music generation model |  |
+| Lyria 3 Pro previous-generation full-song music generation model | 依赖 | Lyria music generation model family |  |
+| Google AI / Gemini | 提供 | Lyria 3 Pro previous-generation full-song music generation model |  |
+| class:ModelService | 归类为 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
+| Lyria RealTime high-fidelity real-time streaming music generation model | 依赖 | Lyria music generation model family |  |
+| Google AI / Gemini | 提供 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
