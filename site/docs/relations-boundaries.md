@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5306** 个实例、**10836** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5310** 个实例、**10847** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2595,6 +2595,8 @@
 | doc_mcp_dynamic_auth_headers_helper | MCP dynamic headers helper (headersHelper) custom authentication | official-public-documentation-entry | Official MCP documentation: a headersHelper command can supply dynamic request headers for MCP server authentication; the entry records helper execution context, readable-variable and folder-trust boundary, and separation from static Authorization headers. It does not record helper source code, token material, or internal credential rotation. |
 | doc_mcp_tool_result_size_override | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | official-public-documentation-entry | Official MCP documentation: an MCP server can allow an individual tool to return results larger than the default 50,000-character persist-to-disk threshold by setting _meta["anthropic/maxResultSizeChars"] in the tools/list response entry. The entry records the per-tool metadata boundary and leaves server-side result content out of scope. |
 | doc_mcp_idempotent_readonly_tool_annotations | MCP idempotentHint and readOnlyHint tool annotations | official-public-documentation-entry | Official MCP documentation: a tools/list entry can mark idempotentHint true for a state-changing tool safe to repeat with the same arguments, and readOnlyHint true for a tool that changes nothing; read-only calls may run in parallel. The entry records annotation semantics and approval/repeat boundary, not server implementation internals. |
+| doc_gateway_spend_limit_client_usage_warnings | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | official-documentation-entry | The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled. |
+| doc_gateway_spend_limit_effective_audit_admin_endpoints | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views | official-documentation-entry | GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization. |
 
 ## 安全与许可边界
 
@@ -3008,6 +3010,7 @@
 | doc_gateway_jwt_secret_staged_rotation | 网关会话 JWT 签名密钥分阶段轮换边界 | official-public-docs-derived | 会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。 |
 | doc_gateway_plugin_marketplace_client_direct_boundary | 插件市场由开发者机器直连、不经网关的网络边界 | official-public-docs-derived | Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。 |
 | doc_auth_login_expiry_renewal_boundary | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | official-public-docs-derived | Official authentication reference: when the active credential is a claude.ai login, Claude Code warns at startup that the login expires in three days and directs the user to run /login to renew. After a stored login expires and cannot be refreshed, requests fail when no other credential is saved; another saved credential, such as an Anthropic profile or federation credential, may be used instead and billed to its organization. /status shows the expired Login row. Unattended Remote Control sessions disconnect until sign-in; a background Agent-view session stops progressing without another saved credential. This entry records the documented public lifecycle and fallback boundary only, not internal token refresh or encryption. |
+| doc_gateway_spend_limit_identity_retention_pii_boundary | Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle | official-documentation-entry | The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations. |
 
 ## 模型与托管服务
 
@@ -15680,6 +15683,17 @@
 | Surface | 归类为 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 归类到受控 TBox 的 Surface 交互形态类 |
 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展会话列表中的分组菜单命令 |
 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 挂接到既有会话分组交互；排序不改变会话分组成员归属 |
+| class:Capability | 归类为 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway. |
+| class:PermissionBoundary | 归类为 | Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked | Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway. |
+| class:Capability | 归类为 | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views | Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway. |
+| class:SecurityBoundary | 归类为 | Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle |  |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle | Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway. |
+| 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 集成 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface. |
+| 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 集成 | Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views | Effective-cap and audit read endpoints extend the spend-limit Admin API surface. |
+| Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle | 受边界约束 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API. |
 
 ## 边界规则
 

@@ -26660,6 +26660,26 @@
     rdfs:comment "2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_gateway_spend_limit_client_usage_warnings a :Capability ;
+    rdfs:label "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input" ;
+    rdfs:comment "The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_count_tokens_free_boundary a :PermissionBoundary ;
+    rdfs:label "Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked" ;
+    rdfs:comment "Spend-limit enforcement applies to /v1/messages inference requests. The gateway never blocks /v1/messages/count_tokens because token counting is free. This exemption covers token-count requests only; it does not authorize uncapped inference, metering bypass, or reuse of a count-token response as a billed inference result." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_effective_audit_admin_endpoints a :Capability ;
+    rdfs:label "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views" ;
+    rdfs:comment "GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_identity_retention_pii_boundary a :SecurityBoundary ;
+    rdfs:label "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle" ;
+    rdfs:comment "The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations." ;
+    :licenseStatus "official-documentation-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -59167,3 +59187,36 @@
 
 :entry_2_1_330_vscode_session_group_move_up_down_menu :integrates_with :doc_vscode_session_group_rightclick_one_group ;
     :relationNote "挂接到既有会话分组交互；排序不改变会话分组成员归属" .
+
+:class:Capability :instance_of :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:PermissionBoundary :instance_of :doc_gateway_spend_limit_count_tokens_free_boundary ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_count_tokens_free_boundary ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:Capability :instance_of :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:SecurityBoundary :instance_of :doc_gateway_spend_limit_identity_retention_pii_boundary ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_identity_retention_pii_boundary ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:doc_gateway_spend_limit_admin_api :integrates_with :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface." .
+
+:doc_gateway_spend_limit_admin_api :integrates_with :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "Effective-cap and audit read endpoints extend the spend-limit Admin API surface." .
+
+:doc_gateway_spend_limit_identity_retention_pii_boundary :constrained_by :doc_gateway_spend_limit_admin_api ;
+    :relationNote "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API." .
