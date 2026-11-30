@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5322** 个实例、**10885** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5323** 个实例、**10887** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -15742,6 +15742,8 @@
 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | documented_by | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | ChatKit SDK 实例挂接其官方源码仓库。 |
 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | 实现 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | 官方仓库实现对应 ChatKit SDK。 |
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
+| class:IntegrationArtifact | 归类为 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official TBox class membership edge. |
+| Claude Code CLI | 暴露能力 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official terminal-guide documentation mounted on the Claude Code CLI first-terminal onboarding entry. |
 
 ## 边界规则
 

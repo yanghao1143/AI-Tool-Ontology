@@ -5361,6 +5361,11 @@
 | boundary_antigravity_local_execution_policy | 安全与许可边界 | Antigravity local execution safe defaults, proxying and approval-gate policy boundary | official-doc-derived | Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。 |
 | integration_antigravity_mcp_tools | 集成制品 | Antigravity SDK MCP external server and tool connector | official-public-docs-derived | Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。 |
 | doc_interactive_transcript_viewer | 交互形态 | Transcript viewer（交互式会话转录查看器） | official-public-docs-derived | 交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。 |
+| sdk_openai_chatkit_python | 客户端 SDK | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。 |
+| repo_openai_chatkit_python | 仓库与分发制品 | openai/chatkit-python 官方 ChatKit Python 仓库 | apache-2.0-verify-repository-license | openai/chatkit-python 是 ChatKit Python 后端 SDK 的官方源码仓库，承载后端 SDK 实现、依赖声明、示例与官方文档链接；仓库 LICENSE 为 Apache License 2.0。 |
+| sdk_openai_chatkit_typescript | 客户端 SDK | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。 |
+| repo_openai_chatkit_js | 仓库与分发制品 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | apache-2.0-verify-repository-license | openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。 |
+| doc_terminal_guide_first_user_walkthrough | 集成制品 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | official-public-documentation-entry | Official terminal guide walks first-time users through opening a terminal on macOS/Linux or Windows PowerShell, running the documented installer, signing in with a Claude account, and beginning text-only interaction. Documented CLI basics include arrow-key navigation, Esc to interrupt a running Claude session, exit or Ctrl+D twice on an empty prompt, and /help; the guide then points to VS Code/JetBrains, the desktop app, cloud web sessions and CI/CD alternatives. Boundary: records the public onboarding workflow and documented setup prerequisites only; installer internals, hidden recommendation ordering and session permission relaxation are not modeled. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16239,6 +16244,20 @@
 | class:Surface | 归类为 | Transcript viewer（交互式会话转录查看器） | TBox Surface 标准类挂载 |
 | 终端 CLI 形态 | 提供能力 | Transcript viewer（交互式会话转录查看器） | 终端 CLI 暴露转录查看界面 |
 | Transcript viewer（交互式会话转录查看器） | 集成 | 本地 transcript 会话记录 | 查看界面读取会话转录记录；查看器与记录存储分离 |
+| class:ClientSDK | 归类为 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatkit-python 官方 ChatKit Python 仓库 |  |
+| OpenAI | 提供 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | OpenAI 提供官方 ChatKit SDK。 |
+| OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | 由公开文档说明 | openai/chatkit-python 官方 ChatKit Python 仓库 | ChatKit SDK 实例挂接其官方源码仓库。 |
+| openai/chatkit-python 官方 ChatKit Python 仓库 | 实现 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | 官方仓库实现对应 ChatKit SDK。 |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit Python 后端 SDK（`openai-chatkit`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
+| class:ClientSDK | 归类为 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） |  |
+| class:RepositoryArtifact | 归类为 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 |  |
+| OpenAI | 提供 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | OpenAI 提供官方 ChatKit SDK。 |
+| OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | 由公开文档说明 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | ChatKit SDK 实例挂接其官方源码仓库。 |
+| openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | 实现 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | 官方仓库实现对应 ChatKit SDK。 |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
+| class:IntegrationArtifact | 归类为 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official TBox class membership edge. |
+| Claude Code CLI | 提供能力 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official terminal-guide documentation mounted on the Claude Code CLI first-terminal onboarding entry. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
