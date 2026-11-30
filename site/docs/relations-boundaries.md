@@ -15743,7 +15743,7 @@
 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | 实现 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | 官方仓库实现对应 ChatKit SDK。 |
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
 | class:IntegrationArtifact | 归类为 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official TBox class membership edge. |
-| Claude Code CLI | 暴露能力 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official terminal-guide documentation mounted on the Claude Code CLI first-terminal onboarding entry. |
+| Claude Code CLI | 集成 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official terminal-guide documentation entry integrated with the Claude Code CLI first-terminal onboarding flow. |
 
 ## 边界规则
 
