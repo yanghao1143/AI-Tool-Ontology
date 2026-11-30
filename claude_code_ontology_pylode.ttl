@@ -9503,6 +9503,48 @@ cc:doc_self_hosted_session_token_decode_token_session_wrapper a cc:SecurityBound
         cc:doc_self_hosted_session_token_claims_reference ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
 
+cc:doc_server_managed_configchange_hook_nonblocking_boundary a cc:SecurityBoundary ;
+    rdfs:label "ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change" ;
+    rdfs:comment "官方托管设置安全说明：ConfigChange 钩子用于记录本地设置文件（含 managed-settings.json）的编辑。服务端托管设置到达或刷新、MDM 配置描述文件或注册表策略变化时，Claude Code 不运行这些钩子；钩子也不能阻断 policy_settings 变更。条目记录钩子触发来源与非阻断边界；policy_settings 的 exit 2 阻止例外已由既有 ConfigChange 事件边界覆盖。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:19:00Z" ;
+    cc:attribute_topic "configchange-hook-managed-refresh-nonblocking" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_constrained_by "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:note_integrates_with "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:rel_integrates_with cc:hook_config_change ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_server_managed_policy_client_side_control_boundary a cc:SecurityBoundary ;
+    rdfs:label "Server-managed settings are centralized client-side policy, not a hardware/OS security boundary; unmanaged device, modified binary or third-party provider can bypass" ;
+    rdfs:comment "官方服务端托管设置安全说明：集中下发的策略属于客户端控制，不是硬件或操作系统级安全边界。在未受管设备上，用户无需管理员或 sudo 权限即可绕过；运行被修改的客户端二进制可绕过任何客户端控制；早于该功能的旧版本不会获取或应用服务端策略。API 不可用时未过期缓存按例外规则生效；外部托管组织之外的账号不接收设置。切换到第三方模型提供商（Bedrock、Mantle、Vertex、Foundry、Anthropic AWS 或非默认 ANTHROPIC_BASE_URL）会绕过服务端托管设置；网络流量被拦截或重定向也可能改变客户端收到的策略载荷。更强保证需要 MDM 注册设备上的端点托管设置。条目记录可公开支持的绕过条件与加固建议，不收录内部策略校验算法或凭证常量。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:19:00Z" ;
+    cc:attribute_topic "server-managed-client-side-control-boundary" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_constrained_by "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:note_integrates_with "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:feat_third_party_provider ;
+    cc:source "https://code.claude.com/docs/en/managed-settings.md",
+        "https://code.claude.com/docs/en/server-managed-settings.md" .
+
+cc:doc_server_managed_settings_approval_memory a cc:SecurityBoundary ;
+    rdfs:label "Server-managed settings approval memory persists by credential type; non-interactive runs apply approval-needed settings only for that run" ;
+    rdfs:comment "官方服务端托管设置文档：审批记录保存在配置目录，并按获取设置所用凭证类型区分——claude.ai 登录为每个组织记录一次审批且由最近批准账号持有；网关登录为每个网关记录一次；其他凭证（API key、OAuth token 等）把审批与缓存设置副本一起保存。设置变更、登出、切换网关或不同账号会再次触发对话框。非交互运行（claude -p、Agent SDK、IDE 或桌面面板）无法显示对话框：需要审批的下发设置仅在本次运行生效，不记为已批准，也不写入本地缓存；下一次可交互会话重新提示。sandbox.credentials 或 sandbox.network.tlsTerminate 的审批同时覆盖同一批下发设置中的 sandbox.network.allowedDomains 条目。条目只记录审批持久化范围与运行边界，不记录凭证值或内部批准队列。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:19:00Z" ;
+    cc:attribute_topic "server-managed-settings-approval-memory" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_constrained_by "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:note_integrates_with "official Claude Code server-managed settings and managed-settings public documentation" ;
+    cc:rel_constrained_by cc:settings_managed ;
+    cc:rel_integrates_with cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:doc_managed_settings_owner_access_control ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
+
 cc:doc_session_inline_settings_override_scope a cc:PermissionBoundary ;
     rdfs:label "单次会话启动设置覆盖层级与受限键边界" ;
     rdfs:comment "启动 Claude Code 时可用 --settings 传入内联 JSON 或文件路径，临时试用设置而不保存；覆盖层级受托管设置优先规则约束，受限配置键不能通过该入口修改。" ;
@@ -45440,14 +45482,6 @@ cc:doc_llm_gateway_provider_key_server_side_developer_credentials a cc:SecurityB
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/llm-gateway.md" .
 
-cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
-    rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
-    rdfs:comment "Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment." ;
-    cc:attribute_cache_ttl_hours "24" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
-
 cc:doc_marketplace_manifest_entry_name_source_description a cc:Plugin ;
     rdfs:label "Marketplace entry fields: name identifier, source location, description and plugin entry rules" ;
     rdfs:comment "官方市场创建文档：市场条目含安装前缀识别用 name、插件获取位置 source、浏览展示 description；字段规则与相对路径来源以 marketplace reference 为准。" ;
@@ -46510,13 +46544,6 @@ cc:hook_cadence_toolcall a cc:HookEvent ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_pre_skill_shell .
-
-cc:hook_config_change a cc:HookEvent ;
-    rdfs:label "capability-derived" ;
-    rdfs:comment "按配置来源匹配 user/project/local/policy_settings/skills；exit 2 可阻止配置生效（policy_settings 除外）" ;
-    cc:licenseStatus "ConfigChange 配置变更事件" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_precedence .
 
 cc:hook_decision_output_format_compat a cc:HookEvent ;
     rdfs:label "PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容" ;
@@ -48074,6 +48101,13 @@ cc:glossary_permission_rule a cc:PermissionMode ;
     cc:rel_integrates_with cc:perm_rule_eval_order ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
+cc:hook_config_change a cc:HookEvent ;
+    rdfs:label "capability-derived" ;
+    rdfs:comment "按配置来源匹配 user/project/local/policy_settings/skills；exit 2 可阻止配置生效（policy_settings 除外）" ;
+    cc:licenseStatus "ConfigChange 配置变更事件" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_precedence .
+
 cc:hook_notification a cc:HookEvent ;
     rdfs:label "capability-derived" ;
     rdfs:comment "Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制" ;
@@ -48911,11 +48945,11 @@ cc:doc_large_codebase_layered_claude_md a cc:MemoryContext ;
     cc:rel_integrates_with cc:wf_monorepo_overview ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md" .
 
-cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
-    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
-    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
+cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env a cc:SecurityBoundary ;
+    rdfs:label "Server-managed settings cache expires 24 hours after successful fetch; startup proxy, routing and credential env values remain withheld until confirmed" ;
+    rdfs:comment "Settings fetch at startup and poll hourly in active sessions. A cached policy applies immediately except explicitly withheld categories: cached model pricing, managed MCP servers, guarded plugin-list changes, startup-withheld proxy/TLS, provider routing, authentication credentials, configuration-directory selectors, workload-identity and profile/directory selectors. The cached settings expire 24 hours after the last successful fetch; startup failures before expiry warn that cached policy applies, while expired or absent cache starts without server policy unless fail-closed refresh is enforced. The hardening applies only to the server-fetched cache, not endpoint-managed MDM or managed-settings.json deployment." ;
+    cc:attribute_cache_ttl_hours "24" ;
     cc:attribute_origin "official-public-docs" ;
-    cc:attribute_roles "['Primary Owner', 'Owner']" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
@@ -49538,6 +49572,14 @@ cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cross-session-messaging.md" .
+
+cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
+    rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
+    rdfs:comment "Server-managed configuration may be managed by Primary Owner or Owner roles. Access should be restricted to trusted personnel because a settings change can apply to every user in the organization. This records role authorization and deployment blast-radius boundary; it does not describe per-member credentials." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_roles "['Primary Owner', 'Owner']" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
 cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     rdfs:label "Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads" ;
@@ -51393,13 +51435,6 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
         cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
         cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
-cc:feat_third_party_provider a cc:Capability ;
-    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
-    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:model_service_claude .
-
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
     rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
@@ -51412,6 +51447,13 @@ cc:tool_monitor a cc:Tool ;
         cc:improvement_list_scrollbar_arrows_fullscreen,
         cc:improvement_monitor_event_rows_printed_output_not_description ;
     cc:rel_integrates_with cc:tool_shell .
+
+cc:feat_third_party_provider a cc:Capability ;
+    rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
+    rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:model_service_claude .
 
 cc:hook_session_start a cc:HookEvent ;
     rdfs:label "SessionStart / Setup" ;
@@ -51830,15 +51872,6 @@ cc:session_compact a cc:Session ;
     cc:rel_connects_via cc:ctx_session_transcript ;
     cc:rel_exposes cc:doc_troubleshooting_autocompact_thrashing_recovery .
 
-cc:settings_managed a cc:Capability ;
-    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
-    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:settings_precedence .
-
 cc:tool_plugin_skill a cc:Capability ;
     rdfs:label "Skill / Plugin 检索与执行" ;
     rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
@@ -51870,6 +51903,15 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
+
+cc:settings_managed a cc:Capability ;
+    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
+    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:settings_precedence .
 
 cc:Channel a owl:Class ;
     rdfs:label "Channel" ;
@@ -55009,6 +55051,9 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_self_hosted_session_token_claims_reference,
         cc:doc_self_hosted_session_token_decode_token_session_wrapper,
         cc:doc_self_hosted_session_token_verification_audience_role_expiry,
+        cc:doc_server_managed_configchange_hook_nonblocking_boundary,
+        cc:doc_server_managed_policy_client_side_control_boundary,
+        cc:doc_server_managed_settings_approval_memory,
         cc:doc_setting_api_key_helper_command,
         cc:doc_setting_disable_agent_view,
         cc:doc_setting_otel_headers_helper_command,

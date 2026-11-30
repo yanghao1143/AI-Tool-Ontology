@@ -26032,6 +26032,21 @@
     rdfs:comment "Official plugins overview: Claude Marketplace at claude.com/marketplace is the website where users browse plugins, connectors, partner products and service partners. It is not a plugin catalog that can be added with `/plugin marketplace add`. A Claude Code addable catalog is a repository or directory carrying `.claude-plugin/marketplace.json` that lists plugins and where to fetch each one; the website browse surface and the on-disk/registered catalog are separate surfaces. This entry records the surface distinction and does not model partner commercial terms, licensing or certification." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_server_managed_settings_approval_memory a :SecurityBoundary ;
+    rdfs:label "Server-managed settings approval memory persists by credential type; non-interactive runs apply approval-needed settings only for that run" ;
+    rdfs:comment "官方服务端托管设置文档：审批记录保存在配置目录，并按获取设置所用凭证类型区分——claude.ai 登录为每个组织记录一次审批且由最近批准账号持有；网关登录为每个网关记录一次；其他凭证（API key、OAuth token 等）把审批与缓存设置副本一起保存。设置变更、登出、切换网关或不同账号会再次触发对话框。非交互运行（claude -p、Agent SDK、IDE 或桌面面板）无法显示对话框：需要审批的下发设置仅在本次运行生效，不记为已批准，也不写入本地缓存；下一次可交互会话重新提示。sandbox.credentials 或 sandbox.network.tlsTerminate 的审批同时覆盖同一批下发设置中的 sandbox.network.allowedDomains 条目。条目只记录审批持久化范围与运行边界，不记录凭证值或内部批准队列。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_server_managed_policy_client_side_control_boundary a :SecurityBoundary ;
+    rdfs:label "Server-managed settings are centralized client-side policy, not a hardware/OS security boundary; unmanaged device, modified binary or third-party provider can bypass" ;
+    rdfs:comment "官方服务端托管设置安全说明：集中下发的策略属于客户端控制，不是硬件或操作系统级安全边界。在未受管设备上，用户无需管理员或 sudo 权限即可绕过；运行被修改的客户端二进制可绕过任何客户端控制；早于该功能的旧版本不会获取或应用服务端策略。API 不可用时未过期缓存按例外规则生效；外部托管组织之外的账号不接收设置。切换到第三方模型提供商（Bedrock、Mantle、Vertex、Foundry、Anthropic AWS 或非默认 ANTHROPIC_BASE_URL）会绕过服务端托管设置；网络流量被拦截或重定向也可能改变客户端收到的策略载荷。更强保证需要 MDM 注册设备上的端点托管设置。条目记录可公开支持的绕过条件与加固建议，不收录内部策略校验算法或凭证常量。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary a :SecurityBoundary ;
+    rdfs:label "ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change" ;
+    rdfs:comment "官方托管设置安全说明：ConfigChange 钩子用于记录本地设置文件（含 managed-settings.json）的编辑。服务端托管设置到达或刷新、MDM 配置描述文件或注册表策略变化时，Claude Code 不运行这些钩子；钩子也不能阻断 policy_settings 变更。条目记录钩子触发来源与非阻断边界；policy_settings 的 exit 2 阻止例外已由既有 ConfigChange 事件边界覆盖。" ;
+    :licenseStatus "official-public-document" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57843,3 +57858,36 @@
 
 :class:SecurityBoundary :instance_of :doc_claude_marketplace_website_vs_addable_catalog ;
     :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_settings_approval_memory ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :integrates_with :doc_managed_settings_fetch_cache_expiry_and_withheld_env ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :integrates_with :doc_managed_settings_owner_access_control ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_policy_client_side_control_boundary ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :integrates_with :doc_managed_settings_fetch_cache_expiry_and_withheld_env ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :integrates_with :feat_third_party_provider ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_configchange_hook_nonblocking_boundary ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary :integrates_with :hook_config_change ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
