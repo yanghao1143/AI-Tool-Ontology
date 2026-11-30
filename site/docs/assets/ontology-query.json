@@ -74732,6 +74732,76 @@
         ],
         "boundary_note": "Failover selection covers upstream routing availability; it does not alter model identity, request permissions, provider credentials, or pricing."
       }
+    },
+    {
+      "id": "cap_gemini_function_calling",
+      "class": "Capability",
+      "label": "Gemini Function Calling（工具调用能力）",
+      "license_status": "official-documentation-capability",
+      "summary": "Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/function-calling"
+      ],
+      "attributes": {
+        "mechanism": "function declaration -> function_call step -> application execution -> tool result -> final response",
+        "declaration_fields": [
+          "type",
+          "name",
+          "description",
+          "parameters"
+        ],
+        "framework": "Gemini Interactions API"
+      }
+    },
+    {
+      "id": "cap_gemini_structured_outputs",
+      "class": "Capability",
+      "label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "license_status": "official-documentation-capability",
+      "summary": "Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/structured-output"
+      ],
+      "attributes": {
+        "schema_formats": [
+          "JSON Schema",
+          "Pydantic",
+          "Zod"
+        ],
+        "response_mime_type": "application/json",
+        "supported_type_subset": [
+          "string",
+          "number",
+          "integer",
+          "boolean",
+          "object",
+          "array",
+          "null"
+        ]
+      }
+    },
+    {
+      "id": "cap_gemini_document_understanding",
+      "class": "Capability",
+      "label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "license_status": "official-documentation-capability",
+      "summary": "Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/document-processing"
+      ],
+      "attributes": {
+        "document_modalities": [
+          "native text",
+          "images",
+          "diagrams",
+          "charts",
+          "tables",
+          "layout"
+        ],
+        "pdf_limit": "50MB or 1000 pages",
+        "page_token_estimate": 258,
+        "files_api_retention_hours": 48
+      }
     }
   ],
   "relations": [
@@ -171955,6 +172025,87 @@
       "relation_label": "提供能力",
       "source_label": "Gateway required upstreams block selects the inference destination",
       "target_label": "Gateway ordered upstreams fail over on selected upstream and transport errors"
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "Interactions API 承载函数声明与 function_call 步骤"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "Interactions API 通过 response_format 绑定 JSON Schema"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "Interactions API 接收内联 PDF 或 Files API URI 文档输入"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
     }
   ],
   "instance_relations": [
@@ -269178,6 +269329,87 @@
       "relation_label": "提供能力",
       "source_label": "Gateway required upstreams block selects the inference destination",
       "target_label": "Gateway ordered upstreams fail over on selected upstream and transport errors"
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "Interactions API 承载函数声明与 function_call 步骤"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_function_calling",
+      "target_label": "Gemini Function Calling（工具调用能力）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "Interactions API 通过 response_format 绑定 JSON Schema"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_structured_outputs",
+      "target_label": "Gemini Structured Outputs（JSON Schema 结构化响应）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
+    },
+    {
+      "source_id": "model_gemini_series",
+      "source_label": "Google Gemini Model Service",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "Gemini Model Service 暴露该项公开能力"
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "Interactions API 接收内联 PDF 或 Files API URI 文档输入"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_document_understanding",
+      "target_label": "Gemini Document Understanding（PDF 多模态文档理解）",
+      "channel_or_note": "TBox class membership; official public Gemini API documentation."
     }
   ],
   "derived_relations": [
@@ -275977,17 +276209,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5283,
-    "relations": 10801,
+    "instances": 5286,
+    "relations": 10810,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10296,
+    "warnings": 10302,
     "duplicate_relations": 0,
     "derived_relations": 560,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10296
+  "reasoner_warning_count": 10302
 }

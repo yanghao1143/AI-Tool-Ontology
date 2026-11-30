@@ -26545,6 +26545,21 @@
     rdfs:comment "The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover." ;
     :licenseStatus "official-public-docs-derived" .
 
+:cap_gemini_function_calling a :Capability ;
+    rdfs:label "Gemini Function Calling（工具调用能力）" ;
+    rdfs:comment "Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_gemini_structured_outputs a :Capability ;
+    rdfs:label "Gemini Structured Outputs（JSON Schema 结构化响应）" ;
+    rdfs:comment "Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_gemini_document_understanding a :Capability ;
+    rdfs:label "Gemini Document Understanding（PDF 多模态文档理解）" ;
+    rdfs:comment "Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。" ;
+    :licenseStatus "official-documentation-capability" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -58947,3 +58962,30 @@
 
 :doc_gateway_required_upstreams_config :exposes :doc_gateway_upstream_ordered_failover_conditions ;
     :relationNote "Required upstreams configuration exposes ordered selection and failover conditions." .
+
+:model_gemini_series :exposes :cap_gemini_function_calling ;
+    :relationNote "Gemini Model Service 暴露该项公开能力" .
+
+:api_gemini_interactions :integrates_with :cap_gemini_function_calling ;
+    :relationNote "Interactions API 承载函数声明与 function_call 步骤" .
+
+:class:Capability :instance_of :cap_gemini_function_calling ;
+    :relationNote "TBox class membership; official public Gemini API documentation." .
+
+:model_gemini_series :exposes :cap_gemini_structured_outputs ;
+    :relationNote "Gemini Model Service 暴露该项公开能力" .
+
+:api_gemini_interactions :integrates_with :cap_gemini_structured_outputs ;
+    :relationNote "Interactions API 通过 response_format 绑定 JSON Schema" .
+
+:class:Capability :instance_of :cap_gemini_structured_outputs ;
+    :relationNote "TBox class membership; official public Gemini API documentation." .
+
+:model_gemini_series :exposes :cap_gemini_document_understanding ;
+    :relationNote "Gemini Model Service 暴露该项公开能力" .
+
+:api_gemini_interactions :integrates_with :cap_gemini_document_understanding ;
+    :relationNote "Interactions API 接收内联 PDF 或 Files API URI 文档输入" .
+
+:class:Capability :instance_of :cap_gemini_document_understanding ;
+    :relationNote "TBox class membership; official public Gemini API documentation." .

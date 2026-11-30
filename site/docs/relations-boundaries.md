@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5283** 个实例、**10801** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5286** 个实例、**10810** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2582,6 +2582,9 @@
 | doc_gateway_optional_login_notice_config | Gateway optional login_notice sign-in notice configuration section | official-public-docs-derived | The optional login_notice string appears to developers when they sign in to the self-hosted Claude apps gateway. Anyone who can reach the gateway can read it; it is a sign-in notice or presentation setting, not an authentication or authorization rule. |
 | doc_gateway_pricing_upstream_model_rate_overrides | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official-public-docs-derived | The optional pricing.overrides list maps an upstream and model to contracted input, output, cache_read, and cache_write USD rates. These supplements to the multiplier remain spend-meter estimates rather than invoices. The block requires an admin block or, in v2.1.268 and later, a managed policy with at least one policy; it does not set provider list prices or a billing ledger. |
 | doc_gateway_upstream_ordered_failover_conditions | Gateway ordered upstreams fail over on selected upstream and transport errors | official-public-docs-derived | The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover. |
+| cap_gemini_function_calling | Gemini Function Calling（工具调用能力） | official-documentation-capability | Function Calling 将自定义函数声明通过 tools 传入 Gemini API；模型在 Interaction 步骤中返回 function_call、函数名与 JSON 参数，应用侧执行工具并把结果回传，再由模型生成最终响应。函数声明包含 type、name、description 与 parameters；可用模型、参数类型与工具结果格式以官方文档为准。 |
+| cap_gemini_structured_outputs | Gemini Structured Outputs（JSON Schema 结构化响应） | official-documentation-capability | Structured outputs 按 JSON Schema 约束 Gemini 返回可预测、类型安全的 JSON 对象或数组；REST API 与 Google GenAI SDK 可使用 JSON Schema，Python SDK 支持 Pydantic，JavaScript SDK 支持 Zod。模式覆盖 string、number、integer、boolean、object、array、null 等类型子集；超大或深层嵌套 schema 可能因状态空间或分支过多被服务端拒绝。 |
+| cap_gemini_document_understanding | Gemini Document Understanding（PDF 多模态文档理解） | official-documentation-capability | Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。 |
 
 ## 安全与许可边界
 
@@ -15623,6 +15626,15 @@
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | Optional gateway admin block mounts Admin API key and group-JWT authentication boundary. |
 | Gateway optional pricing section sets contracted rates and spend-meter multiplier | 暴露能力 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | Pricing multiplier section exposes per-upstream and per-model rate override entries. |
 | Gateway required upstreams block selects the inference destination | 暴露能力 | Gateway ordered upstreams fail over on selected upstream and transport errors | Required upstreams configuration exposes ordered selection and failover conditions. |
+| Google Gemini Model Service | 暴露能力 | Gemini Function Calling（工具调用能力） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Function Calling（工具调用能力） | Interactions API 承载函数声明与 function_call 步骤 |
+| class:Capability | 归类为 | Gemini Function Calling（工具调用能力） | TBox class membership; official public Gemini API documentation. |
+| Google Gemini Model Service | 暴露能力 | Gemini Structured Outputs（JSON Schema 结构化响应） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Structured Outputs（JSON Schema 结构化响应） | Interactions API 通过 response_format 绑定 JSON Schema |
+| class:Capability | 归类为 | Gemini Structured Outputs（JSON Schema 结构化响应） | TBox class membership; official public Gemini API documentation. |
+| Google Gemini Model Service | 暴露能力 | Gemini Document Understanding（PDF 多模态文档理解） | Gemini Model Service 暴露该项公开能力 |
+| Gemini Interactions API | 集成 | Gemini Document Understanding（PDF 多模态文档理解） | Interactions API 接收内联 PDF 或 Files API URI 文档输入 |
+| class:Capability | 归类为 | Gemini Document Understanding（PDF 多模态文档理解） | TBox class membership; official public Gemini API documentation. |
 
 ## 边界规则
 
