@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5280** 个实例、**10798** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5283** 个实例、**10801** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2580,6 +2580,8 @@
 | cap_adk_visual_builder | ADK Visual Builder graphical agent and workflow authoring environment | official-documentation-capability | The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments. |
 | cap_headless_mcp_config_validation_errors | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | official-public-docs-derived | Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state. |
 | doc_gateway_optional_login_notice_config | Gateway optional login_notice sign-in notice configuration section | official-public-docs-derived | The optional login_notice string appears to developers when they sign in to the self-hosted Claude apps gateway. Anyone who can reach the gateway can read it; it is a sign-in notice or presentation setting, not an authentication or authorization rule. |
+| doc_gateway_pricing_upstream_model_rate_overrides | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official-public-docs-derived | The optional pricing.overrides list maps an upstream and model to contracted input, output, cache_read, and cache_write USD rates. These supplements to the multiplier remain spend-meter estimates rather than invoices. The block requires an admin block or, in v2.1.268 and later, a managed policy with at least one policy; it does not set provider list prices or a billing ledger. |
+| doc_gateway_upstream_ordered_failover_conditions | Gateway ordered upstreams fail over on selected upstream and transport errors | official-public-docs-derived | The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover. |
 
 ## 安全与许可边界
 
@@ -2989,6 +2991,7 @@
 | doc_gateway_org_telemetry_content_nonstorage_boundary | 网关组织遥测：提示词与补全内容不落库边界 | official-public-docs-derived | 网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。 |
 | doc_gateway_ci_unattended_no_service_token_boundary | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
 | boundary_qwenpaw_security_controls | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary | boundary-or-capability-derived | QwenPaw 在代理执行命令、访问文件、激活技能和应用访问策略前提供本地防护：Tool Guard 与内核沙箱约束工具执行，File Guard 约束文件访问，Skill Scanner 在技能激活前扫描风险，Access Policy 控制准入；边界仅记录官方公开文档列明的本地防护范围。 |
+| doc_gateway_optional_admin_api_keys_and_group_jwt_boundary | Gateway optional admin block authenticates Admin API static keys or group JWT membership | official-public-docs-derived | The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing. |
 
 ## 模型与托管服务
 
@@ -15617,6 +15620,9 @@
 | QwenPaw Personal AI Assistant (AgentScope) | 受边界约束 | QwenPaw Agent Sandbox, Tool, File, Skill and Access-Policy Boundary |  |
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional login_notice sign-in notice configuration section | Optional sign-in notice section mounted on the self-hosted Claude apps gateway. |
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior | Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway. |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway optional admin block authenticates Admin API static keys or group JWT membership | Optional gateway admin block mounts Admin API key and group-JWT authentication boundary. |
+| Gateway optional pricing section sets contracted rates and spend-meter multiplier | 暴露能力 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | Pricing multiplier section exposes per-upstream and per-model rate override entries. |
+| Gateway required upstreams block selects the inference destination | 暴露能力 | Gateway ordered upstreams fail over on selected upstream and transport errors | Required upstreams configuration exposes ordered selection and failover conditions. |
 
 ## 边界规则
 

@@ -74670,6 +74670,68 @@
         "section": "enforcement",
         "boundary_note": "Failure-mode configuration belongs to gateway spend-limit enforcement; model selection and upstream routing remain separate gateway sections."
       }
+    },
+    {
+      "id": "doc_gateway_optional_admin_api_keys_and_group_jwt_boundary",
+      "class": "SecurityBoundary",
+      "label": "Gateway optional admin block authenticates Admin API static keys or group JWT membership",
+      "license_status": "official-public-docs-derived",
+      "summary": "The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-config.md"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "admin",
+        "boundary_note": "Admin API authentication and audit attribution are separate from spend-limit enforcement, developer sign-in, and upstream routing."
+      }
+    },
+    {
+      "id": "doc_gateway_pricing_upstream_model_rate_overrides",
+      "class": "Capability",
+      "label": "Gateway pricing overrides apply per-upstream and per-model contracted USD rates",
+      "license_status": "official-public-docs-derived",
+      "summary": "The optional pricing.overrides list maps an upstream and model to contracted input, output, cache_read, and cache_write USD rates. These supplements to the multiplier remain spend-meter estimates rather than invoices. The block requires an admin block or, in v2.1.268 and later, a managed policy with at least one policy; it does not set provider list prices or a billing ledger.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-config.md"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "pricing",
+        "fields": [
+          "overrides",
+          "upstream",
+          "model",
+          "input",
+          "output",
+          "cache_read",
+          "cache_write"
+        ],
+        "boundary_note": "Local gateway pricing estimates and contract-rate presentation remain separate from authoritative provider billing and invoices."
+      }
+    },
+    {
+      "id": "doc_gateway_upstream_ordered_failover_conditions",
+      "class": "Capability",
+      "label": "Gateway ordered upstreams fail over on selected upstream and transport errors",
+      "license_status": "official-public-docs-derived",
+      "summary": "The gateway upstreams list is ordered: inference forwards to the first upstream that resolves the requested model, skipping upstreams whose group list excludes the developer. It fails over on 5xx, 429, 401, 403, 404, or timeout; other 4xx responses do not fail over. When an upstream sets forward_user_identity: true, a 429 for a request that carried the developer email does not trigger failover.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-config.md"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "upstreams",
+        "failover_status_codes": [
+          "5xx",
+          "429",
+          "401",
+          "403",
+          "404",
+          "timeout"
+        ],
+        "boundary_note": "Failover selection covers upstream routing availability; it does not alter model identity, request permissions, provider credentials, or pricing."
+      }
     }
   ],
   "relations": [
@@ -171866,6 +171928,33 @@
       "target_label": "Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior",
       "source_label": "claude gateway 自托管 Claude apps 网关服务",
       "channel_or_note": "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway."
+    },
+    {
+      "source_id": "cli_cmd_gateway",
+      "relation": "integrates_with",
+      "target_id": "doc_gateway_optional_admin_api_keys_and_group_jwt_boundary",
+      "channel_or_note": "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
+      "relation_label": "集成",
+      "source_label": "claude gateway 自托管 Claude apps 网关服务",
+      "target_label": "Gateway optional admin block authenticates Admin API static keys or group JWT membership"
+    },
+    {
+      "source_id": "doc_gateway_optional_pricing_rate_multiplier",
+      "relation": "exposes",
+      "target_id": "doc_gateway_pricing_upstream_model_rate_overrides",
+      "channel_or_note": "Pricing multiplier section exposes per-upstream and per-model rate override entries.",
+      "relation_label": "提供能力",
+      "source_label": "Gateway optional pricing section sets contracted rates and spend-meter multiplier",
+      "target_label": "Gateway pricing overrides apply per-upstream and per-model contracted USD rates"
+    },
+    {
+      "source_id": "doc_gateway_required_upstreams_config",
+      "relation": "exposes",
+      "target_id": "doc_gateway_upstream_ordered_failover_conditions",
+      "channel_or_note": "Required upstreams configuration exposes ordered selection and failover conditions.",
+      "relation_label": "提供能力",
+      "source_label": "Gateway required upstreams block selects the inference destination",
+      "target_label": "Gateway ordered upstreams fail over on selected upstream and transport errors"
     }
   ],
   "boundaries": [
