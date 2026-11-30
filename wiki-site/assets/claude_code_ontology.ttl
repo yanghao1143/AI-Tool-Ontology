@@ -26660,6 +26660,121 @@
     rdfs:comment "2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_gateway_spend_limit_client_usage_warnings a :Capability ;
+    rdfs:label "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input" ;
+    rdfs:comment "The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_count_tokens_free_boundary a :PermissionBoundary ;
+    rdfs:label "Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked" ;
+    rdfs:comment "Spend-limit enforcement applies to /v1/messages inference requests. The gateway never blocks /v1/messages/count_tokens because token counting is free. This exemption covers token-count requests only; it does not authorize uncapped inference, metering bypass, or reuse of a count-token response as a billed inference result." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_effective_audit_admin_endpoints a :Capability ;
+    rdfs:label "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views" ;
+    rdfs:comment "GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_gateway_spend_limit_identity_retention_pii_boundary a :SecurityBoundary ;
+    rdfs:label "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle" ;
+    rdfs:comment "The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations." ;
+    :licenseStatus "official-documentation-entry" .
+
+:doc_chrome_hipaa_zdr_availability_boundary a :SecurityBoundary ;
+    rdfs:label "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界" ;
+    rdfs:comment "官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings > Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions a :Capability ;
+    rdfs:label "Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger" ;
+    rdfs:comment "Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ship_agent_usage_credit_billing_boundary a :PermissionBoundary ;
+    rdfs:label "Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary" ;
+    rdfs:comment "Official Claude Ship documentation: each Ship agent bills token usage through the organization's usage credits, separately from the usage included with the plan. Claude Approvals bills for classifier runs and for Code Reviews requested by its policy. Eligible Enterprise organizations may claim promotional Claude Ship credits; credit qualification, amount and dates are governed by separate credit terms. Turning off usage credits in Organization settings > Usage does not stop an enabled agent from running and billing the organization; to stop charges, the agent itself must be disabled. This boundary separates organization-level Ship billing from the Code Review-only and Approvals policy spend-control entries and does not infer model pricing or server-side classifier details." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ship_agent_turnoff_order_boundary a :SecurityBoundary ;
+    rdfs:label "Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled" ;
+    rdfs:comment "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_gemini_computer_use_runtime_sandbox a :SecurityBoundary ;
+    rdfs:label "Gemini Computer Use runtime isolation, action handler and safety policy boundary" ;
+    rdfs:comment "Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。" ;
+    :licenseStatus "official-doc-derived" .
+
+:boundary_antigravity_local_execution_policy a :SecurityBoundary ;
+    rdfs:label "Antigravity local execution safe defaults, proxying and approval-gate policy boundary" ;
+    rdfs:comment "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。" ;
+    :licenseStatus "official-doc-derived" .
+
+:integration_antigravity_mcp_tools a :IntegrationArtifact ;
+    rdfs:label "Antigravity SDK MCP external server and tool connector" ;
+    rdfs:comment "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_interactive_transcript_viewer a :Surface ;
+    rdfs:label "Transcript viewer（交互式会话转录查看器）" ;
+    rdfs:comment "交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:sdk_openai_chatkit_python a :ClientSDK ;
+    rdfs:label "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）" ;
+    rdfs:comment "OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。" ;
+    :licenseStatus "official-open-source-sdk-apache-2-0-verify-repository" .
+
+:repo_openai_chatkit_python a :RepositoryArtifact ;
+    rdfs:label "openai/chatkit-python 官方 ChatKit Python 仓库" ;
+    rdfs:comment "openai/chatkit-python 是 ChatKit Python 后端 SDK 的官方源码仓库，承载后端 SDK 实现、依赖声明、示例与官方文档链接；仓库 LICENSE 为 Apache License 2.0。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
+:sdk_openai_chatkit_typescript a :ClientSDK ;
+    rdfs:label "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）" ;
+    rdfs:comment "OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。" ;
+    :licenseStatus "official-open-source-sdk-apache-2-0-verify-repository" .
+
+:repo_openai_chatkit_js a :RepositoryArtifact ;
+    rdfs:label "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库" ;
+    rdfs:comment "openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
+:doc_terminal_guide_first_user_walkthrough a :IntegrationArtifact ;
+    rdfs:label "Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough" ;
+    rdfs:comment "Official terminal guide walks first-time users through opening a terminal on macOS/Linux or Windows PowerShell, running the documented installer, signing in with a Claude account, and beginning text-only interaction. Documented CLI basics include arrow-key navigation, Esc to interrupt a running Claude session, exit or Ctrl+D twice on an empty prompt, and /help; the guide then points to VS Code/JetBrains, the desktop app, cloud web sessions and CI/CD alternatives. Boundary: records the public onboarding workflow and documented setup prerequisites only; installer internals, hidden recommendation ordering and session permission relaxation are not modeled." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:sdk_impl_agentscope_go a :SDKImplementation ;
+    rdfs:label "AgentScope Go SDK (`agentscope-go/v2`)" ;
+    rdfs:comment "AgentScope Go 是官方 Go 语言实现，通过 `github.com/agentscope-ai/agentscope-go/v2` 模块引入；以 Go 接口、上下文与通道承载代理、工具、权限和多代理工作流抽象，可嵌入服务或命令行程序。" ;
+    :licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" .
+
+:repo_agentscope_go_github a :RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope-go Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/agentscope-go 是 AgentScope Go 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载代理、工具、权限与多代理工作流的 Go 实现。" ;
+    :licenseStatus "open-source-repository-verify-apache-2-0" .
+
+:sdk_impl_agentscope_java a :SDKImplementation ;
+    rdfs:label "AgentScope Java SDK (`io.agentscope:agentscope-harness`)" ;
+    rdfs:comment "AgentScope Java 2.0 是官方 Java 语言实现，要求 JDK 17+；Maven 构件 `io.agentscope:agentscope-harness` 提供分布式代理、事件流、权限门禁、中间件以及隔离沙箱执行等框架抽象。" ;
+    :licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" .
+
+:repo_agentscope_java_github a :RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
+    :licenseStatus "open-source-repository-verify-apache-2-0" .
+
+:sdk_impl_agentscope_typescript a :SDKImplementation ;
+    rdfs:label "AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`)" ;
+    rdfs:comment "AgentScope TypeScript/JavaScript 是官方 Node 与浏览器语言实现，包名 `@agentscope-ai/agentscope`；提供 ReAct 代理、工具、技能、人机协同、记忆、规划、实时语音与 MCP 接入等框架抽象。" ;
+    :licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" .
+
+:repo_agentscope_typescript_github a :RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope-typescript Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。" ;
+    :licenseStatus "open-source-repository-verify-apache-2-0" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -59167,3 +59282,210 @@
 
 :entry_2_1_330_vscode_session_group_move_up_down_menu :integrates_with :doc_vscode_session_group_rightclick_one_group ;
     :relationNote "挂接到既有会话分组交互；排序不改变会话分组成员归属" .
+
+:class:Capability :instance_of :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:PermissionBoundary :instance_of :doc_gateway_spend_limit_count_tokens_free_boundary ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_count_tokens_free_boundary ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:Capability :instance_of :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:class:SecurityBoundary :instance_of :doc_gateway_spend_limit_identity_retention_pii_boundary ;
+    :relationNote "" .
+
+:cli_cmd_gateway :integrates_with :doc_gateway_spend_limit_identity_retention_pii_boundary ;
+    :relationNote "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway." .
+
+:doc_gateway_spend_limit_admin_api :integrates_with :doc_gateway_spend_limit_client_usage_warnings ;
+    :relationNote "Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface." .
+
+:doc_gateway_spend_limit_admin_api :integrates_with :doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    :relationNote "Effective-cap and audit read endpoints extend the spend-limit Admin API surface." .
+
+:doc_gateway_spend_limit_identity_retention_pii_boundary :constrained_by :doc_gateway_spend_limit_admin_api ;
+    :relationNote "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API." .
+
+:class:SecurityBoundary :instance_of :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "TBox class registration edge" .
+
+:claude_code_cli :constrained_by :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary" .
+
+:chrome_integration :constrained_by :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy" .
+
+:class:Capability :instance_of :doc_desktop_scheduled_task_local_runtime_conditions ;
+    :relationNote "归类为定时任务运行条件能力" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions :integrates_with :sched_desktop ;
+    :relationNote "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions :integrates_with :doc_desktop_scheduled_task_missed_catchup_run ;
+    :relationNote "Awake/running conditions complement the existing seven-day single catch-up rule" .
+
+:class:PermissionBoundary :instance_of :doc_ship_agent_usage_credit_billing_boundary ;
+    :relationNote "归类为计费与使用额度权限边界" .
+
+:doc_claude_ship_agent_trio_overview :constrained_by :doc_ship_agent_usage_credit_billing_boundary ;
+    :relationNote "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules" .
+
+:doc_ship_agent_usage_credit_billing_boundary :integrates_with :review_billing_organization_usage_credits ;
+    :relationNote "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry" .
+
+:doc_ship_agent_usage_credit_billing_boundary :integrates_with :doc_approvals_policy_spend_limit_boundary ;
+    :relationNote "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary" .
+
+:class:SecurityBoundary :instance_of :doc_ship_agent_turnoff_order_boundary ;
+    :relationNote "归类为代理关闭顺序与命令范围安全边界" .
+
+:doc_claude_ship_agent_trio_overview :constrained_by :doc_ship_agent_turnoff_order_boundary ;
+    :relationNote "Trio agent disablement follows the documented Approvals-first order and preserves command scope" .
+
+:doc_ship_agent_turnoff_order_boundary :integrates_with :doc_pr_steward_agent ;
+    :relationNote "PR Steward is disabled after Approvals and before Code Review in the documented order" .
+
+:doc_ship_agent_turnoff_order_boundary :integrates_with :ci_code_review_service ;
+    :relationNote "Code Review is the last agent in the documented turn-off sequence" .
+
+:class:SecurityBoundary :instance_of :boundary_gemini_computer_use_runtime_sandbox ;
+    :relationNote "" .
+
+:api_gemini_interactions :constrained_by :boundary_gemini_computer_use_runtime_sandbox ;
+    :relationNote "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。" .
+
+:class:SecurityBoundary :instance_of :boundary_antigravity_local_execution_policy ;
+    :relationNote "" .
+
+:product_antigravity :constrained_by :boundary_antigravity_local_execution_policy ;
+    :relationNote "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。" .
+
+:class:IntegrationArtifact :instance_of :integration_antigravity_mcp_tools ;
+    :relationNote "" .
+
+:sdk_impl_antigravity :integrates_with :integration_antigravity_mcp_tools ;
+    :relationNote "Antigravity SDK 集成外部 MCP 服务器连接器。" .
+
+:integration_antigravity_mcp_tools :connects_via :mcp_protocol ;
+    :relationNote "MCP 连接器经由 Model Context Protocol 与外部服务器通信。" .
+
+:agent_gemini_deep_research :integrates_with :api_gemini_interactions ;
+    :relationNote "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。" .
+
+:model_gemini_deep_research_max :integrates_with :api_gemini_interactions ;
+    :relationNote "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。" .
+
+:class:Surface :instance_of :doc_interactive_transcript_viewer ;
+    :relationNote "TBox Surface 标准类挂载" .
+
+:surface_terminal :exposes :doc_interactive_transcript_viewer ;
+    :relationNote "终端 CLI 暴露转录查看界面" .
+
+:doc_interactive_transcript_viewer :integrates_with :session_transcript ;
+    :relationNote "查看界面读取会话转录记录；查看器与记录存储分离" .
+
+:class:ClientSDK :instance_of :sdk_openai_chatkit_python ;
+    :relationNote "" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_chatkit_python ;
+    :relationNote "" .
+
+:vendor_openai :offers :sdk_openai_chatkit_python ;
+    :relationNote "OpenAI 提供官方 ChatKit SDK。" .
+
+:sdk_openai_chatkit_python :documented_by :repo_openai_chatkit_python ;
+    :relationNote "ChatKit SDK 实例挂接其官方源码仓库。" .
+
+:repo_openai_chatkit_python :implements :sdk_openai_chatkit_python ;
+    :relationNote "官方仓库实现对应 ChatKit SDK。" .
+
+:surface_openai_chatkit :integrates_with :sdk_openai_chatkit_python ;
+    :relationNote "ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。" .
+
+:class:ClientSDK :instance_of :sdk_openai_chatkit_typescript ;
+    :relationNote "" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_chatkit_js ;
+    :relationNote "" .
+
+:vendor_openai :offers :sdk_openai_chatkit_typescript ;
+    :relationNote "OpenAI 提供官方 ChatKit SDK。" .
+
+:sdk_openai_chatkit_typescript :documented_by :repo_openai_chatkit_js ;
+    :relationNote "ChatKit SDK 实例挂接其官方源码仓库。" .
+
+:repo_openai_chatkit_js :implements :sdk_openai_chatkit_typescript ;
+    :relationNote "官方仓库实现对应 ChatKit SDK。" .
+
+:surface_openai_chatkit :integrates_with :sdk_openai_chatkit_typescript ;
+    :relationNote "ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。" .
+
+:class:IntegrationArtifact :instance_of :doc_terminal_guide_first_user_walkthrough ;
+    :relationNote "Official TBox class membership edge." .
+
+:claude_code_cli :integrates_with :doc_terminal_guide_first_user_walkthrough ;
+    :relationNote "Official terminal-guide documentation entry integrated with the Claude Code CLI first-terminal onboarding flow." .
+
+:class:SDKImplementation :instance_of :sdk_impl_agentscope_go ;
+    :relationNote "TBox class membership; official public AgentScope repository." .
+
+:agent_sdk_agentscope :implements :sdk_impl_agentscope_go ;
+    :relationNote "AgentScope framework implementation in this programming language." .
+
+:repo_agentscope_go_github :implements :sdk_impl_agentscope_go ;
+    :relationNote "Repository source implements the AgentScope language SDK." .
+
+:repo_agentscope_go_github :documented_by :agent_sdk_agentscope ;
+    :relationNote "AgentScope framework documentation anchors this language repository." .
+
+:vendor_alibaba :offers :repo_agentscope_go_github ;
+    :relationNote "Alibaba / AgentScope official open-source repository." .
+
+:agent_sdk_agentscope :bundles :repo_agentscope_go_github ;
+    :relationNote "AgentScope framework distributes or references this language implementation repository." .
+
+:class:SDKImplementation :instance_of :sdk_impl_agentscope_java ;
+    :relationNote "TBox class membership; official public AgentScope repository." .
+
+:agent_sdk_agentscope :implements :sdk_impl_agentscope_java ;
+    :relationNote "AgentScope framework implementation in this programming language." .
+
+:repo_agentscope_java_github :implements :sdk_impl_agentscope_java ;
+    :relationNote "Repository source implements the AgentScope language SDK." .
+
+:repo_agentscope_java_github :documented_by :agent_sdk_agentscope ;
+    :relationNote "AgentScope framework documentation anchors this language repository." .
+
+:vendor_alibaba :offers :repo_agentscope_java_github ;
+    :relationNote "Alibaba / AgentScope official open-source repository." .
+
+:agent_sdk_agentscope :bundles :repo_agentscope_java_github ;
+    :relationNote "AgentScope framework distributes or references this language implementation repository." .
+
+:class:SDKImplementation :instance_of :sdk_impl_agentscope_typescript ;
+    :relationNote "TBox class membership; official public AgentScope repository." .
+
+:agent_sdk_agentscope :implements :sdk_impl_agentscope_typescript ;
+    :relationNote "AgentScope framework implementation in this programming language." .
+
+:repo_agentscope_typescript_github :implements :sdk_impl_agentscope_typescript ;
+    :relationNote "Repository source implements the AgentScope language SDK." .
+
+:repo_agentscope_typescript_github :documented_by :agent_sdk_agentscope ;
+    :relationNote "AgentScope framework documentation anchors this language repository." .
+
+:vendor_alibaba :offers :repo_agentscope_typescript_github ;
+    :relationNote "Alibaba / AgentScope official open-source repository." .
+
+:agent_sdk_agentscope :bundles :repo_agentscope_typescript_github ;
+    :relationNote "AgentScope framework distributes or references this language implementation repository." .

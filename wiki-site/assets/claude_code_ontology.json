@@ -48429,7 +48429,8 @@
       "license_status": "proprietary-cloud-model-service",
       "summary": "Gemini Deep Research 与 Deep Research Max 自主代理模型：规划并执行多步研究，跨数百来源生成带引用的交互式报告。",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/models?hl=en"
+        "https://ai.google.dev/gemini-api/docs/models?hl=en",
+        "https://ai.google.dev/gemini-api/docs/deep-research"
       ],
       "attributes": {
         "agent_model": "deep-research"
@@ -66023,7 +66024,8 @@
       "permissions": "托管代理研究模型服务；与基础 Deep Research 同属 Gemini API 工具与代理模型方向，调用条款以 Google 官方文档为准。",
       "summary": "Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/models"
+        "https://ai.google.dev/gemini-api/docs/models",
+        "https://ai.google.dev/gemini-api/docs/deep-research"
       ],
       "attributes": {
         "media": "agentic-research",
@@ -75125,6 +75127,439 @@
         "upstream_issue": "anthropics/claude-code#98654",
         "surface": "VS Code",
         "action_scope": "session-group menu ordering"
+      }
+    },
+    {
+      "id": "doc_gateway_spend_limit_client_usage_warnings",
+      "class": "Capability",
+      "label": "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input",
+      "license_status": "official-documentation-entry",
+      "summary": "The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "Usage warnings in Claude Code",
+        "boundary_note": "Client warnings describe gateway-enforced estimates and per-developer caps; they do not represent upstream shared quota or provider billing records."
+      }
+    },
+    {
+      "id": "doc_gateway_spend_limit_count_tokens_free_boundary",
+      "class": "PermissionBoundary",
+      "label": "Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked",
+      "license_status": "official-documentation-entry",
+      "summary": "Spend-limit enforcement applies to /v1/messages inference requests. The gateway never blocks /v1/messages/count_tokens because token counting is free. This exemption covers token-count requests only; it does not authorize uncapped inference, metering bypass, or reuse of a count-token response as a billed inference result.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "How enforcement works",
+        "boundary_note": "Count-token exemption is an endpoint-specific billing boundary, not a permission to skip inference caps."
+      }
+    },
+    {
+      "id": "doc_gateway_spend_limit_effective_audit_admin_endpoints",
+      "class": "Capability",
+      "label": "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views",
+      "license_status": "official-documentation-entry",
+      "summary": "GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "Admin API reference, /effective, /audit, Pagination",
+        "boundary_note": "Admin read endpoints expose resolved caps, spend and audit trail; access remains governed by gateway Admin API authentication and group membership."
+      }
+    },
+    {
+      "id": "doc_gateway_spend_limit_identity_retention_pii_boundary",
+      "class": "SecurityBoundary",
+      "label": "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle",
+      "license_status": "official-documentation-entry",
+      "summary": "The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+      ],
+      "attributes": {
+        "topic": "claude-apps-gateway",
+        "section": "Data lifecycle",
+        "boundary_note": "PII retention and deletion are gateway-local controls; provider billing records and enterprise data-governance obligations remain separate."
+      }
+    },
+    {
+      "id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "class": "SecurityBoundary",
+      "label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings > Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。",
+      "sources": [
+        "https://code.claude.com/docs/en/chrome"
+      ],
+      "attributes": {
+        "area": "chrome",
+        "doc_key": "hipaa-zdr-availability"
+      }
+    },
+    {
+      "id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "class": "Capability",
+      "label": "Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public local Desktop scheduling behavior; task execution still follows the task permission mode, local settings allow rules and Desktop session approval rules.",
+      "summary": "Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics.",
+      "sources": [
+        "https://code.claude.com/docs/en/desktop-scheduled-tasks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "desktop-scheduled-task-local-runtime-conditions",
+        "minimum_desktop_version": "1.1.5368",
+        "schedule_check_interval": "every minute while the Desktop app is open",
+        "fresh_session_per_run": true,
+        "stagger": "deterministic few-minute offset per task to stagger API traffic",
+        "required_runtime_state": [
+          "Desktop app running",
+          "computer awake"
+        ]
+      }
+    },
+    {
+      "id": "doc_ship_agent_usage_credit_billing_boundary",
+      "class": "PermissionBoundary",
+      "label": "Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public billing-scope boundary; this entry records how usage credits and agent disablement relate, not pricing, quota entitlement, promotional-credit eligibility or an authorization to run agents.",
+      "summary": "Official Claude Ship documentation: each Ship agent bills token usage through the organization's usage credits, separately from the usage included with the plan. Claude Approvals bills for classifier runs and for Code Reviews requested by its policy. Eligible Enterprise organizations may claim promotional Claude Ship credits; credit qualification, amount and dates are governed by separate credit terms. Turning off usage credits in Organization settings > Usage does not stop an enabled agent from running and billing the organization; to stop charges, the agent itself must be disabled. This boundary separates organization-level Ship billing from the Code Review-only and Approvals policy spend-control entries and does not infer model pricing or server-side classifier details.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-ship.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "claude-ship-usage-credit-billing-boundary",
+        "billing_channel": "organization usage credits",
+        "separate_from_plan_included_usage": true,
+        "approvals_charged_components": [
+          "classifier runs",
+          "policy-requested Code Reviews"
+        ],
+        "stop_charge_rule": "disable the enabled agent; disabling organization usage credits alone does not stop an enabled agent"
+      }
+    },
+    {
+      "id": "doc_ship_agent_turnoff_order_boundary",
+      "class": "SecurityBoundary",
+      "label": "Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public administrative ordering boundary; disabling agents does not by itself remove the local /ship or /steward command entry, and GitHub merge approval remains governed by branch protection and required checks.",
+      "summary": "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-ship.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "claude-ship-agent-turnoff-order-boundary",
+        "disablement_order": [
+          "Claude Approvals",
+          "PR Steward",
+          "Code Review"
+        ],
+        "reason": "Approvals policy can start billed reviews while Code Review is off",
+        "command_scope": "/ship and /steward commands remain after agent disablement unless separately disabled"
+      }
+    },
+    {
+      "id": "boundary_gemini_computer_use_runtime_sandbox",
+      "class": "SecurityBoundary",
+      "label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/computer-use"
+      ],
+      "attributes": {
+        "framework": "Gemini Interactions API",
+        "boundary_classes": [
+          "sandboxed-vm-container-browser-profile",
+          "client-side-action-handler",
+          "safety-policy-categories-and-overrides",
+          "optional-prompt-injection-scanning"
+        ]
+      }
+    },
+    {
+      "id": "boundary_antigravity_local_execution_policy",
+      "class": "SecurityBoundary",
+      "label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。",
+      "sources": [
+        "https://antigravity.google/docs/home/",
+        "https://antigravity.google/docs/sdk/overview/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "boundary_classes": [
+          "safe-defaults",
+          "local-proxying",
+          "granular-tool-approval-gates",
+          "declarative-tool-policies",
+          "lifecycle-hooks"
+        ]
+      }
+    },
+    {
+      "id": "integration_antigravity_mcp_tools",
+      "class": "IntegrationArtifact",
+      "label": "Antigravity SDK MCP external server and tool connector",
+      "license_status": "official-public-docs-derived",
+      "summary": "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。",
+      "sources": [
+        "https://antigravity.google/docs/sdk/overview/"
+      ],
+      "attributes": {
+        "framework": "Antigravity SDK",
+        "protocol": "MCP",
+        "architecture": "client-server"
+      }
+    },
+    {
+      "id": "doc_interactive_transcript_viewer",
+      "class": "Surface",
+      "label": "Transcript viewer（交互式会话转录查看器）",
+      "license_status": "official-public-docs-derived",
+      "summary": "交互式终端内查看当前会话转录记录的界面；它是历史对话的展示层，不替代本地 transcript 存储，也不等同于会话导出或恢复机制。",
+      "sources": [
+        "https://code.claude.com/docs/en/interactive-mode"
+      ],
+      "attributes": {
+        "area": "interactive-mode",
+        "surface": "terminal"
+      }
+    },
+    {
+      "id": "sdk_openai_chatkit_python",
+      "class": "ClientSDK",
+      "label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "license_status": "official-open-source-sdk-apache-2-0-verify-repository",
+      "permissions": "源码许可证以官方仓库 LICENSE 为准；OpenAI API、模型服务、密钥、会话配额与服务端数据条款不在本地 SDK 许可证覆盖范围内。",
+      "summary": "OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://github.com/openai/chatkit-python",
+        "https://raw.githubusercontent.com/openai/chatkit-python/main/pyproject.toml"
+      ],
+      "attributes": {
+        "package": "openai-chatkit",
+        "runtime": "Python",
+        "license": "Apache-2.0",
+        "language": "Python"
+      }
+    },
+    {
+      "id": "repo_openai_chatkit_python",
+      "class": "RepositoryArtifact",
+      "label": "openai/chatkit-python 官方 ChatKit Python 仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "源码、依赖、示例与许可证以官方仓库 LICENSE 和 README 为准；仓库不替代 OpenAI 服务端策略、审计记录或 API 数据处理条款。",
+      "summary": "openai/chatkit-python 是 ChatKit Python 后端 SDK 的官方源码仓库，承载后端 SDK 实现、依赖声明、示例与官方文档链接；仓库 LICENSE 为 Apache License 2.0。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://github.com/openai/chatkit-python",
+        "https://raw.githubusercontent.com/openai/chatkit-python/main/LICENSE"
+      ],
+      "attributes": {
+        "language": "Python",
+        "license": "Apache-2.0",
+        "artifact_role": "official-client-sdk-repository"
+      }
+    },
+    {
+      "id": "sdk_openai_chatkit_typescript",
+      "class": "ClientSDK",
+      "label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "license_status": "official-open-source-sdk-apache-2-0-verify-repository",
+      "permissions": "源码许可证以官方仓库 LICENSE 为准；OpenAI API、模型服务、密钥、会话配额与服务端数据条款不在本地 SDK 许可证覆盖范围内。",
+      "summary": "OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://github.com/openai/chatkit-js",
+        "https://raw.githubusercontent.com/openai/chatkit-js/main/package.json"
+      ],
+      "attributes": {
+        "package": "@openai/chatkit; @openai/chatkit-react",
+        "runtime": "Node.js / browser",
+        "license": "Apache-2.0",
+        "language": "TypeScript"
+      }
+    },
+    {
+      "id": "repo_openai_chatkit_js",
+      "class": "RepositoryArtifact",
+      "label": "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库",
+      "license_status": "apache-2.0-verify-repository-license",
+      "permissions": "源码、依赖、示例与许可证以官方仓库 LICENSE 和 README 为准；仓库不替代 OpenAI 服务端策略、审计记录或 API 数据处理条款。",
+      "summary": "openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/chatkit",
+        "https://github.com/openai/chatkit-js",
+        "https://raw.githubusercontent.com/openai/chatkit-js/main/LICENSE"
+      ],
+      "attributes": {
+        "language": "TypeScript",
+        "license": "Apache-2.0",
+        "artifact_role": "official-client-sdk-repository"
+      }
+    },
+    {
+      "id": "doc_terminal_guide_first_user_walkthrough",
+      "class": "IntegrationArtifact",
+      "label": "Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "公开文档上手指南入口；指南不授予文件、命令或网络操作授权，实际安装后的会话权限仍以当前权限模式、设置与审批规则为准。",
+      "summary": "Official terminal guide walks first-time users through opening a terminal on macOS/Linux or Windows PowerShell, running the documented installer, signing in with a Claude account, and beginning text-only interaction. Documented CLI basics include arrow-key navigation, Esc to interrupt a running Claude session, exit or Ctrl+D twice on an empty prompt, and /help; the guide then points to VS Code/JetBrains, the desktop app, cloud web sessions and CI/CD alternatives. Boundary: records the public onboarding workflow and documented setup prerequisites only; installer internals, hidden recommendation ordering and session permission relaxation are not modeled.",
+      "sources": [
+        "https://code.claude.com/docs/en/terminal-guide.md",
+        "https://code.claude.com/docs/en/setup.md",
+        "https://code.claude.com/docs/en/authentication.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "terminal-guide-first-user-onboarding",
+        "page": "terminal-guide",
+        "platforms": [
+          "macOS",
+          "Linux",
+          "Windows"
+        ],
+        "documented_interaction_keys": [
+          "arrow keys",
+          "Esc",
+          "exit",
+          "Ctrl+D twice on empty prompt",
+          "/help"
+        ],
+        "installer_scripts": [
+          "install.sh",
+          "install.ps1",
+          "install.cmd"
+        ]
+      }
+    },
+    {
+      "id": "sdk_impl_agentscope_go",
+      "class": "SDKImplementation",
+      "label": "AgentScope Go SDK (`agentscope-go/v2`)",
+      "license_status": "open-source-agent-framework-apache-2.0-verify-repository",
+      "permissions": [],
+      "summary": "AgentScope Go 是官方 Go 语言实现，通过 `github.com/agentscope-ai/agentscope-go/v2` 模块引入；以 Go 接口、上下文与通道承载代理、工具、权限和多代理工作流抽象，可嵌入服务或命令行程序。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-go",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-go/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-go/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "Go",
+        "package": "github.com/agentscope-ai/agentscope-go/v2",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_agentscope_go_github",
+      "class": "RepositoryArtifact",
+      "label": "agentscope-ai/agentscope-go Official GitHub Repository",
+      "license_status": "open-source-repository-verify-apache-2-0",
+      "permissions": [],
+      "summary": "agentscope-ai/agentscope-go 是 AgentScope Go 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载代理、工具、权限与多代理工作流的 Go 实现。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-go",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-go/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-go/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "Go",
+        "repository": "https://github.com/agentscope-ai/agentscope-go",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "sdk_impl_agentscope_java",
+      "class": "SDKImplementation",
+      "label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "license_status": "open-source-agent-framework-apache-2.0-verify-repository",
+      "permissions": [],
+      "summary": "AgentScope Java 2.0 是官方 Java 语言实现，要求 JDK 17+；Maven 构件 `io.agentscope:agentscope-harness` 提供分布式代理、事件流、权限门禁、中间件以及隔离沙箱执行等框架抽象。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-java",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "Java",
+        "package": "io.agentscope:agentscope-harness",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_agentscope_java_github",
+      "class": "RepositoryArtifact",
+      "label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "license_status": "open-source-repository-verify-apache-2-0",
+      "permissions": [],
+      "summary": "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-java",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "Java",
+        "repository": "https://github.com/agentscope-ai/agentscope-java",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "sdk_impl_agentscope_typescript",
+      "class": "SDKImplementation",
+      "label": "AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`)",
+      "license_status": "open-source-agent-framework-apache-2.0-verify-repository",
+      "permissions": [],
+      "summary": "AgentScope TypeScript/JavaScript 是官方 Node 与浏览器语言实现，包名 `@agentscope-ai/agentscope`；提供 ReAct 代理、工具、技能、人机协同、记忆、规划、实时语音与 MCP 接入等框架抽象。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-typescript",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-typescript/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-typescript/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "TypeScript / JavaScript",
+        "package": "@agentscope-ai/agentscope",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "repo_agentscope_typescript_github",
+      "class": "RepositoryArtifact",
+      "label": "agentscope-ai/agentscope-typescript Official GitHub Repository",
+      "license_status": "open-source-repository-verify-apache-2-0",
+      "permissions": [],
+      "summary": "agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。",
+      "sources": [
+        "https://github.com/agentscope-ai/agentscope-typescript",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-typescript/main/README.md",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-typescript/main/LICENSE"
+      ],
+      "attributes": {
+        "framework": "AgentScope",
+        "language": "TypeScript / JavaScript",
+        "repository": "https://github.com/agentscope-ai/agentscope-typescript",
+        "license": "Apache-2.0"
       }
     }
   ],
@@ -172664,6 +173099,627 @@
       "target_id": "doc_vscode_session_group_rightclick_one_group",
       "target_label": "VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组",
       "channel_or_note": "挂接到既有会话分组交互；排序不改变会话分组成员归属"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_gateway_spend_limit_client_usage_warnings",
+      "target_label": "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cli_cmd_gateway",
+      "source_label": "claude gateway 自托管 Claude apps 网关服务",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_client_usage_warnings",
+      "target_label": "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input",
+      "channel_or_note": "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_gateway_spend_limit_count_tokens_free_boundary",
+      "target_label": "Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cli_cmd_gateway",
+      "source_label": "claude gateway 自托管 Claude apps 网关服务",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_count_tokens_free_boundary",
+      "target_label": "Gateway spend-limit exemption: /v1/messages/count_tokens is free and never blocked",
+      "channel_or_note": "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_gateway_spend_limit_effective_audit_admin_endpoints",
+      "target_label": "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cli_cmd_gateway",
+      "source_label": "claude gateway 自托管 Claude apps 网关服务",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_effective_audit_admin_endpoints",
+      "target_label": "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views",
+      "channel_or_note": "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_gateway_spend_limit_identity_retention_pii_boundary",
+      "target_label": "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cli_cmd_gateway",
+      "source_label": "claude gateway 自托管 Claude apps 网关服务",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_identity_retention_pii_boundary",
+      "target_label": "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle",
+      "channel_or_note": "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway."
+    },
+    {
+      "source_id": "doc_gateway_spend_limit_admin_api",
+      "source_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_client_usage_warnings",
+      "target_label": "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input",
+      "channel_or_note": "Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface."
+    },
+    {
+      "source_id": "doc_gateway_spend_limit_admin_api",
+      "source_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_effective_audit_admin_endpoints",
+      "target_label": "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views",
+      "channel_or_note": "Effective-cap and audit read endpoints extend the spend-limit Admin API surface."
+    },
+    {
+      "source_id": "doc_gateway_spend_limit_identity_retention_pii_boundary",
+      "source_label": "Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_gateway_spend_limit_admin_api",
+      "target_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
+      "channel_or_note": "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "TBox class registration edge"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary"
+    },
+    {
+      "source_id": "chrome_integration",
+      "source_label": "Claude in Chrome 浏览器集成",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "target_label": "Capability",
+      "channel_or_note": "归类为定时任务运行条件能力"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_desktop",
+      "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
+      "channel_or_note": "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_desktop_scheduled_task_missed_catchup_run",
+      "target_label": "桌面本地定时任务漏跑补跑：七天内仅补最近一次",
+      "channel_or_note": "Awake/running conditions complement the existing seven-day single catch-up rule"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "PermissionBoundary",
+      "channel_or_note": "归类为计费与使用额度权限边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "Claude Ship agent usage-credit billing boundary",
+      "channel_or_note": "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "review_billing_organization_usage_credits",
+      "target_label": "Code Review billed to organization through usage credits, not the PR developer",
+      "channel_or_note": "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_policy_spend_limit_boundary",
+      "target_label": "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs",
+      "channel_or_note": "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "SecurityBoundary",
+      "channel_or_note": "归类为代理关闭顺序与命令范围安全边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "Claude Ship agent turn-off order boundary",
+      "channel_or_note": "Trio agent disablement follows the documented Approvals-first order and preserves command scope"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "PR Steward is disabled after Approvals and before Code Review in the documented order"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "Code Review is the last agent in the documented turn-off sequence"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "sdk_impl_antigravity",
+      "source_label": "Antigravity Python SDK (`google-antigravity`)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": "Antigravity SDK 集成外部 MCP 服务器连接器。"
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 连接器经由 Model Context Protocol 与外部服务器通信。"
+    },
+    {
+      "source_id": "agent_gemini_deep_research",
+      "source_label": "Gemini Deep Research agentic model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。"
+    },
+    {
+      "source_id": "model_gemini_deep_research_max",
+      "source_label": "Gemini Deep Research Max research synthesis model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。"
+    },
+    {
+      "source_id": "class:Surface",
+      "source_label": "class:Surface",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_interactive_transcript_viewer",
+      "target_label": "Transcript viewer（交互式会话转录查看器）",
+      "channel_or_note": "TBox Surface 标准类挂载"
+    },
+    {
+      "source_id": "surface_terminal",
+      "source_label": "终端 CLI 形态",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "doc_interactive_transcript_viewer",
+      "target_label": "Transcript viewer（交互式会话转录查看器）",
+      "channel_or_note": "终端 CLI 暴露转录查看界面"
+    },
+    {
+      "source_id": "doc_interactive_transcript_viewer",
+      "source_label": "Transcript viewer（交互式会话转录查看器）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_transcript",
+      "target_label": "本地 transcript 会话记录",
+      "channel_or_note": "查看界面读取会话转录记录；查看器与记录存储分离"
+    },
+    {
+      "source_id": "class:ClientSDK",
+      "source_label": "class:ClientSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "sdk_openai_chatkit_python",
+      "target_label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "source_label": "class:RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "repo_openai_chatkit_python",
+      "target_label": "openai/chatkit-python 官方 ChatKit Python 仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "sdk_openai_chatkit_python",
+      "target_label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "channel_or_note": "OpenAI 提供官方 ChatKit SDK。"
+    },
+    {
+      "source_id": "sdk_openai_chatkit_python",
+      "source_label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_openai_chatkit_python",
+      "target_label": "openai/chatkit-python 官方 ChatKit Python 仓库",
+      "channel_or_note": "ChatKit SDK 实例挂接其官方源码仓库。"
+    },
+    {
+      "source_id": "repo_openai_chatkit_python",
+      "source_label": "openai/chatkit-python 官方 ChatKit Python 仓库",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_openai_chatkit_python",
+      "target_label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "channel_or_note": "官方仓库实现对应 ChatKit SDK。"
+    },
+    {
+      "source_id": "surface_openai_chatkit",
+      "source_label": "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_openai_chatkit_python",
+      "target_label": "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）",
+      "channel_or_note": "ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。"
+    },
+    {
+      "source_id": "class:ClientSDK",
+      "source_label": "class:ClientSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "sdk_openai_chatkit_typescript",
+      "target_label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:RepositoryArtifact",
+      "source_label": "class:RepositoryArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "repo_openai_chatkit_js",
+      "target_label": "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "sdk_openai_chatkit_typescript",
+      "target_label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "channel_or_note": "OpenAI 提供官方 ChatKit SDK。"
+    },
+    {
+      "source_id": "sdk_openai_chatkit_typescript",
+      "source_label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_openai_chatkit_js",
+      "target_label": "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库",
+      "channel_or_note": "ChatKit SDK 实例挂接其官方源码仓库。"
+    },
+    {
+      "source_id": "repo_openai_chatkit_js",
+      "source_label": "openai/chatkit-js 官方 ChatKit JS/React SDK 仓库",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_openai_chatkit_typescript",
+      "target_label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "channel_or_note": "官方仓库实现对应 ChatKit SDK。"
+    },
+    {
+      "source_id": "surface_openai_chatkit",
+      "source_label": "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_openai_chatkit_typescript",
+      "target_label": "OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`）",
+      "channel_or_note": "ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_terminal_guide_first_user_walkthrough",
+      "target_label": "Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough",
+      "channel_or_note": "Official TBox class membership edge."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_terminal_guide_first_user_walkthrough",
+      "target_label": "Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough",
+      "channel_or_note": "Official terminal-guide documentation entry integrated with the Claude Code CLI first-terminal onboarding flow."
+    },
+    {
+      "source_id": "class:SDKImplementation",
+      "source_label": "class:SDKImplementation",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "sdk_impl_agentscope_go",
+      "target_label": "AgentScope Go SDK (`agentscope-go/v2`)",
+      "channel_or_note": "TBox class membership; official public AgentScope repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_go",
+      "target_label": "AgentScope Go SDK (`agentscope-go/v2`)",
+      "channel_or_note": "AgentScope framework implementation in this programming language."
+    },
+    {
+      "source_id": "repo_agentscope_go_github",
+      "source_label": "agentscope-ai/agentscope-go Official GitHub Repository",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_go",
+      "target_label": "AgentScope Go SDK (`agentscope-go/v2`)",
+      "channel_or_note": "Repository source implements the AgentScope language SDK."
+    },
+    {
+      "source_id": "repo_agentscope_go_github",
+      "source_label": "agentscope-ai/agentscope-go Official GitHub Repository",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "agent_sdk_agentscope",
+      "target_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "channel_or_note": "AgentScope framework documentation anchors this language repository."
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "repo_agentscope_go_github",
+      "target_label": "agentscope-ai/agentscope-go Official GitHub Repository",
+      "channel_or_note": "Alibaba / AgentScope official open-source repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_agentscope_go_github",
+      "target_label": "agentscope-ai/agentscope-go Official GitHub Repository",
+      "channel_or_note": "AgentScope framework distributes or references this language implementation repository."
+    },
+    {
+      "source_id": "class:SDKImplementation",
+      "source_label": "class:SDKImplementation",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "sdk_impl_agentscope_java",
+      "target_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "channel_or_note": "TBox class membership; official public AgentScope repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_java",
+      "target_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "channel_or_note": "AgentScope framework implementation in this programming language."
+    },
+    {
+      "source_id": "repo_agentscope_java_github",
+      "source_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_java",
+      "target_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "channel_or_note": "Repository source implements the AgentScope language SDK."
+    },
+    {
+      "source_id": "repo_agentscope_java_github",
+      "source_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "agent_sdk_agentscope",
+      "target_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "channel_or_note": "AgentScope framework documentation anchors this language repository."
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "Alibaba / AgentScope official open-source repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope framework distributes or references this language implementation repository."
+    },
+    {
+      "source_id": "class:SDKImplementation",
+      "source_label": "class:SDKImplementation",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "sdk_impl_agentscope_typescript",
+      "target_label": "AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`)",
+      "channel_or_note": "TBox class membership; official public AgentScope repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_typescript",
+      "target_label": "AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`)",
+      "channel_or_note": "AgentScope framework implementation in this programming language."
+    },
+    {
+      "source_id": "repo_agentscope_typescript_github",
+      "source_label": "agentscope-ai/agentscope-typescript Official GitHub Repository",
+      "relation": "implements",
+      "relation_label": "实现",
+      "target_id": "sdk_impl_agentscope_typescript",
+      "target_label": "AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`)",
+      "channel_or_note": "Repository source implements the AgentScope language SDK."
+    },
+    {
+      "source_id": "repo_agentscope_typescript_github",
+      "source_label": "agentscope-ai/agentscope-typescript Official GitHub Repository",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "agent_sdk_agentscope",
+      "target_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "channel_or_note": "AgentScope framework documentation anchors this language repository."
+    },
+    {
+      "source_id": "vendor_alibaba",
+      "source_label": "Alibaba Cloud Model Studio · Qwen",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "repo_agentscope_typescript_github",
+      "target_label": "agentscope-ai/agentscope-typescript Official GitHub Repository",
+      "channel_or_note": "Alibaba / AgentScope official open-source repository."
+    },
+    {
+      "source_id": "agent_sdk_agentscope",
+      "source_label": "AgentScope Multi-Agent Framework & Runtime (Alibaba)",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_agentscope_typescript_github",
+      "target_label": "agentscope-ai/agentscope-typescript Official GitHub Repository",
+      "channel_or_note": "AgentScope framework distributes or references this language implementation repository."
     }
   ],
   "boundaries": [

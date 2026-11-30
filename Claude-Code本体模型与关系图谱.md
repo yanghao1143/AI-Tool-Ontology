@@ -5366,6 +5366,12 @@
 | sdk_openai_chatkit_typescript | 客户端 SDK | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | official-open-source-sdk-apache-2-0-verify-repository | OpenAI ChatKit JS/TS 前端 SDK 提供可嵌入聊天组件、React 绑定与前端会话接入能力；官方 monorepo 同时发布 @openai/chatkit 与 @openai/chatkit-react 包，并在平台文档中与 ChatKit 嵌入脚本和会话密钥流程配套说明。 |
 | repo_openai_chatkit_js | 仓库与分发制品 | openai/chatkit-js 官方 ChatKit JS/React SDK 仓库 | apache-2.0-verify-repository-license | openai/chatkit-js 是 ChatKit JS/React 前端 SDK 的官方 monorepo，承载 @openai/chatkit 与 @openai/chatkit-react 包实现、组件绑定、示例与文档链接；仓库 LICENSE 为 Apache License 2.0。 |
 | doc_terminal_guide_first_user_walkthrough | 集成制品 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | official-public-documentation-entry | Official terminal guide walks first-time users through opening a terminal on macOS/Linux or Windows PowerShell, running the documented installer, signing in with a Claude account, and beginning text-only interaction. Documented CLI basics include arrow-key navigation, Esc to interrupt a running Claude session, exit or Ctrl+D twice on an empty prompt, and /help; the guide then points to VS Code/JetBrains, the desktop app, cloud web sessions and CI/CD alternatives. Boundary: records the public onboarding workflow and documented setup prerequisites only; installer internals, hidden recommendation ordering and session permission relaxation are not modeled. |
+| sdk_impl_agentscope_go | 协议 SDK 实现 | AgentScope Go SDK (`agentscope-go/v2`) | open-source-agent-framework-apache-2.0-verify-repository | AgentScope Go 是官方 Go 语言实现，通过 `github.com/agentscope-ai/agentscope-go/v2` 模块引入；以 Go 接口、上下文与通道承载代理、工具、权限和多代理工作流抽象，可嵌入服务或命令行程序。 |
+| repo_agentscope_go_github | 仓库与分发制品 | agentscope-ai/agentscope-go Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-go 是 AgentScope Go 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载代理、工具、权限与多代理工作流的 Go 实现。 |
+| sdk_impl_agentscope_java | 协议 SDK 实现 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | open-source-agent-framework-apache-2.0-verify-repository | AgentScope Java 2.0 是官方 Java 语言实现，要求 JDK 17+；Maven 构件 `io.agentscope:agentscope-harness` 提供分布式代理、事件流、权限门禁、中间件以及隔离沙箱执行等框架抽象。 |
+| repo_agentscope_java_github | 仓库与分发制品 | agentscope-ai/agentscope-java Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。 |
+| sdk_impl_agentscope_typescript | 协议 SDK 实现 | AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`) | open-source-agent-framework-apache-2.0-verify-repository | AgentScope TypeScript/JavaScript 是官方 Node 与浏览器语言实现，包名 `@agentscope-ai/agentscope`；提供 ReAct 代理、工具、技能、人机协同、记忆、规划、实时语音与 MCP 接入等框架抽象。 |
+| repo_agentscope_typescript_github | 仓库与分发制品 | agentscope-ai/agentscope-typescript Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16258,6 +16264,24 @@
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 集成 | OpenAI ChatKit TypeScript/JavaScript 前端 SDK（`@openai/chatkit` 与 `@openai/chatkit-react`） | ChatKit 接入面集成对应官方 SDK 完成前后端会话组件接入。 |
 | class:IntegrationArtifact | 归类为 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official TBox class membership edge. |
 | Claude Code CLI | 集成 | Terminal guide for new users: macOS/Linux and Windows first-terminal installation and interaction walkthrough | Official terminal-guide documentation entry integrated with the Claude Code CLI first-terminal onboarding flow. |
+| class:SDKImplementation | 归类为 | AgentScope Go SDK (`agentscope-go/v2`) | TBox class membership; official public AgentScope repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 实现 | AgentScope Go SDK (`agentscope-go/v2`) | AgentScope framework implementation in this programming language. |
+| agentscope-ai/agentscope-go Official GitHub Repository | 实现 | AgentScope Go SDK (`agentscope-go/v2`) | Repository source implements the AgentScope language SDK. |
+| agentscope-ai/agentscope-go Official GitHub Repository | 由公开文档说明 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope framework documentation anchors this language repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-go Official GitHub Repository | Alibaba / AgentScope official open-source repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope-go Official GitHub Repository | AgentScope framework distributes or references this language implementation repository. |
+| class:SDKImplementation | 归类为 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | TBox class membership; official public AgentScope repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 实现 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | AgentScope framework implementation in this programming language. |
+| agentscope-ai/agentscope-java Official GitHub Repository | 实现 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | Repository source implements the AgentScope language SDK. |
+| agentscope-ai/agentscope-java Official GitHub Repository | 由公开文档说明 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope framework documentation anchors this language repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-java Official GitHub Repository | Alibaba / AgentScope official open-source repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope framework distributes or references this language implementation repository. |
+| class:SDKImplementation | 归类为 | AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`) | TBox class membership; official public AgentScope repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 实现 | AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`) | AgentScope framework implementation in this programming language. |
+| agentscope-ai/agentscope-typescript Official GitHub Repository | 实现 | AgentScope TypeScript / JavaScript SDK (`@agentscope-ai/agentscope`) | Repository source implements the AgentScope language SDK. |
+| agentscope-ai/agentscope-typescript Official GitHub Repository | 由公开文档说明 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | AgentScope framework documentation anchors this language repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-typescript Official GitHub Repository | Alibaba / AgentScope official open-source repository. |
+| AgentScope Multi-Agent Framework & Runtime (Alibaba) | 捆绑 | agentscope-ai/agentscope-typescript Official GitHub Repository | AgentScope framework distributes or references this language implementation repository. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
