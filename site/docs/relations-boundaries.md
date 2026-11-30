@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5259** 个实例、**10761** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5262** 个实例、**10769** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -326,6 +326,8 @@
 | doc_sdk_ts_tool_config | ToolConfig: TypeScript built-in tool behavior configuration | official-public-docs-derived | Official TypeScript Agent SDK reference: ToolConfig configures built-in tool behavior. Its askUserQuestion.previewFormat field opts the AskUserQuestion preview into markdown or html; when unset, Claude does not emit previews. This entry records the public configuration type boundary, not internal tool scheduling. |
 | doc_sdk_ts_partial_assistant_message | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKPartialAssistantMessage is emitted only when includePartialMessages is true. It carries the upstream stream event; parent_tool_use_id is always null because stream events target the main session. For subagent attribution use complete messages with agent_id and parent_tool_use_id, or enable forwardSubagentText. |
 | doc_sdk_ts_informational_message | SDKInformationalMessage: generic loop text status banner | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKInformationalMessage has type system and subtype informational. It carries warnings, notices and other non-error status lines, plus hook feedback such as a UserPromptSubmit hook block reason. Content renders as plaintext at the reported level; the settings_not_in_effect tag marks skipped or unloaded app/user/project/local settings. |
+| doc_sdk_hook_callback | HookCallback：Agent SDK 钩子回调函数类型 | official-doc-derived | Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。 |
+| doc_sdk_hook_input | HookInput：Agent SDK 钩子输入联合类型 | official-doc-derived | Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。 |
 
 ## 模型 Client SDK
 
@@ -2571,6 +2573,7 @@
 | cap_adk_evaluation_criteria | ADK evaluation criteria and metrics | official-documentation-capability | ADK 评估标准覆盖工具轨迹、响应匹配、Vertex 连贯性、LLM 语义评判、rubric 质量、幻觉与安全性、多轮任务成功度、轨迹与工具使用质量，并补充工具调用次数、模型调用次数、Token 用量与调用时长等运行指标。 |
 | cap_adk_live_voice_architectures | ADK Live voice architecture: speech-to-speech and cascade | official-documentation-capability | ADK Live 提供两种语音架构：Speech-to-speech 由单一原生音频模型经 Gemini Live API 端到端处理语音输入、推理与输出；Cascade 顺序串联 STT、文本推理 LLM 与 TTS，便于在合成前检查或修改文本。两种架构复用同一 ADK 运行时的会话循环、请求队列、事件流、工具、回调与工作流。 |
 | cap_qwen_code_channel_session_scope | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
+| cap_adk_visual_builder | ADK Visual Builder graphical agent and workflow authoring environment | official-documentation-capability | The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments. |
 
 ## 安全与许可边界
 
@@ -15560,6 +15563,14 @@
 | RepositoryArtifact | 归类为 | modelstudioai/cli Official GitHub Repository | TBox classification edge |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | Alibaba Model Studio offers the official Bailian CLI. |
 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | documented_by | modelstudioai/cli Official GitHub Repository | CLI product is documented by its official source repository. |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookCallback：Agent SDK 钩子回调函数类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 暴露能力 | HookCallback：Agent SDK 钩子回调函数类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookInput：Agent SDK 钩子输入联合类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 暴露能力 | HookInput：Agent SDK 钩子输入联合类型 | official Claude Code Agent SDK public documentation |
+| HookCallback：Agent SDK 钩子回调函数类型 | 集成 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | HookCallback 由 HookMatcher 绑定到事件或工具匹配规则 |
+| HookInput：Agent SDK 钩子输入联合类型 | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | HookInput 联合类型复用各事件输入的共享基础字段 |
+| class:Capability | 归类为 | ADK Visual Builder graphical agent and workflow authoring environment | Visual Builder belongs to the ADK Capability class. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Visual Builder graphical agent and workflow authoring environment | ADK exposes the Visual Builder graphical authoring capability through its web interface. |
 
 ## 边界规则
 

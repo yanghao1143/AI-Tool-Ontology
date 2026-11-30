@@ -5302,6 +5302,8 @@
 | repo_gemini_cli_action_github | 仓库与分发制品 | google-github-actions/run-gemini-cli Official GitHub Repository | official-open-source-repository-verify-apache-2-0 | run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。 |
 | product_bailian_cli | 编程代理 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | apache-2.0-open-source-cli-source-cloud-service-terms-separate | Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。 |
 | repo_modelstudio_cli_github | 仓库与分发制品 | modelstudioai/cli Official GitHub Repository | apache-2.0-open-source-repository-verify-license | modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。 |
+| doc_sdk_hook_callback | 代理 SDK | HookCallback：Agent SDK 钩子回调函数类型 | official-doc-derived | Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。 |
+| doc_sdk_hook_input | 代理 SDK | HookInput：Agent SDK 钩子输入联合类型 | official-doc-derived | Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16068,6 +16070,12 @@
 | RepositoryArtifact | 归类为 | modelstudioai/cli Official GitHub Repository | TBox classification edge |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | Alibaba Model Studio offers the official Bailian CLI. |
 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | 由公开文档说明 | modelstudioai/cli Official GitHub Repository | CLI product is documented by its official source repository. |
+| Claude Agent SDK (Python wrapper) | 提供能力 | HookCallback：Agent SDK 钩子回调函数类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 提供能力 | HookCallback：Agent SDK 钩子回调函数类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 提供能力 | HookInput：Agent SDK 钩子输入联合类型 | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 提供能力 | HookInput：Agent SDK 钩子输入联合类型 | official Claude Code Agent SDK public documentation |
+| HookCallback：Agent SDK 钩子回调函数类型 | 集成 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | HookCallback 由 HookMatcher 绑定到事件或工具匹配规则 |
+| HookInput：Agent SDK 钩子输入联合类型 | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | HookInput 联合类型复用各事件输入的共享基础字段 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

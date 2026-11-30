@@ -35671,6 +35671,18 @@ cc:cap_adk_service_registration a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/agents/service-registration/" .
 
+cc:cap_adk_visual_builder a cc:Capability ;
+    rdfs:label "ADK Visual Builder graphical agent and workflow authoring environment" ;
+    rdfs:comment "The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments." ;
+    cc:attribute_generated_formats "['Agent Config YAML', 'Python custom tool source']" ;
+    cc:attribute_host_surface "ADK web interface" ;
+    cc:attribute_region "international" ;
+    cc:attribute_security_boundary "local configuration-write endpoints are available only while the web UI is served; API-only or headless deployments do not register them." ;
+    cc:attribute_status "experimental" ;
+    cc:attribute_supported_components "['root agent', 'LLM agent', 'sequential agent', 'loop agent', 'parallel agent', 'prebuilt tools', 'custom tools', 'callbacks']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/visual-builder/" .
+
 cc:cap_gemini_cli_authentication_methods a cc:Capability ;
     rdfs:label "Gemini CLI Google authentication entry methods" ;
     rdfs:comment "Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。" ;
@@ -38716,14 +38728,6 @@ cc:doc_sdk_hook_decision_priority a cc:HookEvent ;
     rdfs:label "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority" ;
     rdfs:comment "Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage." ;
     cc:attribute_concept "hook-decision-priority" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
-
-cc:doc_sdk_hook_event_input_shared_fields a cc:HookEvent ;
-    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
-    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
-    cc:attribute_concept "hook-input-contract" ;
     cc:attribute_origin "official-public-docs" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
@@ -46370,22 +46374,41 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
 
-cc:doc_sdk_hook_matcher a cc:AgentSDK ;
-    rdfs:label "HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks" ;
-    rdfs:comment "官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。" ;
-    cc:attribute_fields "['matcher', 'hooks']" ;
-    cc:attribute_provenance_timestamp "2026-11-30T00:10:25Z" ;
-    cc:attribute_python_type "HookMatcher" ;
-    cc:attribute_source_section "agent-sdk/user-input and agent-sdk/skills hook configuration" ;
-    cc:attribute_typescript_type "HookMatcher" ;
+cc:doc_sdk_hook_callback a cc:AgentSDK ;
+    rdfs:label "HookCallback：Agent SDK 钩子回调函数类型" ;
+    rdfs:comment "Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。" ;
+    cc:attribute_api_kind "hook-callback" ;
+    cc:attribute_language "['Python', 'TypeScript']" ;
+    cc:attribute_related_types "['HookInput', 'HookContext', 'HookMatcher', 'HookJSONOutput']" ;
+    cc:attribute_sdk "Claude Agent SDK" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
-    cc:rel_integrates_with cc:doc_sdk_python_hook_context,
-        cc:doc_sdk_python_permission_result_allow,
-        cc:doc_sdk_python_permission_result_deny ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/skills",
-        "https://code.claude.com/docs/en/agent-sdk/streaming-output",
-        "https://code.claude.com/docs/en/agent-sdk/user-input" .
+    cc:note_integrates_with "HookCallback 由 HookMatcher 绑定到事件或工具匹配规则" ;
+    cc:rel_integrates_with cc:doc_sdk_hook_matcher ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        "https://code.claude.com/docs/en/agent-sdk/python.md",
+        "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
+
+cc:doc_sdk_hook_event_input_shared_fields a cc:HookEvent ;
+    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
+    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
+    cc:attribute_concept "hook-input-contract" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
+
+cc:doc_sdk_hook_input a cc:AgentSDK ;
+    rdfs:label "HookInput：Agent SDK 钩子输入联合类型" ;
+    rdfs:comment "Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。" ;
+    cc:attribute_api_kind "hook-input" ;
+    cc:attribute_language "['Python', 'TypeScript']" ;
+    cc:attribute_related_types "['BaseHookInput', 'HookCallback', 'HookEvent']" ;
+    cc:attribute_sdk "Claude Agent SDK" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "HookInput 联合类型复用各事件输入的共享基础字段" ;
+    cc:rel_integrates_with cc:doc_sdk_hook_event_input_shared_fields ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        "https://code.claude.com/docs/en/agent-sdk/python.md",
+        "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
 
 cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash a cc:Capability ;
     rdfs:label "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash" ;
@@ -48611,6 +48634,23 @@ cc:doc_sdk_custom_tool_resource_uri_field a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_resource_block ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools" .
+
+cc:doc_sdk_hook_matcher a cc:AgentSDK ;
+    rdfs:label "HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks" ;
+    rdfs:comment "官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。" ;
+    cc:attribute_fields "['matcher', 'hooks']" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:10:25Z" ;
+    cc:attribute_python_type "HookMatcher" ;
+    cc:attribute_source_section "agent-sdk/user-input and agent-sdk/skills hook configuration" ;
+    cc:attribute_typescript_type "HookMatcher" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:doc_sdk_python_hook_context,
+        cc:doc_sdk_python_permission_result_allow,
+        cc:doc_sdk_python_permission_result_deny ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/streaming-output",
+        "https://code.claude.com/docs/en/agent-sdk/user-input" .
 
 cc:doc_sdk_session_store_dual_write_boundary a cc:Session ;
     rdfs:label "SessionStore local-first dual-write: external store mirrors local transcript" ;
@@ -51941,6 +51981,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK exposes graceful run cancellation and abort-signal propagation.",
         "ADK exposes model-side context caching",
         "ADK exposes session- and user-scoped versioned artifact storage.",
+        "ADK exposes the Visual Builder graphical authoring capability through its web interface.",
         "ADK exposes the documented Managed Agents runtime capability.",
         "ADK exposes the documented runtime or framework capability.",
         "ADK framework exposes this documented capability.",
@@ -51988,7 +52029,8 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:cap_adk_resumable_runs,
         cc:cap_adk_retry_timeout,
         cc:cap_adk_runtime_config,
-        cc:cap_adk_service_registration ;
+        cc:cap_adk_service_registration,
+        cc:cap_adk_visual_builder ;
     cc:rel_exposes_surface cc:api_adk_rest_server ;
     cc:rel_implements cc:sdk_impl_adk_go,
         cc:sdk_impl_adk_java,
@@ -52110,6 +52152,8 @@ cc:agent_sdk_python a cc:AgentSDK ;
         cc:doc_sdk_compact_boundary_metadata,
         cc:doc_sdk_config_options_object_session,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_hook_matcher,
         cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
         cc:doc_sdk_migration_python_options_type_rename,
@@ -52428,6 +52472,8 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
     cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
         cc:doc_sdk_config_options_object_session,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_loop_message_handler_selection,
         cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option,
         cc:doc_sdk_prompt_snapshot_recorded_prompt_option,
@@ -54443,6 +54489,8 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_data_residency_pricing_multiplier,
         cc:doc_sdk_examples_page,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_hook_matcher,
         cc:doc_sdk_hosting_deployment,
         cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
@@ -56151,6 +56199,7 @@ cc:Capability a owl:Class ;
         cc:cap_adk_retry_timeout,
         cc:cap_adk_runtime_config,
         cc:cap_adk_service_registration,
+        cc:cap_adk_visual_builder,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
