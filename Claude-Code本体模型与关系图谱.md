@@ -5246,6 +5246,8 @@
 | doc_foundry_rbac_entra_roles_boundary | PermissionBoundary | Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User) | official-public-docs-derived | Official Microsoft Foundry page: an identity authenticated with Microsoft Entra ID or an Entra-issued bearer token must have the Foundry User or Cognitive Services User role on the Foundry resource. The role may still appear under its previous name, Azure AI User; custom roles are available when the built-in roles do not meet requirements. The entry records this documented Azure RBAC requirement only, not role permission internals, group membership, or token issuance details. |
 | cap_gemini_thinking | 核心能力 | Gemini model thinking process and thought-step reasoning capability | official-documentation-capability | Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。 |
 | model_gemini_lyria | 模型与托管服务 | Lyria music generation model family | proprietary-cloud-model-service | Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。 |
+| repo_openai_tiktoken | 仓库/分发制品 | openai/tiktoken 官方 BPE 分词器仓库 | mit-verify-repository-license | tiktoken 是 OpenAI 官方维护的快速 BPE tokenizer 仓库，用于 OpenAI 模型相关文本的 token 计数；它属于本地客户端辅助库，不等同于服务端模型服务、API 用量计费或模型权重分发。 |
+| security_gitlab_token_family_secret_redaction | 安全与许可边界 | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | official-public-changelog | Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure. |
 
 ## 3. 关系表：组件如何连通
 
@@ -15920,6 +15922,10 @@
 | class:ModelService | instance_of | Lyria music generation model family |  |
 | Google AI / Gemini | offers | Lyria music generation model family |  |
 | Lyria music generation model family | 依赖 | Google Gemini Model Service | Lyria 音乐生成模型归属 Gemini API 模型服务体系。 |
+| class:RepositoryArtifact | instance_of | openai/tiktoken 官方 BPE 分词器仓库 |  |
+| GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 集成 | GitLab CI/CD 流水线集成 | Anchored to the existing GitLab CI integration; redaction applies to logs/transcripts and is not a repository authorization grant. |
+| GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 受边界约束 | 权限与沙箱边界 | glab CLI config-store credential-path protection follows the existing sandbox and credential-path boundary. |
+| SecurityBoundary | instance_of | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

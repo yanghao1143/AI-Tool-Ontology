@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5226** 个实例、**10670** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5227** 个实例、**10673** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2960,6 +2960,7 @@
 | doc_desktop_linux_apt_missing_package_diagnosis | apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界 | official-public-docs-derived | 官方 Desktop Linux 文档：E: Unable to locate package claude-desktop 表示 apt 未找到已添加仓库。诊断顺序：添加仓库后须先 sudo apt update；检查 /etc/apt/sources.list.d/claude-desktop.list 是否写入 deb 行；dpkg --print-architecture 须为 amd64 或 arm64，仓库不为其他架构发布包；再次 apt update 查看 downloads.claude.ai 相关网络或密钥错误。本边界只列官方诊断顺序，不绕过签名校验或私有仓库配置。 |
 | doc_desktop_linux_unmet_dependencies_diagnosis | apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb | official-public-docs-derived | 官方 Desktop Linux 文档：报 unmet dependencies / unsatisfied dependencies 时按命名依赖判断：libc6 (>=2.34) 表示发行版旧于包支持范围（Ubuntu 20.04 为 libc6 2.31），应升级到 Ubuntu 22.04+ 或 Debian 12+；缺失依赖以 :amd64 / :arm64 后缀显示不可安装，说明下载了与本机架构不符的 .deb，应按 dpkg --print-architecture 取匹配包，或改用 apt 仓库由其选择架构。 |
 | doc_desktop_linux_root_launch_sandbox_boundary | Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行 | official-public-docs-derived | 官方 Desktop Linux 文档：若 claude-desktop 以 root 启动并退出 “Running as root without --no-sandbox is not supported”，应改用普通用户登录后启动应用；官方路径不支持以 root 运行桌面应用。本边界记录运行身份要求，不提供关闭沙箱或以 root 绕过的步骤。 |
+| security_gitlab_token_family_secret_redaction | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | official-public-changelog | Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure. |
 
 ## 模型与托管服务
 
@@ -15441,6 +15442,9 @@
 | Google AI / Gemini | 提供 | Lyria music generation model family |  |
 | Lyria music generation model family | 依赖 | Google Gemini Model Service | Lyria 音乐生成模型归属 Gemini API 模型服务体系。 |
 | class:RepositoryArtifact | 归类为 | openai/tiktoken 官方 BPE 分词器仓库 |  |
+| GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 集成 | GitLab CI/CD 流水线集成 | Anchored to the existing GitLab CI integration; redaction applies to logs/transcripts and is not a repository authorization grant. |
+| GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 受边界约束 | 权限与沙箱边界 | glab CLI config-store credential-path protection follows the existing sandbox and credential-path boundary. |
+| SecurityBoundary | 归类为 | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 |  |
 
 ## 边界规则
 
