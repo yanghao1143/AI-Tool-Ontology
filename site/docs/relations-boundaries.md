@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5355** 个实例、**10965** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5357** 个实例、**10969** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4883,6 +4883,8 @@
 | tool_adk_code_execution | ADK built-in Code Execution tool | official-public-docs-derived | ADK 内置代码执行工具供代理在 Gemini 2 及更高版本模型下运行计算、数据整理或小型脚本；官方文档说明该工具在单个代理实例内存在单工具限制，具体执行器、语言实现与限制以 ADK 官方集成文档为准。 |
 | doc_plugin_eval_mock_mcp_server_substitute_layout | Eval MCP mock layout: per-tool Markdown file under evals/mocks/<server>/<tool>.md registers a substitute server answering mocked tools without a tool grant | official-public-docs-derived | Official plugin-evals documentation: a plugin whose skills call MCP tools can be evaluated without the real service. One Markdown mock file per tool sits under evals/mocks/<server>/<tool>.md for the suite, or under a case-local mocks/ directory. Claude Code registers the substitute under the server's own name; a mocked tool answers from the file and is allowed without an --allow-tools grant, while a tool with no mock file is unavailable. The plugin's real MCP servers do not start unless a real-server flag is passed. |
 | tool_openai_mcp_tunnel_client | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | apache-2.0-verify-repository-license | 客户侧运行的 Secure MCP Tunnel 客户端，部署在私有或 localhost MCP 服务器旁边；经 OpenAI 托管的 MCP 隧道端点连接 ChatGPT、Codex、Responses API 与 AgentKit，使 MCP 服务器不暴露到公网。仓库同时提供可嵌入 Go 进程的 Go SDK。 |
+| doc_read_large_file_paging_size_boundary | Read 大文件分页读取与整文件 256 KB 拒绝边界 | official-public-documentation-entry | 官方 tools-reference：Read 单次调用默认最多返回 25,000 token，或由 CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS 覆盖；整文件超过 256 KB 会被拒绝，更大的文本文件按 offset/limit 分页读取。v2.1.296 及以后，上下文窗口尚有空间时可通过 allow_large: true 一次读取整文件或长行范围；图片、PDF 与笔记本保留各自独立限制。 |
+| doc_powershell_benign_exit_code_result_semantics | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | official-public-documentation-entry | 官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。 |
 
 ## 关系清单
 
@@ -15853,6 +15855,10 @@
 | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
 | class:Session | 归类为 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | TBox class membership edge |
 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| Read 大文件分页读取与整文件 256 KB 拒绝边界 | 集成 | Read 文件读取工具 | official-doc: Read large-file paging and size refusal boundary |
+| PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | 集成 | PowerShell 原生命令工具 | official-doc: PowerShell benign exit-code result semantics |
+| class:Tool | 归类为 | Read 大文件分页读取与整文件 256 KB 拒绝边界 |  |
+| class:Tool | 归类为 | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 |  |
 
 ## 边界规则
 

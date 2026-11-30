@@ -7675,6 +7675,17 @@ cc:doc_powershell_bash_deny_shared_off a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:tool_power_shell ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_powershell_benign_exit_code_result_semantics a cc:Tool ;
+    rdfs:label "PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界" ;
+    rdfs:comment "官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。" ;
+    cc:attribute_concept "powershell-benign-exit-code-semantics" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "official-doc: PowerShell benign exit-code result semantics" ;
+    cc:rel_integrates_with cc:tool_powershell ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:doc_powershell_persisted_variables_env_file a cc:Capability ;
     rdfs:label "PowerShell 命令经 CLAUDE_ENV_FILE 接收 Hook 持久化变量（v2.1.296+）" ;
     rdfs:comment "官方 tools-reference PowerShell 小节：前台 PowerShell 命令经 CLAUDE_ENV_FILE 接收 Hook 持久化下来的环境变量；该变量交接要求 Claude Code v2.1.296 或更高版本。条目只记录公开变量交接边界，不推断内部进程环境实现。" ;
@@ -7953,6 +7964,17 @@ cc:doc_rc_vs_cloud_session_runtime a cc:Session ;
     cc:note_integrates_with "remote control local session versus cloud session runtime" ;
     cc:rel_integrates_with cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
+
+cc:doc_read_large_file_paging_size_boundary a cc:Tool ;
+    rdfs:label "Read 大文件分页读取与整文件 256 KB 拒绝边界" ;
+    rdfs:comment "官方 tools-reference：Read 单次调用默认最多返回 25,000 token，或由 CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS 覆盖；整文件超过 256 KB 会被拒绝，更大的文本文件按 offset/limit 分页读取。v2.1.296 及以后，上下文窗口尚有空间时可通过 allow_large: true 一次读取整文件或长行范围；图片、PDF 与笔记本保留各自独立限制。" ;
+    cc:attribute_concept "read-large-file-paging-size-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "tools-reference" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "official-doc: Read large-file paging and size refusal boundary" ;
+    cc:rel_integrates_with cc:tool_read ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_release_manifest_code_signing_boundary a cc:SecurityBoundary ;
     rdfs:label "Release manifest SHA256 and platform code-signature integrity boundary" ;
@@ -52331,15 +52353,6 @@ cc:tool_lsp a cc:Tool ;
     cc:rel_integrates_with cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
         cc:tool_file_read .
 
-cc:tool_powershell a cc:Tool ;
-    rdfs:label "PowerShell 原生命令工具" ;
-    rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "official-doc" ;
-    cc:rel_integrates_with cc:env_powershell_respect_execution_policy,
-        cc:tool_bash .
-
 cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
@@ -52579,6 +52592,15 @@ cc:team_task_list a cc:Capability ;
     cc:rel_integrates_with cc:env_task_list_shared_session_id,
         cc:team_teammate,
         cc:tool_task_create .
+
+cc:tool_powershell a cc:Tool ;
+    rdfs:label "PowerShell 原生命令工具" ;
+    rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "official-doc" ;
+    cc:rel_integrates_with cc:env_powershell_respect_execution_policy,
+        cc:tool_bash .
 
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
@@ -53119,15 +53141,6 @@ cc:sa_general a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
 
-cc:tool_read a cc:Tool ;
-    rdfs:label "Read 文件读取工具" ;
-    rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "",
-        "2.1.332: @mentioned text file past 2,000 lines surfaces size and read-method notice instead of silent drop." ;
-    cc:rel_integrates_with cc:cap_codebase_understanding,
-        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
-
 cc:MemoryContext a owl:Class ;
     rdfs:label "记忆上下文" ;
     cc:rel_instance_of cc:context_adk_memory,
@@ -53175,6 +53188,15 @@ cc:tool_file_read a cc:Capability ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:ctx_session_transcript .
+
+cc:tool_read a cc:Tool ;
+    rdfs:label "Read 文件读取工具" ;
+    rdfs:comment "读取指定文件内容；工作目录与附加目录内只读不提示，目录外路径仍需权限确认" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "",
+        "2.1.332: @mentioned text file past 2,000 lines surfaces size and read-method notice instead of silent drop." ;
+    cc:rel_integrates_with cc:cap_codebase_understanding,
+        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice .
 
 cc:tool_shell a cc:Capability ;
     rdfs:label "Shell 执行 Bash / PowerShell / Monitor" ;
@@ -56409,7 +56431,9 @@ cc:Tool a owl:Class ;
         cc:doc_mcp_list_configured_servers_command,
         cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
         cc:doc_plugin_init_scaffold_command,
+        cc:doc_powershell_benign_exit_code_result_semantics,
         cc:doc_powershell_tool_enable_environment,
+        cc:doc_read_large_file_paging_size_boundary,
         cc:doc_sdk_custom_tool_annotation_and_access_policy,
         cc:doc_sdk_custom_tool_audio_block_sdk_difference,
         cc:doc_sdk_custom_tool_content_block_types,

@@ -5398,6 +5398,8 @@
 | runner_order_id_spawn_key | 会话 | CLAUDE_RUNNER_ORDER_ID spawn-request idempotency key | configuration-documentation | Spawn-runner hook environment variable carrying an opaque, per-spawn-request idempotency key safe for Kubernetes-style resource names. The provisioner must deduplicate on order ID, not session ID, because a session repeats its ID across re-requests with a new order ID. Boundary: identifier only; it is not a credential or authorization claim. |
 | runner_pool_id_environment_variable | 会话 | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | configuration-documentation | Runner registration hook variable identifying the environment the new runner joins, represented in ccpool_... form. The variable name retains the older pool wording while CLI flags and env vars otherwise use environment. Boundary: environment identifier only, not an account secret, token, or authorization claim. |
 | runner_exit_reason_session_variable | 会话 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | configuration-documentation | Post-session hook variable recording how the session ended. The hook cannot fire after abrupt runner termination such as VM preemption or power loss; workloads needing crash guarantees must snapshot periodically from inside the session. Boundary: records termination reason and lifecycle correlation only, not session contents. |
+| doc_read_large_file_paging_size_boundary | 工具 | Read 大文件分页读取与整文件 256 KB 拒绝边界 | official-public-documentation-entry | 官方 tools-reference：Read 单次调用默认最多返回 25,000 token，或由 CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS 覆盖；整文件超过 256 KB 会被拒绝，更大的文本文件按 offset/limit 分页读取。v2.1.296 及以后，上下文窗口尚有空间时可通过 allow_large: true 一次读取整文件或长行范围；图片、PDF 与笔记本保留各自独立限制。 |
+| doc_powershell_benign_exit_code_result_semantics | 工具 | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | official-public-documentation-entry | 官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16368,6 +16370,10 @@
 | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
 | class:Session | 归类为 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | TBox class membership edge |
 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| Read 大文件分页读取与整文件 256 KB 拒绝边界 | 集成 | Read 文件读取工具 | official-doc: Read large-file paging and size refusal boundary |
+| PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | 集成 | PowerShell 原生命令工具 | official-doc: PowerShell benign exit-code result semantics |
+| class:Tool | 归类为 | Read 大文件分页读取与整文件 256 KB 拒绝边界 |  |
+| class:Tool | 归类为 | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
