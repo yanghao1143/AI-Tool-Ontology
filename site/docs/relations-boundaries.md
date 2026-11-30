@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5225** 个实例、**10669** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5226** 个实例、**10670** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3195,6 +3195,7 @@
 | repo_qwen_image_21_github | QwenLM/Qwen-Image-2.1 Official GitHub Repository | open-source-repository-verify-license-per-model-card | QwenLM/Qwen-Image-2.1 是 Qwen 开放权重图像生成模型 2.1 版本的官方 GitHub 仓库；仓库与本体中 Qwen 图像模型家族条目关联，本地开放权重与云端托管 API 分开记录。 |
 | repo_qwen_mm_plugins_github | QwenLM/Qwen-MM-Plugins Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-MM-Plugins 是 Qwen 官方多模态代理插件仓库：每个能力可独立安装为代理 Skill，并附带可选 MCP 服务器；覆盖本地图片、视频、文档、三维文件读取及视频记忆、编辑、硬件与空间推理等能力。插件可用于 Qwen Code 等多种代理 harness。 |
 | repo_qwen_open_computer_use_github | QwenLM/open-computer-use Official GitHub Repository | apache-2.0-open-source-repository-verify-repository-license | QwenLM/open-computer-use 提供代理可用的 Computer Use 与 Browser Use 运行时：原生桌面驱动、CLI 与 MCP、TypeScript 与 Python SDK、常驻 JavaScript MCP 服务器及 Chrome 扩展；通过桌面辅助功能接口控制 macOS、Linux 与 Windows。 |
+| repo_openai_tiktoken | openai/tiktoken 官方 BPE 分词器仓库 | mit-verify-repository-license | tiktoken 是 OpenAI 官方维护的快速 BPE tokenizer 仓库，用于 OpenAI 模型相关文本的 token 计数；它属于本地客户端辅助库，不等同于服务端模型服务、API 用量计费或模型权重分发。 |
 
 ## Channel
 
@@ -15439,6 +15440,7 @@
 | class:ModelService | 归类为 | Lyria music generation model family |  |
 | Google AI / Gemini | 提供 | Lyria music generation model family |  |
 | Lyria music generation model family | 依赖 | Google Gemini Model Service | Lyria 音乐生成模型归属 Gemini API 模型服务体系。 |
+| class:RepositoryArtifact | 归类为 | openai/tiktoken 官方 BPE 分词器仓库 |  |
 
 ## 边界规则
 
