@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5497</strong> 个实例、<strong>11213</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5510</strong> 个实例、<strong>11239</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16990,6 +16990,60 @@
 <td>official-public-changelog-entry</td>
 <td>任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。</td>
 </tr>
+<tr>
+<td>doc_mod_api_session_load</td>
+<td>Mods API <code>$.session.load</code>：回合之间恢复、清空、分支或回退会话的能力入口</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：$.session.load 供 Mod 在回合之间恢复、清空、分支或回退对话；与会话加载事件 session.load 配对，操作边界以官方 API 文档与权限规则为准。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ui_render</td>
+<td>Mods API <code>$.ui.render</code>：Mod 可绘制供其他 Mod 包装、改样式或替换的组件</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_append</td>
+<td>Mods API <code>$.session.append</code>：Mod 追加的行可携带 name 与 data，经 <code>$.session.messages({ name })</code> 读回；命名单行允许无内容</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：Mod 用 $.session.append 追加的行可命名并附 data，由 $.session.messages({ name }) 按名读回；命名单行本身可以没有内容。公开会话行扩展能力，不记录 transcript 磁盘格式。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_messages_by_id</td>
+<td>Mods API <code>$.session.messages({ id })</code>：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：$.session.messages({ id }) 让终端会话里的 Mod 读取同一项目其他已保存会话；另一条目记录读取当前会话自上次压缩以来各行（带 handle）。访问范围与权限以官方文档为准。</td>
+</tr>
+<tr>
+<td>doc_mod_api_http_stream</td>
+<td>Mods API <code>$.http.stream</code>：随响应到达逐段读取响应体的流读取入口</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：$.http.stream 供 Mod 在响应体到达时逐段读取；与 $.http.fetch 请求能力分开建模。网络出口范围受官方网络策略与 Mod 权限边界约束。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_compare_set</td>
+<td>Mods API 文件比较并设置（compare-and-set）：<code>$.fs.stat</code> 返回 version；<code>$.fs.write</code>、<code>$.fs.remove</code> 接受 ifVersion 条件</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：Mod 文件操作支持版本比对：$.fs.stat 返回 version，$.fs.write 与 $.fs.remove 可带 ifVersion，仅在版本匹配时写入或删除。公开文件一致性原语，不收录内部文件锁实现。</td>
+</tr>
+<tr>
+<td>doc_mod_api_store_compare_set</td>
+<td>Mods API <code>$.store</code> 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。</td>
+</tr>
+<tr>
+<td>doc_mod_api_register_dispose</td>
+<td>Mods API 注册返回值 <code>dispose()</code>：<code>$.command.register</code>、<code>$.tool.register</code>、<code>$.agent.register</code> 调用返回的清理方法</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ask_render_site</td>
+<td>Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -22790,6 +22844,30 @@
 <td>poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output</td>
 <td>official-public-document</td>
 <td>官方 Code Mode 兼容边界：旧版本依赖 Hook 检查代码输出时，应先把检查迁移到 PostToolUse Hook，再升级到 v2.1.328 或更新版本；若停留在旧版本，Hook 不应在输入 source 为 poll_event 的后台轮询事件上阻断。v2.1.328 及之后 UserPromptSubmit Hook 不再接收代码输出。条目记录公开版本兼容条件与 Hook 事件来源边界，不推断未公开的后台事件调度算法。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_end</td>
+<td>Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_state</td>
+<td>Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：新增 session.state 事件推送会话忙、等待、空闲状态，state 字段可经 $.session.info() 读取；通配 * 与 session.* 过滤器上的既有 Hook 开始接收该事件。仅记录公开状态事件，不记录内部调度实现。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_load</td>
+<td>Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：session.load 事件在 /resume、/clear、/branch、/rewind 时派发，Mod 可否决该会话加载动作；通配 * 与 session.* Hook 开始接收。记录公开的会话切换事件与否决边界，不涉及内部会话存储格式。</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_key</td>
+<td>Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：ui.key 事件在终端提示行、面板内或提示词上方捕获按键；具名 Hook 可 pass 放行、take 拦截，或替换为编辑/移动动作。记录公开按键事件与改写边界。</td>
 </tr>
 </tbody>
 </table>
@@ -98116,6 +98194,162 @@
 <td>集成</td>
 <td>Claude Mods 插件深度行为修改机制</td>
 <td>Mods 机制内的插件遥测记录出口</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.load</code>：回合之间恢复、清空、分支或回退会话的能力入口</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.load</code>：回合之间恢复、清空、分支或回退会话的能力入口</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.ui.render</code>：Mod 可绘制供其他 Mod 包装、改样式或替换的组件</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.ui.render</code>：Mod 可绘制供其他 Mod 包装、改样式或替换的组件</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.append</code>：Mod 追加的行可携带 name 与 data，经 <code>$.session.messages({ name })</code> 读回；命名单行允许无内容</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.append</code>：Mod 追加的行可携带 name 与 data，经 <code>$.session.messages({ name })</code> 读回；命名单行允许无内容</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.messages({ id })</code>：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.messages({ id })</code>：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.http.stream</code>：随响应到达逐段读取响应体的流读取入口</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.http.stream</code>：随响应到达逐段读取响应体的流读取入口</td>
+<td>集成</td>
+<td>Mods API <code>$.http.fetch</code>: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API 文件比较并设置（compare-and-set）：<code>$.fs.stat</code> 返回 version；<code>$.fs.write</code>、<code>$.fs.remove</code> 接受 ifVersion 条件</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API 文件比较并设置（compare-and-set）：<code>$.fs.stat</code> 返回 version；<code>$.fs.write</code>、<code>$.fs.remove</code> 接受 ifVersion 条件</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.store</code> 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API <code>$.store</code> 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）</td>
+<td>集成</td>
+<td>Mods API <code>$.store</code>: plugin-private JSON key-value store kept between sessions</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API 注册返回值 <code>dispose()</code>：<code>$.command.register</code>、<code>$.tool.register</code>、<code>$.agent.register</code> 调用返回的清理方法</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods API 注册返回值 <code>dispose()</code>：<code>$.command.register</code>、<code>$.tool.register</code>、<code>$.agent.register</code> 调用返回的清理方法</td>
+<td>集成</td>
+<td>Mods API <code>$.command.register</code>: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id</td>
+<td>集成</td>
+<td>AskUserQuestion 多选澄清提问工具</td>
+<td></td>
 </tr>
 </tbody>
 </table>

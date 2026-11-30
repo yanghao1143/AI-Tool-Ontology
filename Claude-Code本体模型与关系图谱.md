@@ -5540,6 +5540,19 @@
 | feat_vscode_new_look_setting | 能力项 | claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | official-public-changelog-entry | VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。 |
 | api_gateway_spend_limit_reached_error_code | 接入面 | 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | official-public-changelog-entry | 用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。 |
 | doc_mod_otel_plugin_event_record | 能力项 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | official-public-changelog-entry | 任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。 |
+| doc_mod_event_session_end | 钩子事件 | Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason | official-public-changelog-entry | 2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。 |
+| doc_mod_event_session_state | 钩子事件 | Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 | official-public-changelog-entry | 2.1.333 changelog：新增 session.state 事件推送会话忙、等待、空闲状态，state 字段可经 $.session.info() 读取；通配 * 与 session.* 过滤器上的既有 Hook 开始接收该事件。仅记录公开状态事件，不记录内部调度实现。 |
+| doc_mod_event_session_load | 钩子事件 | Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 | official-public-changelog-entry | 2.1.333 changelog：session.load 事件在 /resume、/clear、/branch、/rewind 时派发，Mod 可否决该会话加载动作；通配 * 与 session.* Hook 开始接收。记录公开的会话切换事件与否决边界，不涉及内部会话存储格式。 |
+| doc_mod_api_session_load | 能力项 | Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 | official-public-changelog-entry | 2.1.333 changelog：$.session.load 供 Mod 在回合之间恢复、清空、分支或回退对话；与会话加载事件 session.load 配对，操作边界以官方 API 文档与权限规则为准。 |
+| doc_mod_api_ui_render | 能力项 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | official-public-changelog-entry | 2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。 |
+| doc_mod_event_ui_key | 钩子事件 | Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 | official-public-changelog-entry | 2.1.333 changelog：ui.key 事件在终端提示行、面板内或提示词上方捕获按键；具名 Hook 可 pass 放行、take 拦截，或替换为编辑/移动动作。记录公开按键事件与改写边界。 |
+| doc_mod_api_session_append | 能力项 | Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 | official-public-changelog-entry | 2.1.333 changelog：Mod 用 $.session.append 追加的行可命名并附 data，由 $.session.messages({ name }) 按名读回；命名单行本身可以没有内容。公开会话行扩展能力，不记录 transcript 磁盘格式。 |
+| doc_mod_api_session_messages_by_id | 能力项 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | official-public-changelog-entry | 2.1.333 changelog：$.session.messages({ id }) 让终端会话里的 Mod 读取同一项目其他已保存会话；另一条目记录读取当前会话自上次压缩以来各行（带 handle）。访问范围与权限以官方文档为准。 |
+| doc_mod_api_http_stream | 能力项 | Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 | official-public-changelog-entry | 2.1.333 changelog：$.http.stream 供 Mod 在响应体到达时逐段读取；与 $.http.fetch 请求能力分开建模。网络出口范围受官方网络策略与 Mod 权限边界约束。 |
+| doc_mod_api_fs_compare_set | 能力项 | Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 | official-public-changelog-entry | 2.1.333 changelog：Mod 文件操作支持版本比对：$.fs.stat 返回 version，$.fs.write 与 $.fs.remove 可带 ifVersion，仅在版本匹配时写入或删除。公开文件一致性原语，不收录内部文件锁实现。 |
+| doc_mod_api_store_compare_set | 能力项 | Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） | official-public-changelog-entry | 2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。 |
+| doc_mod_api_register_dispose | 能力项 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | official-public-changelog-entry | 2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。 |
+| doc_mod_api_ask_render_site | 能力项 | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | official-public-changelog-entry | 2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16758,6 +16771,32 @@
 | 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | 集成 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 网关花费限额管理面下的响应错误细节 |
 | class:Capability | 归类为 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | TBox 标准类归属 |
 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | 集成 | Claude Mods 插件深度行为修改机制 | Mods 机制内的插件遥测记录出口 |
+| class:HookEvent | 归类为 | Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason |  |
+| Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason | 集成 |  |  |
+| class:HookEvent | 归类为 | Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 |  |
+| Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 | 集成 |  |  |
+| class:HookEvent | 归类为 | Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 |  |
+| Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 |  |
+| Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 |  |
+| Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | 集成 |  |  |
+| class:HookEvent | 归类为 | Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 |  |
+| Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 |  |
+| Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 |  |
+| Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 |  |
+| Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 |  |
+| Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 | 集成 |  |  |
+| class:Capability | 归类为 | Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） |  |
+| Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） | 集成 |  |  |
+| class:Capability | 归类为 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 |  |
+| Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | 集成 |  |  |
+| class:Capability | 归类为 | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id |  |
+| Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | 集成 |  |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

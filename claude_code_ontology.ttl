@@ -27615,6 +27615,71 @@
     rdfs:comment "任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_mod_event_session_end a :HookEvent ;
+    rdfs:label "Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason" ;
+    rdfs:comment "2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_session_state a :HookEvent ;
+    rdfs:label "Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听" ;
+    rdfs:comment "2.1.333 changelog：新增 session.state 事件推送会话忙、等待、空闲状态，state 字段可经 $.session.info() 读取；通配 * 与 session.* 过滤器上的既有 Hook 开始接收该事件。仅记录公开状态事件，不记录内部调度实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_session_load a :HookEvent ;
+    rdfs:label "Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听" ;
+    rdfs:comment "2.1.333 changelog：session.load 事件在 /resume、/clear、/branch、/rewind 时派发，Mod 可否决该会话加载动作；通配 * 与 session.* Hook 开始接收。记录公开的会话切换事件与否决边界，不涉及内部会话存储格式。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_load a :Capability ;
+    rdfs:label "Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口" ;
+    rdfs:comment "2.1.333 changelog：$.session.load 供 Mod 在回合之间恢复、清空、分支或回退对话；与会话加载事件 session.load 配对，操作边界以官方 API 文档与权限规则为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_ui_render a :Capability ;
+    rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
+    rdfs:comment "2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_event_ui_key a :HookEvent ;
+    rdfs:label "Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作" ;
+    rdfs:comment "2.1.333 changelog：ui.key 事件在终端提示行、面板内或提示词上方捕获按键；具名 Hook 可 pass 放行、take 拦截，或替换为编辑/移动动作。记录公开按键事件与改写边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_append a :Capability ;
+    rdfs:label "Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容" ;
+    rdfs:comment "2.1.333 changelog：Mod 用 $.session.append 追加的行可命名并附 data，由 $.session.messages({ name }) 按名读回；命名单行本身可以没有内容。公开会话行扩展能力，不记录 transcript 磁盘格式。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_session_messages_by_id a :Capability ;
+    rdfs:label "Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息" ;
+    rdfs:comment "2.1.333 changelog：$.session.messages({ id }) 让终端会话里的 Mod 读取同一项目其他已保存会话；另一条目记录读取当前会话自上次压缩以来各行（带 handle）。访问范围与权限以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_http_stream a :Capability ;
+    rdfs:label "Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口" ;
+    rdfs:comment "2.1.333 changelog：$.http.stream 供 Mod 在响应体到达时逐段读取；与 $.http.fetch 请求能力分开建模。网络出口范围受官方网络策略与 Mod 权限边界约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_fs_compare_set a :Capability ;
+    rdfs:label "Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件" ;
+    rdfs:comment "2.1.333 changelog：Mod 文件操作支持版本比对：$.fs.stat 返回 version，$.fs.write 与 $.fs.remove 可带 ifVersion，仅在版本匹配时写入或删除。公开文件一致性原语，不收录内部文件锁实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_store_compare_set a :Capability ;
+    rdfs:label "Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）" ;
+    rdfs:comment "2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_register_dispose a :Capability ;
+    rdfs:label "Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法" ;
+    rdfs:comment "2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_api_ask_render_site a :Capability ;
+    rdfs:label "Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id" ;
+    rdfs:comment "2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -61253,3 +61318,81 @@
 
 :doc_mod_otel_plugin_event_record :integrates_with :feat_mods ;
     :relationNote "Mods 机制内的插件遥测记录出口" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_end ;
+    :relationNote "" .
+
+:doc_mod_event_session_end :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_state ;
+    :relationNote "" .
+
+:doc_mod_event_session_state :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_load ;
+    :relationNote "" .
+
+:doc_mod_event_session_load :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_load ;
+    :relationNote "" .
+
+:doc_mod_api_session_load :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_ui_render ;
+    :relationNote "" .
+
+:doc_mod_api_ui_render :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_key ;
+    :relationNote "" .
+
+:doc_mod_event_ui_key :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_append ;
+    :relationNote "" .
+
+:doc_mod_api_session_append :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_session_messages_by_id ;
+    :relationNote "" .
+
+:doc_mod_api_session_messages_by_id :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_http_stream ;
+    :relationNote "" .
+
+:doc_mod_api_http_stream :integrates_with :doc_mod_api_http_fetch_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_fs_compare_set ;
+    :relationNote "" .
+
+:doc_mod_api_fs_compare_set :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_store_compare_set ;
+    :relationNote "" .
+
+:doc_mod_api_store_compare_set :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_register_dispose ;
+    :relationNote "" .
+
+:doc_mod_api_register_dispose :integrates_with :doc_mod_api_command_register ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_ask_render_site ;
+    :relationNote "" .
+
+:doc_mod_api_ask_render_site :integrates_with :tool_ask_user_question ;
+    :relationNote "" .
