@@ -5561,6 +5561,8 @@
 | doc_runner_resumed_subagent_unpushed_changes_notice | 安全与许可边界 | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | official-public-changelog-entry | 子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。 |
 | doc_stream_json_keep_alive_line | 会话 | stream-json `keep_alive` 行：空闲期保活事件流 | official-public-changelog-entry | stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。 |
 | feat_artifact_upload_size_limit_32mib | 能力项 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | official-public-changelog-entry | Artifact 工具可上传的资产文件大小上限提升至 32 MiB，此前为 20 MiB；超限文件仍被拒绝。仅体积上限边界，不改变支持的资产类型、访问权限或发布分享流程。 |
+| npm_gemini_cli | 仓库与分发制品 | @google/gemini-cli npm package | apache-2.0-verify-package-metadata | Gemini CLI 官方 npm 分发包（@google/gemini-cli）；发布时打包为单一可执行文件，捆绑其依赖并包含 @google/gemini-cli-core；用户可通过 npm install -g 或 npx 运行。 |
+| npm_gemini_cli_core | 仓库与分发制品 | @google/gemini-cli-core npm package | apache-2.0-verify-package-metadata | Gemini CLI 核心逻辑 npm 分发包（@google/gemini-cli-core）；负责 Gemini API 请求、认证处理与本地缓存，未被打包为单一可执行文件，以标准 Node.js 包连同自身依赖发布，可在其他项目中独立使用。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16821,6 +16823,10 @@
 | stream-json `keep_alive` 行：空闲期保活事件流 | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 脚本结构化会话事件流的保活协议行 |
 | class:Capability | 归类为 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | TBox 标准类归属 |
 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | 集成 | Artifact 制品发布工具 | Artifact 工具资产上传的体积上限 |
+| RepositoryArtifact | 归类为 | @google/gemini-cli npm package |  |
+| Gemini CLI | 捆绑 | @google/gemini-cli npm package | CLI 发布包捆绑 @google/gemini-cli npm 分发包 |
+| RepositoryArtifact | 归类为 | @google/gemini-cli-core npm package |  |
+| Gemini CLI local core service (packages/core) | 捆绑 | @google/gemini-cli-core npm package | 核心服务对应 @google/gemini-cli-core npm 分发包 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

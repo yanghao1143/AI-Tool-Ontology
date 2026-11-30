@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5518** 个实例、**11255** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5520** 个实例、**11259** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3422,6 +3422,8 @@
 | repo_openai_swarm | openai/swarm 实验性代理教学仓库（已被 OpenAI Agents SDK 取代，非生产运行时） | mit-verify-repository-license | Swarm 为实验性、教学用途仓库；README 明确已由生产就绪的 OpenAI Agents SDK 取代，生产场景应迁移到 Agents SDK。源码与 MIT LICENSE 以官方仓库为准。 |
 | repo_openai_retrieval_plugin | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） | mit-verify-repository-license | 仓库为独立语义检索后端；原生文件检索能力由既有 File Search 工具节点承载，本仓库仅登记为已停用插件模型配套的官方检索后端制品，不另立平行检索语义。MIT LICENSE 以官方仓库为准。 |
 | repo_openai_codemod | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | apache-2.0-verify-repository-license | 源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。 |
+| npm_gemini_cli | @google/gemini-cli npm package | apache-2.0-verify-package-metadata | Gemini CLI 官方 npm 分发包（@google/gemini-cli）；发布时打包为单一可执行文件，捆绑其依赖并包含 @google/gemini-cli-core；用户可通过 npm install -g 或 npx 运行。 |
+| npm_gemini_cli_core | @google/gemini-cli-core npm package | apache-2.0-verify-package-metadata | Gemini CLI 核心逻辑 npm 分发包（@google/gemini-cli-core）；负责 Gemini API 请求、认证处理与本地缓存，未被打包为单一可执行文件，以标准 Node.js 包连同自身依赖发布，可在其他项目中独立使用。 |
 
 ## Channel
 
@@ -16299,6 +16301,10 @@
 | stream-json `keep_alive` 行：空闲期保活事件流 | 集成 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | 脚本结构化会话事件流的保活协议行 |
 | class:Capability | 归类为 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | TBox 标准类归属 |
 | Artifact 工具资产上传上限 32 MiB（原 20 MiB） | 集成 | Artifact 制品发布工具 | Artifact 工具资产上传的体积上限 |
+| RepositoryArtifact | 归类为 | @google/gemini-cli npm package |  |
+| Gemini CLI | 捆绑 | @google/gemini-cli npm package | CLI 发布包捆绑 @google/gemini-cli npm 分发包 |
+| RepositoryArtifact | 归类为 | @google/gemini-cli-core npm package |  |
+| Gemini CLI local core service (packages/core) | 捆绑 | @google/gemini-cli-core npm package | 核心服务对应 @google/gemini-cli-core npm 分发包 |
 
 ## 边界规则
 
