@@ -34433,6 +34433,7 @@ cc:vendor_alibaba a cc:Vendor ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_offers "",
         "AgentScope 开源多代理框架与 Runtime",
+        "Alibaba Model Studio offers the official Bailian CLI.",
         "Alibaba offers the official DashScope C# client SDK",
         "Alibaba offers the official Model Studio realtime Go SDK",
         "Alibaba 提供 Qwen Code 开源 CLI 编程代理",
@@ -34470,6 +34471,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen_series,
         cc:model_qwen_vl_family,
         cc:model_qwq32b_open_weights,
+        cc:product_bailian_cli,
         cc:product_model_studio,
         cc:product_qwen_code_cli,
         cc:repo_agentscope_github,
@@ -34684,6 +34686,7 @@ cc:vendor_google a cc:Vendor ;
         cc:product_gemini_app,
         cc:product_gemini_cli,
         cc:product_notebooklm,
+        cc:repo_gemini_cli_action_github,
         cc:sdk_impl_genai_csharp,
         cc:sdk_impl_genai_go,
         cc:sdk_impl_genai_java,
@@ -34753,6 +34756,7 @@ cc:vendor_openai a cc:Vendor ;
     cc:attribute_region "international" ;
     cc:licenseStatus "organization-public-ecosystem-entry" ;
     cc:note_offers "",
+        "Codex Security 产品由 OpenAI 提供。",
         "DALL·E 家族图像生成服务",
         "GPT-5 系列由 OpenAI API 提供",
         "OpenAI 发布 gpt-oss 开放权重推理模型；不经官方 API 托管。",
@@ -34815,6 +34819,7 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_openai_agents_sdk,
         cc:product_openai_cli,
         cc:product_openai_codex,
+        cc:product_openai_codex_security,
         cc:product_openai_custom_gpts,
         cc:sdk_openai_dotnet,
         cc:sdk_openai_go,
@@ -35365,6 +35370,17 @@ cc:boundary_adk_guardrails a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://adk.dev/safety/" .
 
+cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
+    rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
+    rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
+    cc:attribute_excluded_file_patterns "['.env', '*.tfvars', 'id_rsa', '*.pem']" ;
+    cc:attribute_excluded_platforms "['macOS', 'Linux', 'WSL']" ;
+    cc:attribute_force_bundle_env "CCR_FORCE_BUNDLE=1" ;
+    cc:attribute_git_filter_managed_files "Git LFS and other git-filter-managed files are left out of the bundle" ;
+    cc:attribute_native_windows_behavior "uncommitted tracked changes upload as-is regardless of file name; stash or revert before cloud session" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-code-on-the-web" .
+
 cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     rdfs:label "Codex CLI 本地执行与外发数据边界" ;
     rdfs:comment "Codex CLI 的文件读取、写入与命令执行在本地环境完成；仅提示词、高层上下文与可选 diff 摘要发送给模型。Full Auto 在目录范围内、禁用网络的沙箱中自主执行；Suggest 与 Auto Edit 模式下改动或命令仍需相应审批。" ;
@@ -35656,6 +35672,18 @@ cc:cap_adk_service_registration a cc:Capability ;
     cc:attribute_registered_services "['session', 'artifact', 'memory', 'A2A task store']" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/agents/service-registration/" .
+
+cc:cap_adk_visual_builder a cc:Capability ;
+    rdfs:label "ADK Visual Builder graphical agent and workflow authoring environment" ;
+    rdfs:comment "The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments." ;
+    cc:attribute_generated_formats "['Agent Config YAML', 'Python custom tool source']" ;
+    cc:attribute_host_surface "ADK web interface" ;
+    cc:attribute_region "international" ;
+    cc:attribute_security_boundary "local configuration-write endpoints are available only while the web UI is served; API-only or headless deployments do not register them." ;
+    cc:attribute_status "experimental" ;
+    cc:attribute_supported_components "['root agent', 'LLM agent', 'sequential agent', 'loop agent', 'parallel agent', 'prebuilt tools', 'custom tools', 'callbacks']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/visual-builder/" .
 
 cc:cap_gemini_cli_authentication_methods a cc:Capability ;
     rdfs:label "Gemini CLI Google authentication entry methods" ;
@@ -36178,6 +36206,23 @@ cc:checkpoint_midturn_message_no_snapshot a cc:Session ;
     cc:attribute_topic "checkpoint-message-boundary" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:ci_gemini_cli_action a cc:CIIntegration ;
+    rdfs:label "google-github-actions/run-gemini-cli GitHub Action" ;
+    rdfs:comment "官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_integration_kind "GitHub Action" ;
+    cc:attribute_organization "google-github-actions" ;
+    cc:attribute_repository "run-gemini-cli" ;
+    cc:attribute_runtime_scope "仓库工作流；GEMINI_API_KEY 以 GitHub Secret 配置，仓库本体不承载凭证" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_bundles "" ;
+    cc:note_documented_by "" ;
+    cc:rel_bundles cc:repo_gemini_cli_action_github ;
+    cc:rel_documented_by cc:repo_gemini_cli_action_github ;
+    cc:source "https://github.com/google-github-actions/run-gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md" .
 
 cc:ci_mode_interactive a cc:CIIntegration ;
     rdfs:label "Action 交互模式（@claude 触发短语）" ;
@@ -36916,7 +36961,9 @@ cc:doc_cloud_web_quickstart_session a cc:Session ;
     cc:attribute_plan_eligibility "Pro, Max, Ultra, Team plans; Enterprise premium seats or Chat + Claude Code seats" ;
     cc:attribute_runtime "isolated cloud VM, Anthropic-managed by default" ;
     cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "cloud local repository bundle sensitive-file exclusion" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion ;
     cc:rel_integrates_with cc:glossary_cloud_session ;
     cc:source "https://code.claude.com/docs/en/web-quickstart.md" .
 
@@ -38683,14 +38730,6 @@ cc:doc_sdk_hook_decision_priority a cc:HookEvent ;
     rdfs:label "Multiple PreToolUse hook decisions: deny over defer over ask over allow priority" ;
     rdfs:comment "Official SDK hooks documentation specifies that when multiple PreToolUse hooks return different decisions, deny takes priority over defer, which takes priority over ask, which takes priority over allow. This entry records only the public decision-precedence rule among matching hooks; it does not model hidden classifier decisions, internal message routing or tool policy storage." ;
     cc:attribute_concept "hook-decision-priority" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
-
-cc:doc_sdk_hook_event_input_shared_fields a cc:HookEvent ;
-    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
-    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
-    cc:attribute_concept "hook-input-contract" ;
     cc:attribute_origin "official-public-docs" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
@@ -43365,6 +43404,22 @@ cc:product_antigravity a cc:Product ;
     cc:rel_implements cc:sdk_impl_antigravity ;
     cc:source "https://antigravity.google/docs/home?app=antigravity" .
 
+cc:product_bailian_cli a cc:CodingAgent ;
+    rdfs:label "Bailian CLI（Model Studio / DashScope 官方命令行代理）" ;
+    rdfs:comment "Bailian CLI 是阿里云 Model Studio（DashScope）官方命令行界面，面向 AI Agents 将终端命令暴露为结构化工具调用；覆盖文本、图像、视频、语音生成与编辑，图像、文档、音频、长视频理解，以及应用调用、记忆、知识检索和网页搜索等官方文档列明能力；运行环境要求 Node.js 18.17+。" ;
+    cc:attribute_cloud_boundary "CLI source license is separate from Model Studio DashScope cloud API terms, billing and permissions." ;
+    cc:attribute_npm_package "bailian-cli" ;
+    cc:attribute_product_forms "['Terminal CLI', 'Agent-oriented structured tool calls']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "modelstudioai/cli" ;
+    cc:attribute_runtime "Node.js >=18.17" ;
+    cc:attribute_vendor "Alibaba Cloud Model Studio" ;
+    cc:licenseStatus "apache-2.0-open-source-cli-source-cloud-service-terms-separate" ;
+    cc:note_documented_by "CLI product is documented by its official source repository." ;
+    cc:rel_documented_by cc:repo_modelstudio_cli_github ;
+    cc:source "https://github.com/modelstudioai/cli",
+        "https://help.aliyun.com/en/model-studio/cli/overview" .
+
 cc:product_chatgpt_business a cc:Product ;
     rdfs:label "ChatGPT Business（原 Team）团队工作区" ;
     rdfs:comment "ChatGPT Business 是面向 2 人以上团队的自助式工作区计划，分 Standard 与 Premium 席位；提供集中计费、成员/角色管理、用量可见性与额度控制，按席位访问 ChatGPT、ChatGPT Work 与 Codex。" ;
@@ -43505,6 +43560,20 @@ cc:product_openai_codex_cloud a cc:Product ;
     cc:source "https://openai.com/index/introducing-upgrades-to-codex/",
         "https://www.npmjs.com/package/@openai/codex" .
 
+cc:product_openai_codex_security a cc:Product ;
+    rdfs:label "OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流）" ;
+    rdfs:comment "Codex Security 用于发现、调查并修复代码漏洞：可在 Codex 会话中使用安全工作流，也可通过 @openai/codex-security CLI、TypeScript SDK 和自动化/GitHub Action 扫描仓库、选定路径或 Git 变更，校验候选发现、生成补丁并验证修复。" ;
+    cc:attribute_license "Apache-2.0 source; cloud service terms separate" ;
+    cc:attribute_package "@openai/codex-security" ;
+    cc:attribute_surface "cli-sdk-automation" ;
+    cc:licenseStatus "mixed-product-verify-official-terms" ;
+    cc:note_documented_by "Codex Security CLI、SDK 与工作流由官方仓库 README 记录。" ;
+    cc:note_integrates_with "Codex Security 产品通过 TypeScript SDK 提供自动化接入。" ;
+    cc:rel_documented_by cc:repo_openai_codex_security ;
+    cc:rel_integrates_with cc:sdk_openai_codex_security_typescript ;
+    cc:source "https://github.com/openai/codex-security",
+        "https://github.com/openai/codex-security/blob/main/README.md" .
+
 cc:product_openai_custom_gpts a cc:Product ;
     rdfs:label "ChatGPT Custom GPTs（自定义 GPT，计划停用并迁移至插件）" ;
     rdfs:comment "自定义 GPT 是为特定目的配置的 ChatGPT 版本，组合指令、知识文件、可选工具能力与外部应用/动作；GPT 不使用已保存记忆、自定义指令或历史对话，每轮对话从零开始。官方 Help Center 记录其停用计划：受影响 Enterprise 工作区新建 GPT 已于 2026-10-26 停止（FedRAMP 除外），标准退役日 2026-12-11，FedRAMP 及获批延期工作区为 2027-02-28；工作流计划迁移到 Plugins。" ;
@@ -43602,6 +43671,18 @@ cc:repo_genai_python a cc:RepositoryArtifact ;
     cc:source "http://googleapis.github.io/python-genai/",
         "https://ai.google.dev/gemini-api/docs/libraries" .
 
+cc:repo_modelstudio_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "modelstudioai/cli Official GitHub Repository" ;
+    rdfs:comment "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_organization "modelstudioai" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "cli" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:source "https://github.com/modelstudioai/cli",
+        "https://help.aliyun.com/en/model-studio/cli/overview" .
+
 cc:repo_openai_agents_js a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-agents-js 官方代码仓库" ;
     rdfs:comment "OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。" ;
@@ -43682,6 +43763,17 @@ cc:repo_openai_java a cc:RepositoryArtifact ;
     cc:note_implements "官方仓库实现 Java SDK" ;
     cc:rel_implements cc:sdk_openai_java ;
     cc:source "https://github.com/openai/openai-java" .
+
+cc:repo_openai_mcp_tunnel_client a cc:RepositoryArtifact ;
+    rdfs:label "openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库" ;
+    rdfs:comment "Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。" ;
+    cc:attribute_artifact_kind "mcp-tunnel-client-source-repository" ;
+    cc:attribute_repository_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Secure MCP Tunnel 客户侧工具。" ;
+    cc:rel_implements cc:tool_openai_mcp_tunnel_client ;
+    cc:source "https://github.com/openai/tunnel-client",
+        "https://github.com/openai/tunnel-client/blob/main/README.md" .
 
 cc:repo_openai_node a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-node 官方 Node / TypeScript SDK 仓库" ;
@@ -45123,6 +45215,20 @@ cc:tool_openai_computer_use a cc:Tool ;
     cc:rel_integrates_with cc:proto_openai_responses ;
     cc:source "https://openai.com/index/new-tools-for-building-agents/" .
 
+cc:tool_openai_mcp_tunnel_client a cc:Tool ;
+    rdfs:label "OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK）" ;
+    rdfs:comment "客户侧运行的 Secure MCP Tunnel 客户端，部署在私有或 localhost MCP 服务器旁边；经 OpenAI 托管的 MCP 隧道端点连接 ChatGPT、Codex、Responses API 与 AgentKit，使 MCP 服务器不暴露到公网。仓库同时提供可嵌入 Go 进程的 Go SDK。" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_protocol "Model Context Protocol" ;
+    cc:attribute_runtime "CLI / Go SDK" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_documented_by "隧道 CLI、Go SDK 与协议队列由官方仓库 README 记录。" ;
+    cc:note_integrates_with "隧道客户端围绕 MCP 传输连接私有或本地 MCP 服务器。" ;
+    cc:rel_documented_by cc:repo_openai_mcp_tunnel_client ;
+    cc:rel_integrates_with cc:mcp_protocol ;
+    cc:source "https://github.com/openai/tunnel-client",
+        "https://github.com/openai/tunnel-client/blob/main/README.md" .
+
 cc:tool_openai_web_search a cc:Tool ;
     rdfs:label "OpenAI Web Search Tool（托管网页搜索）" ;
     rdfs:comment "WebSearchTool 是 Responses API / Agents SDK 的托管工具，让代理检索网页；支持过滤器、用户位置、搜索上下文大小、外部网页访问、文本/图像内容类型与图像结果设置。" ;
@@ -45497,6 +45603,20 @@ cc:checkpoint_symlink_hardlink_skip a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:checkpoint_version_control_boundary ;
     cc:source "https://code.claude.com/docs/en/checkpointing" .
+
+cc:ci_openai_codex_action a cc:CIIntegration ;
+    rdfs:label "openai/codex-action GitHub Actions 流水线集成" ;
+    rdfs:comment "OpenAI 官方 Codex GitHub Action：在 GitHub Actions 工作流中安装 Codex CLI，并配置通往 Responses API 的安全代理；提供权限配置、模型、推理强度与 runner 安全策略输入。OpenAI API 密钥必须由工作流通过 Actions secret 提供，节点不记录密钥值。" ;
+    cc:attribute_action "openai/codex-action" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_runtime "GitHub Actions" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_bundles "Codex Action 由官方源码仓库承载。" ;
+    cc:note_documented_by "Action 输入项、权限与安全策略由官方仓库 README 记录。" ;
+    cc:rel_bundles cc:repo_openai_codex_action ;
+    cc:rel_documented_by cc:repo_openai_codex_action ;
+    cc:source "https://github.com/openai/codex-action",
+        "https://github.com/openai/codex-action/blob/main/README.md" .
 
 cc:ci_trigger_write_access a cc:CIIntegration ;
     rdfs:label "触发者写权限检查" ;
@@ -46309,22 +46429,41 @@ cc:doc_sdk_external_mcp_page a cc:Protocol ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/mcp.md" .
 
-cc:doc_sdk_hook_matcher a cc:AgentSDK ;
-    rdfs:label "HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks" ;
-    rdfs:comment "官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。" ;
-    cc:attribute_fields "['matcher', 'hooks']" ;
-    cc:attribute_provenance_timestamp "2026-11-30T00:10:25Z" ;
-    cc:attribute_python_type "HookMatcher" ;
-    cc:attribute_source_section "agent-sdk/user-input and agent-sdk/skills hook configuration" ;
-    cc:attribute_typescript_type "HookMatcher" ;
+cc:doc_sdk_hook_callback a cc:AgentSDK ;
+    rdfs:label "HookCallback：Agent SDK 钩子回调函数类型" ;
+    rdfs:comment "Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。" ;
+    cc:attribute_api_kind "hook-callback" ;
+    cc:attribute_language "['Python', 'TypeScript']" ;
+    cc:attribute_related_types "['HookInput', 'HookContext', 'HookMatcher', 'HookJSONOutput']" ;
+    cc:attribute_sdk "Claude Agent SDK" ;
     cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
-    cc:rel_integrates_with cc:doc_sdk_python_hook_context,
-        cc:doc_sdk_python_permission_result_allow,
-        cc:doc_sdk_python_permission_result_deny ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/skills",
-        "https://code.claude.com/docs/en/agent-sdk/streaming-output",
-        "https://code.claude.com/docs/en/agent-sdk/user-input" .
+    cc:note_integrates_with "HookCallback 由 HookMatcher 绑定到事件或工具匹配规则" ;
+    cc:rel_integrates_with cc:doc_sdk_hook_matcher ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        "https://code.claude.com/docs/en/agent-sdk/python.md",
+        "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
+
+cc:doc_sdk_hook_event_input_shared_fields a cc:HookEvent ;
+    rdfs:label "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields" ;
+    rdfs:comment "Official SDK hooks documentation states that all hook inputs share session_id, cwd and hook_event_name. agent_id and agent_type are populated when the hook fires inside a subagent; in TypeScript these fields are on the base hook input and available to every hook type, while in Python they are optional fields on PreToolUse, PostToolUse, PostToolUseFailure and related inputs. The entry records the shared event-input shape and subagent provenance boundary, not transcript storage or hidden session internals." ;
+    cc:attribute_concept "hook-input-contract" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md" .
+
+cc:doc_sdk_hook_input a cc:AgentSDK ;
+    rdfs:label "HookInput：Agent SDK 钩子输入联合类型" ;
+    rdfs:comment "Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。" ;
+    cc:attribute_api_kind "hook-input" ;
+    cc:attribute_language "['Python', 'TypeScript']" ;
+    cc:attribute_related_types "['BaseHookInput', 'HookCallback', 'HookEvent']" ;
+    cc:attribute_sdk "Claude Agent SDK" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "HookInput 联合类型复用各事件输入的共享基础字段" ;
+    cc:rel_integrates_with cc:doc_sdk_hook_event_input_shared_fields ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        "https://code.claude.com/docs/en/agent-sdk/python.md",
+        "https://code.claude.com/docs/en/agent-sdk/typescript.md" .
 
 cc:doc_sdk_hosting_concurrency_subprocess_ram_consistent_hash a cc:Capability ;
     rdfs:label "Agent SDK hosting concurrency: one subprocess per session; host capacity sized by RAM, long-running sessions pinned by consistent sessionId hash" ;
@@ -47515,6 +47654,28 @@ cc:repo_dashscope_sdk_python_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/dashscope/dashscope-sdk-python",
         "https://pypi.org/project/dashscope/" .
 
+cc:repo_openai_codex_action a cc:RepositoryArtifact ;
+    rdfs:label "openai/codex-action 官方 GitHub Action 源码仓库" ;
+    rdfs:comment "Codex Action 的官方源码仓库，README 记录工作流示例、输入项、权限剖面、安全策略和 runner 操作系统边界；仓库源码许可证为 Apache License 2.0。" ;
+    cc:attribute_artifact_kind "github-action-source-repository" ;
+    cc:attribute_repository_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Codex GitHub Action。" ;
+    cc:rel_implements cc:ci_openai_codex_action ;
+    cc:source "https://github.com/openai/codex-action",
+        "https://github.com/openai/codex-action/blob/main/README.md" .
+
+cc:repo_openai_codex_security a cc:RepositoryArtifact ;
+    rdfs:label "openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库" ;
+    rdfs:comment "Codex Security 官方源码仓库，承载 CLI、TypeScript SDK、安全工作流文档、扫描/发现状态存储与 GitHub Action 自动化；仓库源码许可证为 Apache License 2.0。" ;
+    cc:attribute_artifact_kind "cli-sdk-source-repository" ;
+    cc:attribute_repository_license "Apache-2.0" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_implements "官方仓库实现 Codex Security TypeScript SDK。" ;
+    cc:rel_implements cc:sdk_openai_codex_security_typescript ;
+    cc:source "https://github.com/openai/codex-security",
+        "https://github.com/openai/codex-security/blob/main/README.md" .
+
 cc:repo_qwen_live_delivery_plugin_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository" ;
     rdfs:comment "QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。" ;
@@ -47599,6 +47760,18 @@ cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:sdk_openai_codex_security_typescript a cc:ClientSDK ;
+    rdfs:label "Codex Security TypeScript SDK（`@openai/codex-security`）" ;
+    rdfs:comment "Codex Security 的官方 TypeScript 自动化 SDK，导出 CodexSecurity 客户端，用于在自动化流程中发起扫描、读取云端发现并接入安全修复工作流；SDK 源码许可证与托管云服务条款分开。" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_package "@openai/codex-security" ;
+    cc:attribute_runtime "TypeScript / Node.js" ;
+    cc:licenseStatus "apache-2.0-verify-repository-license" ;
+    cc:note_documented_by "TypeScript SDK 挂接官方源码仓库。" ;
+    cc:rel_documented_by cc:repo_openai_codex_security ;
+    cc:source "https://github.com/openai/codex-security",
+        "https://github.com/openai/codex-security/blob/main/README.md" .
 
 cc:sdk_openai_dotnet a cc:ClientSDK ;
     rdfs:label "OpenAI .NET API library (`openai-dotnet`)" ;
@@ -48551,6 +48724,23 @@ cc:doc_sdk_custom_tool_resource_uri_field a cc:Capability ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_resource_block ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools" .
 
+cc:doc_sdk_hook_matcher a cc:AgentSDK ;
+    rdfs:label "HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks" ;
+    rdfs:comment "官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。" ;
+    cc:attribute_fields "['matcher', 'hooks']" ;
+    cc:attribute_provenance_timestamp "2026-11-30T00:10:25Z" ;
+    cc:attribute_python_type "HookMatcher" ;
+    cc:attribute_source_section "agent-sdk/user-input and agent-sdk/skills hook configuration" ;
+    cc:attribute_typescript_type "HookMatcher" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "official Claude Code Agent SDK public documentation" ;
+    cc:rel_integrates_with cc:doc_sdk_python_hook_context,
+        cc:doc_sdk_python_permission_result_allow,
+        cc:doc_sdk_python_permission_result_deny ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/streaming-output",
+        "https://code.claude.com/docs/en/agent-sdk/user-input" .
+
 cc:doc_sdk_session_store_dual_write_boundary a cc:Session ;
     rdfs:label "SessionStore local-first dual-write: external store mirrors local transcript" ;
     rdfs:comment "Official session-storage reference: the CLI subprocess writes each transcript batch to local disk first; the SDK then forwards the same batch to the external store append() method. The store is a mirror, not a replacement for local transcript handling during a fresh run." ;
@@ -48951,12 +49141,14 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
     cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。" ;
     cc:note_exposes_surface "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" ;
+    cc:note_integrates_with "Codex 编程代理通过官方 GitHub Action 接入 CI 流水线。" ;
     cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
     cc:rel_bundles cc:product_openai_codex_cloud ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
     cc:rel_documented_by cc:repo_openai_codex ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
+    cc:rel_integrates_with cc:ci_openai_codex_action ;
     cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
     cc:source "https://help.openai.com/zh-hans-cn/articles/11369540-using-codex-with-your-chatgpt-plan" .
 
@@ -48983,6 +49175,19 @@ cc:repo_claude_code a cc:RepositoryArtifact ;
     rdfs:comment "公开仓库承载 README、更新记录、插件/示例、脚本、devcontainer 和 Issue Tracker；不是完整 CLI 源码分发。" ;
     cc:licenseStatus "public-repo-proprietary-license" ;
     cc:source "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
+
+cc:repo_gemini_cli_action_github a cc:RepositoryArtifact ;
+    rdfs:label "google-github-actions/run-gemini-cli Official GitHub Repository" ;
+    rdfs:comment "run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license_spdx_metadata "Apache-2.0" ;
+    cc:attribute_organization "google-github-actions" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "run-gemini-cli" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:source "https://github.com/google-github-actions/run-gemini-cli",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/LICENSE",
+        "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md" .
 
 cc:repo_qwen25_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen2.5 Official GitHub Repository" ;
@@ -51562,7 +51767,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "Gemini CLI exposes the documented Google authentication entry methods." ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface",
         "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
-    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。" ;
+    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
+        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
     cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
     cc:rel_bundles cc:repo_gemini_cli_github,
         cc:tool_gemini_memory,
@@ -51579,7 +51785,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:tool_gemini_cli_tools_api ;
     cc:rel_exposes_surface cc:surface_cloud_shell,
         cc:surface_gemini_ide_companion ;
-    cc:rel_integrates_with cc:surface_gemini_code_assist ;
+    cc:rel_integrates_with cc:ci_gemini_cli_action,
+        cc:surface_gemini_code_assist ;
     cc:rel_serves_backend_for cc:model_gemini_series ;
     cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
@@ -51828,27 +52035,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
-cc:ClientSDK a owl:Class ;
-    rdfs:label "客户端 SDK" ;
-    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
-        cc:client_sdk_dashscope_go_realtime,
-        cc:client_sdk_dashscope_java,
-        cc:client_sdk_dashscope_nodejs,
-        cc:client_sdk_dashscope_python,
-        cc:client_sdk_python_typescript,
-        cc:client_sdk_qwen_multimodal_mobile,
-        cc:sdk_genai_csharp,
-        cc:sdk_genai_go,
-        cc:sdk_genai_java,
-        cc:sdk_genai_python,
-        cc:sdk_genai_typescript,
-        cc:sdk_openai_dotnet,
-        cc:sdk_openai_go,
-        cc:sdk_openai_java,
-        cc:sdk_openai_python,
-        cc:sdk_openai_ruby,
-        cc:sdk_openai_typescript .
-
 cc:agent_google_adk a cc:AgentSDK ;
     rdfs:label "Google Agent Development Kit (ADK)" ;
     rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
@@ -51865,6 +52051,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK exposes graceful run cancellation and abort-signal propagation.",
         "ADK exposes model-side context caching",
         "ADK exposes session- and user-scoped versioned artifact storage.",
+        "ADK exposes the Visual Builder graphical authoring capability through its web interface.",
         "ADK exposes the documented Managed Agents runtime capability.",
         "ADK exposes the documented runtime or framework capability.",
         "ADK framework exposes this documented capability.",
@@ -51912,7 +52099,8 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:cap_adk_resumable_runs,
         cc:cap_adk_retry_timeout,
         cc:cap_adk_runtime_config,
-        cc:cap_adk_service_registration ;
+        cc:cap_adk_service_registration,
+        cc:cap_adk_visual_builder ;
     cc:rel_exposes_surface cc:api_adk_rest_server ;
     cc:rel_implements cc:sdk_impl_adk_go,
         cc:sdk_impl_adk_java,
@@ -52003,6 +52191,28 @@ cc:tool_send_feedback a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:ClientSDK a owl:Class ;
+    rdfs:label "客户端 SDK" ;
+    cc:rel_instance_of cc:client_sdk_dashscope_csharp,
+        cc:client_sdk_dashscope_go_realtime,
+        cc:client_sdk_dashscope_java,
+        cc:client_sdk_dashscope_nodejs,
+        cc:client_sdk_dashscope_python,
+        cc:client_sdk_python_typescript,
+        cc:client_sdk_qwen_multimodal_mobile,
+        cc:sdk_genai_csharp,
+        cc:sdk_genai_go,
+        cc:sdk_genai_java,
+        cc:sdk_genai_python,
+        cc:sdk_genai_typescript,
+        cc:sdk_openai_codex_security_typescript,
+        cc:sdk_openai_dotnet,
+        cc:sdk_openai_go,
+        cc:sdk_openai_java,
+        cc:sdk_openai_python,
+        cc:sdk_openai_ruby,
+        cc:sdk_openai_typescript .
+
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
@@ -52034,6 +52244,8 @@ cc:agent_sdk_python a cc:AgentSDK ;
         cc:doc_sdk_compact_boundary_metadata,
         cc:doc_sdk_config_options_object_session,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_hook_matcher,
         cc:doc_sdk_loop_turn_lifecycle_max_turns_budget,
         cc:doc_sdk_migration_python_options_type_rename,
@@ -52101,30 +52313,6 @@ cc:team_teammate a cc:Capability ;
         cc:doc_team_research_review_sequencing_workflow,
         cc:team_idle_row_collapse .
 
-cc:CodingAgent a owl:Class ;
-    rdfs:label "编程代理" ;
-    cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
-        cc:doc_context_window_subagent_isolates_large_reads,
-        cc:doc_pr_steward_agent,
-        cc:doc_pr_steward_troubleshooting_start_conditions,
-        cc:doc_steward_excluded_users_author_filter,
-        cc:doc_steward_repository_start_option_modes,
-        cc:doc_steward_spend_cap_and_monthly_limit_pause,
-        cc:doc_team_subagent_definition_reuse_scope,
-        cc:doc_tool_web_fetch_subagent_model_and_disable,
-        cc:fix_code_mode_subagent_ten_minute_script_stall,
-        cc:fix_explore_subagent_inherit_unrecognized_proxy_model,
-        cc:improve_subagent_auto_mode_end_on_report_handback,
-        cc:product_amazon_q_agent,
-        cc:product_cline_agent,
-        cc:product_continue_assistant,
-        cc:product_copilot_cli,
-        cc:product_cursor_agent,
-        cc:product_devin_agent,
-        cc:product_gemini_cli,
-        cc:product_openai_codex,
-        cc:product_qwen_code_cli .
-
 cc:Vendor a owl:Class ;
     rdfs:label "提供方" ;
     cc:rel_instance_of cc:vendor_alibaba,
@@ -52174,6 +52362,31 @@ cc:tool_monitor a cc:Tool ;
         cc:improvement_list_scrollbar_arrows_fullscreen,
         cc:improvement_monitor_event_rows_printed_output_not_description ;
     cc:rel_integrates_with cc:tool_shell .
+
+cc:CodingAgent a owl:Class ;
+    rdfs:label "编程代理" ;
+    cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
+        cc:doc_context_window_subagent_isolates_large_reads,
+        cc:doc_pr_steward_agent,
+        cc:doc_pr_steward_troubleshooting_start_conditions,
+        cc:doc_steward_excluded_users_author_filter,
+        cc:doc_steward_repository_start_option_modes,
+        cc:doc_steward_spend_cap_and_monthly_limit_pause,
+        cc:doc_team_subagent_definition_reuse_scope,
+        cc:doc_tool_web_fetch_subagent_model_and_disable,
+        cc:fix_code_mode_subagent_ten_minute_script_stall,
+        cc:fix_explore_subagent_inherit_unrecognized_proxy_model,
+        cc:improve_subagent_auto_mode_end_on_report_handback,
+        cc:product_amazon_q_agent,
+        cc:product_bailian_cli,
+        cc:product_cline_agent,
+        cc:product_continue_assistant,
+        cc:product_copilot_cli,
+        cc:product_cursor_agent,
+        cc:product_devin_agent,
+        cc:product_gemini_cli,
+        cc:product_openai_codex,
+        cc:product_qwen_code_cli .
 
 cc:feat_third_party_provider a cc:Capability ;
     rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
@@ -52351,6 +52564,8 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
     cc:rel_exposes cc:doc_env_claude_agent_sdk_disable_builtin_agents,
         cc:doc_sdk_config_options_object_session,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_loop_message_handler_selection,
         cc:doc_sdk_prompt_exclude_dynamic_sections_cache_option,
         cc:doc_sdk_prompt_snapshot_recorded_prompt_option,
@@ -52691,6 +52906,29 @@ cc:Channel a owl:Class ;
         cc:setting_preferred_notification_channel,
         cc:tool_monitor_ws_subprotocols .
 
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "",
+        "An addable catalog must be a manifest-backed source; the claude.com/marketplace browse website is a separate surface and cannot be added as a catalog.",
+        "Marketplace official/community/third-party classification follows the documented name and anthropics-source rule before plugin installation trust decisions.",
+        "official Claude Code plugin troubleshooting documentation" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
+        cc:doc_claude_marketplace_website_vs_addable_catalog,
+        cc:doc_plugin_marketplace_missing_manifest_file,
+        cc:doc_plugin_marketplace_name_tier_classification,
+        cc:doc_plugin_marketplace_seed_managed_readonly,
+        cc:doc_plugin_marketplace_ssh_host_key_unknown,
+        cc:doc_plugin_url_marketplace_relative_source_refused,
+        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
+    cc:rel_exposes cc:plugin_bundle ;
+    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
+        cc:improvement_marketplace_add_same_name_replace_undo,
+        cc:improvement_marketplace_git_address_refusal_plain_error .
+
 cc:Product a owl:Class ;
     rdfs:label "产品形态" ;
     cc:rel_instance_of cc:chan_channels,
@@ -52748,34 +52986,12 @@ cc:Product a owl:Class ;
         cc:product_openai_agent_builder,
         cc:product_openai_cli,
         cc:product_openai_codex_cloud,
+        cc:product_openai_codex_security,
         cc:product_openai_custom_gpts,
         cc:product_openai_sandbox_agents,
         cc:review_plan_team_enterprise_eligibility,
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
-
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "",
-        "An addable catalog must be a manifest-backed source; the claude.com/marketplace browse website is a separate surface and cannot be added as a catalog.",
-        "Marketplace official/community/third-party classification follows the documented name and anthropics-source rule before plugin installation trust decisions.",
-        "official Claude Code plugin troubleshooting documentation" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
-        cc:doc_claude_marketplace_website_vs_addable_catalog,
-        cc:doc_plugin_marketplace_missing_manifest_file,
-        cc:doc_plugin_marketplace_name_tier_classification,
-        cc:doc_plugin_marketplace_seed_managed_readonly,
-        cc:doc_plugin_marketplace_ssh_host_key_unknown,
-        cc:doc_plugin_url_marketplace_relative_source_refused,
-        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
-    cc:rel_exposes cc:plugin_bundle ;
-    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
-        cc:improvement_marketplace_add_same_name_replace_undo,
-        cc:improvement_marketplace_git_address_refusal_plain_error .
 
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
@@ -52893,91 +53109,6 @@ cc:plugin_bundle a cc:Plugin ;
         cc:doc_mod_create_self_contained_component,
         cc:hook_lifecycle,
         cc:skill_workflow .
-
-cc:RepositoryArtifact a owl:Class ;
-    rdfs:label "仓库与分发制品" ;
-    cc:rel_instance_of cc:doc_action_examples_directory,
-        cc:doc_claude_approvals_policy_file,
-        cc:doc_claude_dir_file_reference,
-        cc:doc_directory_project_files_committed_shared_home_files_personal,
-        cc:doc_mcp_mcp_json_direct_edit,
-        cc:doc_sandbox_runtime_package,
-        cc:doc_sdk_examples_minimal_demo_repository,
-        cc:doc_sdk_migration_python_package_name,
-        cc:doc_sdk_migration_typescript_package_name,
-        cc:doc_sdk_session_store_key_value_adapter,
-        cc:doc_sdk_session_store_object_store_adapter,
-        cc:doc_sdk_session_store_reference_example_locations,
-        cc:doc_sdk_session_store_relational_document_adapter,
-        cc:fix_git_subdir_plugin_old_git_cache,
-        cc:fix_npm_updater_native_binary_placeholder_stub,
-        cc:fix_plugin_ssh_git_ssh_command,
-        cc:install_homebrew,
-        cc:install_linux_pkg_manager,
-        cc:install_native_script,
-        cc:install_winget,
-        cc:npm_claude_code,
-        cc:repo_adk_go,
-        cc:repo_adk_java,
-        cc:repo_adk_js,
-        cc:repo_adk_kotlin,
-        cc:repo_adk_python,
-        cc:repo_agentscope_github,
-        cc:repo_claude_code,
-        cc:repo_dashscope_sdk_java_github,
-        cc:repo_dashscope_sdk_nodejs_github,
-        cc:repo_dashscope_sdk_python_github,
-        cc:repo_gemini_cli_github,
-        cc:repo_genai_dotnet,
-        cc:repo_genai_go,
-        cc:repo_genai_java,
-        cc:repo_genai_js,
-        cc:repo_genai_python,
-        cc:repo_openai_agents_js,
-        cc:repo_openai_agents_python,
-        cc:repo_openai_cli,
-        cc:repo_openai_codex,
-        cc:repo_openai_cookbook,
-        cc:repo_openai_dotnet,
-        cc:repo_openai_go,
-        cc:repo_openai_java,
-        cc:repo_openai_node,
-        cc:repo_openai_openapi,
-        cc:repo_openai_python,
-        cc:repo_openai_ruby,
-        cc:repo_openai_tiktoken,
-        cc:repo_qwen25_coder_github,
-        cc:repo_qwen25_github,
-        cc:repo_qwen25_omni_github,
-        cc:repo_qwen25_vl_github,
-        cc:repo_qwen38_flash_next_github,
-        cc:repo_qwen38_github,
-        cc:repo_qwen3_asr_github,
-        cc:repo_qwen3_asr_toolkit_github,
-        cc:repo_qwen3_coder_github,
-        cc:repo_qwen3_embedding_github,
-        cc:repo_qwen3_github,
-        cc:repo_qwen3_omni_github,
-        cc:repo_qwen3_tts_github,
-        cc:repo_qwen3_vl_embedding_github,
-        cc:repo_qwen3_vl_github,
-        cc:repo_qwen3guard_github,
-        cc:repo_qwen_agent_github,
-        cc:repo_qwen_agentworld_github,
-        cc:repo_qwen_audio_github,
-        cc:repo_qwen_code_action_github,
-        cc:repo_qwen_code_github,
-        cc:repo_qwen_cookbook_github,
-        cc:repo_qwen_github,
-        cc:repo_qwen_huggingface,
-        cc:repo_qwen_image_21_github,
-        cc:repo_qwen_image_github,
-        cc:repo_qwen_live_delivery_plugin_github,
-        cc:repo_qwen_mm_plugins_github,
-        cc:repo_qwen_modelscope,
-        cc:repo_qwen_open_computer_use_github,
-        cc:repo_qwq32b_github,
-        cc:team_inbox_file .
 
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
@@ -53167,6 +53298,96 @@ cc:Protocol a owl:Class ;
         cc:proto_a2a,
         cc:proto_openai_realtime_transport,
         cc:protocol_acp .
+
+cc:RepositoryArtifact a owl:Class ;
+    rdfs:label "仓库与分发制品" ;
+    cc:rel_instance_of cc:doc_action_examples_directory,
+        cc:doc_claude_approvals_policy_file,
+        cc:doc_claude_dir_file_reference,
+        cc:doc_directory_project_files_committed_shared_home_files_personal,
+        cc:doc_mcp_mcp_json_direct_edit,
+        cc:doc_sandbox_runtime_package,
+        cc:doc_sdk_examples_minimal_demo_repository,
+        cc:doc_sdk_migration_python_package_name,
+        cc:doc_sdk_migration_typescript_package_name,
+        cc:doc_sdk_session_store_key_value_adapter,
+        cc:doc_sdk_session_store_object_store_adapter,
+        cc:doc_sdk_session_store_reference_example_locations,
+        cc:doc_sdk_session_store_relational_document_adapter,
+        cc:fix_git_subdir_plugin_old_git_cache,
+        cc:fix_npm_updater_native_binary_placeholder_stub,
+        cc:fix_plugin_ssh_git_ssh_command,
+        cc:install_homebrew,
+        cc:install_linux_pkg_manager,
+        cc:install_native_script,
+        cc:install_winget,
+        cc:npm_claude_code,
+        cc:repo_adk_go,
+        cc:repo_adk_java,
+        cc:repo_adk_js,
+        cc:repo_adk_kotlin,
+        cc:repo_adk_python,
+        cc:repo_agentscope_github,
+        cc:repo_claude_code,
+        cc:repo_dashscope_sdk_java_github,
+        cc:repo_dashscope_sdk_nodejs_github,
+        cc:repo_dashscope_sdk_python_github,
+        cc:repo_gemini_cli_action_github,
+        cc:repo_gemini_cli_github,
+        cc:repo_genai_dotnet,
+        cc:repo_genai_go,
+        cc:repo_genai_java,
+        cc:repo_genai_js,
+        cc:repo_genai_python,
+        cc:repo_modelstudio_cli_github,
+        cc:repo_openai_agents_js,
+        cc:repo_openai_agents_python,
+        cc:repo_openai_cli,
+        cc:repo_openai_codex,
+        cc:repo_openai_codex_action,
+        cc:repo_openai_codex_security,
+        cc:repo_openai_cookbook,
+        cc:repo_openai_dotnet,
+        cc:repo_openai_go,
+        cc:repo_openai_java,
+        cc:repo_openai_mcp_tunnel_client,
+        cc:repo_openai_node,
+        cc:repo_openai_openapi,
+        cc:repo_openai_python,
+        cc:repo_openai_ruby,
+        cc:repo_openai_tiktoken,
+        cc:repo_qwen25_coder_github,
+        cc:repo_qwen25_github,
+        cc:repo_qwen25_omni_github,
+        cc:repo_qwen25_vl_github,
+        cc:repo_qwen38_flash_next_github,
+        cc:repo_qwen38_github,
+        cc:repo_qwen3_asr_github,
+        cc:repo_qwen3_asr_toolkit_github,
+        cc:repo_qwen3_coder_github,
+        cc:repo_qwen3_embedding_github,
+        cc:repo_qwen3_github,
+        cc:repo_qwen3_omni_github,
+        cc:repo_qwen3_tts_github,
+        cc:repo_qwen3_vl_embedding_github,
+        cc:repo_qwen3_vl_github,
+        cc:repo_qwen3guard_github,
+        cc:repo_qwen_agent_github,
+        cc:repo_qwen_agentworld_github,
+        cc:repo_qwen_audio_github,
+        cc:repo_qwen_code_action_github,
+        cc:repo_qwen_code_github,
+        cc:repo_qwen_cookbook_github,
+        cc:repo_qwen_github,
+        cc:repo_qwen_huggingface,
+        cc:repo_qwen_image_21_github,
+        cc:repo_qwen_image_github,
+        cc:repo_qwen_live_delivery_plugin_github,
+        cc:repo_qwen_mm_plugins_github,
+        cc:repo_qwen_modelscope,
+        cc:repo_qwen_open_computer_use_github,
+        cc:repo_qwq32b_github,
+        cc:team_inbox_file .
 
 cc:model_service_claude a cc:ModelService ;
     rdfs:label "Claude Model / Managed Model Channel" ;
@@ -53406,9 +53627,11 @@ cc:CIIntegration a owl:Class ;
         cc:approvals_policy_consumes_review_result,
         cc:ci_action_params,
         cc:ci_code_review_service,
+        cc:ci_gemini_cli_action,
         cc:ci_gitlab_pipeline,
         cc:ci_mode_automation,
         cc:ci_mode_interactive,
+        cc:ci_openai_codex_action,
         cc:ci_qwen_code_action,
         cc:ci_schedule_run,
         cc:ci_trigger_human_actor,
@@ -54363,6 +54586,8 @@ cc:AgentSDK a owl:Class ;
         cc:doc_sdk_data_residency_pricing_multiplier,
         cc:doc_sdk_examples_page,
         cc:doc_sdk_file_checkpoint_rewind_method,
+        cc:doc_sdk_hook_callback,
+        cc:doc_sdk_hook_input,
         cc:doc_sdk_hook_matcher,
         cc:doc_sdk_hosting_deployment,
         cc:doc_sdk_hosting_subprocess_one_session_one_cli_process,
@@ -55204,6 +55429,7 @@ cc:Tool a owl:Class ;
         cc:tool_openai_computer_use,
         cc:tool_openai_file_search,
         cc:tool_openai_image_generation,
+        cc:tool_openai_mcp_tunnel_client,
         cc:tool_openai_tool_search,
         cc:tool_openai_web_search,
         cc:tool_power_shell,
@@ -55621,6 +55847,7 @@ cc:Session a owl:Class ;
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
@@ -56070,6 +56297,7 @@ cc:Capability a owl:Class ;
         cc:cap_adk_retry_timeout,
         cc:cap_adk_runtime_config,
         cc:cap_adk_service_registration,
+        cc:cap_adk_visual_builder,
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
