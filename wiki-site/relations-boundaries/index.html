@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5271</strong> 个实例、<strong>10784</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5275</strong> 个实例、<strong>10792</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18803,6 +18803,24 @@
 <td>official-doc-derived</td>
 <td>macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform <em>.tfvars、id_rsa、</em>.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。</td>
 </tr>
+<tr>
+<td>doc_gateway_client_tls_fingerprint_pin</td>
+<td>CLI 网关 TLS 叶子证书指纹与主机名钉扎边界</td>
+<td>official-public-docs-derived</td>
+<td>CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 <code>NO_PROXY</code> 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。</td>
+</tr>
+<tr>
+<td>doc_gateway_org_telemetry_content_nonstorage_boundary</td>
+<td>网关组织遥测：提示词与补全内容不落库边界</td>
+<td>official-public-docs-derived</td>
+<td>网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。</td>
+</tr>
+<tr>
+<td>doc_gateway_ci_unattended_no_service_token_boundary</td>
+<td>网关无人值守流水线：无服务令牌、浏览器设备流边界</td>
+<td>official-public-docs-derived</td>
+<td>网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；<code>forceLoginMethod</code> 与 <code>forceLoginGatewayUrl</code> 部署到开发者机器，不要留在 CI Runner 上。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -27530,6 +27548,12 @@
 <td>Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON</td>
 <td>official-public-docs-derived</td>
 <td>Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only.</td>
+</tr>
+<tr>
+<td>doc_gateway_desktop_mdm_bootstrap_url</td>
+<td><code>bootstrapUrl</code> Desktop MDM 网关引导端点（<code>&lt;listen.public_url&gt;/user/bootstrap</code>）</td>
+<td>official-public-docs-derived</td>
+<td>官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 <code>bootstrapUrl</code> 指向网关公开源地址的 <code>/user/bootstrap</code> 路径，并以 <code>desktop</code> 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。</td>
 </tr>
 </tbody>
 </table>
@@ -94270,6 +94294,54 @@
 <td>集成</td>
 <td>stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn</td>
 <td>mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling</td>
+</tr>
+<tr>
+<td><code>bootstrapUrl</code> Desktop MDM 网关引导端点（<code>&lt;listen.public_url&gt;/user/bootstrap</code>）</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>官方 Claude apps gateway 文档：Desktop MDM 引导端点接入自托管网关。</td>
+</tr>
+<tr>
+<td><code>bootstrapUrl</code> Desktop MDM 网关引导端点（<code>&lt;listen.public_url&gt;/user/bootstrap</code>）</td>
+<td>集成</td>
+<td>Claude Desktop Code tab 会话界面</td>
+<td>官方 Desktop Code tab 接入面与网关引导配置对应。</td>
+</tr>
+<tr>
+<td>CLI 网关 TLS 叶子证书指纹与主机名钉扎边界</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>官方网关文档：客户端证书指纹钉扎属于网关连接安全边界。</td>
+</tr>
+<tr>
+<td>CLI 网关 TLS 叶子证书指纹与主机名钉扎边界</td>
+<td>受边界约束</td>
+<td>网络与外部服务边界</td>
+<td>证书钉扎与代理例外受网络和外部服务边界约束。</td>
+</tr>
+<tr>
+<td>网关组织遥测：提示词与补全内容不落库边界</td>
+<td>集成</td>
+<td><code>telemetry.forward_to</code> OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关</td>
+<td>遥测内容不落库边界挂到网关 OTLP 目的地配置节点。</td>
+</tr>
+<tr>
+<td>网关组织遥测：提示词与补全内容不落库边界</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>边界适用于 Claude apps 网关服务与其组织遥测收集口径。</td>
+</tr>
+<tr>
+<td>网关无人值守流水线：无服务令牌、浏览器设备流边界</td>
+<td>集成</td>
+<td>claude gateway 自托管 Claude apps 网关服务</td>
+<td>官方网关文档：无人值守流水线认证限制作用于网关登录流程。</td>
+</tr>
+<tr>
+<td>网关无人值守流水线：无服务令牌、浏览器设备流边界</td>
+<td>受边界约束</td>
+<td>anthropics/claude-code-action</td>
+<td>GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。</td>
 </tr>
 </tbody>
 </table>

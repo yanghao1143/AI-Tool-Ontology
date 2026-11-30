@@ -4169,18 +4169,6 @@ cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff a cc:Sec
     cc:rel_constrained_by cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface ;
     cc:source "https://code.claude.com/docs/en/secure-deployment" .
 
-cc:doc_desktop_code_tab_surface a cc:Surface ;
-    rdfs:label "Claude Desktop Code tab 会话界面" ;
-    rdfs:comment "官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。" ;
-    cc:attribute_host_app "Claude Desktop" ;
-    cc:attribute_tab "Code" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes_surface "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes_surface cc:entry_2_1_332_desktop_needs_input_background_report_status ;
-    cc:rel_integrates_with cc:surface_desktop ;
-    cc:source "https://code.claude.com/docs/en/desktop" .
-
 cc:doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export a cc:Capability ;
     rdfs:label "iPhone Duo simulator: fold poses, hinge angle and Xcode agent-skill export prompt" ;
     rdfs:comment "官方 iOS 模拟器文档：iPhone Duo 模拟器支持 closed、half open、open 三种折叠姿态以及 1–179 度铰链角度；需要 Claude Desktop 4.29+ 与 Xcode 27.1+ iOS 模拟器运行时。布局检查前 Claude 可能提示把 Xcode 自带 agent skills 导出到个人技能文件夹，这些技能随后会在其他项目中加载。" ;
@@ -4616,6 +4604,42 @@ cc:doc_gateway_aws_deployment_architecture a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:doc_deployment_aws_bedrock_platform ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-on-aws" .
 
+cc:doc_gateway_ci_unattended_no_service_token_boundary a cc:SecurityBoundary ;
+    rdfs:label "网关无人值守流水线：无服务令牌、浏览器设备流边界" ;
+    rdfs:comment "网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。" ;
+    cc:attribute_boundary "记录无人值守流水线认证限制与配置分流；不收录令牌格式、设备流内部步骤、密钥材料或绕过网关认证的方法。" ;
+    cc:attribute_concept "Gateway unattended CI pipeline has no service-token flow; browser device flow remains required" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。" ;
+    cc:note_integrates_with "官方网关文档：无人值守流水线认证限制作用于网关登录流程。" ;
+    cc:rel_constrained_by cc:claude_code_action ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
+
+cc:doc_gateway_client_tls_fingerprint_pin a cc:SecurityBoundary ;
+    rdfs:label "CLI 网关 TLS 叶子证书指纹与主机名钉扎边界" ;
+    rdfs:comment "CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。" ;
+    cc:attribute_boundary "只记录证书指纹校验范围、代理例外与直连建议；不收录私钥、内部 TLS 栈、握手算法细节或未公开认证实现。" ;
+    cc:attribute_concept "Gateway client TLS leaf-certificate fingerprint and hostname pin boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "证书钉扎与代理例外受网络和外部服务边界约束。" ;
+    cc:note_integrates_with "官方网关文档：客户端证书指纹钉扎属于网关连接安全边界。" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
+
+cc:doc_gateway_desktop_mdm_bootstrap_url a cc:Surface ;
+    rdfs:label "`bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`）" ;
+    rdfs:comment "官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。" ;
+    cc:attribute_boundary "记录公开 MDM 配置键、端点拼接与登录/策略分流边界；不收录私有桌面配置、内部会话实现或任何凭证值。" ;
+    cc:attribute_concept "Claude apps gateway Desktop MDM bootstrap URL integration surface" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 Claude apps gateway 文档：Desktop MDM 引导端点接入自托管网关。",
+        "官方 Desktop Code tab 接入面与网关引导配置对应。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway,
+        cc:doc_desktop_code_tab_surface ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
+
 cc:doc_gateway_developer_credential_per_dev a cc:SecurityBoundary ;
     rdfs:label "Gateway developer credential: per-developer gateway-issued credential for authentication and usage attribution" ;
     rdfs:comment "Official gateway documentation: each developer holds their own credential issued by the gateway. It authenticates the developer to the gateway and identifies them in usage tracking. The entry records the per-developer developer-credential role alongside the shared provider credential; gateway forwarding, budget and audit rules themselves remain existing gateway entries." ;
@@ -4655,6 +4679,18 @@ cc:doc_gateway_no_non_claude_model_route a cc:SecurityBoundary ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cli_cmd_gateway ;
     cc:source "https://code.claude.com/docs/en/gateways.md" .
+
+cc:doc_gateway_org_telemetry_content_nonstorage_boundary a cc:SecurityBoundary ;
+    rdfs:label "网关组织遥测：提示词与补全内容不落库边界" ;
+    rdfs:comment "网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。" ;
+    cc:attribute_boundary "记录公开遥测字段类别、内容不落库声明与目的地选择边界；不推断日志内部结构、保留策略实现或模型内部处理过程。" ;
+    cc:attribute_concept "Gateway organization telemetry prompt and completion content non-storage boundary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "边界适用于 Claude apps 网关服务与其组织遥测收集口径。",
+        "遥测内容不落库边界挂到网关 OTLP 目的地配置节点。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway,
+        cc:doc_gateway_telemetry_forward_to_destination ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway.md" .
 
 cc:doc_gateway_provider_base_url_env_mapping a cc:Protocol ;
     rdfs:label "LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量" ;
@@ -37201,6 +37237,18 @@ cc:doc_desktop_app_quickstart a cc:Surface ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-quickstart.md" .
 
+cc:doc_desktop_code_tab_surface a cc:Surface ;
+    rdfs:label "Claude Desktop Code tab 会话界面" ;
+    rdfs:comment "官方 Desktop 文档：Claude Code 在桌面应用中位于 Code tab；每个对话是独立会话，拥有独立聊天历史与项目文件夹，侧边栏可并行列出会话。" ;
+    cc:attribute_host_app "Claude Desktop" ;
+    cc:attribute_tab "Code" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes_surface "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes_surface cc:entry_2_1_332_desktop_needs_input_background_report_status ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop" .
+
 cc:doc_directory_project_files_committed_shared_home_files_personal a cc:RepositoryArtifact ;
     rdfs:label "Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects" ;
     rdfs:comment "Official .claude directory documentation: project-level configuration lives in the repository and is committed to Git to share with teammates. Files under the home-directory ~/.claude path are personal configuration applied across all projects; CLAUDE_CONFIG_DIR changes the effective home-configuration root, and the boundary records file location/ownership, not source code or an open-source license." ;
@@ -48555,17 +48603,6 @@ cc:doc_feature_skill_subagent_composition a cc:Skill ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
-    rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
-    rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
-    cc:attribute_boundary "记录公开目的地配置、信号开关、URL 与回环边界；不收录采集器内部模型、私有遥测字段、未公开导出算法或任何凭证值。" ;
-    cc:attribute_concept "gateway telemetry forward_to OTLP destination configuration" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:gateway_google_otlp_auth ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
-        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
-
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
     rdfs:comment "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。" ;
@@ -49708,6 +49745,17 @@ cc:doc_feature_context_cost_tradeoff a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
+    rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
+    rdfs:comment "官方网关配置：`telemetry.forward_to` 列出 OTLP 导出目的地，每项含 URL、`headers` 认证头，以及独立的 `metrics`、`logs`、`traces` 开关；默认仅 metrics。目的地 URL 必须使用 HTTPS，唯一例外是网关本机回环采集器，且回环导出受 SSRF 守卫与 `CLAUDE_GATEWAY_ALLOW_LOOPBACK=1` 约束。网关逐目的地转发 OTLP 信号，不缓冲、不重试或持久化遥测；日志和追踪的敏感度高于聚合指标。" ;
+    cc:attribute_boundary "记录公开目的地配置、信号开关、URL 与回环边界；不收录采集器内部模型、私有遥测字段、未公开导出算法或任何凭证值。" ;
+    cc:attribute_concept "gateway telemetry forward_to OTLP destination configuration" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:gateway_google_otlp_auth ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
+        "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
 cc:doc_ghes_feature_support_matrix a cc:CIIntegration ;
     rdfs:label "GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported" ;
@@ -51870,22 +51918,6 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
 
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion .
-
 cc:doc_otel_signal_exporters a cc:Capability ;
     rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
     rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
@@ -52245,6 +52277,22 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
 
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion .
+
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
     rdfs:comment "Python 包装层可按 MIT 评估；仓库捆绑或调用的 Claude Code 二进制仍为专有。" ;
@@ -52467,28 +52515,6 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
-cc:claude_code_action a cc:CIIntegration ;
-    rdfs:label "anthropics/claude-code-action" ;
-    rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
-    cc:attribute_auth_modes "['Anthropic API Key', 'Claude OAuth Token', 'Bedrock', 'Vertex AI', 'Microsoft Foundry', 'OIDC federation']" ;
-    cc:attribute_permissions "['Contents read/write', 'Issues read/write', 'Pull Requests read/write']" ;
-    cc:licenseStatus "mit-verify-repo-license" ;
-    cc:note_connects_via "" ;
-    cc:note_constrained_by "" ;
-    cc:note_delegates_to "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_network,
-        cc:boundary_permission_sandbox ;
-    cc:rel_delegates_to cc:claude_code_cli ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:ci_gitlab_pipeline,
-        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
-        cc:repo_claude_code ;
-    cc:source "https://code.claude.com/docs/en/github-actions",
-        "https://context7.com/anthropics/claude-code-action" .
-
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -52532,6 +52558,28 @@ cc:bg_session a cc:Session ;
     cc:attribute_surface "terminal/IDE/desktop/web" ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:claude_code_action a cc:CIIntegration ;
+    rdfs:label "anthropics/claude-code-action" ;
+    rdfs:comment "GitHub Actions 集成：响应 @claude、Issue/PR 自动化、定时维护与代码审查辅助。" ;
+    cc:attribute_auth_modes "['Anthropic API Key', 'Claude OAuth Token', 'Bedrock', 'Vertex AI', 'Microsoft Foundry', 'OIDC federation']" ;
+    cc:attribute_permissions "['Contents read/write', 'Issues read/write', 'Pull Requests read/write']" ;
+    cc:licenseStatus "mit-verify-repo-license" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "" ;
+    cc:note_delegates_to "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_network,
+        cc:boundary_permission_sandbox ;
+    cc:rel_delegates_to cc:claude_code_cli ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:ci_gitlab_pipeline,
+        cc:doc_llm_gateway_rollout_prerequisite_https_address_provider_credential,
+        cc:repo_claude_code ;
+    cc:source "https://code.claude.com/docs/en/github-actions",
+        "https://context7.com/anthropics/claude-code-action" .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
@@ -52774,15 +52822,6 @@ cc:skill_workflow a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:boundary_network a cc:SecurityBoundary ;
-    rdfs:label "网络与外部服务边界" ;
-    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
-    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
-
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -52806,6 +52845,15 @@ cc:tool_workflow a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
+
+cc:boundary_network a cc:SecurityBoundary ;
+    rdfs:label "网络与外部服务边界" ;
+    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
+    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -54228,6 +54276,7 @@ cc:Surface a owl:Class ;
         cc:doc_deep_link_vscode_editor_tab_handler,
         cc:doc_desktop_app_quickstart,
         cc:doc_desktop_code_tab_surface,
+        cc:doc_gateway_desktop_mdm_bootstrap_url,
         cc:doc_jetbrains_diff_viewer_setting,
         cc:doc_jetbrains_selection_context_sharing,
         cc:doc_keybindings_bindings_array_context_actions,
@@ -55966,8 +56015,11 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_error_image_resize_failure_decode_boundary,
         cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
         cc:doc_footer_badge_link_constraints,
+        cc:doc_gateway_ci_unattended_no_service_token_boundary,
+        cc:doc_gateway_client_tls_fingerprint_pin,
         cc:doc_gateway_developer_credential_per_dev,
         cc:doc_gateway_no_non_claude_model_route,
+        cc:doc_gateway_org_telemetry_content_nonstorage_boundary,
         cc:doc_gateway_provider_credential_shared_org,
         cc:doc_gateway_subscription_separate_configuration_boundary,
         cc:doc_ghes_marketplace_credential_surface_boundary,

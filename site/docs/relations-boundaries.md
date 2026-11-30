@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5271** 个实例、**10784** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5275** 个实例、**10792** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2983,6 +2983,9 @@
 | security_gateway_device_user_code_brute_force_resistance | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | official-public-docs-derived | Official Claude apps gateway deployment documentation: the RFC 8628 device-grant user code is an 8-character code from a 20-character alphabet (20^8 combinations) and expires after 10 minutes. The gateway applies per-IP rate limits to device-grant endpoints; the limits cover the sign-in flow only, not inference. This entry records the public brute-force resistance boundary alongside the existing gateway service and PostgreSQL device-grant/rate-limit store. |
 | boundary_qwen_code_channel_pairing | Qwen Code 频道配对与白名单边界 | boundary-or-capability-derived | senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。 |
 | boundary_cloud_bundle_sensitive_file_uncommitted_exclusion | 云会话打包上传敏感文件未提交改动排除边界 | official-doc-derived | macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。 |
+| doc_gateway_client_tls_fingerprint_pin | CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | official-public-docs-derived | CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。 |
+| doc_gateway_org_telemetry_content_nonstorage_boundary | 网关组织遥测：提示词与补全内容不落库边界 | official-public-docs-derived | 网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。 |
+| doc_gateway_ci_unattended_no_service_token_boundary | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
 
 ## 模型与托管服务
 
@@ -4466,6 +4469,7 @@
 | surface_adk_web_interface | ADK web interface browser development surface | official-documentation-capability | The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment. |
 | surface_openai_chatkit | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | organization-agent-platform-entry-verify-terms | ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。 |
 | doc_statusline_agent_type_payload_field | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | official-public-docs-derived | Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only. |
+| doc_gateway_desktop_mdm_bootstrap_url | `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | official-public-docs-derived | 官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。 |
 
 ## Tool
 
@@ -15595,6 +15599,14 @@
 | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | 集成 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | agentType is a subagentStatusLine field delivered through the statusline stdin JSON payload |
 | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | --mcp-config MCP 配置输入标志 | validation errors apply to servers supplied through --mcp-config |
 | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn | mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling |
+| `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方 Claude apps gateway 文档：Desktop MDM 引导端点接入自托管网关。 |
+| `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | 集成 | Claude Desktop Code tab 会话界面 | 官方 Desktop Code tab 接入面与网关引导配置对应。 |
+| CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：客户端证书指纹钉扎属于网关连接安全边界。 |
+| CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | 受边界约束 | 网络与外部服务边界 | 证书钉扎与代理例外受网络和外部服务边界约束。 |
+| 网关组织遥测：提示词与补全内容不落库边界 | 集成 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 遥测内容不落库边界挂到网关 OTLP 目的地配置节点。 |
+| 网关组织遥测：提示词与补全内容不落库边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 边界适用于 Claude apps 网关服务与其组织遥测收集口径。 |
+| 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：无人值守流水线认证限制作用于网关登录流程。 |
+| 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 受边界约束 | anthropics/claude-code-action | GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。 |
 
 ## 边界规则
 

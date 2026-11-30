@@ -5312,6 +5312,12 @@
 | repo_openai_codex_security | 仓库与分发制品 | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | apache-2.0-verify-repository-license | Codex Security 官方源码仓库，承载 CLI、TypeScript SDK、安全工作流文档、扫描/发现状态存储与 GitHub Action 自动化；仓库源码许可证为 Apache License 2.0。 |
 | tool_openai_mcp_tunnel_client | 工具 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | apache-2.0-verify-repository-license | 客户侧运行的 Secure MCP Tunnel 客户端，部署在私有或 localhost MCP 服务器旁边；经 OpenAI 托管的 MCP 隧道端点连接 ChatGPT、Codex、Responses API 与 AgentKit，使 MCP 服务器不暴露到公网。仓库同时提供可嵌入 Go 进程的 Go SDK。 |
 | repo_openai_mcp_tunnel_client | 仓库与分发制品 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | apache-2.0-verify-repository-license | Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。 |
+| doc_statusline_agent_type_payload_field | 交互形态 | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | official-public-docs-derived | Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only. |
+| cap_headless_mcp_config_validation_errors | 能力项 | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | official-public-docs-derived | Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state. |
+| doc_gateway_desktop_mdm_bootstrap_url | 交互形态 | `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | official-public-docs-derived | 官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。 |
+| doc_gateway_client_tls_fingerprint_pin | 安全与许可边界 | CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | official-public-docs-derived | CLI 首次连接网关时读取 TLS 叶子证书指纹，并按主机名钉扎；登录、静默会话刷新和托管设置获取时会再次校验该钉扎，推理请求本身使用标准 TLS 校验而不使用该钉扎。经 HTTPS 代理路由的请求会跳过钉扎检查；官方建议把网关主机加入 `NO_PROXY` 以保持直连。管理员可在网关 URL 旁公布预期 SHA-256 指纹供开发者核对。 |
+| doc_gateway_org_telemetry_content_nonstorage_boundary | 安全与许可边界 | 网关组织遥测：提示词与补全内容不落库边界 | official-public-docs-derived | 网关使用遥测向组织采集器发送开发者身份、token 计数、模型与延迟；网关不记录或存储提示词或补全内容。更丰富的日志和追踪可能包含命令与文件路径，是否采集属于组织按目的地作出的选择。该边界挂到网关遥测目的地配置之后，区分聚合遥测与内容留存。 |
+| doc_gateway_ci_unattended_no_service_token_boundary | 安全与许可边界 | 网关无人值守流水线：无服务令牌、浏览器设备流边界 | official-public-docs-derived | 网关不为无人值守流水线提供服务令牌流程；网关登录始终运行浏览器设备流，因此没有开发者批准登录的 CI 作业无法通过网关认证。此类作业应直接面向模型提供商配置；`forceLoginMethod` 与 `forceLoginGatewayUrl` 部署到开发者机器，不要留在 CI Runner 上。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16098,6 +16104,17 @@
 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 集成 | Model Context Protocol (MCP) | 隧道客户端围绕 MCP 传输连接私有或本地 MCP 服务器。 |
 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 由公开文档说明 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 隧道 CLI、Go SDK 与协议队列由官方仓库 README 记录。 |
 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 实现 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 官方仓库实现 Secure MCP Tunnel 客户侧工具。 |
+| Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | 集成 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | agentType is a subagentStatusLine field delivered through the statusline stdin JSON payload |
+| Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | --mcp-config MCP 配置输入标志 | validation errors apply to servers supplied through --mcp-config |
+| Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn | mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling |
+| `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方 Claude apps gateway 文档：Desktop MDM 引导端点接入自托管网关。 |
+| `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | 集成 | Claude Desktop Code tab 会话界面 | 官方 Desktop Code tab 接入面与网关引导配置对应。 |
+| CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：客户端证书指纹钉扎属于网关连接安全边界。 |
+| CLI 网关 TLS 叶子证书指纹与主机名钉扎边界 | 受边界约束 | 网络与外部服务边界 | 证书钉扎与代理例外受网络和外部服务边界约束。 |
+| 网关组织遥测：提示词与补全内容不落库边界 | 集成 | `telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关 | 遥测内容不落库边界挂到网关 OTLP 目的地配置节点。 |
+| 网关组织遥测：提示词与补全内容不落库边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 边界适用于 Claude apps 网关服务与其组织遥测收集口径。 |
+| 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 官方网关文档：无人值守流水线认证限制作用于网关登录流程。 |
+| 网关无人值守流水线：无服务令牌、浏览器设备流边界 | 受边界约束 | anthropics/claude-code-action | GitHub Action / CI Runner 场景不得假定存在网关服务令牌认证。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
