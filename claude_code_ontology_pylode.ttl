@@ -586,6 +586,21 @@ cc:cap_gemini_telemetry a cc:Capability ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
+cc:cap_headless_mcp_config_validation_errors a cc:Capability ;
+    rdfs:label "Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries" ;
+    rdfs:comment "Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state." ;
+    cc:attribute_concept "headless-mcp-config-validation-errors" ;
+    cc:attribute_config_flag "--mcp-config" ;
+    cc:attribute_init_event "stream-json" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling",
+        "validation errors apply to servers supplied through --mcp-config" ;
+    cc:rel_integrates_with cc:cli_flag_mcp_config,
+        cc:entry_2_1_332_input_format_stream_json_mcp_startup_wait ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference/" .
+
 cc:cap_heapdump_native_js_classification a cc:Capability ;
     rdfs:label "/heapdump 摘要区分 JS 堆快照与原生内存" ;
     rdfs:comment "Heapdump summary no longer reports native memory when memory resides in the JS heap snapshot." ;
@@ -1626,15 +1641,6 @@ cc:cli_flag_keep_workers a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
-
-cc:cli_flag_mcp_config a cc:Protocol ;
-    rdfs:label "--mcp-config MCP 配置输入标志" ;
-    rdfs:comment "从 JSON 文件或字符串加载 MCP 服务器；首轮前等待待连接服务器，最长为 MCP_TIMEOUT，缓存工具列表的服务器可跳过等待。" ;
-    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:mcp_protocol ;
-    cc:source "https://code.claude.com/docs/en/cli-reference/" .
 
 cc:cli_flag_metadata a cc:Capability ;
     rdfs:label "--metadata" ;
@@ -10478,6 +10484,18 @@ cc:doc_slack_routing_mode_code_only_code_chat a cc:Capability ;
     cc:rel_integrates_with cc:chan_claude_slack ;
     cc:source "https://code.claude.com/docs/en/slack" .
 
+cc:doc_statusline_agent_type_payload_field a cc:Surface ;
+    rdfs:label "Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON" ;
+    rdfs:comment "Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only." ;
+    cc:attribute_concept "statusline-subagent-type-field" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_payload "subagentStatusLine.agentType" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "agentType is a subagentStatusLine field delivered through the statusline stdin JSON payload" ;
+    cc:rel_integrates_with cc:doc_statusline_available_json_fields ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/statusline" .
+
 cc:doc_statusline_disable_clear_setting_field a cc:Surface ;
     rdfs:label "Status line disable: /statusline delete/clear/remove it or remove statusLine from settings.json" ;
     rdfs:comment "Official statusline documentation: to remove the configured status bar, run /statusline with a delete, clear, or remove-it request; alternatively manually delete the statusLine field from settings.json. Boundary: this records the local removal path only. Managed-settings statusLine values, workspace trust, disableAllHooks and allowManagedHooksOnly remain separate managed-policy boundaries and are not relaxed by deleting a local field." ;
@@ -19106,17 +19124,6 @@ cc:entry_2_1_332_improved_context_shorter_output_in_fullscreen_so_the_total_is_l
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_auto_mode_default_start ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:entry_2_1_332_input_format_stream_json_mcp_startup_wait a cc:Session ;
-    rdfs:label "stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn" ;
-    rdfs:comment "Official changelog: in --input-format stream-json sessions, the first turn no longer waits up to two seconds for still-connecting MCP servers whose tools tool search defers; those tools arrive on a later turn. The entry hangs off the existing script/session JSON anchor and records the startup wait change." ;
-    cc:attribute_concept "stream-json-deferred-mcp-startup" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_version "2.1.332" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_goal_noninteractive_loop_boundary ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_install_github_app_esc_rework_ticks_workflow a cc:Capability ;
@@ -36273,6 +36280,15 @@ cc:cli_cmd_respawn a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_attach,
         cc:doc_agent_view_respawn_restart_saved_conversation .
 
+cc:cli_flag_mcp_config a cc:Protocol ;
+    rdfs:label "--mcp-config MCP 配置输入标志" ;
+    rdfs:comment "从 JSON 文件或字符串加载 MCP 服务器；首轮前等待待连接服务器，最长为 MCP_TIMEOUT，缓存工具列表的服务器可跳过等待。" ;
+    cc:attribute_documentation_source "https://code.claude.com/docs/en/cli-reference/" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/cli-reference/" .
+
 cc:cli_safe_mode a cc:Capability ;
     rdfs:label "--safe-mode 全自定义禁用排障模式" ;
     rdfs:comment "禁用 CLAUDE.md、技能、插件、钩子、MCP、自定义命令/代理、输出样式、工作流、主题、键位、状态栏、LSP、auto memory；认证、模型选择、内置工具与权限正常；与 --bare 区别：托管策略钩子/状态栏等仍按策略生效" ;
@@ -39949,16 +39965,6 @@ cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md",
         "https://code.claude.com/docs/en/skills.md" .
 
-cc:doc_statusline_available_json_fields a cc:Surface ;
-    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
-    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
-    cc:attribute_concept "statusline available JSON fields" ;
-    cc:attribute_source_page "statusline" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
-    cc:source "https://code.claude.com/docs/en/statusline" .
-
 cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
     rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
     rdfs:comment "官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。" ;
@@ -40786,6 +40792,17 @@ cc:entry_2_1_332_hook_output_infinite_memory_freeze_fix a cc:HookEvent ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_permission ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_332_input_format_stream_json_mcp_startup_wait a cc:Session ;
+    rdfs:label "stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn" ;
+    rdfs:comment "Official changelog: in --input-format stream-json sessions, the first turn no longer waits up to two seconds for still-connecting MCP servers whose tools tool search defers; those tools arrive on a later turn. The entry hangs off the existing script/session JSON anchor and records the startup wait change." ;
+    cc:attribute_concept "stream-json-deferred-mcp-startup" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_goal_noninteractive_loop_boundary ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_332_install_github_app_esc_back_workflow_tick a cc:Tool ;
@@ -46791,6 +46808,16 @@ cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
+
+cc:doc_statusline_available_json_fields a cc:Surface ;
+    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
+    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
+    cc:attribute_concept "statusline available JSON fields" ;
+    cc:attribute_source_page "statusline" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_mcp_trust_boundary a cc:PermissionBoundary ;
     rdfs:label "子代理 mcpServers 内联 MCP 服务器目录信任要求" ;
@@ -54212,6 +54239,7 @@ cc:Surface a owl:Class ;
         cc:doc_rc_member_enrollment_first_use_flow,
         cc:doc_sdk_session_store_delete_session_operation,
         cc:doc_setting_worktree_desktop_location,
+        cc:doc_statusline_agent_type_payload_field,
         cc:doc_statusline_available_json_fields,
         cc:doc_statusline_config_fields_padding_refresh_hide_vim,
         cc:doc_statusline_disable_clear_setting_field,
@@ -56323,6 +56351,7 @@ cc:Capability a owl:Class ;
         cc:cap_gemini_thinking,
         cc:cap_gemini_token_caching,
         cc:cap_git_workflow,
+        cc:cap_headless_mcp_config_validation_errors,
         cc:cap_heapdump_native_js_classification,
         cc:cap_help_sandbox_tab_list_key_navigation,
         cc:cap_hook_mcp_detail_narrow_value_wrap,

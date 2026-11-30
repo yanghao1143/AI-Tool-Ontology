@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5269** 个实例、**10781** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5271** 个实例、**10784** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2577,6 +2577,7 @@
 | cap_adk_live_voice_architectures | ADK Live voice architecture: speech-to-speech and cascade | official-documentation-capability | ADK Live 提供两种语音架构：Speech-to-speech 由单一原生音频模型经 Gemini Live API 端到端处理语音输入、推理与输出；Cascade 顺序串联 STT、文本推理 LLM 与 TTS，便于在合成前检查或修改文本。两种架构复用同一 ADK 运行时的会话循环、请求队列、事件流、工具、回调与工作流。 |
 | cap_qwen_code_channel_session_scope | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
 | cap_adk_visual_builder | ADK Visual Builder graphical agent and workflow authoring environment | official-documentation-capability | The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments. |
+| cap_headless_mcp_config_validation_errors | Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | official-public-docs-derived | Official changelog adds mcp_server_errors to the headless stream-json init event, listing --mcp-config entries skipped by configuration validation; terminal runs print a startup warning. The entry records the startup diagnostic boundary and does not encode server credentials or internal connection state. |
 
 ## 安全与许可边界
 
@@ -4464,6 +4465,7 @@
 | doc_web_cloud_prefill_query_parameters | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | official-public-document | 官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。 |
 | surface_adk_web_interface | ADK web interface browser development surface | official-documentation-capability | The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment. |
 | surface_openai_chatkit | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | organization-agent-platform-entry-verify-terms | ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。 |
+| doc_statusline_agent_type_payload_field | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | official-public-docs-derived | Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only. |
 
 ## Tool
 
@@ -15590,6 +15592,9 @@
 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 集成 | Model Context Protocol (MCP) | 隧道客户端围绕 MCP 传输连接私有或本地 MCP 服务器。 |
 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | documented_by | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 隧道 CLI、Go SDK 与协议队列由官方仓库 README 记录。 |
 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 实现 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 官方仓库实现 Secure MCP Tunnel 客户侧工具。 |
+| Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | 集成 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | agentType is a subagentStatusLine field delivered through the statusline stdin JSON payload |
+| Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | --mcp-config MCP 配置输入标志 | validation errors apply to servers supplied through --mcp-config |
+| Headless stream-json init mcp_server_errors: skipped invalid --mcp-config entries | 集成 | stream-json startup: the first turn no longer waits up to 2s for MCP servers deferred by tool search; their tools arrive on a later turn | mcp_server_errors appear in headless stream-json startup alongside deferred MCP startup handling |
 
 ## 边界规则
 
