@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5362** 个实例、**10978** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5364** 个实例、**10983** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3187,6 +3187,7 @@
 | model_qwen38_flash_next_open_weights | Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model | open-weight-model-verify-license-per-model-card | Qwen3.8-Flash-Next 是 QwenLM 开放权重的多模态 MoE 模型，作为 Qwen4 架构的早期预览；官方材料记录其 125B 主模型、51B N-gram 嵌入与每 token 6B 激活参数，采用 GDN + QSA 混合注意力、门控残差、N-gram 嵌入与 Muon 优化器相关设计。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。 |
 | model_qwen_agentworld_open_weights | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model | open-weight-apache-2.0 | Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。 |
 | model_qwen_deep_research | Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。 |
+| model_openai_sora_video | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | proprietary-cloud-model-service | Sora 2 视频生成模型族覆盖提示词生视频、参考图引导、视频续接与定向编辑；公开模型变体为 sora-2 与 sora-2-pro。官方帮助中心记录 Sora Web/App 体验于 2026-04-26 停用，Sora API 于 2026-09-24 停用；该条目作为已停用历史生态记录，不代表当前可调用服务。 |
 
 ## 仓库/分发制品
 
@@ -15873,6 +15874,11 @@
 | Gemini API official Skill pack collection | documented_by | google-gemini/gemini-skills official GitHub repository | The skill pack collection is documented and anchored by its official source repository README and LICENSE. |
 | class:RepositoryArtifact | 归类为 | google/adk-docs official ADK documentation source repository | TBox class membership; official ADK documentation source repository. |
 | google/adk-docs official ADK documentation source repository | documented_by | Google Agent Development Kit (ADK) | The ADK documentation repository anchors the existing ADK framework documentation entry. |
+| class:ModelService | 归类为 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） |  |
+| OpenAI | 提供 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | OpenAI 历史上提供 Sora 2 托管视频生成模型族；服务已按官方日期停用。 |
+| class:APISurface | 归类为 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） |  |
+| OpenAI | 提供 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | OpenAI 历史上提供 Videos API 接入面；接口已于 2026-09-24 停用。 |
+| OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | 集成 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | Videos API 由 Sora 2 托管视频模型族完成渲染；接口面与模型权重授权分开标注。 |
 
 ## 边界规则
 

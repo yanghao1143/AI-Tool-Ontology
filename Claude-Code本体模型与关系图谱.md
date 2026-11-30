@@ -5405,6 +5405,8 @@
 | repo_gemini_skills_github | 仓库与分发制品 | google-gemini/gemini-skills official GitHub repository | apache-2.0-open-source-repository-verify-license | Official public GitHub organization repository containing reusable Gemini API, SDK and model-interaction skill packs. The README lists Gemini API development, Gemini API CLI, Live API and Omni Flash skills and describes installation into supported coding assistants; the root LICENSE identifies Apache-2.0. The README's unsupported-project disclaimer does not change the public repository Apache license record. |
 | repo_adk_docs_github | 仓库与分发制品 | google/adk-docs official ADK documentation source repository | apache-2.0-open-source-repository-verify-license | Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance. |
 | skill_gemini_api_skills | 技能 | Gemini API official Skill pack collection | apache-2.0-open-source-repository-verify-license | Collection of official public skill packs for Gemini API, SDK and model/agent interactions. The repository README groups skills for API application development, shell-based Gemini API CLI use, bidirectional Live API applications and Omni Flash video generation; the corresponding source repository carries the Apache-2.0 license record. |
+| model_openai_sora_video | 模型服务 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | proprietary-cloud-model-service | Sora 2 视频生成模型族覆盖提示词生视频、参考图引导、视频续接与定向编辑；公开模型变体为 sora-2 与 sora-2-pro。官方帮助中心记录 Sora Web/App 体验于 2026-04-26 停用，Sora API 于 2026-09-24 停用；该条目作为已停用历史生态记录，不代表当前可调用服务。 |
+| api_openai_videos | 接入面 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | proprietary-cloud-api-surface | Videos API 通过异步任务创建、查询与下载 Sora 视频：POST /v1/videos 启动渲染，GET /v1/videos/{video_id} 查询状态，GET /v1/videos/{video_id}/content 获取 MP4，/v1/videos/edits 承载定向编辑；任务可轮询或通过 webhook 通知。官方记录该 API 已于 2026-09-24 停用，条目仅作历史接口面记录。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16388,6 +16390,11 @@
 | Gemini API official Skill pack collection | 由公开文档说明 | google-gemini/gemini-skills official GitHub repository | The skill pack collection is documented and anchored by its official source repository README and LICENSE. |
 | class:RepositoryArtifact | 归类为 | google/adk-docs official ADK documentation source repository | TBox class membership; official ADK documentation source repository. |
 | google/adk-docs official ADK documentation source repository | 由公开文档说明 | Google Agent Development Kit (ADK) | The ADK documentation repository anchors the existing ADK framework documentation entry. |
+| class:ModelService | 归类为 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） |  |
+| OpenAI | 提供 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | OpenAI 历史上提供 Sora 2 托管视频生成模型族；服务已按官方日期停用。 |
+| class:APISurface | 归类为 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） |  |
+| OpenAI | 提供 | OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | OpenAI 历史上提供 Videos API 接入面；接口已于 2026-09-24 停用。 |
+| OpenAI Videos API（Sora 视频生成 / 编辑异步任务接入面，已停用） | 集成 | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | Videos API 由 Sora 2 托管视频模型族完成渲染；接口面与模型权重授权分开标注。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
