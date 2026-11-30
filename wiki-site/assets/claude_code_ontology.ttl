@@ -26615,6 +26615,41 @@
     rdfs:comment "OpenAI 官方 Terraform Provider 源码仓库，用基础设施即代码管理 OpenAI 管理 API 的组织资源（项目、用户、组、角色、服务账号、证书、速率限制与支出告警）、项目级 Webhook 端点与事件类型、Codex 工作区身份提供者与联合规则，以及面向 ChatGPT 工作区或 API 组织的租户级共享身份提供者与规则；Webhook 管理在 README 中标注为 beta。" ;
     :licenseStatus "apache-2.0-verify-repository-license" .
 
+:model_qwen_deep_research a :ModelService ;
+    rdfs:label "Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:doc_mcp_websocket_install_option a :Protocol ;
+    rdfs:label "MCP remote WebSocket server installation option (Option 4)" ;
+    rdfs:comment "Official MCP documentation: WebSocket servers hold a persistent bidirectional connection suited to remote MCP servers that push events unprompted; HTTP is preferred for request-only servers because HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither. Entry records the transport-selection boundary and excludes server credentials." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_env_var_expansion a :Capability ;
+    rdfs:label "Environment variable expansion in .mcp.json server entries" ;
+    rdfs:comment "Official MCP documentation: Claude Code expands environment variables in .mcp.json command, args, env, url, and headers values using ${VAR} and ${VAR:-default}; the entry records expansion scope, unset/default and empty-string handling boundary, and excludes credential values or secrets. Team-shared configuration remains subject to project approval." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_dynamic_auth_headers_helper a :Capability ;
+    rdfs:label "MCP dynamic headers helper (headersHelper) custom authentication" ;
+    rdfs:comment "Official MCP documentation: a headersHelper command can supply dynamic request headers for MCP server authentication; the entry records helper execution context, readable-variable and folder-trust boundary, and separation from static Authorization headers. It does not record helper source code, token material, or internal credential rotation." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_connector_session_reach a :Protocol ;
+    rdfs:label "How claude.ai connectors reach Claude Code by session type" ;
+    rdfs:comment "Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_tool_result_size_override a :Capability ;
+    rdfs:label "Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars)" ;
+    rdfs:comment "Official MCP documentation: an MCP server can allow an individual tool to return results larger than the default 50,000-character persist-to-disk threshold by setting _meta[\"anthropic/maxResultSizeChars\"] in the tools/list response entry. The entry records the per-tool metadata boundary and leaves server-side result content out of scope." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mcp_idempotent_readonly_tool_annotations a :Capability ;
+    rdfs:label "MCP idempotentHint and readOnlyHint tool annotations" ;
+    rdfs:comment "Official MCP documentation: a tools/list entry can mark idempotentHint true for a state-changing tool safe to repeat with the same arguments, and readOnlyHint true for a tool that changes nothing; read-only calls may run in parallel. The entry records annotation semantics and approval/repeat boundary, not server implementation internals." ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -59077,3 +59112,30 @@
 
 :product_openai_agents_sdk :integrates_with :sdk_openai_guardrails_typescript ;
     :relationNote "" .
+
+:vendor_alibaba :offers :model_qwen_deep_research ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Deep Research 模型服务。" .
+
+:model_qwen_series :integrates_with :model_qwen_deep_research ;
+    :relationNote "Deep Research 作为 DashScope / Model Studio 托管模型接入 Qwen 模型服务通道。" .
+
+:model_qwen_deep_research :exposes_surface :api_dashscope_native_http ;
+    :relationNote "研究调用经 DashScope 原生文本生成 HTTP 端点发起；官方文档说明该模型不支持 OpenAI 兼容 API。" .
+
+:doc_mcp_websocket_install_option :connects_via :mcp_transport_http_sse_ws ;
+    :relationNote "WebSocket install option connects through the shared remote MCP transport" .
+
+:doc_mcp_env_var_expansion :integrates_with :mcp_scope_project_file ;
+    :relationNote "Variable expansion applies to the project .mcp.json server configuration file" .
+
+:doc_mcp_dynamic_auth_headers_helper :integrates_with :mcp_oauth_signin ;
+    :relationNote "Dynamic headers helper supplements the MCP authentication flow" .
+
+:doc_mcp_connector_session_reach :integrates_with :glossary_account_connector ;
+    :relationNote "Session reach describes how account connectors arrive in Claude Code" .
+
+:doc_mcp_tool_result_size_override :integrates_with :doc_mcp_tool_call_timeout ;
+    :relationNote "Result-size override sits beside per-tool MCP call timeout configuration" .
+
+:doc_mcp_idempotent_readonly_tool_annotations :integrates_with :mcp_protocol ;
+    :relationNote "Tool annotations are declared in the MCP tools/list entry" .

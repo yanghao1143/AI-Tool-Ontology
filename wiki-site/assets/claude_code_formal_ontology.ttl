@@ -5700,6 +5700,17 @@ cc:doc_mcp_config_scope_name_conflict_warning a cc:Capability ;
     cc:rel_integrates_with cc:doc_mcp_project_server_trust_approvals ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
+cc:doc_mcp_connector_session_reach a cc:Protocol ;
+    rdfs:label "How claude.ai connectors reach Claude Code by session type" ;
+    rdfs:comment "Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync." ;
+    cc:attribute_concept "mcp-connector-session-reach" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "Session reach describes how account connectors arrive in Claude Code" ;
+    cc:rel_integrates_with cc:glossary_account_connector ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_mcp_declared_elicitation_form_url_modes a cc:Capability ;
     rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
     rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
@@ -5725,6 +5736,28 @@ cc:doc_mcp_desktop_config_import_cli a cc:Capability ;
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp-quickstart" .
 
+cc:doc_mcp_dynamic_auth_headers_helper a cc:Capability ;
+    rdfs:label "MCP dynamic headers helper (headersHelper) custom authentication" ;
+    rdfs:comment "Official MCP documentation: a headersHelper command can supply dynamic request headers for MCP server authentication; the entry records helper execution context, readable-variable and folder-trust boundary, and separation from static Authorization headers. It does not record helper source code, token material, or internal credential rotation." ;
+    cc:attribute_concept "mcp-dynamic-auth-headers-helper" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "Dynamic headers helper supplements the MCP authentication flow" ;
+    cc:rel_integrates_with cc:mcp_oauth_signin ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_env_var_expansion a cc:Capability ;
+    rdfs:label "Environment variable expansion in .mcp.json server entries" ;
+    rdfs:comment "Official MCP documentation: Claude Code expands environment variables in .mcp.json command, args, env, url, and headers values using ${VAR} and ${VAR:-default}; the entry records expansion scope, unset/default and empty-string handling boundary, and excludes credential values or secrets. Team-shared configuration remains subject to project approval." ;
+    cc:attribute_concept "mcp-mcp-json-env-expansion" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "Variable expansion applies to the project .mcp.json server configuration file" ;
+    cc:rel_integrates_with cc:mcp_scope_project_file ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_mcp_get_server_details_command a cc:Tool ;
     rdfs:label "claude mcp get: details for one configured MCP server" ;
     rdfs:comment "The get command returns details for a named server. Detail output redacts credential-like text and omits the expanded server URL when it can carry secrets." ;
@@ -5732,6 +5765,17 @@ cc:doc_mcp_get_server_details_command a cc:Tool ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mcp_connection_status ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_idempotent_readonly_tool_annotations a cc:Capability ;
+    rdfs:label "MCP idempotentHint and readOnlyHint tool annotations" ;
+    rdfs:comment "Official MCP documentation: a tools/list entry can mark idempotentHint true for a state-changing tool safe to repeat with the same arguments, and readOnlyHint true for a tool that changes nothing; read-only calls may run in parallel. The entry records annotation semantics and approval/repeat boundary, not server implementation internals." ;
+    cc:attribute_concept "mcp-idempotent-readonly-annotations" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "Tool annotations are declared in the MCP tools/list entry" ;
+    cc:rel_integrates_with cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_mcp_list_changed_notification_reconnect a cc:Protocol ;
@@ -5962,14 +6006,26 @@ cc:doc_mcp_task_stop_follow_cancel_boundary a cc:Session ;
     cc:rel_constrained_by cc:doc_mcp_server_task_extension ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
-    rdfs:label "MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT）" ;
-    rdfs:comment "MCP 服务器条目 timeout 字段为单次工具调用的硬墙钟上限，服务器进度通知不延长该上限；全局 MCP_TOOL_TIMEOUT 作为兜底；低于 1000 毫秒的值忽略并回退全局设置。" ;
-    cc:attribute_area "mcp-permission" ;
-    cc:attribute_doc_concept "tool-call-timeout" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
+cc:doc_mcp_tool_result_size_override a cc:Capability ;
+    rdfs:label "Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars)" ;
+    rdfs:comment "Official MCP documentation: an MCP server can allow an individual tool to return results larger than the default 50,000-character persist-to-disk threshold by setting _meta[\"anthropic/maxResultSizeChars\"] in the tools/list response entry. The entry records the per-tool metadata boundary and leaves server-side result content out of scope." ;
+    cc:attribute_concept "mcp-tool-result-size-override" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "Result-size override sits beside per-tool MCP call timeout configuration" ;
+    cc:rel_integrates_with cc:doc_mcp_tool_call_timeout ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_websocket_install_option a cc:Protocol ;
+    rdfs:label "MCP remote WebSocket server installation option (Option 4)" ;
+    rdfs:comment "Official MCP documentation: WebSocket servers hold a persistent bidirectional connection suited to remote MCP servers that push events unprompted; HTTP is preferred for request-only servers because HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither. Entry records the transport-selection boundary and excludes server credentials." ;
+    cc:attribute_concept "mcp-websocket-install-option" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/mcp" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_connects_via "WebSocket install option connects through the shared remote MCP transport" ;
+    cc:rel_connects_via cc:mcp_transport_http_sse_ws ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_memory_agents_md_hook_import_add_dir_difference a cc:MemoryFile ;
@@ -29753,16 +29809,6 @@ cc:github_action_trigger_phrase_separation a cc:CIIntegration ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/code-review-pull-requests" .
 
-cc:glossary_account_connector a cc:Protocol ;
-    rdfs:label "Connector: claude.ai-account MCP server shown beside locally configured servers" ;
-    rdfs:comment "Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls." ;
-    cc:attribute_area "glossary-account-connector" ;
-    cc:attribute_server_kind "MCP server" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:setting_disable_connectors ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
-
 cc:glossary_agentic_coding a cc:Capability ;
     rdfs:label "Agentic coding: AI reads files, runs commands and makes changes autonomously" ;
     rdfs:comment "术语表定义：agentic coding 是 AI 可读取文件、执行命令并自主修改代码的工作流，区别于只回复文本、需用户自行应用的聊天助手；Claude Code 因具备可行动工具而是 agentic。" ;
@@ -34544,6 +34590,7 @@ cc:vendor_alibaba a cc:Vendor ;
     cc:note_offers "",
         "AgentScope 开源多代理框架与 Runtime",
         "AgentScope-team open-source assistant product under the Alibaba Qwen/AgentScope ecosystem.",
+        "Alibaba Cloud Model Studio / Qwen 官方提供托管 Deep Research 模型服务。",
         "Alibaba Model Studio offers the official Bailian CLI.",
         "Alibaba offers the official DashScope C# client SDK",
         "Alibaba offers the official Model Studio realtime Go SDK",
@@ -34576,6 +34623,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen3guard,
         cc:model_qwen_agentworld_open_weights,
         cc:model_qwen_audio_family,
+        cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_family,
         cc:model_qwen_omni_family,
@@ -37968,6 +38016,16 @@ cc:doc_mcp_roots_list_changed_notification a cc:Protocol ;
     cc:attribute_method "notifications/roots/list_changed" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
+
+cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
+    rdfs:label "MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT）" ;
+    rdfs:comment "MCP 服务器条目 timeout 字段为单次工具调用的硬墙钟上限，服务器进度通知不延长该上限；全局 MCP_TOOL_TIMEOUT 作为兜底；低于 1000 毫秒的值忽略并回退全局设置。" ;
+    cc:attribute_area "mcp-permission" ;
+    cc:attribute_doc_concept "tool-call-timeout" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_memory_files_context_not_enforced_config a cc:MemoryContext ;
     rdfs:label "CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook" ;
@@ -42381,6 +42439,16 @@ cc:git_for_windows a cc:IntegrationArtifact ;
     cc:attribute_platform "Windows native" ;
     cc:licenseStatus "external-dependency-install-status" ;
     cc:source "https://code.claude.com/docs/en" .
+
+cc:glossary_account_connector a cc:Protocol ;
+    rdfs:label "Connector: claude.ai-account MCP server shown beside locally configured servers" ;
+    rdfs:comment "Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls." ;
+    cc:attribute_area "glossary-account-connector" ;
+    cc:attribute_server_kind "MCP server" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:setting_disable_connectors ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:glossary_agentic_harness a cc:Capability ;
     rdfs:label "Agentic harness: tools, context management and execution environment around the model" ;
@@ -47797,6 +47865,14 @@ cc:model_qwen_agentworld_open_weights a cc:ModelService ;
         "https://modelscope.cn/collections/Qwen/Qwen-AgentWorld",
         "https://qwen.ai/blog?id=qwen-agentworld" .
 
+cc:model_qwen_deep_research a cc:ModelService ;
+    rdfs:label "Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "研究调用经 DashScope 原生文本生成 HTTP 端点发起；官方文档说明该模型不支持 OpenAI 兼容 API。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-deep-research" .
+
 cc:perm_approval_save_scope a cc:PermissionMode ;
     rdfs:label "永久审批规则落盘位置与有效期" ;
     rdfs:comment "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘" ;
@@ -48485,22 +48561,6 @@ cc:adoption_champion_role a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/champion-kit" .
-
-cc:api_dashscope_native_http a cc:APISurface ;
-    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
-    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
-    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
-    cc:attribute_endpoint_family "DashScope native HTTP" ;
-    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
-    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
-    cc:attribute_transport "HTTPS REST" ;
-    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_qwen_audio_family,
-        cc:model_qwen_vl_family ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
-        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
-        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
 
 cc:api_model_studio_anthropic_compat a cc:APISurface ;
     rdfs:label "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)" ;
@@ -49293,13 +49353,6 @@ cc:mcp_plugin_naming a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle .
 
-cc:mcp_scope_project_file a cc:Capability ;
-    rdfs:label "项目级 MCP 配置 .mcp.json（团队共享与审批）" ;
-    rdfs:comment "项目根目录 .mcp.json 提交版本控制共享 MCP 配置；交互会话使用前需审批；-p、SDK、云会话与 bypassPermissions 场景跳过提示；claude mcp reset-project-choices 重置审批选择" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mcp_cli_add .
-
 cc:mcp_server_scope a cc:Protocol ;
     rdfs:label "MCP Server 注册作用域（local/project/user）与配置文件" ;
     rdfs:comment "mcp add 默认 local 配置（当前项目当前用户）；user 作用域一次注册供全部项目；项目级 .mcp.json 随仓库提交，首次见到需用户审批；审批选择可经 mcp reset-project-choices 重置" ;
@@ -49832,6 +49885,22 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:api_dashscope_native_http a cc:APISurface ;
+    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
+    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
+    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
+    cc:attribute_endpoint_family "DashScope native HTTP" ;
+    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
+    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
+    cc:attribute_transport "HTTPS REST" ;
+    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family,
+        cc:model_qwen_vl_family ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
+
 cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     rdfs:label "OpenAI API 与商业工作区默认不用于基础模型训练边界" ;
     rdfs:comment "默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。" ;
@@ -50294,12 +50363,12 @@ cc:mcp_cli_add a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mcp_protocol .
 
-cc:mcp_oauth_signin a cc:Protocol ;
-    rdfs:label "MCP OAuth 浏览器登录流程与静态 Token Header 备选" ;
-    rdfs:comment "托管服务经 /mcp 面板 Authenticate 触发浏览器 OAuth 授权；静态 Token 认证在 add 时以 --header Authorization Bearer 传入；登录失败或浏览器未打开走排查流程" ;
+cc:mcp_scope_project_file a cc:Capability ;
+    rdfs:label "项目级 MCP 配置 .mcp.json（团队共享与审批）" ;
+    rdfs:comment "项目根目录 .mcp.json 提交版本控制共享 MCP 配置；交互会话使用前需审批；-p、SDK、云会话与 bypassPermissions 场景跳过提示；claude mcp reset-project-choices 重置审批选择" ;
     cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol .
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mcp_cli_add .
 
 cc:mcp_transport_stdio a cc:Protocol ;
     rdfs:label "MCP stdio 本地进程传输" ;
@@ -50931,6 +51000,13 @@ cc:hook_session_end a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:mcp_oauth_signin a cc:Protocol ;
+    rdfs:label "MCP OAuth 浏览器登录流程与静态 Token Header 备选" ;
+    rdfs:comment "托管服务经 /mcp 面板 Authenticate 触发浏览器 OAuth 授权；静态 Token 认证在 add 时以 --header Authorization Bearer 传入；登录失败或浏览器未打开走排查流程" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol .
 
 cc:mem_agents_md a cc:MemoryFile ;
     rdfs:label "AGENTS.md 指令文件" ;
@@ -51780,6 +51856,7 @@ cc:model_qwen_series a cc:ModelService ;
         "Qwen 服务经 DashScope OpenAI 兼容 Chat Completions 面接入",
         "Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。" ;
     cc:note_integrates_with "",
+        "Deep Research 作为 DashScope / Model Studio 托管模型接入 Qwen 模型服务通道。",
         "全模态模型接入百炼模型服务体系",
         "向量/重排序服务支撑百炼模型应用的检索与 RAG",
         "语音模型家族接入百炼模型服务体系" ;
@@ -51792,6 +51869,7 @@ cc:model_qwen_series a cc:ModelService ;
         cc:surface_qwen_openai_compat_endpoint ;
     cc:rel_integrates_with cc:model_qwen3_open_weights,
         cc:model_qwen_audio_family,
+        cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_family,
         cc:model_qwen_omni_family,
@@ -51935,13 +52013,6 @@ cc:mcp_managed_config a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:mcp_transport_http_sse_ws a cc:Protocol ;
-    rdfs:label "MCP HTTP / SSE / WebSocket 远程传输" ;
-    rdfs:comment "远程端点传输：http 端点、SSE、ws(wss)；http/sse/ws 条目共享 url/headers/headersHelper/timeout/alwaysLoad 字段；ws 仅 header 认证" ;
-    cc:licenseStatus "open-standard-license-transition" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol .
-
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
     rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
@@ -52022,6 +52093,13 @@ cc:doc_worktree_parallel_isolated_sessions a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_branch ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
+
+cc:mcp_transport_http_sse_ws a cc:Protocol ;
+    rdfs:label "MCP HTTP / SSE / WebSocket 远程传输" ;
+    rdfs:comment "远程端点传输：http 端点、SSE、ws(wss)；http/sse/ws 条目共享 url/headers/headersHelper/timeout/alwaysLoad 字段；ws 仅 header 认证" ;
+    cc:licenseStatus "open-standard-license-transition" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol .
 
 cc:proto_openai_chat_completions a cc:APISurface ;
     rdfs:label "OpenAI Chat Completions Compatible Format" ;
@@ -53573,6 +53651,7 @@ cc:Protocol a owl:Class ;
         cc:doc_mcp_cached_tool_list_status,
         cc:doc_mcp_channel_push_message_capability,
         cc:doc_mcp_client_runtime_v1_v2_selection,
+        cc:doc_mcp_connector_session_reach,
         cc:doc_mcp_list_changed_notification_reconnect,
         cc:doc_mcp_local_server_entry,
         cc:doc_mcp_project_dir_server_environment,
@@ -53582,6 +53661,7 @@ cc:Protocol a owl:Class ;
         cc:doc_mcp_roots_list_changed_notification,
         cc:doc_mcp_server_scope_all_projects,
         cc:doc_mcp_task_author_capability_negotiation,
+        cc:doc_mcp_websocket_install_option,
         cc:doc_monitor_websocket_message_rules,
         cc:doc_routine_connected_connectors,
         cc:doc_sdk_external_mcp_page,
@@ -54480,6 +54560,7 @@ cc:ModelService a owl:Class ;
         cc:model_qwen3guard,
         cc:model_qwen_agentworld_open_weights,
         cc:model_qwen_audio_family,
+        cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_family,
         cc:model_qwen_omni_family,
@@ -57037,6 +57118,9 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_config_scope_name_conflict_warning,
         cc:doc_mcp_declared_elicitation_form_url_modes,
         cc:doc_mcp_desktop_config_import_cli,
+        cc:doc_mcp_dynamic_auth_headers_helper,
+        cc:doc_mcp_env_var_expansion,
+        cc:doc_mcp_idempotent_readonly_tool_annotations,
         cc:doc_mcp_missing_env_var_warning,
         cc:doc_mcp_oauth_metadata_override,
         cc:doc_mcp_oauth_preconfigured_client,
@@ -57044,6 +57128,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_serve_background_output_path,
         cc:doc_mcp_server_scope_hierarchy_precedence,
         cc:doc_mcp_task_call_requirements,
+        cc:doc_mcp_tool_result_size_override,
         cc:doc_mod_api_command_register,
         cc:doc_mod_api_env_namespace,
         cc:doc_mod_api_fs_namespace,

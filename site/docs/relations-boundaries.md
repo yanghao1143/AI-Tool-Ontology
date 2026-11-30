@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5297** 个实例、**10821** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5304** 个实例、**10830** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -448,6 +448,8 @@
 | entry_2_1_332_mcp_reconnect_disable_all_builtin_off | /mcp reconnect all 与 disable all 不再计入账号未启用的内置服务器 | official-document-derived-entry | 两条命令统计服务器时不再包含账号未开启的内置服务器。 |
 | proto_openai_realtime_transport | Realtime Agent 传输通道（服务端 WebSocket / SIP attach，WebRTC 边界） | proprietary-cloud-api-surface | Python Agents SDK 的默认实时路径由 RealtimeRunner 管理服务端 WebSocket 会话；电话语音接入经 SIP attach，由 call_id 绑定既有实时呼叫，并由 incoming-call webhook 触发接入；浏览器 WebRTC 属于 Realtime API 独立客户端主题，Python SDK 不提供 RTCPeerConnection 抽象或现成浏览器示例。 |
 | doc_mcp_root_schema_combinator_flatten | MCP 工具 input schema 根级 anyOf/oneOf/allOf 组合子：根级组合子不被 API 接受，嵌套 properties 组合子原样保留；加载后压平为单一对象并在工具描述补充参数组绑定说明 | official-public-docs-derived | 官方 MCP 文档：部分服务器在工具 input_schema 顶层使用 anyOf、oneOf 或 allOf JSON Schema 组合子；Claude API 不接受根级这些关键字，但接受嵌套在 properties 内的组合子并原样发送。根级组合子工具仍保留可用；Claude Code 在发往 API 前把 schema 压平为单一对象，并在工具描述前补一句说明参数分组关系：allOf 合并各分支属性且各分支 required 继续生效；anyOf/oneOf 合并属性，并在描述中说明各分支 required。服务端收到所选参数后仍须自行校验组合合法性；无法生成合法 schema 时工具按错误参考处理。 |
+| doc_mcp_websocket_install_option | MCP remote WebSocket server installation option (Option 4) | official-public-documentation-entry | Official MCP documentation: WebSocket servers hold a persistent bidirectional connection suited to remote MCP servers that push events unprompted; HTTP is preferred for request-only servers because HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither. Entry records the transport-selection boundary and excludes server credentials. |
+| doc_mcp_connector_session_reach | How claude.ai connectors reach Claude Code by session type | official-public-documentation-entry | Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync. |
 
 ## 协议 SDK 实现
 
@@ -2589,6 +2591,10 @@
 | cap_gemini_document_understanding | Gemini Document Understanding（PDF 多模态文档理解） | official-documentation-capability | Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。 |
 | doc_gateway_admin_pooled_budget_order | 网关管理员合并预算组的限额顺序与冲突规则 | official-public-docs-derived | 官方网关配置：合并预算是整组共享的月度限额。开发者属于多个预算组时，请求先计入第一个尚未超限的预算；全部预算用尽后才拒绝。`pooled_conflict_rule` 可取 `default_order`（限额最大者优先，同限额按组名升序）或 `priority_list`（按 `pooled_priority_order` 列出的组顺序，其余组再按组名排列）。只列组而未声明 `priority_list` 时，网关忽略该列表并在启动时告警；旧版本网关遇到这两个键会拒绝启动，需先升级全部副本、回滚前移除键。 |
 | doc_gateway_models_catalog_upstream_mapping | 网关 `models` 管理员模型目录与上游模型 ID 映射 | official-public-docs-derived | 可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。 |
+| doc_mcp_env_var_expansion | Environment variable expansion in .mcp.json server entries | official-public-documentation-entry | Official MCP documentation: Claude Code expands environment variables in .mcp.json command, args, env, url, and headers values using ${VAR} and ${VAR:-default}; the entry records expansion scope, unset/default and empty-string handling boundary, and excludes credential values or secrets. Team-shared configuration remains subject to project approval. |
+| doc_mcp_dynamic_auth_headers_helper | MCP dynamic headers helper (headersHelper) custom authentication | official-public-documentation-entry | Official MCP documentation: a headersHelper command can supply dynamic request headers for MCP server authentication; the entry records helper execution context, readable-variable and folder-trust boundary, and separation from static Authorization headers. It does not record helper source code, token material, or internal credential rotation. |
+| doc_mcp_tool_result_size_override | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | official-public-documentation-entry | Official MCP documentation: an MCP server can allow an individual tool to return results larger than the default 50,000-character persist-to-disk threshold by setting _meta["anthropic/maxResultSizeChars"] in the tools/list response entry. The entry records the per-tool metadata boundary and leaves server-side result content out of scope. |
+| doc_mcp_idempotent_readonly_tool_annotations | MCP idempotentHint and readOnlyHint tool annotations | official-public-documentation-entry | Official MCP documentation: a tools/list entry can mark idempotentHint true for a state-changing tool safe to repeat with the same arguments, and readOnlyHint true for a tool that changes nothing; read-only calls may run in parallel. The entry records annotation semantics and approval/repeat boundary, not server implementation internals. |
 
 ## 安全与许可边界
 
@@ -3155,6 +3161,7 @@
 | model_gemini_lyria | Lyria music generation model family | proprietary-cloud-model-service | Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。 |
 | model_qwen38_flash_next_open_weights | Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model | open-weight-model-verify-license-per-model-card | Qwen3.8-Flash-Next 是 QwenLM 开放权重的多模态 MoE 模型，作为 Qwen4 架构的早期预览；官方材料记录其 125B 主模型、51B N-gram 嵌入与每 token 6B 激活参数，采用 GDN + QSA 混合注意力、门控残差、N-gram 嵌入与 Muon 优化器相关设计。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。 |
 | model_qwen_agentworld_open_weights | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model | open-weight-apache-2.0 | Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。 |
+| model_qwen_deep_research | Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。 |
 
 ## 仓库/分发制品
 
@@ -15656,6 +15663,15 @@
 | OpenAI Agents SDK | 集成 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） |  |
 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | documented_by | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 |  |
 | OpenAI Agents SDK | 集成 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Deep Research 模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | Deep Research 作为 DashScope / Model Studio 托管模型接入 Qwen 模型服务通道。 |
+| Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 研究调用经 DashScope 原生文本生成 HTTP 端点发起；官方文档说明该模型不支持 OpenAI 兼容 API。 |
+| MCP remote WebSocket server installation option (Option 4) | 经由协议连通 | MCP HTTP / SSE / WebSocket 远程传输 | WebSocket install option connects through the shared remote MCP transport |
+| Environment variable expansion in .mcp.json server entries | 集成 | 项目级 MCP 配置 .mcp.json（团队共享与审批） | Variable expansion applies to the project .mcp.json server configuration file |
+| MCP dynamic headers helper (headersHelper) custom authentication | 集成 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | Dynamic headers helper supplements the MCP authentication flow |
+| How claude.ai connectors reach Claude Code by session type | 集成 | Connector: claude.ai-account MCP server shown beside locally configured servers | Session reach describes how account connectors arrive in Claude Code |
+| Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | 集成 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） | Result-size override sits beside per-tool MCP call timeout configuration |
+| MCP idempotentHint and readOnlyHint tool annotations | 集成 | Model Context Protocol (MCP) | Tool annotations are declared in the MCP tools/list entry |
 
 ## 边界规则
 
