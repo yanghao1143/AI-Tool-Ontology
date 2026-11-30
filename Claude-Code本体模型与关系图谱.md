@@ -5380,6 +5380,7 @@
 | sdk_openai_auth_javascript | 客户端 SDK | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | official-open-source-sdk-apache-2-0-verify-repository | 官方 Sign in with ChatGPT 前端认证 SDK：`@openai/auth` 提供 DOM 按钮、共享交互状态与 TypeScript 契约，`@openai/auth-react` 提供 React 组件、hooks 与头像。SDK 只衔接宿主应用既有认证流程；回调凭证核验、令牌校验和应用会话创建由宿主后端完成。 |
 | repo_openai_auth_javascript | 仓库与分发制品 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
 | cmd_insights_usage_pattern_report | 能力项 | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
+| repo_agentscope_samples_github | 仓库与分发制品 | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16308,6 +16309,8 @@
 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | 实现 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 官方仓库实现对应 Sign in with ChatGPT Auth SDK。 |
 | class:Capability | 归类为 | /insights usage-pattern HTML report |  |
 | /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-samples Official GitHub Repository |  |
+| agentscope-ai/agentscope-samples Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

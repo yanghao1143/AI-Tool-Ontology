@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5337** 个实例、**10923** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5338** 个实例、**10925** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3285,6 +3285,7 @@
 | repo_agentscope_typescript_github | agentscope-ai/agentscope-typescript Official GitHub Repository | open-source-repository-verify-apache-2-0 | agentscope-ai/agentscope-typescript 是 AgentScope TypeScript/JavaScript 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载核心库和 TypeScript/JS 代理开发抽象。 |
 | repo_antigravity_sdk_python | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
 | repo_openai_auth_javascript | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
+| repo_agentscope_samples_github | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
 
 ## Channel
 
@@ -15794,6 +15795,8 @@
 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | 实现 | OpenAI Sign in with ChatGPT Auth SDK · JavaScript/TypeScript/React（`@openai/auth` 与 `@openai/auth-react`） | 官方仓库实现对应 Sign in with ChatGPT Auth SDK。 |
 | class:Capability | 归类为 | /insights usage-pattern HTML report |  |
 | /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-samples Official GitHub Repository |  |
+| agentscope-ai/agentscope-samples Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
 
 ## 边界规则
 
