@@ -73737,6 +73737,82 @@
         ],
         "ecosystem_note": "兼容接口不改变 Qwen 模型服务的许可证、计费与服务条款边界。"
       }
+    },
+    {
+      "id": "doc_plugin_marketplace_missing_manifest_file",
+      "class": "SecurityBoundary",
+      "label": "Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source",
+      "license_status": "official-public-document",
+      "summary": "官方插件市场排障文档：Claude Code 克隆或下载市场后，若预期路径内没有 `.claude-plugin/marketplace.json`，添加命令会报告 Marketplace file not found。默认位置为仓库根目录 `.claude-plugin/marketplace.json`；市场所有者需把清单放到预期位置后重新添加，外部使用者则应向发布者索取实际发布的来源。条目记录清单缺失位置与排障边界，不收录私有仓库内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/troubleshooting.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-marketplace-missing-manifest",
+        "provenance_timestamp": "2026-11-30T03:22:53Z"
+      }
+    },
+    {
+      "id": "doc_plugin_marketplace_ssh_host_key_unknown",
+      "class": "SecurityBoundary",
+      "label": "SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL",
+      "license_status": "official-public-document",
+      "summary": "官方插件市场排障文档：经 SSH 添加市场时，未连接过的主机因主机密钥未接受而克隆失败；主机密钥变更时错误指向需要移除旧密钥。Claude Code 以 StrictHostKeyChecking=yes 克隆，不会自动接受指纹；先在终端连接接受指纹后重试，公开仓库也可改用 HTTPS URL 避开 SSH。条目记录主机密钥确认边界，不记录私钥、已知主机文件内容或绕过主机校验的步骤。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/troubleshooting.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-marketplace-ssh-host-key",
+        "provenance_timestamp": "2026-11-30T03:22:53Z"
+      }
+    },
+    {
+      "id": "doc_plugin_root_windows_git_bash_path_separator",
+      "class": "SecurityBoundary",
+      "label": "Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell",
+      "license_status": "official-public-document",
+      "summary": "官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 `${CLAUDE_PLUGIN_ROOT}` 为 `C:/Users/...` 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/troubleshooting.md",
+        "https://code.claude.com/docs/en/plugins/create.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-root-windows-gitbash-separator",
+        "provenance_timestamp": "2026-11-30T03:22:53Z"
+      }
+    },
+    {
+      "id": "doc_plugin_url_marketplace_relative_source_refused",
+      "class": "SecurityBoundary",
+      "label": "URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory",
+      "license_status": "official-public-document",
+      "summary": "官方插件市场排障文档：用户通过 `https://example.com/marketplace.json` URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；`./plugins/my-plugin` 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/troubleshooting.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-url-marketplace-relative-source",
+        "provenance_timestamp": "2026-11-30T03:22:53Z"
+      }
+    },
+    {
+      "id": "doc_plugin_marketplace_seed_managed_readonly",
+      "class": "PermissionBoundary",
+      "label": "Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer",
+      "license_status": "official-public-document",
+      "summary": "官方插件市场排障文档：操作员通过 `CLAUDE_CODE_PLUGIN_SEED_DIR` 预置的市场属于种子管理市场，Claude Code 将其视为只读；批量 marketplace update 会跳过该市场并继续更新其他市场。要改变市场内容，需要维护种子镜像的人员更新预置镜像。条目记录组织种子市场的只读更新边界与责任归属，不记录容器内部目录结构以外的私有构建细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/troubleshooting.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "plugin-marketplace-seed-managed-readonly",
+        "provenance_timestamp": "2026-11-30T03:22:53Z"
+      }
     }
   ],
   "relations": [
@@ -170051,6 +170127,168 @@
       "target_id": "api_model_studio_openai_responses",
       "target_label": "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_plugin_marketplace_missing_manifest_file",
+      "target_label": "Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_marketplace_missing_manifest_file",
+      "source_label": "Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "plugin_marketplace",
+      "source_label": "插件市场 marketplace.json 目录仓库",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_plugin_marketplace_missing_manifest_file",
+      "target_label": "Marketplace clone/download missing `.claude-plugin/marketplace.json`; add fails until owner places the manifest or publisher exposes the exact source",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_plugin_marketplace_ssh_host_key_unknown",
+      "target_label": "SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_marketplace_ssh_host_key_unknown",
+      "source_label": "SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_marketplace_ssh_host_key_unknown",
+      "source_label": "SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "fix_plugin_marketplace_ssh_git_ssh_command",
+      "target_label": "插件/市场 SSH 安装更新尊重 GIT_SSH 与 core.sshCommand",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "plugin_marketplace",
+      "source_label": "插件市场 marketplace.json 目录仓库",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_plugin_marketplace_ssh_host_key_unknown",
+      "target_label": "SSH marketplace clone uses StrictHostKeyChecking=yes: unknown host key is refused; changed key needs removal, or public repos can use an HTTPS URL",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_plugin_root_windows_git_bash_path_separator",
+      "target_label": "Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_root_windows_git_bash_path_separator",
+      "source_label": "Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_root_windows_git_bash_path_separator",
+      "source_label": "Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_manifest_userconfig_channels_env_root_variable",
+      "target_label": "Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_plugin_url_marketplace_relative_source_refused",
+      "target_label": "URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_url_marketplace_relative_source_refused",
+      "source_label": "URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_url_marketplace_relative_source_refused",
+      "source_label": "URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_marketplace_host_source_git_url_json_directory",
+      "target_label": "Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "plugin_marketplace",
+      "source_label": "插件市场 marketplace.json 目录仓库",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_plugin_url_marketplace_relative_source_refused",
+      "target_label": "URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为实例",
+      "target_id": "doc_plugin_marketplace_seed_managed_readonly",
+      "target_label": "Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_marketplace_seed_managed_readonly",
+      "source_label": "Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_marketplace",
+      "target_label": "插件市场 marketplace.json 目录仓库",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_plugin_marketplace_seed_managed_readonly",
+      "source_label": "Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_plugin_seed_dir_container",
+      "target_label": "CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
+    },
+    {
+      "source_id": "plugin_marketplace",
+      "source_label": "插件市场 marketplace.json 目录仓库",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_plugin_marketplace_seed_managed_readonly",
+      "target_label": "Seed-managed marketplace from `CLAUDE_CODE_PLUGIN_SEED_DIR` is read-only; bulk update skips it and content changes require the seed-image maintainer",
+      "channel_or_note": "official Claude Code plugin troubleshooting documentation"
     }
   ],
   "boundaries": [
