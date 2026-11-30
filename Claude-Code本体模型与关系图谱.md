@@ -5270,6 +5270,8 @@
 | doc_sdk_ts_tool_config | 代理 SDK | ToolConfig: TypeScript built-in tool behavior configuration | official-public-docs-derived | Official TypeScript Agent SDK reference: ToolConfig configures built-in tool behavior. Its askUserQuestion.previewFormat field opts the AskUserQuestion preview into markdown or html; when unset, Claude does not emit previews. This entry records the public configuration type boundary, not internal tool scheduling. |
 | doc_sdk_ts_partial_assistant_message | 代理 SDK | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKPartialAssistantMessage is emitted only when includePartialMessages is true. It carries the upstream stream event; parent_tool_use_id is always null because stream events target the main session. For subagent attribution use complete messages with agent_id and parent_tool_use_id, or enable forwardSubagentText. |
 | doc_sdk_ts_informational_message | 代理 SDK | SDKInformationalMessage: generic loop text status banner | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKInformationalMessage has type system and subtype informational. It carries warnings, notices and other non-error status lines, plus hook feedback such as a UserPromptSubmit hook block reason. Content renders as plaintext at the reported level; the settings_not_in_effect tag marks skipped or unloaded app/user/project/local settings. |
+| skill_simplify_command | Skill | /simplify bundled cleanup and reuse skill | official-doc-derived | 官方命令参考：/simplify 评审已修改代码的清理机会并应用修复；四个评审代理并行覆盖复用既有 helper、简化、效率与抽象层级是否合适；不查找正确性 bug，正确性问题用 /code-review；可传入路径或 PR 引用限定目标。 |
+| skill_dataviz_command | Skill | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16011,6 +16013,10 @@
 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | StreamEvent 与 include_partial_messages / includePartialMessages | Partial assistant message belongs to the include-partial-messages stream-event flow |
 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | SDK 实时流式响应接口 | Partial messages are delivered through the SDK streaming response interface |
 | SDKInformationalMessage: generic loop text status banner | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | informational subtype is grouped with the documented Agent SDK SystemMessage subtypes |
+| class:Skill | instance_of | /simplify bundled cleanup and reuse skill |  |
+| class:Skill | instance_of | /dataviz bundled chart and dashboard design skill |  |
+| /simplify bundled cleanup and reuse skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
+| /dataviz bundled chart and dashboard design skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

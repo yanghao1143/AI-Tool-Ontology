@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5249** 个实例、**10736** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5251** 个实例、**10740** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4266,6 +4266,8 @@
 | doc_chrome_form_filling_workflow | Chrome 表单自动填写流程（Automate form filling workflow） | official-public-docs-derived | 官方 Chrome 文档示例：读取本地联系人表格（如 contacts.csv），逐行导航到 CRM 的 Add Contact 页面并填写姓名、邮箱、电话字段；流程属于浏览器数据录入自动化，站点权限与已登录会话边界沿用 Chrome 站点权限规则，不记录表单凭证或站点账号。 |
 | doc_chrome_data_extraction_workflow | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official-public-docs-derived | 官方 Chrome 文档示例：导航到商品列表页，逐项抽取名称、价格、可用性并整理为 CSV 等结构化结果；流程只描述页面读取与本地结构化整理，不包含绕过站点访问控制或保存未授权数据。 |
 | doc_chrome_multisite_workflow | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official-public-docs-derived | 官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。 |
+| skill_simplify_command | /simplify bundled cleanup and reuse skill | official-doc-derived | 官方命令参考：/simplify 评审已修改代码的清理机会并应用修复；四个评审代理并行覆盖复用既有 helper、简化、效率与抽象层级是否合适；不查找正确性 bug，正确性问题用 /code-review；可传入路径或 PR 引用限定目标。 |
+| skill_dataviz_command | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
 
 ## Surface
 
@@ -15526,6 +15528,10 @@
 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | StreamEvent 与 include_partial_messages / includePartialMessages | Partial assistant message belongs to the include-partial-messages stream-event flow |
 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | SDK 实时流式响应接口 | Partial messages are delivered through the SDK streaming response interface |
 | SDKInformationalMessage: generic loop text status banner | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | informational subtype is grouped with the documented Agent SDK SystemMessage subtypes |
+| class:Skill | 归类为 | /simplify bundled cleanup and reuse skill |  |
+| class:Skill | 归类为 | /dataviz bundled chart and dashboard design skill |  |
+| /simplify bundled cleanup and reuse skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
+| /dataviz bundled chart and dashboard design skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
 
 ## 边界规则
 
