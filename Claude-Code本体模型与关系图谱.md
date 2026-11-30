@@ -5414,6 +5414,12 @@
 | product_openwork | 产品形态 | OpenWork Local-First ModelStudio Agent Desktop Application | apache-2.0-open-source-repository-verify-license | Official ModelStudio local-first desktop application for AI agent workflows: multi-session management, local project workspaces, agent conversation and tool-call visibility, code execution and debugging, file/artifact preview, MCP and external tool connections, reusable skills, automated workflows and permission-mode controls for macOS, Windows and Linux. |
 | repo_openwork_github | 仓库与分发制品 | modelstudioai/openwork Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenWork, the desktop workspace around an agent runtime: sessions, project context, file previews, permission confirmation, external data sources, tool connections, skills and long-running task management. |
 | repo_modelstudio_cmaas_github | 仓库与分发制品 | dashscope/dashscope-confidential-maas Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official Confidential Model as a Service (CMaaS) solution repository for Model Studio: attested TEE inference with secure channels, remote attestation and verified software provenance. It includes the Go client SDK, session manager, reference CLI, OpenAI-compatible and Anthropic-compatible proxies and an offline transparency-report audit tool. |
+| plugin_openai_developers_cursor | 插件 | OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-cursor 是 OpenAI 面向 Cursor 的官方插件包：插件清单声明 OpenAI Developers 扩展，mcp.json 配置公开 OpenAI Docs MCP 服务器；skills 覆盖 OpenAI 产品/API/模型/SDK 文档检索、本地 API Key 引导、API 故障排查、Agents SDK 规划与 ChatGPT Apps 项目实现。 |
+| repo_openai_developers_cursor | 仓库与分发制品 | openai/openai-developers-for-cursor 官方 Cursor 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Cursor 插件的源码、插件清单、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录团队市场导入、安装验证与公开文档 MCP 使用方式。 |
+| plugin_openai_developers_claude | 插件 | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-claude 是 OpenAI 面向 Claude Code 的官方插件包：marketplace 与 plugin 清单声明 OpenAI Developers 扩展，.mcp.json 捆绑公开 OpenAI Docs MCP 服务器；skills 覆盖产品、API、模型、SDK、提示词与模型升级咨询，以及 API Key 引导、故障排查、Agents SDK 规划和 ChatGPT Apps 项目实现/提交指引。 |
+| repo_openai_developers_claude | 仓库与分发制品 | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Claude Code 插件的市场清单、plugin 元数据、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录 marketplace 添加、仓库安装、命令行安装与文档 MCP 使用方式。 |
+| plugin_openai_codex_claude_code | 插件 | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | apache-2.0-verify-repository-license | openai/codex-plugin-cc 在 Claude Code 内提供 Codex 委托工作流：/codex:review 与 /codex:adversarial-review 执行只读代码审查；/codex:rescue、/codex:transfer、/codex:status、/codex:result 和 /codex:cancel 处理任务委托、会话迁移、后台任务与结果读取。插件包装本机 Codex CLI 与 Codex app server，不启动独立 Codex 运行时。 |
+| repo_openai_codex_plugin_cc | 仓库与分发制品 | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 Codex for Claude Code 插件的 TypeScript/JavaScript 源码、Codex app server 类型生成、测试、命令/子代理/hook 配置与 Apache-2.0 LICENSE；README 记录安装、审查命令、委托救援、会话迁移、后台任务管理与本地 Codex 配置复用规则。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16419,6 +16425,12 @@
 | modelstudioai/openwork Official GitHub Repository | 由公开文档说明 | OpenWork Local-First ModelStudio Agent Desktop Application | Repository documentation supports the official product entry. |
 | RepositoryArtifact | 归类为 | dashscope/dashscope-confidential-maas Official GitHub Repository | TBox classification edge |
 | Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-confidential-maas Official GitHub Repository | Alibaba Model Studio official confidential inference solution repository. |
+| class:Plugin | 归类为 | OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | TBox class:Plugin membership. |
+| OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | 由公开文档说明 | openai/openai-developers-for-cursor 官方 Cursor 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
+| class:Plugin | 归类为 | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | TBox class:Plugin membership. |
+| OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | 由公开文档说明 | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
+| class:Plugin | 归类为 | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | TBox class:Plugin membership. |
+| OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | 由公开文档说明 | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

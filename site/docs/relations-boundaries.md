@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5371** 个实例、**11000** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5377** 个实例、**11006** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3310,6 +3310,9 @@
 | repo_openagentkit_github | modelstudioai/OpenAgentKit Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenAgentKit, including web experience app, admin console, Kit Server, chat UI components, protocol/SDK session packages, developer skills, architecture/protocol documentation and examples. |
 | repo_openwork_github | modelstudioai/openwork Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for OpenWork, the desktop workspace around an agent runtime: sessions, project context, file previews, permission confirmation, external data sources, tool connections, skills and long-running task management. |
 | repo_modelstudio_cmaas_github | dashscope/dashscope-confidential-maas Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official Confidential Model as a Service (CMaaS) solution repository for Model Studio: attested TEE inference with secure channels, remote attestation and verified software provenance. It includes the Go client SDK, session manager, reference CLI, OpenAI-compatible and Anthropic-compatible proxies and an offline transparency-report audit tool. |
+| repo_openai_developers_cursor | openai/openai-developers-for-cursor 官方 Cursor 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Cursor 插件的源码、插件清单、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录团队市场导入、安装验证与公开文档 MCP 使用方式。 |
+| repo_openai_developers_claude | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Claude Code 插件的市场清单、plugin 元数据、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录 marketplace 添加、仓库安装、命令行安装与文档 MCP 使用方式。 |
+| repo_openai_codex_plugin_cc | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 Codex for Claude Code 插件的 TypeScript/JavaScript 源码、Codex app server 类型生成、测试、命令/子代理/hook 配置与 Apache-2.0 LICENSE；README 记录安装、审查命令、委托救援、会话迁移、后台任务管理与本地 Codex 配置复用规则。 |
 
 ## Channel
 
@@ -3866,6 +3869,9 @@
 | doc_plugin_dependency_version_resolution | Plugin dependency version resolution: tag range, combined constraints, non-git source and synced-plugin match | official-doc-derived | Official dependencies documentation: a constrained dependency resolves to the highest git tag satisfying the range; several installed plugins' ranges combine and must overlap; npm, archive and command sources are checked against the installed version while tag-based resolution does not control the fetched source; claude.ai synced plugins match by name and enabled status under the documented conditions. This record attaches to the existing semver-range, lifecycle and cross-marketplace allowlist anchors and excludes source-fetch credentials or internal resolver data. |
 | doc_plugin_hook_shell_form_option_env_mapping | Plugin Hook shell-form 选项环境变量映射（`CLAUDE_PLUGIN_OPTION_<KEY>`） | configuration-documentation | 官方 Hooks 文档：shell-form 插件 Hook 命令引用 `${user_config.*}` 会报错而不做替换；应通过 `$CLAUDE_PLUGIN_OPTION_<KEY>` 读取选项值，例如 `webhook_url` 对应 `$CLAUDE_PLUGIN_OPTION_WEBHOOK_URL`，或把参数放入 `args` 切换为 exec form。边界：只记录选项传递约定与命令形态区分，不收录插件源码、密钥值或 Hook 内部授权判定；v2.1.207 之前旧客户端曾做 `${user_config.*}` 替换。 |
 | doc_plugin_claude_security_scan | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | official-public-docs-derived | Official claude-security plugin page: it runs a multi-agent vulnerability scan in a Claude Code session over a whole repository, branch/PR diff, or single commit. Agents map the architecture, hunt vulnerabilities, independently review findings, and write the report. The plugin makes no separate model API call; patches in the report patches/ folder are never applied automatically. |
+| plugin_openai_developers_cursor | OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-cursor 是 OpenAI 面向 Cursor 的官方插件包：插件清单声明 OpenAI Developers 扩展，mcp.json 配置公开 OpenAI Docs MCP 服务器；skills 覆盖 OpenAI 产品/API/模型/SDK 文档检索、本地 API Key 引导、API 故障排查、Agents SDK 规划与 ChatGPT Apps 项目实现。 |
+| plugin_openai_developers_claude | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-claude 是 OpenAI 面向 Claude Code 的官方插件包：marketplace 与 plugin 清单声明 OpenAI Developers 扩展，.mcp.json 捆绑公开 OpenAI Docs MCP 服务器；skills 覆盖产品、API、模型、SDK、提示词与模型升级咨询，以及 API Key 引导、故障排查、Agents SDK 规划和 ChatGPT Apps 项目实现/提交指引。 |
+| plugin_openai_codex_claude_code | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | apache-2.0-verify-repository-license | openai/codex-plugin-cc 在 Claude Code 内提供 Codex 委托工作流：/codex:review 与 /codex:adversarial-review 执行只读代码审查；/codex:rescue、/codex:transfer、/codex:status、/codex:result 和 /codex:cancel 处理任务委托、会话迁移、后台任务与结果读取。插件包装本机 Codex CLI 与 Codex app server，不启动独立 Codex 运行时。 |
 
 ## Session
 
@@ -15903,6 +15909,12 @@
 | modelstudioai/openwork Official GitHub Repository | documented_by | OpenWork Local-First ModelStudio Agent Desktop Application | Repository documentation supports the official product entry. |
 | RepositoryArtifact | 归类为 | dashscope/dashscope-confidential-maas Official GitHub Repository | TBox classification edge |
 | Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-confidential-maas Official GitHub Repository | Alibaba Model Studio official confidential inference solution repository. |
+| class:Plugin | 归类为 | OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | TBox class:Plugin membership. |
+| OpenAI Developers Plugin for Cursor（官方 Cursor 插件包） | documented_by | openai/openai-developers-for-cursor 官方 Cursor 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
+| class:Plugin | 归类为 | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | TBox class:Plugin membership. |
+| OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | documented_by | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
+| class:Plugin | 归类为 | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | TBox class:Plugin membership. |
+| OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | documented_by | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
 
 ## 边界规则
 
