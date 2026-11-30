@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5255** 个实例、**10751** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5257** 个实例、**10757** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -580,6 +580,7 @@
 | entry_2_1_332_ultrareview_post_direct_pr_comment | /ultrareview --post 评审结果到达后直接发布 PR 评论并打印评论链接，不再另起云会话 | official-document-derived-entry | UltraReview --post 在发现结果到达时直接发布拉取请求评论并输出评论链接，不再启动第二个云会话执行发帖；记录命令行为边界，不推断云端任务内部实现。 |
 | doc_gitlab_job_timeout_vs_agent_turn_budget | GitLab 作业超时关键字与代理回合预算边界（job timeout vs --max-turns） | official-doc-derived | GitLab CI/CD 作业中，GitLab 作业级 timeout 关键字限制整个作业的执行时间；CLI --max-turns 限制代理前后往返迭代次数，二者是相互独立的限额。具体命令行参数可能随已安装的 @anthropic-ai/claude-code 版本变化，应在作业内用 claude --help 查看受支持选项。条目只记录公开配置边界，不收录 Runner 调度、内部排队或凭证流程。 |
 | doc_approvals_policy_rule_key_semantics | Approvals policy rule keys: paths, if, verdict, override, advisory, reuse, findings, locals and use semantics | official-public-documentation-entry | Official .claude/approvals.yml reference: each rule matches changed files through paths and an optional if condition; verdict states Claude's action (approves, comments, blocks) and the required seats; override lists condition-scoped replacement verdicts read top-down, first true applied; advisory lists classifiers that run and decide nothing and are still billed; reuse keeps earlier approvals or classifier answers after a push that changes the diff; findings names who may close a classifier finding thread; locals names reusable values and use copies maps into a rule. Keys and fixed values are lower case; an unknown key refuses the file. This entry records public YAML reference semantics, not internal policy evaluation implementation. |
+| ci_gemini_cli_action | google-github-actions/run-gemini-cli GitHub Action | apache-2.0-verify-repository-license | 官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。 |
 
 ## 核心能力
 
@@ -3216,6 +3217,7 @@
 | repo_qwen38_flash_next_github | QwenLM/Qwen3.8-Flash-Next Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3.8-Flash-Next 是 Qwen3.8-Flash-Next 开放权重模型的官方 GitHub 仓库，链接 Hugging Face 与 ModelScope 权重分发渠道；仓库与百炼 / DashScope 商业 API 服务分开记录。 |
 | repo_qwen_agentworld_github | QwenLM/Qwen-AgentWorld Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-AgentWorld 是 Qwen-AgentWorld-35B-A3B 模型与 AgentWorldBench 发布材料的官方 GitHub 仓库；正式 ABox 只挂载模型与仓库制品，评测数据集留在候选层。 |
 | repo_qwen_live_delivery_plugin_github | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。 |
+| repo_gemini_cli_action_github | google-github-actions/run-gemini-cli Official GitHub Repository | official-open-source-repository-verify-apache-2-0 | run-gemini-cli 官方仓库承载 GitHub Action 源码、输入输出配置、示例工作流、认证与扩展说明；用于追溯 ci_gemini_cli_action 的公开实现来源。 |
 
 ## Channel
 
@@ -15547,6 +15549,12 @@
 | Qwen Code 频道会话作用域 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
 | class:SecurityBoundary | 归类为 | 云会话打包上传敏感文件未提交改动排除边界 |  |
 | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | 受边界约束 | 云会话打包上传敏感文件未提交改动排除边界 | cloud local repository bundle sensitive-file exclusion |
+| Gemini CLI | 集成 | google-github-actions/run-gemini-cli GitHub Action | GitHub Action 在仓库流水线中调用 Gemini CLI。 |
+| google-github-actions/run-gemini-cli GitHub Action | 捆绑 | google-github-actions/run-gemini-cli Official GitHub Repository |  |
+| google-github-actions/run-gemini-cli GitHub Action | documented_by | google-github-actions/run-gemini-cli Official GitHub Repository |  |
+| Google AI / Gemini | 提供 | google-github-actions/run-gemini-cli Official GitHub Repository |  |
+| class:CIIntegration | 归类为 | google-github-actions/run-gemini-cli GitHub Action | TBox classification edge |
+| class:RepositoryArtifact | 归类为 | google-github-actions/run-gemini-cli Official GitHub Repository | TBox classification edge |
 
 ## 边界规则
 

@@ -5297,6 +5297,7 @@
 | chan_qwen_code_im_repo_channels | 通信通道 | Qwen Code 消息与代码托管频道 | open-source-cli-agent-project-verify-repository | Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。 |
 | boundary_qwen_code_channel_pairing | 安全与许可边界 | Qwen Code 频道配对与白名单边界 | boundary-or-capability-derived | senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。 |
 | cap_qwen_code_channel_session_scope | 能力项 | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
+| boundary_cloud_bundle_sensitive_file_uncommitted_exclusion | 安全与许可边界 | 云会话打包上传敏感文件未提交改动排除边界 | official-doc-derived | macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16051,6 +16052,8 @@
 | Qwen Code 消息与代码托管频道 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository |  |
 | Qwen Code 频道配对与白名单边界 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository |  |
 | Qwen Code 频道会话作用域 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository |  |
+| class:SecurityBoundary | 归类为 | 云会话打包上传敏感文件未提交改动排除边界 |  |
+| 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | 受边界约束 | 云会话打包上传敏感文件未提交改动排除边界 | cloud local repository bundle sensitive-file exclusion |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
