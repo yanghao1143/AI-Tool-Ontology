@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5343** 个实例、**10935** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5355** 个实例、**10965** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -331,6 +331,7 @@
 | doc_sdk_ts_informational_message | SDKInformationalMessage: generic loop text status banner | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKInformationalMessage has type system and subtype informational. It carries warnings, notices and other non-error status lines, plus hook feedback such as a UserPromptSubmit hook block reason. Content renders as plaintext at the reported level; the settings_not_in_effect tag marks skipped or unloaded app/user/project/local settings. |
 | doc_sdk_hook_callback | HookCallback：Agent SDK 钩子回调函数类型 | official-doc-derived | Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。 |
 | doc_sdk_hook_input | HookInput：Agent SDK 钩子输入联合类型 | official-doc-derived | Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。 |
+| agent_sdk_dashscope_agenticx | DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | mit-verify-repository-license | AgenticX 1.0 是 DashScope 官方 Python 代理运行时，用于构建和运行领域专家代理；统一连接模型、工具、Skill、权限与持久会话，提供 CLI、TUI、Python SDK、嵌入式入口和本地令牌认证服务。运行时是本地/嵌入组件，不是托管工作流平台，也不是经过加固的操作系统沙箱。 |
 
 ## 模型 Client SDK
 
@@ -2608,6 +2609,8 @@
 | doc_desktop_scheduled_task_local_runtime_conditions | Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | official-public-docs-derived | Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics. |
 | cmd_insights_usage_pattern_report | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
 | doc_mcp_missing_server_skills_troubleshooting_checklist | MCP missing-server-skills troubleshooting checklist | official-public-documentation | 官方 MCP 文档的服务器技能缺失排查清单：先核对受支持配置与审批状态，再查看 `claude --debug=mcp` 日志；随后分别处理 /status 功能变量、未知命令、组织连接器限制、技能扫描结果、连接器是否向 Claude 提供技能、已连接服务器协议行，以及启动过慢的 stdio 服务器。条目只记录公开排查流程与边界，不收录内部传输或连接器实现。 |
+| runner_exec_path_wrapper_config | SELF_HOSTED_RUNNER_EXEC_PATH / --exec-path runner wrapper executable path | configuration-documentation | Official self-hosted runner configuration: --exec-path or SELF_HOSTED_RUNNER_EXEC_PATH selects the wrapper executable started in place of the Claude Code binary. The wrapper should exec $CLAUDE_RUNNER_CLAUDE_BIN so signals and exit codes propagate. Boundary: public runner configuration contract; internal runner filesystem layout and secrets are excluded. |
+| runner_hooks_dir_config | SELF_HOSTED_RUNNER_HOOKS_DIR / --hooks-dir runner lifecycle hook directory | configuration-documentation | Official runner configuration: --hooks-dir or SELF_HOSTED_RUNNER_HOOKS_DIR points the runner to executable lifecycle hook scripts. A missing hook falls through to built-in behavior. Hooks run with runner privileges, so the hook directory should be mounted read-only or baked into the deployment image. |
 
 ## 安全与许可边界
 
@@ -3291,6 +3294,10 @@
 | repo_agentscope_samples_github | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
 | repo_gemini_api_cli_github | google-gemini/gemini-api-cli official GitHub repository | official-open-source-repository-verify-apache-2-0 | Official public source repository for the Gemini API CLI. It carries the CLI source, README documentation and issue tracker; the root LICENSE file identifies Apache-2.0. Model service terms and API-key access remain separate from this repository license. |
 | repo_openai_fence | openai/fence 官方 GitHub Action 源码仓库 | mit-verify-repository-license | openai/fence 仓库承载 Fence GitHub Action 的源码、实现文档、配置示例、威胁模型、安全指南与测试资产；仓库源码在 MIT 许可证下公开。该仓库节点与运行时安全规则分开建模：开源许可证不覆盖工作流凭证、网络放行策略或 runner 宿主安全责任。 |
+| repo_dashscope_agenticx_github | dashscope/dashscope-agenticx Official GitHub Repository | mit-verify-repository-license | dashscope/dashscope-agenticx 是 AgenticX 官方源码仓库；pyproject.toml 声明 MIT 许可证，承载运行时、事件模型、应用清单、CLI/嵌入接口和官方模板。源码许可证不等同于 DashScope / Model Studio 云端 API 的计费、权限与服务条款。 |
+| repo_agentscope_reme_github | agentscope-ai/ReMe Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/ReMe 是 ReMe 官方源码仓库；根目录 LICENSE 为 Apache-2.0，承载文件原生记忆模型、记忆索引、主动运行时、Studio 与代理集成代码。索引和派生缓存可由用户持有的 Markdown 源文件重建。 |
+| repo_dashscope_cookbook_github | dashscope/dash-cookbook Official DashScope Examples Repository | apache-2.0-open-source-repository-verify-license | dashscope/dash-cookbook 是 DashScope / Model Studio 官方示例与 Notebook 仓库，覆盖基础 LLM 调用、Embedding 与向量检索、RAG、Assistant API、多代理应用和 DashVector 示例；示例仅为开发指南，不构成模型权重许可证或云端 API 服务条款。 |
+| repo_agentscope_skills_github | agentscope-ai/agentscope-skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/agentscope-skills 是官方 Skill 源码仓库；根目录 LICENSE 为 Apache-2.0，承载可复制到代理技能目录的独立知识包。Skill 包只提供上下文指引，不改变底层模型或 AgentScope 框架的服务条款。 |
 
 ## Channel
 
@@ -4221,6 +4228,9 @@
 | session_adk_state_scratchpad | ADK session.state per-conversation mutable scratchpad | official-public-docs-derived | session.state is the dedicated mutable key-value scratchpad for one agent conversation, holding information the agent must recall or track for the current exchange. The full history remains in session.events; whether state survives an application restart depends on the selected Session Service implementation. |
 | session_openai_realtime_runtime_session | Realtime Agent · RealtimeSession（实时会话运行对象） | open-source-sdk-documented-capability | RealtimeSession 是 RealtimeRunner 创建的长期实时会话对象：发送文本或音频输入、迭代会话事件、维护本地历史、在后台执行工具并同步护栏状态与当前代理；RealtimeAgent、RealtimeRunner 与 RealtimeModel 传输抽象围绕该会话生命周期协作。 |
 | doc_cloud_expired_vm_restoration_boundary | Expired cloud VM restoration: history and MCP task tracking retained; other background work does not carry over | official-public-docs-derived | Official cloud documentation: after inactivity the VM is reclaimed; reopening provisions a fresh VM. Conversation history and tracking of MCP tasks still running on a connector are restored. Other stopped background work is not restored: shell commands, resumable subagents, session-scoped scheduled tasks and a /loop waiting for its next iteration must be rerun or rescheduled. |
+| runner_order_id_spawn_key | CLAUDE_RUNNER_ORDER_ID spawn-request idempotency key | configuration-documentation | Spawn-runner hook environment variable carrying an opaque, per-spawn-request idempotency key safe for Kubernetes-style resource names. The provisioner must deduplicate on order ID, not session ID, because a session repeats its ID across re-requests with a new order ID. Boundary: identifier only; it is not a credential or authorization claim. |
+| runner_pool_id_environment_variable | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | configuration-documentation | Runner registration hook variable identifying the environment the new runner joins, represented in ccpool_... form. The variable name retains the older pool wording while CLI flags and env vars otherwise use environment. Boundary: environment identifier only, not an account secret, token, or authorization claim. |
+| runner_exit_reason_session_variable | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | configuration-documentation | Post-session hook variable recording how the session ended. The hook cannot fire after abrupt runner termination such as VM preemption or power loss; workloads needing crash guarantees must snapshot periodically from inside the session. Boundary: records termination reason and lifecycle correlation only, not session contents. |
 
 ## Skill
 
@@ -4347,6 +4357,7 @@
 | doc_chrome_multisite_workflow | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official-public-docs-derived | 官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。 |
 | skill_simplify_command | /simplify bundled cleanup and reuse skill | official-doc-derived | 官方命令参考：/simplify 评审已修改代码的清理机会并应用修复；四个评审代理并行覆盖复用既有 helper、简化、效率与抽象层级是否合适；不查找正确性 bug，正确性问题用 /code-review；可传入路径或 PR 引用限定目标。 |
 | skill_dataviz_command | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
+| skill_agentscope_skills | AgentScope Skills Official Skill Pack Collection | apache-2.0-open-source-repository-verify-license | agentscope-skills 是 AgentScope 生态与 QwenPaw 应用的官方 Skill 包集合，可安装到 Claude Code、Cursor 等兼容编码助手；现有 AgentScope 库 Skill 与 nano-memory 持久记忆工作流，为代理提供 API、设计模式、示例和最佳实践上下文。 |
 
 ## Surface
 
@@ -15812,6 +15823,36 @@
 | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | documented_by | openai/fence 官方 GitHub Action 源码仓库 | Fence 运行时边界由官方源码仓库 README、安全指南与 LICENSE 记录。 |
 | MCP missing-server-skills troubleshooting checklist | 集成 | MCP server skills shown as `server:skill` in the `/` menu (beta) | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
 | class:Capability | 归类为 | MCP missing-server-skills troubleshooting checklist | Official MCP missing-skill diagnostic checklist hung off the beta MCP server skills entry |
+| class:AgentSDK | 归类为 | DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | TBox classification edge; official public Alibaba / AgentScope repository. |
+| class:RepositoryArtifact | 归类为 | dashscope/dashscope-agenticx Official GitHub Repository | TBox classification edge; official public source repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | Alibaba Model Studio / DashScope offers the official AgenticX agent runtime. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dashscope-agenticx Official GitHub Repository | Alibaba / DashScope official AgenticX source repository. |
+| DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | 捆绑 | dashscope/dashscope-agenticx Official GitHub Repository | AgenticX runtime references its official source repository. |
+| DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | documented_by | dashscope/dashscope-agenticx Official GitHub Repository | Runtime CLI, APIs, configuration and boundary notes are documented in the official repository. |
+| dashscope/dashscope-agenticx Official GitHub Repository | 集成 | DashScope Python SDK (`dashscope`) | AgenticX accesses DashScope / Model Studio through the DashScope provider path; SDK and runtime remain separate packages. |
+| class:MemoryContext | 归类为 | AgentScope ReMe File-Native Agent Memory Workspace | TBox classification edge; official public Alibaba / AgentScope repository. |
+| class:RepositoryArtifact | 归类为 | agentscope-ai/ReMe Official GitHub Repository | TBox classification edge; official public source repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/ReMe Official GitHub Repository | Alibaba / AgentScope offers the official ReMe memory source repository. |
+| AgentScope ReMe File-Native Agent Memory Workspace | documented_by | agentscope-ai/ReMe Official GitHub Repository | ReMe memory model, integrations and workspace boundary are documented in the official repository. |
+| agentscope-ai/ReMe Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | ReMe file-native memory workspace integrates with the AgentScope ecosystem. |
+| class:RepositoryArtifact | 归类为 | dashscope/dash-cookbook Official DashScope Examples Repository | TBox classification edge; official public Alibaba / AgentScope repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | dashscope/dash-cookbook Official DashScope Examples Repository | Alibaba / DashScope offers the official cookbook examples repository. |
+| dashscope/dash-cookbook Official DashScope Examples Repository | 集成 | DashScope Python SDK (`dashscope`) | Cookbook notebooks call DashScope APIs and reference the official DashScope SDK. |
+| class:Skill | 归类为 | AgentScope Skills Official Skill Pack Collection | TBox classification edge; official public Alibaba / AgentScope repository. |
+| class:RepositoryArtifact | 归类为 | agentscope-ai/agentscope-skills Official GitHub Repository | TBox classification edge; official public source repository. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-skills Official GitHub Repository | Alibaba / AgentScope offers the official skills source repository. |
+| AgentScope Skills Official Skill Pack Collection | documented_by | agentscope-ai/agentscope-skills Official GitHub Repository | Skill installation, contents and usage are documented in the official repository. |
+| agentscope-ai/agentscope-skills Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | Skill pack targets the AgentScope ecosystem and QwenPaw applications. |
+| class:Capability | 归类为 | SELF_HOSTED_RUNNER_EXEC_PATH / --exec-path runner wrapper executable path | TBox class membership edge |
+| SELF_HOSTED_RUNNER_EXEC_PATH / --exec-path runner wrapper executable path | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| class:Capability | 归类为 | SELF_HOSTED_RUNNER_HOOKS_DIR / --hooks-dir runner lifecycle hook directory | TBox class membership edge |
+| SELF_HOSTED_RUNNER_HOOKS_DIR / --hooks-dir runner lifecycle hook directory | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| class:Session | 归类为 | CLAUDE_RUNNER_ORDER_ID spawn-request idempotency key | TBox class membership edge |
+| CLAUDE_RUNNER_ORDER_ID spawn-request idempotency key | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| class:Session | 归类为 | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | TBox class membership edge |
+| CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
+| class:Session | 归类为 | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | TBox class membership edge |
+| CLAUDE_RUNNER_EXIT_REASON post-session termination reason | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration or session hook variable mounted to the runner process |
 
 ## 边界规则
 
