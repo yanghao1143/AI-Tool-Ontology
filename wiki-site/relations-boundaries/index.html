@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5310</strong> 个实例、<strong>10847</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5314</strong> 个实例、<strong>10861</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16504,6 +16504,12 @@
 <td>official-documentation-entry</td>
 <td>GET /v1/organizations/spend_limits/effective returns the resolved cap, period-to-date spend and actor for each principal and period; its groups array is a gateway extension showing last-seen IdP groups. GET /v1/organizations/spend_limits/audit returns the newest-first mutation trail with before/after snapshots. List and effective views use limit, after_id/before_id or opaque next_page cursors; /audit pages by after_id. These endpoints expose administrative cap state and change history, not inference authorization.</td>
 </tr>
+<tr>
+<td>doc_desktop_scheduled_task_local_runtime_conditions</td>
+<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>official-public-docs-derived</td>
+<td>Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -18970,6 +18976,18 @@
 <td>Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle</td>
 <td>official-documentation-entry</td>
 <td>The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations.</td>
+</tr>
+<tr>
+<td>doc_chrome_hipaa_zdr_availability_boundary</td>
+<td>Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界</td>
+<td>official-public-docs-derived</td>
+<td>官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings &gt; Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。</td>
+</tr>
+<tr>
+<td>doc_ship_agent_turnoff_order_boundary</td>
+<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>official-public-docs-derived</td>
+<td>Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology.</td>
 </tr>
 </tbody>
 </table>
@@ -94864,6 +94882,90 @@
 <td>受边界约束</td>
 <td>网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序</td>
 <td>Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API.</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界</td>
+<td>TBox class registration edge</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界</td>
+<td>Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary</td>
+</tr>
+<tr>
+<td>Claude in Chrome 浏览器集成</td>
+<td>受边界约束</td>
+<td>Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界</td>
+<td>Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>归类为定时任务运行条件能力</td>
+</tr>
+<tr>
+<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>集成</td>
+<td>桌面本地定时任务 Desktop Scheduled Tasks</td>
+<td>Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor</td>
+</tr>
+<tr>
+<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>集成</td>
+<td>桌面本地定时任务漏跑补跑：七天内仅补最近一次</td>
+<td>Awake/running conditions complement the existing seven-day single catch-up rule</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>归类为计费与使用额度权限边界</td>
+</tr>
+<tr>
+<td>Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests</td>
+<td>受边界约束</td>
+<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules</td>
+</tr>
+<tr>
+<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>集成</td>
+<td>Code Review billed to organization through usage credits, not the PR developer</td>
+<td>Ship-wide usage-credit boundary complements the existing Code Review-only billing entry</td>
+</tr>
+<tr>
+<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>集成</td>
+<td>Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs</td>
+<td>Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>归类为代理关闭顺序与命令范围安全边界</td>
+</tr>
+<tr>
+<td>Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests</td>
+<td>受边界约束</td>
+<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>Trio agent disablement follows the documented Approvals-first order and preserves command scope</td>
+</tr>
+<tr>
+<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>集成</td>
+<td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
+<td>PR Steward is disabled after Approvals and before Code Review in the documented order</td>
+</tr>
+<tr>
+<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>集成</td>
+<td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
+<td>Code Review is the last agent in the documented turn-off sequence</td>
 </tr>
 </tbody>
 </table>

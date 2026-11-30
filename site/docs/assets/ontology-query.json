@@ -75186,6 +75186,87 @@
         "section": "Data lifecycle",
         "boundary_note": "PII retention and deletion are gateway-local controls; provider billing records and enterprise data-governance obligations remain separate."
       }
+    },
+    {
+      "id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "class": "SecurityBoundary",
+      "label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings > Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。",
+      "sources": [
+        "https://code.claude.com/docs/en/chrome"
+      ],
+      "attributes": {
+        "area": "chrome",
+        "doc_key": "hipaa-zdr-availability"
+      }
+    },
+    {
+      "id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "class": "Capability",
+      "label": "Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public local Desktop scheduling behavior; task execution still follows the task permission mode, local settings allow rules and Desktop session approval rules.",
+      "summary": "Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics.",
+      "sources": [
+        "https://code.claude.com/docs/en/desktop-scheduled-tasks.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "desktop-scheduled-task-local-runtime-conditions",
+        "minimum_desktop_version": "1.1.5368",
+        "schedule_check_interval": "every minute while the Desktop app is open",
+        "fresh_session_per_run": true,
+        "stagger": "deterministic few-minute offset per task to stagger API traffic",
+        "required_runtime_state": [
+          "Desktop app running",
+          "computer awake"
+        ]
+      }
+    },
+    {
+      "id": "doc_ship_agent_usage_credit_billing_boundary",
+      "class": "PermissionBoundary",
+      "label": "Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public billing-scope boundary; this entry records how usage credits and agent disablement relate, not pricing, quota entitlement, promotional-credit eligibility or an authorization to run agents.",
+      "summary": "Official Claude Ship documentation: each Ship agent bills token usage through the organization's usage credits, separately from the usage included with the plan. Claude Approvals bills for classifier runs and for Code Reviews requested by its policy. Eligible Enterprise organizations may claim promotional Claude Ship credits; credit qualification, amount and dates are governed by separate credit terms. Turning off usage credits in Organization settings > Usage does not stop an enabled agent from running and billing the organization; to stop charges, the agent itself must be disabled. This boundary separates organization-level Ship billing from the Code Review-only and Approvals policy spend-control entries and does not infer model pricing or server-side classifier details.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-ship.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "claude-ship-usage-credit-billing-boundary",
+        "billing_channel": "organization usage credits",
+        "separate_from_plan_included_usage": true,
+        "approvals_charged_components": [
+          "classifier runs",
+          "policy-requested Code Reviews"
+        ],
+        "stop_charge_rule": "disable the enabled agent; disabling organization usage credits alone does not stop an enabled agent"
+      }
+    },
+    {
+      "id": "doc_ship_agent_turnoff_order_boundary",
+      "class": "SecurityBoundary",
+      "label": "Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public administrative ordering boundary; disabling agents does not by itself remove the local /ship or /steward command entry, and GitHub merge approval remains governed by branch protection and required checks.",
+      "summary": "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology.",
+      "sources": [
+        "https://code.claude.com/docs/en/claude-ship.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "claude-ship-agent-turnoff-order-boundary",
+        "disablement_order": [
+          "Claude Approvals",
+          "PR Steward",
+          "Code Review"
+        ],
+        "reason": "Approvals policy can start billed reviews while Code Review is off",
+        "command_scope": "/ship and /steward commands remain after agent disablement unless separately disabled"
+      }
     }
   ],
   "relations": [
@@ -172823,6 +172904,132 @@
       "target_id": "doc_gateway_spend_limit_admin_api",
       "target_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
       "channel_or_note": "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "TBox class registration edge"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary"
+    },
+    {
+      "source_id": "chrome_integration",
+      "source_label": "Claude in Chrome 浏览器集成",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "target_label": "Capability",
+      "channel_or_note": "归类为定时任务运行条件能力"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_desktop",
+      "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
+      "channel_or_note": "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_desktop_scheduled_task_missed_catchup_run",
+      "target_label": "桌面本地定时任务漏跑补跑：七天内仅补最近一次",
+      "channel_or_note": "Awake/running conditions complement the existing seven-day single catch-up rule"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "PermissionBoundary",
+      "channel_or_note": "归类为计费与使用额度权限边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "Claude Ship agent usage-credit billing boundary",
+      "channel_or_note": "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "review_billing_organization_usage_credits",
+      "target_label": "Code Review billed to organization through usage credits, not the PR developer",
+      "channel_or_note": "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_policy_spend_limit_boundary",
+      "target_label": "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs",
+      "channel_or_note": "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "SecurityBoundary",
+      "channel_or_note": "归类为代理关闭顺序与命令范围安全边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "Claude Ship agent turn-off order boundary",
+      "channel_or_note": "Trio agent disablement follows the documented Approvals-first order and preserves command scope"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "PR Steward is disabled after Approvals and before Code Review in the documented order"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "Code Review is the last agent in the documented turn-off sequence"
     }
   ],
   "instance_relations": [
@@ -270460,6 +270667,132 @@
       "target_id": "doc_gateway_spend_limit_admin_api",
       "target_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
       "channel_or_note": "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "TBox class registration edge"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary"
+    },
+    {
+      "source_id": "chrome_integration",
+      "source_label": "Claude in Chrome 浏览器集成",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_chrome_hipaa_zdr_availability_boundary",
+      "target_label": "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界",
+      "channel_or_note": "Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "target_label": "Capability",
+      "channel_or_note": "归类为定时任务运行条件能力"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_desktop",
+      "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
+      "channel_or_note": "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor"
+    },
+    {
+      "source_id": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "source_label": "doc_desktop_scheduled_task_local_runtime_conditions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_desktop_scheduled_task_missed_catchup_run",
+      "target_label": "桌面本地定时任务漏跑补跑：七天内仅补最近一次",
+      "channel_or_note": "Awake/running conditions complement the existing seven-day single catch-up rule"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "PermissionBoundary",
+      "channel_or_note": "归类为计费与使用额度权限边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "target_label": "Claude Ship agent usage-credit billing boundary",
+      "channel_or_note": "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "review_billing_organization_usage_credits",
+      "target_label": "Code Review billed to organization through usage credits, not the PR developer",
+      "channel_or_note": "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry"
+    },
+    {
+      "source_id": "doc_ship_agent_usage_credit_billing_boundary",
+      "source_label": "doc_ship_agent_usage_credit_billing_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_approvals_policy_spend_limit_boundary",
+      "target_label": "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs",
+      "channel_or_note": "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "SecurityBoundary",
+      "channel_or_note": "归类为代理关闭顺序与命令范围安全边界"
+    },
+    {
+      "source_id": "doc_claude_ship_agent_trio_overview",
+      "source_label": "Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_ship_agent_turnoff_order_boundary",
+      "target_label": "Claude Ship agent turn-off order boundary",
+      "channel_or_note": "Trio agent disablement follows the documented Approvals-first order and preserves command scope"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "PR Steward is disabled after Approvals and before Code Review in the documented order"
+    },
+    {
+      "source_id": "doc_ship_agent_turnoff_order_boundary",
+      "source_label": "doc_ship_agent_turnoff_order_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "ci_code_review_service",
+      "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
+      "channel_or_note": "Code Review is the last agent in the documented turn-off sequence"
     }
   ],
   "derived_relations": [
@@ -277271,17 +277604,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5310,
-    "relations": 10847,
+    "instances": 5314,
+    "relations": 10861,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10350,
+    "warnings": 10361,
     "duplicate_relations": 0,
     "derived_relations": 561,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10350
+  "reasoner_warning_count": 10361
 }

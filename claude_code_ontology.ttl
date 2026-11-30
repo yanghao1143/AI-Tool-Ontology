@@ -26680,6 +26680,26 @@
     rdfs:comment "The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations." ;
     :licenseStatus "official-documentation-entry" .
 
+:doc_chrome_hipaa_zdr_availability_boundary a :SecurityBoundary ;
+    rdfs:label "Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界" ;
+    rdfs:comment "官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings > Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions a :Capability ;
+    rdfs:label "Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger" ;
+    rdfs:comment "Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ship_agent_usage_credit_billing_boundary a :PermissionBoundary ;
+    rdfs:label "Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary" ;
+    rdfs:comment "Official Claude Ship documentation: each Ship agent bills token usage through the organization's usage credits, separately from the usage included with the plan. Claude Approvals bills for classifier runs and for Code Reviews requested by its policy. Eligible Enterprise organizations may claim promotional Claude Ship credits; credit qualification, amount and dates are governed by separate credit terms. Turning off usage credits in Organization settings > Usage does not stop an enabled agent from running and billing the organization; to stop charges, the agent itself must be disabled. This boundary separates organization-level Ship billing from the Code Review-only and Approvals policy spend-control entries and does not infer model pricing or server-side classifier details." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_ship_agent_turnoff_order_boundary a :SecurityBoundary ;
+    rdfs:label "Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled" ;
+    rdfs:comment "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -59220,3 +59240,45 @@
 
 :doc_gateway_spend_limit_identity_retention_pii_boundary :constrained_by :doc_gateway_spend_limit_admin_api ;
     :relationNote "Spend and identity retention lifecycle bounds the data retained through the gateway spend-limit Admin API." .
+
+:class:SecurityBoundary :instance_of :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "TBox class registration edge" .
+
+:claude_code_cli :constrained_by :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary" .
+
+:chrome_integration :constrained_by :doc_chrome_hipaa_zdr_availability_boundary ;
+    :relationNote "Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy" .
+
+:class:Capability :instance_of :doc_desktop_scheduled_task_local_runtime_conditions ;
+    :relationNote "归类为定时任务运行条件能力" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions :integrates_with :sched_desktop ;
+    :relationNote "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor" .
+
+:doc_desktop_scheduled_task_local_runtime_conditions :integrates_with :doc_desktop_scheduled_task_missed_catchup_run ;
+    :relationNote "Awake/running conditions complement the existing seven-day single catch-up rule" .
+
+:class:PermissionBoundary :instance_of :doc_ship_agent_usage_credit_billing_boundary ;
+    :relationNote "归类为计费与使用额度权限边界" .
+
+:doc_claude_ship_agent_trio_overview :constrained_by :doc_ship_agent_usage_credit_billing_boundary ;
+    :relationNote "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules" .
+
+:doc_ship_agent_usage_credit_billing_boundary :integrates_with :review_billing_organization_usage_credits ;
+    :relationNote "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry" .
+
+:doc_ship_agent_usage_credit_billing_boundary :integrates_with :doc_approvals_policy_spend_limit_boundary ;
+    :relationNote "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary" .
+
+:class:SecurityBoundary :instance_of :doc_ship_agent_turnoff_order_boundary ;
+    :relationNote "归类为代理关闭顺序与命令范围安全边界" .
+
+:doc_claude_ship_agent_trio_overview :constrained_by :doc_ship_agent_turnoff_order_boundary ;
+    :relationNote "Trio agent disablement follows the documented Approvals-first order and preserves command scope" .
+
+:doc_ship_agent_turnoff_order_boundary :integrates_with :doc_pr_steward_agent ;
+    :relationNote "PR Steward is disabled after Approvals and before Code Review in the documented order" .
+
+:doc_ship_agent_turnoff_order_boundary :integrates_with :ci_code_review_service ;
+    :relationNote "Code Review is the last agent in the documented turn-off sequence" .
