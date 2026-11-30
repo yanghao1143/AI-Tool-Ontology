@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5455** 个实例、**11153** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5468** 个实例、**11179** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2657,6 +2657,19 @@
 | env_claude_code_enable_opus_4_7_fast_mode | CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役） | official-doc-derived | 官方 env-vars 退役边界：v2.1.142 移除；fast mode 默认从 Opus 4.6 切到 Opus 4.7。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
 | env_claude_code_opus_4_6_fast_mode_override | CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.160 移除且现为 no-op；此前将 fast mode 固定到 Opus 4.6。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
 | env_claude_subagent_bg_shell_max_ms | CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.260 移除且现为 no-op；此前限制后台 Shell 命令最长运行时长。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
+| env_runner_drain_grace_sec | SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长 | configuration-documentation | 收到停机信号或到达退役时间后，在活动会话结束前控制 Runner 退出时机：0 立即退出不再轮询更多会话；正值为会话完成后的排空宽限。要求先抬高主机 stop timeout；需 Claude Code v2.1.238 或更高版本。仅配置项，不含会话或凭证内容。 |
+| env_runner_session_stop_grace_sec | SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限 | configuration-documentation | 会话结束后等待 Claude 子进程干净退出再强杀的时长（默认 5 秒）；子进程自身的 SessionEnd hook 需要更多时间时应抬高该值；需 Claude Code v2.1.295 或更高版本。 |
+| env_runner_defer_shutdown_max_min | SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS / --defer-shutdown-max-min Runner 首轮信号延迟排空上限 | configuration-documentation | 首个 SIGTERM/SIGINT 到来时继续服务已挂载会话而非立即排空，在该上限（分钟，默认 0）之后释放仍挂载的会话并退出；需先抬高主机 stop timeout。 |
+| env_runner_lock_to_account | SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT / --lock-to-account Runner 启动预锁定账号 | configuration-documentation | 启动时把 Runner 预锁定到特定账号，而非在首个会话时锁定；接受组织内的邮箱地址或用户 ID；预锁定 Runner 不会自动拾取其他账号的会话。 |
+| env_runner_post_session_hook_timeout_sec | SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS / --post-session-hook-timeout-sec Runner 会话后 Hook 超时预算 | configuration-documentation | 每次会话结束（含 Runner 停机）时 post-session hook 的执行时间预算（默认 60 秒）；需 Claude Code v2.1.311 或更高版本。 |
+| env_runner_server_auto_mode_lists | SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS / --server-auto-mode-lists 服务端自动模式规则列表选择 | configuration-documentation | 控制随会话由控制平面下发的 auto mode 分类器规则列表可到达会话的范围：all、no-allow 或 none；非法值在启动时停止 Runner；需 Claude Code v2.1.295 或更高版本。 |
+| env_runner_hold_idle_file | SELF_HOSTED_RUNNER_HOLD_IDLE_FILE / --hold-idle-file Runner 空闲会话保持文件 | configuration-documentation | 主机持续改动该文件以在 Runner 上保持一个空闲会话（配合 --max-hold-min 使用）；需 Claude Code v2.1.311 或更高版本。 |
+| env_runner_max_hold_min | SELF_HOSTED_RUNNER_MAX_HOLD_MS / --max-hold-min Runner 空闲会话保持上限 | configuration-documentation | 配合 --hold-idle-file，空闲 N 分钟后仍释放被保持会话（默认 1440 分钟）；取值等于或低于 --release-idle-session-min 时不保持任何内容，0 关闭保持；需 Claude Code v2.1.311 或更高版本。 |
+| env_runner_retire_at | SELF_HOSTED_RUNNER_RETIRE_AT / --retire-at Runner 绝对时间戳退役 | configuration-documentation | 在指定 Unix 秒级时间戳退役 Runner，供在已知时刻终止 Runner 的基础设施使用；生命周期章节描述释放顺序与余量估算；早于 2001 或晚于 5138 年的取值被标志拒绝并被环境变量忽略。 |
+| env_runner_git_host_rewrite | --git-host-rewrite Runner 克隆前 Git HTTPS 主机名改写（split-horizon DNS） | configuration-documentation | 克隆前把 https://<from>/... 源 URL 改写为 https://<to>/...，用于 split-horizon DNS；仅命令行标志、不可重复；无对应环境变量。 |
+| env_runner_git_ssh_rewrite | --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | configuration-documentation | 克隆前把 https://<host>/... 源 URL 改写为 git@<host>:...，用于仅支持 SSH 的 Git 主机；仅命令行标志、不可重复；无对应环境变量。 |
+| doc_runner_pool_secret_file_deprecated | --pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界） | configuration-documentation | 旧版标志与环境变量仍可用，但会向 stderr 打印弃用提示；与 SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET 区分：后者直接携带密钥值而非文件路径；早于 2.1.216 的 preview-program Runner 构建只识别旧名称。边界：仅记录配置退役状态，不收录任何密钥值或文件内容。 |
+| doc_runner_debug_token_dir_boundary | --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | configuration-documentation | 把 live token 写入磁盘供检查；仅调试用途，生产环境禁用。边界：本体只记录该调试开关存在及其禁用边界，不记录任何 token 值、令牌常量或目录下凭证。 |
 
 ## 安全与许可边界
 
@@ -16136,6 +16149,32 @@
 | CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
 | CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
 | CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS / --defer-shutdown-max-min Runner 首轮信号延迟排空上限 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS / --defer-shutdown-max-min Runner 首轮信号延迟排空上限 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT / --lock-to-account Runner 启动预锁定账号 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT / --lock-to-account Runner 启动预锁定账号 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS / --post-session-hook-timeout-sec Runner 会话后 Hook 超时预算 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS / --post-session-hook-timeout-sec Runner 会话后 Hook 超时预算 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS / --server-auto-mode-lists 服务端自动模式规则列表选择 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS / --server-auto-mode-lists 服务端自动模式规则列表选择 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_HOLD_IDLE_FILE / --hold-idle-file Runner 空闲会话保持文件 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_HOLD_IDLE_FILE / --hold-idle-file Runner 空闲会话保持文件 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_MAX_HOLD_MS / --max-hold-min Runner 空闲会话保持上限 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_MAX_HOLD_MS / --max-hold-min Runner 空闲会话保持上限 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | SELF_HOSTED_RUNNER_RETIRE_AT / --retire-at Runner 绝对时间戳退役 | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| SELF_HOSTED_RUNNER_RETIRE_AT / --retire-at Runner 绝对时间戳退役 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | --git-host-rewrite Runner 克隆前 Git HTTPS 主机名改写（split-horizon DNS） | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| --git-host-rewrite Runner 克隆前 Git HTTPS 主机名改写（split-horizon DNS） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | --pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界） | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| --pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| Capability | 归类为 | --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | TBox Capability class; official self-hosted runner configuration documented in public reference |
+| --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
 
 ## 边界规则
 
