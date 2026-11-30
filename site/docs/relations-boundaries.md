@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5227** 个实例、**10673** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5233** 个实例、**10683** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3113,6 +3113,8 @@
 | doc_team_teammate_model_allowlist_substitution | Agent Teams 队友模型可用清单拦截与替代（availableModels allowlist substitution） | official-public-document-entry | 官方 Agent Teams 文档：队友候选模型先对照 availableModels 允许清单；家族别名（如 opus）在 Anthropic API 与 AWS Claude Platform 上可替代为清单允许的最新家族版本；提供厂商专属模型 ID 的通道不支持别名替代；被拦截的别名或无许可版本的家族回退到 lead 当前模型；若设置 CLAUDE_CODE_SUBAGENT_MODEL，先按同一规则尝试该模型。 |
 | model_qwen3guard | Qwen3Guard Multilingual Guardrail Model Series (QwenLM / Alibaba Cloud) | open-weight-apache-2.0 | Qwen3Guard 是 Qwen 家族的多语言安全护栏模型系列，基于 Qwen3 微调；包含 Gen（离线安全分类、标注与奖励场景）与 Stream（响应生成过程中的实时流式 token 级检测）两个变体，覆盖 0.6B、4B、8B 规模，用于提示与响应的安全分类。本体仅记录官方公开系列定位、变体与分发边界，不收录未公开训练数据细节、内部判定规则或密钥常量。 |
 | model_gemini_lyria | Lyria music generation model family | proprietary-cloud-model-service | Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。 |
+| model_qwen38_flash_next_open_weights | Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model | open-weight-model-verify-license-per-model-card | Qwen3.8-Flash-Next 是 QwenLM 开放权重的多模态 MoE 模型，作为 Qwen4 架构的早期预览；官方材料记录其 125B 主模型、51B N-gram 嵌入与每 token 6B 激活参数，采用 GDN + QSA 混合注意力、门控残差、N-gram 嵌入与 Muon 优化器相关设计。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。 |
+| model_qwen_agentworld_open_weights | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model | open-weight-apache-2.0 | Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。 |
 
 ## 仓库/分发制品
 
@@ -3197,6 +3199,9 @@
 | repo_qwen_mm_plugins_github | QwenLM/Qwen-MM-Plugins Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-MM-Plugins 是 Qwen 官方多模态代理插件仓库：每个能力可独立安装为代理 Skill，并附带可选 MCP 服务器；覆盖本地图片、视频、文档、三维文件读取及视频记忆、编辑、硬件与空间推理等能力。插件可用于 Qwen Code 等多种代理 harness。 |
 | repo_qwen_open_computer_use_github | QwenLM/open-computer-use Official GitHub Repository | apache-2.0-open-source-repository-verify-repository-license | QwenLM/open-computer-use 提供代理可用的 Computer Use 与 Browser Use 运行时：原生桌面驱动、CLI 与 MCP、TypeScript 与 Python SDK、常驻 JavaScript MCP 服务器及 Chrome 扩展；通过桌面辅助功能接口控制 macOS、Linux 与 Windows。 |
 | repo_openai_tiktoken | openai/tiktoken 官方 BPE 分词器仓库 | mit-verify-repository-license | tiktoken 是 OpenAI 官方维护的快速 BPE tokenizer 仓库，用于 OpenAI 模型相关文本的 token 计数；它属于本地客户端辅助库，不等同于服务端模型服务、API 用量计费或模型权重分发。 |
+| repo_qwen38_flash_next_github | QwenLM/Qwen3.8-Flash-Next Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3.8-Flash-Next 是 Qwen3.8-Flash-Next 开放权重模型的官方 GitHub 仓库，链接 Hugging Face 与 ModelScope 权重分发渠道；仓库与百炼 / DashScope 商业 API 服务分开记录。 |
+| repo_qwen_agentworld_github | QwenLM/Qwen-AgentWorld Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-AgentWorld 是 Qwen-AgentWorld-35B-A3B 模型与 AgentWorldBench 发布材料的官方 GitHub 仓库；正式 ABox 只挂载模型与仓库制品，评测数据集留在候选层。 |
+| repo_qwen_live_delivery_plugin_github | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。 |
 
 ## Channel
 
@@ -15445,6 +15450,16 @@
 | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 集成 | GitLab CI/CD 流水线集成 | Anchored to the existing GitLab CI integration; redaction applies to logs/transcripts and is not a repository authorization grant. |
 | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 | 受边界约束 | 权限与沙箱边界 | glab CLI config-store credential-path protection follows the existing sandbox and credential-path boundary. |
 | SecurityBoundary | 归类为 | GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3.8-Flash-Next Official GitHub Repository |  |
+| QwenLM/Qwen3.8-Flash-Next Official GitHub Repository | 集成 | Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model |  |
+| Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model | 集成 | Qwen3.5 / Qwen3.6 / Qwen3.8 Open-Weight Model Series (QwenLM) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-AgentWorld Official GitHub Repository |  |
+| QwenLM/Qwen-AgentWorld Official GitHub Repository | 集成 | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository |  |
+| Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | documented_by | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository |  |
+| Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | 经由协议连通 | Model Context Protocol (MCP) |  |
 
 ## 边界规则
 
