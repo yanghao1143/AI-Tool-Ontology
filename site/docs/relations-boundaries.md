@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5468** 个实例、**11179** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5488** 个实例、**11199** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2670,6 +2670,11 @@
 | env_runner_git_ssh_rewrite | --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | configuration-documentation | 克隆前把 https://<host>/... 源 URL 改写为 git@<host>:...，用于仅支持 SSH 的 Git 主机；仅命令行标志、不可重复；无对应环境变量。 |
 | doc_runner_pool_secret_file_deprecated | --pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界） | configuration-documentation | 旧版标志与环境变量仍可用，但会向 stderr 打印弃用提示；与 SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET 区分：后者直接携带密钥值而非文件路径；早于 2.1.216 的 preview-program Runner 构建只识别旧名称。边界：仅记录配置退役状态，不收录任何密钥值或文件内容。 |
 | doc_runner_debug_token_dir_boundary | --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | configuration-documentation | 把 live token 写入磁盘供检查；仅调试用途，生产环境禁用。边界：本体只记录该调试开关存在及其禁用边界，不记录任何 token 值、令牌常量或目录下凭证。 |
+| env_runner_alive_every_ms | CLAUDE_RUNNER_ALIVE_EVERY_MS Runner 子进程存活上报周期（毫秒） | configuration-documentation | Runner-side interval, in milliseconds, at which the child reports it is alive when a turn starts before the child initializes. Boundary: liveness timing correlation only; not session content or an authorization claim. |
+| env_runner_api_base_url | CLAUDE_RUNNER_API_BASE_URL Runner 会话作用域调用的 Anthropic API 基址 | configuration-documentation | Anthropic API base URL used for session-scoped runner calls. Boundary: endpoint configuration only; does not hold credentials, tokens, or model identifiers. |
+| env_runner_debug_log_path | CLAUDE_RUNNER_DEBUG_LOG_PATH Hook 运行期间会话调试日志磁盘路径 | configuration-documentation | Path to the session's debug log, still on disk while the hook runs. Boundary: filesystem path correlation only; hook implementations must not exfiltrate log contents. |
+| env_runner_meta_size | CLAUDE_RUNNER_META_SIZE Runner 注册元数据 label size 读取占位 | configuration-documentation | Orchestrator hook reads label size as ${CLAUDE_RUNNER_META_SIZE:-}; the variable may be unset. Boundary: registration metadata size correlation only, not a credential or session content. |
+| env_runner_host_config_dir | SELF_HOSTED_RUNNER_HOST_CONFIG_DIR Runner 读取 .claude.json 的主机配置目录 | configuration-documentation | When set, the runner reads .claude.json from that directory instead; pointing the variable at an empty directory disables MCP seeding too. Boundary: configuration directory override; MCP server loading otherwise continues from official defaults. |
 
 ## 安全与许可边界
 
@@ -4335,6 +4340,20 @@
 | cli_flag_remote_deprecated_alias | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。 |
 | env_cc_remote_session_id | CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式） | configuration-documentation | 远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。 |
 | env_cc_remote_session_uuid | CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式 | configuration-documentation | 同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。 |
+| env_runner_account_email | CLAUDE_RUNNER_ACCOUNT_EMAIL Runner 入队账号邮箱（PII，禁止记录日志） | configuration-documentation | Spawn/post-session hook variable carrying the email of the account that enqueued the session; empty when unavailable. Treat as personally identifiable information: do not log, write to disk, or forward outside the session container. Boundary: account routing/PII correlation only, not a credential. |
+| env_runner_account_id | CLAUDE_RUNNER_ACCOUNT_ID Runner 入队账号标识（路由/计费，非去重键） | configuration-documentation | Tagged ID of the account that enqueued the session, used for per-account routing, quota, or chargeback; not a deduplication key and empty when unavailable. Boundary: account identifier only, not a secret or authorization claim. |
+| env_runner_attempt | CLAUDE_RUNNER_ATTEMPT Runner 每会话日志计数（非重试/请求计数） | configuration-documentation | Per-session counter intended for logging; it is not a retry count or a request count, and is 0 for pre-warming requests (a request for an existing session can also carry 0). Boundary: logging correlation only. |
+| env_runner_client_platform | CLAUDE_RUNNER_CLIENT_PLATFORM 创建会话的客户端表面标识 | configuration-documentation | Client surface that created the session, such as web_claude_ai, desktop_app, ios, claude_code_cli, or scheduled_trigger; recorded once at session creation and unset when unavailable. Boundary: adoption-analytics surface identifier; treat as PII per official guidance. |
+| env_runner_order_server_time | CLAUDE_RUNNER_ORDER_SERVER_TIME 工单 JWT 校验所用服务端时间（容忍时钟偏移） | configuration-documentation | Server time taken from the poll response HTTP Date header; when the hook verifies the work-order JWT exp, compare against this value instead of the local clock to tolerate skew. Empty when unavailable. Boundary: clock reference for token expiry check only. |
+| env_runner_primary_repo_revision | CLAUDE_RUNNER_PRIMARY_REPO_REVISION 会话首个 Git 源的分支/SHA/标签/引用 | configuration-documentation | Revision of the session's first git source: branch, SHA, tag, or full reference name; empty when unspecified. Used to route to a runner with that repository pre-warmed. Boundary: source revision correlation only. |
+| env_runner_primary_repo_url | CLAUDE_RUNNER_PRIMARY_REPO_URL 会话首个 Git 源仓库 URL（预热路由） | configuration-documentation | URL of the session's first git source, for routing to a runner with that repository pre-warmed; empty when the session has no git sources. Boundary: repository source correlation only. |
+| env_runner_repo_sources | CLAUDE_RUNNER_REPO_SOURCES 会话全部 Git 源 {url, revision} JSON 数组 | configuration-documentation | JSON array of {url, revision} for all the session's git sources, for hooks that route on a secondary repository; empty when there are no sources. Boundary: source list correlation only. |
+| env_runner_repo_url | CLAUDE_RUNNER_REPO_URL 改写后待克隆仓库 URL | configuration-documentation | Repository URL to clone, after any --git-host-rewrite and --git-ssh-rewrite have been applied. Boundary: clone source URL correlation only; distinct from CLAUDE_RUNNER_REPO_REF, which records the requested revision. |
+| env_runner_workspace_paths | CLAUDE_RUNNER_WORKSPACE_PATHS 会话工作树绝对路径（冒号分隔） | configuration-documentation | Colon-separated absolute paths of the session's working trees; empty for zero-repo sessions. Boundary: filesystem workspace path correlation only. |
+| env_runner_work_order_file | CLAUDE_RUNNER_WORK_ORDER_FILE 注册工单签名 JWT 临时文件路径 | configuration-documentation | Path to a temp file containing the signed work-order JWT the new runner registers with; deleted after the hook exits. Boundary: do not log the file's contents; the variable names a file path, not the token value. |
+| env_slack_channel_id | CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | configuration-documentation | For a Claude Tag session, the ID of the Slack channel or direct message that the session serves or that its thread is in, such as C0123ABCDE. Can be unset independently from the thread URL. Boundary: Slack channel identifier correlation only. |
+| env_slack_thread_ts | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, that thread's Slack timestamp, such as 1700000000.000100. Can be unset, and can be set when the thread URL variable is unset. Boundary: thread timestamp correlation only. |
+| env_slack_thread_url | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only. |
 
 ## Skill
 
@@ -16175,6 +16194,26 @@
 | --pool-secret-file / SELF_HOSTED_RUNNER_POOL_SECRET 旧版 Runner 池密钥文件路径（已弃用边界） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
 | Capability | 归类为 | --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | TBox Capability class; official self-hosted runner configuration documented in public reference |
 | --debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
+| CLAUDE_RUNNER_ACCOUNT_EMAIL Runner 入队账号邮箱（PII，禁止记录日志） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner hook variable mounted to the runner process; PII correlation boundary per official config docs. |
+| CLAUDE_RUNNER_ACCOUNT_ID Runner 入队账号标识（路由/计费，非去重键） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner hook variable mounted to the runner process; account routing identifier boundary. |
+| CLAUDE_RUNNER_ALIVE_EVERY_MS Runner 子进程存活上报周期（毫秒） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner liveness configuration variable mounted to the runner process. |
+| CLAUDE_RUNNER_API_BASE_URL Runner 会话作用域调用的 Anthropic API 基址 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner session-scoped API endpoint configuration variable. |
+| CLAUDE_RUNNER_ATTEMPT Runner 每会话日志计数（非重试/请求计数） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner hook counter variable mounted to the runner process. |
+| CLAUDE_RUNNER_CLIENT_PLATFORM 创建会话的客户端表面标识 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner client-surface identifier variable mounted to the runner process. |
+| CLAUDE_RUNNER_DEBUG_LOG_PATH Hook 运行期间会话调试日志磁盘路径 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner hook debug-log path variable. |
+| CLAUDE_RUNNER_META_SIZE Runner 注册元数据 label size 读取占位 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner registration metadata variable. |
+| CLAUDE_RUNNER_ORDER_SERVER_TIME 工单 JWT 校验所用服务端时间（容忍时钟偏移） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner work-order timing variable mounted to the runner process. |
+| CLAUDE_RUNNER_PRIMARY_REPO_REVISION 会话首个 Git 源的分支/SHA/标签/引用 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner primary-repository revision variable. |
+| CLAUDE_RUNNER_PRIMARY_REPO_URL 会话首个 Git 源仓库 URL（预热路由） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner primary-repository URL variable. |
+| CLAUDE_RUNNER_REPO_SOURCES 会话全部 Git 源 {url, revision} JSON 数组 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner git-sources array variable. |
+| CLAUDE_RUNNER_REPO_URL 改写后待克隆仓库 URL | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner clone-source URL variable. |
+| CLAUDE_RUNNER_WORKSPACE_PATHS 会话工作树绝对路径（冒号分隔） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner workspace-paths variable. |
+| CLAUDE_RUNNER_WORK_ORDER_FILE 注册工单签名 JWT 临时文件路径 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner work-order file path variable; token content excluded per red-line. |
+| CLAUDE_SESSION_INGRESS_TOKEN_FILE 会话 JWT 刷新后保持新鲜的临时文件路径 | 受边界约束 | claude self-hosted-runner 自托管环境注册进程 | Official session ingress token file path boundary; credential content excluded per red-line. |
+| SELF_HOSTED_RUNNER_HOST_CONFIG_DIR Runner 读取 .claude.json 的主机配置目录 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner host configuration directory variable. |
+| CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID Claude Tag 会话服务的 Slack 频道/DM ID | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack channel identifier variable; mounted to the Slack session channel entry. |
+| CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread timestamp variable; mounted to the Slack session channel entry. |
+| CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Official Claude Tag Slack thread URL variable; mounted to the Slack session channel entry. |
 
 ## 边界规则
 
