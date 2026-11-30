@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5220** 个实例、**10657** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5221** 个实例、**10660** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -344,6 +344,7 @@
 | sdk_openai_java | OpenAI Java API library (`openai-java`) | apache-2.0-verify-repository-license | OpenAI 官方 Java SDK（Maven 构件 `com.openai:openai-java`），提供类型化请求/响应对象访问 OpenAI REST API，适用于 JVM 后端应用。 |
 | sdk_openai_dotnet | OpenAI .NET API library (`openai-dotnet`) | mit-verify-repository-license | OpenAI 官方 .NET（C#）API 库，提供客户端访问 OpenAI REST API（含流式响应），面向 .NET 应用开发。 |
 | sdk_openai_ruby | OpenAI Ruby API library (`openai-ruby`) | apache-2.0-verify-repository-license | OpenAI 官方 Ruby 库（gem `openai`，Ruby 3.3.0+），使用标准库 net/http 传输并附带连接池，提供类型化文档串、RBS 与 RBI 类型声明，访问 OpenAI REST API。 |
+| client_sdk_qwen_multimodal_mobile | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | official-client-sdk-verify-package | 阿里云 Model Studio 通义 Qwen 实时多模态交互官方客户端 SDK 套件，覆盖 Android、iOS、HarmonyOS、Android Lite、iOS Lite 以及嵌入式 C/C++ 方向；入口为 MultiModalDialog，支持 WebSocket 与 RTC 链路、语音对话、文本/图像/视频交互、VQA 与 LiveAI 视频通话场景。 |
 
 ## 协议/标准
 
@@ -15423,6 +15424,9 @@
 | Approvals policy scope and timing: nearest enforcing subdirectory policy, nested inherit, default-branch rules and merge-effective evaluation | 受边界约束 | Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled | The nearest enforcing policy file and applicable rules are selected before verdicts are combined into one pull-request verdict. |
 | class:CIIntegration | 归类为 | Approvals policy rule keys: paths, if, verdict, override, advisory, reuse, findings, locals and use semantics |  |
 | class:PermissionBoundary | 归类为 | Approvals policy scope and timing: nearest enforcing subdirectory policy, nested inherit, default-branch rules and merge-effective evaluation |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite |  |
+| Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | 集成 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) |  |
+| Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
 
 ## 边界规则
 
