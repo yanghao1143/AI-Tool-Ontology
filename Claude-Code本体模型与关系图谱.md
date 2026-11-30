@@ -5347,6 +5347,8 @@
 | doc_mcp_connector_session_reach | 协议规范 | How claude.ai connectors reach Claude Code by session type | official-public-documentation-entry | Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync. |
 | doc_mcp_tool_result_size_override | 能力项 | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | official-public-documentation-entry | Official MCP documentation: an MCP server can allow an individual tool to return results larger than the default 50,000-character persist-to-disk threshold by setting _meta["anthropic/maxResultSizeChars"] in the tools/list response entry. The entry records the per-tool metadata boundary and leaves server-side result content out of scope. |
 | doc_mcp_idempotent_readonly_tool_annotations | 能力项 | MCP idempotentHint and readOnlyHint tool annotations | official-public-documentation-entry | Official MCP documentation: a tools/list entry can mark idempotentHint true for a state-changing tool safe to repeat with the same arguments, and readOnlyHint true for a tool that changes nothing; read-only calls may run in parallel. The entry records annotation semantics and approval/repeat boundary, not server implementation internals. |
+| doc_auth_login_expiry_renewal_boundary | 安全与许可边界 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | official-public-docs-derived | Official authentication reference: when the active credential is a claude.ai login, Claude Code warns at startup that the login expires in three days and directs the user to run /login to renew. After a stored login expires and cannot be refreshed, requests fail when no other credential is saved; another saved credential, such as an Anthropic profile or federation credential, may be used instead and billed to its organization. /status shows the expired Login row. Unattended Remote Control sessions disconnect until sign-in; a background Agent-view session stops progressing without another saved credential. This entry records the documented public lifecycle and fallback boundary only, not internal token refresh or encryption. |
+| entry_2_1_330_vscode_session_group_move_up_down_menu | 交互形态 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | official-public-docs-derived | 2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16182,6 +16184,12 @@
 | How claude.ai connectors reach Claude Code by session type | 集成 | Connector: claude.ai-account MCP server shown beside locally configured servers | Session reach describes how account connectors arrive in Claude Code |
 | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | 集成 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） | Result-size override sits beside per-tool MCP call timeout configuration |
 | MCP idempotentHint and readOnlyHint tool annotations | 集成 | Model Context Protocol (MCP) | Tool annotations are declared in the MCP tools/list entry |
+| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Authentication credential resolution order | login expiry lifecycle sits beside the documented credential resolution chain |
+| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Remote Control 跨设备会话遥控 | unattended Remote Control session disconnects after login expiry until sign-in |
+| class:SecurityBoundary | 归类为 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary |  |
+| Surface | 归类为 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 归类到受控 TBox 的 Surface 交互形态类 |
+| VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展会话列表中的分组菜单命令 |
+| VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 挂接到既有会话分组交互；排序不改变会话分组成员归属 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

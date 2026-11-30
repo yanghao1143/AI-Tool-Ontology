@@ -2708,6 +2708,24 @@ cc:doc_ask_user_question_timer_exclusion_and_prompt_boundary a cc:PermissionBoun
     cc:rel_constrained_by cc:doc_ask_user_question_timeout ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:doc_auth_login_expiry_renewal_boundary a cc:SecurityBoundary ;
+    rdfs:label "Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary" ;
+    rdfs:comment "Official authentication reference: when the active credential is a claude.ai login, Claude Code warns at startup that the login expires in three days and directs the user to run /login to renew. After a stored login expires and cannot be refreshed, requests fail when no other credential is saved; another saved credential, such as an Anthropic profile or federation credential, may be used instead and billed to its organization. /status shows the expired Login row. Unattended Remote Control sessions disconnect until sign-in; a background Agent-view session stops progressing without another saved credential. This entry records the documented public lifecycle and fallback boundary only, not internal token refresh or encryption." ;
+    cc:attribute_affected_surfaces "['Remote Control unattended session', 'Agent-view background session']" ;
+    cc:attribute_concept "auth-login-expiry-renewal" ;
+    cc:attribute_credential_scope "active claude.ai login" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "authentication" ;
+    cc:attribute_renewal_command "/login" ;
+    cc:attribute_status_command "/status" ;
+    cc:attribute_warning_threshold_days "3" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "login expiry lifecycle sits beside the documented credential resolution chain",
+        "unattended Remote Control session disconnects after login expiry until sign-in" ;
+    cc:rel_integrates_with cc:chan_remote_control,
+        cc:doc_auth_credential_resolution_order ;
+    cc:source "https://code.claude.com/docs/en/authentication.md" .
+
 cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier a cc:SecurityBoundary ;
     rdfs:label "Auto mode human checkpoint: permissions.ask prompts before the classifier, permissions.deny blocks before the classifier, and a conversation-only boundary can be lost after compaction" ;
     rdfs:comment "Official auto-mode configuration documentation: permissions.ask rules such as Bash(git push *) and Bash(gh pr create *) are evaluated before the classifier, so a matching command prompts for a human checkpoint and the classifier cannot auto-approve it. permissions.deny blocks before the classifier is consulted; neither the classifier nor user intent can override it. A one-off boundary stated only in conversation can be blocked by the classifier while reviewed, but it may be lost if context compaction removes the message that stated it; an ask or deny rule should be used when the boundary must persist." ;
@@ -11829,17 +11847,6 @@ cc:doc_vscode_latex_math_panel_rendering a cc:Capability ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/vs-code" .
 
-cc:doc_vscode_session_group_rightclick_one_group a cc:Surface ;
-    rdfs:label "VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组" ;
-    rdfs:comment "在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。" ;
-    cc:attribute_area "vscode-extension" ;
-    cc:attribute_concept "VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "right-click session grouping; one group per session" ;
-    cc:rel_integrates_with cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
-        cc:surface_vscode ;
-    cc:source "https://code.claude.com/docs/en/vs-code" .
-
 cc:doc_web_cloud_prefill_query_parameters a cc:Surface ;
     rdfs:label "Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect" ;
     rdfs:comment "官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。" ;
@@ -15583,6 +15590,20 @@ cc:entry_2_1_330_vscode_pin_prompt_setting a cc:Surface ;
     cc:note_integrates_with "changelog 2.1.330" ;
     cc:rel_integrates_with cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_330_vscode_session_group_move_up_down_menu a cc:Surface ;
+    rdfs:label "VS Code 会话分组菜单 Move Up / Move Down 排序命令" ;
+    rdfs:comment "2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。" ;
+    cc:attribute_action_scope "session-group menu ordering" ;
+    cc:attribute_release_version "2.1.330" ;
+    cc:attribute_surface "VS Code" ;
+    cc:attribute_upstream_issue "anthropics/claude-code#98654" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "VS Code 扩展会话列表中的分组菜单命令",
+        "挂接到既有会话分组交互；排序不改变会话分组成员归属" ;
+    cc:rel_integrates_with cc:doc_vscode_session_group_rightclick_one_group,
+        cc:surface_vscode ;
+    cc:source "https://code.claude.com/docs/en/changelog#2-1-330" .
 
 cc:entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link a cc:Tool ;
     rdfs:label "2.1.330 VS Code whole-line selections count one fewer in the selection chip, @-mentions and reported range; file links keep the last range line" ;
@@ -40487,6 +40508,17 @@ cc:doc_ultrareview_running_review_task a cc:Session ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/ultrareview.md" .
 
+cc:doc_vscode_session_group_rightclick_one_group a cc:Surface ;
+    rdfs:label "VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组" ;
+    rdfs:comment "在会话列表右键某一会话，可新建分组、移入既有分组或从分组移除；每个会话在同一时间只归属于一个分组。" ;
+    cc:attribute_area "vscode-extension" ;
+    cc:attribute_concept "VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "right-click session grouping; one group per session" ;
+    cc:rel_integrates_with cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
+        cc:surface_vscode ;
+    cc:source "https://code.claude.com/docs/en/vs-code" .
+
 cc:doc_workflow_bundled a cc:Skill ;
     rdfs:label "内置捆绑工作流（Bundled workflows）" ;
     rdfs:comment "动态工作流提供可直接运行的捆绑流程；用户选择后由 Workflow 工具编排子代理执行。" ;
@@ -46145,17 +46177,6 @@ cc:doc_artifact_viewer_editor_role_and_conflict_republish a cc:PermissionBoundar
     cc:rel_constrained_by cc:doc_artifact_private_interactive_web_page ;
     cc:source "https://code.claude.com/docs/en/artifacts" .
 
-cc:doc_auth_credential_resolution_order a cc:Capability ;
-    rdfs:label "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth" ;
-    rdfs:comment "Official authentication reference: when multiple credentials are present, Claude Code resolves them in seven documented steps: cloud provider credentials (Bedrock/Vertex/Foundry flags), ANTHROPIC_AUTH_TOKEN as Authorization Bearer, ANTHROPIC_API_KEY as X-Api-Key, apiKeyHelper script output, CLAUDE_CODE_OAUTH_TOKEN, Anthropic profile and federation credentials, and finally /login subscription OAuth. A logged-in gateway session sits outside this chain and outranks ambient provider credentials. The entry records the documented order only; it does not model token lifetimes, encryption or provider-side RBAC." ;
-    cc:attribute_concept "auth-credential-order" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "authentication" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_auth_api_key_helper_timing_boundary ;
-    cc:source "https://code.claude.com/docs/en/authentication.md" .
-
 cc:doc_auto_mode_trusted_infrastructure_boundary_slots a cc:SecurityBoundary ;
     rdfs:label "autoMode.environment trusted infrastructure slots define the classifier's internal/external boundary" ;
     rdfs:comment "可信仓库、源码控制、内部域名、云桶、内部服务与包仓库等信任槽告诉分类器哪些目的地属于内部边界；未列入目的地视为潜在外泄目标。仓库私有性只约束机密材料，不清除密钥或敏感数据。" ;
@@ -48781,6 +48802,17 @@ cc:doc_approvals_strictest_verdict_selection a cc:CIIntegration ;
     rdfs:comment "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if." ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_auth_credential_resolution_order a cc:Capability ;
+    rdfs:label "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth" ;
+    rdfs:comment "Official authentication reference: when multiple credentials are present, Claude Code resolves them in seven documented steps: cloud provider credentials (Bedrock/Vertex/Foundry flags), ANTHROPIC_AUTH_TOKEN as Authorization Bearer, ANTHROPIC_API_KEY as X-Api-Key, apiKeyHelper script output, CLAUDE_CODE_OAUTH_TOKEN, Anthropic profile and federation credentials, and finally /login subscription OAuth. A logged-in gateway session sits outside this chain and outranks ambient provider credentials. The entry records the documented order only; it does not model token lifetimes, encryption or provider-side RBAC." ;
+    cc:attribute_concept "auth-credential-order" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "authentication" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_auth_api_key_helper_timing_boundary ;
+    cc:source "https://code.claude.com/docs/en/authentication.md" .
 
 cc:doc_cache_disable_model_alias_environment_variables a cc:Capability ;
     rdfs:label "Disable prompt caching by model alias environment variables" ;
@@ -54667,6 +54699,7 @@ cc:Surface a owl:Class ;
         cc:entry_2_1_330_vscode_hold_enter_rewind_and_double_click_remove_confirm,
         cc:entry_2_1_330_vscode_notebook_cell_permission_card_trust_layout,
         cc:entry_2_1_330_vscode_pin_prompt_setting,
+        cc:entry_2_1_330_vscode_session_group_move_up_down_menu,
         cc:entry_2_1_331_bug_fullscreen_yes_no_answer_visibility,
         cc:entry_2_1_331_chat_start_history_restart_slow_disk,
         cc:entry_2_1_331_diff_key_hints_24_26_rows_git_add_n_no_commits,
@@ -56319,6 +56352,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_artifact_viewer_allowlist_sandbox_origin,
         cc:doc_artifact_viewer_sandbox_origin_allowlist,
         cc:doc_auth_api_key_helper_timing_boundary,
+        cc:doc_auth_login_expiry_renewal_boundary,
         cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier,
         cc:doc_auto_mode_classifier_config_scope_files,
         cc:doc_auto_mode_trusted_infrastructure_boundary_slots,

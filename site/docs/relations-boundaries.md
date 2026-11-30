@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5304** 个实例、**10830** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5306** 个实例、**10836** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3007,6 +3007,7 @@
 | doc_gateway_optional_admin_api_keys_and_group_jwt_boundary | Gateway optional admin block authenticates Admin API static keys or group JWT membership | official-public-docs-derived | The optional gateway admin block authenticates the Admin API spend-limit endpoints. Static write_keys and read_keys send x-api-key; each key id appears in the audit log as admin-key:<id>. IdP groups can instead receive full admin through the normal gateway JWT without an API key. This bounds admin authentication and attribution; it does not define spend caps, enforcement failure mode, developer gateway login, or upstream model routing. |
 | doc_gateway_jwt_secret_staged_rotation | 网关会话 JWT 签名密钥分阶段轮换边界 | official-public-docs-derived | 会话签名密钥需分阶段轮换：先生成新密钥并前置到 `session.jwt_secret` 数组，再滚动部署；新令牌用新密钥签名，旧令牌仍可验证。超过 `ttl_hours` 加缓冲期后移除旧密钥并再次滚动部署。Bearer 令牌在本地按 JWT 密钥验证，没有逐会话撤销；这也是在令牌到期前强制会话退出的唯一途径。直接整体替换密钥而不在数组中保留旧密钥，会使旧会话失效。 |
 | doc_gateway_plugin_marketplace_client_direct_boundary | 插件市场由开发者机器直连、不经网关的网络边界 | official-public-docs-derived | Claude Code 从每台开发者机器直接拉取插件市场，不经过网关转发。首次启动交互式终端会话时会注册官方市场；目录先从 `downloads.claude.ai` 下载，失败再从 GitHub 克隆。关闭非必要流量不会阻止首次注册；可通过 `strictKnownMarketplaces` 白名单、`blockedMarketplaces` 阻断列表或托管环境变量关闭官方市场自动安装。首次注册可能发生在网关登录和策略到达之前，因此需要在客户端侧托管设置中预置该选择。 |
+| doc_auth_login_expiry_renewal_boundary | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | official-public-docs-derived | Official authentication reference: when the active credential is a claude.ai login, Claude Code warns at startup that the login expires in three days and directs the user to run /login to renew. After a stored login expires and cannot be refreshed, requests fail when no other credential is saved; another saved credential, such as an Anthropic profile or federation credential, may be used instead and billed to its organization. /status shows the expired Login row. Unattended Remote Control sessions disconnect until sign-in; a background Agent-view session stops progressing without another saved credential. This entry records the documented public lifecycle and fallback boundary only, not internal token refresh or encryption. |
 
 ## 模型与托管服务
 
@@ -4497,6 +4498,7 @@
 | surface_openai_chatkit | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | organization-agent-platform-entry-verify-terms | ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。 |
 | doc_statusline_agent_type_payload_field | Statusline agentType payload field: custom subagent type marker in subagentStatusLine JSON | official-public-docs-derived | Official changelog adds agentType to the subagentStatusLine payload so status-line scripts can distinguish custom subagent types from built-in agents. The entry records the public status-line JSON field and its read-only boundary only. |
 | doc_gateway_desktop_mdm_bootstrap_url | `bootstrapUrl` Desktop MDM 网关引导端点（`<listen.public_url>/user/bootstrap`） | official-public-docs-derived | 官方网关文档：Claude Desktop 经独立的 MDM 密钥连接同一网关；托管配置中的 `bootstrapUrl` 指向网关公开源地址的 `/user/bootstrap` 路径，并以 `desktop` 策略键让用户侧策略加入。连接后 Desktop 从网关而非 Anthropic 获取配置，每个已启用标签页的模型请求都经由网关；桌面端与 CLI 分别完成登录。 |
+| entry_2_1_330_vscode_session_group_move_up_down_menu | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | official-public-docs-derived | 2.1.330 在 VS Code 会话分组菜单新增 Move up 与 Move down，用于调整分组排列顺序；命令只改变分组显示顺序，不改变会话成员归属、权限或后台进程。 |
 
 ## Tool
 
@@ -15672,6 +15674,12 @@
 | How claude.ai connectors reach Claude Code by session type | 集成 | Connector: claude.ai-account MCP server shown beside locally configured servers | Session reach describes how account connectors arrive in Claude Code |
 | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | 集成 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） | Result-size override sits beside per-tool MCP call timeout configuration |
 | MCP idempotentHint and readOnlyHint tool annotations | 集成 | Model Context Protocol (MCP) | Tool annotations are declared in the MCP tools/list entry |
+| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | login expiry lifecycle sits beside the documented credential resolution chain |
+| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Remote Control 跨设备会话遥控 | unattended Remote Control session disconnects after login expiry until sign-in |
+| class:SecurityBoundary | 归类为 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary |  |
+| Surface | 归类为 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 归类到受控 TBox 的 Surface 交互形态类 |
+| VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展会话列表中的分组菜单命令 |
+| VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 集成 | VS Code 会话分组：右键创建/移入/移出分组；同一会话同时只属于一个分组 | 挂接到既有会话分组交互；排序不改变会话分组成员归属 |
 
 ## 边界规则
 
