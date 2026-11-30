@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5402</strong> 个实例、<strong>11076</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5413</strong> 个实例、<strong>11087</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16642,6 +16642,48 @@
 <td>official-public-docs-derived</td>
 <td>官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。</td>
 </tr>
+<tr>
+<td>env_cc_environment_kind</td>
+<td>CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入</td>
+<td>configuration-documentation</td>
+<td>自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。</td>
+</tr>
+<tr>
+<td>env_cc_mcp_startup_wait_ms</td>
+<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td>configuration-documentation</td>
+<td>Runner 环境中 MCP 服务器启动等待时长配置；不改变等待覆盖的服务器集合；需 Claude Code v2.1.274 或更高版本。</td>
+</tr>
+<tr>
+<td>env_cc_remote_mcp_config</td>
+<td>CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径</td>
+<td>configuration-documentation</td>
+<td>指向 CLAUDE_CONFIG_DIR 内由控制平面下发的 MCP 服务器配置文件；wrapper 重建子进程环境时需保留该路径指向的配置。</td>
+</tr>
+<tr>
+<td>env_cc_disable_artifact</td>
+<td>CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关</td>
+<td>configuration-documentation</td>
+<td>在 runner 上置位后，无论组织设置如何均保持产物工具禁用；影响会话内插件安装相关的产物注册表网络访问。</td>
+</tr>
+<tr>
+<td>env_runner_fetch_depth</td>
+<td>CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度</td>
+<td>configuration-documentation</td>
+<td>Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。</td>
+</tr>
+<tr>
+<td>env_runner_repo_ref</td>
+<td>CLAUDE_RUNNER_REPO_REF Runner 检出引用</td>
+<td>configuration-documentation</td>
+<td>按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。</td>
+</tr>
+<tr>
+<td>env_runner_use_git_proxy</td>
+<td>CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关</td>
+<td>configuration-documentation</td>
+<td>置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -26394,6 +26436,18 @@
 <td><code>--remote</code>：<code>--cloud</code> 的已弃用命令行别名（含既有会话排队形式）</td>
 <td>proprietary-cli-flag-documented-publicly</td>
 <td>官方 CLI reference：<code>--remote</code> 是 <code>--cloud</code> 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 <code>--cloud</code>，不保留独立的远程派发开关。</td>
+</tr>
+<tr>
+<td>env_cc_remote_session_id</td>
+<td>CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式）</td>
+<td>configuration-documentation</td>
+<td>远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。</td>
+</tr>
+<tr>
+<td>env_cc_remote_session_uuid</td>
+<td>CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式</td>
+<td>configuration-documentation</td>
+<td>同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。</td>
 </tr>
 </tbody>
 </table>
@@ -96748,6 +96802,72 @@
 <td>归类为</td>
 <td><code>--remote</code>：<code>--cloud</code> 的已弃用命令行别名（含既有会话排队形式）</td>
 <td></td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>环境类型注入到自托管 runner 子进程</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td>集成</td>
+<td>托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单</td>
+<td>MCP 启动等待时间窗配置</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径</td>
+<td>集成</td>
+<td>托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单</td>
+<td>远程下发 MCP 配置文件位置</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式）</td>
+<td>依赖</td>
+<td>检查点回溯 Checkpointing</td>
+<td>远程会话标识，对应 runner 会话 ID</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式</td>
+<td>依赖</td>
+<td>检查点回溯 Checkpointing</td>
+<td>会话 ID 的 UUID 规范形式</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关</td>
+<td>受边界约束</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>遥测错误上报出站边界开关</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 产物工具强制禁用</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关</td>
+<td>受边界约束</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>非必要内置工具与网络出站抑制边界</td>
+</tr>
+<tr>
+<td>CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner Git 克隆抓取深度</td>
+</tr>
+<tr>
+<td>CLAUDE_RUNNER_REPO_REF Runner 检出引用</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 检出的 Git 引用</td>
+</tr>
+<tr>
+<td>CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner Git 服务代理请求开关</td>
 </tr>
 </tbody>
 </table>

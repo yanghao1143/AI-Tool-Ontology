@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5402** 个实例、**11076** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5413** 个实例、**11087** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2620,6 +2620,13 @@
 | doc_self_hosted_runner_managed_git_ssl_no_verify | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | official-public-docs-derived | 官方自托管部署文档：GIT_SSL_NO_VERIFY 在重新签名代理后不能绕过托管 Git 校验；Runner 自身克隆仍校验 presented 证书，会话内 Git 得到 http.sslVerify=false，同时 http.<url>.sslVerify=true 保持托管 Git 校验开启，checkout/post-session 钩子仅在会话使用托管 Git 仓库时继承对应配置。边界：不收录关闭校验后的内部实现；只记录校验开关作用域。 |
 | doc_self_hosted_runner_pids_max_process_thread_limit | Runner pids.max cgroup 进程与线程数上限配置 | official-public-docs-derived | 官方自托管部署文档：pids.max 保存 cgroup 进程/线程数上限；Kubernetes 下由 kubelet podPidsLimit 配置（Pod 规范不可设置），Docker 用 --pids-limit 或 Compose pids_limit，systemd 用 TasksMax，Shell/服务侧用 ulimit -u。达到上限内核拒绝新进程与线程（EAGAIN），命令、构建与测试可能失败。边界：记录各宿主位置与共享范围，不描述内部调度算法。 |
 | doc_self_hosted_runner_shutdown_stop_timeout_grace_period | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | official-public-docs-derived | 官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。 |
+| env_cc_environment_kind | CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入 | configuration-documentation | 自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。 |
+| env_cc_mcp_startup_wait_ms | CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 | configuration-documentation | Runner 环境中 MCP 服务器启动等待时长配置；不改变等待覆盖的服务器集合；需 Claude Code v2.1.274 或更高版本。 |
+| env_cc_remote_mcp_config | CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径 | configuration-documentation | 指向 CLAUDE_CONFIG_DIR 内由控制平面下发的 MCP 服务器配置文件；wrapper 重建子进程环境时需保留该路径指向的配置。 |
+| env_cc_disable_artifact | CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关 | configuration-documentation | 在 runner 上置位后，无论组织设置如何均保持产物工具禁用；影响会话内插件安装相关的产物注册表网络访问。 |
+| env_runner_fetch_depth | CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度 | configuration-documentation | Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。 |
+| env_runner_repo_ref | CLAUDE_RUNNER_REPO_REF Runner 检出引用 | configuration-documentation | 按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。 |
+| env_runner_use_git_proxy | CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关 | configuration-documentation | 置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。 |
 
 ## 安全与许可边界
 
@@ -4271,6 +4278,8 @@
 | cli_flag_bg_background | --bg / --background 后台会话派发标志 | proprietary-cli-flag-documented-publicly | Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules. |
 | cli_flag_remote_control | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`claude --remote-control "My Project"` 启动一个交互式会话并启用 Remote Control，使其也可从 claude.ai 或 Claude 应用远程控制；可附带会话名。该标志区别于 `claude remote-control` 服务器模式子命令，也区别于 `--remote-control-session-name-prefix` 会话名前缀标志。 |
 | cli_flag_remote_deprecated_alias | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | proprietary-cli-flag-documented-publicly | 官方 CLI reference：`--remote` 是 `--cloud` 的已弃用别名，包含向既有云会话排队消息的形式；条目记录别名与后继标志边界，后继为 `--cloud`，不保留独立的远程派发开关。 |
+| env_cc_remote_session_id | CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式） | configuration-documentation | 远程会话的会话 ID，采用 tagged cse_... 形式；与生命周期钩子所见 CLAUDE_RUNNER_SESSION_ID（session_ 形式）指向同一会话。标识变量，不携带凭证内容。 |
+| env_cc_remote_session_uuid | CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式 | configuration-documentation | 同一会话 ID 的规范 UUID 形式，供以 UUID 为键的外部系统使用；与会话 cse_ 形式 ID 一一对应。标识变量，不携带凭证。 |
 
 ## Skill
 
@@ -16008,6 +16017,17 @@
 | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） | 集成 | --cloud 云会话派发标志 | official-doc: --remote deprecated alias resolves to --cloud dispatch flag |
 | class:Session | 归类为 | `--remote-control` / `--rc`：交互式会话启用 Remote Control 标志 |  |
 | class:Session | 归类为 | `--remote`：`--cloud` 的已弃用命令行别名（含既有会话排队形式） |  |
+| CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 环境类型注入到自托管 runner 子进程 |
+| CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | MCP 启动等待时间窗配置 |
+| CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 远程下发 MCP 配置文件位置 |
+| CLAUDE_CODE_REMOTE_SESSION_ID 远程会话 ID（cse_ 形式） | 依赖 | 检查点回溯 Checkpointing | 远程会话标识，对应 runner 会话 ID |
+| CLAUDE_CODE_REMOTE_SESSION_UUID 远程会话 UUID 规范形式 | 依赖 | 检查点回溯 Checkpointing | 会话 ID 的 UUID 规范形式 |
+| CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关 | 受边界约束 | claude self-hosted-runner 自托管环境注册进程 | 遥测错误上报出站边界开关 |
+| CLAUDE_CODE_DISABLE_ARTIFACT Runner 产物工具禁用开关 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 产物工具强制禁用 |
+| CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关 | 受边界约束 | claude self-hosted-runner 自托管环境注册进程 | 非必要内置工具与网络出站抑制边界 |
+| CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner Git 克隆抓取深度 |
+| CLAUDE_RUNNER_REPO_REF Runner 检出引用 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 检出的 Git 引用 |
+| CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner Git 服务代理请求开关 |
 
 ## 边界规则
 
