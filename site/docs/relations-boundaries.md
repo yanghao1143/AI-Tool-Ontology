@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5246** 个实例、**10726** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5249** 个实例、**10736** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -323,6 +323,9 @@
 | doc_sdk_prompt_snapshot_recorded_prompt_option | systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项 | official-doc-derived | 官方系统提示文档：preset 或 custom systemPrompt 对象上的 snapshot 字段控制 Claude Code 是否记录会话首请求提示词并在压缩前复用。snapshot=false 会在每次请求重建提示词，用于迭代提示词措辞；生产环境应保持记录开启，关闭记录会使会话提示缓存无法复用，在 API 强制保留 thinking 的场景下也会丢失早期 thinking。bare mode 默认关闭记录，除非显式设置 snapshot=true。版本下限：TypeScript v0.3.257，Python v0.2.153；记录 append/custom 提示词的默认行为要求 Claude Code v2.1.265，v2.1.268 之前未拉取功能标志的平台每次请求都会重建提示词且 snapshot 不生效。 |
 | doc_sdk_hook_matcher | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official-doc-derived | 官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。 |
 | doc_sdk_compact_boundary_metadata | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official-doc-derived | 官方 Agent SDK streaming-output / skills 文档：compact_boundary 系统消息携带 compact_metadata 记录历史压缩元数据，公开字段为压缩前 token 数 pre_tokens 与压缩触发来源 trigger。条目记录消息附属元数据字段，不建模内部压缩算法、上下文裁剪策略或持久化存储实现。 |
+| doc_sdk_ts_tool_config | ToolConfig: TypeScript built-in tool behavior configuration | official-public-docs-derived | Official TypeScript Agent SDK reference: ToolConfig configures built-in tool behavior. Its askUserQuestion.previewFormat field opts the AskUserQuestion preview into markdown or html; when unset, Claude does not emit previews. This entry records the public configuration type boundary, not internal tool scheduling. |
+| doc_sdk_ts_partial_assistant_message | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKPartialAssistantMessage is emitted only when includePartialMessages is true. It carries the upstream stream event; parent_tool_use_id is always null because stream events target the main session. For subagent attribution use complete messages with agent_id and parent_tool_use_id, or enable forwardSubagentText. |
+| doc_sdk_ts_informational_message | SDKInformationalMessage: generic loop text status banner | official-public-docs-derived | Official TypeScript Agent SDK reference: SDKInformationalMessage has type system and subtype informational. It carries warnings, notices and other non-error status lines, plus hook feedback such as a UserPromptSubmit hook block reason. Content renders as plaintext at the reported level; the settings_not_in_effect tag marks skipped or unloaded app/user/project/local settings. |
 
 ## 模型 Client SDK
 
@@ -15513,6 +15516,16 @@
 | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | 集成 | Gateway required PostgreSQL store holds device grants and rate-limit counters | Device grants and sign-in rate-limit counters persist in the required gateway PostgreSQL store. |
 | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | 受边界约束 | 权限与沙箱边界 | The authentication flow remains inside the existing permission/sandbox boundary; this entry does not relax gateway trust. |
 | SecurityBoundary | 归类为 | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit |  |
+| class:AgentSDK | 归类为 | ToolConfig: TypeScript built-in tool behavior configuration | TBox AgentSDK classification from official TypeScript SDK documentation |
+| Claude Agent SDK (TypeScript) | 暴露能力 | ToolConfig: TypeScript built-in tool behavior configuration | TypeScript Agent SDK exposes this public SDK type/message contract |
+| class:AgentSDK | 归类为 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | TBox AgentSDK classification from official TypeScript SDK documentation |
+| Claude Agent SDK (TypeScript) | 暴露能力 | SDKPartialAssistantMessage: TypeScript streaming partial assistant message | TypeScript Agent SDK exposes this public SDK type/message contract |
+| class:AgentSDK | 归类为 | SDKInformationalMessage: generic loop text status banner | TBox AgentSDK classification from official TypeScript SDK documentation |
+| Claude Agent SDK (TypeScript) | 暴露能力 | SDKInformationalMessage: generic loop text status banner | TypeScript Agent SDK exposes this public SDK type/message contract |
+| ToolConfig: TypeScript built-in tool behavior configuration | 集成 | AskUserQuestion 多选澄清提问工具 | ToolConfig previewFormat configures the AskUserQuestion preview format |
+| SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | StreamEvent 与 include_partial_messages / includePartialMessages | Partial assistant message belongs to the include-partial-messages stream-event flow |
+| SDKPartialAssistantMessage: TypeScript streaming partial assistant message | 集成 | SDK 实时流式响应接口 | Partial messages are delivered through the SDK streaming response interface |
+| SDKInformationalMessage: generic loop text status banner | 集成 | SDK SystemMessage subtypes：init、compact_boundary、informational 与 worker_shutting_down | informational subtype is grouped with the documented Agent SDK SystemMessage subtypes |
 
 ## 边界规则
 
