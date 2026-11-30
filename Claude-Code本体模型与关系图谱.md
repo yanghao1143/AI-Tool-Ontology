@@ -5428,6 +5428,9 @@
 | repo_modelstudio_skills_github | 仓库与分发制品 | modelstudioai/skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Model Studio verified Agent Skills collection, including optional CLI-linked extension skills and curated third-party workflow packs grouped by development, design, documentation, video production and testing use cases. |
 | integration_dashscope_claude_code_config | 集成制品 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | apache-2.0-open-source-repository-verify-license | `@dashscope-js/claude-code-config` is the official DashScope configuration package for claude-code-router. It supplies default DashScope routing configuration and the `ccr-dashscope` executable; the README requires Node.js >= 14 and a DashScope API Key. This bridge configuration artifact is distinct from the DashScope model client SDKs. |
 | model_gemini_31_flash_lite | 模型服务 | Gemini 3.1 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.1 Flash-Lite 模型：3.1 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 档位，以前沿性能对标更大模型并降低成本；经 Gemini API / Interactions API 调用，归属 Gemini 模型服务家族。 |
+| model_gemini_4_carbon | 模型服务 | Gemini 4 Carbon frontier long-horizon reasoning model | proprietary-cloud-model-service | Gemini 4 Carbon 面向长程软件工程、网络安全与科学推理的前沿模型，2026-11-10 公开发布；与 Argon 并列于 Gemini 4 代家族，承担复杂多步编码、调试与开放式科研任务。 |
+| model_gemini_4_hydrogen | 模型服务 | Gemini 4 Hydrogen fast everyday coding and agentic workflow model | proprietary-cloud-model-service | Gemini 4 Hydrogen 面向日常编码与各类代理工作流的快速执行模型，2026-11-12 全球上线；在 AI Studio 各档位、Gemini API、Gemini App、Google Search 与 Antigravity 可用，与 Carbon、Argon 形成快慢分层。 |
+| model_gemini_4_neon | 模型服务 | Gemini 4 Neon balanced depth-and-efficiency agentic model | proprietary-cloud-model-service | Gemini 4 Neon 在 Carbon（深度长程）与 Hydrogen（快速日常）之间取得深度与效率平衡，2026-11-18 GA；为 Antigravity Pro/Ultra 默认模型，Orchestrator 将 Neon 规划器与 Hydrogen 执行器配对；模型源自 Carbon 架构演进。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16465,6 +16468,15 @@
 | Gemini 3.1 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.1 Flash-Lite 属 Gemini 模型服务家族 |
 | Google AI / Gemini | 提供 | Gemini 3.1 Flash-Lite model family | Google 提供 Gemini 3.1 Flash-Lite |
 | class:ModelService | 归类为 | Gemini 3.1 Flash-Lite model family |  |
+| class:ModelService | 归类为 | Gemini 4 Carbon frontier long-horizon reasoning model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Carbon frontier long-horizon reasoning model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Carbon frontier long-horizon reasoning model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
+| class:ModelService | 归类为 | Gemini 4 Hydrogen fast everyday coding and agentic workflow model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Hydrogen fast everyday coding and agentic workflow model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Hydrogen fast everyday coding and agentic workflow model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
+| class:ModelService | 归类为 | Gemini 4 Neon balanced depth-and-efficiency agentic model |  |
+| Google AI / Gemini | 提供 | Gemini 4 Neon balanced depth-and-efficiency agentic model | Google 提供该 Gemini 4 模型服务。 |
+| Gemini 4 Neon balanced depth-and-efficiency agentic model | 依赖 | Google Gemini Model Service | 归属 Gemini 模型服务家族。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
