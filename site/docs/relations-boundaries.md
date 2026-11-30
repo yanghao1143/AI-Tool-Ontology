@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5330** 个实例、**10908** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5332** 个实例、**10912** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3021,6 +3021,8 @@
 | doc_ship_agent_turnoff_order_boundary | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | official-public-docs-derived | Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology. |
 | boundary_gemini_computer_use_runtime_sandbox | Gemini Computer Use runtime isolation, action handler and safety policy boundary | official-doc-derived | Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。 |
 | boundary_antigravity_local_execution_policy | Antigravity local execution safe defaults, proxying and approval-gate policy boundary | official-doc-derived | Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。 |
+| doc_security_cli_shell_scan_runtime_boundary | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | official-doc-derived | Official Claude Security docs: the shell `claude-security` command scans the current folder and writes the same report there; the scan runs inside the plugin sandbox and signs in with the active Claude Code login or provider environment variables. This records the runtime and credential boundary, not internal scanner implementation. |
+| doc_sandbox_jest_watchman_incompatibility_boundary | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
 
 ## 模型与托管服务
 
@@ -15772,6 +15774,10 @@
 | class:Surface | 归类为 | VS Code 登出撤销请求未确认警告（logout revoke warning） | TBox Surface 标准类挂载 |
 | VS Code / Cursor 扩展 | 暴露能力 | VS Code 登出撤销请求未确认警告（logout revoke warning） | VS Code 扩展暴露登出撤销未确认警告界面 |
 | VS Code 登出撤销请求未确认警告（logout revoke warning） | 集成 | claude auth logout 登出命令 | 警告面关联登出命令；提示不执行服务端撤销或本地凭证清理 |
+| class:SecurityBoundary | 归类为 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | TBox SecurityBoundary standard class membership edge. |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 受边界约束 | claude-security shell scan: current-folder report, plugin sandbox and login/provider credential boundary | Shell CLI scan runs in the plugin sandbox; authentication uses the active Claude Code login or provider environment variables. |
+| class:SecurityBoundary | 归类为 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | TBox SecurityBoundary standard class membership edge. |
+| Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | 受边界约束 | Jest/Watchman sandbox incompatibility: use jest --no-watchman | Watchman remains incompatible with the sandbox; Jest must use --no-watchman when running sandboxed. |
 
 ## 边界规则
 
