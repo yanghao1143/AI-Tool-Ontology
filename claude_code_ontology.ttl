@@ -27195,6 +27195,31 @@
     rdfs:comment "置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。" ;
     :licenseStatus "configuration-documentation" .
 
+:env_runner_client_label a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量" ;
+    rdfs:comment "官方自托管 Runner 参考：--client-label 对应环境变量 SELF_HOSTED_RUNNER_CLIENT_LABEL；Runner 注册时上报该标签，并作为 claude_code_self_hosted_runner_info 指标的 client_label 标签；默认取主机 hostname。仅注册标识，不含凭证；需 Claude Code v2.1.248 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_fetch_server_progress_cap_ms a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限" ;
+    rdfs:comment "Runner git fetch 每次尝试等待服务器首批数据的毫秒上限；默认 600000ms；0 或 off 关闭该等待，无数据两分钟后截断；其余整数值钳制在 120000–1800000ms（2 至 30 分钟）；需 Claude Code v2.1.295 或更高版本。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_checkout_path a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径" ;
+    rdfs:comment "checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_skip_git_verify a :Capability ;
+    rdfs:label "CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验" ;
+    rdfs:comment "置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_runner_base_dir a :Capability ;
+    rdfs:label "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根" ;
+    rdfs:comment "仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。" ;
+    :licenseStatus "configuration-documentation" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -60455,3 +60480,18 @@
 
 :env_runner_use_git_proxy :integrates_with :cli_cmd_self_hosted_runner ;
     :relationNote "Runner Git 服务代理请求开关" .
+
+:env_runner_client_label :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 注册上报标签配置" .
+
+:env_runner_fetch_server_progress_cap_ms :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner Git 抓取首数据等待超时配置" .
+
+:env_runner_checkout_path :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "checkout 钩子工作树落盘路径配置" .
+
+:env_runner_skip_git_verify :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "checkout 后 Git 存在性校验跳过边界配置" .
+
+:env_runner_base_dir :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 检出与会话工作目录根配置" .

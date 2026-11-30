@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5413** 个实例、**11087** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5418** 个实例、**11092** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2627,6 +2627,11 @@
 | env_runner_fetch_depth | CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度 | configuration-documentation | Runner 仓库克隆抓取深度配置；完整克隆下每个会话仅下载缺失提交；浅克隆下早于分支分叉的提交需按深度策略补齐。 |
 | env_runner_repo_ref | CLAUDE_RUNNER_REPO_REF Runner 检出引用 | configuration-documentation | 按会话请求检出的版本引用：分支、标签、提交 SHA，或 refs/heads/、refs/pull/ /head 等完整引用名。 |
 | env_runner_use_git_proxy | CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关 | configuration-documentation | 置位后请求 Anthropic 为 runner 会话提供 Git 服务代理；与 runner 主机 Git 版本下限、--configure-git SSH 提交签名等要求并列。 |
+| env_runner_client_label | SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量 | configuration-documentation | 官方自托管 Runner 参考：--client-label 对应环境变量 SELF_HOSTED_RUNNER_CLIENT_LABEL；Runner 注册时上报该标签，并作为 claude_code_self_hosted_runner_info 指标的 client_label 标签；默认取主机 hostname。仅注册标识，不含凭证；需 Claude Code v2.1.248 或更高版本。 |
+| env_runner_fetch_server_progress_cap_ms | CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限 | configuration-documentation | Runner git fetch 每次尝试等待服务器首批数据的毫秒上限；默认 600000ms；0 或 off 关闭该等待，无数据两分钟后截断；其余整数值钳制在 120000–1800000ms（2 至 30 分钟）；需 Claude Code v2.1.295 或更高版本。 |
+| env_runner_checkout_path | CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径 | configuration-documentation | checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。 |
+| env_runner_skip_git_verify | CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验 | configuration-documentation | 置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。 |
+| env_runner_base_dir | SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根 | configuration-documentation | 仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。 |
 
 ## 安全与许可边界
 
@@ -16028,6 +16033,11 @@
 | CLAUDE_RUNNER_FETCH_DEPTH Runner 克隆抓取深度 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner Git 克隆抓取深度 |
 | CLAUDE_RUNNER_REPO_REF Runner 检出引用 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 检出的 Git 引用 |
 | CLAUDE_RUNNER_USE_GIT_PROXY Runner Git 代理请求开关 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner Git 服务代理请求开关 |
+| SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 注册上报标签配置 |
+| CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner Git 抓取首数据等待超时配置 |
+| CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径 | 集成 | claude self-hosted-runner 自托管环境注册进程 | checkout 钩子工作树落盘路径配置 |
+| CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验 | 集成 | claude self-hosted-runner 自托管环境注册进程 | checkout 后 Git 存在性校验跳过边界配置 |
+| SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 检出与会话工作目录根配置 |
 
 ## 边界规则
 

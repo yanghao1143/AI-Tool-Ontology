@@ -77127,6 +77127,83 @@
       "sources": [
         "https://code.claude.com/docs/en/self-hosted-environments-deploy"
       ]
+    },
+    {
+      "id": "env_runner_client_label",
+      "class": "Capability",
+      "label": "SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量",
+      "license_status": "configuration-documentation",
+      "summary": "官方自托管 Runner 参考：--client-label 对应环境变量 SELF_HOSTED_RUNNER_CLIENT_LABEL；Runner 注册时上报该标签，并作为 claude_code_self_hosted_runner_info 指标的 client_label 标签；默认取主机 hostname。仅注册标识，不含凭证；需 Claude Code v2.1.248 或更高版本。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "runner-registration-client-label",
+        "env": "SELF_HOSTED_RUNNER_CLIENT_LABEL",
+        "flag": "--client-label"
+      }
+    },
+    {
+      "id": "env_runner_fetch_server_progress_cap_ms",
+      "class": "Capability",
+      "label": "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限",
+      "license_status": "configuration-documentation",
+      "summary": "Runner git fetch 每次尝试等待服务器首批数据的毫秒上限；默认 600000ms；0 或 off 关闭该等待，无数据两分钟后截断；其余整数值钳制在 120000–1800000ms（2 至 30 分钟）；需 Claude Code v2.1.295 或更高版本。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "runner-git-fetch-progress-wait-cap",
+        "env": "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS"
+      }
+    },
+    {
+      "id": "env_runner_checkout_path",
+      "class": "Capability",
+      "label": "CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径",
+      "license_status": "configuration-documentation",
+      "summary": "checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "runner-checkout-hook-working-tree-path",
+        "env": "CLAUDE_RUNNER_CHECKOUT_PATH"
+      }
+    },
+    {
+      "id": "env_runner_skip_git_verify",
+      "class": "Capability",
+      "label": "CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验",
+      "license_status": "configuration-documentation",
+      "summary": "置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "runner-checkout-skip-git-presence-verify",
+        "env": "CLAUDE_RUNNER_SKIP_GIT_VERIFY"
+      }
+    },
+    {
+      "id": "env_runner_base_dir",
+      "class": "Capability",
+      "label": "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根",
+      "license_status": "configuration-documentation",
+      "summary": "仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "runner-checkout-base-directory",
+        "env": "SELF_HOSTED_RUNNER_BASE_DIR",
+        "flag": "--base-dir"
+      }
     }
   ],
   "relations": [
@@ -176924,6 +177001,51 @@
       "target_id": "cli_cmd_self_hosted_runner",
       "target_label": "claude self-hosted-runner 自托管环境注册进程",
       "channel_or_note": "Runner Git 服务代理请求开关"
+    },
+    {
+      "source_id": "env_runner_client_label",
+      "source_label": "SELF_HOSTED_RUNNER_CLIENT_LABEL / --client-label Runner 注册标签环境变量",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Runner 注册上报标签配置"
+    },
+    {
+      "source_id": "env_runner_fetch_server_progress_cap_ms",
+      "source_label": "CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS Git 抓取首数据等待上限",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Runner Git 抓取首数据等待超时配置"
+    },
+    {
+      "source_id": "env_runner_checkout_path",
+      "source_label": "CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "checkout 钩子工作树落盘路径配置"
+    },
+    {
+      "source_id": "env_runner_skip_git_verify",
+      "source_label": "CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "checkout 后 Git 存在性校验跳过边界配置"
+    },
+    {
+      "source_id": "env_runner_base_dir",
+      "source_label": "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Runner 检出与会话工作目录根配置"
     }
   ],
   "boundaries": [
