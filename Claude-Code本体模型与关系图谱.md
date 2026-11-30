@@ -5427,6 +5427,7 @@
 | skill_modelstudio_skills | 技能 | Model Studio Official Agent Skills Collection | apache-2.0-open-source-repository-verify-license | The Model Studio skills repository is the official curated and verified Agent Skills collection for Alibaba Cloud Model Studio (DashScope). The core bailian-cli skill remains in the modelstudioai/cli repository; this repository supplies optional first-party extensions and curated third-party skills covering creation, development, design, documentation and testing workflows for compatible AI agents. |
 | repo_modelstudio_skills_github | 仓库与分发制品 | modelstudioai/skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Model Studio verified Agent Skills collection, including optional CLI-linked extension skills and curated third-party workflow packs grouped by development, design, documentation, video production and testing use cases. |
 | integration_dashscope_claude_code_config | 集成制品 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | apache-2.0-open-source-repository-verify-license | `@dashscope-js/claude-code-config` is the official DashScope configuration package for claude-code-router. It supplies default DashScope routing configuration and the `ccr-dashscope` executable; the README requires Node.js >= 14 and a DashScope API Key. This bridge configuration artifact is distinct from the DashScope model client SDKs. |
+| model_gemini_31_flash_lite | 模型服务 | Gemini 3.1 Flash-Lite model family | proprietary-cloud-model-service | Gemini 3.1 Flash-Lite 模型：3.1 系列中面向高吞吐、低成本任务的轻量 Flash-Lite 档位，以前沿性能对标更大模型并降低成本；经 Gemini API / Interactions API 调用，归属 Gemini 模型服务家族。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16461,6 +16462,9 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | Model Studio platform connects through the documented DashScope router configuration package. |
 | agentscope-ai/Piccolo Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | Piccolo repository supports AgentScope-based agent workflows. |
 | modelstudioai/skills Official GitHub Repository | 集成 | Alibaba Cloud Model Studio (Bailian) Managed Platform | Skill pack repository integrates with the Model Studio platform and Bailian CLI. |
+| Gemini 3.1 Flash-Lite model family | 依赖 | Google Gemini Model Service | 3.1 Flash-Lite 属 Gemini 模型服务家族 |
+| Google AI / Gemini | 提供 | Gemini 3.1 Flash-Lite model family | Google 提供 Gemini 3.1 Flash-Lite |
+| class:ModelService | 归类为 | Gemini 3.1 Flash-Lite model family |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
