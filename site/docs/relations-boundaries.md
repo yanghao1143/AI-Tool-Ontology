@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5237** 个实例、**10695** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5238** 个实例、**10700** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -15475,6 +15475,11 @@
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 通信 | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
 | OpenAI | 提供 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 暴露接入面 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
+| class:APISurface | 归类为 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Qwen Model Service on DashScope / Model Studio | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 经由协议连通 | OpenAI Responses Compatible Format |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
 
 ## 边界规则
 

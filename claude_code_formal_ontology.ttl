@@ -34387,6 +34387,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:api_dashscope_native_http,
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_managed_agents,
+        cc:api_model_studio_openai_responses,
         cc:client_sdk_dashscope_csharp,
         cc:client_sdk_dashscope_go_realtime,
         cc:client_sdk_dashscope_java,
@@ -43313,6 +43314,7 @@ cc:product_model_studio a cc:Product ;
     cc:rel_exposes_surface cc:api_dashscope_native_http,
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_managed_agents,
+        cc:api_model_studio_openai_responses,
         cc:surface_qwen_openai_compat_endpoint ;
     cc:rel_integrates_with cc:client_sdk_dashscope_java,
         cc:client_sdk_dashscope_python,
@@ -47829,6 +47831,19 @@ cc:api_model_studio_anthropic_compat a cc:APISurface ;
     cc:source "https://help.aliyun.com/en/model-studio/what-is-model-studio",
         "https://help.aliyun.com/zh/model-studio/what-is-model-studio" .
 
+cc:api_model_studio_openai_responses a cc:APISurface ;
+    rdfs:label "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)" ;
+    rdfs:comment "百炼 Model Studio / DashScope 提供的 OpenAI Responses 兼容端点，路径为 /compatible-mode/v1/responses；与 Chat Completions 兼容端点、Anthropic Messages 兼容端点和 DashScope 原生 HTTP 端点并列。代理上下文、工具结果与会话状态的具体实现边界以官方文档为准。" ;
+    cc:attribute_client_sdks "['OpenAI Python SDK', 'OpenAI Node.js SDK', 'OpenAI Java SDK', 'OpenAI Go SDK', 'OpenAI .NET SDK']" ;
+    cc:attribute_compatible_format "OpenAI Responses" ;
+    cc:attribute_ecosystem_note "兼容接口不改变 Qwen 模型服务的许可证、计费与服务条款边界。" ;
+    cc:attribute_endpoint_path "/compatible-mode/v1/responses" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:proto_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/what-is-model-studio",
+        "https://help.aliyun.com/zh/model-studio/what-is-model-studio" .
+
 cc:api_openai_responses a cc:APISurface ;
     rdfs:label "OpenAI Responses API（响应与代理工具调用接入面）" ;
     rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
@@ -51026,6 +51041,7 @@ cc:model_qwen_series a cc:ModelService ;
     cc:rel_exposes cc:capability_qwen_function_calling ;
     cc:rel_exposes_surface cc:api_dashscope_native_http,
         cc:api_model_studio_anthropic_compat,
+        cc:api_model_studio_openai_responses,
         cc:proto_openai_chat_completions,
         cc:surface_qwen_openai_compat_endpoint ;
     cc:rel_integrates_with cc:model_qwen3_open_weights,
@@ -51568,20 +51584,6 @@ cc:perm_plan a cc:PermissionMode ;
     cc:rel_exposes cc:tool_plan_worktree ;
     cc:rel_integrates_with cc:doc_perm_p_mode_read_plan_approval .
 
-cc:proto_openai_responses a cc:APISurface ;
-    rdfs:label "OpenAI Responses Compatible Format" ;
-    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
-    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
-    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
-    cc:attribute_surface_type "compatible API format" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程",
-        "Responses API 支持 Strict JSON Schema 结构化输出" ;
-    cc:rel_integrates_with cc:cap_openai_function_calling,
-        cc:cap_openai_structured_outputs ;
-    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
-        "https://platform.kimi.ai/docs/api/responses" .
-
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
     rdfs:comment "个人偏好、主题、编辑器模式、默认模型与个人权限规则；在本机所有项目生效" ;
@@ -51738,6 +51740,20 @@ cc:doc_sdk_sessions_page a cc:AgentSDK ;
     cc:attribute_page "sessions.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/sessions.md" .
+
+cc:proto_openai_responses a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compatible Format" ;
+    rdfs:comment "Responses 兼容格式用于生成文本/JSON、调用函数工具、接入服务端搜索；Kimi、DeepSeek、Ark 等公开文档列为兼容或推荐接入入口。" ;
+    cc:attribute_common_fields "['model', 'input', 'text', 'tools', 'output', 'streaming events']" ;
+    cc:attribute_ecosystem_note "代理上下文、工具结果和会话状态的具体实现边界以提供方文档为准。" ;
+    cc:attribute_surface_type "compatible API format" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_integrates_with "Responses API 接入面承载函数/工具调用流程",
+        "Responses API 支持 Strict JSON Schema 结构化输出" ;
+    cc:rel_integrates_with cc:cap_openai_function_calling,
+        cc:cap_openai_structured_outputs ;
+    cc:source "https://ark.volcengine.com/region:cn-beijing/docs/quick-start",
+        "https://platform.kimi.ai/docs/api/responses" .
 
 cc:session_picker a cc:Session ;
     rdfs:label "会话选择器 Session Picker" ;
@@ -52174,6 +52190,26 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
 
+cc:hook_pre_tool_use a cc:HookEvent ;
+    rdfs:label "PreToolUse" ;
+    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_agent_message .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
+
 cc:APISurface a owl:Class ;
     rdfs:label "APISurface" ;
     cc:rel_instance_of cc:api_adk_rest_server,
@@ -52182,6 +52218,7 @@ cc:APISurface a owl:Class ;
         cc:api_gemini_openai_compatible,
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_managed_agents,
+        cc:api_model_studio_openai_responses,
         cc:api_openai_assistants,
         cc:api_openai_audio,
         cc:api_openai_batch,
@@ -52206,26 +52243,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:hook_pre_tool_use a cc:HookEvent ;
-    rdfs:label "PreToolUse" ;
-    rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
-
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
 cc:ctx_session_transcript a cc:Capability ;
     rdfs:label "会话记录与上下文衔接" ;

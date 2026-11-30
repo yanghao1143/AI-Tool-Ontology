@@ -26012,6 +26012,221 @@
     rdfs:comment "官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_sdk_hook_matcher a :AgentSDK ;
+    rdfs:label "HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks" ;
+    rdfs:comment "官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_sdk_compact_boundary_metadata a :AgentSDK ;
+    rdfs:label "compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger)" ;
+    rdfs:comment "官方 Agent SDK streaming-output / skills 文档：compact_boundary 系统消息携带 compact_metadata 记录历史压缩元数据，公开字段为压缩前 token 数 pre_tokens 与压缩触发来源 trigger。条目记录消息附属元数据字段，不建模内部压缩算法、上下文裁剪策略或持久化存储实现。" ;
+    :licenseStatus "official-doc-derived" .
+
+:doc_plugin_marketplace_name_tier_classification a :SecurityBoundary ;
+    rdfs:label "Plugin marketplace tiers: official, community and third-party classified by marketplace name and anthropics repository source" ;
+    rdfs:comment "Official plugins overview: a marketplace name places it in one of three tiers. Official marketplaces carry Anthropic official marketplace names such as claude-plugins-official and claude-code-plugins; community marketplaces carry Anthropic community names such as claude-community. Claude Code accepts the official and community names only for marketplaces sourced from github.com/anthropics/ repositories; every other marketplace, including one published by a coworker or organization, is third-party. The tier records naming and source classification; it does not by itself grant installation trust, and an installed plugin still runs with the user's privileges and must be reviewed against plugin security guidance." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_claude_marketplace_website_vs_addable_catalog a :SecurityBoundary ;
+    rdfs:label "claude.com/marketplace browsing website is distinct from a plugin catalog added through /plugin marketplace add" ;
+    rdfs:comment "Official plugins overview: Claude Marketplace at claude.com/marketplace is the website where users browse plugins, connectors, partner products and service partners. It is not a plugin catalog that can be added with `/plugin marketplace add`. A Claude Code addable catalog is a repository or directory carrying `.claude-plugin/marketplace.json` that lists plugins and where to fetch each one; the website browse surface and the on-disk/registered catalog are separate surfaces. This entry records the surface distinction and does not model partner commercial terms, licensing or certification." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_server_managed_settings_approval_memory a :SecurityBoundary ;
+    rdfs:label "Server-managed settings approval memory persists by credential type; non-interactive runs apply approval-needed settings only for that run" ;
+    rdfs:comment "官方服务端托管设置文档：审批记录保存在配置目录，并按获取设置所用凭证类型区分——claude.ai 登录为每个组织记录一次审批且由最近批准账号持有；网关登录为每个网关记录一次；其他凭证（API key、OAuth token 等）把审批与缓存设置副本一起保存。设置变更、登出、切换网关或不同账号会再次触发对话框。非交互运行（claude -p、Agent SDK、IDE 或桌面面板）无法显示对话框：需要审批的下发设置仅在本次运行生效，不记为已批准，也不写入本地缓存；下一次可交互会话重新提示。sandbox.credentials 或 sandbox.network.tlsTerminate 的审批同时覆盖同一批下发设置中的 sandbox.network.allowedDomains 条目。条目只记录审批持久化范围与运行边界，不记录凭证值或内部批准队列。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_server_managed_policy_client_side_control_boundary a :SecurityBoundary ;
+    rdfs:label "Server-managed settings are centralized client-side policy, not a hardware/OS security boundary; unmanaged device, modified binary or third-party provider can bypass" ;
+    rdfs:comment "官方服务端托管设置安全说明：集中下发的策略属于客户端控制，不是硬件或操作系统级安全边界。在未受管设备上，用户无需管理员或 sudo 权限即可绕过；运行被修改的客户端二进制可绕过任何客户端控制；早于该功能的旧版本不会获取或应用服务端策略。API 不可用时未过期缓存按例外规则生效；外部托管组织之外的账号不接收设置。切换到第三方模型提供商（Bedrock、Mantle、Vertex、Foundry、Anthropic AWS 或非默认 ANTHROPIC_BASE_URL）会绕过服务端托管设置；网络流量被拦截或重定向也可能改变客户端收到的策略载荷。更强保证需要 MDM 注册设备上的端点托管设置。条目记录可公开支持的绕过条件与加固建议，不收录内部策略校验算法或凭证常量。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary a :SecurityBoundary ;
+    rdfs:label "ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change" ;
+    rdfs:comment "官方托管设置安全说明：ConfigChange 钩子用于记录本地设置文件（含 managed-settings.json）的编辑。服务端托管设置到达或刷新、MDM 配置描述文件或注册表策略变化时，Claude Code 不运行这些钩子；钩子也不能阻断 policy_settings 变更。条目记录钩子触发来源与非阻断边界；policy_settings 的 exit 2 阻止例外已由既有 ConfigChange 事件边界覆盖。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_web_cloud_prefill_query_parameters a :Surface ;
+    rdfs:label "Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect" ;
+    rdfs:comment "官方 web-quickstart 文档的云端会话链接参数：prompt 为预填到输入框的提示文本，别名 q；prompt_url 指向跨站点可访问的 URL，用于承载过长、无法嵌入查询串的提示文本，且在 prompt 同时存在时被忽略；repositories 为逗号分隔的 owner/repo 仓库 slug，别名 repo；environment 为预选环境的名称或 ID。条目记录公开链接参数及其别名与忽略条件，不记录会话凭证或内部路由。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_channel_bot_token_local_env_storage_boundary a :SecurityBoundary ;
+    rdfs:label "Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript" ;
+    rdfs:comment "官方 Channels 文档：Discord 与 Telegram 频道插件通过各自 configure 命令配置机器人令牌，令牌保存到本地 ~/.claude/channels/<channel>/.env；也可在启动 Claude Code 前把对应令牌放入 shell 环境变量。条目记录令牌的本地配置位置与替代入口；令牌值不写入插件清单、会话记录或本体摘要，频道入站仍受发送者身份与会话边界约束。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_code_mode_repl_posttooluse_output_record a :HookEvent ;
+    rdfs:label "Code Mode PostToolUse REPL hook reads tool_response output record (code, result, stdout, stderr, toolsUsed); redaction returns a changed updatedToolOutput copy" ;
+    rdfs:comment "官方 Code Mode 文档：检查或脱敏代码返回内容时，编写匹配 REPL 工具的 PostToolUse Hook；同一 Hook 在后台代码结束或代码抛出错误时同样运行。Hook 从 tool_response 读取输出记录，公开字段包含 code、result、stdout、stderr 与 toolsUsed；脱敏时返回 tool_response 的修改副本作为 updatedToolOutput。条目只记录 Hook 输入输出记录结构与返回通道，不收录示例机密值或内部脚本。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_code_mode_poll_event_hook_source_boundary a :HookEvent ;
+    rdfs:label "poll_event source in hook input: earlier-version hooks should not block on background poll events; v2.1.328+ UserPromptSubmit hooks no longer receive Code Mode output" ;
+    rdfs:comment "官方 Code Mode 兼容边界：旧版本依赖 Hook 检查代码输出时，应先把检查迁移到 PostToolUse Hook，再升级到 v2.1.328 或更新版本；若停留在旧版本，Hook 不应在输入 source 为 poll_event 的后台轮询事件上阻断。v2.1.328 及之后 UserPromptSubmit Hook 不再接收代码输出。条目记录公开版本兼容条件与 Hook 事件来源边界，不推断未公开的后台事件调度算法。" ;
+    :licenseStatus "official-public-document" .
+
+:doc_code_mode_background_code_duration_boundary a :Capability ;
+    rdfs:label "Code Mode background code continues up to two hours; foreground waiting code stops after ten minutes and permission-prompt wait time is excluded in Manual/acceptEdits" ;
+    rdfs:comment "官方 Code Mode 运行时长边界：长时间构建或测试代码可由 Claude 等待或转入后台运行；后台代码最多可持续两小时。前台等待的代码十分钟后停止；在 Manual 与 acceptEdits 模式下，停留在工具权限提示上的时间不计入这十分钟上限（v2.1.328 之前会计入）。条目区分前台等待与后台代码的时长约束，并挂接到既有 Code Mode 限制与 REPL 工具节点。" ;
+    :licenseStatus "official-public-document" .
+
+:cap_adk_resumable_runs a :Capability ;
+    rdfs:label "ADK resumable workflow runs after interruption" ;
+    rdfs:comment "ADK Resume records completed workflow tasks through Events and Event Actions. When a Sequential, Loop or Parallel workflow is interrupted, it restores saved sub-agent state and continues only unfinished work; successful tool results are reinstated. Tools are guaranteed to run at least once and may run again on resume, so non-idempotent tools need explicit caution. A stopped workflow must not be modified before resume; resume can use the workflow Invocation ID from event history with the API server, or the Runner async method. ADK Web UI and CLI resume are not currently supported, and Custom Agents require code changes to support resume." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_live_voice_agents a :Capability ;
+    rdfs:label "ADK Live and Voice Agents browser runtime" ;
+    rdfs:comment "ADK Live and Voice Agents run a conversational agent in the adk web browser client, which captures the microphone, plays the agent replies and renders the transcript without separate client application code. The selected model must support a two-way streaming connection. Official quickstarts cover Python and Java; adjacent documented steps cover voice/transcription/turn detection configuration, mid-conversation tools, sessions and events, evaluation, and a custom-server deployment path. This framework runtime is kept separate from the hosted Gemini Live API model family." ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_runtime_config a :Capability ;
+    rdfs:label "ADK RunConfig runtime behavior configuration" ;
+    rdfs:comment "ADK RunConfig is passed to runner.run_async() or runner.run_live() to override defaults at runtime. It controls streaming mode, speech settings, LLM call limits and live-agent options; for long-running sessions it also controls loaded history and context-window compression. Bidirectional streaming of voice input and output requires additional configuration beyond a simple agent." ;
+    :licenseStatus "official-documentation-capability" .
+
+:surface_adk_web_interface a :Surface ;
+    rdfs:label "ADK web interface browser development surface" ;
+    rdfs:comment "The ADK web interface lets developers test agents directly in the browser for interactive development and debugging. Official documentation marks ADK Web as a development-only tool; it is not intended for production deployment." ;
+    :licenseStatus "official-documentation-capability" .
+
+:doc_desktop_linux_manual_deb_package_install_fallback a :IntegrationArtifact ;
+    rdfs:label "Linux 桌面应用离线 .deb 包池直装回退路径；apt 仓库不可用时按架构从 Packages 索引取最新包" ;
+    rdfs:comment "官方 Desktop Linux 文档：无法通过 apt 仓库安装时，可直接从仓库 package pool 下载 .deb；命令先在仓库 Packages 索引中按当前架构查找最新 claude-desktop 包文件名并下载到当前目录。若报 “Remote file name has no length”，说明索引未返回包路径：可能网络阻断 downloads.claude.ai，或该架构无对应包；需确认网络可达与架构匹配。本条目只记录官方安装回退路径与失败诊断边界，不收录内部打包结构。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_linux_apt_missing_package_diagnosis a :SecurityBoundary ;
+    rdfs:label "apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界" ;
+    rdfs:comment "官方 Desktop Linux 文档：E: Unable to locate package claude-desktop 表示 apt 未找到已添加仓库。诊断顺序：添加仓库后须先 sudo apt update；检查 /etc/apt/sources.list.d/claude-desktop.list 是否写入 deb 行；dpkg --print-architecture 须为 amd64 或 arm64，仓库不为其他架构发布包；再次 apt update 查看 downloads.claude.ai 相关网络或密钥错误。本边界只列官方诊断顺序，不绕过签名校验或私有仓库配置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_linux_unmet_dependencies_diagnosis a :SecurityBoundary ;
+    rdfs:label "apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb" ;
+    rdfs:comment "官方 Desktop Linux 文档：报 unmet dependencies / unsatisfied dependencies 时按命名依赖判断：libc6 (>=2.34) 表示发行版旧于包支持范围（Ubuntu 20.04 为 libc6 2.31），应升级到 Ubuntu 22.04+ 或 Debian 12+；缺失依赖以 :amd64 / :arm64 后缀显示不可安装，说明下载了与本机架构不符的 .deb，应按 dpkg --print-architecture 取匹配包，或改用 apt 仓库由其选择架构。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_desktop_linux_root_launch_sandbox_boundary a :SecurityBoundary ;
+    rdfs:label "Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行" ;
+    rdfs:comment "官方 Desktop Linux 文档：若 claude-desktop 以 root 启动并退出 “Running as root without --no-sandbox is not supported”，应改用普通用户登录后启动应用；官方路径不支持以 root 运行桌面应用。本边界记录运行身份要求，不提供关闭沙箱或以 root 绕过的步骤。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_agent_definition a :Capability ;
+    rdfs:label "Agents SDK · Agent 定义配置（指令、工具、模型与运行属性）" ;
+    rdfs:comment "Agent 是携带指令、工具与可选运行行为的 LLM 配置单元；基础属性包括 name、instructions/prompt、handoff_description、handoffs、model、model_settings、temperature/top_p、tool_choice、tools、mcp_servers/mcp_config、input/output guardrails、output_type、hooks 与 tool_use_behavior；设置 output_type 时模型按结构化输出返回。SandboxAgent 在同一套概念之上增加 default_manifest、base_instructions、capabilities 与 run_as，用于工作区范围内的运行。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_run_config a :Capability ;
+    rdfs:label "Agents SDK · RunConfig 单次运行配置" ;
+    rdfs:comment "RunConfig 承载单次代理运行的配置：model、model_provider、model_settings、移交输入过滤器与历史映射、输入/输出护栏、追踪开关与追踪元数据、会话输入回调、模型输入过滤器、工具错误格式化器、会话设置、沙箱与工具执行配置，以及工具未找到与工具重名策略；RunOptions 另携带 context、max_turns、hooks 与 run_config。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_tool_context a :Capability ;
+    rdfs:label "Agents SDK · ToolContext 工具调用上下文" ;
+    rdfs:comment "函数工具调用接收 ToolContext，承载 run_config、tool_name、tool_arguments、tool_call_id、tool_call、tool_namespace、agent、qualified_tool_name、context、usage 与 tool_input；对象提供工具审批、拒绝辅助方法以及审批状态查询。该上下文用于向工具函数、回调与钩子传递依赖和运行信息，不作为模型可见输入。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_model_settings a :Capability ;
+    rdfs:label "Agents SDK · ModelSettings 模型调用参数" ;
+    rdfs:comment "ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:doc_approvals_policy_rule_key_semantics a :CIIntegration ;
+    rdfs:label "Approvals policy rule keys: paths, if, verdict, override, advisory, reuse, findings, locals and use semantics" ;
+    rdfs:comment "Official .claude/approvals.yml reference: each rule matches changed files through paths and an optional if condition; verdict states Claude's action (approves, comments, blocks) and the required seats; override lists condition-scoped replacement verdicts read top-down, first true applied; advisory lists classifiers that run and decide nothing and are still billed; reuse keeps earlier approvals or classifier answers after a push that changes the diff; findings names who may close a classifier finding thread; locals names reusable values and use copies maps into a rule. Keys and fixed values are lower case; an unknown key refuses the file. This entry records public YAML reference semantics, not internal policy evaluation implementation." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_approvals_policy_scope_timing_subdirectory_boundary a :PermissionBoundary ;
+    rdfs:label "Approvals policy scope and timing: nearest enforcing subdirectory policy, nested inherit, default-branch rules and merge-effective evaluation" ;
+    rdfs:comment "Official Approvals policy reference: the root policy may be .claude/approvals.yml or .claude/approvals.yaml and is read from the default branch. While a policy-file change sits in an open pull request, its changed rules do not apply; default-branch rules decide that pull request. After merge, new pull requests receive the new rules and open pull requests apply them at the next evaluation; the earlier copy may remain readable for a few more minutes, and @claude approvals rerun evaluates an open pull request immediately. For each changed file, Approvals walks up to the nearest enforcing policy file that covers it; nested:inherit rules from higher policy files still count; subdirectory paths start at that directory, and each policy file keeps its own mode." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:client_sdk_qwen_multimodal_mobile a :ClientSDK ;
+    rdfs:label "Model Studio Qwen Real-Time Multimodal Mobile and Embedded SDK Suite" ;
+    rdfs:comment "阿里云 Model Studio 通义 Qwen 实时多模态交互官方客户端 SDK 套件，覆盖 Android、iOS、HarmonyOS、Android Lite、iOS Lite 以及嵌入式 C/C++ 方向；入口为 MultiModalDialog，支持 WebSocket 与 RTC 链路、语音对话、文本/图像/视频交互、VQA 与 LiveAI 视频通话场景。" ;
+    :licenseStatus "official-client-sdk-verify-package" .
+
+:doc_slack_routing_mode_code_only_code_chat a :Capability ;
+    rdfs:label "Slack Routing Mode: Code only and Code + Chat mention routing" ;
+    rdfs:comment "Official Slack page Routing Mode: Code only routes every @mention to a Claude Code session; Code + Chat analyzes each message and routes coding tasks to Claude Code while other requests go to Claude Chat. If Chat answered but a coding session was intended, the Switch to code repo… action selects a repository and starts a Claude Code session with the original message. The entry records documented routing behavior, not Slack app internals, repository permissions, or approval policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_foundry_rbac_entra_roles_boundary a :PermissionBoundary ;
+    rdfs:label "Microsoft Foundry RBAC Entra roles: Foundry User / Cognitive Services User (formerly Azure AI User)" ;
+    rdfs:comment "Official Microsoft Foundry page: an identity authenticated with Microsoft Entra ID or an Entra-issued bearer token must have the Foundry User or Cognitive Services User role on the Foundry resource. The role may still appear under its previous name, Azure AI User; custom roles are available when the built-in roles do not meet requirements. The entry records this documented Azure RBAC requirement only, not role permission internals, group membership, or token issuance details." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_thinking a :Capability ;
+    rdfs:label "Gemini model thinking process and thought-step reasoning capability" ;
+    rdfs:comment "Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:model_gemini_lyria a :ModelService ;
+    rdfs:label "Lyria music generation model family" ;
+    rdfs:comment "Google Lyria 音乐生成模型家族，经 Gemini API / Interactions API 调用。Lyria 3 Clip（lyria-3-clip-preview）面向 30 秒短片、循环与预览；Lyria 3.5（lyria-3.5）生成含主歌、副歌、桥段的完整歌曲；支持文本与图片输入，输出 44.1 kHz 高保真立体声，默认 MP3，可请求 WAV 音频响应。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:repo_openai_tiktoken a :RepositoryArtifact ;
+    rdfs:label "openai/tiktoken 官方 BPE 分词器仓库" ;
+    rdfs:comment "tiktoken 是 OpenAI 官方维护的快速 BPE tokenizer 仓库，用于 OpenAI 模型相关文本的 token 计数；它属于本地客户端辅助库，不等同于服务端模型服务、API 用量计费或模型权重分发。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:security_gitlab_token_family_secret_redaction a :SecurityBoundary ;
+    rdfs:label "GitLab token 家族日志/转录脱敏与 glab CLI 配置凭据路径保护" ;
+    rdfs:comment "Official Claude Code changelog 2.1.232 (2026-08-13): GitLab token families are redacted, routable glpat-/gldt- tokens are fully redacted, and the glab CLI config store receives the same sandbox and credential-path protection as gh. The entry records this log/transcript and local credential-path boundary only; it does not describe token issuance, GitLab permissions, glab source internals, or any bypass procedure." ;
+    :licenseStatus "official-public-changelog" .
+
+:model_qwen38_flash_next_open_weights a :ModelService ;
+    rdfs:label "Qwen3.8-Flash-Next Open-Weight Multimodal MoE Model" ;
+    rdfs:comment "Qwen3.8-Flash-Next 是 QwenLM 开放权重的多模态 MoE 模型，作为 Qwen4 架构的早期预览；官方材料记录其 125B 主模型、51B N-gram 嵌入与每 token 6B 激活参数，采用 GDN + QSA 混合注意力、门控残差、N-gram 嵌入与 Muon 优化器相关设计。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。" ;
+    :licenseStatus "open-weight-model-verify-license-per-model-card" .
+
+:repo_qwen38_flash_next_github a :RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen3.8-Flash-Next Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen3.8-Flash-Next 是 Qwen3.8-Flash-Next 开放权重模型的官方 GitHub 仓库，链接 Hugging Face 与 ModelScope 权重分发渠道；仓库与百炼 / DashScope 商业 API 服务分开记录。" ;
+    :licenseStatus "open-source-model-repository-verify-license-per-model-card" .
+
+:model_qwen_agentworld_open_weights a :ModelService ;
+    rdfs:label "Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model" ;
+    rdfs:comment "Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。" ;
+    :licenseStatus "open-weight-apache-2.0" .
+
+:repo_qwen_agentworld_github a :RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen-AgentWorld Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen-AgentWorld 是 Qwen-AgentWorld-35B-A3B 模型与 AgentWorldBench 发布材料的官方 GitHub 仓库；正式 ABox 只挂载模型与仓库制品，评测数据集留在候选层。" ;
+    :licenseStatus "open-source-model-repository-verify-license-per-model-card" .
+
+:plugin_qwen_live_delivery a :PluginSkill ;
+    rdfs:label "Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle" ;
+    rdfs:comment "Qwen-Live-Delivery-Plugin 是面向长任务代理的官方插件包：Live Delivery Skill 选择最小可用首版并迭代交付；Live Delivery MCP 通过 ld_begin、ld_publish、ld_status、ld_done 管理交付计划、版本快照、预算与任务结束；生命周期 Hooks 把用户反馈注入恢复后的上下文或工具调用轮次。启动阶段面向 Codex CLI，支持 Linux 与 macOS、Node.js 22+。" ;
+    :licenseStatus "apache-2.0-open-source-repository-verify-license" .
+
+:repo_qwen_live_delivery_plugin_github a :RepositoryArtifact ;
+    rdfs:label "QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository" ;
+    rdfs:comment "QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。" ;
+    :licenseStatus "apache-2.0-open-source-repository-verify-license" .
+
+:doc_plugin_claude_security_scan a :Plugin ;
+    rdfs:label "Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow" ;
+    rdfs:comment "Official claude-security plugin page: it runs a multi-agent vulnerability scan in a Claude Code session over a whole repository, branch/PR diff, or single commit. Agents map the architecture, hunt vulnerabilities, independently review findings, and write the report. The plugin makes no separate model API call; patches in the report patches/ folder are never applied automatically." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:product_openai_agent_builder a :Product ;
+    rdfs:label "OpenAI Agent Builder（可视化代理工作流编排画布）" ;
+    rdfs:comment "Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。" ;
+    :licenseStatus "organization-agent-platform-entry-verify-terms" .
+
+:surface_openai_chatkit a :Surface ;
+    rdfs:label "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）" ;
+    rdfs:comment "ChatKit 是把代理工作流嵌入产品前端的聊天组件与会话接入形态。推荐集成由 OpenAI 托管后端并连接 Agent Builder 工作流；高级集成可在开发者自有基础设施上运行 ChatKit，通过前端组件连接任意代理后端。前端会话由服务端调用 ChatKit 会话接口创建，并向客户端返回短期客户端密钥。" ;
+    :licenseStatus "organization-agent-platform-entry-verify-terms" .
+
+:api_openai_chatkit_sessions a :APISurface ;
+    rdfs:label "OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面）" ;
+    rdfs:comment "ChatKit Sessions 接入面在服务端创建聊天会话：请求携带工作流标识与用户标识，返回供前端打开或刷新会话的客户端密钥。前端组件据此连接 Agent Builder 托管工作流或开发者自托管的代理后端。" ;
+    :licenseStatus "proprietary-cloud-api-surface" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -57775,3 +57990,324 @@
 
 :class:Skill :instance_of :doc_chrome_multisite_workflow ;
     :relationNote "official Claude Code chrome documentation" .
+
+:class:AgentSDK :instance_of :doc_sdk_hook_matcher ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:agent_sdk_python :exposes :doc_sdk_hook_matcher ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:agent_sdk_typescript :integrates_with :doc_sdk_hook_matcher ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:doc_sdk_hook_matcher :integrates_with :doc_sdk_python_hook_context ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:doc_sdk_hook_matcher :integrates_with :doc_sdk_python_permission_result_allow ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:doc_sdk_hook_matcher :integrates_with :doc_sdk_python_permission_result_deny ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:class:AgentSDK :instance_of :doc_sdk_compact_boundary_metadata ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:agent_sdk_python :exposes :doc_sdk_compact_boundary_metadata ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:agent_sdk_typescript :integrates_with :doc_sdk_compact_boundary_metadata ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:doc_sdk_compact_boundary_metadata :integrates_with :doc_sdk_compact_boundary_message_type ;
+    :relationNote "official Claude Code Agent SDK public documentation" .
+
+:plugin_marketplace :constrained_by :doc_plugin_marketplace_name_tier_classification ;
+    :relationNote "Marketplace official/community/third-party classification follows the documented name and anthropics-source rule before plugin installation trust decisions." .
+
+:doc_plugin_marketplace_name_tier_classification :integrates_with :plugin_marketplace ;
+    :relationNote "Tier boundary is attached to the plugin marketplace catalog anchor." .
+
+:plugin_marketplace :constrained_by :doc_claude_marketplace_website_vs_addable_catalog ;
+    :relationNote "An addable catalog must be a manifest-backed source; the claude.com/marketplace browse website is a separate surface and cannot be added as a catalog." .
+
+:doc_claude_marketplace_website_vs_addable_catalog :integrates_with :plugin_marketplace ;
+    :relationNote "Website-versus-catalog surface boundary hangs off the plugin marketplace catalog anchor." .
+
+:class:SecurityBoundary :instance_of :doc_plugin_marketplace_name_tier_classification ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_claude_marketplace_website_vs_addable_catalog ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_settings_approval_memory ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :integrates_with :doc_managed_settings_fetch_cache_expiry_and_withheld_env ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_settings_approval_memory :integrates_with :doc_managed_settings_owner_access_control ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_policy_client_side_control_boundary ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :integrates_with :doc_managed_settings_fetch_cache_expiry_and_withheld_env ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_policy_client_side_control_boundary :integrates_with :feat_third_party_provider ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:class:SecurityBoundary :instance_of :doc_server_managed_configchange_hook_nonblocking_boundary ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary :constrained_by :settings_managed ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:doc_server_managed_configchange_hook_nonblocking_boundary :integrates_with :hook_config_change ;
+    :relationNote "official Claude Code server-managed settings and managed-settings public documentation" .
+
+:class:Surface :instance_of :doc_web_cloud_prefill_query_parameters ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_web_cloud_prefill_query_parameters :integrates_with :doc_cloud_web_quickstart_session ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_web_cloud_prefill_query_parameters :integrates_with :doc_cloud_session_per_task_session_and_branch ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:SecurityBoundary :instance_of :doc_channel_bot_token_local_env_storage_boundary ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_channel_bot_token_local_env_storage_boundary :integrates_with :chan_discord ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_channel_bot_token_local_env_storage_boundary :integrates_with :chan_telegram ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_channel_bot_token_local_env_storage_boundary :constrained_by :doc_channel_security_boundary ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:HookEvent :instance_of :doc_code_mode_repl_posttooluse_output_record ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_repl_posttooluse_output_record :integrates_with :tool_repl ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_repl_posttooluse_output_record :integrates_with :hook_post_tool_use ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:HookEvent :instance_of :doc_code_mode_poll_event_hook_source_boundary ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_poll_event_hook_source_boundary :integrates_with :tool_repl ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_poll_event_hook_source_boundary :integrates_with :hook_user_prompt ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:Capability :instance_of :doc_code_mode_background_code_duration_boundary ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_background_code_duration_boundary :integrates_with :code_mode_limits ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:doc_code_mode_background_code_duration_boundary :integrates_with :tool_repl ;
+    :relationNote "official Claude Code public documentation: web quickstart, channels and Code Mode" .
+
+:class:Capability :instance_of :cap_adk_resumable_runs ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Capability :instance_of :cap_adk_live_voice_agents ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Capability :instance_of :cap_adk_runtime_config ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:class:Surface :instance_of :surface_adk_web_interface ;
+    :relationNote "TBox class membership; official public ADK documentation." .
+
+:agent_google_adk :exposes :cap_adk_resumable_runs ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:agent_google_adk :exposes :cap_adk_live_voice_agents ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:agent_google_adk :exposes :cap_adk_runtime_config ;
+    :relationNote "ADK framework exposes this documented runtime capability." .
+
+:surface_adk_web_interface :integrates_with :agent_google_adk ;
+    :relationNote "The ADK web development surface runs against the ADK framework." .
+
+:doc_desktop_linux_manual_deb_package_install_fallback :integrates_with :doc_desktop_platform_installers ;
+    :relationNote "manual .deb fallback from package pool; Packages-index lookup by architecture; no-length failure means unreachable index or no package for arch" .
+
+:doc_desktop_linux_apt_missing_package_diagnosis :integrates_with :doc_desktop_platform_installers ;
+    :relationNote "Unable-to-locate-package diagnosis: apt update after repo add, sources.list.d entry, amd64/arm64 arch, downloads.claude.ai network/key errors" .
+
+:doc_desktop_linux_unmet_dependencies_diagnosis :integrates_with :doc_desktop_platform_installers ;
+    :relationNote "unmet-dependencies diagnosis: libc6 >=2.34 means OS too old; :arch suffix mismatch means wrong-architecture .deb" .
+
+:doc_desktop_linux_root_launch_sandbox_boundary :integrates_with :doc_desktop_platform_installers ;
+    :relationNote "desktop app must launch as a regular user; root launch exits with no-sandbox message; no sandbox-disable bypass recorded" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_agent_definition ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_run_config ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_tool_context ;
+    :relationNote "" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_model_settings ;
+    :relationNote "" .
+
+:cap_openai_agents_run_config :integrates_with :cap_openai_agents_model_settings ;
+    :relationNote "" .
+
+:cap_openai_agents_agent_definition :integrates_with :cap_openai_agents_model_settings ;
+    :relationNote "" .
+
+:cap_openai_agents_tool_context :integrates_with :cap_openai_function_tools ;
+    :relationNote "" .
+
+:doc_approvals_policy_rule_key_semantics :integrates_with :doc_claude_approvals_policy_file ;
+    :relationNote "Rule-key semantics describe the fields read from the existing .claude/approvals.yml policy artifact." .
+
+:doc_approvals_policy_rule_key_semantics :constrained_by :doc_approvals_people_list_bot_machine_user_boundary ;
+    :relationNote "Verdict seats and findings resolution lists resolve through the documented humans, bots, teams and machine-user people-list rules." .
+
+:doc_approvals_policy_rule_key_semantics :constrained_by :doc_approvals_strictest_verdict_selection ;
+    :relationNote "Per-rule verdicts produced by these keys feed the existing strictest-verdict combination boundary." .
+
+:doc_approvals_policy_scope_timing_subdirectory_boundary :integrates_with :doc_claude_approvals_policy_file ;
+    :relationNote "Scope, subdirectory precedence and effective timing attach to the existing policy-file artifact." .
+
+:doc_approvals_policy_scope_timing_subdirectory_boundary :constrained_by :doc_approvals_strictest_verdict_selection ;
+    :relationNote "The nearest enforcing policy file and applicable rules are selected before verdicts are combined into one pull-request verdict." .
+
+:class:CIIntegration :instance_of :doc_approvals_policy_rule_key_semantics ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :doc_approvals_policy_scope_timing_subdirectory_boundary ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :client_sdk_qwen_multimodal_mobile ;
+    :relationNote "" .
+
+:client_sdk_qwen_multimodal_mobile :integrates_with :model_qwen_audio_family ;
+    :relationNote "" .
+
+:client_sdk_qwen_multimodal_mobile :exposes_surface :api_qwen_audio_realtime_websocket ;
+    :relationNote "" .
+
+:doc_slack_routing_mode_code_only_code_chat :integrates_with :chan_claude_slack ;
+    :relationNote "Official Slack routing-mode setting anchored to existing Slack channel." .
+
+:doc_foundry_rbac_entra_roles_boundary :constrained_by :doc_deployment_microsoft_foundry_azure ;
+    :relationNote "Documented Foundry Azure RBAC role requirement anchored to existing Foundry deployment instance." .
+
+:class:Capability :instance_of :doc_slack_routing_mode_code_only_code_chat ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :doc_foundry_rbac_entra_roles_boundary ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_gemini_thinking ;
+    :relationNote "" .
+
+:api_gemini_interactions :exposes :cap_gemini_thinking ;
+    :relationNote "Interactions API 暴露模型思考步骤与推理摘要能力。" .
+
+:class:ModelService :instance_of :model_gemini_lyria ;
+    :relationNote "" .
+
+:vendor_google :offers :model_gemini_lyria ;
+    :relationNote "" .
+
+:model_gemini_lyria :depends_on :model_gemini_series ;
+    :relationNote "Lyria 音乐生成模型归属 Gemini API 模型服务体系。" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_tiktoken ;
+    :relationNote "" .
+
+:security_gitlab_token_family_secret_redaction :integrates_with :ci_gitlab_pipeline ;
+    :relationNote "Anchored to the existing GitLab CI integration; redaction applies to logs/transcripts and is not a repository authorization grant." .
+
+:security_gitlab_token_family_secret_redaction :constrained_by :boundary_permission_sandbox ;
+    :relationNote "glab CLI config-store credential-path protection follows the existing sandbox and credential-path boundary." .
+
+:class:SecurityBoundary :instance_of :security_gitlab_token_family_secret_redaction ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :model_qwen38_flash_next_open_weights ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :repo_qwen38_flash_next_github ;
+    :relationNote "" .
+
+:repo_qwen38_flash_next_github :integrates_with :model_qwen38_flash_next_open_weights ;
+    :relationNote "" .
+
+:model_qwen38_flash_next_open_weights :integrates_with :model_qwen38_open_weights ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :model_qwen_agentworld_open_weights ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :repo_qwen_agentworld_github ;
+    :relationNote "" .
+
+:repo_qwen_agentworld_github :integrates_with :model_qwen_agentworld_open_weights ;
+    :relationNote "" .
+
+:vendor_alibaba :offers :repo_qwen_live_delivery_plugin_github ;
+    :relationNote "" .
+
+:plugin_qwen_live_delivery :documented_by :repo_qwen_live_delivery_plugin_github ;
+    :relationNote "" .
+
+:plugin_qwen_live_delivery :connects_via :mcp_protocol ;
+    :relationNote "" .
+
+:doc_plugin_claude_security_scan :integrates_with :claude_code_cli ;
+    :relationNote "The plugin loads inside a Claude Code session and runs the scan workflow there." .
+
+:doc_plugin_claude_security_scan :constrained_by :doc_security_patch_manual_apply_boundary ;
+    :relationNote "Report patches are independently reviewed and applied manually; the plugin does not apply changes automatically." .
+
+:doc_plugin_claude_security_scan :bundles :doc_security_scan_effort_low_medium_high ;
+    :relationNote "Plugin exposes the scan effort levels as bundled slash-command capabilities." .
+
+:doc_plugin_claude_security_scan :bundles :doc_security_threat_model_command ;
+    :relationNote "Plugin bundles the threat-model slash-command capability." .
+
+:doc_plugin_claude_security_scan :bundles :doc_security_attack_surface_analysis ;
+    :relationNote "Plugin bundles the attack-surface analysis slash-command capability." .
+
+:vendor_openai :offers :product_openai_agent_builder ;
+    :relationNote "" .
+
+:product_openai_agent_builder :integrates_with :product_openai_agents_sdk ;
+    :relationNote "" .
+
+:product_openai_agent_builder :communicates_with :surface_openai_chatkit ;
+    :relationNote "" .
+
+:vendor_openai :offers :surface_openai_chatkit ;
+    :relationNote "" .
+
+:surface_openai_chatkit :communicates_with :product_openai_agent_builder ;
+    :relationNote "" .
+
+:vendor_openai :offers :api_openai_chatkit_sessions ;
+    :relationNote "" .
+
+:surface_openai_chatkit :exposes_surface :api_openai_chatkit_sessions ;
+    :relationNote "" .
