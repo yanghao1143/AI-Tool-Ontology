@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5314** 个实例、**10861** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5317** 个实例、**10870** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3014,6 +3014,8 @@
 | doc_gateway_spend_limit_identity_retention_pii_boundary | Gateway spend-limit retention: counters, caps, audit trail and principal PII lifecycle | official-documentation-entry | The gateway retains per-principal period counters in spend, configured caps in spend_limits, before/after mutations in admin_audit, and last-seen email, display name and IdP groups in principal_emails. Retention follows admin.spend_retention_months (default 13), admin.audit_retention_days (default 365) and admin.identity_retention_days since last activity (default 90). principal_emails is the PII table and can be deleted directly for offboarding or a data-subject request; spend and audit rows reference only the pseudonymous OIDC sub and age out on their own windows. This gateway-side lifecycle does not replace provider billing records or external deletion obligations. |
 | doc_chrome_hipaa_zdr_availability_boundary | Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界 | official-public-docs-derived | 官方 Chrome 文档：Enterprise 组织启用 HIPAA 时，Claude in Chrome 默认关闭，Owner 可在 Organization settings > Claude in Chrome 开启；Anthropic BAA 不覆盖经 Claude in Chrome 发送到第三方站点的数据。组织启用 ZDR 后，Claude in Chrome 在 Claude Code 内不可用；即使 Owner 已在组织设置开启或传入 --chrome，它仍保持关闭，/chrome 会报告 Claude in Chrome 被组织策略禁用；组织允许时，浏览器扩展仍可在 Claude Code 之外使用。 |
 | doc_ship_agent_turnoff_order_boundary | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | official-public-docs-derived | Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology. |
+| boundary_gemini_computer_use_runtime_sandbox | Gemini Computer Use runtime isolation, action handler and safety policy boundary | official-doc-derived | Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。 |
+| boundary_antigravity_local_execution_policy | Antigravity local execution safe defaults, proxying and approval-gate policy boundary | official-doc-derived | Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。 |
 
 ## 模型与托管服务
 
@@ -15711,6 +15713,15 @@
 | Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | 受边界约束 | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | Trio agent disablement follows the documented Approvals-first order and preserves command scope |
 | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | PR Steward is disabled after Approvals and before Code Review in the documented order |
 | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review is the last agent in the documented turn-off sequence |
+| class:SecurityBoundary | 归类为 | Gemini Computer Use runtime isolation, action handler and safety policy boundary |  |
+| Gemini Interactions API | 受边界约束 | Gemini Computer Use runtime isolation, action handler and safety policy boundary | Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。 |
+| class:SecurityBoundary | 归类为 | Antigravity local execution safe defaults, proxying and approval-gate policy boundary |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 受边界约束 | Antigravity local execution safe defaults, proxying and approval-gate policy boundary | Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。 |
+| class:IntegrationArtifact | 归类为 | Antigravity SDK MCP external server and tool connector |  |
+| Antigravity Python SDK (`google-antigravity`) | 集成 | Antigravity SDK MCP external server and tool connector | Antigravity SDK 集成外部 MCP 服务器连接器。 |
+| Antigravity SDK MCP external server and tool connector | 经由协议连通 | Model Context Protocol (MCP) | MCP 连接器经由 Model Context Protocol 与外部服务器通信。 |
+| Gemini Deep Research agentic model | 集成 | Gemini Interactions API | Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。 |
+| Gemini Deep Research Max research synthesis model | 集成 | Gemini Interactions API | Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。 |
 
 ## 边界规则
 

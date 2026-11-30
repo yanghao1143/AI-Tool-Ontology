@@ -3479,7 +3479,11 @@ cc:doc_claude_ship_agent_trio_overview a cc:Product ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_page "claude-ship" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules",
+        "Trio agent disablement follows the documented Approvals-first order and preserves command scope" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_ship_agent_turnoff_order_boundary,
+        cc:doc_ship_agent_usage_credit_billing_boundary ;
     cc:rel_integrates_with cc:ci_code_review_service,
         cc:doc_claude_approvals_check,
         cc:doc_pr_steward_agent ;
@@ -4308,13 +4312,21 @@ cc:doc_desktop_scheduled_task_detail_management a cc:Capability ;
     cc:rel_integrates_with cc:sched_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
-cc:doc_desktop_scheduled_task_missed_catchup_run a cc:Session ;
-    rdfs:label "桌面本地定时任务漏跑补跑：七天内仅补最近一次" ;
-    rdfs:comment "应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。" ;
-    cc:attribute_note "补跑语义属于本地 Desktop 任务；云端任务的触发与重试口径见 cloud scheduled tasks。" ;
+cc:doc_desktop_scheduled_task_local_runtime_conditions a cc:Capability ;
+    rdfs:label "Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger" ;
+    rdfs:comment "Official Desktop scheduled-tasks documentation: local scheduled tasks require Claude Desktop 1.1.5368 or later. While the app is open, Desktop checks the schedule every minute and starts a fresh session for a due task; that run is independent of any manual session already open. Each task receives a small delay of a few minutes after the scheduled time to stagger API traffic; the delay is deterministic, so the same task always starts at the same offset. Tasks run only while the Desktop app is running and the computer is awake; sleep through a scheduled time is handled by the documented missed-run catch-up boundary. This entry records runtime conditions and scheduling cadence only, not cloud-task or CLI /loop semantics." ;
+    cc:attribute_concept "desktop-scheduled-task-local-runtime-conditions" ;
+    cc:attribute_fresh_session_per_run "True" ;
+    cc:attribute_minimum_desktop_version "1.1.5368" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_required_runtime_state "['Desktop app running', 'computer awake']" ;
+    cc:attribute_schedule_check_interval "every minute while the Desktop app is open" ;
+    cc:attribute_stagger "deterministic few-minute offset per task to stagger API traffic" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
-    cc:rel_integrates_with cc:sched_desktop ;
+    cc:note_integrates_with "Awake/running conditions complement the existing seven-day single catch-up rule",
+        "Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor" ;
+    cc:rel_integrates_with cc:doc_desktop_scheduled_task_missed_catchup_run,
+        cc:sched_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
 cc:doc_desktop_scheduled_task_prompt_file a cc:MemoryFile ;
@@ -31436,16 +31448,6 @@ cc:review_analytics_usage_sections a cc:Capability ;
     cc:rel_integrates_with cc:doc_analytics_team_enterprise_dashboard ;
     cc:source "https://code.claude.com/docs/en/code-review-costs" .
 
-cc:review_billing_organization_usage_credits a cc:PermissionBoundary ;
-    rdfs:label "Code Review billed to organization through usage credits, not the PR developer" ;
-    rdfs:comment "Official costs documentation: Code Review has no flat per-review price and bills token usage through usage credits separately from plan included usage. Reviews are billed to the organization, not the developer who opened or requested the PR; costs appear on the Anthropic bill even for Bedrock, Agent Platform, or Foundry users of other Claude Code features." ;
-    cc:attribute_billed_to "organization" ;
-    cc:attribute_billing_unit "usage credits" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_analytics_team_enterprise_dashboard ;
-    cc:source "https://code.claude.com/docs/en/code-review-costs" .
-
 cc:review_check_run_status_neutral_skipped a cc:Capability ;
     rdfs:label "Claude Code Review check run ends neutral or skipped; never failure" ;
     rdfs:comment "Official pull-request review documentation: the check run concludes neutral, or skipped after pushes that change no files and keep the earlier result; it never concludes as a failure, so a finished review does not fail a required check." ;
@@ -35397,8 +35399,11 @@ cc:agent_gemini_deep_research a cc:ModelService ;
     cc:attribute_agent_model "deep-research" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_depends_on "Deep Research agent model under Gemini service" ;
+    cc:note_integrates_with "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。" ;
     cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+    cc:rel_integrates_with cc:api_gemini_interactions ;
+    cc:source "https://ai.google.dev/gemini-api/docs/deep-research",
+        "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
 cc:agent_type_allowlist a cc:PermissionMode ;
     rdfs:label "Agent(agent_type) 子代理类型白名单" ;
@@ -35536,6 +35541,15 @@ cc:boundary_adk_guardrails a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://adk.dev/safety/" .
 
+cc:boundary_antigravity_local_execution_policy a cc:SecurityBoundary ;
+    rdfs:label "Antigravity local execution safe defaults, proxying and approval-gate policy boundary" ;
+    rdfs:comment "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。" ;
+    cc:attribute_boundary_classes "['safe-defaults', 'local-proxying', 'granular-tool-approval-gates', 'declarative-tool-policies', 'lifecycle-hooks']" ;
+    cc:attribute_framework "Antigravity" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://antigravity.google/docs/home/",
+        "https://antigravity.google/docs/sdk/overview/" .
+
 cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
     rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
     rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
@@ -35554,6 +35568,14 @@ cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     cc:attribute_sandbox "directory-scoped, network-disabled" ;
     cc:licenseStatus "official-documentation-policy-boundary" ;
     cc:source "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
+
+cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
+    rdfs:label "Gemini Computer Use runtime isolation, action handler and safety policy boundary" ;
+    rdfs:comment "Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。" ;
+    cc:attribute_boundary_classes "['sandboxed-vm-container-browser-profile', 'client-side-action-handler', 'safety-policy-categories-and-overrides', 'optional-prompt-injection-scanning']" ;
+    cc:attribute_framework "Gemini Interactions API" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
 
 cc:boundary_openai_trace_sensitive_data a cc:SecurityBoundary ;
     rdfs:label "Agents SDK · 追踪敏感数据包含边界（trace_include_sensitive_data）" ;
@@ -36806,19 +36828,6 @@ cc:doc_approvals_policy_merge_access_and_owner_disable_boundary a cc:PermissionB
     cc:rel_constrained_by cc:review_comment_command_gate ;
     cc:source "https://code.claude.com/docs/en/approvals" .
 
-cc:doc_approvals_policy_spend_limit_boundary a cc:PermissionBoundary ;
-    rdfs:label "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs" ;
-    rdfs:comment "Official Approvals setup documentation: a policy's model runs bill organization usage credits, and observe mode is billed. Owner-controlled spend caps are set in Organization settings > Usage: the organization-wide usage-credit limit covers Approvals; the Code Review row limits policy reviews together with other Code Review reviews; the Approvals row limits classifier runs. This entry records billing and spend-control scope only; it does not authorize policy runs, rank models, or infer server-side quota implementation." ;
-    cc:attribute_concept "approvals-policy-spend-limit" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "approvals-setup" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "限额触发后的跳过条件与限额口径互补" ;
-    cc:note_integrates_with "计费观察模式与支出限额边界对照" ;
-    cc:rel_depends_on cc:review_spend_limit_skip_conditions ;
-    cc:rel_integrates_with cc:doc_approvals_observe_mode_policy_preview_and_billing ;
-    cc:source "https://code.claude.com/docs/en/approvals-setup" .
-
 cc:doc_approvals_rule_files_added a cc:PermissionBoundary ;
     rdfs:label "Approvals rule/files_added: added files counted among this rule's path matches" ;
     rdfs:comment "Official Approvals policy documentation: rule/files_added counts files added among the files matched by this rule's paths, analogous to the whole-PR pr/files_added predicate. This entry records the public rule-predicate name and matching scope only." ;
@@ -37380,6 +37389,15 @@ cc:doc_desktop_code_tab_surface a cc:Surface ;
     cc:rel_exposes_surface cc:entry_2_1_332_desktop_needs_input_background_report_status ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/desktop" .
+
+cc:doc_desktop_scheduled_task_missed_catchup_run a cc:Session ;
+    rdfs:label "桌面本地定时任务漏跑补跑：七天内仅补最近一次" ;
+    rdfs:comment "应用启动或电脑唤醒时，Desktop 检查过去七天内错过的运行；只针对最近一次错过时间启动一次补跑，更早的错过记录丢弃。每日任务错过六天，唤醒后只运行一次；补跑启动时显示通知。" ;
+    cc:attribute_note "补跑语义属于本地 Desktop 任务；云端任务的触发与重试口径见 cloud scheduled tasks。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点" ;
+    cc:rel_integrates_with cc:sched_desktop ;
+    cc:source "https://code.claude.com/docs/en/desktop-scheduled-tasks.md" .
 
 cc:doc_directory_project_files_committed_shared_home_files_personal a cc:RepositoryArtifact ;
     rdfs:label "Project .claude files are committed to Git and shared; ~/.claude home-directory files remain personal configuration across projects" ;
@@ -40198,6 +40216,37 @@ cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary a cc:Securi
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/share-sessions.md" .
 
+cc:doc_ship_agent_turnoff_order_boundary a cc:SecurityBoundary ;
+    rdfs:label "Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled" ;
+    rdfs:comment "Official Claude Ship documentation: Approvals must be turned off before Code Review because an Approvals policy can start billed reviews in a situation where Code Review is otherwise off. The documented order is Approvals, then PR Steward, then Code Review. These agent disablement steps leave the local /ship and /steward commands in place; the commands are removed or disabled only through the separately documented command/skill disablement mechanism. This entry records the administrative order and command-scope boundary only, not billing amounts or internal service topology." ;
+    cc:attribute_command_scope "/ship and /steward commands remain after agent disablement unless separately disabled" ;
+    cc:attribute_concept "claude-ship-agent-turnoff-order-boundary" ;
+    cc:attribute_disablement_order "['Claude Approvals', 'PR Steward', 'Code Review']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_reason "Approvals policy can start billed reviews while Code Review is off" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Code Review is the last agent in the documented turn-off sequence",
+        "PR Steward is disabled after Approvals and before Code Review in the documented order" ;
+    cc:rel_integrates_with cc:ci_code_review_service,
+        cc:doc_pr_steward_agent ;
+    cc:source "https://code.claude.com/docs/en/claude-ship.md" .
+
+cc:doc_ship_agent_usage_credit_billing_boundary a cc:PermissionBoundary ;
+    rdfs:label "Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary" ;
+    rdfs:comment "Official Claude Ship documentation: each Ship agent bills token usage through the organization's usage credits, separately from the usage included with the plan. Claude Approvals bills for classifier runs and for Code Reviews requested by its policy. Eligible Enterprise organizations may claim promotional Claude Ship credits; credit qualification, amount and dates are governed by separate credit terms. Turning off usage credits in Organization settings > Usage does not stop an enabled agent from running and billing the organization; to stop charges, the agent itself must be disabled. This boundary separates organization-level Ship billing from the Code Review-only and Approvals policy spend-control entries and does not infer model pricing or server-side classifier details." ;
+    cc:attribute_approvals_charged_components "['classifier runs', 'policy-requested Code Reviews']" ;
+    cc:attribute_billing_channel "organization usage credits" ;
+    cc:attribute_concept "claude-ship-usage-credit-billing-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_separate_from_plan_included_usage "True" ;
+    cc:attribute_stop_charge_rule "disable the enabled agent; disabling organization usage credits alone does not stop an enabled agent" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary",
+        "Ship-wide usage-credit boundary complements the existing Code Review-only billing entry" ;
+    cc:rel_integrates_with cc:doc_approvals_policy_spend_limit_boundary,
+        cc:review_billing_organization_usage_credits ;
+    cc:source "https://code.claude.com/docs/en/claude-ship.md" .
+
 cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     rdfs:label "Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels" ;
     rdfs:comment "Official large-codebase documentation: starting from a subdirectory exposes skills in that directory, every parent up to the repository root, and user/enterprise levels; starting at the root adds root skills and skills from subdirectories touched during the session. This records filesystem-scope visibility, not plugin installation scope." ;
@@ -42864,6 +42913,17 @@ cc:integration_adk_mcp_tools a cc:IntegrationArtifact ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://google.github.io/adk-docs/tools-custom/mcp-tools/" .
 
+cc:integration_antigravity_mcp_tools a cc:IntegrationArtifact ;
+    rdfs:label "Antigravity SDK MCP external server and tool connector" ;
+    rdfs:comment "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。" ;
+    cc:attribute_architecture "client-server" ;
+    cc:attribute_framework "Antigravity SDK" ;
+    cc:attribute_protocol "MCP" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "MCP 连接器经由 Model Context Protocol 与外部服务器通信。" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://antigravity.google/docs/sdk/overview/" .
+
 cc:internal_prompt_builder a cc:Capability ;
     rdfs:label "系统提示词分段构建与缓存分界（社区逆向观察）" ;
     rdfs:comment "社区观察：提示词由分段 builder 运行时组装，静态/动态段间存在缓存分界；内部函数名与 token 数值不入库" ;
@@ -43216,8 +43276,11 @@ cc:model_gemini_deep_research_max a cc:ModelService ;
     cc:attribute_provider "Google" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_depends_on "" ;
+    cc:note_integrates_with "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。" ;
     cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models" .
+    cc:rel_integrates_with cc:api_gemini_interactions ;
+    cc:source "https://ai.google.dev/gemini-api/docs/deep-research",
+        "https://ai.google.dev/gemini-api/docs/models" .
 
 cc:model_gemini_embedding a cc:ModelService ;
     rdfs:label "Gemini Embedding model family" ;
@@ -43676,10 +43739,12 @@ cc:product_antigravity a cc:Product ;
     rdfs:label "Google Antigravity (App / CLI / IDE / SDK)" ;
     rdfs:comment "Antigravity 是 Google 的代理开发平台，提供桌面 App、终端 CLI、Agent 原生 IDE 与 Python SDK 四类表面；共享代理底座，支持并行本地子代理、可视化产物、MCP/技能集成与安全默认执行。" ;
     cc:licenseStatus "organization-agent-platform-entry-verify-terms" ;
+    cc:note_constrained_by "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。" ;
     cc:note_exposes_surface "Antigravity 产品提供 CLI TUI 表面。",
         "Antigravity 产品提供桌面 App 表面。",
         "Antigravity 产品提供独立 IDE 表面。" ;
     cc:note_implements "Antigravity 产品由 Python SDK 实现其程序化运行时。" ;
+    cc:rel_constrained_by cc:boundary_antigravity_local_execution_policy ;
     cc:rel_exposes_surface cc:surface_antigravity_app,
         cc:surface_antigravity_cli,
         cc:surface_antigravity_ide ;
@@ -44473,6 +44538,16 @@ cc:repo_qwq32b_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/QwenLM/QwQ-32B",
         "https://huggingface.co/Qwen/QwQ-32B" .
 
+cc:review_billing_organization_usage_credits a cc:PermissionBoundary ;
+    rdfs:label "Code Review billed to organization through usage credits, not the PR developer" ;
+    rdfs:comment "Official costs documentation: Code Review has no flat per-review price and bills token usage through usage credits separately from plan included usage. Reviews are billed to the organization, not the developer who opened or requested the PR; costs appear on the Anthropic bill even for Bedrock, Agent Platform, or Foundry users of other Claude Code features." ;
+    cc:attribute_billed_to "organization" ;
+    cc:attribute_billing_unit "usage credits" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_analytics_team_enterprise_dashboard ;
+    cc:source "https://code.claude.com/docs/en/code-review-costs" .
+
 cc:review_comment_command_gate a cc:PermissionBoundary ;
     rdfs:label "@claude review comment command starts reviews; access gate applies to caller" ;
     rdfs:comment "Official pull-request review documentation: @claude review starts a single review without push subscription; @claude review always subscribes future pushes, @claude review once repeats the single-review command, and @claude review stop ends subscription. A bot or non-author without write access cannot start the review." ;
@@ -44536,8 +44611,10 @@ cc:sdk_impl_antigravity a cc:SDKImplementation ;
     cc:attribute_package "google-antigravity" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-package-preview-verify-repository-license" ;
-    cc:note_integrates_with "SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。" ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:note_integrates_with "Antigravity SDK 集成外部 MCP 服务器连接器。",
+        "SDK 可通过 Vertex AI / Gemini Enterprise 配置接入企业平台。" ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform,
+        cc:integration_antigravity_mcp_tools ;
     cc:source "https://antigravity.google/docs/home/",
         "https://antigravity.google/docs/sdk/overview/" .
 
@@ -46185,6 +46262,19 @@ cc:doc_approvals_people_list_bot_machine_user_boundary a cc:PermissionBoundary ;
     rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_policy_spend_limit_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs" ;
+    rdfs:comment "Official Approvals setup documentation: a policy's model runs bill organization usage credits, and observe mode is billed. Owner-controlled spend caps are set in Organization settings > Usage: the organization-wide usage-credit limit covers Approvals; the Code Review row limits policy reviews together with other Code Review reviews; the Approvals row limits classifier runs. This entry records billing and spend-control scope only; it does not authorize policy runs, rank models, or infer server-side quota implementation." ;
+    cc:attribute_concept "approvals-policy-spend-limit" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "approvals-setup" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "限额触发后的跳过条件与限额口径互补" ;
+    cc:note_integrates_with "计费观察模式与支出限额边界对照" ;
+    cc:rel_depends_on cc:review_spend_limit_skip_conditions ;
+    cc:rel_integrates_with cc:doc_approvals_observe_mode_policy_preview_and_billing ;
+    cc:source "https://code.claude.com/docs/en/approvals-setup" .
 
 cc:doc_artifact_viewer_editor_role_and_conflict_republish a cc:PermissionBoundary ;
     rdfs:label "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge" ;
@@ -50194,23 +50284,6 @@ cc:doc_mod_ui_layout_text_markdown_code_box_input a cc:Capability ;
     cc:rel_integrates_with cc:entry_2_1_326_mod_box_text_layout_props ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
-cc:doc_pr_steward_agent a cc:CodingAgent ;
-    rdfs:label "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）" ;
-    rdfs:comment "官方 PR Steward 代理在云端会话处理打开的 GitHub PR：针对失败检查、合并冲突、人工或 Code Review 评审反馈推送小修复并回复评论；公开文档明确其设计上不批准、不合并 PR。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_pr_steward_agent" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "",
-        "PR Steward agent runs under the hosted session token and permission-prompt isolation boundary." ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_pr_steward_session_environment_boundary,
-        cc:doc_ship_enterprise_fork_pr_opening_boundary,
-        cc:doc_ship_steward_builtin_disable_env ;
-    cc:rel_exposes cc:doc_watch_stopped_reason_classification ;
-    cc:rel_integrates_with cc:ci_code_review_service ;
-    cc:source "https://code.claude.com/docs/en/pr-steward.md" .
-
 cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
     rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
     rdfs:comment "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。" ;
@@ -50948,6 +51021,23 @@ cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
+cc:doc_pr_steward_agent a cc:CodingAgent ;
+    rdfs:label "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）" ;
+    rdfs:comment "官方 PR Steward 代理在云端会话处理打开的 GitHub PR：针对失败检查、合并冲突、人工或 Code Review 评审反馈推送小修复并回复评论；公开文档明确其设计上不批准、不合并 PR。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_pr_steward_agent" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "",
+        "PR Steward agent runs under the hosted session token and permission-prompt isolation boundary." ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_pr_steward_session_environment_boundary,
+        cc:doc_ship_enterprise_fork_pr_opening_boundary,
+        cc:doc_ship_steward_builtin_disable_env ;
+    cc:rel_exposes cc:doc_watch_stopped_reason_classification ;
+    cc:rel_integrates_with cc:ci_code_review_service ;
+    cc:source "https://code.claude.com/docs/en/pr-steward.md" .
+
 cc:doc_project_thread_instruction_context_overview_status a cc:Session ;
     rdfs:label "Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads" ;
     rdfs:comment "Projects 文档：bug 报告、堆栈或任务列表进入同一项目并各自形成线程；项目指令作为常驻上下文到达新线程；概览面板显示完成、待审 PR 与等待中的线程。" ;
@@ -51381,34 +51471,6 @@ cc:wf_pull_request a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:cap_git_workflow .
 
-cc:api_gemini_interactions a cc:APISurface ;
-    rdfs:label "Gemini Interactions API" ;
-    rdfs:comment "Gemini Interactions API 面向代理式与多步工具调用工作流，提供有状态多轮交互（previous_interaction_id 链）、类型化执行步骤（thought、function_call/result、model_output）、后台任务（background=true）；store=false 进入无状态模式并停用服务端保留与 previous_interaction_id 链。" ;
-    cc:attribute_ecosystem_tags "['agent-api', 'multi-turn', 'tool-use', 'streaming-steps']" ;
-    cc:attribute_region "international" ;
-    cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
-    cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
-    cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_exposes "Gemini API surface exposes the Google Search grounding tool.",
-        "Interactions API 暴露 Computer Use 内置工具。",
-        "Interactions API 暴露模型思考步骤与推理摘要能力。",
-        "Interactions API 暴露该内置工具。" ;
-    cc:note_integrates_with "Interactions API 承载函数声明与 function_call 步骤",
-        "Interactions API 接收内联 PDF 或 Files API URI 文档输入",
-        "Interactions API 通过 response_format 绑定 JSON Schema" ;
-    cc:rel_exposes cc:cap_gemini_thinking,
-        cc:tool_gemini_code_execution,
-        cc:tool_gemini_computer_use,
-        cc:tool_gemini_file_search,
-        cc:tool_gemini_maps_grounding,
-        cc:tool_gemini_search_grounding,
-        cc:tool_gemini_url_context ;
-    cc:rel_integrates_with cc:cap_gemini_document_understanding,
-        cc:cap_gemini_function_calling,
-        cc:cap_gemini_structured_outputs ;
-    cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
-        "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
-
 cc:cap_multi_file_editing a cc:Capability ;
     rdfs:label "跨文件修改" ;
     rdfs:comment "按任务在多个文件中协调编辑，并结合测试/构建命令验证。" ;
@@ -51634,15 +51696,6 @@ cc:otel_assistant_response_event a cc:IntegrationArtifact ;
         cc:doc_otel_skill_activated_event ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:sched_desktop a cc:Capability ;
-    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
-    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:tool_update_scheduled_task ;
-    cc:rel_integrates_with cc:sched_loop .
-
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
@@ -51718,6 +51771,36 @@ cc:tool_schedule_wakeup a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sched_loop .
+
+cc:api_gemini_interactions a cc:APISurface ;
+    rdfs:label "Gemini Interactions API" ;
+    rdfs:comment "Gemini Interactions API 面向代理式与多步工具调用工作流，提供有状态多轮交互（previous_interaction_id 链）、类型化执行步骤（thought、function_call/result、model_output）、后台任务（background=true）；store=false 进入无状态模式并停用服务端保留与 previous_interaction_id 链。" ;
+    cc:attribute_ecosystem_tags "['agent-api', 'multi-turn', 'tool-use', 'streaming-steps']" ;
+    cc:attribute_region "international" ;
+    cc:attribute_state_modes "['stateful previous_interaction_id chain', 'stateless store=false']" ;
+    cc:attribute_step_types "['user_input', 'thought', 'function_call', 'function_result', 'model_output']" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_constrained_by "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。" ;
+    cc:note_exposes "Gemini API surface exposes the Google Search grounding tool.",
+        "Interactions API 暴露 Computer Use 内置工具。",
+        "Interactions API 暴露模型思考步骤与推理摘要能力。",
+        "Interactions API 暴露该内置工具。" ;
+    cc:note_integrates_with "Interactions API 承载函数声明与 function_call 步骤",
+        "Interactions API 接收内联 PDF 或 Files API URI 文档输入",
+        "Interactions API 通过 response_format 绑定 JSON Schema" ;
+    cc:rel_constrained_by cc:boundary_gemini_computer_use_runtime_sandbox ;
+    cc:rel_exposes cc:cap_gemini_thinking,
+        cc:tool_gemini_code_execution,
+        cc:tool_gemini_computer_use,
+        cc:tool_gemini_file_search,
+        cc:tool_gemini_maps_grounding,
+        cc:tool_gemini_search_grounding,
+        cc:tool_gemini_url_context ;
+    cc:rel_integrates_with cc:cap_gemini_document_understanding,
+        cc:cap_gemini_function_calling,
+        cc:cap_gemini_structured_outputs ;
+    cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
+        "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
@@ -51864,6 +51947,15 @@ cc:sched_cloud a cc:Capability ;
     cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
         cc:doc_routine_schedule_trigger,
         cc:env_disable_session_scoped_cron .
+
+cc:sched_desktop a cc:Capability ;
+    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
+    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:tool_update_scheduled_task ;
+    cc:rel_integrates_with cc:sched_loop .
 
 cc:sdk_cost_usage_track a cc:AgentSDK ;
     rdfs:label "SDK 成本与用量追踪" ;
@@ -53104,20 +53196,6 @@ cc:cap_code_mode a cc:Capability ;
         cc:entry_2_1_332_code_mode_unanswered_typed_message_esc_turn,
         cc:tool_repl .
 
-cc:ci_code_review_service a cc:CIIntegration ;
-    rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
-    rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
-    cc:attribute_access "评审内只读仓库；发布 PR 评论、check run 并解决自身评论线程" ;
-    cc:attribute_host "GitHub（含 GitHub Enterprise Server / Enterprise Cloud data residency）" ;
-    cc:attribute_plans "['Team', 'Enterprise']" ;
-    cc:attribute_runtime "Anthropic 托管环境，非自托管 runner" ;
-    cc:attribute_stages "['Find', 'Verify', 'Rank', 'Post']" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_action,
-        cc:wf_pull_request ;
-    cc:source "https://code.claude.com/docs/en/code-review" .
-
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
     rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
@@ -53135,6 +53213,20 @@ cc:tool_web_fetch a cc:Tool ;
         cc:entry_2_1_332_pasted_image_link_relative_path_enter,
         cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
         cc:fix_sdk_priority_now_keeps_background_fetch .
+
+cc:ci_code_review_service a cc:CIIntegration ;
+    rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
+    rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
+    cc:attribute_access "评审内只读仓库；发布 PR 评论、check run 并解决自身评论线程" ;
+    cc:attribute_host "GitHub（含 GitHub Enterprise Server / Enterprise Cloud data residency）" ;
+    cc:attribute_plans "['Team', 'Enterprise']" ;
+    cc:attribute_runtime "Anthropic 托管环境，非自托管 runner" ;
+    cc:attribute_stages "['Find', 'Verify', 'Rank', 'Post']" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_action,
+        cc:wf_pull_request ;
+    cc:source "https://code.claude.com/docs/en/code-review" .
 
 cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:label "PreToolUse" ;
@@ -54122,6 +54214,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:git_for_windows,
         cc:glossary_worktree_isolation,
         cc:integration_adk_mcp_tools,
+        cc:integration_antigravity_mcp_tools,
         cc:mcp_task_poll_ttl_status_fields,
         cc:otel_assistant_response_event,
         cc:otel_desktop_service_name,
@@ -55504,6 +55597,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_shared_session_link_revocation_unrecoverable_causes,
         cc:doc_shared_session_plan_team_public_repository_access_boundary,
         cc:doc_shared_session_plan_visibility_repo_access_unshareable_boundary,
+        cc:doc_ship_agent_usage_credit_billing_boundary,
         cc:doc_ship_secret_filename_scan_boundary,
         cc:doc_ship_watch_blocked_mutating_gh_git_commands,
         cc:doc_ship_watch_refused_uncommitted_mutating_commands,
@@ -56371,8 +56465,10 @@ cc:Session a owl:Class ;
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_antigravity_local_execution_policy,
         cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_gemini_computer_use_runtime_sandbox,
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
@@ -56596,6 +56692,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_share_session_recipient_content_credential_redaction_boundary,
         cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
         cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
+        cc:doc_ship_agent_turnoff_order_boundary,
         cc:doc_ship_host_api_readonly_get_boundary,
         cc:doc_ship_watch_outside_sandbox_hookspath_push,
         cc:doc_statusline_local_script_no_api_tokens,
@@ -57138,6 +57235,7 @@ cc:Capability a owl:Class ;
         cc:doc_deployment_least_privilege_filesystem_network_credentials_capabilities,
         cc:doc_desktop_ios_duo_simulator_fold_pose_and_xcode_skill_export,
         cc:doc_desktop_scheduled_task_detail_management,
+        cc:doc_desktop_scheduled_task_local_runtime_conditions,
         cc:doc_desktop_scheduled_task_schedule_presets,
         cc:doc_desktop_scheduled_task_worktree_isolation,
         cc:doc_dynamic_workflow_script_background_subagents,

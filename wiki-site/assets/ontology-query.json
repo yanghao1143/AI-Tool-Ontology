@@ -48429,7 +48429,8 @@
       "license_status": "proprietary-cloud-model-service",
       "summary": "Gemini Deep Research 与 Deep Research Max 自主代理模型：规划并执行多步研究，跨数百来源生成带引用的交互式报告。",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/models?hl=en"
+        "https://ai.google.dev/gemini-api/docs/models?hl=en",
+        "https://ai.google.dev/gemini-api/docs/deep-research"
       ],
       "attributes": {
         "agent_model": "deep-research"
@@ -66023,7 +66024,8 @@
       "permissions": "托管代理研究模型服务；与基础 Deep Research 同属 Gemini API 工具与代理模型方向，调用条款以 Google 官方文档为准。",
       "summary": "Gemini Deep Research Max 在自动上下文收集与综合上追求最大覆盖度，跨数百个来源汇总研究材料；是基础 Deep Research 的更高覆盖度档位，与 agent_gemini_deep_research 同属研究代理模型族。",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/models"
+        "https://ai.google.dev/gemini-api/docs/models",
+        "https://ai.google.dev/gemini-api/docs/deep-research"
       ],
       "attributes": {
         "media": "agentic-research",
@@ -75266,6 +75268,61 @@
         ],
         "reason": "Approvals policy can start billed reviews while Code Review is off",
         "command_scope": "/ship and /steward commands remain after agent disablement unless separately disabled"
+      }
+    },
+    {
+      "id": "boundary_gemini_computer_use_runtime_sandbox",
+      "class": "SecurityBoundary",
+      "label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Computer Use 代理必须运行在隔离的沙箱 VM、容器或受限权限专用浏览器配置中；客户端运行时负责接收截图、坐标、鼠标点击与键盘输入并执行。官方安全策略提供类别与覆盖项，可选开启截图提示注入扫描；本条目只记录公开边界类别，不收录内部策略常量、审核规则或密钥。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/computer-use"
+      ],
+      "attributes": {
+        "framework": "Gemini Interactions API",
+        "boundary_classes": [
+          "sandboxed-vm-container-browser-profile",
+          "client-side-action-handler",
+          "safety-policy-categories-and-overrides",
+          "optional-prompt-injection-scanning"
+        ]
+      }
+    },
+    {
+      "id": "boundary_antigravity_local_execution_policy",
+      "class": "SecurityBoundary",
+      "label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "license_status": "official-doc-derived",
+      "summary": "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。",
+      "sources": [
+        "https://antigravity.google/docs/home/",
+        "https://antigravity.google/docs/sdk/overview/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "boundary_classes": [
+          "safe-defaults",
+          "local-proxying",
+          "granular-tool-approval-gates",
+          "declarative-tool-policies",
+          "lifecycle-hooks"
+        ]
+      }
+    },
+    {
+      "id": "integration_antigravity_mcp_tools",
+      "class": "IntegrationArtifact",
+      "label": "Antigravity SDK MCP external server and tool connector",
+      "license_status": "official-public-docs-derived",
+      "summary": "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。",
+      "sources": [
+        "https://antigravity.google/docs/sdk/overview/"
+      ],
+      "attributes": {
+        "framework": "Antigravity SDK",
+        "protocol": "MCP",
+        "architecture": "client-server"
       }
     }
   ],
@@ -173030,6 +173087,87 @@
       "target_id": "ci_code_review_service",
       "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
       "channel_or_note": "Code Review is the last agent in the documented turn-off sequence"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "sdk_impl_antigravity",
+      "source_label": "Antigravity Python SDK (`google-antigravity`)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": "Antigravity SDK 集成外部 MCP 服务器连接器。"
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 连接器经由 Model Context Protocol 与外部服务器通信。"
+    },
+    {
+      "source_id": "agent_gemini_deep_research",
+      "source_label": "Gemini Deep Research agentic model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。"
+    },
+    {
+      "source_id": "model_gemini_deep_research_max",
+      "source_label": "Gemini Deep Research Max research synthesis model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。"
     }
   ],
   "instance_relations": [
@@ -270793,6 +270931,87 @@
       "target_id": "ci_code_review_service",
       "target_label": "Code Review 托管自动 PR 评审服务（无需维护工作流文件）",
       "channel_or_note": "Code Review is the last agent in the documented turn-off sequence"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_gemini_interactions",
+      "source_label": "Gemini Interactions API",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_computer_use_runtime_sandbox",
+      "target_label": "Gemini Computer Use runtime isolation, action handler and safety policy boundary",
+      "channel_or_note": "Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_antigravity_local_execution_policy",
+      "target_label": "Antigravity local execution safe defaults, proxying and approval-gate policy boundary",
+      "channel_or_note": "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "sdk_impl_antigravity",
+      "source_label": "Antigravity Python SDK (`google-antigravity`)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_antigravity_mcp_tools",
+      "target_label": "Antigravity SDK MCP external server and tool connector",
+      "channel_or_note": "Antigravity SDK 集成外部 MCP 服务器连接器。"
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 连接器经由 Model Context Protocol 与外部服务器通信。"
+    },
+    {
+      "source_id": "agent_gemini_deep_research",
+      "source_label": "Gemini Deep Research agentic model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research 代理仅通过 Interactions API 暴露，不经由 generate_content 调用。"
+    },
+    {
+      "source_id": "model_gemini_deep_research_max",
+      "source_label": "Gemini Deep Research Max research synthesis model",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "api_gemini_interactions",
+      "target_label": "Gemini Interactions API",
+      "channel_or_note": "Deep Research Max 档位同样经由 Interactions API 调用，不经由 generate_content。"
     }
   ],
   "derived_relations": [
@@ -277527,6 +277746,54 @@
       "target_class": "Protocol",
       "derived_by_rule": "agent-uses-protocol-implementation",
       "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "source_class": "IntegrationArtifact",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_python_sdk",
+      "target_label": "MCP Python SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "source_class": "IntegrationArtifact",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "mcp_typescript_sdk",
+      "target_label": "MCP TypeScript SDK",
+      "target_class": "SDKImplementation",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "source_class": "IntegrationArtifact",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mcp_client_runtime_v1_v2_selection",
+      "target_label": "MCP client runtime v1 and v2 selection by SDK generation and protocol revision",
+      "target_class": "Protocol",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
+    },
+    {
+      "source_id": "integration_antigravity_mcp_tools",
+      "source_label": "Antigravity SDK MCP external server and tool connector",
+      "source_class": "IntegrationArtifact",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_mcp_task_author_capability_negotiation",
+      "target_label": "MCP server author task capability negotiation in _meta clientCapabilities",
+      "target_class": "Protocol",
+      "derived_by_rule": "agent-uses-protocol-implementation",
+      "channel_or_note": "Agent connects through a component implementing the recorded protocol."
     }
   ],
   "boundaries": [
@@ -277604,17 +277871,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5314,
-    "relations": 10861,
+    "instances": 5317,
+    "relations": 10870,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10361,
+    "warnings": 10367,
     "duplicate_relations": 0,
-    "derived_relations": 561,
+    "derived_relations": 565,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10361
+  "reasoner_warning_count": 10367
 }
