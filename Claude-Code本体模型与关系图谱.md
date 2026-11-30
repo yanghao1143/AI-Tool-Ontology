@@ -5304,6 +5304,14 @@
 | repo_modelstudio_cli_github | 仓库与分发制品 | modelstudioai/cli Official GitHub Repository | apache-2.0-open-source-repository-verify-license | modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。 |
 | doc_sdk_hook_callback | 代理 SDK | HookCallback：Agent SDK 钩子回调函数类型 | official-doc-derived | Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。 |
 | doc_sdk_hook_input | 代理 SDK | HookInput：Agent SDK 钩子输入联合类型 | official-doc-derived | Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。 |
+| cap_adk_visual_builder | 能力项 | ADK Visual Builder graphical agent and workflow authoring environment | official-documentation-capability | The ADK Visual Builder is an experimental feature of the ADK web interface that provides a drag-and-drop environment for designing, building and testing agents, with an AI-powered development assistant. It generates Agent Config YAML files and Python files for custom tools; its local write endpoints are registered only when the web UI is served, and are not exposed in headless or API-only deployments. |
+| ci_openai_codex_action | 流水线集成 | openai/codex-action GitHub Actions 流水线集成 | apache-2.0-verify-repository-license | OpenAI 官方 Codex GitHub Action：在 GitHub Actions 工作流中安装 Codex CLI，并配置通往 Responses API 的安全代理；提供权限配置、模型、推理强度与 runner 安全策略输入。OpenAI API 密钥必须由工作流通过 Actions secret 提供，节点不记录密钥值。 |
+| repo_openai_codex_action | 仓库与分发制品 | openai/codex-action 官方 GitHub Action 源码仓库 | apache-2.0-verify-repository-license | Codex Action 的官方源码仓库，README 记录工作流示例、输入项、权限剖面、安全策略和 runner 操作系统边界；仓库源码许可证为 Apache License 2.0。 |
+| product_openai_codex_security | 产品形态 | OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | mixed-product-verify-official-terms | Codex Security 用于发现、调查并修复代码漏洞：可在 Codex 会话中使用安全工作流，也可通过 @openai/codex-security CLI、TypeScript SDK 和自动化/GitHub Action 扫描仓库、选定路径或 Git 变更，校验候选发现、生成补丁并验证修复。 |
+| sdk_openai_codex_security_typescript | 客户端 SDK | Codex Security TypeScript SDK（`@openai/codex-security`） | apache-2.0-verify-repository-license | Codex Security 的官方 TypeScript 自动化 SDK，导出 CodexSecurity 客户端，用于在自动化流程中发起扫描、读取云端发现并接入安全修复工作流；SDK 源码许可证与托管云服务条款分开。 |
+| repo_openai_codex_security | 仓库与分发制品 | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | apache-2.0-verify-repository-license | Codex Security 官方源码仓库，承载 CLI、TypeScript SDK、安全工作流文档、扫描/发现状态存储与 GitHub Action 自动化；仓库源码许可证为 Apache License 2.0。 |
+| tool_openai_mcp_tunnel_client | 工具 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | apache-2.0-verify-repository-license | 客户侧运行的 Secure MCP Tunnel 客户端，部署在私有或 localhost MCP 服务器旁边；经 OpenAI 托管的 MCP 隧道端点连接 ChatGPT、Codex、Responses API 与 AgentKit，使 MCP 服务器不暴露到公网。仓库同时提供可嵌入 Go 进程的 Go SDK。 |
+| repo_openai_mcp_tunnel_client | 仓库与分发制品 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | apache-2.0-verify-repository-license | Secure MCP Tunnel 客户侧 CLI、Go SDK、队列协议与架构文档的官方源码仓库；仓库源码许可证为 Apache License 2.0，托管隧道端点与商业服务边界按官方条款单独标注。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16076,6 +16084,20 @@
 | Claude Agent SDK (TypeScript) | 提供能力 | HookInput：Agent SDK 钩子输入联合类型 | official Claude Code Agent SDK public documentation |
 | HookCallback：Agent SDK 钩子回调函数类型 | 集成 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | HookCallback 由 HookMatcher 绑定到事件或工具匹配规则 |
 | HookInput：Agent SDK 钩子输入联合类型 | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | HookInput 联合类型复用各事件输入的共享基础字段 |
+| class:Capability | 归类为 | ADK Visual Builder graphical agent and workflow authoring environment | Visual Builder belongs to the ADK Capability class. |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK Visual Builder graphical agent and workflow authoring environment | ADK exposes the Visual Builder graphical authoring capability through its web interface. |
+| OpenAI | 提供 | OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | Codex Security 产品由 OpenAI 提供。 |
+| OpenAI Codex Agent Surfaces | 集成 | openai/codex-action GitHub Actions 流水线集成 | Codex 编程代理通过官方 GitHub Action 接入 CI 流水线。 |
+| openai/codex-action GitHub Actions 流水线集成 | 捆绑 | openai/codex-action 官方 GitHub Action 源码仓库 | Codex Action 由官方源码仓库承载。 |
+| openai/codex-action 官方 GitHub Action 源码仓库 | 实现 | openai/codex-action GitHub Actions 流水线集成 | 官方仓库实现 Codex GitHub Action。 |
+| openai/codex-action GitHub Actions 流水线集成 | 由公开文档说明 | openai/codex-action 官方 GitHub Action 源码仓库 | Action 输入项、权限与安全策略由官方仓库 README 记录。 |
+| OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | 集成 | Codex Security TypeScript SDK（`@openai/codex-security`） | Codex Security 产品通过 TypeScript SDK 提供自动化接入。 |
+| Codex Security TypeScript SDK（`@openai/codex-security`） | 由公开文档说明 | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | TypeScript SDK 挂接官方源码仓库。 |
+| openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | 实现 | Codex Security TypeScript SDK（`@openai/codex-security`） | 官方仓库实现 Codex Security TypeScript SDK。 |
+| OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | 由公开文档说明 | openai/codex-security 官方 CLI、TypeScript SDK 与 Action 源码仓库 | Codex Security CLI、SDK 与工作流由官方仓库 README 记录。 |
+| OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 集成 | Model Context Protocol (MCP) | 隧道客户端围绕 MCP 传输连接私有或本地 MCP 服务器。 |
+| OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 由公开文档说明 | openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 隧道 CLI、Go SDK 与协议队列由官方仓库 README 记录。 |
+| openai/tunnel-client 官方 Secure MCP Tunnel 客户端源码仓库 | 实现 | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | 官方仓库实现 Secure MCP Tunnel 客户侧工具。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
