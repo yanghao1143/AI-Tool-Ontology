@@ -4,18 +4,81 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 5520 |
-| 业务与归类关系 | 11259 |
+| 实例 | 5551 |
+| 业务与归类关系 | 11321 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 0 |
+| 错误 | 62 |
 | 警告 | 698 |
 | 重复关系 | 0 |
 
 ## 错误
 
-无阻断错误。
+| 代码 | 说明 |
+| --- | --- |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_prompt_submit_consent is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_prompt_submit_wait_false is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_state_set_transcript is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_ui_toast_options is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_ui_open_wait is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_tool_register_traits is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_tool_run_answer_fields is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_noun_streaming_generator is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_origin_agent_tool_id is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_plugin_used_by_row is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_engine_state_permissions is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_engine_state_plugins is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_origin_plugin_id is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_model_complete_schema_thinking is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_session_usage_promptcache is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_process_options is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_http_fetch_options is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_fs_mutation_methods is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mod_button_hotkey is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_plugin_validate_runs_list is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_plugin_builtin_tab is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_vscode_fallback_model_note is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_vscode_diff_overwrite_hidden_file_note is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_vscode_mcp_input_panel_notice is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_vscode_held_message_buttons is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_vscode_gateway_signin_error_link is outside TBox |
+| instance-of-target-missing | 归类边 target class:Surface does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_sdk_bg_wait_ceiling_env is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_team_onboarding_session_sharing is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_you_should_know_repeat_topic is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_sessionend_hook_linux_background is outside TBox |
+| instance-of-target-missing | 归类边 target class:HookEvent does not exist |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_mcp_add_desktop_wsl_skip is outside TBox |
+| instance-of-target-missing | 归类边 target class:Capability does not exist |
 
 ## 警告
 
