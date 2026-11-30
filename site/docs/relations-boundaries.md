@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5430** 个实例、**11128** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5455** 个实例、**11153** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2632,6 +2632,31 @@
 | env_runner_checkout_path | CLAUDE_RUNNER_CHECKOUT_PATH checkout 钩子工作树绝对路径 | configuration-documentation | checkout 生命周期钩子必须把工作树留在该绝对路径；会话仓库目录命名为 <repo-owner>-<repo>；钩子返回后 Runner 校验路径内含 .git；物化非 Git 来源时配合 CLAUDE_RUNNER_SKIP_GIT_VERIFY。 |
 | env_runner_skip_git_verify | CLAUDE_RUNNER_SKIP_GIT_VERIFY 跳过 checkout 后 .git 存在性校验 | configuration-documentation | 置 1 时跳过 checkout 钩子运行后的 .git 目录存在性检查，用于钩子物化非 Git 来源（如 Perforce、解包 tarball）；基于 Git 的工作分支创建与结果推送流程仍要求 Git 检出。 |
 | env_runner_base_dir | SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根 | configuration-documentation | 仓库检出与每会话工作目录所在根目录；Runner 需对该路径或其父目录具备写权限，并在启动时创建该目录；同一环境内所有 Runner 应使用相同值；Windows 不受支持作为 Runner 主机。 |
+| env_vertex_region_claude_3_5_haiku | VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Haiku 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_3_5_sonnet | VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.5 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_3_7_sonnet | VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude 3.7 Sonnet 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_0_opus | VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_0_sonnet | VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_1_opus | VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_5_opus | VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_5_sonnet | VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_6_opus | VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_6_sonnet | VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 4.6 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_7_opus | VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.7 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_4_8_opus | VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 4.8 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_5_5_opus | VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_5_opus | VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Opus 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_5_sonnet | VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Sonnet 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_fable_5 | VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_fable_5_1 | VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.1 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_fable_5_2 | VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Fable 5.2 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_haiku_4_5 | VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 4.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_vertex_region_claude_haiku_5_5 | VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量 | official-doc-derived | 官方 env-vars：在 Google Cloud Agent Platform（Vertex）为 Claude Haiku 5.5 请求覆盖区域；记录路由配置，不携带凭证或内部区域映射。 |
+| env_claude_code_auto_background_worker_checkin_seconds | CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.283 移除；由 CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE 取代。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
+| env_claude_code_connect_timeout_ms | CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.186 移除且现为 no-op；连接/TLS/响应头超时改由 API_TIMEOUT_MS 等控制。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
+| env_claude_code_enable_opus_4_7_fast_mode | CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役） | official-doc-derived | 官方 env-vars 退役边界：v2.1.142 移除；fast mode 默认从 Opus 4.6 切到 Opus 4.7。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
+| env_claude_code_opus_4_6_fast_mode_override | CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.160 移除且现为 no-op；此前将 fast mode 固定到 Opus 4.6。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
+| env_claude_subagent_bg_shell_max_ms | CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op） | official-doc-derived | 官方 env-vars 退役边界：v2.1.260 移除且现为 no-op；此前限制后台 Shell 命令最长运行时长。仅记录移除/no-op 状态与替代关系，不作为当前可用开关。 |
 
 ## 安全与许可边界
 
@@ -16086,6 +16111,31 @@
 | class:ModelService | 归类为 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
 | Lyria RealTime high-fidelity real-time streaming music generation model | 依赖 | Lyria music generation model family |  |
 | Google AI / Gemini | 提供 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
+| VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
 
 ## 边界规则
 
