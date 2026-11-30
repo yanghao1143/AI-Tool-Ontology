@@ -18,73 +18,21 @@ OWL_TTL = BASE / "claude_code_ontology.ttl"
 # 1. Ontology schema: classes, instances, attributes, relation types
 # -----------------------------------------------------------------------------
 
+# Controlled TBox is the single source for registered classes and relation types;
+# the metadata block must stay aligned with tbox_definition.json instead of a stale hardcoded list.
+_tbox = json.loads((BASE / "tbox_definition.json").read_text(encoding="utf-8"))
 ontology = {
     "namespace": "https://yanghao1143.github.io/ai-tool-ontology/ontology#",
     "title": "AI Tool Ontology · AI 工具与代理生态本体",
     "version": "1.0.0",
     "generated_at": "2026-11-28",
     "classes": [
-        {
-            "id": "Product",
-            "label": "产品/运行形态",
-            "definition": "面向用户交付的产品、代理运行形态或接入载体。",
-        },
-        {
-            "id": "AgentSDK",
-            "label": "代理 SDK",
-            "definition": "把代理循环、工具、权限、会话等能力嵌入应用的开发库。",
-        },
-        {
-            "id": "ClientSDK",
-            "label": "模型 Client SDK",
-            "definition": "直接调用模型服务的开发库；不自带完整代理 harness。",
-        },
-        {
-            "id": "Protocol",
-            "label": "协议/标准",
-            "definition": "客户端、服务端和外部工具之间交互的规范。",
-        },
-        {
-            "id": "SDKImplementation",
-            "label": "协议 SDK 实现",
-            "definition": "按协议规范提供客户端或服务端能力的编程语言实现。",
-        },
-        {
-            "id": "CIIntegration",
-            "label": "CI/自动化集成",
-            "definition": "在代码托管平台或流水线中触发代理完成任务的集成组件。",
-        },
-        {
-            "id": "Capability",
-            "label": "核心能力",
-            "definition": "工具、代理或产品对外可描述的能力模块或行为。",
-        },
-        {
-            "id": "SecurityBoundary",
-            "label": "安全与许可边界",
-            "definition": "组件之间在权限、网络、文件系统、许可证和商标上的隔离或约束。",
-        },
-        {
-            "id": "ModelService",
-            "label": "模型与托管服务",
-            "definition": "模型服务、托管端点或由厂商与云平台提供的模型调用通道。",
-        },
-        {
-            "id": "RepositoryArtifact",
-            "label": "仓库/分发制品",
-            "definition": "公开仓库、npm/PyPI 包、二进制或示例配置等可追溯制品。",
-        },
+        {"id": c["id"], "label": c["label"], "definition": c["definition"]}
+        for c in _tbox["classes"]
     ],
     "relation_types": [
-        {"id": "implements", "label": "实现", "definition": "实例实现或遵循某个类、协议或规范。"},
-        {"id": "depends_on", "label": "依赖", "definition": "运行或构建时需要另一个组件提供能力或制品。"},
-        {"id": "integrates_with", "label": "集成", "definition": "组件与另一组件连接，交换上下文、工具结果或任务状态。"},
-        {"id": "exposes", "label": "暴露能力", "definition": "产品或 SDK 对外提供某项能力。"},
-        {"id": "delegates_to", "label": "委派", "definition": "主代理把专项子任务交给子代理或 SDK/Action 执行。"},
-        {"id": "connects_via", "label": "经由协议连通", "definition": "两个组件通过明确协议、传输层或接口发生交互。"},
-        {"id": "constrained_by", "label": "受边界约束", "definition": "组件受到许可证、权限、网络、文件系统或商标规则约束。"},
-        {"id": "bundles", "label": "捆绑", "definition": "制品中包含或调用另一专有/开源组件。"},
-        {"id": "communicates_with", "label": "通信", "definition": "运行时通过 API、CLI、stdout/stdin、MCP 或网络通道交换消息。"},
+        {"id": r["id"], "label": r["label"], "definition": r["definition"]}
+        for r in _tbox["relation_types"]
     ],
 }
 
