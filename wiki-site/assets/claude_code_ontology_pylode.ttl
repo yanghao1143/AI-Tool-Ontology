@@ -35366,6 +35366,21 @@ cc:boundary_openai_trace_sensitive_data a cc:SecurityBoundary ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/running_agents/" .
 
+cc:boundary_qwen_code_channel_pairing a cc:SecurityBoundary ;
+    rdfs:label "Qwen Code 频道配对与白名单边界" ;
+    rdfs:comment "senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。" ;
+    cc:attribute_allowlist_scope "workspace" ;
+    cc:attribute_excluded_code_characters "['0', 'O', '1', 'I']" ;
+    cc:attribute_expiry_minutes "60" ;
+    cc:attribute_pairing_code_length "8" ;
+    cc:attribute_pending_requests_per_channel "3" ;
+    cc:attribute_pending_requests_per_sender "1" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/" .
+
 cc:boundary_sdk_messages_sampling_params_not_options_fields a cc:SecurityBoundary ;
     rdfs:label "Messages API 的 temperature、top_p、max_tokens 不在 Agent SDK options 对象中暴露" ;
     rdfs:comment "官方 Agent SDK 配置文档：Messages API 请求参数 temperature、top_p 与 max_tokens 在 TypeScript 与 Python 的 options 对象上都没有对应字段；SDK 侧应改用 effort level 或支出上限，需要这些采样参数时直接调用 Messages API。本条只记录公开选项缺失边界与替代入口，不推断 SDK 请求组装或参数内部传递。" ;
@@ -35925,6 +35940,17 @@ cc:cap_otel_settings_variables_ignored a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:cap_qwen_code_channel_session_scope a cc:Capability ;
+    rdfs:label "Qwen Code 频道会话作用域" ;
+    rdfs:comment "sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。" ;
+    cc:attribute_legacy_scope "thread" ;
+    cc:attribute_session_scopes "['user', 'chat_thread', 'thread', 'single']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/" .
+
 cc:capability_qwen3_hybrid_thinking a cc:Capability ;
     rdfs:label "Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model)" ;
     rdfs:comment "Qwen3 在单一模型内集成思考模式（复杂多步推理、数学、编码）与非思考模式（快速上下文对话），无需切换专用聊天或推理模型；支持思考预算调节、119 种语言方言、编码与代理任务及 MCP 支持。" ;
@@ -36043,6 +36069,18 @@ cc:chan_permission_relay_gate a cc:Channel ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_permission_relay .
+
+cc:chan_qwen_code_im_repo_channels a cc:Channel ;
+    rdfs:label "Qwen Code 消息与代码托管频道" ;
+    rdfs:comment "Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。" ;
+    cc:attribute_configuration_key "channels" ;
+    cc:attribute_start_command "qwen channel start" ;
+    cc:attribute_supported_platforms "['Telegram', 'WeChat', 'QQ Bot', 'DingTalk', 'DingTalk Workspace', 'WeCom', 'Feishu', 'GitHub', 'GitLab']" ;
+    cc:licenseStatus "open-source-cli-agent-project-verify-repository" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/" .
 
 cc:chan_telegram a cc:Channel ;
     rdfs:label "Telegram 频道插件" ;
@@ -43894,19 +43932,6 @@ cc:repo_qwen_code_examples_github a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:product_qwen_code_cli ;
     cc:source "https://github.com/QwenLM/qwen-code-examples" .
 
-cc:repo_qwen_code_github a cc:RepositoryArtifact ;
-    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
-    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
-    cc:attribute_host "GitHub" ;
-    cc:attribute_organization "QwenLM" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "qwen-code" ;
-    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
-    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
-    cc:rel_documented_by cc:product_qwen_code_cli ;
-    cc:source "https://github.com/QwenLM/qwen-code",
-        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
-
 cc:repo_qwen_cookbook_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen-Cookbook Official GitHub Repository" ;
     rdfs:comment "QwenLM/Qwen-Cookbook 是 Qwen 官方开源示例与指南仓库，汇集代码片段、进阶用法与构建 Qwen 应用的操作 walkthrough；与本体中 Qwen-Agent 框架及 Qwen 模型系列条目关联，作为开发者示例制品记录。" ;
@@ -49951,11 +49976,17 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
     cc:attribute_region "international" ;
     cc:attribute_runtime "Node.js 20+" ;
     cc:licenseStatus "open-source-cli-agent-project-verify-repository" ;
-    cc:note_connects_via "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
+    cc:note_connects_via "",
+        "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
+    cc:note_constrained_by "" ;
     cc:note_documented_by "Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。" ;
+    cc:note_exposes "" ;
     cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_connects_via cc:chan_qwen_code_im_repo_channels,
+        cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_qwen_code_channel_pairing ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:rel_exposes cc:cap_qwen_code_channel_session_scope ;
     cc:rel_integrates_with cc:ci_qwen_code_action ;
     cc:source "https://github.com/QwenLM/qwen-code",
         "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
@@ -49978,6 +50009,19 @@ cc:repo_openai_openapi a cc:RepositoryArtifact ;
     cc:attribute_format "OpenAPI 3.x" ;
     cc:licenseStatus "mit-verify-repository-license" ;
     cc:source "https://github.com/openai/openai-openapi" .
+
+cc:repo_qwen_code_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
+    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "qwen-code" ;
+    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
+    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
+    cc:rel_documented_by cc:product_qwen_code_cli ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/" .
 
 cc:sa_scope a cc:Capability ;
     rdfs:label "子代理作用域：用户/项目/托管/插件/CLI 临时" ;
@@ -52580,6 +52624,7 @@ cc:Channel a owl:Class ;
         cc:chan_managed_enable,
         cc:chan_pairing_code,
         cc:chan_permission_relay_gate,
+        cc:chan_qwen_code_im_repo_channels,
         cc:chan_telegram,
         cc:chan_teleport,
         cc:channel_vertex_agent_platform,
@@ -55565,6 +55610,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_openai_trace_sensitive_data,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
+        cc:boundary_qwen_code_channel_pairing,
         cc:boundary_sdk_messages_sampling_params_not_options_fields,
         cc:boundary_trademark,
         cc:chan_inbound_sender_gate,
@@ -56084,6 +56130,7 @@ cc:Capability a owl:Class ;
         cc:cap_plugin_install_newer_version_update_hint,
         cc:cap_plugin_installed_list_column_alignment,
         cc:cap_plugin_installed_list_mouse_wheel_scope,
+        cc:cap_qwen_code_channel_session_scope,
         cc:cap_remote_control_attachment_retry,
         cc:cap_resumed_file_cache_matches_read_state,
         cc:cap_resumed_subagent_mcp_definitions_not_rerendered,

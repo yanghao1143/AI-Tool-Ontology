@@ -73974,6 +73974,76 @@
         "area": "bundled-command-skill",
         "command": "/dataviz"
       }
+    },
+    {
+      "id": "chan_qwen_code_im_repo_channels",
+      "class": "Channel",
+      "label": "Qwen Code 消息与代码托管频道",
+      "license_status": "open-source-cli-agent-project-verify-repository",
+      "summary": "Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/",
+        "https://github.com/QwenLM/qwen-code"
+      ],
+      "attributes": {
+        "configuration_key": "channels",
+        "start_command": "qwen channel start",
+        "supported_platforms": [
+          "Telegram",
+          "WeChat",
+          "QQ Bot",
+          "DingTalk",
+          "DingTalk Workspace",
+          "WeCom",
+          "Feishu",
+          "GitHub",
+          "GitLab"
+        ]
+      }
+    },
+    {
+      "id": "boundary_qwen_code_channel_pairing",
+      "class": "SecurityBoundary",
+      "label": "Qwen Code 频道配对与白名单边界",
+      "license_status": "boundary-or-capability-derived",
+      "summary": "senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/",
+        "https://github.com/QwenLM/qwen-code"
+      ],
+      "attributes": {
+        "pairing_code_length": 8,
+        "expiry_minutes": 60,
+        "pending_requests_per_channel": 3,
+        "pending_requests_per_sender": 1,
+        "excluded_code_characters": [
+          "0",
+          "O",
+          "1",
+          "I"
+        ],
+        "allowlist_scope": "workspace"
+      }
+    },
+    {
+      "id": "cap_qwen_code_channel_session_scope",
+      "class": "Capability",
+      "label": "Qwen Code 频道会话作用域",
+      "license_status": "official-documentation-capability",
+      "summary": "sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/zh/users/features/channels/overview/",
+        "https://github.com/QwenLM/qwen-code"
+      ],
+      "attributes": {
+        "session_scopes": [
+          "user",
+          "chat_thread",
+          "thread",
+          "single"
+        ],
+        "legacy_scope": "thread"
+      }
     }
   ],
   "relations": [
@@ -170648,6 +170718,87 @@
       "target_id": "glossary_bundled_skills",
       "target_label": "Bundled skills: prompt-based playbooks included with Claude Code",
       "channel_or_note": "内置捆绑技能分组"
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "chan_qwen_code_im_repo_channels",
+      "target_label": "Qwen Code 消息与代码托管频道",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_qwen_code_channel_pairing",
+      "target_label": "Qwen Code 频道配对与白名单边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_qwen_code_channel_session_scope",
+      "target_label": "Qwen Code 频道会话作用域",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "chan_qwen_code_im_repo_channels",
+      "target_label": "Qwen Code 消息与代码托管频道",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_channel_pairing",
+      "target_label": "Qwen Code 频道配对与白名单边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "暴露能力",
+      "target_id": "cap_qwen_code_channel_session_scope",
+      "target_label": "Qwen Code 频道会话作用域",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "chan_qwen_code_im_repo_channels",
+      "source_label": "Qwen Code 消息与代码托管频道",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_qwen_code_channel_pairing",
+      "source_label": "Qwen Code 频道配对与白名单边界",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_qwen_code_channel_session_scope",
+      "source_label": "Qwen Code 频道会话作用域",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5251** 个实例、**10740** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5254** 个实例、**10749** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2569,6 +2569,7 @@
 | cap_gemini_thinking | Gemini model thinking process and thought-step reasoning capability | official-documentation-capability | Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。 |
 | cap_adk_evaluation_criteria | ADK evaluation criteria and metrics | official-documentation-capability | ADK 评估标准覆盖工具轨迹、响应匹配、Vertex 连贯性、LLM 语义评判、rubric 质量、幻觉与安全性、多轮任务成功度、轨迹与工具使用质量，并补充工具调用次数、模型调用次数、Token 用量与调用时长等运行指标。 |
 | cap_adk_live_voice_architectures | ADK Live voice architecture: speech-to-speech and cascade | official-documentation-capability | ADK Live 提供两种语音架构：Speech-to-speech 由单一原生音频模型经 Gemini Live API 端到端处理语音输入、推理与输出；Cascade 顺序串联 STT、文本推理 LLM 与 TTS，便于在合成前检查或修改文本。两种架构复用同一 ADK 运行时的会话循环、请求队列、事件流、工具、回调与工作流。 |
+| cap_qwen_code_channel_session_scope | Qwen Code 频道会话作用域 | official-documentation-capability | sessionScope 控制频道会话边界：user 为每个用户一个会话，chat_thread 为每个聊天话题或线程共享会话，single 为所有用户共享一个会话；旧版 thread 仅兼容既有配置。该作用域与频道独立工作目录、模型、指令和多会话命名任务配置分开。 |
 
 ## 安全与许可边界
 
@@ -2972,6 +2973,7 @@
 | doc_plugin_root_windows_git_bash_path_separator | Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell | official-public-document | 官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 `${CLAUDE_PLUGIN_ROOT}` 为 `C:/Users/...` 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。 |
 | doc_plugin_url_marketplace_relative_source_refused | URL-based marketplace downloads only marketplace.json; plugin relative source paths are not fetched and are refused as outside the marketplace directory | official-public-document | 官方插件市场排障文档：用户通过 `https://example.com/marketplace.json` URL 添加市场时，Claude Code 只下载 marketplace.json，不会再从该服务器按相对路径拉取插件文件；`./plugins/my-plugin` 这类相对 source 会报市场条目路径未留在市场目录内，已安装插件也可能以 Plugin source path refused 无法加载。市场条目应提供可独立获取的来源，例如 GitHub 仓库；若使用相对路径，市场需托管在 Git 仓库并以仓库 URL 添加。条目记录来源获取边界，不推断未公开的服务器目录。 |
 | security_gateway_device_user_code_brute_force_resistance | Gateway device-grant user-code brute-force resistance: code entropy, expiry and per-IP sign-in rate limit | official-public-docs-derived | Official Claude apps gateway deployment documentation: the RFC 8628 device-grant user code is an 8-character code from a 20-character alphabet (20^8 combinations) and expires after 10 minutes. The gateway applies per-IP rate limits to device-grant endpoints; the limits cover the sign-in flow only, not inference. This entry records the public brute-force resistance boundary alongside the existing gateway service and PostgreSQL device-grant/rate-limit store. |
+| boundary_qwen_code_channel_pairing | Qwen Code 频道配对与白名单边界 | boundary-or-capability-derived | senderPolicy 为 pairing 时，未知发送者收到 8 位大写配对码；管理员通过 CLI 批准后，用户 ID 写入按工作区作用域保存的白名单。配对码使用排除 0/O/1/I 的无歧义字母表，1 小时过期；每个频道最多 3 个待处理请求，每个发送者最多 1 个；私聊与群组配对共享同一队列。白名单用户跳过配对，白名单文件按工作区存储并视为敏感文件。 |
 
 ## 模型与托管服务
 
@@ -3276,6 +3278,7 @@
 | entry_2_1_302_claude_tag_admin_four_tabs_bundles_connectors_skills_channels | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | official-public-docs-derived | Official changelog change: Claude Tag administrative settings group Claude's access into four tabs: Bundles, Connectors, Skills and plugins, and Channels. Records the Claude Tag administration navigation boundary; channel and bundle permissions remain official enterprise documentation scope. |
 | entry_2_1_330_remote_control_mobile_diff_pr_status_hidden | Remote Control 移动端不再隐藏 Diff 与 PR 按钮或把停止会话显示为运行中 | changelog-derived | 官方 changelog 2.1.330：会话进行中开启 Remote Control 后，移动应用曾隐藏 Diff 与拉取请求按钮，或把已停止会话显示为工作中；修复状态与按钮呈现。边界：遥控会话界面状态行为，不收录同步内部结构。 |
 | doc_cloud_cli_followup_queue_no_reply | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
+| chan_qwen_code_im_repo_channels | Qwen Code 消息与代码托管频道 | open-source-cli-agent-project-verify-repository | Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。 |
 
 ## HookEvent
 
@@ -15532,6 +15535,15 @@
 | class:Skill | 归类为 | /dataviz bundled chart and dashboard design skill |  |
 | /simplify bundled cleanup and reuse skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
 | /dataviz bundled chart and dashboard design skill | 集成 | Bundled skills: prompt-based playbooks included with Claude Code | 内置捆绑技能分组 |
+| class:Channel | 归类为 | Qwen Code 消息与代码托管频道 |  |
+| class:SecurityBoundary | 归类为 | Qwen Code 频道配对与白名单边界 |  |
+| class:Capability | 归类为 | Qwen Code 频道会话作用域 |  |
+| Qwen Code CLI（开源编程代理终端） | 经由协议连通 | Qwen Code 消息与代码托管频道 |  |
+| Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code 频道配对与白名单边界 |  |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code 频道会话作用域 |  |
+| Qwen Code 消息与代码托管频道 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
+| Qwen Code 频道配对与白名单边界 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
+| Qwen Code 频道会话作用域 | documented_by | QwenLM/qwen-code Official GitHub Repository |  |
 
 ## 边界规则
 
