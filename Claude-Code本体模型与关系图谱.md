@@ -5254,6 +5254,7 @@
 | repo_qwen_agentworld_github | 仓库/分发制品 | QwenLM/Qwen-AgentWorld Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen-AgentWorld 是 Qwen-AgentWorld-35B-A3B 模型与 AgentWorldBench 发布材料的官方 GitHub 仓库；正式 ABox 只挂载模型与仓库制品，评测数据集留在候选层。 |
 | plugin_qwen_live_delivery | PluginSkill | Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | apache-2.0-open-source-repository-verify-license | Qwen-Live-Delivery-Plugin 是面向长任务代理的官方插件包：Live Delivery Skill 选择最小可用首版并迭代交付；Live Delivery MCP 通过 ld_begin、ld_publish、ld_status、ld_done 管理交付计划、版本快照、预算与任务结束；生命周期 Hooks 把用户反馈注入恢复后的上下文或工具调用轮次。启动阶段面向 Codex CLI，支持 Linux 与 macOS、Node.js 22+。 |
 | repo_qwen_live_delivery_plugin_github | 仓库/分发制品 | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository | apache-2.0-open-source-repository-verify-license | QwenLM/Qwen-Live-Delivery-Plugin 承载长任务代理交付插件的官方源码、Skill、MCP 工具、Hooks 配置与文档；仓库制品与阿里云托管模型服务分开记录。 |
+| doc_plugin_claude_security_scan | Plugin | Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | official-public-docs-derived | Official claude-security plugin page: it runs a multi-agent vulnerability scan in a Claude Code session over a whole repository, branch/PR diff, or single commit. Agents map the architecture, hunt vulnerabilities, independently review findings, and write the report. The plugin makes no separate model API call; patches in the report patches/ folder are never applied automatically. |
 
 ## 3. 关系表：组件如何连通
 
@@ -15942,6 +15943,11 @@
 | Alibaba Cloud Model Studio · Qwen | offers | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository |  |
 | Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | documented_by | QwenLM/Qwen-Live-Delivery-Plugin Official GitHub Repository |  |
 | Qwen-Live-Delivery Long-Horizon Agent Delivery Plugin Bundle | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 集成 | Claude Code CLI | The plugin loads inside a Claude Code session and runs the scan workflow there. |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 受边界约束 | Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell | Report patches are independently reviewed and applied manually; the plugin does not apply changes automatically. |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting | Plugin exposes the scan effort levels as bundled slash-command capabilities. |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability | Plugin bundles the threat-model slash-command capability. |
+| Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow | 捆绑 | /claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked | Plugin bundles the attack-surface analysis slash-command capability. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

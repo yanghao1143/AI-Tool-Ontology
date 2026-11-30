@@ -7209,6 +7209,28 @@ cc:doc_plugin_analytics_api_endpoint_read_scope a cc:IntegrationArtifact ;
         cc:doc_otel_skill_activated_event ;
     cc:source "https://code.claude.com/docs/en/measure.md" .
 
+cc:doc_plugin_claude_security_scan a cc:Plugin ;
+    rdfs:label "Claude Security vulnerability-scan plugin: multi-agent findings review and manual patch workflow" ;
+    rdfs:comment "Official claude-security plugin page: it runs a multi-agent vulnerability scan in a Claude Code session over a whole repository, branch/PR diff, or single commit. Agents map the architecture, hunt vulnerabilities, independently review findings, and write the report. The plugin makes no separate model API call; patches in the report patches/ folder are never applied automatically." ;
+    cc:attribute_concept "vulnerability-scan-plugin" ;
+    cc:attribute_install_command "/plugin install claude-security@claude-plugins-official" ;
+    cc:attribute_marketplace "claude-plugins-official" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_plugin_id "claude-security" ;
+    cc:attribute_scan_modes "['session', 'shell', 'github-actions']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "Plugin bundles the attack-surface analysis slash-command capability.",
+        "Plugin bundles the threat-model slash-command capability.",
+        "Plugin exposes the scan effort levels as bundled slash-command capabilities." ;
+    cc:note_constrained_by "Report patches are independently reviewed and applied manually; the plugin does not apply changes automatically." ;
+    cc:note_integrates_with "The plugin loads inside a Claude Code session and runs the scan workflow there." ;
+    cc:rel_bundles cc:doc_security_attack_surface_analysis,
+        cc:doc_security_scan_effort_low_medium_high,
+        cc:doc_security_threat_model_command ;
+    cc:rel_constrained_by cc:doc_security_patch_manual_apply_boundary ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
 cc:doc_plugin_component_default_folder_manifest_key_label a cc:PluginSkill ;
     rdfs:label "Plugin component default folder, optional manifest key and visible name" ;
     rdfs:comment "官方插件组件文档：每个组件有默认目录；.claude-plugin/plugin.json 的可选清单键可替换或补充该目录；组件还有用户可见名称。新增组件后需在运行会话执行 /reload-plugins 或开新会话加载；`claude plugin validate .` 可在加载前检查文件。" ;
@@ -9401,28 +9423,6 @@ cc:doc_sdk_user_message_priority_same_response a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_sdk_typescript_stream_input_queue_callbacks ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode" .
 
-cc:doc_security_attack_surface_analysis a cc:Skill ;
-    rdfs:label "/claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked" ;
-    rdfs:comment "Official Claude Security reference: run /claude-security:attack-surface-analysis at the repository root, in auto mode where available. An analysis may take a long time and use significant tokens; until it ends, leave Claude Code open and do not commit, switch branches, or edit files. The analysis does not replace a scan that looks for vulnerabilities; it examines attacker-reachable parts of the project and proposes changes to shrink the surface. Its report and any attack-surface-patches are treated as untested until checked personally. The entry records this documented purpose, non-interruption rule and verification boundary." ;
-    cc:attribute_concept "security-attack-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "claude-security" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
-    cc:source "https://code.claude.com/docs/en/claude-security.md" .
-
-cc:doc_security_patch_manual_apply_boundary a cc:SecurityBoundary ;
-    rdfs:label "Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell" ;
-    rdfs:comment "Official Claude Security reference: patches are never applied automatically. Reviewed patches are written to the report's patches/ folder, one F<n>.patch per patched finding with an F<n>.md note explaining the change and the exact command such as git -C top-level apply CLAUDE-SECURITY-<timestamp>/patches/F1.patch. Before delivery, an agent independent of the patch author reviews it: it runs project tests when it can and reads the diff on its own terms for anything new it might introduce. The user asks Claude to apply one and open a pull request, or applies it from the shell at the repository root. The entry records this documented manual-apply and independent-review boundary." ;
-    cc:attribute_concept "security-patch-boundary" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "claude-security" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_security_review_end_turn_background_diff_review ;
-    cc:source "https://code.claude.com/docs/en/claude-security.md" .
-
 cc:doc_security_review_commit_push_agentic_context_review a cc:Capability ;
     rdfs:label "Commit/push agentic review reads surrounding callers, sanitizers and related files" ;
     rdfs:comment "When Claude runs git commit or git push through the Bash tool, a deeper background agentic review reads surrounding code including callers, sanitizers and related files before deciding whether a finding is real. It fires only on Claude-made Bash commits/pushes; shell commits and the in-session ! shell escape are not reviewed, and review is capped at 20 per rolling hour." ;
@@ -9454,28 +9454,6 @@ cc:doc_security_review_rule_file_scope_locations_size_cap a cc:MemoryFile ;
     cc:note_bundles "" ;
     cc:rel_bundles cc:bp_code_review_subagent ;
     cc:source "https://code.claude.com/docs/en/security-guidance" .
-
-cc:doc_security_scan_effort_low_medium_high a cc:Skill ;
-    rdfs:label "claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting" ;
-    rdfs:comment "Official Claude Security plugin reference: findings go through the same independent verification at low, medium and high. Low is a quick first look and skips the architecture map when scanning a codebase; medium is the default; high does what medium does plus more hunting for vulnerabilities in the same code. A large-repository scan that finds less can use high, rescan, or both; each can surface findings a medium scan misses. The change scan accepts --change-scan-effort high, which uses more agents, takes longer and costs several times as much, and lists vulnerabilities older than the change. The entry records the documented tier semantics and cost boundary." ;
-    cc:attribute_concept "security-scan-effort" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "claude-security" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
-    cc:source "https://code.claude.com/docs/en/claude-security.md" .
-
-cc:doc_security_threat_model_command a cc:Skill ;
-    rdfs:label "/claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability" ;
-    rdfs:comment "Official Claude Security reference: /claude-security:threat-model starts Claude Code at the repository root and drafts a threat model that later scans can use. Claude reads code and any scan report, then asks about the system and what else it may read: folders, connectors, or pasted text. Before saving Yes the user checks the draft as .claude-security/threat-model.md, because a wrong statement can hide a vulnerability from a later scan; a scan report can also write CLAUDE-SECURITY-PRECONDITIONS.md recording whether each finding's preconditions are met, not met, or not shown. The entry records the documented command, output file and draft-trust warning." ;
-    cc:attribute_concept "security-threat-model" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "claude-security" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
-    cc:source "https://code.claude.com/docs/en/claude-security.md" .
 
 cc:doc_security_trust_center_compliance_reports a cc:SecurityBoundary ;
     rdfs:label "安全基础与 Anthropic Trust Center：SOC 2 Type 2 报告、ISO 27001 证书等合规材料入口" ;
@@ -39475,6 +39453,50 @@ cc:doc_sdk_websearch_allowed_tool_option a cc:Tool ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/quickstart.md" .
 
+cc:doc_security_attack_surface_analysis a cc:Skill ;
+    rdfs:label "/claude-security:attack-surface-analysis examines reachable default-config, pre-login-sensitive and security-feature-disabling combinations; separate from vulnerability scanning; findings untested until checked" ;
+    rdfs:comment "Official Claude Security reference: run /claude-security:attack-surface-analysis at the repository root, in auto mode where available. An analysis may take a long time and use significant tokens; until it ends, leave Claude Code open and do not commit, switch branches, or edit files. The analysis does not replace a scan that looks for vulnerabilities; it examines attacker-reachable parts of the project and proposes changes to shrink the surface. Its report and any attack-surface-patches are treated as untested until checked personally. The entry records this documented purpose, non-interruption rule and verification boundary." ;
+    cc:attribute_concept "security-attack-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "claude-security" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
+cc:doc_security_patch_manual_apply_boundary a cc:SecurityBoundary ;
+    rdfs:label "Security plugin patches are never applied automatically: F<n>.patch in the report patches/ folder; an independent agent reviews; the user asks Claude to apply or applies from the shell" ;
+    rdfs:comment "Official Claude Security reference: patches are never applied automatically. Reviewed patches are written to the report's patches/ folder, one F<n>.patch per patched finding with an F<n>.md note explaining the change and the exact command such as git -C top-level apply CLAUDE-SECURITY-<timestamp>/patches/F1.patch. Before delivery, an agent independent of the patch author reviews it: it runs project tests when it can and reads the diff on its own terms for anything new it might introduce. The user asks Claude to apply one and open a pull request, or applies it from the shell at the repository root. The entry records this documented manual-apply and independent-review boundary." ;
+    cc:attribute_concept "security-patch-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "claude-security" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
+cc:doc_security_scan_effort_low_medium_high a cc:Skill ;
+    rdfs:label "claude-security scan effort low, medium, high: same independent verification; low skips the architecture map, high adds same-code vulnerability hunting" ;
+    rdfs:comment "Official Claude Security plugin reference: findings go through the same independent verification at low, medium and high. Low is a quick first look and skips the architecture map when scanning a codebase; medium is the default; high does what medium does plus more hunting for vulnerabilities in the same code. A large-repository scan that finds less can use high, rescan, or both; each can surface findings a medium scan misses. The change scan accepts --change-scan-effort high, which uses more agents, takes longer and costs several times as much, and lists vulnerabilities older than the change. The entry records the documented tier semantics and cost boundary." ;
+    cc:attribute_concept "security-scan-effort" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "claude-security" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
+cc:doc_security_threat_model_command a cc:Skill ;
+    rdfs:label "/claude-security:threat-model drafts .claude-security/threat-model.md; Claude reads code, connectors or pasted text after confirmation; a wrong draft can hide a later vulnerability" ;
+    rdfs:comment "Official Claude Security reference: /claude-security:threat-model starts Claude Code at the repository root and drafts a threat model that later scans can use. Claude reads code and any scan report, then asks about the system and what else it may read: folders, connectors, or pasted text. Before saving Yes the user checks the draft as .claude-security/threat-model.md, because a wrong statement can hide a vulnerability from a later scan; a scan report can also write CLAUDE-SECURITY-PRECONDITIONS.md recording whether each finding's preconditions are met, not met, or not shown. The entry records the documented command, output file and draft-trust warning." ;
+    cc:attribute_concept "security-threat-model" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "claude-security" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/claude-security.md" .
+
 cc:doc_self_hosted_alert_rules_missing_runner_and_queue a cc:CIIntegration ;
     rdfs:label "Self-hosted runner lost-runner and waiting-session Prometheus alert rules" ;
     rdfs:comment "Sample alert rules watch runner presence and queued/waiting sessions; thresholds are tuned to fleet size and SLO. The source distinguishes runner inventory, capacity, active sessions, poll age, poll errors and session lifecycle counters; only documented metric-series responsibilities are recorded here." ;
@@ -53334,6 +53356,7 @@ cc:Plugin a owl:Class ;
         cc:doc_marketplace_manifest_entry_name_source_description,
         cc:doc_mod_create_self_contained_component,
         cc:doc_plugin_bin_directory_path_sandbox_boundary,
+        cc:doc_plugin_claude_security_scan,
         cc:doc_plugin_component_supported_component_type_set,
         cc:doc_plugin_dependency_install_disable_uninstall,
         cc:doc_plugin_dependency_version_resolution,
