@@ -5436,6 +5436,8 @@
 | repo_funasr_github | 仓库与分发制品 | modelscope/FunASR Official Open-Source ASR Toolkit Repository | mit-verify-repository-license | modelscope/FunASR 是开源语音识别（ASR）工具链官方 GitHub 仓库，提供 VAD、标点、ITN、说话人识别、流式 WebSocket 部署与 FunASR Python 包；框架层与 Qwen-Audio 家族托管识别模型区分。 |
 | repo_qwenaudio_funasr_github | 仓库与分发制品 | QwenAudio/Fun-ASR Official ASR Model Repository | apache-2.0-open-source-repository-verify-repository-license | QwenAudio/Fun-ASR 是 Fun-ASR-Nano / MLT 模型家族与 LLM-ASR 身份的官方 GitHub 仓库，记录模型文档、权重发布、能力范围（语种/方言/热词/时间戳/说话人）及 Transformers、vLLM、GGUF 集成；服务实现链接至 FunASR 工具链。 |
 | repo_qwenaudio_sensevoice_github | 仓库与分发制品 | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | mit-verify-repository-license | QwenAudio/SenseVoice 是 SenseVoice 语音理解基础模型官方 GitHub 仓库，覆盖 ASR、语种识别（LID）、情绪识别（SER）与音频事件检测（AED）；模型侧仓库，通用推理框架与部署服务由 FunASR 仓库承载。 |
+| cli_flag_bg_background | 会话 | --bg / --background 后台会话派发标志 | proprietary-cli-flag-documented-publicly | Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules. |
+| cli_flag_enable_auto_mode_removed | 能力项 | --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | proprietary-cli-flag-documented-publicly | Official CLI reference: --enable-auto-mode was removed in v2.1.111. Auto mode now lives in the Shift+Tab cycle by default; use --permission-mode auto to start in it. The entry records the retired flag and its successor boundary; it does not retain a live enable/disable auto-mode switch. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16492,6 +16494,11 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | modelscope/FunASR Official Open-Source ASR Toolkit Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/Fun-ASR Official ASR Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| --bg / --background 后台会话派发标志 | 提供能力 | Claude Code CLI | CLI 后台会话派发标志挂接产品 CLI |
+| --bg / --background 后台会话派发标志 | 集成 | Background session 后台会话 | 后台标志派发的会话即 Background session |
+| --bg / --background 后台会话派发标志 | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | 从 shell 派发代理会话的命令行入口 |
+| --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 提供能力 | Claude Code CLI | 已退役标志挂接产品 CLI；仅记录退役边界 |
+| --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 集成 | CLAUDE_CODE_ENABLE_AUTO_MODE | 旧环境变量同属已兼容无效的 auto-mode 遗留开关体系 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5393** 个实例、**11051** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5395** 个实例、**11056** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2615,6 +2615,7 @@
 | doc_mcp_missing_server_skills_troubleshooting_checklist | MCP missing-server-skills troubleshooting checklist | official-public-documentation | 官方 MCP 文档的服务器技能缺失排查清单：先核对受支持配置与审批状态，再查看 `claude --debug=mcp` 日志；随后分别处理 /status 功能变量、未知命令、组织连接器限制、技能扫描结果、连接器是否向 Claude 提供技能、已连接服务器协议行，以及启动过慢的 stdio 服务器。条目只记录公开排查流程与边界，不收录内部传输或连接器实现。 |
 | runner_exec_path_wrapper_config | SELF_HOSTED_RUNNER_EXEC_PATH / --exec-path runner wrapper executable path | configuration-documentation | Official self-hosted runner configuration: --exec-path or SELF_HOSTED_RUNNER_EXEC_PATH selects the wrapper executable started in place of the Claude Code binary. The wrapper should exec $CLAUDE_RUNNER_CLAUDE_BIN so signals and exit codes propagate. Boundary: public runner configuration contract; internal runner filesystem layout and secrets are excluded. |
 | runner_hooks_dir_config | SELF_HOSTED_RUNNER_HOOKS_DIR / --hooks-dir runner lifecycle hook directory | configuration-documentation | Official runner configuration: --hooks-dir or SELF_HOSTED_RUNNER_HOOKS_DIR points the runner to executable lifecycle hook scripts. A missing hook falls through to built-in behavior. Hooks run with runner privileges, so the hook directory should be mounted read-only or baked into the deployment image. |
+| cli_flag_enable_auto_mode_removed | --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | proprietary-cli-flag-documented-publicly | Official CLI reference: --enable-auto-mode was removed in v2.1.111. Auto mode now lives in the Shift+Tab cycle by default; use --permission-mode auto to start in it. The entry records the retired flag and its successor boundary; it does not retain a live enable/disable auto-mode switch. |
 
 ## 安全与许可边界
 
@@ -4263,6 +4264,7 @@
 | runner_order_id_spawn_key | CLAUDE_RUNNER_ORDER_ID spawn-request idempotency key | configuration-documentation | Spawn-runner hook environment variable carrying an opaque, per-spawn-request idempotency key safe for Kubernetes-style resource names. The provisioner must deduplicate on order ID, not session ID, because a session repeats its ID across re-requests with a new order ID. Boundary: identifier only; it is not a credential or authorization claim. |
 | runner_pool_id_environment_variable | CLAUDE_RUNNER_POOL_ID runner environment identifier in ccpool_... form | configuration-documentation | Runner registration hook variable identifying the environment the new runner joins, represented in ccpool_... form. The variable name retains the older pool wording while CLI flags and env vars otherwise use environment. Boundary: environment identifier only, not an account secret, token, or authorization claim. |
 | runner_exit_reason_session_variable | CLAUDE_RUNNER_EXIT_REASON post-session termination reason | configuration-documentation | Post-session hook variable recording how the session ended. The hook cannot fire after abrupt runner termination such as VM preemption or power loss; workloads needing crash guarantees must snapshot periodically from inside the session. Boundary: records termination reason and lifecycle correlation only, not session contents. |
+| cli_flag_bg_background | --bg / --background 后台会话派发标志 | proprietary-cli-flag-documented-publicly | Official CLI reference: --bg (alias --background) starts the session as a background agent and returns immediately, printing the session ID and management commands; combine with --exec to run a shell command in the background session. The flag dispatches a Background session; approval, tool and permission boundaries follow the main-session and background-session rules. |
 
 ## Skill
 
@@ -15975,6 +15977,11 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | modelscope/FunASR Official Open-Source ASR Toolkit Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/Fun-ASR Official ASR Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenAudio/SenseVoice Official Multilingual Speech Understanding Model Repository | 开源仓库由官方组织维护；云端对应模型服务条款另计 |
+| --bg / --background 后台会话派发标志 | 暴露能力 | Claude Code CLI | CLI 后台会话派发标志挂接产品 CLI |
+| --bg / --background 后台会话派发标志 | 集成 | Background session 后台会话 | 后台标志派发的会话即 Background session |
+| --bg / --background 后台会话派发标志 | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | 从 shell 派发代理会话的命令行入口 |
+| --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 暴露能力 | Claude Code CLI | 已退役标志挂接产品 CLI；仅记录退役边界 |
+| --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 集成 | CLAUDE_CODE_ENABLE_AUTO_MODE | 旧环境变量同属已兼容无效的 auto-mode 遗留开关体系 |
 
 ## 边界规则
 
