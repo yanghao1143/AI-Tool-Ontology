@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5395** 个实例、**11056** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5400** 个实例、**11069** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2616,6 +2616,10 @@
 | runner_exec_path_wrapper_config | SELF_HOSTED_RUNNER_EXEC_PATH / --exec-path runner wrapper executable path | configuration-documentation | Official self-hosted runner configuration: --exec-path or SELF_HOSTED_RUNNER_EXEC_PATH selects the wrapper executable started in place of the Claude Code binary. The wrapper should exec $CLAUDE_RUNNER_CLAUDE_BIN so signals and exit codes propagate. Boundary: public runner configuration contract; internal runner filesystem layout and secrets are excluded. |
 | runner_hooks_dir_config | SELF_HOSTED_RUNNER_HOOKS_DIR / --hooks-dir runner lifecycle hook directory | configuration-documentation | Official runner configuration: --hooks-dir or SELF_HOSTED_RUNNER_HOOKS_DIR points the runner to executable lifecycle hook scripts. A missing hook falls through to built-in behavior. Hooks run with runner privileges, so the hook directory should be mounted read-only or baked into the deployment image. |
 | cli_flag_enable_auto_mode_removed | --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | proprietary-cli-flag-documented-publicly | Official CLI reference: --enable-auto-mode was removed in v2.1.111. Auto mode now lives in the Shift+Tab cycle by default; use --permission-mode auto to start in it. The entry records the retired flag and its successor boundary; it does not retain a live enable/disable auto-mode switch. |
+| doc_self_hosted_runner_managed_git_ssl_cainfo | Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 | official-public-docs-derived | 官方自托管部署文档：Runner 会话使用 Anthropic 托管 Git 时，GIT_SSL_CAINFO 指定 PEM CA 文件；Runner 自身克隆不读取该变量而校验会话级证书文件，会话内 Git 得到 http.sslCAInfo 与 http.<url>.sslCAInfo 配置，checkout 与 post-session 钩子继承原变量。边界：条目只记录证书信任配置位置与范围，不收录内部证书内容或密钥；需 Claude Code v2.1.283 及以上。 |
+| doc_self_hosted_runner_managed_git_ssl_no_verify | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | official-public-docs-derived | 官方自托管部署文档：GIT_SSL_NO_VERIFY 在重新签名代理后不能绕过托管 Git 校验；Runner 自身克隆仍校验 presented 证书，会话内 Git 得到 http.sslVerify=false，同时 http.<url>.sslVerify=true 保持托管 Git 校验开启，checkout/post-session 钩子仅在会话使用托管 Git 仓库时继承对应配置。边界：不收录关闭校验后的内部实现；只记录校验开关作用域。 |
+| doc_self_hosted_runner_pids_max_process_thread_limit | Runner pids.max cgroup 进程与线程数上限配置 | official-public-docs-derived | 官方自托管部署文档：pids.max 保存 cgroup 进程/线程数上限；Kubernetes 下由 kubelet podPidsLimit 配置（Pod 规范不可设置），Docker 用 --pids-limit 或 Compose pids_limit，systemd 用 TasksMax，Shell/服务侧用 ulimit -u。达到上限内核拒绝新进程与线程（EAGAIN），命令、构建与测试可能失败。边界：记录各宿主位置与共享范围，不描述内部调度算法。 |
+| doc_self_hosted_runner_shutdown_stop_timeout_grace_period | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | official-public-docs-derived | 官方自托管部署文档：SIGTERM 后 Runner 进入 drain 排空；停止超时取 Kubernetes terminationGracePeriodSeconds（默认 30 秒）或 Docker Compose stop_grace_period，须至少覆盖启动日志给出的所需时长。排空含等待在途回合结束、终止会话进程树、运行 post-session 钩子三步；超时被杀会导致会话无 post-session 钩子且 Runner 不解注册。边界：记录停机时序配置与边界，不记录内部进程调度。 |
 
 ## 安全与许可边界
 
@@ -15982,6 +15986,19 @@
 | --bg / --background 后台会话派发标志 | 集成 | 从 Shell 派发代理会话（Dispatch from shell） | 从 shell 派发代理会话的命令行入口 |
 | --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 暴露能力 | Claude Code CLI | 已退役标志挂接产品 CLI；仅记录退役边界 |
 | --enable-auto-mode 已移除（v2.1.111）；auto mode 现由 Shift+Tab 循环与 --permission-mode auto 启动 | 集成 | CLAUDE_CODE_ENABLE_AUTO_MODE | 旧环境变量同属已兼容无效的 auto-mode 遗留开关体系 |
+| class:PermissionBoundary | 归类为 | claudeCode.initialPermissionMode VS Code 用户设置的会话初始权限模式 |  |
+| class:Capability | 归类为 | Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 |  |
+| class:Capability | 归类为 | Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 |  |
+| class:Capability | 归类为 | Runner pids.max cgroup 进程与线程数上限配置 |  |
+| class:Capability | 归类为 | Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period |  |
+| claudeCode.initialPermissionMode VS Code 用户设置的会话初始权限模式 | 依赖 | permissions.defaultMode 新会话默认权限模式 | 起始权限模式回落到 permissions.defaultMode 顺序 |
+| claudeCode.initialPermissionMode VS Code 用户设置的会话初始权限模式 | 集成 | Claude Code CLI | VS Code 扩展与同一 CLI 权限模式语义 |
+| Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
+| Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
+| Runner pids.max cgroup 进程与线程数上限配置 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
+| Runner 排空停机超时：Kubernetes terminationGracePeriodSeconds 与 Docker Compose stop_grace_period | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 Runner 部署配置项 |
+| Runner 托管 Git：GIT_SSL_NO_VERIFY 校验降级边界 | 受边界约束 | 网络与外部服务边界 | 托管 Git 证书校验仍受网络信任边界约束 |
+| Runner 托管 Git：GIT_SSL_CAINFO 私有 CA 证书信任处理 | 集成 | Self-hosted Environment: named runner group routed sessions | Runner 环境分组部署配置 |
 
 ## 边界规则
 
