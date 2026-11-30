@@ -5536,6 +5536,10 @@
 | repo_openai_retrieval_plugin | 仓库与分发制品 | openai/chatgpt-retrieval-plugin 官方独立检索后端仓库（已停用插件模型配套） | mit-verify-repository-license | 仓库为独立语义检索后端；原生文件检索能力由既有 File Search 工具节点承载，本仓库仅登记为已停用插件模型配套的官方检索后端制品，不另立平行检索语义。MIT LICENSE 以官方仓库为准。 |
 | repo_openai_codemod | 仓库与分发制品 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | apache-2.0-verify-repository-license | 源码、技能、引用、模板与 Apache-2.0 LICENSE 以官方仓库为准；插件不打包 MCP 服务器、本地工作流数据库或应用面板。仓库不替代 Codex 市场策略、OpenAI API 条款或宿主权限策略。 |
 | plugin_openai_codemod | 插件 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | apache-2.0-verify-repository-license | 插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。 |
+| env_cc_disable_powershell_parser_overlap | 能力项 | CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | official-public-changelog-entry | 置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。 |
+| feat_vscode_new_look_setting | 能力项 | claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | official-public-changelog-entry | VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。 |
+| api_gateway_spend_limit_reached_error_code | 接入面 | 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | official-public-changelog-entry | 用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。 |
+| doc_mod_otel_plugin_event_record | 能力项 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | official-public-changelog-entry | 任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16746,6 +16750,14 @@
 | class:RepositoryArtifact | 归类为 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） |  |
 | class:Plugin | 归类为 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） |  |
 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | 由公开文档说明 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | CodeMod 插件实例挂接其官方源码仓库。 |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | TBox 标准类归属 |
+| CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | 集成 | Terminal CLI 终端命令行形态 | 本地终端 CLI 启动解析阶段配置 |
+| class:Capability | 归类为 | claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | TBox 标准类归属 |
+| claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | 集成 | Claude Code IDE / Desktop / Web Surfaces | IDE 表面内的扩展设置项 |
+| class:APISurface | 归类为 | 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | TBox 标准类归属 |
+| 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | 集成 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 网关花费限额管理面下的响应错误细节 |
+| class:Capability | 归类为 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | TBox 标准类归属 |
+| Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | 集成 | Claude Mods 插件深度行为修改机制 | Mods 机制内的插件遥测记录出口 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

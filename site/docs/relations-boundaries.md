@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5493** 个实例、**11205** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5497** 个实例、**11213** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2675,6 +2675,9 @@
 | env_runner_debug_log_path | CLAUDE_RUNNER_DEBUG_LOG_PATH Hook 运行期间会话调试日志磁盘路径 | configuration-documentation | Path to the session's debug log, still on disk while the hook runs. Boundary: filesystem path correlation only; hook implementations must not exfiltrate log contents. |
 | env_runner_meta_size | CLAUDE_RUNNER_META_SIZE Runner 注册元数据 label size 读取占位 | configuration-documentation | Orchestrator hook reads label size as ${CLAUDE_RUNNER_META_SIZE:-}; the variable may be unset. Boundary: registration metadata size correlation only, not a credential or session content. |
 | env_runner_host_config_dir | SELF_HOSTED_RUNNER_HOST_CONFIG_DIR Runner 读取 .claude.json 的主机配置目录 | configuration-documentation | When set, the runner reads .claude.json from that directory instead; pointing the variable at an empty directory disables MCP seeding too. Boundary: configuration directory override; MCP server loading otherwise continues from official defaults. |
+| env_cc_disable_powershell_parser_overlap | CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | official-public-changelog-entry | 置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。 |
+| feat_vscode_new_look_setting | claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | official-public-changelog-entry | VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。 |
+| doc_mod_otel_plugin_event_record | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | official-public-changelog-entry | 任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。 |
 
 ## 安全与许可边界
 
@@ -16225,6 +16228,14 @@
 | class:RepositoryArtifact | 归类为 | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） |  |
 | class:Plugin | 归类为 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） |  |
 | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | documented_by | openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0） | CodeMod 插件实例挂接其官方源码仓库。 |
+| class:Capability | 归类为 | CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | TBox 标准类归属 |
+| CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试 | 集成 | Terminal CLI 终端命令行形态 | 本地终端 CLI 启动解析阶段配置 |
+| class:Capability | 归类为 | claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | TBox 标准类归属 |
+| claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效） | 集成 | Claude Code IDE / Desktop / Web Surfaces | IDE 表面内的扩展设置项 |
+| class:APISurface | 归类为 | 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | TBox 标准类归属 |
+| 网关 429 结构化错误码 spend_limit_reached（error.details.error_code） | 集成 | 网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序 | 网关花费限额管理面下的响应错误细节 |
+| class:Capability | 归类为 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | TBox 标准类归属 |
+| Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | 集成 | Claude Mods 插件深度行为修改机制 | Mods 机制内的插件遥测记录出口 |
 
 ## 边界规则
 

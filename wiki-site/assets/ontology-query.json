@@ -78395,6 +78395,74 @@
         "license": "Apache-2.0",
         "artifact_role": "official-codex-plugin"
       }
+    },
+    {
+      "id": "env_cc_disable_powershell_parser_overlap",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试",
+      "license_status": "official-public-changelog-entry",
+      "summary": "置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference"
+      ],
+      "attributes": {
+        "kind": "environment_variable",
+        "key": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP",
+        "version": "2.1.333",
+        "scope": "本地 CLI 启动期 PowerShell 解析阶段"
+      }
+    },
+    {
+      "id": "feat_vscode_new_look_setting",
+      "class": "Capability",
+      "label": "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "kind": "ide_setting",
+        "setting_key": "claudeCode.newLook",
+        "surface": "vscode",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "api_gateway_spend_limit_reached_error_code",
+      "class": "APISurface",
+      "label": "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits"
+      ],
+      "attributes": {
+        "kind": "api_error_code",
+        "http_status": 429,
+        "error_code": "spend_limit_reached",
+        "version": "2.1.333"
+      }
+    },
+    {
+      "id": "doc_mod_otel_plugin_event_record",
+      "class": "Capability",
+      "label": "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录",
+      "license_status": "official-public-changelog-entry",
+      "summary": "任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "kind": "otel_event",
+        "event_name": "claude_code.plugin_event",
+        "origin": "mod",
+        "version": "2.1.333"
+      }
     }
   ],
   "relations": [
@@ -179254,6 +179322,78 @@
       "target_id": "repo_openai_codemod",
       "target_label": "openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0）",
       "channel_or_note": "CodeMod 插件实例挂接其官方源码仓库。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_cc_disable_powershell_parser_overlap",
+      "target_label": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "env_cc_disable_powershell_parser_overlap",
+      "source_label": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "channel_or_note": "本地终端 CLI 启动解析阶段配置"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "feat_vscode_new_look_setting",
+      "target_label": "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "feat_vscode_new_look_setting",
+      "source_label": "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_ide_extensions",
+      "target_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "channel_or_note": "IDE 表面内的扩展设置项"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "api_gateway_spend_limit_reached_error_code",
+      "target_label": "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "api_gateway_spend_limit_reached_error_code",
+      "source_label": "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_admin_api",
+      "target_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
+      "channel_or_note": "网关花费限额管理面下的响应错误细节"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_otel_plugin_event_record",
+      "target_label": "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_otel_plugin_event_record",
+      "source_label": "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "Mods 机制内的插件遥测记录出口"
     }
   ],
   "instance_relations": [
@@ -280113,6 +280253,78 @@
       "target_id": "repo_openai_codemod",
       "target_label": "openai/openai-codemod 官方 Codex CodeMod 技能型插件仓库（Apache-2.0）",
       "channel_or_note": "CodeMod 插件实例挂接其官方源码仓库。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_cc_disable_powershell_parser_overlap",
+      "target_label": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "env_cc_disable_powershell_parser_overlap",
+      "source_label": "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_terminal_cli",
+      "target_label": "Terminal CLI 终端命令行形态",
+      "channel_or_note": "本地终端 CLI 启动解析阶段配置"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "feat_vscode_new_look_setting",
+      "target_label": "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "feat_vscode_new_look_setting",
+      "source_label": "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "claude_code_ide_extensions",
+      "target_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "channel_or_note": "IDE 表面内的扩展设置项"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "api_gateway_spend_limit_reached_error_code",
+      "target_label": "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "api_gateway_spend_limit_reached_error_code",
+      "source_label": "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_spend_limit_admin_api",
+      "target_label": "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序",
+      "channel_or_note": "网关花费限额管理面下的响应错误细节"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_otel_plugin_event_record",
+      "target_label": "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录",
+      "channel_or_note": "TBox 标准类归属"
+    },
+    {
+      "source_id": "doc_mod_otel_plugin_event_record",
+      "source_label": "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "Mods 机制内的插件遥测记录出口"
     }
   ],
   "derived_relations": [
@@ -287188,17 +287400,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5493,
-    "relations": 11205,
+    "instances": 5497,
+    "relations": 11213,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10674,
+    "warnings": 10681,
     "duplicate_relations": 0,
     "derived_relations": 583,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10674
+  "reasoner_warning_count": 10681
 }

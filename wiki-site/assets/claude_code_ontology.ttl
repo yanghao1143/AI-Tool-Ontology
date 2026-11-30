@@ -27595,6 +27595,26 @@
     rdfs:comment "插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。" ;
     :licenseStatus "apache-2.0-verify-repository-license" .
 
+:env_cc_disable_powershell_parser_overlap a :Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试" ;
+    rdfs:comment "置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:feat_vscode_new_look_setting a :Capability ;
+    rdfs:label "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）" ;
+    rdfs:comment "VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:api_gateway_spend_limit_reached_error_code a :APISurface ;
+    rdfs:label "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）" ;
+    rdfs:comment "用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mod_otel_plugin_event_record a :Capability ;
+    rdfs:label "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录" ;
+    rdfs:comment "任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -61209,3 +61229,27 @@
 
 :plugin_openai_codemod :documented_by :repo_openai_codemod ;
     :relationNote "CodeMod 插件实例挂接其官方源码仓库。" .
+
+:class:Capability :instance_of :env_cc_disable_powershell_parser_overlap ;
+    :relationNote "TBox 标准类归属" .
+
+:env_cc_disable_powershell_parser_overlap :integrates_with :surface_terminal_cli ;
+    :relationNote "本地终端 CLI 启动解析阶段配置" .
+
+:class:Capability :instance_of :feat_vscode_new_look_setting ;
+    :relationNote "TBox 标准类归属" .
+
+:feat_vscode_new_look_setting :integrates_with :claude_code_ide_extensions ;
+    :relationNote "IDE 表面内的扩展设置项" .
+
+:class:APISurface :instance_of :api_gateway_spend_limit_reached_error_code ;
+    :relationNote "TBox 标准类归属" .
+
+:api_gateway_spend_limit_reached_error_code :integrates_with :doc_gateway_spend_limit_admin_api ;
+    :relationNote "网关花费限额管理面下的响应错误细节" .
+
+:class:Capability :instance_of :doc_mod_otel_plugin_event_record ;
+    :relationNote "TBox 标准类归属" .
+
+:doc_mod_otel_plugin_event_record :integrates_with :feat_mods ;
+    :relationNote "Mods 机制内的插件遥测记录出口" .

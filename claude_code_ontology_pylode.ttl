@@ -221,6 +221,19 @@ cc:allowed_providers_managed_setting a cc:PermissionMode ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:api_gateway_spend_limit_reached_error_code a cc:APISurface ;
+    rdfs:label "网关 429 结构化错误码 spend_limit_reached（error.details.error_code）" ;
+    rdfs:comment "用户触达花费上限时，网关在 429 响应的 error.details.error_code 中返回 spend_limit_reached，供客户端识别限额触达场景；该错误码本身不承载计费授权、额度配置或管理员操作能力。" ;
+    cc:attribute_error_code "spend_limit_reached" ;
+    cc:attribute_http_status "429" ;
+    cc:attribute_kind "api_error_code" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "网关花费限额管理面下的响应错误细节" ;
+    cc:rel_integrates_with cc:doc_gateway_spend_limit_admin_api ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" .
+
 cc:bedrock_gateway_assume_role a cc:Protocol ;
     rdfs:label "Claude 应用网关 Bedrock 上游 `assume_role`：经 STS 假设 IAM 角色；可跨 AWS 账号，可选每开发者一个会话" ;
     rdfs:comment "官方 changelog：Claude 应用网关在 Bedrock 上游支持 `assume_role`；网关通过 STS 假设 IAM 角色调用 Bedrock，可位于另一 AWS 账号，并可选为每个开发者使用独立会话。" ;
@@ -6621,6 +6634,19 @@ cc:doc_mod_next_to_tier_skip a cc:Capability ;
     cc:rel_integrates_with cc:mod_event_middleware_observe_rewrite_answer ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_otel_plugin_event_record a cc:Capability ;
+    rdfs:label "Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录" ;
+    rdfs:comment "任意 mod 可通过该记录名把自身记录发送到已配置的 OpenTelemetry 收集器；属插件侧可观测性出口，记录范围受遥测开关与内容日志边界约束，不暴露内部源码结构或未公开算法。" ;
+    cc:attribute_event_name "claude_code.plugin_event" ;
+    cc:attribute_kind "otel_event" ;
+    cc:attribute_origin "mod" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Mods 机制内的插件遥测记录出口" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_pane_keyboard_focus_hotkey a cc:Capability ;
     rdfs:label "Mod pane keyboard focus, autoFocus and control hotkey rules" ;
@@ -22501,6 +22527,19 @@ cc:env_cc_disable_nonessential_traffic a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
 
+cc:env_cc_disable_powershell_parser_overlap a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP 环境变量：停止重叠的慢速 PowerShell 解析器重试" ;
+    rdfs:comment "置 1 后在慢速 PowerShell 解析器重试启动前将其停止，避免两个解析器并行运行；属本地 CLI 启动期配置开关，不改变模型能力或权限边界。" ;
+    cc:attribute_key "CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP" ;
+    cc:attribute_kind "environment_variable" ;
+    cc:attribute_scope "本地 CLI 启动期 PowerShell 解析阶段" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "本地终端 CLI 启动解析阶段配置" ;
+    cc:rel_integrates_with cc:surface_terminal_cli ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference" .
+
 cc:env_cc_environment_kind a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENVIRONMENT_KIND 宿主环境类型注入" ;
     rdfs:comment "自托管/远程运行时环境类型标识变量；runner 向子进程注入环境类别；若仅出现 CLAUDE_CODE_REMOTE 而缺该变量，子进程环境判定不完整。仅标识用途，不携带凭证。" ;
@@ -26556,6 +26595,19 @@ cc:feat_vscode_lock_editor_groups a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_ide_extensions,
         cc:entry_2_1_332_vscode_locked_empty_editor_pane_removal .
+
+cc:feat_vscode_new_look_setting a cc:Capability ;
+    rdfs:label "claudeCode.newLook VS Code 设置：面板新外观预览（重载窗口后生效）" ;
+    rdfs:comment "VS Code 扩展设置项，开启后面板采用新外观预览；修改后需重载窗口生效。仅界面外观预览，不涉及工具调用、权限或会话语义。" ;
+    cc:attribute_kind "ide_setting" ;
+    cc:attribute_setting_key "claudeCode.newLook" ;
+    cc:attribute_surface "vscode" ;
+    cc:attribute_version "2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "IDE 表面内的扩展设置项" ;
+    cc:rel_integrates_with cc:claude_code_ide_extensions ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:feat_vscode_on_demand_diagnostics a cc:Tool ;
     rdfs:label "VS Code 按需诊断工具（读取 Problems 面板错误与警告）" ;
@@ -51208,20 +51260,6 @@ cc:doc_feature_skill_subagent_composition a cc:Skill ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_gateway_spend_limit_admin_api a cc:Capability ;
-    rdfs:label "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序" ;
-    rdfs:comment "网关通过 admin: 块在 /v1/organizations/spend_limits 提供 Admin API；限额不写在 gateway.yaml，而由 POST 按 {scope, amount, period} 创建或替换。scope 为 user（OIDC sub）、rbac_group（IdP 组）或 organization；amount 为美分整数字符串，null 表示不限额，0 为零限额阻断全部请求；period 为 daily/weekly/monthly，各周期独立强制。超限请求返回 429、error.type billing_error、x-should-retry: false 并带 retry-after。有效限额按用户覆盖、组最严限制、组织默认、不限额顺序解析；admin.group_limit_mode: max 可翻转多组平局裁决为最宽松。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" ;
-    cc:licenseStatus "official-documentation-entry" ;
-    cc:note_integrates_with "Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface.",
-        "Effective-cap and audit read endpoints extend the spend-limit Admin API surface.",
-        "Gateway spend-limit Admin API and enforcement" ;
-    cc:rel_integrates_with cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_spend_limit_client_usage_warnings,
-        cc:doc_gateway_spend_limit_effective_audit_admin_endpoints ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" .
-
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
     rdfs:comment "Claude GitHub App 为 Action、Code Review 与云端 PR 自动修复共用；权限集统一覆盖这些特性，不能把 Action 所需权限推断为每个特性单独申请。" ;
@@ -52435,6 +52473,20 @@ cc:doc_feature_context_cost_tradeoff a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_gateway_spend_limit_admin_api a cc:Capability ;
+    rdfs:label "网关花费限额 Admin API：spend_limits 端点、scope/amount/period、429 超限强制与限额解析顺序" ;
+    rdfs:comment "网关通过 admin: 块在 /v1/organizations/spend_limits 提供 Admin API；限额不写在 gateway.yaml，而由 POST 按 {scope, amount, period} 创建或替换。scope 为 user（OIDC sub）、rbac_group（IdP 组）或 organization；amount 为美分整数字符串，null 表示不限额，0 为零限额阻断全部请求；period 为 daily/weekly/monthly，各周期独立强制。超限请求返回 429、error.type billing_error、x-should-retry: false 并带 retry-after。有效限额按用户覆盖、组最严限制、组织默认、不限额顺序解析；admin.group_limit_mode: max 可翻转多组平局裁决为最宽松。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" ;
+    cc:licenseStatus "official-documentation-entry" ;
+    cc:note_integrates_with "Client cap warnings and status-line display are served beside the spend-limit Admin API enforcement surface.",
+        "Effective-cap and audit read endpoints extend the spend-limit Admin API surface.",
+        "Gateway spend-limit Admin API and enforcement" ;
+    cc:rel_integrates_with cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_spend_limit_client_usage_warnings,
+        cc:doc_gateway_spend_limit_effective_audit_admin_endpoints ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" .
 
 cc:doc_gateway_telemetry_forward_to_destination a cc:Capability ;
     rdfs:label "`telemetry.forward_to` OTLP 目的地：URL、认证头与 metrics/logs/traces 独立开关" ;
@@ -54877,25 +54929,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows .
 
-cc:claude_code_ide_extensions a cc:Product ;
-    rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
-    rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
-    cc:attribute_shared_config "['CLAUDE.md', 'settings', 'MCP servers']" ;
-    cc:attribute_surfaces "['VS Code', 'JetBrains', 'Desktop', 'Web', 'Mobile']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_mobile_local_only_terminal_commands_remote_control_limit,
-        cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks ;
-    cc:rel_integrates_with cc:entry_2_1_332_vscode_banner_menu_layout_and_tool_call_count,
-        cc:entry_2_1_332_vscode_hidden_panel_notice_names_waiting_session,
-        cc:entry_2_1_332_vscode_ime_composing_underline,
-        cc:entry_2_1_332_vscode_redacted_thinking_unsupported_content_type,
-        cc:entry_2_1_332_vscode_screen_reader_session_status_group_collapse,
-        cc:entry_2_1_332_vscode_split_copy_answered_diff_notification ;
-    cc:source "https://code.claude.com",
-        "https://code.claude.com/docs/en" .
-
 cc:doc_cache_invalidate_compaction a cc:Capability ;
     rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
     rdfs:comment "对话压缩会重排或替换上下文内容，原有提示前缀缓存不再直接命中。" ;
@@ -54936,15 +54969,6 @@ cc:session_picker a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_session_picker_hidden_loop_p_sdk_bg,
         cc:session_resume .
-
-cc:surface_terminal_cli a cc:Surface ;
-    rdfs:label "Terminal CLI 终端命令行形态" ;
-    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.288 entry; anchored to existing Terminal CLI surface" ;
-    cc:rel_integrates_with cc:claude_code_cli,
-        cc:entry_2_1_288_prompt_draft_recovery_up_arrow .
 
 cc:tool_send_feedback a cc:Tool ;
     rdfs:label "SendFeedback 反馈草稿工具" ;
@@ -55037,6 +55061,34 @@ cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:claude_code_ide_extensions a cc:Product ;
+    rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
+    rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
+    cc:attribute_shared_config "['CLAUDE.md', 'settings', 'MCP servers']" ;
+    cc:attribute_surfaces "['VS Code', 'JetBrains', 'Desktop', 'Web', 'Mobile']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_mobile_local_only_terminal_commands_remote_control_limit,
+        cc:doc_web_cloud_session_parallel_repo_clone_non_steered_tasks ;
+    cc:rel_integrates_with cc:entry_2_1_332_vscode_banner_menu_layout_and_tool_call_count,
+        cc:entry_2_1_332_vscode_hidden_panel_notice_names_waiting_session,
+        cc:entry_2_1_332_vscode_ime_composing_underline,
+        cc:entry_2_1_332_vscode_redacted_thinking_unsupported_content_type,
+        cc:entry_2_1_332_vscode_screen_reader_session_status_group_collapse,
+        cc:entry_2_1_332_vscode_split_copy_answered_diff_notification ;
+    cc:source "https://code.claude.com",
+        "https://code.claude.com/docs/en" .
+
+cc:surface_terminal_cli a cc:Surface ;
+    rdfs:label "Terminal CLI 终端命令行形态" ;
+    rdfs:comment "功能最全的 CLI，直接在终端编辑文件、运行命令、管理项目；原生安装脚本、Homebrew、WinGet 三种安装渠道" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.288 entry; anchored to existing Terminal CLI surface" ;
+    cc:rel_integrates_with cc:claude_code_cli,
+        cc:entry_2_1_288_prompt_draft_recovery_up_arrow .
 
 cc:agent_sdk_python a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (Python wrapper)" ;
@@ -55308,34 +55360,6 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
-cc:feat_mods a cc:Capability ;
-    rdfs:label "Claude Mods 插件深度行为修改机制" ;
-    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
-        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
-        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
-        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
-        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
-        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
-    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
-        cc:doc_mod_api_model_background_session_messages,
-        cc:doc_mod_test_stub_fake_session_policy_test,
-        cc:doc_mod_ui_layout_text_markdown_code_box_input,
-        cc:doc_mods_overview_capabilities,
-        cc:doc_project_thread_instruction_context_overview_status ;
-    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
-        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
-        cc:doc_mod_events_hook_next_retry_answer,
-        cc:doc_mod_reference_files_hook_function_events_elements,
-        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
-        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
-        cc:doc_prompt_library_related_workflows_practices_external_blog,
-        cc:plugin_bundle .
-
 cc:tool_agent_message a cc:Capability ;
     rdfs:label "Agent / SendMessage / ListAgents" ;
     rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
@@ -55364,6 +55388,34 @@ cc:claude_code_action a cc:CIIntegration ;
         cc:repo_claude_code ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
+
+cc:feat_mods a cc:Capability ;
+    rdfs:label "Claude Mods 插件深度行为修改机制" ;
+    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
+        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
+        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
+        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
+        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
+        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
+    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
+        cc:doc_mod_api_model_background_session_messages,
+        cc:doc_mod_test_stub_fake_session_policy_test,
+        cc:doc_mod_ui_layout_text_markdown_code_box_input,
+        cc:doc_mods_overview_capabilities,
+        cc:doc_project_thread_instruction_context_overview_status ;
+    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
+        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
+        cc:doc_mod_events_hook_next_retry_answer,
+        cc:doc_mod_reference_files_hook_function_events_elements,
+        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
+        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
+        cc:doc_prompt_library_related_workflows_practices_external_blog,
+        cc:plugin_bundle .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
@@ -55508,10 +55560,39 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
 
+cc:ctx_session_transcript a cc:Capability ;
+    rdfs:label "会话记录与上下文衔接" ;
+    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
+    cc:licenseStatus "local-transcript-files" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:session_checkpoint a cc:Session ;
+    rdfs:label "检查点回溯 Checkpointing" ;
+    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
+    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
+        cc:session_transcript ;
+    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
+        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
+
+cc:surface_desktop a cc:Surface ;
+    rdfs:label "桌面应用" ;
+    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
+
 cc:APISurface a owl:Class ;
     rdfs:label "接入面" ;
     cc:rel_instance_of cc:api_adk_rest_server,
         cc:api_dashscope_native_http,
+        cc:api_gateway_spend_limit_reached_error_code,
         cc:api_gemini_interactions,
         cc:api_gemini_openai_compatible,
         cc:api_model_studio_anthropic_compat,
@@ -55542,34 +55623,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:ctx_session_transcript a cc:Capability ;
-    rdfs:label "会话记录与上下文衔接" ;
-    rdfs:comment "会话消息、工具调用和结果持续写入本地 transcript；resume/continue 可恢复历史、权限模式、模型和中断状态；fork/branch 复制对话。" ;
-    cc:licenseStatus "local-transcript-files" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
-cc:session_checkpoint a cc:Session ;
-    rdfs:label "检查点回溯 Checkpointing" ;
-    rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:checkpoint_symlink_hardlink_skip ;
-    cc:rel_depends_on cc:entry_2_1_332_vscode_queued_messages_attachments_order,
-        cc:session_transcript ;
-    cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
-        cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
-
-cc:surface_desktop a cc:Surface ;
-    rdfs:label "桌面应用" ;
-    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
 
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
@@ -59747,6 +59800,7 @@ cc:Capability a owl:Class ;
         cc:doc_mod_next_origin_plugin_tier,
         cc:doc_mod_next_signal_abort,
         cc:doc_mod_next_to_tier_skip,
+        cc:doc_mod_otel_plugin_event_record,
         cc:doc_mod_pane_keyboard_focus_hotkey,
         cc:doc_mod_session_send_action,
         cc:doc_mod_site_above_prompt_list,
@@ -60348,6 +60402,7 @@ cc:Capability a owl:Class ;
         cc:env_bs_as_ctrl_backspace,
         cc:env_byte_stream_idle_timeout_ms,
         cc:env_cc_disable_artifact,
+        cc:env_cc_disable_powershell_parser_overlap,
         cc:env_cc_environment_kind,
         cc:env_cc_mcp_startup_wait_ms,
         cc:env_cc_remote_mcp_config,
@@ -60767,6 +60822,7 @@ cc:Capability a owl:Class ;
         cc:feat_vscode_context_usage_threshold_setting,
         cc:feat_vscode_escape_stops_claude_setting,
         cc:feat_vscode_lock_editor_groups,
+        cc:feat_vscode_new_look_setting,
         cc:feat_vscode_pin_prompt_setting,
         cc:feat_vscode_plan_command,
         cc:feat_vscode_workflows_agent_map_command,
