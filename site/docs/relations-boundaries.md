@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5194** 个实例、**10588** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5196** 个实例、**10598** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -320,6 +320,8 @@
 | doc_headless_structured_output_field_presence_boundary | Structured output response field: structured_output absent when no valid result (e.g. request declined); script must check field presence | official-public-docs-derived | --output-format json 配合 --json-schema 返回结构化结果；若运行结束未产生有效结构化输出（例如请求被拒绝），响应不包含 structured_output 字段，脚本使用前必须先检查字段是否存在。边界：JSON Schema format 关键字仅作为标注接受，不做客户端强制校验；该规则描述响应载荷形态，不等同于服务端模型保证。 |
 | doc_sdk_prompt_exclude_dynamic_sections_cache_option | excludeDynamicSections / exclude_dynamic_sections：将动态记忆位置移出预设系统提示以复用提示缓存 | official-doc-derived | 官方系统提示文档：在 claude_code 预设系统提示对象上，TypeScript 的 excludeDynamicSections 与 Python 的 exclude_dynamic_sections 会把按用户变化的动态上下文移入首条用户消息；系统提示只保留静态预设与 append 文本，使相同配置在不同用户、机器和检出目录之间复用提示缓存条目。该选项仅用于预设对象形式；传入自定义提示时 SDK 忽略它。版本下限：TypeScript @anthropic-ai/claude-agent-sdk v0.2.98，Python claude-agent-sdk v0.1.58。条目只记录公开选项与缓存边界，不收录预设文本、记忆路径内部结构或缓存算法。 |
 | doc_sdk_prompt_snapshot_recorded_prompt_option | systemPrompt snapshot=false：SDK 会话系统提示词每请求重建的调试选项 | official-doc-derived | 官方系统提示文档：preset 或 custom systemPrompt 对象上的 snapshot 字段控制 Claude Code 是否记录会话首请求提示词并在压缩前复用。snapshot=false 会在每次请求重建提示词，用于迭代提示词措辞；生产环境应保持记录开启，关闭记录会使会话提示缓存无法复用，在 API 强制保留 thinking 的场景下也会丢失早期 thinking。bare mode 默认关闭记录，除非显式设置 snapshot=true。版本下限：TypeScript v0.3.257，Python v0.2.153；记录 append/custom 提示词的默认行为要求 Claude Code v2.1.265，v2.1.268 之前未拉取功能标志的平台每次请求都会重建提示词且 snapshot 不生效。 |
+| doc_sdk_hook_matcher | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official-doc-derived | 官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。 |
+| doc_sdk_compact_boundary_metadata | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official-doc-derived | 官方 Agent SDK streaming-output / skills 文档：compact_boundary 系统消息携带 compact_metadata 记录历史压缩元数据，公开字段为压缩前 token 数 pre_tokens 与压缩触发来源 trigger。条目记录消息附属元数据字段，不建模内部压缩算法、上下文裁剪策略或持久化存储实现。 |
 
 ## 模型 Client SDK
 
@@ -15330,6 +15332,16 @@
 | class:Skill | 归类为 | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official Claude Code chrome documentation |
 | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
 | class:Skill | 归类为 | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official Claude Code chrome documentation |
+| class:AgentSDK | 归类为 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 集成 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | HookContext：Python Agent SDK 钩子回调上下文 | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | PermissionResultAllow: allow callback result with optional updated tool input | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | PermissionResultDeny: deny callback result with message and optional interrupt flag | official Claude Code Agent SDK public documentation |
+| class:AgentSDK | 归类为 | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 集成 | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | 集成 | SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary | official Claude Code Agent SDK public documentation |
 
 ## 边界规则
 

@@ -5215,6 +5215,8 @@
 | doc_chrome_form_filling_workflow | Skill | Chrome 表单自动填写流程（Automate form filling workflow） | official-public-docs-derived | 官方 Chrome 文档示例：读取本地联系人表格（如 contacts.csv），逐行导航到 CRM 的 Add Contact 页面并填写姓名、邮箱、电话字段；流程属于浏览器数据录入自动化，站点权限与已登录会话边界沿用 Chrome 站点权限规则，不记录表单凭证或站点账号。 |
 | doc_chrome_data_extraction_workflow | Skill | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official-public-docs-derived | 官方 Chrome 文档示例：导航到商品列表页，逐项抽取名称、价格、可用性并整理为 CSV 等结构化结果；流程只描述页面读取与本地结构化整理，不包含绕过站点访问控制或保存未授权数据。 |
 | doc_chrome_multisite_workflow | Skill | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official-public-docs-derived | 官方 Chrome 文档示例：在多个标签页之间协调任务，例如先检查日历会议，再为外部参会者查询公司网站并补充备注；跨站点操作受当前会话、站点权限和已登录状态约束。 |
+| doc_sdk_hook_matcher | 代理 SDK | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official-doc-derived | 官方 Agent SDK user-input 与 skills 文档：HookMatcher 把 matcher 匹配规则与一组已注册 hook 回调绑定，供 Python 与 TypeScript SDK 的公开钩子类型契约使用。条目只记录公开类型结构与用途边界，不收录内部 hook 调度实现、匹配算法或未公开事件载荷。 |
+| doc_sdk_compact_boundary_metadata | 代理 SDK | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official-doc-derived | 官方 Agent SDK streaming-output / skills 文档：compact_boundary 系统消息携带 compact_metadata 记录历史压缩元数据，公开字段为压缩前 token 数 pre_tokens 与压缩触发来源 trigger。条目记录消息附属元数据字段，不建模内部压缩算法、上下文裁剪策略或持久化存储实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -15808,6 +15810,16 @@
 | class:Skill | instance_of | Chrome 网页结构化数据抽取流程（Extract data from web pages workflow） | official Claude Code chrome documentation |
 | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | 集成 | Claude in Chrome 浏览器集成 | official Claude Code chrome documentation |
 | class:Skill | instance_of | Chrome 跨站点多标签协作流程（Run multi-site workflows workflow） | official Claude Code chrome documentation |
+| class:AgentSDK | instance_of | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 集成 | HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | HookContext：Python Agent SDK 钩子回调上下文 | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | PermissionResultAllow: allow callback result with optional updated tool input | official Claude Code Agent SDK public documentation |
+| HookMatcher: Agent SDK hook matcher binding a matching rule to registered hook callbacks | 集成 | PermissionResultDeny: deny callback result with message and optional interrupt flag | official Claude Code Agent SDK public documentation |
+| class:AgentSDK | instance_of | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (Python wrapper) | 暴露能力 | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| Claude Agent SDK (TypeScript) | 集成 | compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | official Claude Code Agent SDK public documentation |
+| compact_metadata: compaction metadata attached to a compact_boundary system message (pre_tokens, trigger) | 集成 | SDK compact-boundary message: SDKCompactBoundaryMessage in TypeScript; Python SystemMessage subtype compact_boundary | official Claude Code Agent SDK public documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
