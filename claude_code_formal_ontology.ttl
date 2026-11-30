@@ -4152,6 +4152,16 @@ cc:doc_desktop_ios_simulator_device_consent_permission_mode_actions_boundary a c
     cc:rel_constrained_by cc:doc_desktop_ios_simulator_local_session_only_anchor_boundary ;
     cc:source "https://code.claude.com/docs/en/desktop-ios-simulator.md" .
 
+cc:doc_desktop_linux_apt_missing_package_diagnosis a cc:SecurityBoundary ;
+    rdfs:label "apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界" ;
+    rdfs:comment "官方 Desktop Linux 文档：E: Unable to locate package claude-desktop 表示 apt 未找到已添加仓库。诊断顺序：添加仓库后须先 sudo apt update；检查 /etc/apt/sources.list.d/claude-desktop.list 是否写入 deb 行；dpkg --print-architecture 须为 amd64 或 arm64，仓库不为其他架构发布包；再次 apt update 查看 downloads.claude.ai 相关网络或密钥错误。本边界只列官方诊断顺序，不绕过签名校验或私有仓库配置。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Unable-to-locate-package diagnosis: apt update after repo add, sources.list.d entry, amd64/arm64 arch, downloads.claude.ai network/key errors" ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
 cc:doc_desktop_linux_apt_repo_package_lifecycle a cc:IntegrationArtifact ;
     rdfs:label "Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理" ;
     rdfs:comment "通过 Anthropic apt 仓库安装：curl 下载 OpenPGP 签名密钥并以 gpg 校验（官方文档给出的公开指纹 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE），注册 downloads.claude.ai/claude-desktop/apt/stable 仓库后 apt install claude-desktop。Linux 上桌面应用不自行更新，版本随 sudo apt update && sudo apt upgrade 或发行版图形更新器到达；apt remove claude-desktop 卸载并清理已注册的仓库条目与密钥，手动添加的仓库条目需另行删除。离线 .deb 安装可在 /etc/default/claude-desktop 置 CLAUDE_DESKTOP_ADD_REPO=\"false\" 跳过仓库注册；无仓库后 apt 不再交付新版本。" ;
@@ -4187,6 +4197,26 @@ cc:doc_desktop_linux_keyring_signin_persistence_boundary a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_desktop_platform_installers ;
     cc:source "https://code.claude.com/docs/en/desktop-linux" .
 
+cc:doc_desktop_linux_manual_deb_package_install_fallback a cc:IntegrationArtifact ;
+    rdfs:label "Linux 桌面应用离线 .deb 包池直装回退路径；apt 仓库不可用时按架构从 Packages 索引取最新包" ;
+    rdfs:comment "官方 Desktop Linux 文档：无法通过 apt 仓库安装时，可直接从仓库 package pool 下载 .deb；命令先在仓库 Packages 索引中按当前架构查找最新 claude-desktop 包文件名并下载到当前目录。若报 “Remote file name has no length”，说明索引未返回包路径：可能网络阻断 downloads.claude.ai，或该架构无对应包；需确认网络可达与架构匹配。本条目只记录官方安装回退路径与失败诊断边界，不收录内部打包结构。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Linux 桌面应用离线 .deb 包池直装回退路径；apt 仓库不可用时按架构从 Packages 索引取最新包" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "manual .deb fallback from package pool; Packages-index lookup by architecture; no-length failure means unreachable index or no package for arch" ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_linux_root_launch_sandbox_boundary a cc:SecurityBoundary ;
+    rdfs:label "Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行" ;
+    rdfs:comment "官方 Desktop Linux 文档：若 claude-desktop 以 root 启动并退出 “Running as root without --no-sandbox is not supported”，应改用普通用户登录后启动应用；官方路径不支持以 root 运行桌面应用。本边界记录运行身份要求，不提供关闭沙箱或以 root 绕过的步骤。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "desktop app must launch as a regular user; root launch exits with no-sandbox message; no sandbox-disable bypass recorded" ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
 cc:doc_desktop_linux_supported_distro_arch_boundary a cc:SecurityBoundary ;
     rdfs:label "Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI" ;
     rdfs:comment "官方 Desktop Linux beta 要求 Debian 系发行版：Ubuntu 22.04 或更高，或 Debian 12 或更高；架构为 x86_64 或 arm64。满足要求的其他 Debian 系发行版可能运行但未经官方测试；Fedora、Arch 等非 Debian 发行版不在支持范围，应改用 CLI。Windows WSL2 场景安装 Windows 桌面应用，在发行版内部运行会话。该边界只记录官方支持面与不支持面，不代表发行版许可条款等价。" ;
@@ -4196,6 +4226,16 @@ cc:doc_desktop_linux_supported_distro_arch_boundary a cc:SecurityBoundary ;
     cc:note_constrained_by "supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app" ;
     cc:note_integrates_with "supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app" ;
     cc:rel_constrained_by cc:surface_desktop ;
+    cc:rel_integrates_with cc:doc_desktop_platform_installers ;
+    cc:source "https://code.claude.com/docs/en/desktop-linux" .
+
+cc:doc_desktop_linux_unmet_dependencies_diagnosis a cc:SecurityBoundary ;
+    rdfs:label "apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb" ;
+    rdfs:comment "官方 Desktop Linux 文档：报 unmet dependencies / unsatisfied dependencies 时按命名依赖判断：libc6 (>=2.34) 表示发行版旧于包支持范围（Ubuntu 20.04 为 libc6 2.31），应升级到 Ubuntu 22.04+ 或 Debian 12+；缺失依赖以 :amd64 / :arm64 后缀显示不可安装，说明下载了与本机架构不符的 .deb，应按 dpkg --print-architecture 取匹配包，或改用 apt 仓库由其选择架构。" ;
+    cc:attribute_area "desktop-linux-beta" ;
+    cc:attribute_concept "apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "unmet-dependencies diagnosis: libc6 >=2.34 means OS too old; :arch suffix mismatch means wrong-architecture .deb" ;
     cc:rel_integrates_with cc:doc_desktop_platform_installers ;
     cc:source "https://code.claude.com/docs/en/desktop-linux" .
 
@@ -47768,19 +47808,6 @@ cc:doc_deployment_claude_for_teams a cc:Product ;
     cc:rel_integrates_with cc:settings_managed_non_editable_source ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
 
-cc:doc_desktop_platform_installers a cc:Product ;
-    rdfs:label "Claude Desktop 平台安装包：macOS / Windows / Linux beta" ;
-    rdfs:comment "官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。" ;
-    cc:attribute_platforms "['macOS Universal', 'Windows x64', 'Windows ARM64', 'Linux beta apt/deb']" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_bundles "" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:rel_bundles cc:surface_desktop ;
-    cc:rel_constrained_by cc:doc_desktop_wsl_trust_scope_plugins_limits ;
-    cc:rel_depends_on cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
-    cc:source "https://code.claude.com/docs/en/desktop" .
-
 cc:doc_env_subagent_default_model a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_SUBAGENT_MODEL`：子代理、队友与工作流代理的默认模型" ;
     rdfs:comment "官方环境变量：`CLAUDE_CODE_SUBAGENT_MODEL` 为未另行指定模型的子代理、Agent Teams 队友和 Workflow 代理设置默认模型，接受可用模型 ID。它与强制覆盖已有模型选择的 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 不同，只承担默认分配边界。" ;
@@ -50145,6 +50172,19 @@ cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:vendor_aws_bedrock ;
     cc:source "https://code.claude.com/docs/en/third-party-integrations" .
+
+cc:doc_desktop_platform_installers a cc:Product ;
+    rdfs:label "Claude Desktop 平台安装包：macOS / Windows / Linux beta" ;
+    rdfs:comment "官方 Desktop 下载条目覆盖 macOS Universal（Intel 与 Apple Silicon）、Windows x64、Windows ARM64 安装器，以及 Linux beta 的 apt/.deb 包；安装包分发条款不等同于开源许可。" ;
+    cc:attribute_platforms "['macOS Universal', 'Windows x64', 'Windows ARM64', 'Linux beta apt/deb']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_bundles "" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:rel_bundles cc:surface_desktop ;
+    cc:rel_constrained_by cc:doc_desktop_wsl_trust_scope_plugins_limits ;
+    cc:rel_depends_on cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
+    cc:source "https://code.claude.com/docs/en/desktop" .
 
 cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     rdfs:label "MCP Tasks 扩展：服务器侧长任务" ;
@@ -52658,6 +52698,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:doc_cursor_magnifier_accessibility_env,
         cc:doc_desktop_linux_apt_repo_package_lifecycle,
         cc:doc_desktop_linux_cowork_kvm_qemu_requirement,
+        cc:doc_desktop_linux_manual_deb_package_install_fallback,
         cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
         cc:doc_devcontainer_claude_code_feature_installer,
         cc:doc_devcontainer_config_named_volume_rebuild_persistence,
@@ -55044,9 +55085,12 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary,
         cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
         cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff,
+        cc:doc_desktop_linux_apt_missing_package_diagnosis,
         cc:doc_desktop_linux_beta_excluded_features_boundary,
         cc:doc_desktop_linux_keyring_signin_persistence_boundary,
+        cc:doc_desktop_linux_root_launch_sandbox_boundary,
         cc:doc_desktop_linux_supported_distro_arch_boundary,
+        cc:doc_desktop_linux_unmet_dependencies_diagnosis,
         cc:doc_devcontainer_host_secret_skip_permissions_boundary,
         cc:doc_env_subprocess_scrub,
         cc:doc_error_beta_field_gateway_header_schema_mismatch,

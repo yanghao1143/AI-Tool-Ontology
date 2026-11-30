@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5210** 个实例、**10639** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5214** 个实例、**10643** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2949,6 +2949,9 @@
 | doc_server_managed_policy_client_side_control_boundary | Server-managed settings are centralized client-side policy, not a hardware/OS security boundary; unmanaged device, modified binary or third-party provider can bypass | official-public-document | 官方服务端托管设置安全说明：集中下发的策略属于客户端控制，不是硬件或操作系统级安全边界。在未受管设备上，用户无需管理员或 sudo 权限即可绕过；运行被修改的客户端二进制可绕过任何客户端控制；早于该功能的旧版本不会获取或应用服务端策略。API 不可用时未过期缓存按例外规则生效；外部托管组织之外的账号不接收设置。切换到第三方模型提供商（Bedrock、Mantle、Vertex、Foundry、Anthropic AWS 或非默认 ANTHROPIC_BASE_URL）会绕过服务端托管设置；网络流量被拦截或重定向也可能改变客户端收到的策略载荷。更强保证需要 MDM 注册设备上的端点托管设置。条目记录可公开支持的绕过条件与加固建议，不收录内部策略校验算法或凭证常量。 |
 | doc_server_managed_configchange_hook_nonblocking_boundary | ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change | official-public-document | 官方托管设置安全说明：ConfigChange 钩子用于记录本地设置文件（含 managed-settings.json）的编辑。服务端托管设置到达或刷新、MDM 配置描述文件或注册表策略变化时，Claude Code 不运行这些钩子；钩子也不能阻断 policy_settings 变更。条目记录钩子触发来源与非阻断边界；policy_settings 的 exit 2 阻止例外已由既有 ConfigChange 事件边界覆盖。 |
 | doc_channel_bot_token_local_env_storage_boundary | Discord/Telegram channel bot tokens are saved per channel to local ~/.claude/channels/<name>/.env or supplied through shell environment; token stays outside plugin manifest and transcript | official-public-document | 官方 Channels 文档：Discord 与 Telegram 频道插件通过各自 configure 命令配置机器人令牌，令牌保存到本地 ~/.claude/channels/<channel>/.env；也可在启动 Claude Code 前把对应令牌放入 shell 环境变量。条目记录令牌的本地配置位置与替代入口；令牌值不写入插件清单、会话记录或本体摘要，频道入站仍受发送者身份与会话边界约束。 |
+| doc_desktop_linux_apt_missing_package_diagnosis | apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界 | official-public-docs-derived | 官方 Desktop Linux 文档：E: Unable to locate package claude-desktop 表示 apt 未找到已添加仓库。诊断顺序：添加仓库后须先 sudo apt update；检查 /etc/apt/sources.list.d/claude-desktop.list 是否写入 deb 行；dpkg --print-architecture 须为 amd64 或 arm64，仓库不为其他架构发布包；再次 apt update 查看 downloads.claude.ai 相关网络或密钥错误。本边界只列官方诊断顺序，不绕过签名校验或私有仓库配置。 |
+| doc_desktop_linux_unmet_dependencies_diagnosis | apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb | official-public-docs-derived | 官方 Desktop Linux 文档：报 unmet dependencies / unsatisfied dependencies 时按命名依赖判断：libc6 (>=2.34) 表示发行版旧于包支持范围（Ubuntu 20.04 为 libc6 2.31），应升级到 Ubuntu 22.04+ 或 Debian 12+；缺失依赖以 :amd64 / :arm64 后缀显示不可安装，说明下载了与本机架构不符的 .deb，应按 dpkg --print-architecture 取匹配包，或改用 apt 仓库由其选择架构。 |
+| doc_desktop_linux_root_launch_sandbox_boundary | Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行 | official-public-docs-derived | 官方 Desktop Linux 文档：若 claude-desktop 以 root 启动并退出 “Running as root without --no-sandbox is not supported”，应改用普通用户登录后启动应用；官方路径不支持以 root 运行桌面应用。本边界记录运行身份要求，不提供关闭沙箱或以 root 绕过的步骤。 |
 
 ## 模型与托管服务
 
@@ -15397,6 +15400,10 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Live and Voice Agents browser runtime | ADK framework exposes this documented runtime capability. |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK RunConfig runtime behavior configuration | ADK framework exposes this documented runtime capability. |
 | ADK web interface browser development surface | 集成 | Google Agent Development Kit (ADK) | The ADK web development surface runs against the ADK framework. |
+| Linux 桌面应用离线 .deb 包池直装回退路径；apt 仓库不可用时按架构从 Packages 索引取最新包 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | manual .deb fallback from package pool; Packages-index lookup by architecture; no-length failure means unreachable index or no package for arch |
+| apt 报 Unable to locate package claude-desktop 的仓库注册、更新、架构与网络诊断边界 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | Unable-to-locate-package diagnosis: apt update after repo add, sources.list.d entry, amd64/arm64 arch, downloads.claude.ai network/key errors |
+| apt 未满足依赖诊断：libc6 版本过旧对应发行版过旧；架构后缀不符对应错架构 .deb | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | unmet-dependencies diagnosis: libc6 >=2.34 means OS too old; :arch suffix mismatch means wrong-architecture .deb |
+| Linux 桌面应用禁止 root 启动：无 --no-sandbox 时退出，须以普通用户运行 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | desktop app must launch as a regular user; root launch exits with no-sandbox message; no sandbox-disable bypass recorded |
 
 ## 边界规则
 
