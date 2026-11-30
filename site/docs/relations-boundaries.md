@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5377** 个实例、**11006** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5384** 个实例、**11029** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -74,6 +74,7 @@
 | product_openagentpack | OpenAgentPack Managed-Agent IaC Control Plane (`agents` CLI / SDK) | apache-2.0-open-source-repository-verify-license | Official Model Studio open-source control plane for managed AI agents: one `agents.yaml` or directory project declares model, instructions, tools, skills, environment, files and credential references; the CLI runs validate → plan → apply, supports drift recovery and provider portability, and includes a TypeScript SDK. Bailian is one documented provider alongside other supported providers. |
 | product_openagentkit | OpenAgentKit Managed-Agent Application Delivery Kit | apache-2.0-open-source-repository-verify-license | Official Model Studio delivery kit for Managed Agent applications: self-hosted plaza web/H5 experience, admin console, Kit Server, reusable chat UI components, session runtime, React hooks and development skills. It exposes streaming messages, history, attachments, tool approvals, multi-agent cards, files and usage/quota management. |
 | product_openwork | OpenWork Local-First ModelStudio Agent Desktop Application | apache-2.0-open-source-repository-verify-license | Official ModelStudio local-first desktop application for AI agent workflows: multi-session management, local project workspaces, agent conversation and tool-call visibility, code execution and debugging, file/artifact preview, MCP and external tool connections, reusable skills, automated workflows and permission-mode controls for macOS, Windows and Linux. |
+| product_agentteams | AgentTeams Collaborative Multi-Agent Runtime Platform | apache-2.0-open-source-repository-verify-license | AgentTeams is an open-source collaborative multi-agent runtime platform. Its Manager-Workers architecture keeps multiple Agents in a controlled, auditable Matrix room with human visibility and intervention; it orchestrates separate Agent containers rather than implementing the underlying Agent logic itself. |
 
 ## 代理 SDK
 
@@ -3191,6 +3192,7 @@
 | model_qwen_agentworld_open_weights | Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model | open-weight-apache-2.0 | Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。 |
 | model_qwen_deep_research | Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。 |
 | model_openai_sora_video | OpenAI Sora 2 Video Generation Model Service（sora-2 / sora-2-pro，已停用） | proprietary-cloud-model-service | Sora 2 视频生成模型族覆盖提示词生视频、参考图引导、视频续接与定向编辑；公开模型变体为 sora-2 与 sora-2-pro。官方帮助中心记录 Sora Web/App 体验于 2026-04-26 停用，Sora API 于 2026-09-24 停用；该条目作为已停用历史生态记录，不代表当前可调用服务。 |
+| model_piccolo_decision_family | AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | open-weight-apache-2.0-verify-per-model-card | Piccolo is the AgentScope open-weight decision model family. Given a state, question and candidate options, the model returns structured decisions and candidate probabilities for tool review, context retention, data workflows and interactive environments. Foundation and VL checkpoints cover 4B, 9B and 27B sizes; README cards identify Qwen3.5 base models and Apache-2.0 distribution on Hugging Face and ModelScope. |
 
 ## 仓库/分发制品
 
@@ -3313,6 +3315,9 @@
 | repo_openai_developers_cursor | openai/openai-developers-for-cursor 官方 Cursor 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Cursor 插件的源码、插件清单、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录团队市场导入、安装验证与公开文档 MCP 使用方式。 |
 | repo_openai_developers_claude | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 OpenAI Developers Claude Code 插件的市场清单、plugin 元数据、MCP 配置、技能目录、测试与 Apache-2.0 LICENSE；README 记录 marketplace 添加、仓库安装、命令行安装与文档 MCP 使用方式。 |
 | repo_openai_codex_plugin_cc | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | apache-2.0-verify-repository-license | 该官方仓库承载 Codex for Claude Code 插件的 TypeScript/JavaScript 源码、Codex app server 类型生成、测试、命令/子代理/hook 配置与 Apache-2.0 LICENSE；README 记录安装、审查命令、委托救援、会话迁移、后台任务管理与本地 Codex 配置复用规则。 |
+| repo_piccolo_github | agentscope-ai/Piccolo Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Piccolo decision-model family, including model guide, decision playground references, foundation/VL checkpoint metadata and local-run workflow examples. |
+| repo_agentteams_github | agentscope-ai/AgentTeams Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for AgentTeams, covering team delivery workflows, Manager/Worker recovery, task-room archival, approval controls, runtime diagnostics, dashboard coordination and the documented worker runtime integrations. |
+| repo_modelstudio_skills_github | modelstudioai/skills Official GitHub Repository | apache-2.0-open-source-repository-verify-license | Official source repository for the Model Studio verified Agent Skills collection, including optional CLI-linked extension skills and curated third-party workflow packs grouped by development, design, documentation, video production and testing use cases. |
 
 ## Channel
 
@@ -4377,6 +4382,7 @@
 | skill_dataviz_command | /dataviz bundled chart and dashboard design skill | official-doc-derived | 官方命令参考：/dataviz 为图表、图形和仪表盘提供设计指导；Claude 选择图表形式、按角色分配颜色，并用捆绑脚本校验调色板的色盲安全性与对比度，再应用标记、交互和可访问性规则；使用可被品牌替换的中性占位调色板。 |
 | skill_agentscope_skills | AgentScope Skills Official Skill Pack Collection | apache-2.0-open-source-repository-verify-license | agentscope-skills 是 AgentScope 生态与 QwenPaw 应用的官方 Skill 包集合，可安装到 Claude Code、Cursor 等兼容编码助手；现有 AgentScope 库 Skill 与 nano-memory 持久记忆工作流，为代理提供 API、设计模式、示例和最佳实践上下文。 |
 | skill_gemini_api_skills | Gemini API official Skill pack collection | apache-2.0-open-source-repository-verify-license | Collection of official public skill packs for Gemini API, SDK and model/agent interactions. The repository README groups skills for API application development, shell-based Gemini API CLI use, bidirectional Live API applications and Omni Flash video generation; the corresponding source repository carries the Apache-2.0 license record. |
+| skill_modelstudio_skills | Model Studio Official Agent Skills Collection | apache-2.0-open-source-repository-verify-license | The Model Studio skills repository is the official curated and verified Agent Skills collection for Alibaba Cloud Model Studio (DashScope). The core bailian-cli skill remains in the modelstudioai/cli repository; this repository supplies optional first-party extensions and curated third-party skills covering creation, development, design, documentation and testing workflows for compatible AI agents. |
 
 ## Surface
 
@@ -15915,6 +15921,29 @@
 | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | documented_by | openai/openai-developers-for-claude 官方 Claude Code 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
 | class:Plugin | 归类为 | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | TBox class:Plugin membership. |
 | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | documented_by | openai/codex-plugin-cc 官方 Claude Code Codex 插件仓库 | 插件包由其官方源码仓库 README、清单与 LICENSE 说明。 |
+| ModelService | 归类为 | AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | TBox classification edge |
+| RepositoryArtifact | 归类为 | agentscope-ai/Piccolo Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | Alibaba Model Studio / AgentScope ecosystem official product entry. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/Piccolo Official GitHub Repository | Alibaba Model Studio / AgentScope official source repository. |
+| AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | documented_by | agentscope-ai/Piccolo Official GitHub Repository | Product or skill entry is documented by its official source repository. |
+| agentscope-ai/Piccolo Official GitHub Repository | documented_by | AgentScope Piccolo Open-Weight Decision Model Family (4B / 9B / 27B and VL checkpoints) | Repository documentation supports the official product or skill entry. |
+| Product | 归类为 | AgentTeams Collaborative Multi-Agent Runtime Platform | TBox classification edge |
+| RepositoryArtifact | 归类为 | agentscope-ai/AgentTeams Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | AgentTeams Collaborative Multi-Agent Runtime Platform | Alibaba Model Studio / AgentScope ecosystem official product entry. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/AgentTeams Official GitHub Repository | Alibaba Model Studio / AgentScope official source repository. |
+| AgentTeams Collaborative Multi-Agent Runtime Platform | documented_by | agentscope-ai/AgentTeams Official GitHub Repository | Product or skill entry is documented by its official source repository. |
+| agentscope-ai/AgentTeams Official GitHub Repository | documented_by | AgentTeams Collaborative Multi-Agent Runtime Platform | Repository documentation supports the official product or skill entry. |
+| Skill | 归类为 | Model Studio Official Agent Skills Collection | TBox classification edge |
+| RepositoryArtifact | 归类为 | modelstudioai/skills Official GitHub Repository | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Official Agent Skills Collection | Alibaba Model Studio / AgentScope ecosystem official product entry. |
+| Alibaba Cloud Model Studio · Qwen | 提供 | modelstudioai/skills Official GitHub Repository | Alibaba Model Studio / AgentScope official source repository. |
+| Model Studio Official Agent Skills Collection | documented_by | modelstudioai/skills Official GitHub Repository | Product or skill entry is documented by its official source repository. |
+| modelstudioai/skills Official GitHub Repository | documented_by | Model Studio Official Agent Skills Collection | Repository documentation supports the official product or skill entry. |
+| IntegrationArtifact | 归类为 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | TBox classification edge |
+| Alibaba Cloud Model Studio · Qwen | 提供 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | DashScope official router configuration integration package. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 集成 | DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`) | Model Studio platform connects through the documented DashScope router configuration package. |
+| agentscope-ai/Piccolo Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) | Piccolo repository supports AgentScope-based agent workflows. |
+| modelstudioai/skills Official GitHub Repository | 集成 | Alibaba Cloud Model Studio (Bailian) Managed Platform | Skill pack repository integrates with the Model Studio platform and Bailian CLI. |
 
 ## 边界规则
 
