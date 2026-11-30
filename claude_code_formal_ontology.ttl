@@ -2468,6 +2468,35 @@ cc:doc_approvals_github_status_check_source_boundary a cc:CIIntegration ;
         cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-setup" .
 
+cc:doc_approvals_policy_rule_key_semantics a cc:CIIntegration ;
+    rdfs:label "Approvals policy rule keys: paths, if, verdict, override, advisory, reuse, findings, locals and use semantics" ;
+    rdfs:comment "Official .claude/approvals.yml reference: each rule matches changed files through paths and an optional if condition; verdict states Claude's action (approves, comments, blocks) and the required seats; override lists condition-scoped replacement verdicts read top-down, first true applied; advisory lists classifiers that run and decide nothing and are still billed; reuse keeps earlier approvals or classifier answers after a push that changes the diff; findings names who may close a classifier finding thread; locals names reusable values and use copies maps into a rule. Keys and fixed values are lower case; an unknown key refuses the file. This entry records public YAML reference semantics, not internal policy evaluation implementation." ;
+    cc:attribute_boundary "Modeled as public configuration reference; seat and finding lists still resolve through the documented people-list boundary." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_rule_keys "['paths', 'if', 'verdict', 'override', 'advisory', 'reuse', 'findings', 'locals', 'use']" ;
+    cc:attribute_topic "approvals-policy-rule-key-semantics" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "Per-rule verdicts produced by these keys feed the existing strictest-verdict combination boundary.",
+        "Verdict seats and findings resolution lists resolve through the documented humans, bots, teams and machine-user people-list rules." ;
+    cc:note_integrates_with "Rule-key semantics describe the fields read from the existing .claude/approvals.yml policy artifact." ;
+    cc:rel_constrained_by cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_approvals_strictest_verdict_selection ;
+    cc:rel_integrates_with cc:doc_claude_approvals_policy_file ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
+cc:doc_approvals_policy_scope_timing_subdirectory_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals policy scope and timing: nearest enforcing subdirectory policy, nested inherit, default-branch rules and merge-effective evaluation" ;
+    rdfs:comment "Official Approvals policy reference: the root policy may be .claude/approvals.yml or .claude/approvals.yaml and is read from the default branch. While a policy-file change sits in an open pull request, its changed rules do not apply; default-branch rules decide that pull request. After merge, new pull requests receive the new rules and open pull requests apply them at the next evaluation; the earlier copy may remain readable for a few more minutes, and @claude approvals rerun evaluates an open pull request immediately. For each changed file, Approvals walks up to the nearest enforcing policy file that covers it; nested:inherit rules from higher policy files still count; subdirectory paths start at that directory, and each policy file keeps its own mode." ;
+    cc:attribute_boundary "Policy file selection and evaluation timing precedes strictest-verdict combination; this entry records public precedence and timing, not server-side rule execution internals." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "approvals-policy-scope-timing-subdirectory-boundary" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "The nearest enforcing policy file and applicable rules are selected before verdicts are combined into one pull-request verdict." ;
+    cc:note_integrates_with "Scope, subdirectory precedence and effective timing attach to the existing policy-file artifact." ;
+    cc:rel_constrained_by cc:doc_approvals_strictest_verdict_selection ;
+    cc:rel_integrates_with cc:doc_claude_approvals_policy_file ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
 cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries a cc:CIIntegration ;
     rdfs:label "Approvals public beta: Team/Enterprise availability and ZDR/HIPAA/CMEK/FERPA exclusions" ;
     rdfs:comment "Approvals 作为 Claude Ship 的一部分，面向 Team 与 Enterprise 组织公开测试；启用 Zero Data Retention、HIPAA 配置、CMEK 时不可用，FERPA 或 Access Transparency 设置下不能启动。" ;
@@ -35500,6 +35529,18 @@ cc:cap_openai_agent_cloning a cc:Capability ;
     cc:rel_integrates_with cc:cap_openai_handoffs ;
     cc:source "https://openai.github.io/openai-agents-python/agents/" .
 
+cc:cap_openai_agents_agent_definition a cc:Capability ;
+    rdfs:label "Agents SDK · Agent 定义配置（指令、工具、模型与运行属性）" ;
+    rdfs:comment "Agent 是携带指令、工具与可选运行行为的 LLM 配置单元；基础属性包括 name、instructions/prompt、handoff_description、handoffs、model、model_settings、temperature/top_p、tool_choice、tools、mcp_servers/mcp_config、input/output guardrails、output_type、hooks 与 tool_use_behavior；设置 output_type 时模型按结构化输出返回。SandboxAgent 在同一套概念之上增加 default_manifest、base_instructions、capabilities 与 run_as，用于工作区范围内的运行。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_region "international" ;
+    cc:attribute_surface "agent-definition" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_agents_model_settings ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/agents/" .
+
 cc:cap_openai_agents_as_tools a cc:Capability ;
     rdfs:label "Agents SDK · Agents as Tools（代理作为可调用工具）" ;
     rdfs:comment "除完整 Handoff 外，SDK 可把另一个代理暴露为普通可调用工具，在不接管整段对话与历史的情况下被主代理调用；该模式与 Function Tool 工具目录及多代理编排衔接。" ;
@@ -35605,6 +35646,20 @@ cc:cap_openai_agents_results a cc:Capability ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/results/" .
 
+cc:cap_openai_agents_run_config a cc:Capability ;
+    rdfs:label "Agents SDK · RunConfig 单次运行配置" ;
+    rdfs:comment "RunConfig 承载单次代理运行的配置：model、model_provider、model_settings、移交输入过滤器与历史映射、输入/输出护栏、追踪开关与追踪元数据、会话输入回调、模型输入过滤器、工具错误格式化器、会话设置、沙箱与工具执行配置，以及工具未找到与工具重名策略；RunOptions 另携带 context、max_turns、hooks 与 run_config。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_companion_object "RunOptions" ;
+    cc:attribute_object "RunConfig" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_agents_model_settings ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/ref/run_config/",
+        "https://openai.github.io/openai-agents-python/running_agents/" .
+
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
     rdfs:comment "Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。" ;
@@ -35622,6 +35677,19 @@ cc:cap_openai_agents_testing a cc:Capability ;
     cc:attribute_tested_workflows "['Agent', 'Sandbox', 'Realtime', 'Voice']" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/testing/" .
+
+cc:cap_openai_agents_tool_context a cc:Capability ;
+    rdfs:label "Agents SDK · ToolContext 工具调用上下文" ;
+    rdfs:comment "函数工具调用接收 ToolContext，承载 run_config、tool_name、tool_arguments、tool_call_id、tool_call、tool_namespace、agent、qualified_tool_name、context、usage 与 tool_input；对象提供工具审批、拒绝辅助方法以及审批状态查询。该上下文用于向工具函数、回调与钩子传递依赖和运行信息，不作为模型可见输入。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_object "ToolContext" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_openai_function_tools ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/agents/",
+        "https://openai.github.io/openai-agents-python/ref/tool_context/" .
 
 cc:cap_openai_agents_usage_metrics a cc:Capability ;
     rdfs:label "Agents SDK · Token 用量与成本计量" ;
@@ -36295,12 +36363,6 @@ cc:doc_approvals_observe_mode_policy_preview_and_billing a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_approvals_policy_size_count_and_pr_limits ;
     cc:source "https://code.claude.com/docs/en/approvals" .
 
-cc:doc_approvals_people_list_bot_machine_user_boundary a cc:PermissionBoundary ;
-    rdfs:label "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count" ;
-    rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
-
 cc:doc_approvals_policy_merge_access_and_owner_disable_boundary a cc:PermissionBoundary ;
     rdfs:label "Approvals policy-file merge access turns policy on; Organization Owner can turn it off" ;
     rdfs:comment "满足前置条件后，能把策略文件合入默认分支的人可开启 Approvals；Claude 组织 Owner 可关闭 Approvals。" ;
@@ -36346,12 +36408,6 @@ cc:doc_approvals_rule_files_removed a cc:PermissionBoundary ;
     cc:attribute_origin "official-public-docs" ;
     cc:attribute_predicate "rule/files_removed" ;
     cc:attribute_topic "approvals-rule-files-predicate" ;
-    cc:licenseStatus "official-public-document" ;
-    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
-
-cc:doc_approvals_strictest_verdict_selection a cc:CIIntegration ;
-    rdfs:label "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled" ;
-    rdfs:comment "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if." ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
@@ -36567,30 +36623,6 @@ cc:doc_claude_access_git_state a cc:Capability ;
     cc:attribute_access_scope "project files, terminal commands, Git state, instructions, Auto Memory, configured MCP/skills/subagents/Chrome extension" ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/how-claude-code-works" .
-
-cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
-    rdfs:label "`.claude/approvals.yml` 审批策略文件" ;
-    rdfs:comment "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_claude_approvals_policy_file" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "",
-        "策略文件启动的模型运行受支出限额范围约束",
-        "策略文件的关闭路径受仓库、组织与全局范围约束" ;
-    cc:note_depends_on "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_approvals_disable_scope_boundary,
-        cc:doc_approvals_people_list_bot_machine_user_boundary,
-        cc:doc_approvals_policy_size_count_and_pr_limits,
-        cc:doc_approvals_policy_spend_limit_boundary ;
-    cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
-        cc:doc_claude_approvals_check ;
-    cc:rel_exposes cc:doc_approvals_rule_files_added,
-        cc:doc_approvals_rule_files_changed,
-        cc:doc_approvals_rule_files_removed ;
-    cc:rel_integrates_with cc:doc_approvals_earlier_approval_reuse_after_push ;
-    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
 cc:doc_claude_code_interface_list a cc:Surface ;
     rdfs:label "Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD" ;
@@ -45300,6 +45332,12 @@ cc:doc_agent_view_state_storage_files a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:cli_cmd_daemon_status ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
 
+cc:doc_approvals_people_list_bot_machine_user_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals people list: humans, bots, teams, accounts and machine-user rules; only write-access accounts count" ;
+    rdfs:comment "A people list names accounts admitted to seats or findings. Only repository write-access accounts count; humans includes people and script/agent-driven machine users, but the Claude cloud-commit account does not; bots cover bots and GitHub Apps. A bot fills a seat only in an admitting list on a bot-opened pull request whose latest commit it pushed. Teams, logins, bot: accounts, pr/authors, pr/opened_by and ! exclusions have their own documented matching rules." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
 cc:doc_artifact_viewer_editor_role_and_conflict_republish a cc:PermissionBoundary ;
     rdfs:label "Artifact viewer versus editor role; stale-copy republish refusal and newer-version merge" ;
     rdfs:comment "Official Artifacts documentation: shared recipients are viewers by default and see published versions without editing. Team and Enterprise shares may promote a person to editor; an editor updates via URL or /artifacts attachment. If Claude holds an older copy when an editor publishes, that stale publish is refused and changes merge onto the newer version." ;
@@ -47583,6 +47621,17 @@ cc:api_openai_responses a cc:APISurface ;
         "https://openai.github.io/openai-agents-python/",
         "https://platform.openai.com/docs/api-reference/responses" .
 
+cc:cap_openai_agents_model_settings a cc:Capability ;
+    rdfs:label "Agents SDK · ModelSettings 模型调用参数" ;
+    rdfs:comment "ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。" ;
+    cc:attribute_belongs_to "OpenAI Agents SDK" ;
+    cc:attribute_object "ModelSettings" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/models/",
+        "https://openai.github.io/openai-agents-python/ref/model_settings/" .
+
 cc:cap_openai_agents_run_execution a cc:Capability ;
     rdfs:label "Agents SDK · Runner 执行编排（同步 / 异步 / 批量、取消与错误处理）" ;
     rdfs:comment "Runner 支持同步、异步与批量方式执行代理运行；运行可被取消，并配套错误处理与恢复路径；执行输出与回放项由 Results 对象承载。" ;
@@ -47725,6 +47774,12 @@ cc:doc_approvals_policy_size_count_and_pr_limits a cc:CIIntegration ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
+cc:doc_approvals_strictest_verdict_selection a cc:CIIntegration ;
+    rdfs:label "Approvals strictest-verdict combination: blocks > comments > approves; every applicable seat must be filled" ;
+    rdfs:comment "For one changed file, applicable rules produce verdicts; Approvals selects the strictest applicable verdict across all changed files. blocks outranks comments, comments outrank approves, and each applicable rule's seats must be filled. A rule matches paths, applies when enforce and if is true or absent, and covers a file when enforce with a verdict regardless of if." ;
+    cc:licenseStatus "official-public-document" ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
+
 cc:doc_cache_disable_model_alias_environment_variables a cc:Capability ;
     rdfs:label "Disable prompt caching by model alias environment variables" ;
     rdfs:comment "DISABLE_PROMPT_CACHING 系列变量可关闭全部或按 Haiku/Sonnet/Opus/Fable 默认模型关闭缓存；别名解析到的模型与手动固定模型 ID 的覆盖范围存在文档边界。" ;
@@ -47743,6 +47798,30 @@ cc:doc_channel_inbound_sender_identity_gate a cc:SecurityBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_inbound_sender_gate ;
     cc:source "https://code.claude.com/docs/en/channels-reference" .
+
+cc:doc_claude_approvals_policy_file a cc:RepositoryArtifact ;
+    rdfs:label "`.claude/approvals.yml` 审批策略文件" ;
+    rdfs:comment "仓库内 `.claude/approvals.yml` 按路径规则定义审批座位数、Claude 可否审批以及是否咨询 Code Review；策略文件是 Approvals 检查读取的可追溯配置制品。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_claude_approvals_policy_file" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "",
+        "策略文件启动的模型运行受支出限额范围约束",
+        "策略文件的关闭路径受仓库、组织与全局范围约束" ;
+    cc:note_depends_on "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_approvals_disable_scope_boundary,
+        cc:doc_approvals_people_list_bot_machine_user_boundary,
+        cc:doc_approvals_policy_size_count_and_pr_limits,
+        cc:doc_approvals_policy_spend_limit_boundary ;
+    cc:rel_depends_on cc:doc_approvals_author_seat_exclusion_rule,
+        cc:doc_claude_approvals_check ;
+    cc:rel_exposes cc:doc_approvals_rule_files_added,
+        cc:doc_approvals_rule_files_changed,
+        cc:doc_approvals_rule_files_removed ;
+    cc:rel_integrates_with cc:doc_approvals_earlier_approval_reuse_after_push ;
+    cc:source "https://code.claude.com/docs/en/approvals-policy.md" .
 
 cc:doc_cloud_session_per_task_session_and_branch a cc:Session ;
     rdfs:label "Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up" ;
@@ -48452,6 +48531,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:repo_openai_cookbook ;
     cc:rel_exposes cc:agent_sdk_openai_runner,
         cc:cap_openai_agent_cloning,
+        cc:cap_openai_agents_agent_definition,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
         cc:cap_openai_agents_error_handlers,
@@ -48459,11 +48539,14 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_agents_lifecycle_hooks,
         cc:cap_openai_agents_model_input_filter,
         cc:cap_openai_agents_model_provider,
+        cc:cap_openai_agents_model_settings,
         cc:cap_openai_agents_repl,
         cc:cap_openai_agents_results,
+        cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
+        cc:cap_openai_agents_tool_context,
         cc:cap_openai_agents_usage_metrics,
         cc:cap_openai_agents_visualization,
         cc:cap_openai_function_calling,
@@ -48886,13 +48969,6 @@ cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai",
         "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" .
-
-cc:cap_openai_function_tools a cc:Tool ;
-    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
-    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:licenseStatus "open-source-sdk-documented-capability" ;
-    cc:source "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:cap_openai_sessions a cc:Session ;
     rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
@@ -49657,6 +49733,13 @@ cc:cap_openai_function_calling a cc:Capability ;
     cc:attribute_mechanism "JSON Schema function tools" ;
     cc:licenseStatus "proprietary-cloud-model-capability" ;
     cc:source "https://platform.openai.com/docs/guides/function-calling" .
+
+cc:cap_openai_function_tools a cc:Tool ;
+    rdfs:label "Agents SDK · Function Tools（函数工具与 Schema 校验）" ;
+    rdfs:comment "Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:source "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:cap_openai_handoffs a cc:Capability ;
     rdfs:label "Agents SDK · Handoffs（代理任务委派）" ;
@@ -52835,6 +52918,7 @@ cc:CIIntegration a owl:Class ;
         cc:doc_approvals_finding_severity_classifier_input,
         cc:doc_approvals_github_status_check_source_boundary,
         cc:doc_approvals_observe_mode_policy_preview_and_billing,
+        cc:doc_approvals_policy_rule_key_semantics,
         cc:doc_approvals_policy_size_count_and_pr_limits,
         cc:doc_approvals_public_beta_subscription_and_exclusion_boundaries,
         cc:doc_approvals_strictest_verdict_selection,
@@ -53986,6 +54070,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_approvals_github_rules_interaction,
         cc:doc_approvals_people_list_bot_machine_user_boundary,
         cc:doc_approvals_policy_merge_access_and_owner_disable_boundary,
+        cc:doc_approvals_policy_scope_timing_subdirectory_boundary,
         cc:doc_approvals_policy_spend_limit_boundary,
         cc:doc_approvals_rule_files_added,
         cc:doc_approvals_rule_files_changed,
@@ -55488,6 +55573,7 @@ cc:Capability a owl:Class ;
         cc:cap_narrow_list_row_ellipsis_wrap,
         cc:cap_nonstreaming_timeout_retries,
         cc:cap_openai_agent_cloning,
+        cc:cap_openai_agents_agent_definition,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
         cc:cap_openai_agents_error_handlers,
@@ -55495,11 +55581,14 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agents_lifecycle_hooks,
         cc:cap_openai_agents_model_input_filter,
         cc:cap_openai_agents_model_provider,
+        cc:cap_openai_agents_model_settings,
         cc:cap_openai_agents_repl,
         cc:cap_openai_agents_results,
+        cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
+        cc:cap_openai_agents_tool_context,
         cc:cap_openai_agents_usage_metrics,
         cc:cap_openai_agents_visualization,
         cc:cap_openai_function_calling,
