@@ -5381,6 +5381,8 @@
 | repo_openai_auth_javascript | 仓库与分发制品 | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
 | cmd_insights_usage_pattern_report | 能力项 | /insights usage-pattern HTML report | official-document-derived-entry | /insights analyzes up to 200 previously unseen local sessions and writes an HTML report covering projects, friction points and effective Claude Code usage suggestions. The latest report is saved to ~/.claude/usage-data/report.html with timestamped copies; retention follows cleanupPeriodDays, default 30 days. Analysis uses the same provider and account as regular sessions and counts against plan or API usage. |
 | repo_agentscope_samples_github | 仓库与分发制品 | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
+| product_gemini_api_cli | 产品形态 | Gemini API CLI (`gemini-api`) | official-open-source-repository-verify-apache-2-0 | Stateless official CLI binary for shell-access coding agents, assistant tools and scripts. It exposes Gemini text/reasoning models, multimodal file analysis, image/audio/music/video generation and managed-agent runs through standard shell commands, with dry-run request validation, structured JSON/TOON output and background managed-agent interaction IDs. Each invocation runs independently; the calling agent supplies context. This API helper CLI is distinct from the interactive Gemini CLI coding agent. |
+| repo_gemini_api_cli_github | 仓库与分发制品 | google-gemini/gemini-api-cli official GitHub repository | official-open-source-repository-verify-apache-2-0 | Official public source repository for the Gemini API CLI. It carries the CLI source, README documentation and issue tracker; the root LICENSE file identifies Apache-2.0. Model service terms and API-key access remain separate from this repository license. |
 
 ## 3. 关系表：组件如何连通
 
@@ -16311,6 +16313,11 @@
 | /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
 | Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-samples Official GitHub Repository |  |
 | agentscope-ai/agentscope-samples Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| class:Product | 归类为 | Gemini API CLI (`gemini-api`) | TBox class membership; official public Gemini API CLI README and GitHub repository. |
+| class:RepositoryArtifact | 归类为 | google-gemini/gemini-api-cli official GitHub repository | TBox class membership; official public source repository artifact. |
+| Google AI / Gemini | 提供 | Gemini API CLI (`gemini-api`) | Google provides the official Gemini API CLI product surface. |
+| Gemini API CLI (`gemini-api`) | 捆绑 | google-gemini/gemini-api-cli official GitHub repository | The CLI product corresponds to its official open-source source repository artifact. |
+| Gemini API CLI (`gemini-api`) | 集成 | Google Gemini Model Service | The CLI calls the Gemini model service and managed-agent capabilities on behalf of the calling shell agent. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

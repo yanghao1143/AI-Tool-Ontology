@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5338** 个实例、**10925** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5340** 个实例、**10930** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -70,6 +70,7 @@
 | product_openai_agent_builder | OpenAI Agent Builder（可视化代理工作流编排画布） | organization-agent-platform-entry-verify-terms | Agent Builder 是 OpenAI 平台上的可视化画布，用于组装、调试和导出多步骤代理工作流。用户可从模板起步，拖放代理、工具与控制流节点，配置类型化输入输出，并使用实时数据预览运行；工作流发布后成为带版本的对象，可交由 ChatKit 嵌入站点，或下载 Agents SDK 代码自行部署。 |
 | product_openai_codex_security | OpenAI Codex Security 漏洞扫描与修复产品（CLI / TypeScript SDK / 自动化工作流） | mixed-product-verify-official-terms | Codex Security 用于发现、调查并修复代码漏洞：可在 Codex 会话中使用安全工作流，也可通过 @openai/codex-security CLI、TypeScript SDK 和自动化/GitHub Action 扫描仓库、选定路径或 Git 变更，校验候选发现、生成补丁并验证修复。 |
 | product_qwenpaw | QwenPaw Personal AI Assistant (AgentScope) | apache-2.0-open-source-repository-verify-license | QwenPaw（Qwen Personal Agent Workstation）是 AgentScope 团队发布的开源个人助理产品，可在本地或云端部署；提供多渠道对话、多智能体协作、按代理隔离的记忆与技能、插件/MCP 扩展、定时任务和本地运行时，官方说明其基于 AgentScope、AgentScope Runtime 与 ReMe 构建。 |
+| product_gemini_api_cli | Gemini API CLI (`gemini-api`) | official-open-source-repository-verify-apache-2-0 | Stateless official CLI binary for shell-access coding agents, assistant tools and scripts. It exposes Gemini text/reasoning models, multimodal file analysis, image/audio/music/video generation and managed-agent runs through standard shell commands, with dry-run request validation, structured JSON/TOON output and background managed-agent interaction IDs. Each invocation runs independently; the calling agent supplies context. This API helper CLI is distinct from the interactive Gemini CLI coding agent. |
 
 ## 代理 SDK
 
@@ -3286,6 +3287,7 @@
 | repo_antigravity_sdk_python | google-antigravity/antigravity-sdk-python official GitHub repository | official-open-source-repository-verify-apache-2-0 | Antigravity Python SDK 的官方源码仓库，承载代理循环、工具调用、声明式策略、生命周期钩子、程序化子代理与示例代码；README 说明 SDK 依赖平台 wheel 内发布的编译运行时，仅克隆仓库不足以直接运行。仓库根目录 LICENSE 为 Apache-2.0。 |
 | repo_openai_auth_javascript | openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库 | apache-2.0-verify-repository-license | openai/auth-javascript 是 Sign in with ChatGPT JavaScript、TypeScript 与 React 认证 SDK 的官方 monorepo，承载 core 与 react 包、Auth.js 和浏览器示例、接入文档及 Apache-2.0 LICENSE。 |
 | repo_agentscope_samples_github | agentscope-ai/agentscope-samples Official GitHub Repository | apache-2.0-open-source-repository-verify-license | AgentScope 官方 Python 示例仓库，汇集命令行工具、浏览器使用、聊天机器人、多智能体对话/辩论、深度研究与全栈 Runtime 等可运行示例；作为 AgentScope 框架的示例制品记录，不声明为独立 SDK、模型权重发布或托管服务。 |
+| repo_gemini_api_cli_github | google-gemini/gemini-api-cli official GitHub repository | official-open-source-repository-verify-apache-2-0 | Official public source repository for the Gemini API CLI. It carries the CLI source, README documentation and issue tracker; the root LICENSE file identifies Apache-2.0. Model service terms and API-key access remain separate from this repository license. |
 
 ## Channel
 
@@ -15797,6 +15799,11 @@
 | /insights usage-pattern HTML report | 集成 | 成本管理：/usage 会话 token 与提示缓存统计、计划用量分解、修复建议快捷项、用量额度支出与组织级成本管理 | /insights report is part of the official usage and cost-management documentation workflow. |
 | Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/agentscope-samples Official GitHub Repository |  |
 | agentscope-ai/agentscope-samples Official GitHub Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| class:Product | 归类为 | Gemini API CLI (`gemini-api`) | TBox class membership; official public Gemini API CLI README and GitHub repository. |
+| class:RepositoryArtifact | 归类为 | google-gemini/gemini-api-cli official GitHub repository | TBox class membership; official public source repository artifact. |
+| Google AI / Gemini | 提供 | Gemini API CLI (`gemini-api`) | Google provides the official Gemini API CLI product surface. |
+| Gemini API CLI (`gemini-api`) | 捆绑 | google-gemini/gemini-api-cli official GitHub repository | The CLI product corresponds to its official open-source source repository artifact. |
+| Gemini API CLI (`gemini-api`) | 集成 | Google Gemini Model Service | The CLI calls the Gemini model service and managed-agent capabilities on behalf of the calling shell agent. |
 
 ## 边界规则
 
