@@ -5640,6 +5640,7 @@
 | doc_mod_api_ui_open | 能力项 | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | official-public-docs-entry | Mods 参考页：`$.ui.open` 打开 Mod 面板；面板内容为树形结构，行数受 rows 字段上限约束，超出后面板整体滚动。生命周期等待语义（wait）由既有 changelog 选项节点承载。 |
 | doc_mod_api_ui_toast | 能力项 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | official-public-docs-entry | Mods 参考页：`$.ui.toast` 在通知栏展示单行提示，默认 4 秒，可用 timeoutMs 覆盖；经典渲染器中更新的 toast 可替换正在展示或排队的旧 toast。place/key/priority 选项由既有 changelog 节点承载。 |
 | doc_mod_api_ui_view | 能力项 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | official-public-docs-entry | 官方 Mods 参考页：`$.ui.view({ agentId })` 显示某 agent 的会话转录，`$.ui.view({})` 切回主对话；调用可来自命令或按钮；定时器发起的调用 resolve 为 `{ deny: 'not person-initiated' }`。该方法自 Claude Code v2.1.300 起可用。仅记录公开方法与调用边界，不收录内部实现。 |
+| doc_mod_api_clock_now | 能力项 | Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | official-public-docs-entry | 官方 Mods API 参考页：`await $.clock.now()` 返回当前时间的毫秒值；与 $.clock.every / $.clock.after 同属 $.clock 定时器命名空间。仅记录公开方法签名与用途边界，不收录内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17059,6 +17060,8 @@
 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | TBox Capability classification |
 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | TBox Capability classification |
+| Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
