@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5707</strong> 个实例、<strong>11620</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5724</strong> 个实例、<strong>11653</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17835,6 +17835,108 @@
 <td>Mods API <code>$.config.list</code>：列举当前 Mod 可读写的 /config 配置项清单</td>
 <td>official-public-docs-entry</td>
 <td>官方 Mods reference 方法表 <code>$.config</code> 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_namespace</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods 类型声明中的 <code>$.vcs</code> 命名空间：按会话所在文件夹查询版本控制工作副本；实验性标记为 may change。无磁盘的会话中每次调用拒绝；不收录内部 Git worktree 命令实现细节。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_detect</td>
+<td>Mods API <code>$.vcs.detect</code>：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.detect({ path })</code> 返回工作副本及其 revision；每次调用经其余 hooks 重新询问（跳过调用方自身 hook）；相对 path 位于工作目录下；会话文件位于另一台机器时拒绝。实验性 may change。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_diff</td>
+<td>Mods API <code>$.vcs.diff</code>：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.diff({ path, vcs, base })</code> 返回变更文件；detect 被拒绝处同样拒绝。实验性 may change；只记录公开签名与返回边界，不收录内部 diff 算法。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_isolate</td>
+<td>Mods API <code>$.vcs.isolate</code>：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.isolate({ name, from, for, base })</code>；引擎在 hooks 之下创建 Git worktree，同名再次请求返回同一副本；非 Git、工作区信任未接受、托管规则拒绝、Git 失败、名称被占用或形如代理名/首段以 <code>-</code> 开头时返回 <code>{ deny }</code>。实验性 may change。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_list</td>
+<td>Mods API <code>$.vcs.list</code>：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.list({ path })</code>；仅在工作区受信任后回答会话所在仓库的 Git worktree，其他目录为空；detect 被拒绝处同样拒绝。实验性 may change。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_status</td>
+<td>Mods API <code>$.vcs.status</code>：询问工作副本持有内容；对受信工作区之外目录返回 unknown</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.status({ path, name })</code>；读取整个副本、自顶层路径、不写文件；未发布提交按副本起点或 since 计算；托管规则拒绝对应 git status / fs.list 时回答 <code>{ unknown }</code>。实验性 may change。</td>
+</tr>
+<tr>
+<td>doc_mod_api_vcs_release</td>
+<td>Mods API <code>$.vcs.release</code>：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree</td>
+<td>official-public-docs-entry</td>
+<td><code>$.vcs.release({ path, name, vcs, isDiscard, reason })</code>；其他文件夹、正在使用、未 discard 且持有工作的副本返回 <code>{ kept }</code>；托管规则拒绝对应 worktree remove / branch -D 或 fs.list 时同样受限。实验性 may change。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ui_mount</td>
+<td>Mods API <code>$.ui.mount</code>：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄</td>
+<td>official-public-docs-entry</td>
+<td><code>$.ui.mount({ plugin, surface, ... })</code> 供测试工具在 terminal/desktop/vscode/mobile 表面挂载组件；返回句柄可 find 元素、press 按钮、type 输入；只驱动 Mod 的 hook 与组件树，不测试表面自身的 Ink/页面绘制。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ui_input</td>
+<td>Mods API <code>$.ui.input</code>：向挂载组件指定键的输入框写入文本（测试句柄操作）</td>
+<td>official-public-docs-entry</td>
+<td><code>ui.input({ key, text })</code> 在 <code>$.ui.mount</code> 返回的句柄上向指定输入框写入文本；属组件测试操作面，不面向运行时终端渲染。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ui_press</td>
+<td>Mods API <code>$.ui.press</code>：在挂载组件句柄上触发指定键按钮的 onPress</td>
+<td>official-public-docs-entry</td>
+<td><code>ui.press({ key })</code> 触发组件元素地址匹配按钮的 onPress；按压链参数作为 hook 参数传入。属测试句柄操作面。</td>
+</tr>
+<tr>
+<td>doc_mod_api_ui_cancel_notify</td>
+<td>Mods API <code>$.ui.cancelNotify</code>：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）</td>
+<td>official-public-docs-entry</td>
+<td><code>$.ui.cancelNotify(key)</code> 按通知 key 撤回；框架标注本插件来源并限定 key 作用域；须先 await <code>$.ui.notify</code>，通知发出前取消不撤回任何内容；返回是否确实交付了可取消句柄。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_info</td>
+<td>Mods API <code>$.session.info</code>：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules</td>
+<td>official-public-docs-entry</td>
+<td><code>$.session.info()</code> 在调用时刻返回 SessionInfo 快照；dataRules 无请求无等待读取，缺失或未知名称视为生效规则；busy 状态可由 <code>state.status</code> 判断。只记录公开字段与边界。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_machine</td>
+<td>Mods API <code>$.session.machine</code>：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时</td>
+<td>official-public-docs-entry</td>
+<td><code>$.session.machine()</code> 返回 uname 风格 sysname/release/machine 及 packageManagers、runtimes（npm/yarn/pnpm/bun/deno/node）；引擎内部读取、不启动程序；SessionInfo <code>isHosted</code> 为 true 时调用可拒绝。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_repo</td>
+<td>Mods API <code>$.session.repo</code>：返回会话所在仓库；目录不在仓库内时为 null</td>
+<td>official-public-docs-entry</td>
+<td><code>$.session.repo()</code> 返回仓库根与远端，根/远端与 <code>$.vcs.detect</code> 同源；可挂 hook 改写。目录不属于任何仓库时返回 null。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_version</td>
+<td>Mods API <code>$.session.version</code>：返回会话引擎版本、release base 与构建时间</td>
+<td>official-public-docs-entry</td>
+<td><code>$.session.version()</code> 返回完整 version、release base（如 2.1.280 或 dev 后缀）与 ISO builtAt；非发布构建 base 可能缺失，源码构建无时间戳时 builtAt 缺失；与引擎分析行携带的三值一致。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_id</td>
+<td>Mods API <code>$.session.id</code>：返回会话 ID，即 transcript 文件文件名</td>
+<td>official-public-docs-entry</td>
+<td><code>$.session.id()</code> 返回当前会话标识；与 transcript 文件文件名一致；仅记录公开 getter 用途，不展开内部 transcript 存储布局。</td>
+</tr>
+<tr>
+<td>doc_mod_api_prompt_paint</td>
+<td>Mods API <code>$.prompt.paint</code>：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）</td>
+<td>official-public-docs-entry</td>
+<td><code>$.prompt.paint({ text, decorations })</code> 只绘制装饰；hooks 可改写或返回 <code>{ deny }</code>；草稿文本已不含 text 或其他插件 hook 了读取时，返回的框 <code>isPainted: false</code>。不写入文本、光标与撤销历史。</td>
 </tr>
 </tbody>
 </table>
@@ -101788,6 +101890,204 @@
 <td>集成</td>
 <td>Claude Mods 插件深度行为修改机制</td>
 <td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.detect</code>：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.detect</code>：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.diff</code>：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.diff</code>：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.isolate</code>：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.isolate</code>：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.list</code>：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.list</code>：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.status</code>：询问工作副本持有内容；对受信工作区之外目录返回 unknown</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.status</code>：询问工作副本持有内容；对受信工作区之外目录返回 unknown</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.vcs.release</code>：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.vcs.release</code>：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree</td>
+<td>集成</td>
+<td>Mods API <code>$.vcs</code>：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.ui.mount</code>：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.ui.mount</code>：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.ui.input</code>：向挂载组件指定键的输入框写入文本（测试句柄操作）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.ui.input</code>：向挂载组件指定键的输入框写入文本（测试句柄操作）</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.ui.press</code>：在挂载组件句柄上触发指定键按钮的 onPress</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.ui.press</code>：在挂载组件句柄上触发指定键按钮的 onPress</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.ui.cancelNotify</code>：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.ui.cancelNotify</code>：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.info</code>：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.info</code>：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.machine</code>：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.machine</code>：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.repo</code>：返回会话所在仓库；目录不在仓库内时为 null</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.repo</code>：返回会话所在仓库；目录不在仓库内时为 null</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.version</code>：返回会话引擎版本、release base 与构建时间</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.version</code>：返回会话引擎版本、release base 与构建时间</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.id</code>：返回会话 ID，即 transcript 文件文件名</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.id</code>：返回会话 ID，即 transcript 文件文件名</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.prompt.paint</code>：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.prompt.paint</code>：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）</td>
+<td>集成</td>
+<td>Mods API <code>$.prompt</code>：提示文本命名空间（submit/read/fill/suggest/compose）</td>
+<td>official Mods type declaration; mounted to existing TBox group</td>
 </tr>
 </tbody>
 </table>

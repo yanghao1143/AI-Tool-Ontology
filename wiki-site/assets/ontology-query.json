@@ -82195,6 +82195,312 @@
         "gate": "v2.1.299"
       },
       "class": "HookEvent"
+    },
+    {
+      "id": "doc_mod_api_vcs_namespace",
+      "class": "Capability",
+      "label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods 类型声明中的 `$.vcs` 命名空间：按会话所在文件夹查询版本控制工作副本；实验性标记为 may change。无磁盘的会话中每次调用拒绝；不收录内部 Git worktree 命令实现细节。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_namespace",
+        "namespace": "$.vcs",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_detect",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.detect({ path })` 返回工作副本及其 revision；每次调用经其余 hooks 重新询问（跳过调用方自身 hook）；相对 path 位于工作目录下；会话文件位于另一台机器时拒绝。实验性 may change。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.detect",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_diff",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.diff`：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.diff({ path, vcs, base })` 返回变更文件；detect 被拒绝处同样拒绝。实验性 may change；只记录公开签名与返回边界，不收录内部 diff 算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.diff",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_isolate",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.isolate`：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.isolate({ name, from, for, base })`；引擎在 hooks 之下创建 Git worktree，同名再次请求返回同一副本；非 Git、工作区信任未接受、托管规则拒绝、Git 失败、名称被占用或形如代理名/首段以 `-` 开头时返回 `{ deny }`。实验性 may change。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.isolate",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_list",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.list`：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.list({ path })`；仅在工作区受信任后回答会话所在仓库的 Git worktree，其他目录为空；detect 被拒绝处同样拒绝。实验性 may change。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.list",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_status",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.status`：询问工作副本持有内容；对受信工作区之外目录返回 unknown",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.status({ path, name })`；读取整个副本、自顶层路径、不写文件；未发布提交按副本起点或 since 计算；托管规则拒绝对应 git status / fs.list 时回答 `{ unknown }`。实验性 may change。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.status",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_vcs_release",
+      "class": "Capability",
+      "label": "Mods API `$.vcs.release`：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.vcs.release({ path, name, vcs, isDiscard, reason })`；其他文件夹、正在使用、未 discard 且持有工作的副本返回 `{ kept }`；托管规则拒绝对应 worktree remove / branch -D 或 fs.list 时同样受限。实验性 may change。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.vcs.release",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_ui_mount",
+      "class": "Capability",
+      "label": "Mods API `$.ui.mount`：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.ui.mount({ plugin, surface, ... })` 供测试工具在 terminal/desktop/vscode/mobile 表面挂载组件；返回句柄可 find 元素、press 按钮、type 输入；只驱动 Mod 的 hook 与组件树，不测试表面自身的 Ink/页面绘制。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.ui.mount",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_ui_input",
+      "class": "Capability",
+      "label": "Mods API `$.ui.input`：向挂载组件指定键的输入框写入文本（测试句柄操作）",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`ui.input({ key, text })` 在 `$.ui.mount` 返回的句柄上向指定输入框写入文本；属组件测试操作面，不面向运行时终端渲染。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.ui.input",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_ui_press",
+      "class": "Capability",
+      "label": "Mods API `$.ui.press`：在挂载组件句柄上触发指定键按钮的 onPress",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`ui.press({ key })` 触发组件元素地址匹配按钮的 onPress；按压链参数作为 hook 参数传入。属测试句柄操作面。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.ui.press",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_ui_cancel_notify",
+      "class": "Capability",
+      "label": "Mods API `$.ui.cancelNotify`：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.ui.cancelNotify(key)` 按通知 key 撤回；框架标注本插件来源并限定 key 作用域；须先 await `$.ui.notify`，通知发出前取消不撤回任何内容；返回是否确实交付了可取消句柄。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.ui.cancelNotify",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_info",
+      "class": "Capability",
+      "label": "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.session.info()` 在调用时刻返回 SessionInfo 快照；dataRules 无请求无等待读取，缺失或未知名称视为生效规则；busy 状态可由 `state.status` 判断。只记录公开字段与边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.info",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_machine",
+      "class": "Capability",
+      "label": "Mods API `$.session.machine`：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.session.machine()` 返回 uname 风格 sysname/release/machine 及 packageManagers、runtimes（npm/yarn/pnpm/bun/deno/node）；引擎内部读取、不启动程序；SessionInfo `isHosted` 为 true 时调用可拒绝。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.machine",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_repo",
+      "class": "Capability",
+      "label": "Mods API `$.session.repo`：返回会话所在仓库；目录不在仓库内时为 null",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.session.repo()` 返回仓库根与远端，根/远端与 `$.vcs.detect` 同源；可挂 hook 改写。目录不属于任何仓库时返回 null。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.repo",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_version",
+      "class": "Capability",
+      "label": "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.session.version()` 返回完整 version、release base（如 2.1.280 或 dev 后缀）与 ISO builtAt；非发布构建 base 可能缺失，源码构建无时间戳时 builtAt 缺失；与引擎分析行携带的三值一致。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.version",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_id",
+      "class": "Capability",
+      "label": "Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.session.id()` 返回当前会话标识；与 transcript 文件文件名一致；仅记录公开 getter 用途，不展开内部 transcript 存储布局。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.id",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
+    },
+    {
+      "id": "doc_mod_api_prompt_paint",
+      "class": "Capability",
+      "label": "Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "`$.prompt.paint({ text, decorations })` 只绘制装饰；hooks 可改写或返回 `{ deny }`；草稿文本已不含 text 或其他插件 hook 了读取时，返回的框 `isPainted: false`。不写入文本、光标与撤销历史。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.prompt.paint",
+        "provenance_timestamp": "2026-12-01T18:37:17Z"
+      }
     }
   ],
   "relations": [
@@ -186789,6 +187095,303 @@
       "target_id": "feat_mods",
       "target_label": "Claude Mods 插件深度行为修改机制",
       "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_namespace",
+      "source_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_detect",
+      "target_label": "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_detect",
+      "source_label": "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_diff",
+      "target_label": "Mods API `$.vcs.diff`：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_diff",
+      "source_label": "Mods API `$.vcs.diff`：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_isolate",
+      "target_label": "Mods API `$.vcs.isolate`：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_isolate",
+      "source_label": "Mods API `$.vcs.isolate`：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_list",
+      "target_label": "Mods API `$.vcs.list`：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_list",
+      "source_label": "Mods API `$.vcs.list`：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_status",
+      "target_label": "Mods API `$.vcs.status`：询问工作副本持有内容；对受信工作区之外目录返回 unknown",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_status",
+      "source_label": "Mods API `$.vcs.status`：询问工作副本持有内容；对受信工作区之外目录返回 unknown",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_release",
+      "target_label": "Mods API `$.vcs.release`：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_release",
+      "source_label": "Mods API `$.vcs.release`：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_mount",
+      "target_label": "Mods API `$.ui.mount`：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_mount",
+      "source_label": "Mods API `$.ui.mount`：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_input",
+      "target_label": "Mods API `$.ui.input`：向挂载组件指定键的输入框写入文本（测试句柄操作）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_input",
+      "source_label": "Mods API `$.ui.input`：向挂载组件指定键的输入框写入文本（测试句柄操作）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_press",
+      "target_label": "Mods API `$.ui.press`：在挂载组件句柄上触发指定键按钮的 onPress",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_press",
+      "source_label": "Mods API `$.ui.press`：在挂载组件句柄上触发指定键按钮的 onPress",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_cancel_notify",
+      "target_label": "Mods API `$.ui.cancelNotify`：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_cancel_notify",
+      "source_label": "Mods API `$.ui.cancelNotify`：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_info",
+      "target_label": "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_info",
+      "source_label": "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_machine",
+      "target_label": "Mods API `$.session.machine`：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_machine",
+      "source_label": "Mods API `$.session.machine`：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_repo",
+      "target_label": "Mods API `$.session.repo`：返回会话所在仓库；目录不在仓库内时为 null",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_repo",
+      "source_label": "Mods API `$.session.repo`：返回会话所在仓库；目录不在仓库内时为 null",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_version",
+      "target_label": "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_version",
+      "source_label": "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_id",
+      "target_label": "Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_id",
+      "source_label": "Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_prompt_paint",
+      "target_label": "Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_prompt_paint",
+      "source_label": "Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_prompt_namespace",
+      "target_label": "Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
     }
   ],
   "instance_relations": [
@@ -291383,6 +291986,303 @@
       "target_id": "feat_mods",
       "target_label": "Claude Mods 插件深度行为修改机制",
       "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_namespace",
+      "source_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_detect",
+      "target_label": "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_detect",
+      "source_label": "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_diff",
+      "target_label": "Mods API `$.vcs.diff`：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_diff",
+      "source_label": "Mods API `$.vcs.diff`：返回工作副本变更内容；hooks 与核心均无法判定时为 unknown",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_isolate",
+      "target_label": "Mods API `$.vcs.isolate`：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_isolate",
+      "source_label": "Mods API `$.vcs.isolate`：请求 hooks 隔离出一个文件夹工作副本；不移动内容到副本",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_list",
+      "target_label": "Mods API `$.vcs.list`：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_list",
+      "source_label": "Mods API `$.vcs.list`：列举持有 path 的仓库全部工作副本；引擎返回 Git worktree",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_status",
+      "target_label": "Mods API `$.vcs.status`：询问工作副本持有内容；对受信工作区之外目录返回 unknown",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_status",
+      "source_label": "Mods API `$.vcs.status`：询问工作副本持有内容；对受信工作区之外目录返回 unknown",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_vcs_release",
+      "target_label": "Mods API `$.vcs.release`：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_vcs_release",
+      "source_label": "Mods API `$.vcs.release`：请求 hooks 移除一个工作副本；仅移除本进程本 Mod isolate 创建的 worktree",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_vcs_namespace",
+      "target_label": "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_mount",
+      "target_label": "Mods API `$.ui.mount`：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_mount",
+      "source_label": "Mods API `$.ui.mount`：在指定表面挂载插件组件，返回可按键查询与操作的绘图句柄",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_input",
+      "target_label": "Mods API `$.ui.input`：向挂载组件指定键的输入框写入文本（测试句柄操作）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_input",
+      "source_label": "Mods API `$.ui.input`：向挂载组件指定键的输入框写入文本（测试句柄操作）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_press",
+      "target_label": "Mods API `$.ui.press`：在挂载组件句柄上触发指定键按钮的 onPress",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_press",
+      "source_label": "Mods API `$.ui.press`：在挂载组件句柄上触发指定键按钮的 onPress",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_ui_cancel_notify",
+      "target_label": "Mods API `$.ui.cancelNotify`：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_cancel_notify",
+      "source_label": "Mods API `$.ui.cancelNotify`：按键撤回本插件此前发出的一条通知（显示中或仍排队均可）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_namespace",
+      "target_label": "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_info",
+      "target_label": "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_info",
+      "source_label": "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_machine",
+      "target_label": "Mods API `$.session.machine`：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_machine",
+      "source_label": "Mods API `$.session.machine`：读取引擎运行机器的系统/内核/硬件标识与 PATH 上的包管理器和运行时",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_repo",
+      "target_label": "Mods API `$.session.repo`：返回会话所在仓库；目录不在仓库内时为 null",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_repo",
+      "source_label": "Mods API `$.session.repo`：返回会话所在仓库；目录不在仓库内时为 null",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_version",
+      "target_label": "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_version",
+      "source_label": "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_session_id",
+      "target_label": "Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_id",
+      "source_label": "Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "是实例",
+      "target_id": "doc_mod_api_prompt_paint",
+      "target_label": "Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_prompt_paint",
+      "source_label": "Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit）",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_prompt_namespace",
+      "target_label": "Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose）",
+      "channel_or_note": "official Mods type declaration; mounted to existing TBox group"
     }
   ],
   "derived_relations": [
@@ -298602,17 +299502,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5707,
-    "relations": 11620,
+    "instances": 5724,
+    "relations": 11653,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 11102,
+    "warnings": 11136,
     "duplicate_relations": 0,
     "derived_relations": 595,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 11102
+  "reasoner_warning_count": 11136
 }
