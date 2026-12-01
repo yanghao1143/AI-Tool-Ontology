@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5810** 个实例、**11878** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5815** 个实例、**11894** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3505,6 +3505,11 @@
 | model_qwen_audio_31_tts_plus_hosted | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-tts-plus 专业级语音合成模型：文本输入、音频输出；支持多语种与方言、流式合成、free-style 指令遵循及细粒度标签控制情绪、语气、角色、语速与音量；声音复刻对含噪混响参考音频更稳健，面向品牌音色、有声内容、影视配音与角色演绎；属商业托管 API 服务。 |
 | model_qwen_audio_31_realtime_plus_hosted | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-realtime-plus 实时双工语音对话模型：输入为音频与文本，经 Realtime API 接入；支持 Function Calling 与联网搜索（enable_search），面向语音助手与客服对话；沿用 3.0 Plus 接入协议并保留原有音色、新增系统音色；属商业托管 API 服务。 |
 | model_qwen_audio_31_live_hosted | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-live 全双工语音对话模型：输入文本与音频、输出文本与音频；Client 模式由应用处理任务，Responses 模式由 Model Studio 调用配置的后端模型；两种模式均可通过 Function Calling 接入业务工具；WebSocket 并发上限 5 条连接；属商业托管 API 服务。 |
+| model_qwen_decision_hosted | Model Studio Hosted Decision Model (decision-model, System One API) | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的决策模型 decision-model（预览版 decision-model-preview 另有下线安排）。通过 System One 协议 POST /compatible-mode/v1/systemone 调用，一次前向返回分类（choice）、是非判断（noul）与评分（score）及其概率分布和置信度，不生成自然语言文本；输入为工单文本、对话或结构化 state，正式版支持单张/多张图像输入。面向工单分流、内容审核、智能体路由与结果校验等高频结构化决策场景。属商业托管 API 服务，与开放权重决策模型分开建模。 |
+| model_qwen_audio_31_captioner_hosted | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-captioner 音频全要素打标模型：对录制的音频或视频文件异步标注，输出带时间对齐的语音、说话人信息、环境声、音效、背景音乐与整段场景描述；支持多人对话与重叠声音的音轨分离、毫秒级时间戳与多轨标记，服务于声学场景分析、音频监控与大规模数据集自动标注。属商业托管 API 服务。 |
+| model_qwen_mt_plus_hosted | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-plus 旗舰翻译模型，基于 Qwen3 架构升级，支持 92 种语言的文本到文本翻译；面向专业领域、正式文书、论文与技术报告等高翻译质量场景，提供上下文理解、术语控制与格式保留；不支持 Function Calling、结构化输出、联网检索、增量流式之外的批量推理与微调。输入/输出均为文本，上下文窗口 16,384 tokens。属商业托管 API 服务。 |
+| model_qwen_mt_flash_hosted | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-flash 通用翻译模型，基于 Qwen3 架构，在翻译质量、速度与成本之间取平衡，支持 92 种语言与增量流式输出；提供术语干预、格式保留与领域适配；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本，最大输入/输出各 8,192 tokens。属商业托管 API 服务。 |
+| model_qwen_mt_lite_hosted | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-lite 低延迟翻译模型，面向实时聊天、直播评论翻译等简单延迟敏感场景；覆盖 32 种语言，支持术语干预、格式保留与领域翻译，提供增量流式输出；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本。属商业托管 API 服务。 |
 
 ## 仓库/分发制品
 
@@ -17208,6 +17213,22 @@
 | class:RepositoryArtifact | 归类为 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
 | OpenAI gpt-oss Open-Weight Reasoning Models | documented_by | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重 |
+| class:ModelService | 归类为 | Model Studio Hosted Decision Model (decision-model, System One API) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Hosted Decision Model (decision-model, System One API) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Model Studio Hosted Decision Model (decision-model, System One API) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Model Studio Hosted Decision Model (decision-model, System One API) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 决策模型经由百炼托管 API 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
 
 ## 边界规则
 

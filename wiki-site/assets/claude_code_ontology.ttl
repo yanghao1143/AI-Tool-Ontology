@@ -29085,6 +29085,101 @@
     rdfs:comment "Model Studio / DashScope 托管的 qwen-audio-3.1-live 全双工语音对话模型：输入文本与音频、输出文本与音频；Client 模式由应用处理任务，Responses 模式由 Model Studio 调用配置的后端模型；两种模式均可通过 Function Calling 接入业务工具；WebSocket 并发上限 5 条连接；属商业托管 API 服务。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:cli_flag_init_only a :Tool ;
+    rdfs:label "--init-only 仅运行 Setup 与 SessionStart Hooks 后退出" ;
+    rdfs:comment "CLI 旗帜 --init-only：运行 Setup 与 SessionStart Hooks 后直接退出，不启动对话交互；用于在不开会话的前提下完成钩子初始化与校验。边界：不进入交互模式、不消费对话轮次，具体钩子行为以 hooks 文档与会话事件定义为准。" ;
+    :licenseStatus "proprietary-cli-flag-documented-publicly" .
+
+:doc_mod_site_tool_result a :Capability ;
+    rdfs:label "Mod render site ToolResult: completed tool-call result row; tool call id" ;
+    rdfs:comment "Official Mods reference render-site table: ToolResult draws the row for the result of a completed tool call; it stays grouped with the ToolUse row inside the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it records the documented result-row site and does not change tool permission, input or output." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_turn_step_server_tool_uses a :Capability ;
+    rdfs:label "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result" ;
+    rdfs:comment "Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_event_turn_start_turn_id a :HookEvent ;
+    rdfs:label "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete" ;
+    rdfs:comment "Official Mods events guide: e.turnId on a turn.start event identifies the turn, and the same id is read on the turn.step and turn.complete events. A subagent's turn fires turn.start with e.agentId set; that subagent marker is already recorded under the existing tool.check agentId entry. This entry records the turnId field and its cross-event binding; no internal session storage or model internals are included." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_event_turn_complete_result_fields a :HookEvent ;
+    rdfs:label "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted" ;
+    rdfs:comment "Official Mods events guide: a finished turn.complete event carries e.answer (Claude's final text), e.durationMs (elapsed time), e.usage (the turn's token totals) and e.isAborted (true when the user interrupted the turn). A subagent turn fires the event with e.agentId set. The main-conversation hook may return { text } to show a line under the answer. This entry groups the documented result fields; token usage accounting stays on the existing turn.step usage entry." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_api_http_fetch a :Capability ;
+    rdfs:label "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束" ;
+    rdfs:comment "Official Mods API reference: `$.http.fetch(...)` is the request method inside the `$.http` namespace; it returns status, ok, headers and text. The namespace entry and the stream reader are recorded separately; this entry records the fetch method signature and its network boundary only, not internal implementation." ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_site_spinner a :Capability ;
+    rdfs:label "Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code" ;
+    rdfs:comment "Official Mods reference: Spinner is the animated working-status row in the interface. Its props are word, message, suffix and mode; e.requestId holds the agent id. The site renders on Terminal, Desktop app and VS Code extension. Recorded as a separate render site from ToolProgress and TurnDuration." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_site_ask_user_question a :Capability ;
+    rdfs:label "Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId" ;
+    rdfs:comment "Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool." ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_mod_event_session_end_reason a :HookEvent ;
+    rdfs:label "Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other" ;
+    rdfs:comment "Official Mods reference: on the session.end event, e.reason names why the session ended: clear, resume, logout, prompt_input_exit, or other; /branch reports resume. Field entry bound to the existing session.end event; records the documented reason vocabulary only." ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_prompt_autocomplete_token a :HookEvent ;
+    rdfs:label "Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word" ;
+    rdfs:comment "Official Mods reference: on prompt.autocomplete, e.token is the word that ends at the cursor. The hook returns { suggestions } rows of { text, label, description }; choosing a row writes its text over the token. Field entry bound to the existing prompt.autocomplete event; Claude Code's own autocomplete rows appear first and the hook does not block on it." ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_ui_render a :HookEvent ;
+    rdfs:label "Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place" ;
+    rdfs:comment "Official Mods reference: ui.render fires before a render site draws; the hook reads e.component (the site) and e.props, and passes next({ ...e, props }) to rewrite the tree. It groups with the other $.ui interface control events and does not expose credentials or relax a permission rule. Recorded as the public render lifecycle event, separate from the $.ui.render API method node." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_ui_close a :HookEvent ;
+    rdfs:label "Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload" ;
+    rdfs:comment "Official Mods reference interface events: ui.close fires before a pane closes; e.id identifies the pane and e.origin.kind records who triggered it (plugin, person, or unload). This records the documented pane-close lifecycle event; it does not model internal pane state or renderer teardown." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_ui_input a :HookEvent ;
+    rdfs:label "Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events" ;
+    rdfs:comment "Official Mods reference: ui.input fires when a mod-drawn Input control receives input; it sits beside ui.press (Button onPress) and ui.select (Select onSelect) as the control interaction event family. A plugin matcher targets another mod's control; without one the hook does not run for other mods' controls." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_ui_press a :HookEvent ;
+    rdfs:label "Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events" ;
+    rdfs:comment "Official Mods reference: ui.press fires when a mod-drawn Button control is pressed; it sits beside ui.input (Input onInput) and ui.select (Select onSelect) as the control interaction event family. The hook reads the mounted control handle and cannot expose credentials or relax a permission rule." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_ui_focus a :HookEvent ;
+    rdfs:label "Mod ui.focus event: the focused control of a pane or the prompt band is about to change" ;
+    rdfs:comment "Official Mods reference: ui.focus fires before the focused control changes for a pane or the band; it pairs with ui.scroll, which tracks the scroll position of the same pane or band. Recorded as the documented focus-change lifecycle event." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_ui_scroll a :HookEvent ;
+    rdfs:label "Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change" ;
+    rdfs:comment "Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_bg_agent_reply_no_separate_recap a :Capability ;
+    rdfs:label "Background agent replies no longer open with a separate recap of the user's message" ;
+    rdfs:comment "Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:cap_antigravity_dynamic_workflow a :Capability ;
+    rdfs:label "Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果）" ;
+    rdfs:comment "Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:repo_openai_harmony a :RepositoryArtifact ;
+    rdfs:label "openai/harmony 官方 gpt-oss 响应格式渲染库仓库" ;
+    rdfs:comment "openai/harmony 是 gpt-oss 开放权重模型系列官方使用的 Harmony 响应格式渲染库，以 Rust crate 提供核心渲染能力并附带 Python 绑定；它负责把消息结构、推理通道、工具调用前导与结构化输出整理为模型可消费的 token 序列。格式设计对齐 OpenAI Responses API；当开发者在 vLLM、Ollama、llama.cpp 等开放推理栈之外自行构建 gpt-oss 推理方案时，需要使用该格式或等价模板。仓库源码与许可证以官方仓库 LICENSE 为准。" ;
+    :licenseStatus "apache-2.0-verify-repository-license" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -64574,3 +64669,147 @@
 
 :model_qwen_audio_31_live_hosted :exposes_surface :api_qwen_audio_realtime_websocket ;
     :relationNote "Model Studio / DashScope hosted official documentation, round453" .
+
+:cli_flag_init_only :integrates_with :hook_session_start ;
+    :relationNote "" .
+
+:doc_mod_tool_run_event :integrates_with :doc_mod_api_tool_namespace ;
+    :relationNote "" .
+
+:doc_mod_tool_describe_event :integrates_with :doc_mod_api_tool_namespace ;
+    :relationNote "" .
+
+:doc_mod_tool_offer_event :integrates_with :doc_mod_api_tool_namespace ;
+    :relationNote "" .
+
+:doc_mod_site_tool_result :integrates_with :mod_render_site_interface_layout ;
+    :relationNote "ToolResult result-row render site mounted under the Mod render-site layout group." .
+
+:doc_mod_site_tool_result :integrates_with :doc_mod_site_tool_group ;
+    :relationNote "ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site." .
+
+:doc_mod_turn_step_server_tool_uses :integrates_with :doc_mod_event_turn_step ;
+    :relationNote "serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry." .
+
+:doc_mod_turn_step_server_tool_uses :integrates_with :cli_advisor ;
+    :relationNote "Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model." .
+
+:doc_mod_theme_backdrop_render :integrates_with :mod_render_site_interface_layout ;
+    :relationNote "Backdrop render site mounted under the Mod render-site layout group alongside Pane, Prompt band and other sites." .
+
+:doc_mod_api_ui_render :integrates_with :mod_render_site_interface_layout ;
+    :relationNote "$.ui.render hook entry grouped with the Mod render-site layout; it returns the element tree a mod draws at a site." .
+
+:doc_mod_api_ui_render :integrates_with :doc_mod_theme_backdrop_render ;
+    :relationNote "ui.render matcher on component Backdrop is the hook that draws the backdrop scene; bound to the Backdrop render-site anchor." .
+
+:doc_mod_event_turn_start_turn_id :integrates_with :doc_mod_event_turn_start ;
+    :relationNote "turnId is a field on the turn.start event; bound to the turn.start event entry." .
+
+:doc_mod_event_turn_complete_result_fields :integrates_with :doc_mod_event_turn_complete ;
+    :relationNote "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry." .
+
+:doc_mod_api_http_fetch :integrates_with :doc_mod_api_http_fetch_namespace ;
+    :relationNote "fetch method mounted under the $.http namespace entry" .
+
+:doc_mod_api_http_fetch :integrates_with :feat_mods ;
+    :relationNote "official Mods capability mounted to existing Mods group" .
+
+:doc_mod_api_http_fetch_namespace :exposes :doc_mod_api_http_fetch ;
+    :relationNote "namespace exposes the fetch method" .
+
+:doc_mod_site_spinner :integrates_with :mod_render_site_interface_layout ;
+    :relationNote "render site mounted to existing interface layout group" .
+
+:doc_mod_site_spinner :integrates_with :feat_mods ;
+    :relationNote "official Mods render site mounted to existing Mods group" .
+
+:doc_mod_site_ask_user_question :integrates_with :mod_render_site_interface_layout ;
+    :relationNote "render site mounted to existing interface layout group" .
+
+:doc_mod_site_ask_user_question :integrates_with :feat_mods ;
+    :relationNote "official Mods render site mounted to existing Mods group" .
+
+:doc_mod_event_session_end_reason :integrates_with :doc_mod_event_session_end ;
+    :relationNote "reason is a field on the session.end event; bound to the event entry" .
+
+:doc_mod_event_prompt_autocomplete_token :integrates_with :doc_mod_event_prompt_autocomplete ;
+    :relationNote "token is a field on the prompt.autocomplete event; bound to the event entry" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_render ;
+    :relationNote "" .
+
+:doc_mod_event_ui_render :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_render :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_close ;
+    :relationNote "" .
+
+:doc_mod_event_ui_close :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_close :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_input ;
+    :relationNote "" .
+
+:doc_mod_event_ui_input :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_input :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_press ;
+    :relationNote "" .
+
+:doc_mod_event_ui_press :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_press :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_focus ;
+    :relationNote "" .
+
+:doc_mod_event_ui_focus :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_focus :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:HookEvent :instance_of :doc_mod_event_ui_scroll ;
+    :relationNote "" .
+
+:doc_mod_event_ui_scroll :integrates_with :feat_mods ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:doc_mod_event_ui_scroll :integrates_with :doc_mod_api_ui_namespace ;
+    :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:class:Capability :instance_of :entry_bg_agent_reply_no_separate_recap ;
+    :relationNote "" .
+
+:entry_bg_agent_reply_no_separate_recap :delegates_to :bg_subagent ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:entry_bg_agent_reply_no_separate_recap :integrates_with :cap_subagents ;
+    :relationNote "official changelog improvement; mounted to existing background subagent anchor" .
+
+:class:Capability :instance_of :cap_antigravity_dynamic_workflow ;
+    :relationNote "" .
+
+:product_antigravity :exposes :cap_antigravity_dynamic_workflow ;
+    :relationNote "Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_harmony ;
+    :relationNote "TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类" .
+
+:vendor_openai :offers :repo_openai_harmony ;
+    :relationNote "OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录" .
+
+:model_openai_gpt_oss :documented_by :repo_openai_harmony ;
+    :relationNote "gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重" .
