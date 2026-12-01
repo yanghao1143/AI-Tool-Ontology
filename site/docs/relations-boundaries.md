@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5702** 个实例、**11610** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5707** 个实例、**11620** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3842,6 +3842,11 @@
 | doc_mod_event_prompt_mention | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | official-public-docs-entry | 官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。 |
 | doc_mod_event_audio_play | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 play；每次 API 调用同时是同名 HookEvent，Mod 链上可经 next(e) 放行、返回 deny 或改写；音频出站范围与权限边界以官方音频策略为准，本节点不记录内部实现。 |
 | doc_mod_event_audio_speak | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。 |
+| doc_mod_event_turn_step | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | official-public-docs-entry | 官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。 |
+| doc_mod_event_session_start_mod | Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | official-public-docs-entry | 官方 Mods reference 事件表：session.start 面向 Mod 自身注册时机，与 Claude Code 会话级 SessionStart/Setup 钩子相互独立；在首个提示前触发以便注册命令与工具，Mod 重载后再跑一次；/clear、/resume、/branch 运行后不触发。 |
+| doc_mod_event_session_append | Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | official-public-docs-entry | 官方 Mods reference 事件表：session.append 对会话保留的每一行在存储前触发；钩子可经 next({ ...e, message }) 改写文本块或 tool_result 块内容；持有 MCP 服务器技能的行不可改写，改该技能文本应挂 skill.prompt 钩子。 |
+| doc_mod_event_session_measure | Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.measure 在每回合结束后触发，并在计划限额已用百分比发生变化时再次触发；钩子返回 next(e) 放行。属用量/限额观测边界，记录公开指标字段，不收录内部计费或令牌后端结构。 |
+| doc_mod_event_skill_prompt | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | official-public-docs-entry | 官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。 |
 
 ## MemoryFile
 
@@ -16833,6 +16838,16 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | Antigravity 产品暴露 Citation Checker 文献技能。 |
 | class:Skill | 归类为 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | Antigravity 产品暴露 Paper Finder 文献技能。 |
+| HookEvent | 归类为 | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | TBox HookEvent class membership |
+| Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | TBox HookEvent class membership |
+| Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | TBox HookEvent class membership |
+| Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | TBox HookEvent class membership |
+| Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | TBox HookEvent class membership |
+| Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
 
 ## 边界规则
 

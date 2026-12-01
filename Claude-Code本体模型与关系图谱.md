@@ -5742,6 +5742,14 @@
 | doc_mod_api_config_list | 能力项 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | official-public-docs-entry | 官方 Mods reference 方法表 `$.config` 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。 |
 | doc_mod_event_audio_play | 钩子事件 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 play；每次 API 调用同时是同名 HookEvent，Mod 链上可经 next(e) 放行、返回 deny 或改写；音频出站范围与权限边界以官方音频策略为准，本节点不记录内部实现。 |
 | doc_mod_event_audio_speak | 钩子事件 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。 |
+| skill_antigravity_dataset_curator | 技能 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | official-documentation-capability | Dataset Curator 是 Antigravity Scientific Literature 插件中的文献数据整理技能：跨 PDF、图表与补充材料提取并合并定量与定性数据，把原本需要数周的手工表格整理压缩到数小时；每个提取出的数据点都回链到论文对应来源段落，便于溯源核查。可作为企业用户通过 Google Cloud 凭证登录的 Gemini Enterprise 会话使用。 |
+| skill_antigravity_citation_checker | 技能 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | official-documentation-capability | Citation Checker 是 Antigravity Scientific Literature 插件中的引用审计技能，分两层检查：Reference Existence Check 将书目条目对照 CrossRef、OpenAlex 与标准 Web 检索，标记不存在或错配的参考文献；Claim Entailment Check 拉取匹配文献的开放获取全文，验证被引论文是否在逻辑上支撑正文中归属它的主张，用于捕捉参考文献幻觉与无依据引用归属。审计结果可在交互式 Citation Checker Viewer 中基于原 PDF 可视化核查。 |
+| skill_antigravity_paper_finder | 技能 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | official-documentation-capability | Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。 |
+| doc_mod_event_turn_step | 钩子事件 | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | official-public-docs-entry | 官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。 |
+| doc_mod_event_session_start_mod | 钩子事件 | Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | official-public-docs-entry | 官方 Mods reference 事件表：session.start 面向 Mod 自身注册时机，与 Claude Code 会话级 SessionStart/Setup 钩子相互独立；在首个提示前触发以便注册命令与工具，Mod 重载后再跑一次；/clear、/resume、/branch 运行后不触发。 |
+| doc_mod_event_session_append | 钩子事件 | Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | official-public-docs-entry | 官方 Mods reference 事件表：session.append 对会话保留的每一行在存储前触发；钩子可经 next({ ...e, message }) 改写文本块或 tool_result 块内容；持有 MCP 服务器技能的行不可改写，改该技能文本应挂 skill.prompt 钩子。 |
+| doc_mod_event_session_measure | 钩子事件 | Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.measure 在每回合结束后触发，并在计划限额已用百分比发生变化时再次触发；钩子返回 next(e) 放行。属用量/限额观测边界，记录公开指标字段，不收录内部计费或令牌后端结构。 |
+| doc_mod_event_skill_prompt | 钩子事件 | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | official-public-docs-entry | 官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17351,6 +17359,22 @@
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
 | Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | same plugin identity namespace; root directory paired with name field |
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | paired $.audio output events: TTS speak paired with audio play |
+| class:Skill | 归类为 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | Antigravity 产品暴露 Dataset Curator 文献技能。 |
+| class:Skill | 归类为 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | Antigravity 产品暴露 Citation Checker 文献技能。 |
+| class:Skill | 归类为 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | Antigravity 产品暴露 Paper Finder 文献技能。 |
+| HookEvent | 归类为 | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | TBox HookEvent class membership |
+| Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | TBox HookEvent class membership |
+| Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | TBox HookEvent class membership |
+| Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | TBox HookEvent class membership |
+| Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | TBox HookEvent class membership |
+| Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

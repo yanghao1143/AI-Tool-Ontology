@@ -82125,6 +82125,76 @@
           "supplements"
         ]
       }
+    },
+    {
+      "id": "doc_mod_event_turn_step",
+      "label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "event": "turn.step",
+        "v": "async-generator"
+      },
+      "class": "HookEvent"
+    },
+    {
+      "id": "doc_mod_event_session_start_mod",
+      "label": "Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.start 面向 Mod 自身注册时机，与 Claude Code 会话级 SessionStart/Setup 钩子相互独立；在首个提示前触发以便注册命令与工具，Mod 重载后再跑一次；/clear、/resume、/branch 运行后不触发。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "event": "session.start",
+        "scope": "mod-lifecycle"
+      },
+      "class": "HookEvent"
+    },
+    {
+      "id": "doc_mod_event_session_append",
+      "label": "Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.append 对会话保留的每一行在存储前触发；钩子可经 next({ ...e, message }) 改写文本块或 tool_result 块内容；持有 MCP 服务器技能的行不可改写，改该技能文本应挂 skill.prompt 钩子。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "event": "session.append",
+        "rewrite": "message.content"
+      },
+      "class": "HookEvent"
+    },
+    {
+      "id": "doc_mod_event_session_measure",
+      "label": "Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.measure 在每回合结束后触发，并在计划限额已用百分比发生变化时再次触发；钩子返回 next(e) 放行。属用量/限额观测边界，记录公开指标字段，不收录内部计费或令牌后端结构。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "event": "session.measure",
+        "on": "turn-end; plan-limit-percent-change"
+      },
+      "class": "HookEvent"
+    },
+    {
+      "id": "doc_mod_event_skill_prompt",
+      "label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "event": "skill.prompt",
+        "gate": "v2.1.299"
+      },
+      "class": "HookEvent"
     }
   ],
   "relations": [
@@ -186629,6 +186699,96 @@
       "target_id": "skill_antigravity_paper_finder",
       "target_label": "Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）",
       "channel_or_note": "Antigravity 产品暴露 Paper Finder 文献技能。"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_turn_step",
+      "target_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_turn_step",
+      "source_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_start_mod",
+      "target_label": "Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_start_mod",
+      "source_label": "Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_append",
+      "target_label": "Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_append",
+      "source_label": "Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_measure",
+      "target_label": "Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_measure",
+      "source_label": "Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_skill_prompt",
+      "target_label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_skill_prompt",
+      "source_label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
     }
   ],
   "instance_relations": [
@@ -291133,6 +291293,96 @@
       "target_id": "skill_antigravity_paper_finder",
       "target_label": "Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）",
       "channel_or_note": "Antigravity 产品暴露 Paper Finder 文献技能。"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_turn_step",
+      "target_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_turn_step",
+      "source_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_start_mod",
+      "target_label": "Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_start_mod",
+      "source_label": "Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_append",
+      "target_label": "Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_append",
+      "source_label": "Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_measure",
+      "target_label": "Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_measure",
+      "source_label": "Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_skill_prompt",
+      "target_label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_skill_prompt",
+      "source_label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
     }
   ],
   "derived_relations": [
@@ -298352,17 +298602,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5702,
-    "relations": 11610,
+    "instances": 5707,
+    "relations": 11620,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 11092,
+    "warnings": 11102,
     "duplicate_relations": 0,
     "derived_relations": 595,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 11092
+  "reasoner_warning_count": 11102
 }

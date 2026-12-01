@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5699</strong> 个实例、<strong>11604</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5707</strong> 个实例、<strong>11620</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -23889,6 +23889,36 @@
 <td>official-public-docs-entry</td>
 <td>官方 Mods reference 方法表 <code>$.audio</code> 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。</td>
 </tr>
+<tr>
+<td>doc_mod_event_turn_step</td>
+<td>Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_start_mod</td>
+<td>Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.start 面向 Mod 自身注册时机，与 Claude Code 会话级 SessionStart/Setup 钩子相互独立；在首个提示前触发以便注册命令与工具，Mod 重载后再跑一次；/clear、/resume、/branch 运行后不触发。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_append</td>
+<td>Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.append 对会话保留的每一行在存储前触发；钩子可经 next({ ...e, message }) 改写文本块或 tool_result 块内容；持有 MCP 服务器技能的行不可改写，改该技能文本应挂 skill.prompt 钩子。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_measure</td>
+<td>Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.measure 在每回合结束后触发，并在计划限额已用百分比发生变化时再次触发；钩子返回 next(e) 放行。属用量/限额观测边界，记录公开指标字段，不收录内部计费或令牌后端结构。</td>
+</tr>
+<tr>
+<td>doc_mod_event_skill_prompt</td>
+<td>Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="memoryfile">MemoryFile<a class="headerlink" href="#memoryfile" title="Permanent link">&para;</a></h2>
@@ -28807,6 +28837,24 @@
 <td>Antigravity Custom Agent（Markdown/YAML 自定义代理配置）</td>
 <td>official-documentation-capability</td>
 <td>Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 <code>.agents/agents/&lt;name&gt;.md</code>（或 <code>~/.gemini/config/agents/</code> 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；<code>subagent: true</code> 时可由主代理经 <code>invoke_subagent</code> 委派，<code>mainAgent: true</code> 时可直接选为主代理；系统指令由 Markdown 正文编译。</td>
+</tr>
+<tr>
+<td>skill_antigravity_dataset_curator</td>
+<td>Antigravity Dataset Curator（论文数据提取与溯源整理技能）</td>
+<td>official-documentation-capability</td>
+<td>Dataset Curator 是 Antigravity Scientific Literature 插件中的文献数据整理技能：跨 PDF、图表与补充材料提取并合并定量与定性数据，把原本需要数周的手工表格整理压缩到数小时；每个提取出的数据点都回链到论文对应来源段落，便于溯源核查。可作为企业用户通过 Google Cloud 凭证登录的 Gemini Enterprise 会话使用。</td>
+</tr>
+<tr>
+<td>skill_antigravity_citation_checker</td>
+<td>Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）</td>
+<td>official-documentation-capability</td>
+<td>Citation Checker 是 Antigravity Scientific Literature 插件中的引用审计技能，分两层检查：Reference Existence Check 将书目条目对照 CrossRef、OpenAlex 与标准 Web 检索，标记不存在或错配的参考文献；Claim Entailment Check 拉取匹配文献的开放获取全文，验证被引论文是否在逻辑上支撑正文中归属它的主张，用于捕捉参考文献幻觉与无依据引用归属。审计结果可在交互式 Citation Checker Viewer 中基于原 PDF 可视化核查。</td>
+</tr>
+<tr>
+<td>skill_antigravity_paper_finder</td>
+<td>Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）</td>
+<td>official-documentation-capability</td>
+<td>Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。</td>
 </tr>
 </tbody>
 </table>
@@ -101644,6 +101692,102 @@
 <td>集成</td>
 <td>Mod <code>audio.play</code> event：Mod 请求播放一段音频，到达时可观察或拒绝</td>
 <td>paired $.audio output events: TTS speak paired with audio play</td>
+</tr>
+<tr>
+<td>class:Skill</td>
+<td>归类为</td>
+<td>Antigravity Dataset Curator（论文数据提取与溯源整理技能）</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Antigravity (App / CLI / IDE / SDK)</td>
+<td>暴露能力</td>
+<td>Antigravity Dataset Curator（论文数据提取与溯源整理技能）</td>
+<td>Antigravity 产品暴露 Dataset Curator 文献技能。</td>
+</tr>
+<tr>
+<td>class:Skill</td>
+<td>归类为</td>
+<td>Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Antigravity (App / CLI / IDE / SDK)</td>
+<td>暴露能力</td>
+<td>Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）</td>
+<td>Antigravity 产品暴露 Citation Checker 文献技能。</td>
+</tr>
+<tr>
+<td>class:Skill</td>
+<td>归类为</td>
+<td>Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Antigravity (App / CLI / IDE / SDK)</td>
+<td>暴露能力</td>
+<td>Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）</td>
+<td>Antigravity 产品暴露 Paper Finder 文献技能。</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
 </tr>
 </tbody>
 </table>
