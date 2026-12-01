@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5801</strong> 个实例、<strong>11852</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5808</strong> 个实例、<strong>11873</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18184,6 +18184,12 @@
 <td>official-public-documentation-entry</td>
 <td>Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool.</td>
 </tr>
+<tr>
+<td>entry_bg_agent_reply_no_separate_recap</td>
+<td>Background agent replies no longer open with a separate recap of the user's message</td>
+<td>official-public-changelog-entry</td>
+<td>Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -24458,6 +24464,42 @@
 <td>Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word</td>
 <td>official-public-docs-entry</td>
 <td>Official Mods reference: on prompt.autocomplete, e.token is the word that ends at the cursor. The hook returns { suggestions } rows of { text, label, description }; choosing a row writes its text over the token. Field entry bound to the existing prompt.autocomplete event; Claude Code's own autocomplete rows appear first and the hook does not block on it.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_render</td>
+<td>Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: ui.render fires before a render site draws; the hook reads e.component (the site) and e.props, and passes next({ ...e, props }) to rewrite the tree. It groups with the other $.ui interface control events and does not expose credentials or relax a permission rule. Recorded as the public render lifecycle event, separate from the $.ui.render API method node.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_close</td>
+<td>Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference interface events: ui.close fires before a pane closes; e.id identifies the pane and e.origin.kind records who triggered it (plugin, person, or unload). This records the documented pane-close lifecycle event; it does not model internal pane state or renderer teardown.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_input</td>
+<td>Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: ui.input fires when a mod-drawn Input control receives input; it sits beside ui.press (Button onPress) and ui.select (Select onSelect) as the control interaction event family. A plugin matcher targets another mod's control; without one the hook does not run for other mods' controls.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_press</td>
+<td>Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: ui.press fires when a mod-drawn Button control is pressed; it sits beside ui.input (Input onInput) and ui.select (Select onSelect) as the control interaction event family. The hook reads the mounted control handle and cannot expose credentials or relax a permission rule.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_focus</td>
+<td>Mod ui.focus event: the focused control of a pane or the prompt band is about to change</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: ui.focus fires before the focused control changes for a pane or the band; it pairs with ui.scroll, which tracks the scroll position of the same pane or band. Recorded as the documented focus-change lifecycle event.</td>
+</tr>
+<tr>
+<td>doc_mod_event_ui_scroll</td>
+<td>Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event.</td>
 </tr>
 </tbody>
 </table>
@@ -103738,6 +103780,132 @@
 <td>集成</td>
 <td>Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入</td>
 <td>token is a field on the prompt.autocomplete event; bound to the event entry</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.focus event: the focused control of a pane or the prompt band is about to change</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.focus event: the focused control of a pane or the prompt band is about to change</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.focus event: the focused control of a pane or the prompt band is about to change</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change</td>
+<td></td>
+</tr>
+<tr>
+<td>Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change</td>
+<td>集成</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Background agent replies no longer open with a separate recap of the user's message</td>
+<td></td>
+</tr>
+<tr>
+<td>Background agent replies no longer open with a separate recap of the user's message</td>
+<td>委派</td>
+<td>Background subagent 后台子代理</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
+</tr>
+<tr>
+<td>Background agent replies no longer open with a separate recap of the user's message</td>
+<td>集成</td>
+<td>子代理编排</td>
+<td>official changelog improvement; mounted to existing background subagent anchor</td>
 </tr>
 </tbody>
 </table>
