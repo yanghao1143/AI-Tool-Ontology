@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5834** 个实例、**11973** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5891** 个实例、**12087** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -75,6 +75,10 @@
 | product_openagentkit | OpenAgentKit Managed-Agent Application Delivery Kit | apache-2.0-open-source-repository-verify-license | Official Model Studio delivery kit for Managed Agent applications: self-hosted plaza web/H5 experience, admin console, Kit Server, reusable chat UI components, session runtime, React hooks and development skills. It exposes streaming messages, history, attachments, tool approvals, multi-agent cards, files and usage/quota management. |
 | product_openwork | OpenWork Local-First ModelStudio Agent Desktop Application | apache-2.0-open-source-repository-verify-license | Official ModelStudio local-first desktop application for AI agent workflows: multi-session management, local project workspaces, agent conversation and tool-call visibility, code execution and debugging, file/artifact preview, MCP and external tool connections, reusable skills, automated workflows and permission-mode controls for macOS, Windows and Linux. |
 | product_agentteams | AgentTeams Collaborative Multi-Agent Runtime Platform | apache-2.0-open-source-repository-verify-license | AgentTeams is an open-source collaborative multi-agent runtime platform. Its Manager-Workers architecture keeps multiple Agents in a controlled, auditable Matrix room with human visibility and intervention; it orchestrates separate Agent containers rather than implementing the underlying Agent logic itself. |
+| entry_2_1_334_fix_ide_no_ps_linux_editor_discovery | 未安装 ps 的 Linux 主机上，/ide 与自动连接不再找不到编辑器 | official-public-changelog-entry | 2.1.334 changelog：修复在未安装 ps 命令的 Linux 主机上 /ide 与编辑器自动连接无法发现编辑器的问题；记录 IDE 发现环境依赖边界。 |
+| entry_2_1_334_fix_remote_control_toggle_config_signin_failure | Remote Control 在 /config 关闭且显示登录失败时不再自行重新打开 | official-public-changelog-entry | 2.1.334 changelog：修复 Remote Control 在 /config 中被关闭、同时显示登录失败时会自行重新开启的问题；记录远程开关状态保持边界。 |
+| entry_2_1_334_fix_remote_runner_message_two_parts_exit | Remote Control 与自托管 runner 会话在宿主消息分两部分到达时不再退出 | official-public-changelog-entry | 2.1.334 changelog：修复远程控制与自托管 runner 会话在宿主发来的消息分两段到达时退出的问题；记录会话消息分片容错边界。 |
+| entry_2_1_334_fix_ide_diagnostics_malformed_entry_turn | IDE 回复含畸形条目时，整轮 IDE 诊断不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复 IDE 回复包含畸形条目时整轮诊断丢失的问题；记录 IDE 诊断容错边界。 |
 
 ## 代理 SDK
 
@@ -339,6 +343,7 @@
 | env_sdk_account_uuid | `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | official-public-changelog-entry | 2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。 |
 | env_sdk_user_email | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。 |
 | env_sdk_organization_uuid | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。 |
+| entry_2_1_334_fix_agent_sdk_libc_mismatch_cwd_nonexist | cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK 在工作目录不存在时报错归咎为 libc 不匹配的问题；记录 SDK 启动目录错误诊断边界。 |
 
 ## 模型 Client SDK
 
@@ -2883,6 +2888,17 @@
 | entry_2_1_334_orchestrator_health_host_flag | Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | official-public-changelog-entry | 2.1.334 changelog：自托管 runner 编排器新增 --health-host 127.0.0.1，用于指定健康检查与 Prometheus 指标页面的绑定主机；与既有 health-port 端口端点节点配套。只记录公开绑定面，不推断内部指标采集实现。 |
 | entry_2_1_334_gateway_config_check_flag | claude gateway --config <file> --check config 离线配置校验 | official-public-changelog-entry | 2.1.334 changelog：claude gateway --config <file> --check config 可不启动服务先校验配置文件；正常启动路径现在会在连接 Postgres 之前先上报错误的托管策略条目。属配置校验入口，不改变策略生效范围或 SSO 配置。 |
 | setting_cooldown_sessions | cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | official-doc-derived | Official settings-reference: cooldownSessions 控制 Claude Code 再次显示工作提示（spinner tip）之前等待的会话冷却长度，取值 0 到 1000，默认 0；作用域为会话（Sessions）。与 spinnerTipsEnabled / spinnerTipsOverride 同属提示节奏配置，不改变提示内容来源。 |
+| entry_2_1_334_fix_git_sandbox_corporate_ca_trust | macOS 沙箱命令中，企业 CA 经钥匙串信任或经 NODE_EXTRA_CA_CERTS 配置时 git 不再证书校验失败 | official-public-changelog-entry | 2.1.334 changelog：修复 macOS 沙箱命令内 git 在企业 CA 通过钥匙串信任、或通过 NODE_EXTRA_CA_CERTS 环境变量配置时证书校验失败的问题；记录沙箱证书信任边界。 |
+| entry_2_1_334_fix_runner_call_hang_60s_timeout | 自托管 runner/orchestrator 对永不结束的调用默认 60 秒超时；停止后的 runner 不再残留存活 | official-public-changelog-entry | 2.1.334 changelog：修复 runner 或 orchestrator 在调用永不结束时永久挂起、以及已停止 runner 仍存活的问题；每次调用默认 60 秒结束。记录调用超时与回收边界。 |
+| entry_2_1_334_fix_telemetry_collector_gateway_drop_exports | Claude 应用网关中失效的遥测采集器或信号不再丢弃向其他采集器/信号的导出，也不再反复延迟模型请求 | official-public-changelog-entry | 2.1.334 changelog：修复网关侧一个失效的遥测采集器或信号导致导出被丢弃到其他采集器与信号、并反复延迟模型请求的问题；记录遥测导出容错边界。 |
+| entry_2_1_334_fix_otlp_desktop_expired_signin_token | Claude 桌面会话中 OTLP/HTTP 导出在令牌续期后不再继续发送过期登录令牌 | official-public-changelog-entry | 2.1.334 changelog：修复桌面会话 OTLP/HTTP 导出在登录令牌续期后仍发送过期令牌的问题；记录导出凭证时效边界，不收录内部令牌刷新结构。 |
+| entry_2_1_334_fix_model_effort_level_screen_reader | /model 在屏幕阅读器模式下不再遗漏说明努力级别 | official-public-changelog-entry | 2.1.334 changelog：修复 /model 在屏幕阅读器模式下未命名模型努力级别的问题；记录模型选择无障碍呈现边界。 |
+| entry_2_1_334_fix_plugin_options_list_option_string | 保存插件选项时，未改动的列表选项不再被转成单个字符串 | official-public-changelog-entry | 2.1.334 changelog：修复保存插件选项时，未触碰的列表选项被转为单个字符串的问题；记录插件选项形态保持边界。 |
+| entry_2_1_334_fix_voice_dictation_space_last_words | 语音听写在 Transcribing… 显示期间再次按下/按住空格不再丢失最后几个词 | official-public-changelog-entry | 2.1.334 changelog：修复语音听写在显示 Transcribing… 时再次按下或按住空格导致丢失末尾词语的问题；记录听写输入按键边界。 |
+| entry_2_1_334_fix_settings_watcher_file_replaced_missed_change | 设置文件在 Claude Code 开始监视时被替换，变更不再被漏检 | official-public-changelog-entry | 2.1.334 changelog：修复设置文件在进程开始监视瞬间被替换时，后续变更未被察觉的问题；记录配置文件监视边界。 |
+| entry_2_1_334_fix_mcp_zero_retry_delay_event_stream_cpu | MCP 服务器要求零重试延迟并反复关闭事件流时，不再造成高 CPU 与每次重连后内存增长 | official-public-changelog-entry | 2.1.334 changelog：修复 MCP 服务器请求零重试延迟且持续关闭事件流时导致高 CPU、以及连接每次断开重连后内存增长的问题；记录 MCP 连接资源回收边界。 |
+| entry_2_1_334_fix_insights_session_tool_call_no_name | 保存会话包含无名工具调用时，/insights 不再失败 | official-public-changelog-entry | 2.1.334 changelog：修复 /insights 在保存会话含有不带名称的工具调用时失败的问题；记录洞察分析容错边界。 |
+| entry_2_1_334_fix_skills_reload_folder_under_git | 技能文件夹位于 .git 目录下时不再不重新加载 | official-public-changelog-entry | 2.1.334 changelog：修复技能文件夹位于 .git 目录下时技能未重新加载的问题；记录技能发现与重载边界。 |
 
 ## 安全与许可边界
 
@@ -3966,6 +3982,10 @@
 | doc_mod_event_ui_press | Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events | official-public-docs-derived | Official Mods reference: ui.press fires when a mod-drawn Button control is pressed; it sits beside ui.input (Input onInput) and ui.select (Select onSelect) as the control interaction event family. The hook reads the mounted control handle and cannot expose credentials or relax a permission rule. |
 | doc_mod_event_ui_focus | Mod ui.focus event: the focused control of a pane or the prompt band is about to change | official-public-docs-derived | Official Mods reference: ui.focus fires before the focused control changes for a pane or the band; it pairs with ui.scroll, which tracks the scroll position of the same pane or band. Recorded as the documented focus-change lifecycle event. |
 | doc_mod_event_ui_scroll | Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change | official-public-docs-derived | Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event. |
+| entry_2_1_334_fix_sessionstart_hook_late_plugin_load | 插件加载晚于会话启动时，终端与会话后台运行中的 SessionStart Hook 不再被跳过；该事件的 mod 可收到两次 | official-public-changelog-entry | 2.1.334 changelog：插件在会话开始后才完成加载时，其 SessionStart Hook 此前会在终端和后台会话被跳过；修复后插件 Hook 正常触发，挂在该事件上的 mod 可收到两次通知。 |
+| entry_2_1_334_fix_compact_draft_notes_before_summary | /compact 与自动压缩不再把模型草稿笔记留在会话摘要之前 | official-public-changelog-entry | 2.1.334 changelog：修复 /compact 与自动压缩有时将模型草稿笔记保留在会话摘要之前的问题；压缩后摘要顺序正确。 |
+| entry_2_1_334_fix_attachment_hook_resume_after_plugin_update | 插件更新后恢复会话时，prompt.attachment Hook 不再被跳过重新询问 | official-public-changelog-entry | 2.1.334 changelog：修复插件更新后恢复会话时 prompt.attachment Hook 未再次被询问的问题；Hook 在恢复流程中重新触发。 |
+| entry_2_1_334_fix_precompact_block_reason_omitted | Agent SDK PreCompact 回调 Hook 阻止压缩时，被省略的原因不再缺失 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK PreCompact 回调 Hook 阻止压缩时阻止原因被遗漏的问题；记录压缩 Hook 回调信息边界。 |
 
 ## MemoryFile
 
@@ -4142,6 +4162,7 @@
 | entry_2_1_325_sandboxed_bash_default_permission_flow | 沙箱 Bash 默认走常规权限流程；sandbox.autoAllowBashIfSandboxed=true 免提示 | official-document-derived-entry | 沙箱内 Bash 命令默认按常规权限流程询问；设置 sandbox.autoAllowBashIfSandboxed: true 可保持沙箱命令免提示运行；托管设置开启沙箱时同样适用该开关。 |
 | entry_2_1_302_permission_mode_default_third_party_provider_sdk | claude -p and Agent SDK sessions with no permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto keeps auto | official-public-docs-derived | Official changelog change: claude -p and Agent SDK sessions without an explicit permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto retains auto mode. Records the default permission-mode selection boundary; mode semantics follow official permissions documentation. |
 | entry_2_1_330_background_session_permission_mode_wake_after_plan | 后台会话批准计划后不再唤醒回此前权限模式 | changelog-derived | 官方 changelog 2.1.330：后台会话在批准计划后，有时以先前权限模式唤醒；修复权限模式恢复路径。边界：权限模式状态衔接，不收录模式判定内部规则。 |
+| entry_2_1_334_fix_pasted_text_swallowed_key_chord | 等待第二键的按键和弦（如 Ctrl+X）不再吞掉粘贴的文本 | official-public-changelog-entry | 2.1.334 changelog：修复等待第二个按键的和弦组合导致粘贴文本被吞掉的问题；记录终端输入按键与粘贴边界。 |
 
 ## Plugin
 
@@ -4275,6 +4296,12 @@
 | plugin_openai_developers_claude | OpenAI Developers Plugin for Claude Code（官方 Claude Code 插件包） | apache-2.0-verify-repository-license | openai/openai-developers-for-claude 是 OpenAI 面向 Claude Code 的官方插件包：marketplace 与 plugin 清单声明 OpenAI Developers 扩展，.mcp.json 捆绑公开 OpenAI Docs MCP 服务器；skills 覆盖产品、API、模型、SDK、提示词与模型升级咨询，以及 API Key 引导、故障排查、Agents SDK 规划和 ChatGPT Apps 项目实现/提交指引。 |
 | plugin_openai_codex_claude_code | OpenAI Codex Plugin for Claude Code（官方 Codex 委托插件包） | apache-2.0-verify-repository-license | openai/codex-plugin-cc 在 Claude Code 内提供 Codex 委托工作流：/codex:review 与 /codex:adversarial-review 执行只读代码审查；/codex:rescue、/codex:transfer、/codex:status、/codex:result 和 /codex:cancel 处理任务委托、会话迁移、后台任务与结果读取。插件包装本机 Codex CLI 与 Codex app server，不启动独立 Codex 运行时。 |
 | plugin_openai_codemod | OpenAI CodeMod Codex 技能型插件（官方 openai-codemod 插件包） | apache-2.0-verify-repository-license | 插件技能与 Apache-2.0 源码以官方仓库为准；记录提供方凭据、客户源码、生成报告与自定义指令归属于获批迁移工作区或报告存储，不进入共享插件源码。 |
+| entry_2_1_334_fix_plugin_settings_second_start_new_machine | 经 --settings 或用户设置启用的插件在新机器第二次启动时（含恢复与后台会话）不再漏加载 | official-public-changelog-entry | 2.1.334 changelog：修复通过 --settings 或用户设置启用的插件在新机器第二次启动（含恢复会话与后台会话）时未加载的问题；记录插件加载配置边界。 |
+| entry_2_1_334_fix_plugin_folder_marketplace_update_message | 插件位于其市场仓库的文件夹时，claude plugin update 会说明 npm/bun 包无法安装的原因 | official-public-changelog-entry | 2.1.334 changelog：修复 plugin update 在插件是所属市场仓库内文件夹时，不说明 npm 或 bun 包无法安装原因的问题；记录插件分发安装边界。 |
+| entry_2_1_334_fix_plugin_install_records_list_read | 安装期间读取列表失败不再丢弃其他插件记录；项目/本地安装按启动文件夹记录 | official-public-changelog-entry | 2.1.334 changelog：修复插件安装记录在安装过程中列表读取失败时丢失其他插件记录的问题；项目级与本地安装按 shell cd 后的启动文件夹记录。记录插件安装记录边界。 |
+| entry_2_1_334_fix_plugin_tag_git_path_space | 仓库路径含空格时，claude plugin tag 输出的 git 命令不再失败 | official-public-changelog-entry | 2.1.334 changelog：修复 plugin tag 在仓库路径含空格时打印的 git 命令失败的问题；记录插件标签命令路径处理边界。 |
+| entry_2_1_334_fix_plugin_details_agents_by_file | claude plugin details 不再遗漏 plugin.json 按文件命名的代理 | official-public-changelog-entry | 2.1.334 changelog：修复 plugin details 未列出 plugin.json 以文件方式命名的代理的问题；记录插件清单代理发现边界。 |
+| entry_2_1_334_fix_user_config_key_option_default | 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 | official-public-changelog-entry | 2.1.334 changelog：修复插件技能和代理中 ${user_config.KEY} 未使用选项声明默认值的问题；记录插件配置变量默认值边界。 |
 
 ## Session
 
@@ -4673,6 +4700,14 @@
 | env_slack_thread_url | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only. |
 | doc_stream_json_keep_alive_line | stream-json `keep_alive` 行：空闲期保活事件流 | official-public-changelog-entry | stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。 |
 | session_antigravity_conversation_mgmt | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | official-documentation-session | v2.35.0 起 Antigravity 提供内建 Conversation Management API 与 conversations 技能，代理、脚本、插件和自动化可创建、列出、检查、重命名、固定（pin）、收藏（star）、归档、打标签、分组和删除本地会话。CLI 会话历史按当前工作目录作用域隔离，防止上下文污染；支持交互 Session Picker TUI 与命令行标志（agy -c / --continue，以及 v1.5.16 的 -r / --resume 按会话 ID 恢复）；/fork（别名 /branch）复制截至当前回合的会话历史到独立新会话；/compact 将长会话摘要为检查点并可携带指令继续工作。 |
+| entry_2_1_334_fix_output_token_limit_no_text_compaction | 响应在写出任何文本前先触达输出 Token 上限时，不再触发多余自动压缩或误报 Prompt 过长 | official-public-changelog-entry | 2.1.334 changelog：响应在输出文本之前先达到输出 Token 上限时，此前会造成不必要的自动压缩或错误的 Prompt 过长提示；修复后压缩判定与 Token 上限结果一致。 |
+| entry_2_1_334_fix_undisplayable_message_placeholder | 会话持有无法显示的消息时不再多数情况退出；该消息改为显示占位符 | official-public-changelog-entry | 2.1.334 changelog：修复多数情况下会话持有无法渲染的消息时直接退出的问题；该消息现在显示占位符，会话可继续。属消息渲染容错边界。 |
+| entry_2_1_334_fix_resume_session_title_colon | 会话标题含冒号时，claude -p --resume 不再无消息失败 | official-public-changelog-entry | 2.1.334 changelog：修复 claude -p --resume 在会话标题包含冒号时无提示失败的问题；记录会话恢复标识解析边界。 |
+| entry_2_1_334_fix_purge_history_symlink_not_deleted | 历史文件为符号链接时，claude purge 不再报成功；该项标记为未删除并提示去处 | official-public-changelog-entry | 2.1.334 changelog：修复历史记录文件是符号链接时 claude purge 报告成功的问题；现在该项标记为未删除并说明应在何处移除提示。记录清理操作安全边界。 |
+| entry_2_1_334_fix_export_subagent_mod_assistant_message | mod 绘制助手消息时，子代理运行后 /export 不再永不结束 | official-public-changelog-entry | 2.1.334 changelog：修复在 mod 绘制助手消息的情况下，子代理运行后 /export 导出永不结束的问题；记录会话导出流程边界。 |
+| entry_2_1_334_fix_stop_ignored_cloud_refreshed_credentials | 等待刷新凭证的云会话中，Stop 最长一分钟不再被忽略 | official-public-changelog-entry | 2.1.334 changelog：修复云会话在等待刷新凭证时 Stop 最长一分钟被忽略的问题；记录中断信号在凭证等待期的响应边界。 |
+| entry_2_1_334_fix_continue_restore_permission_mode_worktree | --continue 不再仅恢复只含斜杠命令会话的权限模式与工作树 | official-public-changelog-entry | 2.1.334 changelog：修复 --continue 在会话仅包含斜杠命令时未恢复权限模式与工作树的问题；记录会话续接状态恢复边界。 |
+| entry_2_1_334_fix_branch_agent_lost_on_resume | 在 --agent 下用 /branch 建立的分支恢复后不再丢失代理 | official-public-changelog-entry | 2.1.334 changelog：修复 --agent 模式下 /branch 创建的分支在恢复后丢失代理的问题；记录分支与代理归属保持边界。 |
 
 ## Skill
 
@@ -4806,6 +4841,8 @@
 | skill_antigravity_dataset_curator | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | official-documentation-capability | Dataset Curator 是 Antigravity Scientific Literature 插件中的文献数据整理技能：跨 PDF、图表与补充材料提取并合并定量与定性数据，把原本需要数周的手工表格整理压缩到数小时；每个提取出的数据点都回链到论文对应来源段落，便于溯源核查。可作为企业用户通过 Google Cloud 凭证登录的 Gemini Enterprise 会话使用。 |
 | skill_antigravity_citation_checker | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | official-documentation-capability | Citation Checker 是 Antigravity Scientific Literature 插件中的引用审计技能，分两层检查：Reference Existence Check 将书目条目对照 CrossRef、OpenAlex 与标准 Web 检索，标记不存在或错配的参考文献；Claim Entailment Check 拉取匹配文献的开放获取全文，验证被引论文是否在逻辑上支撑正文中归属它的主张，用于捕捉参考文献幻觉与无依据引用归属。审计结果可在交互式 Citation Checker Viewer 中基于原 PDF 可视化核查。 |
 | skill_antigravity_paper_finder | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | official-documentation-capability | Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。 |
+| entry_2_1_334_fix_computer_use_permissions_panel_refresh | Computer Use 权限面板随逐项授权实时更新，命名终端，并为辅助功能打开一个窗口 | official-public-changelog-entry | 2.1.334 changelog：修复 Computer Use 权限面板此前不随授权更新的问题；面板现在逐项授权时刷新、命名终端，并打开一个辅助功能窗口。记录权限授予界面行为边界。 |
+| entry_2_1_334_fix_nested_braces_paths_expand_match | 规则或技能 paths 中的嵌套花括号（如 src/{a,b/{c,d}}/*.ts）不再错误展开导致部分文件不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复规则或技能 paths 内嵌套花括号模式展开错误、导致部分命名文件无法匹配的问题；记录路径模式匹配边界。 |
 
 ## Surface
 
@@ -5347,6 +5384,21 @@
 | env_cc_bash_no_login | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | official-public-changelog-entry | 2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。 |
 | tool_antigravity_browser_subagent | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | capability-derived | Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。 |
 | cli_flag_init_only | --init-only 仅运行 Setup 与 SessionStart Hooks 后退出 | proprietary-cli-flag-documented-publicly | CLI 旗帜 --init-only：运行 Setup 与 SessionStart Hooks 后直接退出，不启动对话交互；用于在不开会话的前提下完成钩子初始化与校验。边界：不进入交互模式、不消费对话轮次，具体钩子行为以 hooks 文档与会话事件定义为准。 |
+| entry_2_1_334_fix_worktree_wrong_branch_head | Worktree：Claude 切换到其他仓库后，--worktree 不再从错误分支或本地 HEAD 启动；默认分支非 main 的裸仓库亦修正 | official-public-changelog-entry | 2.1.334 changelog：修复工作树在代理进入其他仓库后从错误分支或本地 HEAD 启动，以及 --worktree 在默认分支非 main 的部分裸仓库中的问题；记录工作树基线选择边界，不推断内部分支解析结构。 |
+| entry_2_1_334_fix_worktree_resume_unpushed_commit | 恢复未改动的工作树时不再丢弃仅该分支持有的未推送提交 | official-public-changelog-entry | 2.1.334 changelog：恢复一个未改动的工作树会话时，此前可能丢失只由其分支保存的未推送提交；修复后提交保留。属会话/工作树状态保持边界。 |
+| entry_2_1_334_fix_tool_input_not_object_session | 工具调用输入不是对象时，会话不再此后每次请求都失败 | official-public-changelog-entry | 2.1.334 changelog：代理调用工具时若输入不是对象，此前会话会在之后每次请求都失败；修复后非对象输入被正确处理。记录工具输入形态校验边界。 |
+| entry_2_1_334_fix_design_system_org_default_per_user | 组织默认设计系统被本人关闭后，不再在每个 deck 或设计前反复询问使用哪个设计系统 | official-public-changelog-entry | 2.1.334 changelog：组织级默认设计系统被用户本人关闭后，此前仍会在每个设计产物前重复询问；修复后按用户偏好保持不再询问。 |
+| entry_2_1_334_fix_powershell_permission_prompt_encoded_text | PowerShell 无法启动时，权限提示不再显示数千字符的编码文本 | official-public-changelog-entry | 2.1.334 changelog：修复 PowerShell 无法启动时权限提示展示数千字符编码文本的问题；记录 shell 权限提示错误呈现边界。 |
+| entry_2_1_334_fix_mention_agent_dash_name_match | 菜单选中的 @-提及在代理名称含 agent- 时不再找不到代理 | official-public-changelog-entry | 2.1.334 changelog：修复从菜单选择的 @-提及在代理名称包含 agent- 前缀时匹配不到代理的问题；记录代理名称匹配边界。 |
+| entry_2_1_334_fix_cd_claude_md_worktree_enter_leave | /cd 进出工作树后不再遗漏加载新目录的 CLAUDE.md | official-public-changelog-entry | 2.1.334 changelog：修复 /cd 在进入并离开工作树后未加载新文件夹 CLAUDE.md 的问题；记录目录切换时记忆文件加载边界。 |
+| entry_2_1_334_fix_workflow_progress_saved_folder_worktree | 工作流运行中的进度在会话切换到其他文件夹或工作树后不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复运行中工作流的进度在会话移动到其他文件夹或工作树后未被保存的问题；记录工作流状态持久化边界。 |
+| entry_2_1_334_fix_json_tool_output_expand_fullscreen | 单行 JSON 工具输出在全屏模式下点击不再无法展开 | official-public-changelog-entry | 2.1.334 changelog：修复全屏模式下单行 JSON 工具输出点击无法展开的问题；属工具结果呈现修复。 |
+| entry_2_1_334_fix_skill_calls_resend_agent_list_mcp | 同一回复内多个 Skill 调用不再各自重发代理列表与 MCP 服务器指令 | official-public-changelog-entry | 2.1.334 changelog：修复一条回复中多个 Skill 调用各自重新发送代理列表与 MCP 服务器指令的问题；记录技能调用上下文重复传输边界。 |
+| entry_2_1_334_fix_read_offset_zero_line_number | Read 以 offset 0 调用时不再从第 0 行开始编号 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 工具在以 offset 0 调用时文件行号从 0 开始编号的问题；记录文件读取行号边界。 |
+| entry_2_1_334_fix_notebookedit_markdown_cell_code_cell | NotebookEdit 不再把 Markdown 单元格作为代码单元格上报给 Hook 与 SDK 宿主 | official-public-changelog-entry | 2.1.334 changelog：修复 NotebookEdit 将 Markdown 单元格作为代码单元格报告给 Hook 与 SDK 宿主的问题；记录笔记本单元格类型上报边界。 |
+| entry_2_1_334_fix_agents_row_suggested_reply_needs_input | 代理视图行在建议回复被保存且问题正在回答时不再退回 needs input | official-public-changelog-entry | 2.1.334 changelog：修复代理视图行在建议回复于问题回答期间被保存时回到 needs input 状态的问题；记录代理会话状态呈现边界。 |
+| entry_2_1_334_fix_lsp_annotation_comment_symbol_name | LSP 工具不再返回注释或注解所在行而非符号名称 | official-public-changelog-entry | 2.1.334 changelog：修复 LSP 工具给出注解/注释行而非符号名称的问题；记录语言服务器符号解析边界。 |
+| entry_2_1_334_fix_lsp_no_server_reload_uppercase_extension | 插件重载期间 LSP 不再误报文件无服务器；大写扩展名（如 .R）语言服务器不再把文档当纯文本 | official-public-changelog-entry | 2.1.334 changelog：修复插件重载时 LSP 工具误报文件无服务器，以及列出大写扩展名（如 .R）的语言服务器把文档作为纯文本处理的问题；记录语言服务器匹配边界。 |
 
 ## 关系清单
 
@@ -17325,6 +17377,120 @@
 | cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 挂接设置优先级栈 |
 | cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | spinnerTipsEnabled 工作时旋转功能提示开关 | 与提示开关同属 spinner 提示节奏配置 |
 | attributionProjectPolicy: organization default Project for usage reports | 集成 | attribution.commit: commit attribution text or empty-string hiding boundary | 挂接既有署名/上报设置组 |
+| Tool | 归类为 | Worktree：Claude 切换到其他仓库后，--worktree 不再从错误分支或本地 HEAD 启动；默认分支非 main 的裸仓库亦修正 |  |
+| Worktree：Claude 切换到其他仓库后，--worktree 不再从错误分支或本地 HEAD 启动；默认分支非 main 的裸仓库亦修正 | 集成 | 计划模式与 Worktree 工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 恢复未改动的工作树时不再丢弃仅该分支持有的未推送提交 |  |
+| 恢复未改动的工作树时不再丢弃仅该分支持有的未推送提交 | 集成 | EnterWorktree 进入 Git Worktree 工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | 插件加载晚于会话启动时，终端与会话后台运行中的 SessionStart Hook 不再被跳过；该事件的 mod 可收到两次 |  |
+| 插件加载晚于会话启动时，终端与会话后台运行中的 SessionStart Hook 不再被跳过；该事件的 mod 可收到两次 | 集成 | SessionStart / Setup | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | 经 --settings 或用户设置启用的插件在新机器第二次启动时（含恢复与后台会话）不再漏加载 |  |
+| 经 --settings 或用户设置启用的插件在新机器第二次启动时（含恢复与后台会话）不再漏加载 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 响应在写出任何文本前先触达输出 Token 上限时，不再触发多余自动压缩或误报 Prompt 过长 |  |
+| 响应在写出任何文本前先触达输出 Token 上限时，不再触发多余自动压缩或误报 Prompt 过长 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 工具调用输入不是对象时，会话不再此后每次请求都失败 |  |
+| 工具调用输入不是对象时，会话不再此后每次请求都失败 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 会话持有无法显示的消息时不再多数情况退出；该消息改为显示占位符 |  |
+| 会话持有无法显示的消息时不再多数情况退出；该消息改为显示占位符 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Product | 归类为 | 未安装 ps 的 Linux 主机上，/ide 与自动连接不再找不到编辑器 |  |
+| 未安装 ps 的 Linux 主机上，/ide 与自动连接不再找不到编辑器 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Skill | 归类为 | Computer Use 权限面板随逐项授权实时更新，命名终端，并为辅助功能打开一个窗口 |  |
+| Computer Use 权限面板随逐项授权实时更新，命名终端，并为辅助功能打开一个窗口 | 集成 | macOS computer-use 保留 Skill 名称冲突规则 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 组织默认设计系统被本人关闭后，不再在每个 deck 或设计前反复询问使用哪个设计系统 |  |
+| 组织默认设计系统被本人关闭后，不再在每个 deck 或设计前反复询问使用哪个设计系统 | 集成 | Artifact 幻灯片与设计遗漏组织设计系统修复 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | macOS 沙箱命令中，企业 CA 经钥匙串信任或经 NODE_EXTRA_CA_CERTS 配置时 git 不再证书校验失败 |  |
+| macOS 沙箱命令中，企业 CA 经钥匙串信任或经 NODE_EXTRA_CA_CERTS 配置时 git 不再证书校验失败 | 集成 | NODE_EXTRA_CA_CERTS 自定义 CA 证书 PEM 路径环境变量 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | /compact 与自动压缩不再把模型草稿笔记留在会话摘要之前 |  |
+| /compact 与自动压缩不再把模型草稿笔记留在会话摘要之前 | 集成 | PreCompact 压缩前事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 自托管 runner/orchestrator 对永不结束的调用默认 60 秒超时；停止后的 runner 不再残留存活 |  |
+| 自托管 runner/orchestrator 对永不结束的调用默认 60 秒超时；停止后的 runner 不再残留存活 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | 插件更新后恢复会话时，prompt.attachment Hook 不再被跳过重新询问 |  |
+| 插件更新后恢复会话时，prompt.attachment Hook 不再被跳过重新询问 | 集成 | SessionStart / Setup | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | Claude 应用网关中失效的遥测采集器或信号不再丢弃向其他采集器/信号的导出，也不再反复延迟模型请求 |  |
+| Claude 应用网关中失效的遥测采集器或信号不再丢弃向其他采集器/信号的导出，也不再反复延迟模型请求 | 集成 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | 插件位于其市场仓库的文件夹时，claude plugin update 会说明 npm/bun 包无法安装的原因 |  |
+| 插件位于其市场仓库的文件夹时，claude plugin update 会说明 npm/bun 包无法安装的原因 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | Claude 桌面会话中 OTLP/HTTP 导出在令牌续期后不再继续发送过期登录令牌 |  |
+| Claude 桌面会话中 OTLP/HTTP 导出在令牌续期后不再继续发送过期登录令牌 | 集成 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| IntegrationArtifact | 归类为 | 使用 CSF 工厂（preview.meta、meta.story）的 Storybook 不再在 /design-sync 中缺少组件预览 |  |
+| 使用 CSF 工厂（preview.meta、meta.story）的 Storybook 不再在 /design-sync 中缺少组件预览 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Product | 归类为 | Remote Control 在 /config 关闭且显示登录失败时不再自行重新打开 |  |
+| Remote Control 在 /config 关闭且显示登录失败时不再自行重新打开 | 集成 | Remote Control 跨设备会话遥控 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | PowerShell 无法启动时，权限提示不再显示数千字符的编码文本 |  |
+| PowerShell 无法启动时，权限提示不再显示数千字符的编码文本 | 集成 | PowerShell 原生命令工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| IntegrationArtifact | 归类为 | /design-sync 在同一机器上本版本及之后进程用过 API Key 的已登录会话中不再拒绝运行 |  |
+| /design-sync 在同一机器上本版本及之后进程用过 API Key 的已登录会话中不再拒绝运行 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Product | 归类为 | Remote Control 与自托管 runner 会话在宿主消息分两部分到达时不再退出 |  |
+| Remote Control 与自托管 runner 会话在宿主消息分两部分到达时不再退出 | 集成 | Remote Control 跨设备会话遥控 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 菜单选中的 @-提及在代理名称含 agent- 时不再找不到代理 |  |
+| 菜单选中的 @-提及在代理名称含 agent- 时不再找不到代理 | 集成 | Agent 子代理派生工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | /cd 进出工作树后不再遗漏加载新目录的 CLAUDE.md |  |
+| /cd 进出工作树后不再遗漏加载新目录的 CLAUDE.md | 集成 | 计划模式与 Worktree 工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 会话标题含冒号时，claude -p --resume 不再无消息失败 |  |
+| 会话标题含冒号时，claude -p --resume 不再无消息失败 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 历史文件为符号链接时，claude purge 不再报成功；该项标记为未删除并提示去处 |  |
+| 历史文件为符号链接时，claude purge 不再报成功；该项标记为未删除并提示去处 | 集成 | 会话清理：claude purge / claude rm | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | mod 绘制助手消息时，子代理运行后 /export 不再永不结束 |  |
+| mod 绘制助手消息时，子代理运行后 /export 不再永不结束 | 集成 | 会话清理：claude purge / claude rm | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 等待刷新凭证的云会话中，Stop 最长一分钟不再被忽略 |  |
+| 等待刷新凭证的云会话中，Stop 最长一分钟不再被忽略 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 工作流运行中的进度在会话切换到其他文件夹或工作树后不再丢失 |  |
+| 工作流运行中的进度在会话切换到其他文件夹或工作树后不再丢失 | 集成 | Workflow 动态工作流工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | --continue 不再仅恢复只含斜杠命令会话的权限模式与工作树 |  |
+| --continue 不再仅恢复只含斜杠命令会话的权限模式与工作树 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | 在 --agent 下用 /branch 建立的分支恢复后不再丢失代理 |  |
+| 在 --agent 下用 /branch 建立的分支恢复后不再丢失代理 | 集成 | 会话分支 Branch / Fork | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | /model 在屏幕阅读器模式下不再遗漏说明努力级别 |  |
+| /model 在屏幕阅读器模式下不再遗漏说明努力级别 | 集成 | modelPicker 模型选择器列表与替换标志 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 保存插件选项时，未改动的列表选项不再被转成单个字符串 |  |
+| 保存插件选项时，未改动的列表选项不再被转成单个字符串 | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | 安装期间读取列表失败不再丢弃其他插件记录；项目/本地安装按启动文件夹记录 |  |
+| 安装期间读取列表失败不再丢弃其他插件记录；项目/本地安装按启动文件夹记录 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 语音听写在 Transcribing… 显示期间再次按下/按住空格不再丢失最后几个词 |  |
+| 语音听写在 Transcribing… 显示期间再次按下/按住空格不再丢失最后几个词 | 集成 | 语音口述输入 Tap-mode Voice Dictation | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| IntegrationArtifact | 归类为 | claude /design-sync 作为首个提示运行时不再卡在 still connecting；等待连接最多 10 秒 |  |
+| claude /design-sync 作为首个提示运行时不再卡在 still connecting；等待连接最多 10 秒 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| IntegrationArtifact | 归类为 | /design-sync 向 Claude 发布大型设计系统上限从 1024 文件提高到 4080 文件 |  |
+| /design-sync 向 Claude 发布大型设计系统上限从 1024 文件提高到 4080 文件 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 设置文件在 Claude Code 开始监视时被替换，变更不再被漏检 |  |
+| 设置文件在 Claude Code 开始监视时被替换，变更不再被漏检 | 集成 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | MCP 服务器要求零重试延迟并反复关闭事件流时，不再造成高 CPU 与每次重连后内存增长 |  |
+| MCP 服务器要求零重试延迟并反复关闭事件流时，不再造成高 CPU 与每次重连后内存增长 | 集成 | WaitForMcpServers 等待 MCP 服务 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 单行 JSON 工具输出在全屏模式下点击不再无法展开 |  |
+| 单行 JSON 工具输出在全屏模式下点击不再无法展开 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 同一回复内多个 Skill 调用不再各自重发代理列表与 MCP 服务器指令 |  |
+| 同一回复内多个 Skill 调用不再各自重发代理列表与 MCP 服务器指令 | 集成 | Skill / Plugin 检索与执行 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | Agent SDK PreCompact 回调 Hook 阻止压缩时，被省略的原因不再缺失 |  |
+| Agent SDK PreCompact 回调 Hook 阻止压缩时，被省略的原因不再缺失 | 集成 | PreCompact 压缩前事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | 仓库路径含空格时，claude plugin tag 输出的 git 命令不再失败 |  |
+| 仓库路径含空格时，claude plugin tag 输出的 git 命令不再失败 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | claude plugin details 不再遗漏 plugin.json 按文件命名的代理 |  |
+| claude plugin details 不再遗漏 plugin.json 按文件命名的代理 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 保存会话包含无名工具调用时，/insights 不再失败 |  |
+| 保存会话包含无名工具调用时，/insights 不再失败 | 集成 | /insights usage-pattern HTML report | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Read 以 offset 0 调用时不再从第 0 行开始编号 |  |
+| Read 以 offset 0 调用时不再从第 0 行开始编号 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| AgentSDK | 归类为 | cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 |  |
+| cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 | 集成 | `OTEL_EXPORTER_OTLP_ENDPOINT`: OTLP collector endpoint for telemetry export | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| PermissionBoundary | 归类为 | 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 |  |
+| 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | 受边界约束 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Skill | 归类为 | 规则或技能 paths 中的嵌套花括号（如 src/{a,b/{c,d}}/*.ts）不再错误展开导致部分文件不匹配 |  |
+| 规则或技能 paths 中的嵌套花括号（如 src/{a,b/{c,d}}/*.ts）不再错误展开导致部分文件不匹配 | 集成 | propose_skills 技能建议卡片工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | NotebookEdit 不再把 Markdown 单元格作为代码单元格上报给 Hook 与 SDK 宿主 |  |
+| NotebookEdit 不再把 Markdown 单元格作为代码单元格上报给 Hook 与 SDK 宿主 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Plugin | 归类为 | 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 |  |
+| 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 代理视图行在建议回复被保存且问题正在回答时不再退回 needs input |  |
+| 代理视图行在建议回复被保存且问题正在回答时不再退回 needs input | 集成 | Agent 子代理派生工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | LSP 工具不再返回注释或注解所在行而非符号名称 |  |
+| LSP 工具不再返回注释或注解所在行而非符号名称 | 集成 | LSP 语言服务器工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| PermissionMode | 归类为 | 等待第二键的按键和弦（如 Ctrl+X）不再吞掉粘贴的文本 |  |
+| 等待第二键的按键和弦（如 Ctrl+X）不再吞掉粘贴的文本 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Product | 归类为 | IDE 回复含畸形条目时，整轮 IDE 诊断不再丢失 |  |
+| IDE 回复含畸形条目时，整轮 IDE 诊断不再丢失 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | 插件重载期间 LSP 不再误报文件无服务器；大写扩展名（如 .R）语言服务器不再把文档当纯文本 |  |
+| 插件重载期间 LSP 不再误报文件无服务器；大写扩展名（如 .R）语言服务器不再把文档当纯文本 | 集成 | LSP 语言服务器工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 技能文件夹位于 .git 目录下时不再不重新加载 |  |
+| 技能文件夹位于 .git 目录下时不再不重新加载 | 集成 | propose_skills 技能建议卡片工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 
