@@ -17029,11 +17029,11 @@
 | Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | 集成 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | official docs reference; mounted to existing TBox group |
 | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
-| class:HookEvent | 归类为 | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
-| class:HookEvent | 归类为 | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
-| class:HookEvent | 归类为 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | class:Capability | 归类为 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） |  |
 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
