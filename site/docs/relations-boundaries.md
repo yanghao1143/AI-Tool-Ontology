@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5597** 个实例、**11414** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5598** 个实例、**11416** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2742,6 +2742,7 @@
 | doc_mod_api_ui_open | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | official-public-docs-entry | Mods 参考页：`$.ui.open` 打开 Mod 面板；面板内容为树形结构，行数受 rows 字段上限约束，超出后面板整体滚动。生命周期等待语义（wait）由既有 changelog 选项节点承载。 |
 | doc_mod_api_ui_toast | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | official-public-docs-entry | Mods 参考页：`$.ui.toast` 在通知栏展示单行提示，默认 4 秒，可用 timeoutMs 覆盖；经典渲染器中更新的 toast 可替换正在展示或排队的旧 toast。place/key/priority 选项由既有 changelog 节点承载。 |
 | doc_mod_api_ui_view | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | official-public-docs-entry | 官方 Mods 参考页：`$.ui.view({ agentId })` 显示某 agent 的会话转录，`$.ui.view({})` 切回主对话；调用可来自命令或按钮；定时器发起的调用 resolve 为 `{ deny: 'not person-initiated' }`。该方法自 Claude Code v2.1.300 起可用。仅记录公开方法与调用边界，不收录内部实现。 |
+| doc_mod_api_clock_now | Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | official-public-docs-entry | 官方 Mods API 参考页：`await $.clock.now()` 返回当前时间的毫秒值；与 $.clock.every / $.clock.after 同属 $.clock 定时器命名空间。仅记录公开方法签名与用途边界，不收录内部实现。 |
 
 ## 安全与许可边界
 
@@ -16535,6 +16536,8 @@
 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | TBox Capability classification |
 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | TBox Capability classification |
+| Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
 
 ## 边界规则
 
