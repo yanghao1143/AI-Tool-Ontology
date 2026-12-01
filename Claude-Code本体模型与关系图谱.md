@@ -5662,6 +5662,7 @@
 | cap_antigravity_shared_harness | 能力项 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official-documentation-capability | CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。 |
 | perm_rule_syntax | 权限边界 | Permission rule syntax: Tool or Tool(specifier) rule format | configuration-documentation | 官方权限规则语法格式：规则遵循 Tool 或 Tool(specifier) 写法；裸工具名匹配该工具全部调用，括号内 specifier 收敛到特定命令、路径或标量参数。语法本身是授权判断输入，不改变工具执行边界。 |
 | perm_rule_specifier | 权限边界 | Permission rule specifier: parenthesized per-call match argument | configuration-documentation | 权限规则的细粒度收敛参数：在工具名后括号内附加 specifier，把规则限定到特定工具调用；可用于命令、文件路径或任意标量参数匹配，与工具名通配符、输入参数规则分属不同匹配维度。 |
+| model_qwen38_flash_hosted | 模型服务 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Flash 多模态高速模型（调用 ID qwen3.8-flash）：输入文本/图像/视频，输出文本；原生百万级上下文窗口，面向编程辅助、智能体协作、图文理解、长文档与代码仓库处理；支持 Function Calling、结构化输出、联网搜索、前缀续写与上下文缓存，中国内地区域支持批量推理；不支持模型微调。兼容 OpenAI 与 Anthropic 主流接口协议，可接入 Claude Code、Codex 等开发者工具。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17125,6 +17126,12 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0 |
 | Permission rule specifier: parenthesized per-call match argument | 受边界约束 | Permission rule syntax: Tool or Tool(specifier) rule format | 官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数 |
 | Permission rule syntax: Tool or Tool(specifier) rule format | 受边界约束 | Permission rule match by tool input parameter | 规则语法与输入参数匹配维度并列；官方 permissions 文档 |
+| class:ModelService | 归类为 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-Flash 多模态高速模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | Qwen3.8-Flash 作为托管 Flash 档模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 模型兼容 Anthropic Messages 兼容端点。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

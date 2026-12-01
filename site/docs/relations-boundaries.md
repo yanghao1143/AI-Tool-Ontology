@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5619** 个实例、**11458** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5620** 个实例、**11464** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3359,6 +3359,7 @@
 | model_qwen4_max | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。 |
 | model_qwen38_max_hosted | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Max 旗舰模型（调用 ID qwen3.8-max）：2.4 万亿参数 MoE（约 95B 激活），输入文本/图像/视频，输出文本；支持深度思考（reasoning_effort：xhigh/medium/low）、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理，面向编程、办公、专业任务与长程智能体任务。快照版本 qwen3.8-max-0902（别名 qwen3.8-max-2026-09-02）；兼容 OpenAI 与 Anthropic 主流接口协议。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
 | model_qwen38_livetranslate_flash_realtime | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | proprietary-cloud-model-service | Model Studio 托管的 Qwen3.8-LiveTranslate-Flash-Realtime 多语言实时音视频同传模型（调用 ID qwen3.8-livetranslate-flash-realtime）：输入音频与图像，输出文本与音频；识别 60 种源语言、支持 29 种语言语音输出。基于 Qwen-Omni 的 Thinker–Talker 两模块设计，支持实时说话人分离、源文与译文双语同屏输出与长上下文消歧；经 Realtime API（AOQ、WebRTC、WebSocket）调用。该模型不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与微调。 |
+| model_qwen38_flash_hosted | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Flash 多模态高速模型（调用 ID qwen3.8-flash）：输入文本/图像/视频，输出文本；原生百万级上下文窗口，面向编程辅助、智能体协作、图文理解、长文档与代码仓库处理；支持 Function Calling、结构化输出、联网搜索、前缀续写与上下文缓存，中国内地区域支持批量推理；不支持模型微调。兼容 OpenAI 与 Anthropic 主流接口协议，可接入 Claude Code、Codex 等开发者工具。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
 
 ## 仓库/分发制品
 
@@ -16598,6 +16599,12 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0 |
 | Permission rule specifier: parenthesized per-call match argument | 受边界约束 | Permission rule syntax: Tool or Tool(specifier) rule format | 官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数 |
 | Permission rule syntax: Tool or Tool(specifier) rule format | 受边界约束 | Permission rule match by tool input parameter | 规则语法与输入参数匹配维度并列；官方 permissions 文档 |
+| class:ModelService | 归类为 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-Flash 多模态高速模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | Qwen3.8-Flash 作为托管 Flash 档模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 模型兼容 Anthropic Messages 兼容端点。 |
 
 ## 边界规则
 
