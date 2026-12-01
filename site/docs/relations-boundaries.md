@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5792** 个实例、**11834** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5794** 个实例、**11838** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2872,6 +2872,8 @@
 | doc_mod_site_prompt_hint | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | official-public-documentation-entry | Official Mods reference: PromptHint draws the suggestion or draft hint line under the prompt; props are isDraft, isWorking and hint, and one instance renders on Terminal and Desktop. It records the hint display location; prompt autocomplete suggestions and the mod-submit flow remain separate entries. |
 | doc_mod_site_placed | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official-public-documentation-entry | Official Mods reference: Placed is the render site for a component mounted through $.ui.place; props are id, plugin and onScreen, and e.requestId is the requestId $.ui.place returned. The site renders on Terminal. It records the placed-component location; the placement method and its 500-row limit remain the existing $.ui.place entry. |
 | doc_mod_site_above_prompt | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | official-public-documentation-entry | Official Mods reference: AbovePrompt draws the band row directly above the prompt. Props are hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll and view; one instance renders on Terminal, Desktop and VS Code. AbovePromptList records the stacked rows of this band separately. Display-only: it does not alter prompt submission, suggestion generation or approval decisions. |
+| doc_mod_site_tool_result | Mod render site ToolResult: completed tool-call result row; tool call id | official-public-documentation-entry | Official Mods reference render-site table: ToolResult draws the row for the result of a completed tool call; it stays grouped with the ToolUse row inside the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it records the documented result-row site and does not change tool permission, input or output. |
+| doc_mod_turn_step_server_tool_uses | Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | official-public-documentation-entry | Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included. |
 
 ## 安全与许可边界
 
@@ -17146,6 +17148,10 @@
 | Mod tool.run event: hook after an allowed call passes approval and before it executes | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
 | Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
 | Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
+| Mod render site ToolResult: completed tool-call result row; tool call id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | ToolResult result-row render site mounted under the Mod render-site layout group. |
+| Mod render site ToolResult: completed tool-call result row; tool call id | 集成 | Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id | ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site. |
+| Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | 集成 | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry. |
+| Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | 集成 | --advisor 服务端 advisor 工具模型指定 | Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model. |
 
 ## 边界规则
 

@@ -5835,6 +5835,8 @@
 | model_qwen_audio_31_realtime_plus_hosted | 模型服务 | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-realtime-plus 实时双工语音对话模型：输入为音频与文本，经 Realtime API 接入；支持 Function Calling 与联网搜索（enable_search），面向语音助手与客服对话；沿用 3.0 Plus 接入协议并保留原有音色、新增系统音色；属商业托管 API 服务。 |
 | model_qwen_audio_31_live_hosted | 模型服务 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-live 全双工语音对话模型：输入文本与音频、输出文本与音频；Client 模式由应用处理任务，Responses 模式由 Model Studio 调用配置的后端模型；两种模式均可通过 Function Calling 接入业务工具；WebSocket 并发上限 5 条连接；属商业托管 API 服务。 |
 | cli_flag_init_only | 工具 | --init-only 仅运行 Setup 与 SessionStart Hooks 后退出 | proprietary-cli-flag-documented-publicly | CLI 旗帜 --init-only：运行 Setup 与 SessionStart Hooks 后直接退出，不启动对话交互；用于在不开会话的前提下完成钩子初始化与校验。边界：不进入交互模式、不消费对话轮次，具体钩子行为以 hooks 文档与会话事件定义为准。 |
+| doc_mod_site_tool_result | 能力项 | Mod render site ToolResult: completed tool-call result row; tool call id | official-public-documentation-entry | Official Mods reference render-site table: ToolResult draws the row for the result of a completed tool call; it stays grouped with the ToolUse row inside the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it records the documented result-row site and does not change tool permission, input or output. |
+| doc_mod_turn_step_server_tool_uses | 能力项 | Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | official-public-documentation-entry | Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included. |
 
 ## 3. 关系表：组件如何连通
 
@@ -17674,6 +17676,10 @@
 | Mod tool.run event: hook after an allowed call passes approval and before it executes | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
 | Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
 | Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
+| Mod render site ToolResult: completed tool-call result row; tool call id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | ToolResult result-row render site mounted under the Mod render-site layout group. |
+| Mod render site ToolResult: completed tool-call result row; tool call id | 集成 | Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id | ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site. |
+| Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | 集成 | Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort | serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry. |
+| Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result | 集成 | --advisor 服务端 advisor 工具模型指定 | Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
