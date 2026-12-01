@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5624** 个实例、**11473** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5630** 个实例、**11485** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2760,6 +2760,12 @@
 | doc_mod_api_store_delete | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 | official-public-docs-entry | 官方 Mods 参考页：`$.store.delete` 从 `$.store` 键值存储移除指定键；删除可挂 ifVersion 版本条件，版本被其他会话改动时条件不成立。与 `$.store.get`、`$.store.set` 同属持久存储命名空间。 |
 | doc_mod_api_state_set | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 | official-public-docs-entry | 官方 Mods 参考页：`$.state` 为会话期反应式状态；`$.state.set` 按 atom 名称写入状态值，订阅该 atom 的 `ui.render` Hook 自动重绘。辅助封装 read/update 内部调用 `$.state.get` 与 `$.state.set`；不跨会话持久化。 |
 | doc_mod_api_theme_namespace | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official-public-docs-entry | 官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。 |
+| doc_mod_api_clock_after | Mods API `$.clock.after`：延迟指定毫秒后一次性触发回调的定时器方法 | official-public-docs-entry | 官方 Mods API 参考页 `$.clock` 命名空间方法；`$.clock.after(delayMs, handler)` 在延迟到期后单次执行回调，与 `$.clock.every` 重复定时器、`$.clock.now/sleep` 同属时钟命名空间。仅记录公开方法签名与用途边界，不收录内部调度实现。 |
+| doc_mod_api_clock_every | Mods API `$.clock.every`：按固定毫秒间隔重复触发回调的定时器方法 | official-public-docs-entry | 官方 Mods API 参考页 `$.clock` 命名空间方法；`$.clock.every(intervalMs, handler)` 按间隔周期性触发回调，属后台定时任务（background timer jobs）。仅记录公开方法签名与用途边界，不收录内部调度实现。 |
+| doc_mod_api_fs_list | Mods API `$.fs.list`：列举给定路径下文件与目录条目的文件系统方法 | official-public-docs-entry | 官方 Mods API 参考页 `$.fs` 命名空间方法；`$.fs.list(path)` 返回目录内文件与目录条目；`$.fs` 其余方法为 read/write/exists/stat/ancestors，单文件读写 4 MiB 上限。仅记录公开方法签名与用途边界。 |
+| doc_mod_api_ui_close | Mods API `$.ui.close`：关闭指定面板（pane）的界面方法；事件携带面板 id 与 origin 来源 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法；`$.ui.close` 对应 `ui.close` 事件，`e.id` 为面板、`e.origin.kind` 为 plugin/person/unload。仅记录公开方法签名与用途边界。 |
+| doc_mod_api_ui_notify | Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法清单（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）；与 toast、status、log 同属后台作业界面提示面。仅记录公开方法签名与用途边界。 |
+| doc_mod_api_ui_log | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法清单；`$.ui.log` 与 toast、status、notify 同属后台作业界面提示面，在既有 status/toast/log/notify 锚点下挂载。仅记录公开方法签名与用途边界。 |
 
 ## 安全与许可边界
 
@@ -16618,6 +16624,18 @@
 | class:Capability | 归类为 | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 |  |
 | class:Capability | 归类为 | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 |  |
 | class:Capability | 归类为 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 |  |
+| class:Capability | 归类为 | Mods API `$.clock.after`：延迟指定毫秒后一次性触发回调的定时器方法 | TBox Capability classification |
+| Mods API `$.clock.after`：延迟指定毫秒后一次性触发回调的定时器方法 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.clock.every`：按固定毫秒间隔重复触发回调的定时器方法 | TBox Capability classification |
+| Mods API `$.clock.every`：按固定毫秒间隔重复触发回调的定时器方法 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.list`：列举给定路径下文件与目录条目的文件系统方法 | TBox Capability classification |
+| Mods API `$.fs.list`：列举给定路径下文件与目录条目的文件系统方法 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.close`：关闭指定面板（pane）的界面方法；事件携带面板 id 与 origin 来源 | TBox Capability classification |
+| Mods API `$.ui.close`：关闭指定面板（pane）的界面方法；事件携带面板 id 与 origin 来源 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | TBox Capability classification |
+| Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | TBox Capability classification |
+| Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 
 ## 边界规则
 
