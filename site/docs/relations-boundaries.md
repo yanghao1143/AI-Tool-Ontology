@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5819** 个实例、**11927** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5824** 个实例、**11934** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2879,6 +2879,9 @@
 | doc_mod_site_ask_user_question | Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId | official-public-documentation-entry | Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool. |
 | entry_bg_agent_reply_no_separate_recap | Background agent replies no longer open with a separate recap of the user's message | official-public-changelog-entry | Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled. |
 | cap_antigravity_dynamic_workflow | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | official-documentation-capability | Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。 |
+| entry_2_1_334_gateway_replayed_thinking_probe_env | CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发 | official-public-changelog-entry | 2.1.334 changelog：当网关重写 API 错误时，未知 400/422 会被静默重发，随后再去掉先前的 thinking 设置；置 CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1 可关闭该重放探测。开关只控制探测重发行为，不改变模型自身 thinking 策略、网关路由或审批权限。 |
+| entry_2_1_334_orchestrator_health_host_flag | Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | official-public-changelog-entry | 2.1.334 changelog：自托管 runner 编排器新增 --health-host 127.0.0.1，用于指定健康检查与 Prometheus 指标页面的绑定主机；与既有 health-port 端口端点节点配套。只记录公开绑定面，不推断内部指标采集实现。 |
+| entry_2_1_334_gateway_config_check_flag | claude gateway --config <file> --check config 离线配置校验 | official-public-changelog-entry | 2.1.334 changelog：claude gateway --config <file> --check config 可不启动服务先校验配置文件；正常启动路径现在会在连接 Postgres 之前先上报错误的托管策略条目。属配置校验入口，不改变策略生效范围或 SSO 配置。 |
 
 ## 安全与许可边界
 
@@ -4023,6 +4026,7 @@
 | doc_memory_default_project_directory_worktree_share | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
 | doc_desktop_scheduled_task_prompt_file | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
 | mem_antigravity_skills_discovery | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | official-documentation-memory | Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。 |
+| entry_2_1_334_review_md_folder_level_lookup | /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | official-public-changelog-entry | 2.1.334 changelog：新增文件夹级 REVIEW.md 支持；本地代码评审会遵循提交变更所在目录之上各级文件夹中的 REVIEW.md。属文件查找范围规则；评审分支来源、受保护文件与既有 REVIEW.md 包含排除边界仍按既有节点约束。 |
 
 ## PermissionMode
 
@@ -4989,6 +4993,7 @@
 | entry_2_1_333_vscode_teleported_session_hidden_until_local_copy_gone | [VSCode] 云端迁移会话在本地副本存在期间保持隐藏 | official-public-changelog-entry | 2.1.333 changelog：Cloud 会话列表改动；一个新迁移（teleported）会话只要本地副本仍存在就继续隐藏。属 VS Code 会话列表展示边界，不建模内部同步队列。 |
 | entry_2_1_333_vscode_open_deeplink_prompt_over_5000_chars_refused | [VSCode] vscode://anthropic.claude-code/open 深链拒绝超过 5,000 字符的提示 | official-public-changelog-entry | 2.1.333 changelog：vscode://anthropic.claude-code/open 打开链接不再接受提示长度超过 5,000 字符的请求；记录深链参数长度边界，不推断参数编码或内部路由。 |
 | entry_2_1_333_vscode_output_log_debug_lines_after_startup | [VSCode] 输出日志仅在 Debug 级别显示启动后的 Claude Code 调试行 | official-public-changelog-entry | 2.1.333 changelog：输出日志改动；Claude Code 启动后的调试行只在日志级别为 Debug 时展示。属 IDE 日志级别展示边界。 |
+| entry_2_1_334_model_picker_search_box | /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | official-public-changelog-entry | 2.1.334 changelog：模型列表超过 25 个时，/model 选择框新增搜索框，按名称与模型 ID 匹配；↓ 选择，s 与数字键可操作。仅为界面筛选辅助，不改变模型可用性、权限策略或默认模型。 |
 
 ## Tool
 
@@ -17266,6 +17271,13 @@
 | openai/softnet 官方 Tart 隔离网络软件仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Softnet 作为 Tart 配套网络层依赖 Tart 虚拟机工具集 |
 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | 客户机代理运行于 Tart 虚拟机，依赖 Tart 工具集 |
 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Orchard 集群编排以 Tart 虚拟机工具集为底层依赖 |
+| CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发 | 依赖 | claude gateway 自托管 Claude apps 网关服务 | Probe resend switch belongs to the self-hosted gateway session path. |
+| Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | 依赖 | claude self-hosted-runner 自托管环境注册进程 | Flag operates on the self-hosted runner registration/orchestrator process. |
+| Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | Bind-host flag for the existing health/metrics endpoint node. |
+| claude gateway --config <file> --check config 离线配置校验 | 集成 | claude gateway 自托管 Claude apps 网关服务 | Offline config validation subcommand of the gateway CLI. |
+| claude gateway --config <file> --check config 离线配置校验 | 集成 | Gateway optional managed section applies settings policies by IdP group | Bad managed policy reported before Postgres connect. |
+| /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | 集成 | 桌面应用 | Model picker selection aid rendered in the desktop/terminal surface. |
+| /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | 集成 | REVIEW.md 代码评审指导文件 | Folder-level lookup scope attached to the existing REVIEW.md guidance node. |
 
 ## 边界规则
 

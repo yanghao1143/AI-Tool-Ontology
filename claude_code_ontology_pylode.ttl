@@ -11763,21 +11763,6 @@ cc:doc_self_hosted_post_session_lifecycle_hook a cc:HookEvent ;
     cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
 
-cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
-    rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
-    rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:cli_cmd_self_hosted_runner,
-        cc:feat_runner_order_to_first_session_metric,
-        cc:feat_runner_order_to_registered_metric ;
-    cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
-        cc:doc_self_hosted_podmonitor_manifest ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
-
 cc:doc_self_hosted_runner_idle_release_policy a cc:Capability ;
     rdfs:label "Runner 空闲会话释放与待机退出策略" ;
     rdfs:comment "官方自托管参考：release-idle-session-min 在回合结束或会话等待用户后释放空闲槽位；exit-if-unused-min 让未接到任务的待机 Runner 退出；kill-session-after-min 作为卡死会话的最长墙钟上限。" ;
@@ -24374,6 +24359,73 @@ cc:entry_2_1_333_you_should_know_repeat_topic a cc:Capability ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "changelog-2.1.333" ;
     cc:rel_integrates_with cc:cap_you_should_know_mod ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_gateway_config_check_flag a cc:Capability ;
+    rdfs:label "claude gateway --config <file> --check config 离线配置校验" ;
+    rdfs:comment "2.1.334 changelog：claude gateway --config <file> --check config 可不启动服务先校验配置文件；正常启动路径现在会在连接 Postgres 之前先上报错误的托管策略条目。属配置校验入口，不改变策略生效范围或 SSO 配置。" ;
+    cc:attribute_component "claude gateway" ;
+    cc:attribute_concept "cli_flag" ;
+    cc:attribute_flag "--check config" ;
+    cc:attribute_ingestion_phase "35-minute cron round469" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Bad managed policy reported before Postgres connect.",
+        "Offline config validation subcommand of the gateway CLI." ;
+    cc:rel_integrates_with cc:cli_cmd_gateway,
+        cc:doc_gateway_optional_managed_settings_policy ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_gateway_replayed_thinking_probe_env a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发" ;
+    rdfs:comment "2.1.334 changelog：当网关重写 API 错误时，未知 400/422 会被静默重发，随后再去掉先前的 thinking 设置；置 CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1 可关闭该重放探测。开关只控制探测重发行为，不改变模型自身 thinking 策略、网关路由或审批权限。" ;
+    cc:attribute_concept "env_var" ;
+    cc:attribute_env "CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE" ;
+    cc:attribute_ingestion_phase "35-minute cron round469" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "Probe resend switch belongs to the self-hosted gateway session path." ;
+    cc:rel_depends_on cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_model_picker_search_box a cc:Surface ;
+    rdfs:label "/model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配）" ;
+    rdfs:comment "2.1.334 changelog：模型列表超过 25 个时，/model 选择框新增搜索框，按名称与模型 ID 匹配；↓ 选择，s 与数字键可操作。仅为界面筛选辅助，不改变模型可用性、权限策略或默认模型。" ;
+    cc:attribute_concept "ui_surface" ;
+    cc:attribute_ingestion_phase "35-minute cron round469" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:attribute_surface "model picker" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Model picker selection aid rendered in the desktop/terminal surface." ;
+    cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_orchestrator_health_host_flag a cc:Capability ;
+    rdfs:label "Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机" ;
+    rdfs:comment "2.1.334 changelog：自托管 runner 编排器新增 --health-host 127.0.0.1，用于指定健康检查与 Prometheus 指标页面的绑定主机；与既有 health-port 端口端点节点配套。只记录公开绑定面，不推断内部指标采集实现。" ;
+    cc:attribute_component "self-hosted-runner orchestrator" ;
+    cc:attribute_concept "cli_flag" ;
+    cc:attribute_flag "--health-host" ;
+    cc:attribute_ingestion_phase "35-minute cron round469" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "Flag operates on the self-hosted runner registration/orchestrator process." ;
+    cc:note_integrates_with "Bind-host flag for the existing health/metrics endpoint node." ;
+    cc:rel_depends_on cc:cli_cmd_self_hosted_runner ;
+    cc:rel_integrates_with cc:doc_self_hosted_runner_health_metrics ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_review_md_folder_level_lookup a cc:MemoryFile ;
+    rdfs:label "/code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循" ;
+    rdfs:comment "2.1.334 changelog：新增文件夹级 REVIEW.md 支持；本地代码评审会遵循提交变更所在目录之上各级文件夹中的 REVIEW.md。属文件查找范围规则；评审分支来源、受保护文件与既有 REVIEW.md 包含排除边界仍按既有节点约束。" ;
+    cc:attribute_command "/code-review" ;
+    cc:attribute_concept "memory_file_rule" ;
+    cc:attribute_file "REVIEW.md" ;
+    cc:attribute_ingestion_phase "35-minute cron round469" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Folder-level lookup scope attached to the existing REVIEW.md guidance node." ;
+    cc:rel_integrates_with cc:mem_review_md ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_artifact_watch_limit_10_up_from_5 a cc:PermissionBoundary ;
@@ -41770,14 +41822,6 @@ cc:doc_gateway_optional_login_notice_config a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
-cc:doc_gateway_optional_managed_settings_policy a cc:Capability ;
-    rdfs:label "Gateway optional managed section applies settings policies by IdP group" ;
-    rdfs:comment "The optional managed section supplies managed-settings policies keyed to identity-provider groups. It governs which hosted Claude Code settings reach a signed-in developer, not upstream model routing by itself." ;
-    cc:attribute_section "managed" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
 cc:doc_gateway_optional_pricing_rate_multiplier a cc:Capability ;
     rdfs:label "Gateway optional pricing section sets contracted rates and spend-meter multiplier" ;
     rdfs:comment "The optional pricing section supplies contracted rates and a multiplier applied to the spend meter and to cost figures shown to developers. It configures gateway-facing pricing presentation; authoritative billing remains outside this local estimate." ;
@@ -44343,6 +44387,21 @@ cc:doc_self_hosted_remote_capture_endpoint a cc:Channel ;
     cc:attribute_transport "HTTP POST" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-testing.md" .
+
+cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
+    rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
+    rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:cli_cmd_self_hosted_runner,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric ;
+    cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_podmonitor_manifest ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
 cc:doc_self_hosted_session_token_claims_reference a cc:SecurityBoundary ;
     rdfs:label "自托管会话令牌 claims 参考：ccr:* 声明、act 链与向后兼容重复账号声明" ;
@@ -51460,6 +51519,14 @@ cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary a cc:SecurityBound
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
 
+cc:doc_gateway_optional_managed_settings_policy a cc:Capability ;
+    rdfs:label "Gateway optional managed section applies settings policies by IdP group" ;
+    rdfs:comment "The optional managed section supplies managed-settings policies keyed to identity-provider groups. It governs which hosted Claude Code settings reach a signed-in developer, not upstream model routing by itself." ;
+    cc:attribute_section "managed" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_required_listen_config a cc:Capability ;
     rdfs:label "Gateway required listen block: bind address, public origin and optional TLS" ;
     rdfs:comment "The listen block controls where the gateway serves: host binds by default to 0.0.0.0, port to 8080, and public_url is required unless host is loopback. TLS certificate and key paths are optional; trusted_proxies governs client-IP resolution for allowed frontends." ;
@@ -55556,19 +55623,6 @@ cc:mcp_typescript_sdk a cc:SDKImplementation ;
     cc:rel_implements cc:mcp_protocol ;
     cc:source "https://www.npmjs.com/package/@modelcontextprotocol/sdk" .
 
-cc:mem_review_md a cc:MemoryFile ;
-    rdfs:label "REVIEW.md 代码评审指导文件" ;
-    rdfs:comment "供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。" ;
-    cc:attribute_branch_scope "基准分支 / 默认分支；不读取 PR 变更版本" ;
-    cc:attribute_companion "CLAUDE.md 项目指令文件" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "",
-        "2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent" ;
-    cc:rel_integrates_with cc:bp_code_review_subagent,
-        cc:mem_claude_md,
-        cc:mem_spec_md ;
-    cc:source "https://code.claude.com/docs/en/code-review" .
-
 cc:model_gemini_live a cc:ModelService ;
     rdfs:label "Gemini Live API audio model family" ;
     rdfs:comment "Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。" ;
@@ -56819,6 +56873,19 @@ cc:mcp_transport_stdio a cc:Protocol ;
     cc:licenseStatus "open-standard-license-transition" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
+
+cc:mem_review_md a cc:MemoryFile ;
+    rdfs:label "REVIEW.md 代码评审指导文件" ;
+    rdfs:comment "供 Code Review 遵循的仓库指导文件；只读取基准分支或默认分支上的 REVIEW.md，不采用 PR 自身改动带来的版本；与 CLAUDE.md 一起细化评审关注点。" ;
+    cc:attribute_branch_scope "基准分支 / 默认分支；不读取 PR 变更版本" ;
+    cc:attribute_companion "CLAUDE.md 项目指令文件" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "",
+        "2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent" ;
+    cc:rel_integrates_with cc:bp_code_review_subagent,
+        cc:mem_claude_md,
+        cc:mem_spec_md ;
+    cc:source "https://code.claude.com/docs/en/code-review" .
 
 cc:mem_subagent_memory a cc:MemoryFile ;
     rdfs:label "子代理独立 Auto Memory 目录" ;
@@ -59596,33 +59663,6 @@ cc:api_dashscope_native_http a cc:APISurface ;
         "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
         "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
 
-cc:cli_cmd_gateway a cc:Capability ;
-    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
-    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "",
-        "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway.",
-        "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
-        "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
-        "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
-    cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
-        cc:doc_gateway_optional_enforcement_fail_open_closed,
-        cc:doc_gateway_optional_login_notice_config,
-        cc:doc_gateway_optional_managed_settings_policy,
-        cc:doc_gateway_optional_pricing_rate_multiplier,
-        cc:doc_gateway_required_listen_config,
-        cc:doc_gateway_required_oidc_config,
-        cc:doc_gateway_required_postgres_store,
-        cc:doc_gateway_required_session_config,
-        cc:doc_gateway_required_upstreams_config,
-        cc:doc_gateway_secret_env_file_expansion,
-        cc:doc_gateway_spend_limit_client_usage_warnings,
-        cc:doc_gateway_spend_limit_count_tokens_free_boundary,
-        cc:doc_gateway_spend_limit_effective_audit_admin_endpoints,
-        cc:doc_gateway_spend_limit_identity_retention_pii_boundary .
-
 cc:feat_third_party_provider a cc:Capability ;
     rdfs:label "第三方模型提供商接入（Bedrock / Vertex / Foundry）" ;
     rdfs:comment "Terminal CLI、VS Code、JetBrains 支持第三方提供商；模型通道经 ANTHROPIC_BASE_URL 或云厂商网关配置" ;
@@ -59656,6 +59696,33 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_python,
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
+
+cc:cli_cmd_gateway a cc:Capability ;
+    rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
+    rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "",
+        "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway.",
+        "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
+        "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
+        "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
+    cc:rel_connects_via cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
+        cc:doc_gateway_optional_enforcement_fail_open_closed,
+        cc:doc_gateway_optional_login_notice_config,
+        cc:doc_gateway_optional_managed_settings_policy,
+        cc:doc_gateway_optional_pricing_rate_multiplier,
+        cc:doc_gateway_required_listen_config,
+        cc:doc_gateway_required_oidc_config,
+        cc:doc_gateway_required_postgres_store,
+        cc:doc_gateway_required_session_config,
+        cc:doc_gateway_required_upstreams_config,
+        cc:doc_gateway_secret_env_file_expansion,
+        cc:doc_gateway_spend_limit_client_usage_warnings,
+        cc:doc_gateway_spend_limit_count_tokens_free_boundary,
+        cc:doc_gateway_spend_limit_effective_audit_admin_endpoints,
+        cc:doc_gateway_spend_limit_identity_retention_pii_boundary .
 
 cc:hook_session_start a cc:HookEvent ;
     rdfs:label "SessionStart / Setup" ;
@@ -59900,13 +59967,6 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:surface_desktop a cc:Surface ;
-    rdfs:label "桌面应用" ;
-    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
-
 cc:hook_lifecycle a cc:Capability ;
     rdfs:label "Hooks 生命周期钩子" ;
     rdfs:comment "PreToolUse 在工具参数生成后、执行前拦截；PostToolUse 在成功后运行；PermissionRequest/PermissionDenied/FileChanged 等覆盖权限拒绝和文件变更事件。" ;
@@ -59933,6 +59993,13 @@ cc:session_checkpoint a cc:Session ;
         cc:session_transcript ;
     cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
         cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
+
+cc:surface_desktop a cc:Surface ;
+    rdfs:label "桌面应用" ;
+    rdfs:comment "独立于 IDE/终端运行；可视化 diff、多会话并排、定时任务、云端会话" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_desktop_wsl_distribution_session_boundary .
 
 cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
     rdfs:label "SessionStore external transcript adapter interface" ;
@@ -60214,6 +60281,7 @@ cc:MemoryFile a owl:Class ;
         cc:entry_2_1_332_memory_frontmatter_inline_hash_truncation,
         cc:entry_2_1_332_vscode_compaction_summary_own_prompt_history,
         cc:entry_2_1_332_worktree_resume_rules_files_not_resent,
+        cc:entry_2_1_334_review_md_folder_level_lookup,
         cc:feat_memory_critical_warn,
         cc:fix_concurrent_claude_json_save_corrupt_report,
         cc:fix_dotclaude_json_concurrent_save_not_corrupted,
@@ -61563,6 +61631,7 @@ cc:Surface a owl:Class ;
         cc:entry_2_1_333_vscode_open_deeplink_prompt_over_5000_chars_refused,
         cc:entry_2_1_333_vscode_output_log_debug_lines_after_startup,
         cc:entry_2_1_333_vscode_teleported_session_hidden_until_local_copy_gone,
+        cc:entry_2_1_334_model_picker_search_box,
         cc:entry_kb_keyboard_over_ssh_kitty_foot_alacritty,
         cc:env_hide_cwd,
         cc:feat_vscode_agent_map,
@@ -65040,6 +65109,9 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_333_sdk_bg_wait_ceiling_env,
         cc:entry_2_1_333_team_onboarding_session_sharing,
         cc:entry_2_1_333_you_should_know_repeat_topic,
+        cc:entry_2_1_334_gateway_config_check_flag,
+        cc:entry_2_1_334_gateway_replayed_thinking_probe_env,
+        cc:entry_2_1_334_orchestrator_health_host_flag,
         cc:entry_autofix_pr_gh_view_native_error,
         cc:entry_autofix_pr_webhook_missing_linked_account,
         cc:entry_bg_agent_reply_no_separate_recap,

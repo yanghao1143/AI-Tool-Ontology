@@ -5862,6 +5862,11 @@
 | repo_openai_orchard | 仓库与分发制品 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/orchard 是在裸金属 Apple Silicon 设备集群上运行 Tart 虚拟机的编排系统，提供 Controller 与 Worker 组件、CLI 与内置 REST API；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
 | repo_openai_softnet | 仓库与分发制品 | openai/softnet 官方 Tart 隔离网络软件仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/softnet 是 Tart 配套的用户态软件网络层，提供 VM 网络隔离、有状态流授权、按 VM 的 DHCP 地址保留与可选 WireGuard 路由，缓解 ARP 欺骗与生产环境 DHCP 地址耗尽；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
 | repo_openai_tart_guest_agent | 仓库与分发制品 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/tart-guest-agent 是 Tart 虚拟机客户机内部运行的代理；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可），Apache-2.0 等开源许可状态未在 LICENSE 中声明。 |
+| entry_2_1_334_gateway_replayed_thinking_probe_env | 能力项 | CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发 | official-public-changelog-entry | 2.1.334 changelog：当网关重写 API 错误时，未知 400/422 会被静默重发，随后再去掉先前的 thinking 设置；置 CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1 可关闭该重放探测。开关只控制探测重发行为，不改变模型自身 thinking 策略、网关路由或审批权限。 |
+| entry_2_1_334_orchestrator_health_host_flag | 能力项 | Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | official-public-changelog-entry | 2.1.334 changelog：自托管 runner 编排器新增 --health-host 127.0.0.1，用于指定健康检查与 Prometheus 指标页面的绑定主机；与既有 health-port 端口端点节点配套。只记录公开绑定面，不推断内部指标采集实现。 |
+| entry_2_1_334_gateway_config_check_flag | 能力项 | claude gateway --config <file> --check config 离线配置校验 | official-public-changelog-entry | 2.1.334 changelog：claude gateway --config <file> --check config 可不启动服务先校验配置文件；正常启动路径现在会在连接 Postgres 之前先上报错误的托管策略条目。属配置校验入口，不改变策略生效范围或 SSO 配置。 |
+| entry_2_1_334_model_picker_search_box | 交互形态 | /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | official-public-changelog-entry | 2.1.334 changelog：模型列表超过 25 个时，/model 选择框新增搜索框，按名称与模型 ID 匹配；↓ 选择，s 与数字键可操作。仅为界面筛选辅助，不改变模型可用性、权限策略或默认模型。 |
+| entry_2_1_334_review_md_folder_level_lookup | 记忆文件 | /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | official-public-changelog-entry | 2.1.334 changelog：新增文件夹级 REVIEW.md 支持；本地代码评审会遵循提交变更所在目录之上各级文件夹中的 REVIEW.md。属文件查找范围规则；评审分支来源、受保护文件与既有 REVIEW.md 包含排除边界仍按既有节点约束。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17794,6 +17799,13 @@
 | openai/softnet 官方 Tart 隔离网络软件仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Softnet 作为 Tart 配套网络层依赖 Tart 虚拟机工具集 |
 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | 客户机代理运行于 Tart 虚拟机，依赖 Tart 工具集 |
 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Orchard 集群编排以 Tart 虚拟机工具集为底层依赖 |
+| CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发 | 依赖 | claude gateway 自托管 Claude apps 网关服务 | Probe resend switch belongs to the self-hosted gateway session path. |
+| Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | 依赖 | claude self-hosted-runner 自托管环境注册进程 | Flag operates on the self-hosted runner registration/orchestrator process. |
+| Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | Bind-host flag for the existing health/metrics endpoint node. |
+| claude gateway --config <file> --check config 离线配置校验 | 集成 | claude gateway 自托管 Claude apps 网关服务 | Offline config validation subcommand of the gateway CLI. |
+| claude gateway --config <file> --check config 离线配置校验 | 集成 | Gateway optional managed section applies settings policies by IdP group | Bad managed policy reported before Postgres connect. |
+| /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | 集成 | 桌面应用 | Model picker selection aid rendered in the desktop/terminal surface. |
+| /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | 集成 | REVIEW.md 代码评审指导文件 | Folder-level lookup scope attached to the existing REVIEW.md guidance node. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
