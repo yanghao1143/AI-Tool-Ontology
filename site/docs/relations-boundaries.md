@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5637** 个实例、**11494** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5640** 个实例、**11497** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2771,6 +2771,9 @@
 | doc_mod_api_process_spawn | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | official-public-docs-entry | 官方 Mods API 参考页 `$.process` 命名空间方法；`$.process.spawn` 派生命令进程，与 `$.process.run` 参数列表执行、无 shell 同属进程表面；后续链路 Mod 可在命令产生输出或退出后观察、改写或拒绝该调用，被扣留结果不撤销命令已执行动作；拒绝时错误消息带拒绝 Mod 的原因。仅记录公开签名与边界。 |
 | doc_mod_api_theme_set | Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.set` 替代 v2.1.319 移除的 `$.ui.backdrop({ id })`，为桌面或移动应用对话背景设置主题层；仅记录公开方法用途与替代关系，背景场景、玻璃与配色属性由既有 Backdrop 渲染位节点承载。 |
 | doc_mod_api_theme_clear | Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.clear()` 替代 v2.1.319 移除的 `$.ui.backdrop(undefined)`，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。 |
+| doc_mod_api_agent_list | Mods API `$.agent.list`：列出本会话子代理与队友，返回各代理运行状态 | official-public-docs-entry | 官方 Mods reference 方法表：`$.agent.list()` 返回本会话的子代理（subagent）与代理团队队友（teammate），每条带 status：pending、running、waiting、idle、completed、failed、killed（idle/waiting 需 v2.1.289+）。仅记录公开方法用途与状态枚举；不收录代理内部实现。 |
+| doc_mod_api_process_hookenv | Mods API `$.process.hookEnv`：读取钩子进程环境变量（v2.1.326+） | official-public-docs-entry | 官方 Mods reference `$.process` 命名空间方法表：`$.process.hookEnv` 读取钩子运行进程的环境变量，要求 Claude Code v2.1.326 或更高版本。挂接既有 `$.process` 命名空间锚点；仅记录公开方法名与版本边界，不枚举变量名与取值。 |
+| doc_mod_api_mcp_connect | Mods API `$.mcp.connect`：连接插件 manifest 所列的 MCP 服务器 | official-public-docs-entry | 官方 Mods reference `$.mcp` 命名空间方法表：`connect(server)` 连接当前插件自身 manifest 列出的 MCP 服务器；与既有 `$.mcp.call` 调用已连接服务器工具的方法区分。挂接既有 `$.mcp` 命名空间锚点；服务器连接细节归既有 MCP 条目。 |
 
 ## 安全与许可边界
 
@@ -16652,6 +16655,9 @@
 | class:SecurityBoundary | 归类为 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。 |
 | Google Antigravity (App / CLI / IDE / SDK) | 受边界约束 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。 |
+| Mods API `$.agent.list`：列出本会话子代理与队友，返回各代理运行状态 | 集成 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | official docs reference; mounted to existing agent teammate anchor |
+| Mods API `$.process.hookEnv`：读取钩子进程环境变量（v2.1.326+） | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing $.process namespace anchor |
+| Mods API `$.mcp.connect`：连接插件 manifest 所列的 MCP 服务器 | 集成 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | official docs reference; mounted to existing $.mcp namespace anchor |
 
 ## 边界规则
 

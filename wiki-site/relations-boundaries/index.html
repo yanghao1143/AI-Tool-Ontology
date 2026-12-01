@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5635</strong> 个实例、<strong>11490</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5640</strong> 个实例、<strong>11497</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17548,6 +17548,24 @@
 <td>official-public-docs-entry</td>
 <td>官方 Mods interface 参考页 <code>$.theme</code> 命名空间方法；<code>$.theme.clear()</code> 替代 v2.1.319 移除的 <code>$.ui.backdrop(undefined)</code>，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。</td>
 </tr>
+<tr>
+<td>doc_mod_api_agent_list</td>
+<td>Mods API <code>$.agent.list</code>：列出本会话子代理与队友，返回各代理运行状态</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 方法表：<code>$.agent.list()</code> 返回本会话的子代理（subagent）与代理团队队友（teammate），每条带 status：pending、running、waiting、idle、completed、failed、killed（idle/waiting 需 v2.1.289+）。仅记录公开方法用途与状态枚举；不收录代理内部实现。</td>
+</tr>
+<tr>
+<td>doc_mod_api_process_hookenv</td>
+<td>Mods API <code>$.process.hookEnv</code>：读取钩子进程环境变量（v2.1.326+）</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference <code>$.process</code> 命名空间方法表：<code>$.process.hookEnv</code> 读取钩子运行进程的环境变量，要求 Claude Code v2.1.326 或更高版本。挂接既有 <code>$.process</code> 命名空间锚点；仅记录公开方法名与版本边界，不枚举变量名与取值。</td>
+</tr>
+<tr>
+<td>doc_mod_api_mcp_connect</td>
+<td>Mods API <code>$.mcp.connect</code>：连接插件 manifest 所列的 MCP 服务器</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference <code>$.mcp</code> 命名空间方法表：<code>connect(server)</code> 连接当前插件自身 manifest 列出的 MCP 服务器；与既有 <code>$.mcp.call</code> 调用已连接服务器工具的方法区分。挂接既有 <code>$.mcp</code> 命名空间锚点；服务器连接细节归既有 MCP 条目。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -20074,6 +20092,12 @@
 <td><code>CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP</code>：保留相互循环认证的系统交叉证书</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。</td>
+</tr>
+<tr>
+<td>boundary_antigravity_browser_actuation_policy</td>
+<td>Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界</td>
+<td>boundary-or-capability-derived</td>
+<td>浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。</td>
 </tr>
 </tbody>
 </table>
@@ -31623,6 +31647,12 @@
 <td><code>CLAUDE_BASH_NO_LOGIN=true</code>：旧前置开关，BashTool 有 shell 快照时跳过登录 shell</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（<code>-l</code>）以提升命令执行性能；此前该行为需设置 <code>CLAUDE_BASH_NO_LOGIN=true</code>。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。</td>
+</tr>
+<tr>
+<td>tool_antigravity_browser_subagent</td>
+<td>Antigravity 浏览器子代理（内置侧边栏浏览器 / <code>/browser</code> Chrome DevTools MCP）</td>
+<td>capability-derived</td>
+<td>Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 <code>/browser</code> 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 <code>/browser &lt;task&gt;</code> 发起，用于本地开发页面回放、缺陷复现与改动验证。</td>
 </tr>
 </tbody>
 </table>
@@ -100576,6 +100606,48 @@
 <td>集成</td>
 <td>Mods API <code>$.theme</code>：桌面/移动应用背景（backdrop）绘制与移除命名空间</td>
 <td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Tool</td>
+<td>归类为</td>
+<td>Antigravity 浏览器子代理（内置侧边栏浏览器 / <code>/browser</code> Chrome DevTools MCP）</td>
+<td></td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Antigravity (App / CLI / IDE / SDK)</td>
+<td>暴露能力</td>
+<td>Antigravity 浏览器子代理（内置侧边栏浏览器 / <code>/browser</code> Chrome DevTools MCP）</td>
+<td>Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。</td>
+</tr>
+<tr>
+<td>Google Antigravity (App / CLI / IDE / SDK)</td>
+<td>受边界约束</td>
+<td>Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界</td>
+<td>Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。</td>
+</tr>
+<tr>
+<td>Mods API <code>$.agent.list</code>：列出本会话子代理与队友，返回各代理运行状态</td>
+<td>集成</td>
+<td><code>agent.spawn</code> 队友派生：跨插件钩子事件的统一代理 ID，<code>$.agent.list()</code> 含 idle/waiting 状态</td>
+<td>official docs reference; mounted to existing agent teammate anchor</td>
+</tr>
+<tr>
+<td>Mods API <code>$.process.hookEnv</code>：读取钩子进程环境变量（v2.1.326+）</td>
+<td>集成</td>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>official docs reference; mounted to existing $.process namespace anchor</td>
+</tr>
+<tr>
+<td>Mods API <code>$.mcp.connect</code>：连接插件 manifest 所列的 MCP 服务器</td>
+<td>集成</td>
+<td>Mods API <code>$.mcp.call</code>: call a tool on a connected MCP server from a Mod hook</td>
+<td>official docs reference; mounted to existing $.mcp namespace anchor</td>
 </tr>
 </tbody>
 </table>
