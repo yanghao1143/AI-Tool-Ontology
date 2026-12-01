@@ -28180,6 +28180,21 @@
     rdfs:comment "Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。" ;
     :licenseStatus "official-documentation-capability" .
 
+:model_qwen38_max_hosted a :ModelService ;
+    rdfs:label "Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.8-Max 旗舰模型（调用 ID qwen3.8-max）：2.4 万亿参数 MoE（约 95B 激活），输入文本/图像/视频，输出文本；支持深度思考（reasoning_effort：xhigh/medium/low）、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理，面向编程、办公、专业任务与长程智能体任务。快照版本 qwen3.8-max-0902（别名 qwen3.8-max-2026-09-02）；兼容 OpenAI 与 Anthropic 主流接口协议。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_qwen38_livetranslate_flash_realtime a :ModelService ;
+    rdfs:label "Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio)" ;
+    rdfs:comment "Model Studio 托管的 Qwen3.8-LiveTranslate-Flash-Realtime 多语言实时音视频同传模型（调用 ID qwen3.8-livetranslate-flash-realtime）：输入音频与图像，输出文本与音频；识别 60 种源语言、支持 29 种语言语音输出。基于 Qwen-Omni 的 Thinker–Talker 两模块设计，支持实时说话人分离、源文与译文双语同屏输出与长上下文消歧；经 Realtime API（AOQ、WebRTC、WebSocket）调用。该模型不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与微调。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:api_qwen_livetranslate_realtime_surface a :APISurface ;
+    rdfs:label "Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket)" ;
+    rdfs:comment "百炼 Model Studio Realtime API 面向 Qwen3.8-LiveTranslate-Flash-Realtime 等实时音视频模型的接入面：通过 AOQ、WebRTC 或 WebSocket 收发实时事件，传输通道与模型选择按官方 Realtime API 概览文档建模；与 Qwen-Audio Realtime WebSocket 语音对话端点（api_qwen_audio_realtime_websocket）并列，分别面向语音对话与实时同传场景。" ;
+    :licenseStatus "platform-api-documentation-service-terms-separate" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62502,3 +62517,36 @@
 
 :product_antigravity :exposes :cap_antigravity_ssh_host ;
     :relationNote "Antigravity 产品暴露 SSH 远程主机连接能力。" .
+
+:vendor_alibaba :offers :model_qwen38_max_hosted ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-Max 旗舰模型服务。" .
+
+:vendor_alibaba :offers :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-LiveTranslate-Flash-Realtime 实时同传模型服务。" .
+
+:model_qwen_series :integrates_with :model_qwen38_max_hosted ;
+    :relationNote "Qwen3.8-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。" .
+
+:model_qwen_series :integrates_with :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "LiveTranslate 实时同传模型接入 DashScope / Model Studio Qwen 模型服务通道。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_dashscope_native_http ;
+    :relationNote "模型经 DashScope 原生 HTTP 端点调用。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_model_studio_openai_responses ;
+    :relationNote "模型兼容 OpenAI Responses 兼容端点。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_model_studio_anthropic_compat ;
+    :relationNote "模型兼容 Anthropic Messages 兼容端点。" .
+
+:model_qwen38_livetranslate_flash_realtime :exposes_surface :api_qwen_livetranslate_realtime_surface ;
+    :relationNote "实时同传模型经 Model Studio Realtime API（AOQ / WebRTC / WebSocket）接入。" .
+
+:class:ModelService :instance_of :model_qwen38_max_hosted ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "" .
+
+:class:APISurface :instance_of :api_qwen_livetranslate_realtime_surface ;
+    :relationNote "" .

@@ -5653,6 +5653,9 @@
 | cap_antigravity_swarm | 能力项 | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 | official-documentation-capability | `/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。 |
 | cap_antigravity_boost | 能力项 | Antigravity `/boost` 三阶段多代理深度推理流水线 | official-documentation-capability | `/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。 |
 | cap_antigravity_ssh_host | 能力项 | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） | official-documentation-capability | Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。 |
+| model_qwen38_max_hosted | 模型服务 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Max 旗舰模型（调用 ID qwen3.8-max）：2.4 万亿参数 MoE（约 95B 激活），输入文本/图像/视频，输出文本；支持深度思考（reasoning_effort：xhigh/medium/low）、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理，面向编程、办公、专业任务与长程智能体任务。快照版本 qwen3.8-max-0902（别名 qwen3.8-max-2026-09-02）；兼容 OpenAI 与 Anthropic 主流接口协议。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
+| model_qwen38_livetranslate_flash_realtime | 模型服务 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | proprietary-cloud-model-service | Model Studio 托管的 Qwen3.8-LiveTranslate-Flash-Realtime 多语言实时音视频同传模型（调用 ID qwen3.8-livetranslate-flash-realtime）：输入音频与图像，输出文本与音频；识别 60 种源语言、支持 29 种语言语音输出。基于 Qwen-Omni 的 Thinker–Talker 两模块设计，支持实时说话人分离、源文与译文双语同屏输出与长上下文消歧；经 Realtime API（AOQ、WebRTC、WebSocket）调用。该模型不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与微调。 |
+| api_qwen_livetranslate_realtime_surface | 接入面 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) | platform-api-documentation-service-terms-separate | 百炼 Model Studio Realtime API 面向 Qwen3.8-LiveTranslate-Flash-Realtime 等实时音视频模型的接入面：通过 AOQ、WebRTC 或 WebSocket 收发实时事件，传输通道与模型选择按官方 Realtime API 概览文档建模；与 Qwen-Audio Realtime WebSocket 语音对话端点（api_qwen_audio_realtime_websocket）并列，分别面向语音对话与实时同传场景。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17099,6 +17102,17 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 | Antigravity 产品暴露 /swarm 并行多代理编排能力。 |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/boost` 三阶段多代理深度推理流水线 | Antigravity 产品暴露 /boost 深度推理流水线能力。 |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） | Antigravity 产品暴露 SSH 远程主机连接能力。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-Max 旗舰模型服务。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-LiveTranslate-Flash-Realtime 实时同传模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | Qwen3.8-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | LiveTranslate 实时同传模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 模型兼容 Anthropic Messages 兼容端点。 |
+| Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | 暴露接入面 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) | 实时同传模型经 Model Studio Realtime API（AOQ / WebRTC / WebSocket）接入。 |
+| ModelService | 归类为 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) |  |
+| ModelService | 归类为 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) |  |
+| APISurface | 归类为 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
