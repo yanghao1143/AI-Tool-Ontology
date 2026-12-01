@@ -5858,6 +5858,10 @@
 | model_qwen_mt_plus_hosted | 模型服务 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-plus 旗舰翻译模型，基于 Qwen3 架构升级，支持 92 种语言的文本到文本翻译；面向专业领域、正式文书、论文与技术报告等高翻译质量场景，提供上下文理解、术语控制与格式保留；不支持 Function Calling、结构化输出、联网检索、增量流式之外的批量推理与微调。输入/输出均为文本，上下文窗口 16,384 tokens。属商业托管 API 服务。 |
 | model_qwen_mt_flash_hosted | 模型服务 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-flash 通用翻译模型，基于 Qwen3 架构，在翻译质量、速度与成本之间取平衡，支持 92 种语言与增量流式输出；提供术语干预、格式保留与领域适配；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本，最大输入/输出各 8,192 tokens。属商业托管 API 服务。 |
 | model_qwen_mt_lite_hosted | 模型服务 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-lite 低延迟翻译模型，面向实时聊天、直播评论翻译等简单延迟敏感场景；覆盖 32 种语言，支持术语干预、格式保留与领域翻译，提供增量流式输出；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本。属商业托管 API 服务。 |
+| repo_openai_tart | 仓库与分发制品 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/tart 是面向 CI 与自动化场景的 macOS / Linux 虚拟机工具集，基于 Apple Virtualization.Framework 提供近原生性能，支持 OCI 兼容容器镜像仓库的 VM 推送/拉取与 Packer 插件化建机；仓库 LICENSE 采用 Functional Source License 1.1（ALv2 未来许可，FSL-1.1-ALv2），源码许可与托管 API、模型服务条款分开记录。 |
+| repo_openai_orchard | 仓库与分发制品 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/orchard 是在裸金属 Apple Silicon 设备集群上运行 Tart 虚拟机的编排系统，提供 Controller 与 Worker 组件、CLI 与内置 REST API；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
+| repo_openai_softnet | 仓库与分发制品 | openai/softnet 官方 Tart 隔离网络软件仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/softnet 是 Tart 配套的用户态软件网络层，提供 VM 网络隔离、有状态流授权、按 VM 的 DHCP 地址保留与可选 WireGuard 路由，缓解 ARP 欺骗与生产环境 DHCP 地址耗尽；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
+| repo_openai_tart_guest_agent | 仓库与分发制品 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/tart-guest-agent 是 Tart 虚拟机客户机内部运行的代理；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可），Apache-2.0 等开源许可状态未在 LICENSE 中声明。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17779,6 +17783,17 @@
 | TaskCreated 任务创建事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
 | TaskCompleted 任务完成事件 | 集成 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | HookEvent lifecycle grouping; official hooks reference |
 | TaskCompleted 任务完成事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| class:RepositoryArtifact | 归类为 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | TBox 标准类归属：虚拟化仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | TBox 标准类归属：虚拟化仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/orchard 官方 Tart 虚拟机集群编排仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/softnet 官方 Tart 隔离网络软件仓库 | TBox 标准类归属：虚拟化仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/softnet 官方 Tart 隔离网络软件仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | TBox 标准类归属：虚拟化仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可与服务端 API、计费边界分开记录 |
+| openai/softnet 官方 Tart 隔离网络软件仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Softnet 作为 Tart 配套网络层依赖 Tart 虚拟机工具集 |
+| openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | 客户机代理运行于 Tart 虚拟机，依赖 Tart 工具集 |
+| openai/orchard 官方 Tart 虚拟机集群编排仓库 | 依赖 | openai/tart 官方 Apple Silicon 虚拟机工具集仓库 | Orchard 集群编排以 Tart 虚拟机工具集为底层依赖 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
