@@ -6360,16 +6360,17 @@ cc:doc_mod_api_command_run a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_command_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_api_config_list a cc:Capability ;
-    rdfs:label "Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单" ;
-    rdfs:comment "官方 Mods reference 方法表 `$.config` 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。" ;
-    cc:attribute_concept "mod_api_method" ;
-    cc:attribute_namespace "$.config.list" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
+cc:doc_mod_api_config_set a cc:Capability ;
+    rdfs:label "Mods API `$.config.set`：Mod 配置项写入方法" ;
+    rdfs:comment "按 ConfigRow.key 写入当前 Mod 的 /config 用户配置字段，与 $.config.list 列举项对应。边界：插件配置作用域，不写托管策略（managed/policy）设置。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "set" ;
+    cc:attribute_namespace "$.config" ;
     cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs Mods reference; mounted to existing Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+    cc:note_integrates_with "config 命名空间下的配置写入方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_config_list ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_env_get a cc:Capability ;
     rdfs:label "Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量" ;
@@ -6705,6 +6706,18 @@ cc:doc_mod_api_prompt_read a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_prompt_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
+cc:doc_mod_api_prompt_submit a cc:Capability ;
+    rdfs:label "Mods API `$.prompt.submit`：提示文本提交方法" ;
+    rdfs:comment "以本人措辞提交提示文本；未带免框参数时由插件消息框定；hook 侧 origin 仍标记 plugin/asUser，转录保留插件名。边界：只提交输入，不绕过权限审批。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "submit" ;
+    cc:attribute_namespace "$.prompt" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "prompt 命名空间下的提示提交方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_prompt_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
+
 cc:doc_mod_api_prompt_suggest a cc:Capability ;
     rdfs:label "Mods API `$.prompt.suggest`：提供提示自动补全建议方法" ;
     rdfs:comment "对应提示自动完成建议；挂接 `$.prompt` 命名空间；仅记录公开方法入口。 来源：官方 Mods reference 方法表；不收录内部实现。" ;
@@ -6728,6 +6741,18 @@ cc:doc_mod_api_session_append a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_session_authorize a cc:Capability ;
+    rdfs:label "Mods API `$.session.authorize`：会话授权句柄读取" ;
+    rdfs:comment "返回 SessionAuthorization（handle 与 kind: bearer | api-key），供 $.http.fetch 附带授权；会话离开登录态后该句柄被拒绝。边界：只读授权句柄，不发起登录流程。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "authorize" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "session API 命名空间下的授权读取方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_info ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_session_compact a cc:Capability ;
     rdfs:label "Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化" ;
@@ -6776,19 +6801,6 @@ cc:doc_mod_api_session_identity a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
         "https://github.com/anthropics/claude-code/blob/main/mods/types/claude-code.d.ts" .
-
-cc:doc_mod_api_session_info a cc:Capability ;
-    rdfs:label "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules" ;
-    rdfs:comment "`$.session.info()` 在调用时刻返回 SessionInfo 快照；dataRules 无请求无等待读取，缺失或未知名称视为生效规则；busy 状态可由 `state.status` 判断。只记录公开字段与边界。" ;
-    cc:attribute_concept "mod_api_method" ;
-    cc:attribute_namespace "$.session.info" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:attribute_provenance_timestamp "2026-12-01T18:37:17Z" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official Mods type declaration; mounted to existing TBox group" ;
-    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
-        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_session_load a cc:Capability ;
     rdfs:label "Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口" ;
@@ -6862,6 +6874,18 @@ cc:doc_mod_api_session_root a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
         "https://github.com/anthropics/claude-code/blob/main/mods/types/claude-code.d.ts" .
 
+cc:doc_mod_api_session_send a cc:Capability ;
+    rdfs:label "Mods API `$.session.send`：会话间消息投递方法" ;
+    rdfs:comment "向收件人（代理名 / agentId / 会话地址）投递非空文本消息；结果标记是否送达收件人队列或收件箱。边界：不替代代理委派，消息框定在会话通道内。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "send" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "session API 命名空间下的跨会话消息投递方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_info ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
+
 cc:doc_mod_api_session_surfaces a cc:Capability ;
     rdfs:label "Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）" ;
     rdfs:comment "Official d.ts 类型声明：`surfaces(): Promise<readonly RenderSurface[]>`；普通 `-p` 运行中为空；`session.surface` 为已废弃的单表面读取。" ;
@@ -6885,6 +6909,18 @@ cc:doc_mod_api_session_turns a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
         "https://github.com/anthropics/claude-code/blob/main/mods/types/claude-code.d.ts" .
+
+cc:doc_mod_api_session_usage a cc:Capability ;
+    rdfs:label "Mods API `$.session.usage`：会话上下文用量读取方法" ;
+    rdfs:comment "返回会话 token 用量与计划额度；可选参数请求 context.breakdown 明细（full 逐工具/记忆文件计数，summary 本地估算）。边界：只读，不改变上下文内容。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "usage" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "session API 命名空间下的用量读取方法" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_session_version a cc:Capability ;
     rdfs:label "Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间" ;
@@ -7002,6 +7038,18 @@ cc:doc_mod_api_store_set a cc:Capability ;
     cc:note_integrates_with "Mods reference: $.store persistent key-value namespace" ;
     cc:rel_integrates_with cc:doc_mod_api_store_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_telemetry_mark a cc:Capability ;
+    rdfs:label "Mods API `$.telemetry.mark`：特性使用打点方法" ;
+    rdfs:comment "记录一次特性使用：feature 蛇形名、kind（成功/失败等）、可选 reason；结果发送至 collector。边界：事件名限小写字母/数字/下划线且长度受限，不采集提示正文；与既有 telemetry.mark 事件叶子对应。" ;
+    cc:attribute_kind "mod_api_method" ;
+    cc:attribute_method "mark" ;
+    cc:attribute_namespace "$.telemetry" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "telemetry 命名空间下的打点记录方法，对应 doc_mod_event_telemetry_mark 事件" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_info ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_theme_clear a cc:Capability ;
     rdfs:label "Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题" ;
@@ -37999,6 +38047,10 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:client_sdk_qwen_multimodal_mobile,
         cc:integration_dashscope_claude_code_config,
         cc:model_piccolo_decision_family,
+        cc:model_qwen35_flash_hosted,
+        cc:model_qwen35_plus_hosted,
+        cc:model_qwen36_flash_hosted,
+        cc:model_qwen36_plus_hosted,
         cc:model_qwen37_flash_hosted,
         cc:model_qwen37_max_hosted,
         cc:model_qwen37_plus_hosted,
@@ -41730,6 +41782,17 @@ cc:doc_mobile_local_only_terminal_commands_remote_control_limit a cc:Surface ;
     cc:attribute_source_page "https://code.claude.com/docs/en/mobile.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/mobile.md" .
+
+cc:doc_mod_api_config_list a cc:Capability ;
+    rdfs:label "Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单" ;
+    rdfs:comment "官方 Mods reference 方法表 `$.config` 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.config.list" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs Mods reference; mounted to existing Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_plugin_name a cc:Capability ;
     rdfs:label "Mods API `$.plugin.name`：当前 Mod 自身名称标识" ;
@@ -52374,6 +52437,100 @@ cc:model_piccolo_decision_family a cc:ModelService ;
         "https://raw.githubusercontent.com/agentscope-ai/Piccolo/main/README.md",
         "https://www.modelscope.cn/collections/AgentScope/Piccolo" .
 
+cc:model_qwen35_flash_hosted a cc:ModelService ;
+    rdfs:label "Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.5-Flash 多模态高速模型（调用 ID qwen3.5-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务，开放权重变体不归入本节点。" ;
+    cc:attribute_context_window "1000000" ;
+    cc:attribute_fine_tuning_supported "False" ;
+    cc:attribute_function_calling "True" ;
+    cc:attribute_input_modalities "['text', 'image', 'video']" ;
+    cc:attribute_max_output_tokens "65536" ;
+    cc:attribute_model_invocation_id "qwen3.5-flash" ;
+    cc:attribute_open_weights "False" ;
+    cc:attribute_output_modality "text" ;
+    cc:attribute_provider "Alibaba Cloud Model Studio" ;
+    cc:attribute_structured_output "True" ;
+    cc:attribute_thinking_mode "hybrid" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "模型兼容 OpenAI Responses 兼容端点。",
+        "模型经 DashScope 原生 HTTP 端点调用。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http,
+        cc:api_model_studio_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/deep-thinking",
+        "https://help.aliyun.com/zh/model-studio/newly-released-models",
+        "https://help.aliyun.com/zh/model-studio/text-generation-model/" .
+
+cc:model_qwen35_plus_hosted a cc:ModelService ;
+    rdfs:label "Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.5-Plus 多模态模型（调用 ID qwen3.5-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务；开放权重规格（qwen3.5-397b-a17b 等）由开放权重家族节点单独记录。" ;
+    cc:attribute_context_window "1000000" ;
+    cc:attribute_fine_tuning_supported "False" ;
+    cc:attribute_function_calling "True" ;
+    cc:attribute_input_modalities "['text', 'image', 'video']" ;
+    cc:attribute_max_output_tokens "65536" ;
+    cc:attribute_model_invocation_id "qwen3.5-plus" ;
+    cc:attribute_open_weights "False" ;
+    cc:attribute_output_modality "text" ;
+    cc:attribute_provider "Alibaba Cloud Model Studio" ;
+    cc:attribute_structured_output "True" ;
+    cc:attribute_thinking_mode "hybrid" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "模型兼容 OpenAI Responses 兼容端点。",
+        "模型经 DashScope 原生 HTTP 端点调用。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http,
+        cc:api_model_studio_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/deep-thinking",
+        "https://help.aliyun.com/zh/model-studio/newly-released-models",
+        "https://help.aliyun.com/zh/model-studio/text-generation-model/" .
+
+cc:model_qwen36_flash_hosted a cc:ModelService ;
+    rdfs:label "Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.6-Flash 多模态高速模型（调用 ID qwen3.6-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出，面向成本敏感的多模态理解与生成场景。本条只建模云端托管商业服务，开放权重变体不归入本节点。" ;
+    cc:attribute_context_window "1000000" ;
+    cc:attribute_fine_tuning_supported "False" ;
+    cc:attribute_function_calling "True" ;
+    cc:attribute_input_modalities "['text', 'image', 'video']" ;
+    cc:attribute_max_output_tokens "65536" ;
+    cc:attribute_model_invocation_id "qwen3.6-flash" ;
+    cc:attribute_open_weights "False" ;
+    cc:attribute_output_modality "text" ;
+    cc:attribute_provider "Alibaba Cloud Model Studio" ;
+    cc:attribute_snapshot_id "qwen3.6-flash-2026-04-16" ;
+    cc:attribute_structured_output "True" ;
+    cc:attribute_thinking_mode "hybrid" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "模型兼容 OpenAI Responses 兼容端点。",
+        "模型经 DashScope 原生 HTTP 端点调用。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http,
+        cc:api_model_studio_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/deep-thinking",
+        "https://help.aliyun.com/zh/model-studio/newly-released-models",
+        "https://help.aliyun.com/zh/model-studio/text-generation-model/" .
+
+cc:model_qwen36_plus_hosted a cc:ModelService ;
+    rdfs:label "Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.6-Plus 多模态模型（调用 ID qwen3.6-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出；单模型可同时承担内容生成、图像与视频理解。本条只建模云端托管商业服务，开放权重变体（如 qwen3.6-35b-a3b）由开放权重家族节点单独记录。" ;
+    cc:attribute_context_window "1000000" ;
+    cc:attribute_fine_tuning_supported "False" ;
+    cc:attribute_function_calling "True" ;
+    cc:attribute_input_modalities "['text', 'image', 'video']" ;
+    cc:attribute_max_output_tokens "65536" ;
+    cc:attribute_model_invocation_id "qwen3.6-plus" ;
+    cc:attribute_open_weights "False" ;
+    cc:attribute_output_modality "text" ;
+    cc:attribute_provider "Alibaba Cloud Model Studio" ;
+    cc:attribute_snapshot_id "qwen3.6-plus-2026-04-02" ;
+    cc:attribute_structured_output "True" ;
+    cc:attribute_thinking_mode "hybrid" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "模型兼容 OpenAI Responses 兼容端点。",
+        "模型经 DashScope 原生 HTTP 端点调用。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http,
+        cc:api_model_studio_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/deep-thinking",
+        "https://help.aliyun.com/zh/model-studio/newly-released-models",
+        "https://help.aliyun.com/zh/model-studio/text-generation-model/" .
+
 cc:model_qwen37_flash_hosted a cc:ModelService ;
     rdfs:label "Qwen3.7-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.7-flash)" ;
     rdfs:comment "Model Studio / DashScope 托管的 Qwen3.7-Flash 原生视觉语言高速模型（调用 ID qwen3.7-flash）：输入文本/图像/视频，输出文本；相较 3.6-Flash 强化多模态理解、物体识别、真实世界感知与空间智能，面向 Search Agent、CI Agent 等多模态 Agent 场景与多模态编程。支持 Function Calling、结构化输出、前缀续写与上下文缓存；国际区域支持批量推理；模型微调不支持。快照版本 qwen3.7-flash-2026-07-15 并入本节点不单列叶子。" ;
@@ -54147,6 +54304,19 @@ cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_session_info a cc:Capability ;
+    rdfs:label "Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules" ;
+    rdfs:comment "`$.session.info()` 在调用时刻返回 SessionInfo 快照；dataRules 无请求无等待读取，缺失或未知名称视为生效规则；busy 状态可由 `state.status` 判断。只记录公开字段与边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.session.info" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:attribute_provenance_timestamp "2026-12-01T18:37:17Z" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official Mods type declaration; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/mods/types/claude-code.d.ts" .
 
 cc:doc_mod_api_theme_namespace a cc:Capability ;
     rdfs:label "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间" ;
@@ -56981,18 +57151,6 @@ cc:doc_claude_approvals_check a cc:CIIntegration ;
         cc:doc_approvals_strictest_verdict_selection ;
     cc:source "https://code.claude.com/docs/en/approvals.md" .
 
-cc:doc_mod_api_prompt_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose）" ;
-    rdfs:comment "官方 Mods reference 方法表中的 `$.prompt` 命名空间：submit、read、fill、suggest、compose；submit({text}) 以 Mod 为发送方让模型读取文本。仅记录公开方法分组。" ;
-    cc:attribute_concept "mod_api_namespace" ;
-    cc:attribute_methods "['submit', 'read', 'fill', 'suggest', 'compose']" ;
-    cc:attribute_namespace "$.prompt" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
     rdfs:comment "Official observability reference: Agent SDK telemetry reaches an OTLP backend through CLI spans, metrics, and log events. This entry records trace-to-application linking, end-user attribution, tagging, and export-sensitive-data controls, complementing existing OpenTelemetry CLI events rather than duplicating event fields." ;
@@ -57138,19 +57296,6 @@ cc:api_gemini_interactions a cc:APISurface ;
     cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
-cc:api_model_studio_openai_responses a cc:APISurface ;
-    rdfs:label "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)" ;
-    rdfs:comment "百炼 Model Studio / DashScope 提供的 OpenAI Responses 兼容端点，路径为 /compatible-mode/v1/responses；与 Chat Completions 兼容端点、Anthropic Messages 兼容端点和 DashScope 原生 HTTP 端点并列。代理上下文、工具结果与会话状态的具体实现边界以官方文档为准。" ;
-    cc:attribute_client_sdks "['OpenAI Python SDK', 'OpenAI Node.js SDK', 'OpenAI Java SDK', 'OpenAI Go SDK', 'OpenAI .NET SDK']" ;
-    cc:attribute_compatible_format "OpenAI Responses" ;
-    cc:attribute_ecosystem_note "兼容接口不改变 Qwen 模型服务的许可证、计费与服务条款边界。" ;
-    cc:attribute_endpoint_path "/compatible-mode/v1/responses" ;
-    cc:licenseStatus "public-protocol-compatibility-interface" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:proto_openai_responses ;
-    cc:source "https://help.aliyun.com/en/model-studio/what-is-model-studio",
-        "https://help.aliyun.com/zh/model-studio/what-is-model-studio" .
-
 cc:cli_cmd_doctor a cc:Capability ;
     rdfs:label "claude doctor 安装与设置只读诊断" ;
     rdfs:comment "不启动会话即打印安装健康、设置文件校验错误、Remote Control 资格；会话内可修复的检查对应 /doctor" ;
@@ -57206,6 +57351,18 @@ cc:doc_mcp_project_server_trust_approvals a cc:PermissionBoundary ;
         cc:perm_workspace_trust ;
     cc:rel_integrates_with cc:doc_project_mcp_config_root_mcp_servers_key_boundary ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mod_api_prompt_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose）" ;
+    rdfs:comment "官方 Mods reference 方法表中的 `$.prompt` 命名空间：submit、read、fill、suggest、compose；submit({text}) 以 Mod 为发送方让模型读取文本。仅记录公开方法分组。" ;
+    cc:attribute_concept "mod_api_namespace" ;
+    cc:attribute_methods "['submit', 'read', 'fill', 'suggest', 'compose']" ;
+    cc:attribute_namespace "$.prompt" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
     rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
@@ -57412,7 +57569,11 @@ cc:model_qwen_series a cc:ModelService ;
         cc:api_model_studio_openai_responses,
         cc:proto_openai_chat_completions,
         cc:surface_qwen_openai_compat_endpoint ;
-    cc:rel_integrates_with cc:model_qwen37_flash_hosted,
+    cc:rel_integrates_with cc:model_qwen35_flash_hosted,
+        cc:model_qwen35_plus_hosted,
+        cc:model_qwen36_flash_hosted,
+        cc:model_qwen36_plus_hosted,
+        cc:model_qwen37_flash_hosted,
         cc:model_qwen37_max_hosted,
         cc:model_qwen37_plus_hosted,
         cc:model_qwen38_flash_hosted,
@@ -57681,6 +57842,19 @@ cc:tool_plan_worktree a cc:Capability ;
     rdfs:comment "EnterPlanMode/ExitPlanMode 先设计后编码；EnterWorktree/ExitWorktree 创建隔离 git worktree。" ;
     cc:licenseStatus "built-in-tool" .
 
+cc:api_model_studio_openai_responses a cc:APISurface ;
+    rdfs:label "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)" ;
+    rdfs:comment "百炼 Model Studio / DashScope 提供的 OpenAI Responses 兼容端点，路径为 /compatible-mode/v1/responses；与 Chat Completions 兼容端点、Anthropic Messages 兼容端点和 DashScope 原生 HTTP 端点并列。代理上下文、工具结果与会话状态的具体实现边界以官方文档为准。" ;
+    cc:attribute_client_sdks "['OpenAI Python SDK', 'OpenAI Node.js SDK', 'OpenAI Java SDK', 'OpenAI Go SDK', 'OpenAI .NET SDK']" ;
+    cc:attribute_compatible_format "OpenAI Responses" ;
+    cc:attribute_ecosystem_note "兼容接口不改变 Qwen 模型服务的许可证、计费与服务条款边界。" ;
+    cc:attribute_endpoint_path "/compatible-mode/v1/responses" ;
+    cc:licenseStatus "public-protocol-compatibility-interface" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:proto_openai_responses ;
+    cc:source "https://help.aliyun.com/en/model-studio/what-is-model-studio",
+        "https://help.aliyun.com/zh/model-studio/what-is-model-studio" .
+
 cc:chan_channels a cc:Product ;
     rdfs:label "Channels 事件接入通道" ;
     rdfs:comment "Telegram/Discord/iMessage/Webhook 等外部事件推入会话" ;
@@ -57739,22 +57913,6 @@ cc:tool_subagent_handback a cc:Tool ;
     cc:licenseStatus "capability-derived" ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents .
-
-cc:api_dashscope_native_http a cc:APISurface ;
-    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
-    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
-    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
-    cc:attribute_endpoint_family "DashScope native HTTP" ;
-    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
-    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
-    cc:attribute_transport "HTTPS REST" ;
-    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_qwen_audio_family,
-        cc:model_qwen_vl_family ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
-        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
-        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
 
 cc:boundary_license a cc:SecurityBoundary ;
     rdfs:label "许可证与商用条款边界" ;
@@ -58168,6 +58326,22 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:tool_adk_openapi_toolset ;
     cc:source "https://google.github.io/adk-docs/" .
 
+cc:api_dashscope_native_http a cc:APISurface ;
+    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
+    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
+    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
+    cc:attribute_endpoint_family "DashScope native HTTP" ;
+    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
+    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
+    cc:attribute_transport "HTTPS REST" ;
+    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family,
+        cc:model_qwen_vl_family ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
+
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
     rdfs:comment "项目指令、自动记忆、可复用命令、生命周期钩子和插件打包。" ;
@@ -58191,17 +58365,6 @@ cc:claude_code_ide_extensions a cc:Product ;
         cc:entry_2_1_332_vscode_split_copy_answered_diff_notification ;
     cc:source "https://code.claude.com",
         "https://code.claude.com/docs/en" .
-
-cc:doc_mod_api_session_messages_usage a cc:Capability ;
-    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
-    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
-    cc:attribute_messages_shape "{ role, text, toolUses }" ;
-    cc:attribute_methods "['messages', 'usage']" ;
-    cc:attribute_namespace "$.session" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:proto_openai_responses a cc:APISurface ;
     rdfs:label "OpenAI Responses Compatible Format" ;
@@ -58295,6 +58458,17 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:rel_implements cc:claude_code_cli ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
+
+cc:doc_mod_api_session_messages_usage a cc:Capability ;
+    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
+    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
+    cc:attribute_messages_shape "{ role, text, toolUses }" ;
+    cc:attribute_methods "['messages', 'usage']" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
@@ -60341,6 +60515,10 @@ cc:ModelService a owl:Class ;
         cc:model_openai_realtime_models,
         cc:model_openai_sora_video,
         cc:model_piccolo_decision_family,
+        cc:model_qwen35_flash_hosted,
+        cc:model_qwen35_plus_hosted,
+        cc:model_qwen36_flash_hosted,
+        cc:model_qwen36_plus_hosted,
         cc:model_qwen37_flash_hosted,
         cc:model_qwen37_max_hosted,
         cc:model_qwen37_plus_hosted,
@@ -63026,6 +63204,7 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_command_register,
         cc:doc_mod_api_command_run,
         cc:doc_mod_api_config_list,
+        cc:doc_mod_api_config_set,
         cc:doc_mod_api_env_get,
         cc:doc_mod_api_env_namespace,
         cc:doc_mod_api_env_set,
@@ -63063,9 +63242,11 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_prompt_namespace,
         cc:doc_mod_api_prompt_paint,
         cc:doc_mod_api_prompt_read,
+        cc:doc_mod_api_prompt_submit,
         cc:doc_mod_api_prompt_suggest,
         cc:doc_mod_api_register_dispose,
         cc:doc_mod_api_session_append,
+        cc:doc_mod_api_session_authorize,
         cc:doc_mod_api_session_compact,
         cc:doc_mod_api_session_cwd,
         cc:doc_mod_api_session_id,
@@ -63079,8 +63260,10 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_session_redact,
         cc:doc_mod_api_session_repo,
         cc:doc_mod_api_session_root,
+        cc:doc_mod_api_session_send,
         cc:doc_mod_api_session_surfaces,
         cc:doc_mod_api_session_turns,
+        cc:doc_mod_api_session_usage,
         cc:doc_mod_api_session_version,
         cc:doc_mod_api_session_wait_until,
         cc:doc_mod_api_settings_read,
@@ -63093,6 +63276,7 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_store_keys,
         cc:doc_mod_api_store_namespace,
         cc:doc_mod_api_store_set,
+        cc:doc_mod_api_telemetry_mark,
         cc:doc_mod_api_theme_clear,
         cc:doc_mod_api_theme_namespace,
         cc:doc_mod_api_theme_set,

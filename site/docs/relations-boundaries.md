@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5751** 个实例、**11712** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5755** 个实例、**11732** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3466,6 +3466,10 @@
 | model_qwen_audio_30_tts_plus_hosted | Qwen-Audio-3.0-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.0-tts-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.0-tts-plus 高性能语音合成模型：覆盖更多低资源语言与中文方言，支持自由风格指令跟随与情绪、语气、角色、语速、音量、合成风格的细粒度标签控制，在噪声与混响条件下更稳健，面向内容创作、有声书、影视配音与品牌音色等高质量合成场景。 |
 | model_qwen_audio_30_realtime_plus_hosted | Qwen-Audio-3.0-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.0-realtime-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.0-realtime-plus 下一代双工实时语音对话模型标准版，在模型智能与双工对话节奏间平衡，提供自然交互与增强的应答质量；归并到既有 Qwen-Audio 语音家族锚点，与语音合成、语音识别叶子区分。 |
 | model_qwen_audio_30_asr_flash_hosted | Qwen-Audio-3.0-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.0-asr-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.0-asr-flash 语音识别模型（含 streaming 实时与 filetrans 非实时变体，并入本叶子）：支持汉语七大方言组与 20+ 地方口音、30 种语言，热词（预编译与即时）与上下文输入改善领域术语识别，并做标点预测与文本归一化。 |
+| model_qwen36_plus_hosted | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6-Plus 多模态模型（调用 ID qwen3.6-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出；单模型可同时承担内容生成、图像与视频理解。本条只建模云端托管商业服务，开放权重变体（如 qwen3.6-35b-a3b）由开放权重家族节点单独记录。 |
+| model_qwen36_flash_hosted | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6-Flash 多模态高速模型（调用 ID qwen3.6-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出，面向成本敏感的多模态理解与生成场景。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
+| model_qwen35_plus_hosted | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Plus 多模态模型（调用 ID qwen3.5-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务；开放权重规格（qwen3.5-397b-a17b 等）由开放权重家族节点单独记录。 |
+| model_qwen35_flash_hosted | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Flash 多模态高速模型（调用 ID qwen3.5-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
 
 ## 仓库/分发制品
 
@@ -16983,6 +16987,26 @@
 | Mods API `$.prompt.submit`：提示文本提交方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | prompt 命名空间下的提示提交方法 |
 | Mods API `$.config.set`：Mod 配置项写入方法 | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | config 命名空间下的配置写入方法 |
 | Mods API `$.telemetry.mark`：特性使用打点方法 | 集成 | Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules | telemetry 命名空间下的打点记录方法，对应 doc_mod_event_telemetry_mark 事件 |
+| class:ModelService | 归类为 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
 
 ## 边界规则
 
