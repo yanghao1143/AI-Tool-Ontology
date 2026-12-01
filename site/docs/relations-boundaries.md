@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5779** 个实例、**11775** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5779** 个实例、**11783** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -17074,6 +17074,14 @@
 | class:Capability | 归类为 | Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
 | class:Capability | 归类为 | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
 | class:Capability | 归类为 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| Gemini Embedding 2 multimodal embedding model | 依赖 | Google Gemini Model Service | Embedding 2 属 Gemini 模型服务家族 |
+| Gemini Robotics ER 2 embodied reasoning model | 依赖 | Google Gemini Model Service | Robotics ER 2 属 Gemini 模型服务家族 |
+| Gemini 3.8 Live default Live API voice model | 依赖 | Google Gemini Model Service | 3.8 Live 属 Gemini 模型服务家族 |
+| Gemini 3.8 Live Extended Thinking high-reasoning Live model | 依赖 | Google Gemini Model Service | 3.8 Live Extended Thinking 属 Gemini 模型服务家族 |
+| Gemini 3.8 Flash TTS flagship creative text-to-speech model | 依赖 | Google Gemini Model Service | 3.8 Flash TTS 属 Gemini 模型服务家族 |
+| Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model | 依赖 | Google Gemini Model Service | 3.8 Flash-Lite TTS 属 Gemini 模型服务家族 |
+| Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Google Gemini Model Service | 3.5 Transcribe 属 Gemini 模型服务家族 |
+| Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service | 3.5 Live Translate 属 Gemini 模型服务家族 |
 
 ## 边界规则
 
