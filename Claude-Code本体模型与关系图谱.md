@@ -5825,6 +5825,7 @@
 | repo_openai_gpt_oss | 仓库与分发制品 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | apache-2.0-verify-repository-license | openai/gpt-oss 是 gpt-oss-120b 与 gpt-oss-20b 的官方仓库，保存模型卡、推理接入示例与权重下载指引；权重经 Hugging Face 分发，可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。该仓库是模型服务的公开制品锚点，不等同于 OpenAI 服务端 API、计费或 ChatGPT 可用入口。 |
 | repo_openai_model_spec | 仓库与分发制品 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | cc0-1.0-verify-repository-license | The OpenAI Model Spec 规定 OpenAI 各产品（含开发者 API）底层模型应具备的期望行为；该仓库保存 Model Spec 的 Markdown 源码、已发布版本归档与 changelog，在线版本发布于 model-spec.openai.com。规范条目经官方博客与版本说明演进，属于受控模型行为契约的公开文档制品。 |
 | repo_openai_mcp_extensions | 仓库与分发制品 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | apache-2.0-verify-repository-license | openai/mcp-extensions 在 MCP 之上补充 ChatGPT 专用的扩展能力，供开发者构建体验贴近原生一等功能的插件；仓库包含扩展定义与演示资源。扩展面向 ChatGPT 插件生态，其权限、审批与数据边界仍以官方插件与平台文档为准。 |
+| doc_mod_site_above_prompt | 能力项 | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | official-public-documentation-entry | Official Mods reference: AbovePrompt draws the band row directly above the prompt. Props are hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll and view; one instance renders on Terminal, Desktop and VS Code. AbovePromptList records the stacked rows of this band separately. Display-only: it does not alter prompt submission, suggestion generation or approval decisions. |
 
 ## 3. 关系表：组件如何连通
 
@@ -17614,6 +17615,16 @@
 | Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Google Gemini Model Service | 3.5 Transcribe 属 Gemini 模型服务家族 |
 | Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service | 3.5 Live Translate 属 Gemini 模型服务家族 |
 | OpenAI gpt-oss Open-Weight Reasoning Models | 由公开文档说明 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 |  |
+| Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | AbovePrompt band render site under the Mod render-site layout group; AbovePromptList stacks the rows of this band. |
+| class:RepositoryArtifact | 归类为 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | 集成 | Model Context Protocol (MCP) | ChatGPT MCP 扩展仓库构建于 MCP 协议之上；扩展权限与数据边界以官方插件/平台文档为准 |
+| openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | 由公开文档说明 | OpenAI Models API（模型列表与元数据检索接入面） | Model Spec 规范仓库对应 OpenAI 模型行为契约；公开文档制品不等同于服务端模型实现 |
+| Capability | 归类为 | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

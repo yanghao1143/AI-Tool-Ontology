@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5782** 个实例、**11784** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5783** 个实例、**11794** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2871,6 +2871,7 @@
 | doc_mod_site_turn_duration | Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | official-public-documentation-entry | Official Mods reference: TurnDuration renders the elapsed-turn row with props word and durationMs; e.requestId is the drawn row id. The site renders on Terminal only. It records the timing display location; turn timing, abort and background-work fate stay in separate entries. |
 | doc_mod_site_prompt_hint | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | official-public-documentation-entry | Official Mods reference: PromptHint draws the suggestion or draft hint line under the prompt; props are isDraft, isWorking and hint, and one instance renders on Terminal and Desktop. It records the hint display location; prompt autocomplete suggestions and the mod-submit flow remain separate entries. |
 | doc_mod_site_placed | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official-public-documentation-entry | Official Mods reference: Placed is the render site for a component mounted through $.ui.place; props are id, plugin and onScreen, and e.requestId is the requestId $.ui.place returned. The site renders on Terminal. It records the placed-component location; the placement method and its 500-row limit remain the existing $.ui.place entry. |
+| doc_mod_site_above_prompt | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | official-public-documentation-entry | Official Mods reference: AbovePrompt draws the band row directly above the prompt. Props are hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll and view; one instance renders on Terminal, Desktop and VS Code. AbovePromptList records the stacked rows of this band separately. Display-only: it does not alter prompt submission, suggestion generation or approval decisions. |
 
 ## 安全与许可边界
 
@@ -17086,6 +17087,16 @@
 | Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Google Gemini Model Service | 3.5 Transcribe 属 Gemini 模型服务家族 |
 | Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service | 3.5 Live Translate 属 Gemini 模型服务家族 |
 | OpenAI gpt-oss Open-Weight Reasoning Models | documented_by | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 |  |
+| Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | AbovePrompt band render site under the Mod render-site layout group; AbovePromptList stacks the rows of this band. |
+| class:RepositoryArtifact | 归类为 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | 集成 | Model Context Protocol (MCP) | ChatGPT MCP 扩展仓库构建于 MCP 协议之上；扩展权限与数据边界以官方插件/平台文档为准 |
+| openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | documented_by | OpenAI Models API（模型列表与元数据检索接入面） | Model Spec 规范仓库对应 OpenAI 模型行为契约；公开文档制品不等同于服务端模型实现 |
+| Capability | 归类为 | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
 
 ## 边界规则
 
