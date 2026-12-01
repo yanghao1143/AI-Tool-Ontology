@@ -17168,11 +17168,6 @@
 | Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | TBox Capability classification |
 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
-| Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名） | 归类为 | Capability | TBox class alignment |
-| Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求 | 归类为 | Capability | TBox class alignment |
-| Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 归类为 | Capability | TBox class alignment |
-| Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | 归类为 | Capability | TBox class alignment |
-| Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | 归类为 | Capability | TBox class alignment |
 | Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名） | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 | Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | official docs reference; mounted to existing TBox group |
 | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |

@@ -7,11 +7,11 @@
 | 项目 | 数值 |
 | --- | --- |
 | 实例 | 5635 |
-| 原始关系 | 11495 |
+| 原始关系 | 11490 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 10 |
+| 错误 | 0 |
 | 警告 | 10935 |
 | 重复关系 | 0 |
 | 规则推导关系 | 590 |
@@ -55,18 +55,7 @@
 
 ## 错误
 
-| 代码 | 说明 |
-| --- | --- |
-| instance-of-class-unknown | Unknown TBox class edge source doc_mod_api_ui_status |
-| instance-of-target-missing | Instance edge target Capability does not exist |
-| instance-of-class-unknown | Unknown TBox class edge source doc_mod_api_model_fork |
-| instance-of-target-missing | Instance edge target Capability does not exist |
-| instance-of-class-unknown | Unknown TBox class edge source doc_mod_api_process_spawn |
-| instance-of-target-missing | Instance edge target Capability does not exist |
-| instance-of-class-unknown | Unknown TBox class edge source doc_mod_api_theme_set |
-| instance-of-target-missing | Instance edge target Capability does not exist |
-| instance-of-class-unknown | Unknown TBox class edge source doc_mod_api_theme_clear |
-| instance-of-target-missing | Instance edge target Capability does not exist |
+无阻断错误。
 
 ## 域值域警告
 
