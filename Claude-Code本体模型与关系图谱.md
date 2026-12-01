@@ -903,7 +903,7 @@
 | vendor_tencent | 提供方 | Tencent Cloud · Hunyuan | organization-public-ecosystem-entry | 腾讯混元提供大模型对话与推理能力；公开文档包含旧版接口、OpenAI 兼容 Chat Completions 接口、TokenHub 迁移入口、Hy3/Hy4 系列模型说明、Agent 能力、长上下文、代码与视觉理解等接入信息。 |
 | vendor_minimax | 提供方 | MiniMax | organization-public-ecosystem-entry | MiniMax 开放平台提供 M 系列语言模型、Agent 推理、工具调用、代码和长上下文能力；可经 HTTP、Anthropic SDK 或 OpenAI SDK 接入，并通过 Token Plan 对接 Claude Code、Codex CLI、Cursor、Trae、OpenCode 等编程工具。 |
 | vendor_bytedance | 提供方 | ByteDance · Doubao / Volcengine Ark | organization-public-ecosystem-entry | 火山方舟承载豆包大模型 API 服务；公开文档覆盖 Responses API、Chat API、深度思考、工具调用、文件与多模态输入、Python/Go/Java SDK 以及 OpenAI SDK 兼容接入。 |
-| model_openai_gpt_codex | 模型服务 | OpenAI GPT / Codex Model Service | proprietary-cloud-model-service | OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。 |
+| model_openai_gpt_codex | 模型服务 | OpenAI GPT / Codex Model Service | proprietary-cloud-model-service | OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。Codex 系列编程变体（含 GPT-5.3-Codex）面向智能体编程工作流，经 Codex 各接入面提供；ChatGPT 不支持 Codex 专用模型。 |
 | model_gemini_series | 模型服务 | Google Gemini Model Service | proprietary-cloud-model-service | Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。 |
 | model_kimi_series | 模型服务 | Kimi Model Service | proprietary-cloud-model-service | Kimi 模型服务面向编程代理、知识工作和深度推理；公开文档列出旗舰长上下文、视觉理解、对话补全、Responses、Anthropic Messages 兼容、工具调用、联网搜索与网页抓取入口。 |
 | model_qwen_series | 模型服务 | Qwen Model Service on DashScope / Model Studio | mixed-open-or-commercial-model-service-verify-source | Qwen 模型系列经 DashScope / Model Studio 调用；公开覆盖语言模型、Qwen-VL、Qwen-Coder、Qwen-Audio、数学模型、深度思考、长上下文与深度研究模型及对应消息格式。 |
@@ -3381,7 +3381,7 @@
 | cap_openai_sessions | 会话 | Agents SDK · Sessions（会话持久记忆层） | open-source-sdk-documented-capability | Sessions 是代理循环内维护工作上下文的持久记忆层，跨轮次保存历史与记忆控制；与 RunState、RunResult 配合避免重复追加同一消息。 |
 | cap_openai_tracing | 能力项 | Agents SDK · Tracing（内置追踪与可观测性） | open-source-sdk-documented-capability | Tracing 为每个代理步骤采集 span，可导出到 OpenAI traces，并接入第三方处理器；运行配置可关闭追踪、设置 workflow name、trace id、group id 与元数据。 |
 | cap_openai_function_tools | 工具 | Agents SDK · Function Tools（函数工具与 Schema 校验） | open-source-sdk-documented-capability | Function Tools 把 Python 函数转为代理可调用工具，自动生成 Schema 并由 Pydantic 校验；MCP 远程工具与函数工具并列暴露给代理。 |
-| model_openai_realtime_models | 模型服务 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | proprietary-cloud-model-service | Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。 |
+| model_openai_realtime_models | 模型服务 | OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1） | proprietary-cloud-model-service | Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 / 1.1 与 1.1 Quip 为全双工对话语音模型，支持语调节奏风格控制、长会话可靠性，并可把深层推理与工具调用委派给后端文本模型；gpt-realtime-2.1 与 2.1-mini 提供可配置推理力度、指令跟随与工具使用的语音代理交互。 |
 | fix_remote_control_mac_idle_sleep_mid_turn | 能力项 | Remote Control macOS 空闲睡眠中断回合修复 | capability-derived | macOS 上以 claude remote-control 或 /remote-control 启动的会话，在 Mac 进入空闲睡眠时不再中途停止回合。 |
 | fix_windows_piped_raw_mode_hang | 能力项 | Windows 管道/重定向输入 Raw mode 不支持退出修复 | capability-derived | 交互式 claude 在输入被管道或重定向时不再挂起或崩溃报 Raw mode unsupported；改为说明原因并退出，管道输入使用 -p。 |
 | fix_sdk_priority_now_keeps_background_fetch | 能力项 | SDK 高优先级消息不打断后台 WebFetch/WebSearch | capability-derived | SDK 会话中以 now 优先级发送的消息不再取消运行中的 WebFetch 或 WebSearch；检索继续在后台加载。 |
