@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5737** 个实例、**11688** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5739** 个实例、**11694** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2841,6 +2841,8 @@
 | doc_mod_api_session_compact | Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | official-public-docs-entry | 官方 Mods reference 会话方法表：session 命名空间方法含 compact；与既有 session.append/redact/send 叶子同组；压缩摘要与上下文窗口边界沿用既有压缩能力节点，不另立压缩策略类。 |
 | doc_mod_api_turn_abort | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | official-public-docs-entry | 官方 Mods reference 方法表：turn 命名空间仅列 abort；边界为中止进行中的模型轮次，不等同结束会话或注销登录；无独立签名描述行，方法名与用途以官方方法表为准。 |
 | doc_mod_next_budget_middleware | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | official-public-docs-derived | Official Mods reference: inside a Mod hook, next.budget carries the hook's time limit in milliseconds; next.budget.ms is the whole limit and next.budget.remainingMs is what is left now. Hooks may observe the remaining budget to pace long-running work. Boundary: a scheduling deadline field on the middleware chain; not a telemetry metric node and not a model or process resource. |
+| doc_mod_next_error_catch_handler | Mod next.error: .catch handler error record (kind throw/timeout, message text) | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.error carries the caught failure; kind is `throw` or `timeout`, and message is the error's text. Boundary: a catch-only field on the middleware chain; unavailable in the regular next(e) handler, and not a model, telemetry metric or process resource. |
+| doc_mod_next_called_catch_handler | Mod next.called: .catch handler flag recording whether the hook had called next | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.called is true when the hook had called next before the failure. Boundary: a catch-only flag on the middleware chain; unavailable in the regular next(e) handler, and not an event, model or metric node. |
 
 ## 安全与许可边界
 
@@ -16946,6 +16948,12 @@
 | Capability | 归类为 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | TBox Capability class membership |
 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.budget is a field on the next middleware object |
 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
+| Capability | 归类为 | Mod next.error: .catch handler error record (kind throw/timeout, message text) | TBox Capability class membership |
+| Mod next.error: .catch handler error record (kind throw/timeout, message text) | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.error / next.called are fields on the next object inside the hook .catch handler |
+| Mod next.error: .catch handler error record (kind throw/timeout, message text) | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
+| Capability | 归类为 | Mod next.called: .catch handler flag recording whether the hook had called next | TBox Capability class membership |
+| Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.error / next.called are fields on the next object inside the hook .catch handler |
+| Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
 
 ## 边界规则
 
