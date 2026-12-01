@@ -80891,6 +80891,55 @@
         "concept": "mod_api_method",
         "namespace": "$.theme.clear"
       }
+    },
+    {
+      "id": "tool_antigravity_browser_subagent",
+      "class": "Tool",
+      "label": "Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP）",
+      "license_status": "capability-derived",
+      "permissions": "站点导航、文件上传/下载审批与页面隔离约束由 boundary_antigravity_browser_actuation_policy 承载；浏览器子代理在隔离 worker 中运行，不持有工作区/Shell 工具，也不能执行任意页面 JavaScript。",
+      "summary": "Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。",
+      "sources": [
+        "https://antigravity.google/docs/browser/",
+        "https://antigravity.google/docs/permissions/",
+        "https://antigravity.google/docs/ide/allowlist-denylist",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "command": "/browser",
+        "backends": [
+          "built-in-browser",
+          "chrome-devtools-mcp"
+        ],
+        "supported_surfaces": [
+          "Antigravity App",
+          "Antigravity CLI",
+          "Antigravity IDE"
+        ]
+      }
+    },
+    {
+      "id": "boundary_antigravity_browser_actuation_policy",
+      "class": "SecurityBoundary",
+      "label": "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界",
+      "license_status": "boundary-or-capability-derived",
+      "permissions": "导航、上传、下载与页面隔离规则按官方 Permissions 与 Browser Actuation Rules（execute_url / download_url / read_url）执行；Deny > Ask > Allow，组织管理员域规则优先；Turbo 预设仍保留上传、data:/blob: 下载、登录页、支付面与被阻断类型的闸门或阻断。",
+      "summary": "浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。",
+      "sources": [
+        "https://antigravity.google/docs/browser/",
+        "https://antigravity.google/docs/permissions/",
+        "https://antigravity.google/docs/ide/allowlist-denylist"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "permission_resources": [
+          "execute_url",
+          "download_url",
+          "read_url"
+        ],
+        "rule_precedence": "Deny > Ask > Allow"
+      }
     }
   ],
   "relations": [
@@ -184315,6 +184364,42 @@
       "target_id": "doc_mod_api_theme_namespace",
       "target_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
       "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "tool_antigravity_browser_subagent",
+      "target_label": "Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "boundary_antigravity_browser_actuation_policy",
+      "target_label": "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_antigravity_browser_subagent",
+      "target_label": "Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP）",
+      "channel_or_note": "Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_antigravity_browser_actuation_policy",
+      "target_label": "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界",
+      "channel_or_note": "Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。"
     }
   ],
   "boundaries": [

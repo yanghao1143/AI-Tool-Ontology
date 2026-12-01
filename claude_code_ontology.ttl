@@ -28305,6 +28305,16 @@
     rdfs:comment "官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.clear()` 替代 v2.1.319 移除的 `$.ui.backdrop(undefined)`，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。" ;
     :licenseStatus "official-public-docs-entry" .
 
+:tool_antigravity_browser_subagent a :Tool ;
+    rdfs:label "Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP）" ;
+    rdfs:comment "Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。" ;
+    :licenseStatus "capability-derived" .
+
+:boundary_antigravity_browser_actuation_policy a :SecurityBoundary ;
+    rdfs:label "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界" ;
+    rdfs:comment "浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。" ;
+    :licenseStatus "boundary-or-capability-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62774,3 +62784,15 @@
 
 :doc_mod_api_theme_clear :integrates_with :doc_mod_api_theme_namespace ;
     :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Tool :instance_of :tool_antigravity_browser_subagent ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :boundary_antigravity_browser_actuation_policy ;
+    :relationNote "" .
+
+:product_antigravity :exposes :tool_antigravity_browser_subagent ;
+    :relationNote "Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。" .
+
+:product_antigravity :constrained_by :boundary_antigravity_browser_actuation_policy ;
+    :relationNote "Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。" .

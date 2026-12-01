@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5635** 个实例、**11490** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5637** 个实例、**11494** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3195,6 +3195,7 @@
 | doc_runner_resumed_subagent_unpushed_changes_notice | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | official-public-changelog-entry | 子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。 |
 | entry_2_1_333_bedrock_region_prefix_invalid_identifier_error | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | official-public-changelog-entry | 2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。 |
 | env_cc_disable_looped_cert_drop | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | official-public-changelog-entry | 2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。 |
+| boundary_antigravity_browser_actuation_policy | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | boundary-or-capability-derived | 浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。 |
 
 ## 模型与托管服务
 
@@ -5151,6 +5152,7 @@
 | doc_read_large_file_paging_size_boundary | Read 大文件分页读取与整文件 256 KB 拒绝边界 | official-public-documentation-entry | 官方 tools-reference：Read 单次调用默认最多返回 25,000 token，或由 CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS 覆盖；整文件超过 256 KB 会被拒绝，更大的文本文件按 offset/limit 分页读取。v2.1.296 及以后，上下文窗口尚有空间时可通过 allow_large: true 一次读取整文件或长行范围；图片、PDF 与笔记本保留各自独立限制。 |
 | doc_powershell_benign_exit_code_result_semantics | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | official-public-documentation-entry | 官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。 |
 | env_cc_bash_no_login | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | official-public-changelog-entry | 2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。 |
+| tool_antigravity_browser_subagent | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | capability-derived | Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。 |
 
 ## 关系清单
 
@@ -16646,6 +16648,10 @@
 | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
 | Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
 | Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
+| class:Tool | 归类为 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） |  |
+| class:SecurityBoundary | 归类为 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 受边界约束 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。 |
 
 ## 边界规则
 

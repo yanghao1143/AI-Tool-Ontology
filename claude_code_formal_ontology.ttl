@@ -6242,6 +6242,28 @@ cc:doc_mod_api_ask_render_site a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
+cc:doc_mod_api_clock_after a cc:Capability ;
+    rdfs:label "Mods API `$.clock.after`：延迟指定毫秒后一次性触发回调的定时器方法" ;
+    rdfs:comment "官方 Mods API 参考页 `$.clock` 命名空间方法；`$.clock.after(delayMs, handler)` 在延迟到期后单次执行回调，与 `$.clock.every` 重复定时器、`$.clock.now/sleep` 同属时钟命名空间。仅记录公开方法签名与用途边界，不收录内部调度实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.clock.after" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_background_timer_jobs ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_clock_every a cc:Capability ;
+    rdfs:label "Mods API `$.clock.every`：按固定毫秒间隔重复触发回调的定时器方法" ;
+    rdfs:comment "官方 Mods API 参考页 `$.clock` 命名空间方法；`$.clock.every(intervalMs, handler)` 按间隔周期性触发回调，属后台定时任务（background timer jobs）。仅记录公开方法签名与用途边界，不收录内部调度实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.clock.every" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_background_timer_jobs ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_clock_now a cc:Capability ;
     rdfs:label "Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法" ;
     rdfs:comment "官方 Mods API 参考页：`await $.clock.now()` 返回当前时间的毫秒值；与 $.clock.every / $.clock.after 同属 $.clock 定时器命名空间。仅记录公开方法签名与用途边界，不收录内部实现。" ;
@@ -6286,6 +6308,17 @@ cc:doc_mod_api_fs_compare_set a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_fs_namespace ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_fs_list a cc:Capability ;
+    rdfs:label "Mods API `$.fs.list`：列举给定路径下文件与目录条目的文件系统方法" ;
+    rdfs:comment "官方 Mods API 参考页 `$.fs` 命名空间方法；`$.fs.list(path)` 返回目录内文件与目录条目；`$.fs` 其余方法为 read/write/exists/stat/ancestors，单文件读写 4 MiB 上限。仅记录公开方法签名与用途边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.fs.list" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_fs_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_fs_read a cc:Capability ;
     rdfs:label "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节" ;
@@ -6334,6 +6367,17 @@ cc:doc_mod_api_method_event a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
+cc:doc_mod_api_model_fork a cc:Capability ;
+    rdfs:label "Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求" ;
+    rdfs:comment "官方 Mods API 参考页模型方法；`$.model.fork({ prompt })` 在当前会话既有对话上下文末尾附加提示词后发起请求，模型取会话当前模型、系统提示与会话系统提示一致；对照 `$.model.complete` 仅发送独立提示词。属模型调用入口，不改变权限审批与工具授权边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.model.fork" ;
+    cc:attribute_origin "docs-plugins-mods-api" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_model_complete_fork ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
+
 cc:doc_mod_api_model_stream a cc:Capability ;
     rdfs:label "Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口" ;
     rdfs:comment "插件调用后模型完成回复在写出过程中逐片段（{text}）到达，流结束后 result 给出完整结果；请求在首次拉取时发出，离开流、return()、AbortSignal、timeoutMs 或模块卸载即取消；失败与被截断回复计入 complete 口径，已开始的回复不会重发。属插件侧模型调用出口，不暴露内部模型实现、未公开算法或模型代号。" ;
@@ -6357,6 +6401,17 @@ cc:doc_mod_api_process_run a cc:Capability ;
     cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
     cc:rel_integrates_with cc:doc_mod_api_process_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_process_spawn a cc:Capability ;
+    rdfs:label "Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销" ;
+    rdfs:comment "官方 Mods API 参考页 `$.process` 命名空间方法；`$.process.spawn` 派生命令进程，与 `$.process.run` 参数列表执行、无 shell 同属进程表面；后续链路 Mod 可在命令产生输出或退出后观察、改写或拒绝该调用，被扣留结果不撤销命令已执行动作；拒绝时错误消息带拒绝 Mod 的原因。仅记录公开签名与边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.process.spawn" ;
+    cc:attribute_origin "docs-plugins-mods-api" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_process_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_api_session_append a cc:Capability ;
     rdfs:label "Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容" ;
@@ -6485,6 +6540,28 @@ cc:doc_mod_api_store_set a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_store_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
+cc:doc_mod_api_theme_clear a cc:Capability ;
+    rdfs:label "Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题" ;
+    rdfs:comment "官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.clear()` 替代 v2.1.319 移除的 `$.ui.backdrop(undefined)`，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.theme.clear" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_theme_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
+
+cc:doc_mod_api_theme_set a cc:Capability ;
+    rdfs:label "Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题" ;
+    rdfs:comment "官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.set` 替代 v2.1.319 移除的 `$.ui.backdrop({ id })`，为桌面或移动应用对话背景设置主题层；仅记录公开方法用途与替代关系，背景场景、玻璃与配色属性由既有 Backdrop 渲染位节点承载。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.theme.set" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_theme_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
+
 cc:doc_mod_api_ui_ask a cc:Capability ;
     rdfs:label "Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算" ;
     rdfs:comment "官方 Mods 参考页：$.ui.ask 是 Mod 的询问交互方法；参考页时限表规定 plugin.register Hook 等待 Mods API 调用时 ui.render 限 30 秒、plugin.register 限 10 秒，且 $.ui.ask 不计入该等待预算。记录公开方法与时限豁免边界，不收录内部实现。" ;
@@ -6508,6 +6585,17 @@ cc:doc_mod_api_ui_blit a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
         "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
+cc:doc_mod_api_ui_close a cc:Capability ;
+    rdfs:label "Mods API `$.ui.close`：关闭指定面板（pane）的界面方法；事件携带面板 id 与 origin 来源" ;
+    rdfs:comment "官方 Mods API 参考页 `$.ui` 命名空间方法；`$.ui.close` 对应 `ui.close` 事件，`e.id` 为面板、`e.origin.kind` 为 plugin/person/unload。仅记录公开方法签名与用途边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.close" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_ui_invalidate a cc:Capability ;
     rdfs:label "Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook" ;
     rdfs:comment "官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。" ;
@@ -6517,6 +6605,28 @@ cc:doc_mod_api_ui_invalidate a cc:Capability ;
     cc:licenseStatus "official-public-documentation" ;
     cc:note_integrates_with "official mods reference; mounted to existing TBox group" ;
     cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_ui_log a cc:Capability ;
+    rdfs:label "Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间" ;
+    rdfs:comment "官方 Mods API 参考页 `$.ui` 命名空间方法清单；`$.ui.log` 与 toast、status、notify 同属后台作业界面提示面，在既有 status/toast/log/notify 锚点下挂载。仅记录公开方法签名与用途边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.log" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_ui_status_toast_log_notify_surfaces ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_ui_notify a cc:Capability ;
+    rdfs:label "Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间" ;
+    rdfs:comment "官方 Mods API 参考页 `$.ui` 命名空间方法清单（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）；与 toast、status、log 同属后台作业界面提示面。仅记录公开方法签名与用途边界。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.notify" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_ui_status_toast_log_notify_surfaces ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_ui_open a cc:Capability ;
@@ -6552,6 +6662,17 @@ cc:doc_mod_api_ui_resolve a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
         "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:doc_mod_api_ui_status a cc:Capability ;
+    rdfs:label "Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名）" ;
+    rdfs:comment "官方 Mods API 参考页 `$.ui` 命名空间方法；`$.ui.status(text)` 在提示行下方展示一行常驻状态文本，以 ⚠ 与 Mod 名开头（如 `⚠ my-mod: checks: 3 passing`），直到被新状态替换；与 toast（数秒消失）、log（转录暗行）、notify 同属后台作业界面提示面。仅记录公开方法签名与用途边界，不收录内部渲染实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.status" ;
+    cc:attribute_origin "docs-plugins-mods-api" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_ui_status_toast_log_notify_surfaces ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_mod_api_ui_toast a cc:Capability ;
     rdfs:label "Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs" ;
@@ -37913,6 +38034,17 @@ cc:boundary_adk_guardrails a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://adk.dev/safety/" .
 
+cc:boundary_antigravity_browser_actuation_policy a cc:SecurityBoundary ;
+    rdfs:label "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界" ;
+    rdfs:comment "浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。" ;
+    cc:attribute_framework "Antigravity" ;
+    cc:attribute_permission_resources "['execute_url', 'download_url', 'read_url']" ;
+    cc:attribute_rule_precedence "Deny > Ask > Allow" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:source "https://antigravity.google/docs/browser/",
+        "https://antigravity.google/docs/ide/allowlist-denylist",
+        "https://antigravity.google/docs/permissions/" .
+
 cc:boundary_antigravity_local_execution_policy a cc:SecurityBoundary ;
     rdfs:label "Antigravity local execution safe defaults, proxying and approval-gate policy boundary" ;
     rdfs:comment "Antigravity 共享代理底座以安全默认值、本地代理和细粒度工具审批门保障本地执行；Python SDK 提供声明式工具访问策略、inspect/decide/transform 生命周期钩子与交互式人工审批。边界只记录公开策略表面，不记录未公开内部规则或凭证。" ;
@@ -40605,17 +40737,6 @@ cc:doc_mod_api_session_messages_by_id a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
-cc:doc_mod_api_theme_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间" ;
-    rdfs:comment "官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。" ;
-    cc:attribute_concept "mod_api_namespace" ;
-    cc:attribute_namespace "$.theme" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "Mods reference: backdrop theme render site and $.theme namespace" ;
-    cc:rel_integrates_with cc:doc_mod_theme_backdrop_render ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_api_ui_render a cc:Capability ;
     rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
     rdfs:comment "2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。" ;
@@ -40633,16 +40754,6 @@ cc:doc_mod_background_prompt_submit a cc:Capability ;
     rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
     cc:attribute_api "$.prompt.submit" ;
     cc:attribute_feature_area "mods" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
-
-cc:doc_mod_background_timer_jobs a cc:Capability ;
-    rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
-    rdfs:comment "跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。" ;
-    cc:attribute_feature_area "mods" ;
-    cc:attribute_timer_api "['$.clock.every', '$.clock.after']" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
@@ -46516,13 +46627,15 @@ cc:product_antigravity a cc:Product ;
     rdfs:label "Google Antigravity (App / CLI / IDE / SDK)" ;
     rdfs:comment "Antigravity 是 Google 的代理开发平台，提供桌面 App、终端 CLI、Agent 原生 IDE 与 Python SDK 四类表面；共享代理底座，支持并行本地子代理、可视化产物、MCP/技能集成与安全默认执行。" ;
     cc:licenseStatus "organization-agent-platform-entry-verify-terms" ;
-    cc:note_constrained_by "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。" ;
+    cc:note_constrained_by "Antigravity 各表面共享本地执行安全默认值、本地代理与工具审批策略边界。",
+        "Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。" ;
     cc:note_exposes "Antigravity 产品暴露 /boost 深度推理流水线能力。",
         "Antigravity 产品暴露 /swarm 并行多代理编排能力。",
         "Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。",
         "Antigravity 产品暴露 SSH 远程主机连接能力。",
         "Antigravity 产品暴露 `/teamwork` 多代理协作工作流能力。",
         "Antigravity 产品暴露 `/voice` 语音听写输入能力。",
+        "Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。",
         "Antigravity 产品暴露自定义代理配置能力。",
         "Antigravity 产品暴露远程代理会话与审批模式能力。",
         "official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0" ;
@@ -46530,7 +46643,8 @@ cc:product_antigravity a cc:Product ;
         "Antigravity 产品提供桌面 App 表面。",
         "Antigravity 产品提供独立 IDE 表面。" ;
     cc:note_implements "Antigravity 产品由 Python SDK 实现其程序化运行时。" ;
-    cc:rel_constrained_by cc:boundary_antigravity_local_execution_policy ;
+    cc:rel_constrained_by cc:boundary_antigravity_browser_actuation_policy,
+        cc:boundary_antigravity_local_execution_policy ;
     cc:rel_exposes cc:cap_antigravity_boost,
         cc:cap_antigravity_knowledge_work,
         cc:cap_antigravity_remote_agent,
@@ -46539,7 +46653,8 @@ cc:product_antigravity a cc:Product ;
         cc:cap_antigravity_swarm,
         cc:cap_antigravity_teamwork,
         cc:cap_antigravity_voice_mode,
-        cc:skill_antigravity_custom_agent ;
+        cc:skill_antigravity_custom_agent,
+        cc:tool_antigravity_browser_subagent ;
     cc:rel_exposes_surface cc:surface_antigravity_app,
         cc:surface_antigravity_cli,
         cc:surface_antigravity_ide ;
@@ -48617,6 +48732,19 @@ cc:tool_adk_openapi_toolset a cc:Tool ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://google.github.io/adk-docs/tools-custom/openapi-tools/" .
 
+cc:tool_antigravity_browser_subagent a cc:Tool ;
+    rdfs:label "Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP）" ;
+    rdfs:comment "Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。" ;
+    cc:attribute_backends "['built-in-browser', 'chrome-devtools-mcp']" ;
+    cc:attribute_command "/browser" ;
+    cc:attribute_framework "Antigravity" ;
+    cc:attribute_supported_surfaces "['Antigravity App', 'Antigravity CLI', 'Antigravity IDE']" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://antigravity.google/docs/browser/",
+        "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/ide/allowlist-denylist",
+        "https://antigravity.google/docs/permissions/" .
+
 cc:tool_ask_user a cc:Tool ;
     rdfs:label "AskUserQuestion 提问工具" ;
     rdfs:comment "多选问题收集需求或澄清歧义；问题默认保持开放直到作答" ;
@@ -49864,14 +49992,6 @@ cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
-
-cc:doc_mod_ui_status_toast_log_notify_surfaces a cc:Capability ;
-    rdfs:label "Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify`" ;
-    rdfs:comment "后台任务可在不启动回合的情况下展示文本：`$.ui.status` 提示行常驻提示下方；`$.ui.toast` 几秒后消失；`$.ui.log` 写入 transcript 的暗色行且 Claude 不读取；`$.ui.notify` 按 `preferredNotifChannel` 设置发出终端通知。`isSent: true` 仅表示已发出，终端不回报用户是否看到。" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_background_prompt_submit ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_otel_hook_plugin_metrics_event a cc:IntegrationArtifact ;
     rdfs:label "claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it" ;
@@ -52794,17 +52914,26 @@ cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_model_complete_fork a cc:Capability ;
-    rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
-    rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
-    cc:attribute_complete_context "no CLAUDE.md/project context, no tools" ;
-    cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
-    cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
-    cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
+cc:doc_mod_api_theme_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间" ;
+    rdfs:comment "官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。" ;
+    cc:attribute_concept "mod_api_namespace" ;
+    cc:attribute_namespace "$.theme" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "Mods reference: backdrop theme render site and $.theme namespace" ;
+    cc:rel_integrates_with cc:doc_mod_theme_backdrop_render ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_background_timer_jobs a cc:Capability ;
+    rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
+    rdfs:comment "跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_timer_api "['$.clock.every', '$.clock.after']" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
 cc:doc_model_automatic_content_based_fallback a cc:Capability ;
     rdfs:label "Automatic content-based fallback for classifier-flagged requests" ;
@@ -53993,14 +54122,13 @@ cc:doc_mod_api_command_register a cc:Capability ;
     cc:rel_exposes cc:mods_api_command_tool_registration ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_process_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
-    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
-    cc:attribute_default_timeout_seconds "30" ;
-    cc:attribute_methods "['run', 'spawn']" ;
-    cc:attribute_namespace "$.process" ;
-    cc:attribute_shell "False" ;
-    cc:attribute_spawn_withhold_undoable "False" ;
+cc:doc_mod_api_model_complete_fork a cc:Capability ;
+    rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
+    rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
+    cc:attribute_complete_context "no CLAUDE.md/project context, no tools" ;
+    cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
+    cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
+    cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
@@ -54801,13 +54929,14 @@ cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
-cc:doc_mod_api_fs_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
-    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
-    cc:attribute_list_recursive "False" ;
-    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
-    cc:attribute_namespace "$.fs" ;
-    cc:attribute_path_resolution "session or subagent working directory" ;
+cc:doc_mod_api_process_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
+    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
+    cc:attribute_default_timeout_seconds "30" ;
+    cc:attribute_methods "['run', 'spawn']" ;
+    cc:attribute_namespace "$.process" ;
+    cc:attribute_shell "False" ;
+    cc:attribute_spawn_withhold_undoable "False" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
@@ -54823,6 +54952,14 @@ cc:doc_mod_api_store_namespace a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_ui_status_toast_log_notify_surfaces a cc:Capability ;
+    rdfs:label "Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify`" ;
+    rdfs:comment "后台任务可在不启动回合的情况下展示文本：`$.ui.status` 提示行常驻提示下方；`$.ui.toast` 几秒后消失；`$.ui.log` 写入 transcript 的暗色行且 Claude 不读取；`$.ui.notify` 按 `preferredNotifChannel` 设置发出终端通知。`isSent: true` 仅表示已发出，终端不回报用户是否看到。" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_mod_background_prompt_submit ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
 cc:doc_pr_steward_agent a cc:CodingAgent ;
     rdfs:label "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）" ;
@@ -55122,6 +55259,18 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_mod_api_fs_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
+    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
+    cc:attribute_list_recursive "False" ;
+    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
+    cc:attribute_namespace "$.fs" ;
+    cc:attribute_path_resolution "session or subagent working directory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_api_session_messages_usage a cc:Capability ;
     rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
@@ -59731,6 +59880,7 @@ cc:Tool a owl:Class ;
         cc:tool_adk_openapi_toolset,
         cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_agent,
+        cc:tool_antigravity_browser_subagent,
         cc:tool_artifact,
         cc:tool_ask_user,
         cc:tool_ask_user_question,
@@ -60563,6 +60713,7 @@ cc:Session a owl:Class ;
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_antigravity_browser_actuation_policy,
         cc:boundary_antigravity_local_execution_policy,
         cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
@@ -61442,11 +61593,14 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_task_call_requirements,
         cc:doc_mcp_tool_result_size_override,
         cc:doc_mod_api_ask_render_site,
+        cc:doc_mod_api_clock_after,
+        cc:doc_mod_api_clock_every,
         cc:doc_mod_api_clock_now,
         cc:doc_mod_api_clock_sleep,
         cc:doc_mod_api_command_register,
         cc:doc_mod_api_env_namespace,
         cc:doc_mod_api_fs_compare_set,
+        cc:doc_mod_api_fs_list,
         cc:doc_mod_api_fs_namespace,
         cc:doc_mod_api_fs_read,
         cc:doc_mod_api_fs_write,
@@ -61455,9 +61609,11 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_mcp_call_namespace,
         cc:doc_mod_api_model_background_session_messages,
         cc:doc_mod_api_model_complete_fork,
+        cc:doc_mod_api_model_fork,
         cc:doc_mod_api_model_stream,
         cc:doc_mod_api_process_namespace,
         cc:doc_mod_api_process_run,
+        cc:doc_mod_api_process_spawn,
         cc:doc_mod_api_register_dispose,
         cc:doc_mod_api_session_append,
         cc:doc_mod_api_session_load,
@@ -61474,14 +61630,20 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_store_get,
         cc:doc_mod_api_store_namespace,
         cc:doc_mod_api_store_set,
+        cc:doc_mod_api_theme_clear,
         cc:doc_mod_api_theme_namespace,
+        cc:doc_mod_api_theme_set,
         cc:doc_mod_api_ui_ask,
         cc:doc_mod_api_ui_blit,
+        cc:doc_mod_api_ui_close,
         cc:doc_mod_api_ui_invalidate,
+        cc:doc_mod_api_ui_log,
+        cc:doc_mod_api_ui_notify,
         cc:doc_mod_api_ui_open,
         cc:doc_mod_api_ui_place,
         cc:doc_mod_api_ui_render,
         cc:doc_mod_api_ui_resolve,
+        cc:doc_mod_api_ui_status,
         cc:doc_mod_api_ui_toast,
         cc:doc_mod_api_ui_view,
         cc:doc_mod_api_wasm_compile,

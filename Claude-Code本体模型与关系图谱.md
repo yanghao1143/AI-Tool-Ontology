@@ -5678,6 +5678,8 @@
 | doc_mod_api_process_spawn | 能力项 | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | official-public-docs-entry | 官方 Mods API 参考页 `$.process` 命名空间方法；`$.process.spawn` 派生命令进程，与 `$.process.run` 参数列表执行、无 shell 同属进程表面；后续链路 Mod 可在命令产生输出或退出后观察、改写或拒绝该调用，被扣留结果不撤销命令已执行动作；拒绝时错误消息带拒绝 Mod 的原因。仅记录公开签名与边界。 |
 | doc_mod_api_theme_set | 能力项 | Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.set` 替代 v2.1.319 移除的 `$.ui.backdrop({ id })`，为桌面或移动应用对话背景设置主题层；仅记录公开方法用途与替代关系，背景场景、玻璃与配色属性由既有 Backdrop 渲染位节点承载。 |
 | doc_mod_api_theme_clear | 能力项 | Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.clear()` 替代 v2.1.319 移除的 `$.ui.backdrop(undefined)`，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。 |
+| tool_antigravity_browser_subagent | 工具 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | capability-derived | Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。 |
+| boundary_antigravity_browser_actuation_policy | 安全与许可边界 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | boundary-or-capability-derived | 浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17173,6 +17175,10 @@
 | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
 | Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
 | Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
+| class:Tool | 归类为 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） |  |
+| class:SecurityBoundary | 归类为 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | Antigravity 产品暴露浏览器子代理工具（内置侧边栏浏览器与 /browser Chrome DevTools MCP 后端）。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 受边界约束 | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | Antigravity 各表面浏览器子代理受站点导航、上传/下载审批与页面隔离策略边界约束。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
