@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5808** 个实例、**11873** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5809** 个实例、**11875** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2878,6 +2878,7 @@
 | doc_mod_site_spinner | Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code | official-public-documentation-entry | Official Mods reference: Spinner is the animated working-status row in the interface. Its props are word, message, suffix and mode; e.requestId holds the agent id. The site renders on Terminal, Desktop app and VS Code extension. Recorded as a separate render site from ToolProgress and TurnDuration. |
 | doc_mod_site_ask_user_question | Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId | official-public-documentation-entry | Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool. |
 | entry_bg_agent_reply_no_separate_recap | Background agent replies no longer open with a separate recap of the user's message | official-public-changelog-entry | Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled. |
+| cap_antigravity_dynamic_workflow | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | official-documentation-capability | Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。 |
 
 ## 安全与许可边界
 
@@ -17201,6 +17202,8 @@
 | class:Capability | 归类为 | Background agent replies no longer open with a separate recap of the user's message |  |
 | Background agent replies no longer open with a separate recap of the user's message | 委派 | Background subagent 后台子代理 | official changelog improvement; mounted to existing background subagent anchor |
 | Background agent replies no longer open with a separate recap of the user's message | 集成 | 子代理编排 | official changelog improvement; mounted to existing background subagent anchor |
+| class:Capability | 归类为 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。 |
 
 ## 边界规则
 

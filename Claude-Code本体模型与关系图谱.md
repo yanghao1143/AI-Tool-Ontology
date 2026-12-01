@@ -5851,6 +5851,7 @@
 | doc_mod_event_ui_focus | 钩子事件 | Mod ui.focus event: the focused control of a pane or the prompt band is about to change | official-public-docs-derived | Official Mods reference: ui.focus fires before the focused control changes for a pane or the band; it pairs with ui.scroll, which tracks the scroll position of the same pane or band. Recorded as the documented focus-change lifecycle event. |
 | doc_mod_event_ui_scroll | 钩子事件 | Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change | official-public-docs-derived | Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event. |
 | entry_bg_agent_reply_no_separate_recap | 能力项 | Background agent replies no longer open with a separate recap of the user's message | official-public-changelog-entry | Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled. |
+| cap_antigravity_dynamic_workflow | 能力项 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | official-documentation-capability | Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17729,6 +17730,8 @@
 | class:Capability | 归类为 | Background agent replies no longer open with a separate recap of the user's message |  |
 | Background agent replies no longer open with a separate recap of the user's message | 委派 | Background subagent 后台子代理 | official changelog improvement; mounted to existing background subagent anchor |
 | Background agent replies no longer open with a separate recap of the user's message | 集成 | 子代理编排 | official changelog improvement; mounted to existing background subagent anchor |
+| class:Capability | 归类为 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
