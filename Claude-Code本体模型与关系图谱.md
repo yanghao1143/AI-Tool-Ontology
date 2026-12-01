@@ -5594,6 +5594,8 @@
 | entry_2_1_333_you_should_know_repeat_topic | 能力项 | You should know 插件：早前会话话题可能以不同措辞再次出现，完全重复仍被丢弃 | official-public-changelog-entry | 2.1.333 changelog：该内置 Mod 的行为调整为早前会话话题可换措辞再次浮现；字面完全重复仍被去重。属记忆/提示重复判定边界。 |
 | entry_2_1_333_sessionend_hook_linux_background | 钩子事件 | SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | official-public-changelog-entry | 2.1.333 changelog：传递时限的 SessionEnd Hook 在部分 Linux 主机上也会结束其启动的后台程序；应在时限内完成，或改用 post-session Hook。属 Hook 生命周期边界。 |
 | entry_2_1_333_mcp_add_desktop_wsl_skip | 能力项 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | official-public-changelog-entry | 2.1.333 changelog：WSL 下该命令跳过取值形似 Windows 路径或使用未设置变量的服务器，并说明导入自哪个配置文件。属 MCP 配置导入兼容边界。 |
+| repo_qwen_flashqla_github | 仓库与分发制品 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | mit-verify-repository-license | FlashQLA 是 QwenLM 基于 TileLang 构建的高性能线性注意力（GDN Chunked Prefill）算子库，提供前向/反向算子融合、上下文并行（Dual CP）与 NVIDIA Hopper / Blackwell GPU 上的加速；仓库由 Qwen 官方组织维护，属开源工程制品，不等同于 Qwen 模型权重或云端模型服务。 |
+| entry_2_1_333_compaction_attachments_not_reattached | 记忆上下文 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | official-public-changelog-entry | 2.1.333 changelog：会话压缩后，先前上传的文件、下载产物与已保存的工具结果不再自动重新挂载到上下文；Claude 需要时可再次读取。属压缩上下文保留边界，与从磁盘重新注入的规则、记忆文件分开建模。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16920,6 +16922,10 @@
 | SessionEnd Hook 在部分 Linux 主机上同时结束其启动的后台程序；需及时完成或使用 post-session Hook | 集成 | SessionEnd 会话结束事件 | changelog-2.1.333 |
 | class:Capability | 归类为 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | changelog-2.1.333 |
 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | 集成 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | changelog-2.1.333 |
+| RepositoryArtifact | 归类为 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | 开源仓库由官方 QwenLM 组织维护；对应云端模型服务条款另计。 |
+| 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | 归类为 | MemoryContext | TBox 归类 |
+| 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | changelog-2.1.333 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

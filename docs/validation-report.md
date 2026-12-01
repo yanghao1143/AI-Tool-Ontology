@@ -4,18 +4,21 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 5552 |
-| 业务与归类关系 | 11323 |
+| 实例 | 5553 |
+| 业务与归类关系 | 11325 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 0 |
+| 错误 | 2 |
 | 警告 | 698 |
 | 重复关系 | 0 |
 
 ## 错误
 
-无阻断错误。
+| 代码 | 说明 |
+| --- | --- |
+| instance-of-class-unknown | 归类边 source class entry_2_1_333_compaction_attachments_not_reattached is outside TBox |
+| instance-of-target-missing | 归类边 target class:MemoryContext does not exist |
 
 ## 警告
 
