@@ -5644,6 +5644,10 @@
 | repo_openai_evals | 仓库与分发制品 | openai/evals 官方 LLM 与 LLM 系统评测框架及基准注册表仓库 | mit-verify-repository-license | Evals 是评测大语言模型及基于 LLM 构建系统的官方框架，并附带开源基准注册表；提供既有评测用例注册表与自定义评测编写能力，支持私有评测数据；可在 OpenAI Dashboard 中配置运行。仓库源码与 MIT 许可证以官方仓库为准。 |
 | doc_mod_api_ui_blit | 能力项 | Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook | official-public-docs-entry | 官方 Mods 界面参考页：`$.ui.blit({ requestId, key, columns, rows, cells })` 对已在屏幕上的 Raster 元素按面板 id（requestId）、元素 key、相同尺寸与新单元格局部重绘；该元素刷新时不再重新运行 `$.ui.render` Hook。仅记录公开方法签名与用途边界，不收录内部渲染引擎实现。 |
 | doc_mod_api_ui_resolve | 能力项 | Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | official-public-docs-entry | 官方 Mods 界面参考页：`$.ui.resolve(e)` 在 `ui.render` Hook 处理函数中返回当前应用可绘制的组件（Box、Text、Button 等）供拼装面板行；与既有 HookEvent 节点 `doc_mod_event_ui_resolve`（ui.resolve 事件及其嵌套深度限额边界）区分，本节点承载 API 方法调用本身。仅记录公开方法用途与边界，不收录内部组件渲染实现。 |
+| cap_antigravity_teamwork | 能力项 | Antigravity `/teamwork` 多代理协作研究工作流 | official-documentation-capability | Antigravity `/teamwork` 多代理系统：人类专家与多个代理协作求解数学、化学、系统软件与 ML 工程开放问题；基于 Gemini 4 Argon、Carbon、Hydrogen 的多代理工作流编排，代理工具在 Antigravity 会话内通过 `/teamwork` 启动。 |
+| cap_antigravity_remote_agent | 能力项 | Antigravity `--remote-agent` 远程代理会话与审批模式 | official-documentation-capability | CLI `--remote-agent` 会话在远程环境运行代理；Agent Mode 分 default、accept-edits、plan：默认模式每次文件编辑前询问，accept-edits 自动放行编辑，plan 先产出计划供审阅；配套 Remote Control 浏览器视图展示文件、评审、子代理与后台任务概览。 |
+| cap_antigravity_knowledge_work | 能力项 | Antigravity App Knowledge Work 知识工作界面布局 | official-documentation-capability | App 内与 Software Engineering 并列的界面布局；同一 Antigravity 代理保留前沿模型、本地文件、插件、技能、规则、自定义代理与 MCP 访问；简化项目侧栏、对话进度行与审批口语化说明，概览聚焦文档、产物、链接、上传与后台任务，面向研究、写作与日常知识工作。 |
+| cap_antigravity_voice_mode | 能力项 | Antigravity `/voice` 语音听写输入能力 | official-documentation-capability | CLI `/voice` 听写：`f5` 与 `/voice` 切换快捷键把语音转写进提示词；`mic-serve` 子命令经 SSH 转发本地麦克风。属 Antigravity 交互输入能力，底层语音转写与合成由既有 Gemini Live、Transcribe、TTS 模型节点承载。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17071,6 +17075,14 @@
 | Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | Capability 标准类 | 归类为 | Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | TBox Capability 标准类 |
 | Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | 集成 | Claude Mods 插件深度行为修改机制 | 挂接既有 Mods 分组锚点 |
+| class:Capability | 归类为 | Antigravity `/teamwork` 多代理协作研究工作流 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/teamwork` 多代理协作研究工作流 | Antigravity 产品暴露 `/teamwork` 多代理协作工作流能力。 |
+| class:Capability | 归类为 | Antigravity `--remote-agent` 远程代理会话与审批模式 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `--remote-agent` 远程代理会话与审批模式 | Antigravity 产品暴露远程代理会话与审批模式能力。 |
+| class:Capability | 归类为 | Antigravity App Knowledge Work 知识工作界面布局 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity App Knowledge Work 知识工作界面布局 | Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。 |
+| class:Capability | 归类为 | Antigravity `/voice` 语音听写输入能力 |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/voice` 语音听写输入能力 | Antigravity 产品暴露 `/voice` 语音听写输入能力。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
