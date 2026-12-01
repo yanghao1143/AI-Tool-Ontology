@@ -5635,6 +5635,10 @@
 | doc_mod_event_prompt_autocomplete | 钩子事件 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | official-public-documentation | 官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。 |
 | doc_mod_api_ui_invalidate | 能力项 | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | official-public-documentation | 官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。 |
 | doc_mod_api_ui_ask | 能力项 | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | official-public-documentation | 官方 Mods 参考页：$.ui.ask 是 Mod 的询问交互方法；参考页时限表规定 plugin.register Hook 等待 Mods API 调用时 ui.render 限 30 秒、plugin.register 限 10 秒，且 $.ui.ask 不计入该等待预算。记录公开方法与时限豁免边界，不收录内部实现。 |
+| doc_mod_api_fs_write | 能力项 | Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | official-public-docs-entry | Mods 参考页：`$.fs.write` 为 Mod 文件写入入口，与 `$.fs.read` 同属 `$.fs` 命名空间；单文件读写 4 MiB 上限。属既有文件命名空间子方法，不另立平行文件概念。 |
+| doc_mod_api_process_run | 能力项 | Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | official-public-docs-entry | Mods 参考页：`$.process.run` 以参数列表调用命令、不经 shell；默认超时 30 秒、最长 10 分钟，stdout 与 stderr 各 4 MiB，截断时 isStdoutTruncated/isStderrTruncated 为 true。属 `$.process` 命名空间子方法。 |
+| doc_mod_api_ui_open | 能力项 | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | official-public-docs-entry | Mods 参考页：`$.ui.open` 打开 Mod 面板；面板内容为树形结构，行数受 rows 字段上限约束，超出后面板整体滚动。生命周期等待语义（wait）由既有 changelog 选项节点承载。 |
+| doc_mod_api_ui_toast | 能力项 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | official-public-docs-entry | Mods 参考页：`$.ui.toast` 在通知栏展示单行提示，默认 4 秒，可用 timeoutMs 覆盖；经典渲染器中更新的 toast 可替换正在展示或排队的旧 toast。place/key/priority 选项由既有 changelog 节点承载。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17044,6 +17048,14 @@
 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
 | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | TBox Capability classification |
+| Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | TBox Capability classification |
+| Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | TBox Capability classification |
+| Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | TBox Capability classification |
+| Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
