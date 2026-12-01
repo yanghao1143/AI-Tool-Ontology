@@ -83903,6 +83903,91 @@
           "isAborted"
         ]
       }
+    },
+    {
+      "id": "doc_mod_api_http_fetch",
+      "class": "Capability",
+      "label": "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束",
+      "license_status": "official-public-docs-entry",
+      "permissions": "Public Mod interface surface; the fetch method issues outbound http/https requests under the documented network policy and cannot expose internal routes, credentials, or unreleased implementation details.",
+      "summary": "Official Mods API reference: `$.http.fetch(...)` is the request method inside the `$.http` namespace; it returns status, ok, headers and text. The namespace entry and the stream reader are recorded separately; this entry records the fetch method signature and its network boundary only, not internal implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-api",
+        "concept": "mod_api_method",
+        "namespace": "$.http.fetch"
+      }
+    },
+    {
+      "id": "doc_mod_site_spinner",
+      "class": "Capability",
+      "label": "Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Public Mod interface surface; the Spinner site restyles or replaces the working-status row and cannot alter agent execution, cancel an approved call, or expose tool output beyond the documented status state.",
+      "summary": "Official Mods reference: Spinner is the animated working-status row in the interface. Its props are word, message, suffix and mode; e.requestId holds the agent id. The site renders on Terminal, Desktop app and VS Code extension. Recorded as a separate render site from ToolProgress and TurnDuration.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://code.claude.com/docs/en/plugins/mods/interface"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod_render_site",
+        "component": "Spinner"
+      }
+    },
+    {
+      "id": "doc_mod_site_ask_user_question",
+      "class": "Capability",
+      "label": "Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Public Mod interface surface; the dialog site restyles the question prompt and a returned element tree must keep the engine reference exactly once; the mod cannot add its own flow questions or change the host application's question card.",
+      "summary": "Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://code.claude.com/docs/en/plugins/mods/interface"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod_render_site",
+        "component": "AskUserQuestion"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_end_reason",
+      "class": "HookEvent",
+      "label": "Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other",
+      "license_status": "official-public-docs-entry",
+      "permissions": "Public Mod event field; the reason describes how the session ended and does not carry credentials or message content.",
+      "summary": "Official Mods reference: on the session.end event, e.reason names why the session ended: clear, resume, logout, prompt_input_exit, or other; /branch reports resume. Field entry bound to the existing session.end event; records the documented reason vocabulary only.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod_event_field",
+        "event": "session.end",
+        "field": "reason"
+      }
+    },
+    {
+      "id": "doc_mod_event_prompt_autocomplete_token",
+      "class": "HookEvent",
+      "label": "Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word",
+      "license_status": "official-public-docs-entry",
+      "permissions": "Public Mod event field; the token is the prompt-box word at the cursor; suggestions returned by the hook replace that word only.",
+      "summary": "Official Mods reference: on prompt.autocomplete, e.token is the word that ends at the cursor. The hook returns { suggestions } rows of { text, label, description }; choosing a row writes its text over the token. Field entry bound to the existing prompt.autocomplete event; Claude Code's own autocomplete rows appear first and the hook does not block on it.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod_event_field",
+        "event": "prompt.autocomplete",
+        "field": "token"
+      }
     }
   ],
   "relations": [
@@ -190504,6 +190589,87 @@
       "target_id": "doc_mod_event_turn_complete",
       "target_label": "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer",
       "channel_or_note": "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry."
+    },
+    {
+      "source_id": "doc_mod_api_http_fetch",
+      "source_label": "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_http_fetch_namespace",
+      "target_label": "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop",
+      "channel_or_note": "fetch method mounted under the $.http namespace entry"
+    },
+    {
+      "source_id": "doc_mod_api_http_fetch",
+      "source_label": "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official Mods capability mounted to existing Mods group"
+    },
+    {
+      "source_id": "doc_mod_api_http_fetch_namespace",
+      "source_label": "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "doc_mod_api_http_fetch",
+      "target_label": "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束",
+      "channel_or_note": "namespace exposes the fetch method"
+    },
+    {
+      "source_id": "doc_mod_site_spinner",
+      "source_label": "Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "render site mounted to existing interface layout group"
+    },
+    {
+      "source_id": "doc_mod_site_spinner",
+      "source_label": "Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official Mods render site mounted to existing Mods group"
+    },
+    {
+      "source_id": "doc_mod_site_ask_user_question",
+      "source_label": "Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "render site mounted to existing interface layout group"
+    },
+    {
+      "source_id": "doc_mod_site_ask_user_question",
+      "source_label": "Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official Mods render site mounted to existing Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_session_end_reason",
+      "source_label": "Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_session_end",
+      "target_label": "Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason",
+      "channel_or_note": "reason is a field on the session.end event; bound to the event entry"
+    },
+    {
+      "source_id": "doc_mod_event_prompt_autocomplete_token",
+      "source_label": "Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_prompt_autocomplete",
+      "target_label": "Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入",
+      "channel_or_note": "token is a field on the prompt.autocomplete event; bound to the event entry"
     }
   ],
   "boundaries": [

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5796</strong> 个实例、<strong>11843</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5801</strong> 个实例、<strong>11852</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18166,6 +18166,24 @@
 <td>official-public-documentation-entry</td>
 <td>Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included.</td>
 </tr>
+<tr>
+<td>doc_mod_api_http_fetch</td>
+<td>Mods API <code>$.http.fetch</code>：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束</td>
+<td>official-public-docs-entry</td>
+<td>Official Mods API reference: <code>$.http.fetch(...)</code> is the request method inside the <code>$.http</code> namespace; it returns status, ok, headers and text. The namespace entry and the stream reader are recorded separately; this entry records the fetch method signature and its network boundary only, not internal implementation.</td>
+</tr>
+<tr>
+<td>doc_mod_site_spinner</td>
+<td>Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code</td>
+<td>official-public-documentation-entry</td>
+<td>Official Mods reference: Spinner is the animated working-status row in the interface. Its props are word, message, suffix and mode; e.requestId holds the agent id. The site renders on Terminal, Desktop app and VS Code extension. Recorded as a separate render site from ToolProgress and TurnDuration.</td>
+</tr>
+<tr>
+<td>doc_mod_site_ask_user_question</td>
+<td>Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId</td>
+<td>official-public-documentation-entry</td>
+<td>Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -24428,6 +24446,18 @@
 <td>Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted</td>
 <td>official-public-documentation-entry</td>
 <td>Official Mods events guide: a finished turn.complete event carries e.answer (Claude's final text), e.durationMs (elapsed time), e.usage (the turn's token totals) and e.isAborted (true when the user interrupted the turn). A subagent turn fires the event with e.agentId set. The main-conversation hook may return { text } to show a line under the answer. This entry groups the documented result fields; token usage accounting stays on the existing turn.step usage entry.</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_end_reason</td>
+<td>Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other</td>
+<td>official-public-docs-entry</td>
+<td>Official Mods reference: on the session.end event, e.reason names why the session ended: clear, resume, logout, prompt_input_exit, or other; /branch reports resume. Field entry bound to the existing session.end event; records the documented reason vocabulary only.</td>
+</tr>
+<tr>
+<td>doc_mod_event_prompt_autocomplete_token</td>
+<td>Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word</td>
+<td>official-public-docs-entry</td>
+<td>Official Mods reference: on prompt.autocomplete, e.token is the word that ends at the cursor. The hook returns { suggestions } rows of { text, label, description }; choosing a row writes its text over the token. Field entry bound to the existing prompt.autocomplete event; Claude Code's own autocomplete rows appear first and the hook does not block on it.</td>
 </tr>
 </tbody>
 </table>
@@ -103654,6 +103684,60 @@
 <td>集成</td>
 <td>Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer</td>
 <td>answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry.</td>
+</tr>
+<tr>
+<td>Mods API <code>$.http.fetch</code>：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束</td>
+<td>集成</td>
+<td>Mods API <code>$.http.fetch</code>: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop</td>
+<td>fetch method mounted under the $.http namespace entry</td>
+</tr>
+<tr>
+<td>Mods API <code>$.http.fetch</code>：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official Mods capability mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.http.fetch</code>: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop</td>
+<td>暴露能力</td>
+<td>Mods API <code>$.http.fetch</code>：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束</td>
+<td>namespace exposes the fetch method</td>
+</tr>
+<tr>
+<td>Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code</td>
+<td>集成</td>
+<td>Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render</td>
+<td>render site mounted to existing interface layout group</td>
+</tr>
+<tr>
+<td>Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official Mods render site mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId</td>
+<td>集成</td>
+<td>Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render</td>
+<td>render site mounted to existing interface layout group</td>
+</tr>
+<tr>
+<td>Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official Mods render site mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other</td>
+<td>集成</td>
+<td>Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason</td>
+<td>reason is a field on the session.end event; bound to the event entry</td>
+</tr>
+<tr>
+<td>Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word</td>
+<td>集成</td>
+<td>Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入</td>
+<td>token is a field on the prompt.autocomplete event; bound to the event entry</td>
 </tr>
 </tbody>
 </table>
