@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5914** 个实例、**12133** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5930** 个实例、**12154** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2905,6 +2905,12 @@
 | entry_2_1_334_changed_design_sync_publish_reason_off_telemetry | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | official-public-changelog-entry | 2.1.334 changelog [Changed]：/design-sync 调整为在会话无法把设计系统发布到 Claude 时说明原因；同时支持在关闭遥测的情况下发布。属设计同步发布失败原因与遥测开关边界；不记录上传内部格式、凭证处理或未公开发布流程。 |
 | doc_mod_next_event_wildcard_name | Mod next.event: matched event-name string on a wildcard on('ui.*') hook | official-public-docs-derived | Official Mods reference/events: inside a wildcard hook registered as on('ui.*', hook), next.event carries the name of the event that fired (e.g. 'ui.focus'); it sits beside next.origin on the middleware next object, so a single wildcard handler can branch on the event name before calling next(e). Boundary: a read-only event-name field on the middleware chain; not an event, model, or metric node. |
 | doc_mod_engine_fetch_own_request_fields | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | official-public-docs-derived | Official Mods reference: on an http.fetch hook whose next.origin is { plugin: 'engine', tier: 'core' } (Claude Code's own request, not a mod's $.http.fetch call), e.init.compress marks a body compressed after the hook; e.init.body holds the uncompressed body, and a mod can send it uncompressed via next({ ...e, init: { ...e.init, compress: undefined } }). value.isStreaming is true when Claude Code reads the response body itself, so value.text is empty and value.status / value.headers should be read instead. Requires Claude Code v2.1.321 or later. Boundary: engine-request inspection fields; the documented next({...e, init}) shape does not grant unrestricted request rewriting. |
+| entry_2_1_334_config_autocompact_window_row | /config 自动压缩窗口行：查看并修改 /autocompact 设定的窗口大小 | official-public-changelog-entry | 2.1.334 changelog Added：/config 新增自动压缩窗口行，可查看并调整 /autocompact 设定的模型窗口大小；该行是设置表面，不改变压缩策略本身。 |
+| entry_2_1_334_changed_mcp_dialog_reconnect_before_authenticate | MCP 服务器连接失败对话框：先提供 Reconnect，再提供 Authenticate | official-public-changelog-entry | 2.1.334 changelog Changed：连接失败的 MCP 服务器在对话框中优先展示 Reconnect，其次才是 Authenticate；排序属于连接恢复交互，不改变 MCP 协议、授权范围或工具可见性。 |
+| entry_2_1_334_changed_unlink_account_keeps_member_tasks | 解绑 GitHub 账户不再关闭成员仓库上的自有定时任务；代理身份运行的任务仍被关闭 | official-public-changelog-entry | 2.1.334 changelog Changed：解绑 GitHub 账户时，成员在其仓库上自建的定时任务不再随之关闭；以 Claude 代理身份运行的任务仍会被关闭。边界为任务身份归属，不改变任务调度或权限模型。 |
+| entry_2_1_334_changed_cloud_run_rename_run_only | 重命名云端定时任务运行记录仅改名该次运行，不再连带修改任务本体 | official-public-changelog-entry | 2.1.334 changelog Changed：云端定时任务某次运行（cloud run）被重命名时，只改名该次运行记录；此前可能同时改动定时任务本体。 |
+| entry_2_1_334_improved_gateway_logs_postgres_upstream | Claude apps 网关日志：Postgres/上游宕机时减少警告；客户端先断开时不记日志；被拒请求审计行带模型信息 | official-public-changelog-entry | 2.1.334 changelog Improved：网关在 Postgres 或上游不可达时减少警告，客户端在回复开始前断开则不产生日志；部分被拒请求审计行记录模型。属可观测性输出调整，不改变路由、鉴权或数据留存策略。 |
+| entry_2_1_334_improved_managed_mcp_placeholder_warn | 启动时告警：托管 MCP 服务器配置中含 ${...} 占位符会被 Claude Code 原样发送 | official-public-changelog-entry | 2.1.334 changelog Improved：网关启动时对托管 MCP 服务器配置里的 ${...} 占位符发出告警，该占位符会被 Claude Code 原样发出；提示属配置审计，不自动解析或替换占位符。 |
 
 ## 安全与许可边界
 
@@ -3330,6 +3336,7 @@
 | entry_2_1_333_bedrock_region_prefix_invalid_identifier_error | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | official-public-changelog-entry | 2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。 |
 | env_cc_disable_looped_cert_drop | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | official-public-changelog-entry | 2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。 |
 | boundary_antigravity_browser_actuation_policy | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | boundary-or-capability-derived | 浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。 |
+| entry_2_1_334_improved_account_email_check_more_identities | 账户邮箱检查：同时拒绝 git 邮箱作为客户端身份；API key、Bedrock、Google Cloud Agent Platform 下运行；关闭 Privacy 插件可停用 | official-public-changelog-entry | 2.1.334 changelog Improved：账户邮箱身份检查扩展为也拒绝把 git 邮箱用作客户端身份，并在 API key、Bedrock、Google Cloud Agent Platform 场景运行；停用 Privacy 插件可关闭。属身份防混用边界，不豁免其他身份校验。 |
 
 ## 模型与托管服务
 
@@ -3697,6 +3704,9 @@
 | repo_openai_orchard | openai/orchard 官方 Tart 虚拟机集群编排仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/orchard 是在裸金属 Apple Silicon 设备集群上运行 Tart 虚拟机的编排系统，提供 Controller 与 Worker 组件、CLI 与内置 REST API；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
 | repo_openai_softnet | openai/softnet 官方 Tart 隔离网络软件仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/softnet 是 Tart 配套的用户态软件网络层，提供 VM 网络隔离、有状态流授权、按 VM 的 DHCP 地址保留与可选 WireGuard 路由，缓解 ARP 欺骗与生产环境 DHCP 地址耗尽；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可）。 |
 | repo_openai_tart_guest_agent | openai/tart-guest-agent 官方 Tart 虚拟机客户机代理仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | openai/tart-guest-agent 是 Tart 虚拟机客户机内部运行的代理；仓库 LICENSE 为 Functional Source License 1.1（ALv2 未来许可），Apache-2.0 等开源许可状态未在 LICENSE 中声明。 |
+| repo_openai_gabriel | openai/gabriel 官方定性测量到定量数据集工具库仓库 | apache-2.0-verify-repository-license | openai/gabriel（Generalized Attribute Based Ratings Information Extraction Library）把非结构化定性语料整理为可分析数据集，由 GPT 完成提示组织、批处理、重试、检查点与审计轨迹；对应 PyPI 包 openai-gabriel。仓库源码与许可证以官方仓库 LICENSE 为准，研究测量库与托管 API、模型服务条款分开记录。 |
+| repo_openai_realtime_console | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | mit-verify-repository-license | openai/openai-realtime-console 是官方示例应用，演示如何通过 WebRTC 使用 OpenAI Realtime API；仓库提供本地开发启动流程与示例接线，Realtime API 本身由既有 api_openai_realtime 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
+| repo_openai_community_plugins | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | apache-2.0-verify-repository-license | openai/community-plugins 汇集可在安装前检视的 Codex 插件，每个插件附带清单、安装指引、测试与许可证或第三方声明；README 明确官方目录收录与仓库市场是两类渠道。仓库面向既有 Codex Agent 表面（product_openai_codex），不另立平行插件市场语义。 |
 
 ## Channel
 
@@ -3765,6 +3775,8 @@
 | entry_2_1_334_tag_slack_channel_read_only_repo_list | Claude Tag：Slack 频道 Configure 页对非编辑者只读的 GitHub 仓库列表 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack 频道 Configure 页向无权编辑列表的人展示只读 GitHub 仓库列表。属 Tag 管理通道的可见性分层；仓库编辑权限、访问包与频道绑定仍由官方 Tag 管理文档界定，本节点不记录仓库内部结构或私有内容。 |
 | entry_2_1_334_tag_connected_apps_slack_connection_section | Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Tag admin 设置顶部新增 Connected apps 区，展示当前 Slack 连接并提供管理按钮。属管理界面的连接状态分区；只记录可见的连接入口与管理动作，不推断 OAuth 交换、会话令牌存储或连接器内部实现。 |
 | entry_2_1_334_tag_copy_settings_share_access_bundles | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack workspace 与频道页 Tag admin 菜单提供 Copy settings to…，把附在该处的访问包共享到其他 workspace 与频道。属访问包跨频道分发动作；共享范围、审批与成员权限遵循官方 Tag 管理文档，本节点不建模私有包内容或权限推断。 |
+| entry_2_1_334_changed_remote_control_archive_asks_first | Remote Control：归档运行中的已连接会话先询问；提示说明会话可能继续在本机运行 | official-public-changelog-entry | 2.1.334 changelog Changed：从菜单归档一个运行中的已连接会话前先请求确认，询问文案说明该会话可能仍在用户电脑上继续运行；归档为会话状态操作，不结束远端进程。 |
+| entry_2_1_334_changed_tag_personal_connectors_tab | Claude Tag admin：Personal connectors 由带 Edit 对话框的一行改为 Claude 访问下的独立标签页 | official-public-changelog-entry | 2.1.334 changelog Changed：Claude Tag 管理设置中的 Personal connectors 从单行加编辑对话框，改为 Claude 访问下的独立标签页；仅管理表面布局调整，不改变连接器授权范围。 |
 
 ## HookEvent
 
@@ -4724,6 +4736,8 @@
 | entry_2_1_334_fix_continue_restore_permission_mode_worktree | --continue 不再仅恢复只含斜杠命令会话的权限模式与工作树 | official-public-changelog-entry | 2.1.334 changelog：修复 --continue 在会话仅包含斜杠命令时未恢复权限模式与工作树的问题；记录会话续接状态恢复边界。 |
 | entry_2_1_334_fix_branch_agent_lost_on_resume | 在 --agent 下用 /branch 建立的分支恢复后不再丢失代理 | official-public-changelog-entry | 2.1.334 changelog：修复 --agent 模式下 /branch 创建的分支在恢复后丢失代理的问题；记录分支与代理归属保持边界。 |
 | entry_2_1_334_cloud_session_rewind_confirmation_dialog | 云会话 Rewind 执行前确认（无 Undo，含 Don't show again 选项） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云端会话在执行 Rewind 前弹出确认；云会话没有 Undo，确认弹窗提供 Don't show again 选项。属会话操作前的确认交互边界；只记录确认动作与不可撤销语义，不扩展本地检查点追踪、diff 或历史还原规则。 |
+| entry_2_1_334_changed_open_file_attaches_after_reload | 打开文件路径随下一条消息附带：VS Code 启动/重载后即生效，claudeCode.attachOpenFile 可关闭 | official-public-changelog-entry | 2.1.334 changelog Changed：VS Code 启动或重载后，当前打开文件的路径即在用户下一条消息附带，不再仅在窗口内点击后附带；claudeCode.attachOpenFile 设置可关闭；属会话上下文组装行为。 |
+| entry_2_1_334_changed_cloud_session_random_branch_name | 仓库新云会话不再等待描述性分支名；无就绪名称时使用随机词分支名 | official-public-changelog-entry | 2.1.334 changelog Changed：基于仓库新建的云会话启动时不再等待描述性分支名；若暂无就绪名称，分支使用随机词命名。属会话/分支命名行为，不改变隔离或权限边界。 |
 
 ## Skill
 
@@ -5060,6 +5074,7 @@
 | entry_2_1_334_changed_grouped_session_limit_10000 | VS Code 分组会话上限由每项目 1,000 提高到 10,000，超限加入时给出提示 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：分组会话（grouped sessions）每项目上限由 1,000 提高到 10,000；向分组添加会话会超出上限时给出提示。属会话分组容量边界；只记录容量档位与超限提示，不扩展分组持久化、恢复或 Agent View 其他目标目录规则。 |
 | entry_2_1_334_changed_usage_reset_display_language | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：用量（usage）重置时间在时间格式设置保持默认时，改为跟随 VS Code 的显示语言。属界面时间本地化显示边界；只记录显示语言跟随关系，不改变用量额度、重置周期或后台统计口径。 |
 | entry_2_1_334_changed_diff_beside_local_window_800px | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：当 Claude 单独处于自有本地窗口且宽度为 800px 或更宽时，diff 改为在对话旁边打开，不再遮挡请求。属 diff 布局窗口条件；只记录宽度阈值与并排布局，不扩展 diff 文件范围、合并冲突解决或其他编辑器行为。 |
+| entry_2_1_334_added_arm_desktop_window | Windows/Arm：/desktop 与 claude --desktop 在 Arm 计算机上新增 | official-public-changelog-entry | 2.1.334 changelog Added：Windows Arm 计算机新增 /desktop 命令与 claude --desktop 桌面入口；属桌面接入面能力，不代表 Arm Linux 构建或开放源码。 |
 
 ## Tool
 
@@ -17559,6 +17574,27 @@
 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Claude Mods 插件深度行为修改机制 | Mods capability mounted to the feat_mods grouping anchor |
 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | Mounted to the existing Mods middleware/namespace anchor |
 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | documented_by | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | official public Mods reference documentation; Capability TBox class |
+| Windows/Arm：/desktop 与 claude --desktop 在 Arm 计算机上新增 | 集成 | Claude Code access interfaces: terminal, desktop, IDE, claude.ai/code, Remote Control, Slack and CI/CD | changelog 2.1.334; official public documentation |
+| /config 自动压缩窗口行：查看并修改 /autocompact 设定的窗口大小 | 集成 | 按模型保存自动压缩窗口 | changelog 2.1.334; official public documentation |
+| 会话质量问卷转写分享确认：Yes 改为先按 y 再按 Tab | 受边界约束 | Session quality survey stores rating only; transcript upload requires explicit Yes and retained up to six months | changelog 2.1.334; official public documentation |
+| MCP 服务器连接失败对话框：先提供 Reconnect，再提供 Authenticate | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | changelog 2.1.334; official public documentation |
+| 打开文件路径随下一条消息附带：VS Code 启动/重载后即生效，claudeCode.attachOpenFile 可关闭 | 集成 | 会话命名与生成标题 | changelog 2.1.334; official public documentation |
+| 解绑 GitHub 账户不再关闭成员仓库上的自有定时任务；代理身份运行的任务仍被关闭 | 集成 | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | changelog 2.1.334; official public documentation |
+| 重命名云端定时任务运行记录仅改名该次运行，不再连带修改任务本体 | 集成 | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | changelog 2.1.334; official public documentation |
+| 仓库新云会话不再等待描述性分支名；无就绪名称时使用随机词分支名 | 集成 | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | changelog 2.1.334; official public documentation |
+| Remote Control：归档运行中的已连接会话先询问；提示说明会话可能继续在本机运行 | 集成 | Remote Control 跨设备会话遥控 | changelog 2.1.334; official public documentation |
+| Claude Tag admin：Personal connectors 由带 Edit 对话框的一行改为 Claude 访问下的独立标签页 | 集成 | Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | changelog 2.1.334; official public documentation |
+| Claude apps 网关日志：Postgres/上游宕机时减少警告；客户端先断开时不记日志；被拒请求审计行带模型信息 | 依赖 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334; official public documentation |
+| 账户邮箱检查：同时拒绝 git 邮箱作为客户端身份；API key、Bedrock、Google Cloud Agent Platform 下运行；关闭 Privacy 插件可停用 | 受边界约束 | 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 | changelog 2.1.334; official public documentation |
+| 启动时告警：托管 MCP 服务器配置中含 ${...} 占位符会被 Claude Code 原样发送 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | changelog 2.1.334; official public documentation |
+| class:RepositoryArtifact | 归类为 | openai/gabriel 官方定性测量到定量数据集工具库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/gabriel 官方定性测量到定量数据集工具库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Realtime API（实时语音 WebSocket/WebRTC） | documented_by | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | 官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺 |
+| class:RepositoryArtifact | 归类为 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Codex Agent Surfaces | documented_by | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | 官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺 |
 
 ## 边界规则
 
