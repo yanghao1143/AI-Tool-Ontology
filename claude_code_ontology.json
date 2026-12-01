@@ -83862,6 +83862,47 @@
         "field": "serverToolUses",
         "since_version": "2.1.290"
       }
+    },
+    {
+      "id": "doc_mod_event_turn_start_turn_id",
+      "class": "HookEvent",
+      "label": "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Official Mod event field; read-only observation. The turn id identifies the turn inside the session and grants no approval, state mutation or tool authority.",
+      "summary": "Official Mods events guide: e.turnId on a turn.start event identifies the turn, and the same id is read on the turn.step and turn.complete events. A subagent's turn fires turn.start with e.agentId set; that subagent marker is already recorded under the existing tool.check agentId entry. This entry records the turnId field and its cross-event binding; no internal session storage or model internals are included.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/events",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-event-field",
+        "event": "turn.start",
+        "field": "turnId"
+      }
+    },
+    {
+      "id": "doc_mod_event_turn_complete_result_fields",
+      "class": "HookEvent",
+      "label": "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Official Mod event result fields; read-only observation. The fields expose final answer text, elapsed milliseconds, token totals and an aborted flag, and do not alter the answer, abort control, or approval state.",
+      "summary": "Official Mods events guide: a finished turn.complete event carries e.answer (Claude's final text), e.durationMs (elapsed time), e.usage (the turn's token totals) and e.isAborted (true when the user interrupted the turn). A subagent turn fires the event with e.agentId set. The main-conversation hook may return { text } to show a line under the answer. This entry groups the documented result fields; token usage accounting stays on the existing turn.step usage entry.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/events",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-event-result-fields",
+        "event": "turn.complete",
+        "fields": [
+          "answer",
+          "durationMs",
+          "usage",
+          "isAborted"
+        ]
+      }
     }
   ],
   "relations": [
@@ -190418,6 +190459,51 @@
       "target_id": "cli_advisor",
       "target_label": "--advisor 服务端 advisor 工具模型指定",
       "channel_or_note": "Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model."
+    },
+    {
+      "source_id": "doc_mod_theme_backdrop_render",
+      "source_label": "Mod theme backdrop and Backdrop render site",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "Backdrop render site mounted under the Mod render-site layout group alongside Pane, Prompt band and other sites."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "$.ui.render hook entry grouped with the Mod render-site layout; it returns the element tree a mod draws at a site."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_theme_backdrop_render",
+      "target_label": "Mod theme backdrop and Backdrop render site",
+      "channel_or_note": "ui.render matcher on component Backdrop is the hook that draws the backdrop scene; bound to the Backdrop render-site anchor."
+    },
+    {
+      "source_id": "doc_mod_event_turn_start_turn_id",
+      "source_label": "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_start",
+      "target_label": "Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain",
+      "channel_or_note": "turnId is a field on the turn.start event; bound to the turn.start event entry."
+    },
+    {
+      "source_id": "doc_mod_event_turn_complete_result_fields",
+      "source_label": "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_complete",
+      "target_label": "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer",
+      "channel_or_note": "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry."
     }
   ],
   "boundaries": [

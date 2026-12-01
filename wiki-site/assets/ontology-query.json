@@ -83825,6 +83825,84 @@
         "flag": "--init-only",
         "mode": "non-interactive-hook-bootstrap"
       }
+    },
+    {
+      "id": "doc_mod_site_tool_result",
+      "class": "Capability",
+      "label": "Mod render site ToolResult: completed tool-call result row; tool call id",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Public Mod interface surface; ToolResult displays the result row after a tool call completes and cannot alter the tool input, approval decision, or expose output beyond the documented result row.",
+      "summary": "Official Mods reference render-site table: ToolResult draws the row for the result of a completed tool call; it stays grouped with the ToolUse row inside the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it records the documented result-row site and does not change tool permission, input or output.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference",
+        "https://code.claude.com/docs/en/plugins/mods/interface"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-render-site",
+        "page": "plugins/mods/interface",
+        "render_site": "tool result"
+      }
+    },
+    {
+      "id": "doc_mod_turn_step_server_tool_uses",
+      "class": "Capability",
+      "label": "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Official Mod event result field; read-only observation boundary. The field does not fire a tool.call or tool.check hook, does not grant approval bypass, and exposes no internal tool-execution state beyond the documented list.",
+      "summary": "Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/events",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-event-result-field",
+        "event": "turn.step",
+        "field": "serverToolUses",
+        "since_version": "2.1.290"
+      }
+    },
+    {
+      "id": "doc_mod_event_turn_start_turn_id",
+      "class": "HookEvent",
+      "label": "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Official Mod event field; read-only observation. The turn id identifies the turn inside the session and grants no approval, state mutation or tool authority.",
+      "summary": "Official Mods events guide: e.turnId on a turn.start event identifies the turn, and the same id is read on the turn.step and turn.complete events. A subagent's turn fires turn.start with e.agentId set; that subagent marker is already recorded under the existing tool.check agentId entry. This entry records the turnId field and its cross-event binding; no internal session storage or model internals are included.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/events",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-event-field",
+        "event": "turn.start",
+        "field": "turnId"
+      }
+    },
+    {
+      "id": "doc_mod_event_turn_complete_result_fields",
+      "class": "HookEvent",
+      "label": "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "Official Mod event result fields; read-only observation. The fields expose final answer text, elapsed milliseconds, token totals and an aborted flag, and do not alter the answer, abort control, or approval state.",
+      "summary": "Official Mods events guide: a finished turn.complete event carries e.answer (Claude's final text), e.durationMs (elapsed time), e.usage (the turn's token totals) and e.isAborted (true when the user interrupted the turn). A subagent turn fires the event with e.agentId set. The main-conversation hook may return { text } to show a line under the answer. This entry groups the documented result fields; token usage accounting stays on the existing turn.step usage entry.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/events",
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "mod-event-result-fields",
+        "event": "turn.complete",
+        "fields": [
+          "answer",
+          "durationMs",
+          "usage",
+          "isAborted"
+        ]
+      }
     }
   ],
   "relations": [
@@ -190345,6 +190423,87 @@
       "target_id": "doc_mod_api_tool_namespace",
       "target_label": "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_mod_site_tool_result",
+      "source_label": "Mod render site ToolResult: completed tool-call result row; tool call id",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "ToolResult result-row render site mounted under the Mod render-site layout group."
+    },
+    {
+      "source_id": "doc_mod_site_tool_result",
+      "source_label": "Mod render site ToolResult: completed tool-call result row; tool call id",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_site_tool_group",
+      "target_label": "Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id",
+      "channel_or_note": "ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site."
+    },
+    {
+      "source_id": "doc_mod_turn_step_server_tool_uses",
+      "source_label": "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_step",
+      "target_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "channel_or_note": "serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry."
+    },
+    {
+      "source_id": "doc_mod_turn_step_server_tool_uses",
+      "source_label": "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_advisor",
+      "target_label": "--advisor 服务端 advisor 工具模型指定",
+      "channel_or_note": "Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model."
+    },
+    {
+      "source_id": "doc_mod_theme_backdrop_render",
+      "source_label": "Mod theme backdrop and Backdrop render site",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "Backdrop render site mounted under the Mod render-site layout group alongside Pane, Prompt band and other sites."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "$.ui.render hook entry grouped with the Mod render-site layout; it returns the element tree a mod draws at a site."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_theme_backdrop_render",
+      "target_label": "Mod theme backdrop and Backdrop render site",
+      "channel_or_note": "ui.render matcher on component Backdrop is the hook that draws the backdrop scene; bound to the Backdrop render-site anchor."
+    },
+    {
+      "source_id": "doc_mod_event_turn_start_turn_id",
+      "source_label": "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_start",
+      "target_label": "Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain",
+      "channel_or_note": "turnId is a field on the turn.start event; bound to the turn.start event entry."
+    },
+    {
+      "source_id": "doc_mod_event_turn_complete_result_fields",
+      "source_label": "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_complete",
+      "target_label": "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer",
+      "channel_or_note": "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry."
     }
   ],
   "instance_relations": [
@@ -296865,6 +297024,87 @@
       "target_id": "doc_mod_api_tool_namespace",
       "target_label": "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_mod_site_tool_result",
+      "source_label": "Mod render site ToolResult: completed tool-call result row; tool call id",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "ToolResult result-row render site mounted under the Mod render-site layout group."
+    },
+    {
+      "source_id": "doc_mod_site_tool_result",
+      "source_label": "Mod render site ToolResult: completed tool-call result row; tool call id",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_site_tool_group",
+      "target_label": "Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id",
+      "channel_or_note": "ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site."
+    },
+    {
+      "source_id": "doc_mod_turn_step_server_tool_uses",
+      "source_label": "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_step",
+      "target_label": "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort",
+      "channel_or_note": "serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry."
+    },
+    {
+      "source_id": "doc_mod_turn_step_server_tool_uses",
+      "source_label": "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_advisor",
+      "target_label": "--advisor 服务端 advisor 工具模型指定",
+      "channel_or_note": "Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model."
+    },
+    {
+      "source_id": "doc_mod_theme_backdrop_render",
+      "source_label": "Mod theme backdrop and Backdrop render site",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "Backdrop render site mounted under the Mod render-site layout group alongside Pane, Prompt band and other sites."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mod_render_site_interface_layout",
+      "target_label": "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render",
+      "channel_or_note": "$.ui.render hook entry grouped with the Mod render-site layout; it returns the element tree a mod draws at a site."
+    },
+    {
+      "source_id": "doc_mod_api_ui_render",
+      "source_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_theme_backdrop_render",
+      "target_label": "Mod theme backdrop and Backdrop render site",
+      "channel_or_note": "ui.render matcher on component Backdrop is the hook that draws the backdrop scene; bound to the Backdrop render-site anchor."
+    },
+    {
+      "source_id": "doc_mod_event_turn_start_turn_id",
+      "source_label": "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_start",
+      "target_label": "Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain",
+      "channel_or_note": "turnId is a field on the turn.start event; bound to the turn.start event entry."
+    },
+    {
+      "source_id": "doc_mod_event_turn_complete_result_fields",
+      "source_label": "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_turn_complete",
+      "target_label": "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer",
+      "channel_or_note": "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry."
     }
   ],
   "derived_relations": [
@@ -304324,17 +304564,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5792,
-    "relations": 11834,
+    "instances": 5796,
+    "relations": 11843,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 11367,
+    "warnings": 11385,
     "duplicate_relations": 0,
     "derived_relations": 615,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 11367
+  "reasoner_warning_count": 11385
 }
