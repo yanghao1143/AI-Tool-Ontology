@@ -36805,6 +36805,7 @@ cc:vendor_alibaba a cc:Vendor ;
         "Alibaba / DashScope offers the official cookbook examples repository.",
         "Alibaba / DashScope official AgenticX source repository.",
         "Alibaba Cloud Model Studio / Qwen 官方提供托管 Deep Research 模型服务。",
+        "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。",
         "Alibaba Model Studio / AgentScope ecosystem official product entry.",
         "Alibaba Model Studio / AgentScope official source repository.",
         "Alibaba Model Studio / DashScope offers the official AgenticX agent runtime.",
@@ -36847,6 +36848,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen3_coder_open_weights,
         cc:model_qwen3_open_weights,
         cc:model_qwen3guard,
+        cc:model_qwen4_max,
         cc:model_qwen_agentworld_open_weights,
         cc:model_qwen_audio_family,
         cc:model_qwen_deep_research,
@@ -51035,6 +51037,22 @@ cc:model_qwen3guard a cc:ModelService ;
         "https://modelscope.cn/organization/qwen",
         "https://qwenlm.github.io/blog/qwen3guard/" .
 
+cc:model_qwen4_max a cc:ModelService ;
+    rdfs:label "Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。" ;
+    cc:attribute_input_modalities "['text', 'image', 'video']" ;
+    cc:attribute_model_invocation_id "qwen4-max" ;
+    cc:attribute_open_weights "False" ;
+    cc:attribute_output_modality "text" ;
+    cc:attribute_protocol_compatibility "['OpenAI Chat Completions', 'OpenAI Responses', 'Anthropic Messages', 'DashScope']" ;
+    cc:attribute_provider "Alibaba Cloud Model Studio" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen4-max",
+        "https://qwen.ai/blog?id=qwen4-max",
+        "https://www.alibabagroup.com/en-US/document-2060139246777270272" .
+
 cc:model_qwen_agentworld_open_weights a cc:ModelService ;
     rdfs:label "Qwen-AgentWorld-35B-A3B Open-Weight Agent World Model" ;
     rdfs:comment "Qwen-AgentWorld-35B-A3B 是 QwenLM 开放权重的 MoE 语言世界模型，官方记录为 35B 总参数、3B 激活、256K 上下文；同一发布包含 AgentWorldBench 评测基准。本体仅记录模型权重条目与官方仓库，不把评测数据集或榜单排名建模为业务关系。" ;
@@ -53559,22 +53577,6 @@ cc:workspace_trust_scope a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:api_dashscope_native_http a cc:APISurface ;
-    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
-    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
-    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
-    cc:attribute_endpoint_family "DashScope native HTTP" ;
-    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
-    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
-    cc:attribute_transport "HTTPS REST" ;
-    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_qwen_audio_family,
-        cc:model_qwen_vl_family ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
-        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
-        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
-
 cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     rdfs:label "OpenAI API 与商业工作区默认不用于基础模型训练边界" ;
     rdfs:comment "默认情况下，API 以及 ChatGPT Business、Enterprise、Edu 工作区的输入与输出不用于改进基础模型；组织所有者可在项目或组织级数据控制中开启自愿共享反馈、评估、微调与 API 输入输出数据。另一小部分未开启定制保留且非销售托管的 API 客户，其 API 内容可用于安全分类器训练与安全评估，该用途独立于基础模型训练且无需模型训练同意。Free、Plus、Pro 等个体套餐口径不同，可在数据控制设置中退出；商业协议与个体条款不互相推导。" ;
@@ -54496,6 +54498,22 @@ cc:agent_sdk_qwen_agent a cc:AgentSDK ;
         cc:capability_qwen_function_calling ;
     cc:source "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
         "https://qwenlm.github.io/blog/qwen3/" .
+
+cc:api_dashscope_native_http a cc:APISurface ;
+    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
+    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
+    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
+    cc:attribute_endpoint_family "DashScope native HTTP" ;
+    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
+    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
+    cc:attribute_transport "HTTPS REST" ;
+    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family,
+        cc:model_qwen_vl_family ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
 
 cc:cap_openai_function_calling a cc:Capability ;
     rdfs:label "OpenAI Function Calling（Tool Calling 工具调用能力）" ;
@@ -55651,6 +55669,7 @@ cc:model_qwen_series a cc:ModelService ;
         "Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。" ;
     cc:note_integrates_with "",
         "Deep Research 作为 DashScope / Model Studio 托管模型接入 Qwen 模型服务通道。",
+        "Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。",
         "全模态模型接入百炼模型服务体系",
         "向量/重排序服务支撑百炼模型应用的检索与 RAG",
         "语音模型家族接入百炼模型服务体系" ;
@@ -55662,6 +55681,7 @@ cc:model_qwen_series a cc:ModelService ;
         cc:proto_openai_chat_completions,
         cc:surface_qwen_openai_compat_endpoint ;
     cc:rel_integrates_with cc:model_qwen3_open_weights,
+        cc:model_qwen4_max,
         cc:model_qwen_audio_family,
         cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
@@ -58535,6 +58555,7 @@ cc:ModelService a owl:Class ;
         cc:model_qwen3_coder_open_weights,
         cc:model_qwen3_open_weights,
         cc:model_qwen3guard,
+        cc:model_qwen4_max,
         cc:model_qwen_agentworld_open_weights,
         cc:model_qwen_audio_family,
         cc:model_qwen_deep_research,

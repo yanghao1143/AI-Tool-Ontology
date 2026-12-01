@@ -5648,6 +5648,7 @@
 | cap_antigravity_remote_agent | 能力项 | Antigravity `--remote-agent` 远程代理会话与审批模式 | official-documentation-capability | CLI `--remote-agent` 会话在远程环境运行代理；Agent Mode 分 default、accept-edits、plan：默认模式每次文件编辑前询问，accept-edits 自动放行编辑，plan 先产出计划供审阅；配套 Remote Control 浏览器视图展示文件、评审、子代理与后台任务概览。 |
 | cap_antigravity_knowledge_work | 能力项 | Antigravity App Knowledge Work 知识工作界面布局 | official-documentation-capability | App 内与 Software Engineering 并列的界面布局；同一 Antigravity 代理保留前沿模型、本地文件、插件、技能、规则、自定义代理与 MCP 访问；简化项目侧栏、对话进度行与审批口语化说明，概览聚焦文档、产物、链接、上传与后台任务，面向研究、写作与日常知识工作。 |
 | cap_antigravity_voice_mode | 能力项 | Antigravity `/voice` 语音听写输入能力 | official-documentation-capability | CLI `/voice` 听写：`f5` 与 `/voice` 切换快捷键把语音转写进提示词；`mic-serve` 子命令经 SSH 转发本地麦克风。属 Antigravity 交互输入能力，底层语音转写与合成由既有 Gemini Live、Transcribe、TTS 模型节点承载。 |
+| model_qwen4_max | 模型服务 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17083,6 +17084,9 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity App Knowledge Work 知识工作界面布局 | Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。 |
 | class:Capability | 归类为 | Antigravity `/voice` 语音听写输入能力 |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/voice` 语音听写输入能力 | Antigravity 产品暴露 `/voice` 语音听写输入能力。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。 |
+| model_qwen_series | 集成 | Qwen Model Service on DashScope / Model Studio | Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
