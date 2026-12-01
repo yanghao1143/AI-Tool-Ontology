@@ -80583,6 +80583,41 @@
           "same-agent-engine"
         ]
       }
+    },
+    {
+      "id": "perm_rule_syntax",
+      "class": "PermissionBoundary",
+      "label": "Permission rule syntax: Tool or Tool(specifier) rule format",
+      "license_status": "configuration-documentation",
+      "permissions": "规则条目按 allow / ask / deny 分类；形式为工具名，或工具名加括号内 specifier；匹配维度含工具名、路径、输入参数与通配符。",
+      "summary": "官方权限规则语法格式：规则遵循 Tool 或 Tool(specifier) 写法；裸工具名匹配该工具全部调用，括号内 specifier 收敛到特定命令、路径或标量参数。语法本身是授权判断输入，不改变工具执行边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "rule_format": "Tool | Tool(specifier)",
+        "rule_dimension": "rule syntax"
+      }
+    },
+    {
+      "id": "perm_rule_specifier",
+      "class": "PermissionBoundary",
+      "label": "Permission rule specifier: parenthesized per-call match argument",
+      "license_status": "configuration-documentation",
+      "permissions": "括号内 specifier 可写命令实参（Bash(npm run build)）、路径（Read(./.env)）或标量参数（Agent(model:opus)、Agent(isolation:worktree)）；只匹配 Claude 实际发送的参数。",
+      "summary": "权限规则的细粒度收敛参数：在工具名后括号内附加 specifier，把规则限定到特定工具调用；可用于命令、文件路径或任意标量参数匹配，与工具名通配符、输入参数规则分属不同匹配维度。",
+      "sources": [
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "specifier_examples": [
+          "Bash(npm run build)",
+          "Read(./.env)",
+          "Agent(model:opus)",
+          "Agent(isolation:worktree)"
+        ],
+        "rule_dimension": "tool-call specifier"
+      }
     }
   ],
   "relations": [
@@ -183701,6 +183736,24 @@
       "target_id": "cap_antigravity_shared_harness",
       "target_label": "Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出",
       "channel_or_note": "official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0"
+    },
+    {
+      "source_id": "perm_rule_specifier",
+      "source_label": "Permission rule specifier: parenthesized per-call match argument",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_rule_syntax",
+      "target_label": "Permission rule syntax: Tool or Tool(specifier) rule format",
+      "channel_or_note": "官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数"
+    },
+    {
+      "source_id": "perm_rule_syntax",
+      "source_label": "Permission rule syntax: Tool or Tool(specifier) rule format",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_permission_rule_input_parameter_match",
+      "target_label": "Permission rule match by tool input parameter",
+      "channel_or_note": "规则语法与输入参数匹配维度并列；官方 permissions 文档"
     }
   ],
   "instance_relations": [
@@ -286819,6 +286872,24 @@
       "target_id": "cap_antigravity_shared_harness",
       "target_label": "Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出",
       "channel_or_note": "official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0"
+    },
+    {
+      "source_id": "perm_rule_specifier",
+      "source_label": "Permission rule specifier: parenthesized per-call match argument",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_rule_syntax",
+      "target_label": "Permission rule syntax: Tool or Tool(specifier) rule format",
+      "channel_or_note": "官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数"
+    },
+    {
+      "source_id": "perm_rule_syntax",
+      "source_label": "Permission rule syntax: Tool or Tool(specifier) rule format",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_permission_rule_input_parameter_match",
+      "target_label": "Permission rule match by tool input parameter",
+      "channel_or_note": "规则语法与输入参数匹配维度并列；官方 permissions 文档"
     }
   ],
   "derived_relations": [
@@ -293966,17 +294037,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5617,
-    "relations": 11456,
+    "instances": 5619,
+    "relations": 11458,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10896,
+    "warnings": 10898,
     "duplicate_relations": 0,
     "derived_relations": 589,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10896
+  "reasoner_warning_count": 10898
 }

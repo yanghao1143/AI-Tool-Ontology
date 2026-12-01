@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5617** 个实例、**11456** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5619** 个实例、**11458** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -16596,6 +16596,8 @@
 | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | docs-plugins-mods-interface |
 | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | docs-plugins-mods-interface |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0 |
+| Permission rule specifier: parenthesized per-call match argument | 受边界约束 | Permission rule syntax: Tool or Tool(specifier) rule format | 官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数 |
+| Permission rule syntax: Tool or Tool(specifier) rule format | 受边界约束 | Permission rule match by tool input parameter | 规则语法与输入参数匹配维度并列；官方 permissions 文档 |
 
 ## 边界规则
 

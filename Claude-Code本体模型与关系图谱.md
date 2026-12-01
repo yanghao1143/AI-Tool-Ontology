@@ -5660,6 +5660,8 @@
 | doc_mod_api_state_get | 能力项 | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。 |
 | doc_mod_api_store_get | 能力项 | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | official-public-docs-entry | 官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。 |
 | cap_antigravity_shared_harness | 能力项 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official-documentation-capability | CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。 |
+| perm_rule_syntax | 权限边界 | Permission rule syntax: Tool or Tool(specifier) rule format | configuration-documentation | 官方权限规则语法格式：规则遵循 Tool 或 Tool(specifier) 写法；裸工具名匹配该工具全部调用，括号内 specifier 收敛到特定命令、路径或标量参数。语法本身是授权判断输入，不改变工具执行边界。 |
+| perm_rule_specifier | 权限边界 | Permission rule specifier: parenthesized per-call match argument | configuration-documentation | 权限规则的细粒度收敛参数：在工具名后括号内附加 specifier，把规则限定到特定工具调用；可用于命令、文件路径或任意标量参数匹配，与工具名通配符、输入参数规则分属不同匹配维度。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17121,6 +17123,8 @@
 | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | docs-plugins-mods-interface |
 | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | docs-plugins-mods-interface |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0 |
+| Permission rule specifier: parenthesized per-call match argument | 受边界约束 | Permission rule syntax: Tool or Tool(specifier) rule format | 官方 permissions 文档：specifier 是规则语法 Tool(specifier) 的括号内参数 |
+| Permission rule syntax: Tool or Tool(specifier) rule format | 受边界约束 | Permission rule match by tool input parameter | 规则语法与输入参数匹配维度并列；官方 permissions 文档 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
