@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5769** 个实例、**11753** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5770** 个实例、**11756** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3906,6 +3906,7 @@
 | doc_mod_event_attribution_text | Mod attribution.text event：Claude Code 组装提交或 PR 署名文本时触发；Hook 返回 text 调整署名文本 | official-public-docs-entry | 官方 Mods reference 事件表：attribution.text 在提交或拉取请求署名文本组装阶段触发；输出为 text；与既有提交/PR 署名设置节点配对，不改变归属匹配规则本身。 |
 | doc_mod_event_ui_message | Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | official-public-documentation | 官方 Mods interface 文档：由第二个文件绘制的 Client/Svg 区域不提供 Mods API；其向 Hooks 投递的数据以 ui.message 事件到达。公开边界：消息来源为插件绘制实例，next.origin 的 client 标识数据来自代码；next 可改写 data，或以 props 把下一帧实例交给绘制，每实例每帧一次。不收录内部绘制算法、私有数据结构与未公开错误码。 |
 | doc_mod_event_ui_fault | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | official-public-documentation | 官方 Mods interface 文档：第二个文件绘制的 Client 区域在加载、绘制或运行失败时，Hooks 收到 ui.fault 事件；本条记录公开事件类型本身，与既有 changelog 故障隔离修复节点互补。边界：只记录触发通道与公开可见通知，不收录内部隔离实现、未公开错误码或渲染堆栈。 |
+| doc_mod_event_ui_select | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | official-public-docs-derived | Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node. |
 
 ## MemoryFile
 
@@ -17042,6 +17043,9 @@
 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | on 返回注册对象；与 register 调用返回的 dispose() 清理方法同属注册生命周期 |
 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mod next.error: .catch handler error record (kind throw/timeout, message text) | on 返回对象的 .catch(handler) 设置错误处理器，与 next.error/next.called 捕获记录配套 |
 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | 依赖 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | options.userConfig 的字段定义来源是插件清单 userConfig 声明 |
+| HookEvent | 归类为 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | class:HookEvent |
+| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs Mod reference; mounted to existing $.ui namespace anchor |
 
 ## 边界规则
 

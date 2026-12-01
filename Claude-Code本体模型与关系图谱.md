@@ -5812,6 +5812,7 @@
 | doc_mod_api_mcp_call_method | 能力项 | Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.mcp` 提供 `connect`（连接插件 manifest 所列 MCP 服务器）与 `call`；`call` 由 Hook 调用已连接服务器上的某个工具。公开调用边界；MCP 协议内部握手与工具 schema 解析不收录。 |
 | doc_mod_register_on_hook_registration | 能力项 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | official-public-docs-derived | 官方 Mods reference：Mod 的 hooks 模块（如 hooks/register.js）导出 register(on, options)；register 内部通过 on 传入事件名、可选 matcher 过滤器与 hook 函数完成注册；on 返回的注册对象仅带 .catch(handler) 错误处理器。属公开模块装载契约；不记录内部源码结构或未公开实现。 |
 | doc_mod_register_options_userconfig | 能力项 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | official-public-docs-derived | 官方 Mods reference：register 收到的 options 保存插件清单所声明 userConfig 字段的值，默认值已填入；与既有 pluginConfigs（持久化非敏感用户配置回答）和清单 userConfig 条目互补，记录的是运行时注入给 register 的参数边界。 |
+| doc_mod_event_ui_select | 钩子事件 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | official-public-docs-derived | Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node. |
 
 ## 3. 关系表：组件如何连通
 
@@ -17570,6 +17571,9 @@
 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | on 返回注册对象；与 register 调用返回的 dispose() 清理方法同属注册生命周期 |
 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mod next.error: .catch handler error record (kind throw/timeout, message text) | on 返回对象的 .catch(handler) 设置错误处理器，与 next.error/next.called 捕获记录配套 |
 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | 依赖 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | options.userConfig 的字段定义来源是插件清单 userConfig 声明 |
+| HookEvent | 归类为 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | class:HookEvent |
+| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间 | official docs Mod reference; mounted to existing $.ui namespace anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
