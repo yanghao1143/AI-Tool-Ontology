@@ -6441,6 +6441,18 @@ cc:doc_mod_api_ui_ask a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
+cc:doc_mod_api_ui_blit a cc:Capability ;
+    rdfs:label "Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.ui.blit({ requestId, key, columns, rows, cells })` 对已在屏幕上的 Raster 元素按面板 id（requestId）、元素 key、相同尺寸与新单元格局部重绘；该元素刷新时不再重新运行 `$.ui.render` Hook。仅记录公开方法签名与用途边界，不收录内部渲染引擎实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.blit" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
+        "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
 cc:doc_mod_api_ui_invalidate a cc:Capability ;
     rdfs:label "Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook" ;
     rdfs:comment "官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。" ;
@@ -6473,6 +6485,18 @@ cc:doc_mod_api_ui_place a cc:Capability ;
     cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
     cc:rel_integrates_with cc:doc_mod_api_ui_render ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_api_ui_resolve a cc:Capability ;
+    rdfs:label "Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.ui.resolve(e)` 在 `ui.render` Hook 处理函数中返回当前应用可绘制的组件（Box、Text、Button 等）供拼装面板行；与既有 HookEvent 节点 `doc_mod_event_ui_resolve`（ui.resolve 事件及其嵌套深度限额边界）区分，本节点承载 API 方法调用本身。仅记录公开方法用途与边界，不收录内部组件渲染实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.resolve" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "挂接既有 Mods 分组锚点" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
+        "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
 cc:doc_mod_api_ui_toast a cc:Capability ;
     rdfs:label "Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs" ;
@@ -56949,6 +56973,15 @@ cc:boundary_network a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
     cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
+cc:tool_mcp_resources a cc:Capability ;
+    rdfs:label "MCP 资源与工具调用" ;
+    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "",
+        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
+    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
+        cc:mcp_protocol .
+
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -56976,15 +57009,6 @@ cc:feat_mods a cc:Capability ;
         cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle .
-
-cc:tool_mcp_resources a cc:Capability ;
-    rdfs:label "MCP 资源与工具调用" ;
-    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
-    cc:licenseStatus "mcp-integration-tool" ;
-    cc:note_integrates_with "",
-        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
-    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
-        cc:mcp_protocol .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -61106,10 +61130,12 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_store_compare_set,
         cc:doc_mod_api_store_namespace,
         cc:doc_mod_api_ui_ask,
+        cc:doc_mod_api_ui_blit,
         cc:doc_mod_api_ui_invalidate,
         cc:doc_mod_api_ui_open,
         cc:doc_mod_api_ui_place,
         cc:doc_mod_api_ui_render,
+        cc:doc_mod_api_ui_resolve,
         cc:doc_mod_api_ui_toast,
         cc:doc_mod_api_ui_view,
         cc:doc_mod_api_wasm_compile,

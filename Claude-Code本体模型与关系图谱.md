@@ -5643,6 +5643,7 @@
 | doc_mod_api_clock_now | 能力项 | Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法 | official-public-docs-entry | 官方 Mods API 参考页：`await $.clock.now()` 返回当前时间的毫秒值；与 $.clock.every / $.clock.after 同属 $.clock 定时器命名空间。仅记录公开方法签名与用途边界，不收录内部实现。 |
 | repo_openai_evals | 仓库与分发制品 | openai/evals 官方 LLM 与 LLM 系统评测框架及基准注册表仓库 | mit-verify-repository-license | Evals 是评测大语言模型及基于 LLM 构建系统的官方框架，并附带开源基准注册表；提供既有评测用例注册表与自定义评测编写能力，支持私有评测数据；可在 OpenAI Dashboard 中配置运行。仓库源码与 MIT 许可证以官方仓库为准。 |
 | doc_mod_api_ui_blit | 能力项 | Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook | official-public-docs-entry | 官方 Mods 界面参考页：`$.ui.blit({ requestId, key, columns, rows, cells })` 对已在屏幕上的 Raster 元素按面板 id（requestId）、元素 key、相同尺寸与新单元格局部重绘；该元素刷新时不再重新运行 `$.ui.render` Hook。仅记录公开方法签名与用途边界，不收录内部渲染引擎实现。 |
+| doc_mod_api_ui_resolve | 能力项 | Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | official-public-docs-entry | 官方 Mods 界面参考页：`$.ui.resolve(e)` 在 `ui.render` Hook 处理函数中返回当前应用可绘制的组件（Box、Text、Button 等）供拼装面板行；与既有 HookEvent 节点 `doc_mod_event_ui_resolve`（ui.resolve 事件及其嵌套深度限额边界）区分，本节点承载 API 方法调用本身。仅记录公开方法用途与边界，不收录内部组件渲染实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17068,6 +17069,8 @@
 | OpenAI | 提供 | openai/evals 官方 LLM 与 LLM 系统评测框架及基准注册表仓库 | OpenAI 提供官方 Evals 评测框架与基准注册表开源仓库。 |
 | Capability | 归类为 | Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook |  |
 | Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook | 集成 | Claude Mods 插件深度行为修改机制 |  |
+| Capability 标准类 | 归类为 | Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | TBox Capability 标准类 |
+| Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件 | 集成 | Claude Mods 插件深度行为修改机制 | 挂接既有 Mods 分组锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
