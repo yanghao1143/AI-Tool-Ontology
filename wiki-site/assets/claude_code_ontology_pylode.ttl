@@ -1664,17 +1664,6 @@ cc:cli_flag_include_partial_messages a cc:Capability ;
     cc:rel_exposes cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
-cc:cli_flag_init_only a cc:Tool ;
-    rdfs:label "--init-only 仅运行 Setup 与 SessionStart Hooks 后退出" ;
-    rdfs:comment "CLI 旗帜 --init-only：运行 Setup 与 SessionStart Hooks 后直接退出，不启动对话交互；用于在不开会话的前提下完成钩子初始化与校验。边界：不进入交互模式、不消费对话轮次，具体钩子行为以 hooks 文档与会话事件定义为准。" ;
-    cc:attribute_cli_reference "https://code.claude.com/docs/en/cli-reference" ;
-    cc:attribute_flag "--init-only" ;
-    cc:attribute_mode "non-interactive-hook-bootstrap" ;
-    cc:licenseStatus "proprietary-cli-flag-documented-publicly" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_start ;
-    cc:source "https://code.claude.com/docs/en/cli-reference" .
-
 cc:cli_flag_input_format a cc:Capability ;
     rdfs:label "--input-format" ;
     rdfs:comment "指定 print 模式输入格式，选项为 text 或 stream-json。" ;
@@ -7734,17 +7723,16 @@ cc:doc_mod_event_prompt_attachment a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_api_prompt_namespace ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_event_prompt_autocomplete_token a cc:HookEvent ;
-    rdfs:label "Mod prompt.autocomplete e.token: the word at the cursor when autocomplete fires; suggestions rows write text over that word" ;
-    rdfs:comment "Official Mods reference: on prompt.autocomplete, e.token is the word that ends at the cursor. The hook returns { suggestions } rows of { text, label, description }; choosing a row writes its text over the token. Field entry bound to the existing prompt.autocomplete event; Claude Code's own autocomplete rows appear first and the hook does not block on it." ;
-    cc:attribute_concept "mod_event_field" ;
+cc:doc_mod_event_prompt_autocomplete a cc:HookEvent ;
+    rdfs:label "Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入" ;
+    rdfs:comment "官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。" ;
+    cc:attribute_concept "mod-hook-event" ;
     cc:attribute_event "prompt.autocomplete" ;
-    cc:attribute_field "token" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "token is a field on the prompt.autocomplete event; bound to the event entry" ;
-    cc:rel_integrates_with cc:doc_mod_event_prompt_autocomplete ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "mod-event-attached-to-mods-capability" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:doc_mod_event_prompt_context a cc:HookEvent ;
     rdfs:label "Mod prompt.context event：每个会话首条消息附带的上下文块触发；Hook 返回 blocks 调整随首条消息发送的上下文" ;
@@ -7838,17 +7826,17 @@ cc:doc_mod_event_session_detach a cc:HookEvent ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_event_session_end_reason a cc:HookEvent ;
-    rdfs:label "Mod session.end e.reason: end-of-session reason value clear, resume, logout, prompt_input_exit or other" ;
-    rdfs:comment "Official Mods reference: on the session.end event, e.reason names why the session ended: clear, resume, logout, prompt_input_exit, or other; /branch reports resume. Field entry bound to the existing session.end event; records the documented reason vocabulary only." ;
-    cc:attribute_concept "mod_event_field" ;
+cc:doc_mod_event_session_end a cc:HookEvent ;
+    rdfs:label "Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason" ;
+    rdfs:comment "2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。" ;
+    cc:attribute_concept "mod-hook-event" ;
     cc:attribute_event "session.end" ;
-    cc:attribute_field "reason" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "reason is a field on the session.end event; bound to the event entry" ;
-    cc:rel_integrates_with cc:doc_mod_event_session_end ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_event_session_load a cc:HookEvent ;
     rdfs:label "Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听" ;
@@ -7976,45 +7964,39 @@ cc:doc_mod_event_telemetry_mark a cc:HookEvent ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_event_turn_complete_result_fields a cc:HookEvent ;
-    rdfs:label "Mod turn.complete result fields: e.answer, e.durationMs, e.usage, e.isAborted" ;
-    rdfs:comment "Official Mods events guide: a finished turn.complete event carries e.answer (Claude's final text), e.durationMs (elapsed time), e.usage (the turn's token totals) and e.isAborted (true when the user interrupted the turn). A subagent turn fires the event with e.agentId set. The main-conversation hook may return { text } to show a line under the answer. This entry groups the documented result fields; token usage accounting stays on the existing turn.step usage entry." ;
-    cc:attribute_concept "mod-event-result-fields" ;
-    cc:attribute_event "turn.complete" ;
-    cc:attribute_fields "['answer', 'durationMs', 'usage', 'isAborted']" ;
+cc:doc_mod_event_turn_complete a cc:HookEvent ;
+    rdfs:label "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer" ;
+    rdfs:comment "Official Mods reference: turn.complete fires when a turn ended. The hook returns next(e), or { text } to show a line under the main conversation's answer. The entry records this documented turn-complete event and return contract; interruption cancellation and the turn.step hook model-request stage are separate existing entries." ;
+    cc:attribute_concept "mod-hook-event" ;
     cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "answer, durationMs, usage and isAborted are result fields on the turn.complete event; bound to the turn.complete event entry." ;
-    cc:rel_integrates_with cc:doc_mod_event_turn_complete ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_turn_start_turn_id a cc:HookEvent ;
-    rdfs:label "Mod turn.start e.turnId: turn identifier shared with turn.step and turn.complete" ;
-    rdfs:comment "Official Mods events guide: e.turnId on a turn.start event identifies the turn, and the same id is read on the turn.step and turn.complete events. A subagent's turn fires turn.start with e.agentId set; that subagent marker is already recorded under the existing tool.check agentId entry. This entry records the turnId field and its cross-event binding; no internal session storage or model internals are included." ;
-    cc:attribute_concept "mod-event-field" ;
-    cc:attribute_event "turn.start" ;
-    cc:attribute_field "turnId" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "turnId is a field on the turn.start event; bound to the turn.start event entry." ;
-    cc:rel_integrates_with cc:doc_mod_event_turn_start ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_ui_close a cc:HookEvent ;
-    rdfs:label "Mod ui.close event: a pane is about to close; e.id names the pane and e.origin.kind is plugin, person or unload" ;
-    rdfs:comment "Official Mods reference interface events: ui.close fires before a pane closes; e.id identifies the pane and e.origin.kind records who triggered it (plugin, person, or unload). This records the documented pane-close lifecycle event; it does not model internal pane state or renderer teardown." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "close" ;
-    cc:attribute_namespace "$.ui" ;
+    cc:attribute_page "plugins/mods/reference" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
+        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_event_turn_start a cc:HookEvent ;
+    rdfs:label "Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain" ;
+    rdfs:comment "Official Mods reference: turn.start fires when a turn begins. The hook returns next(e) to pass the event to the next handler in the chain. Turn events follow one answer from start to finish, including each request to the model within it. The entry records this documented turn-start event; the turn.step model-request hook and interruption classification remain separate existing entries." ;
+    cc:attribute_concept "mod-hook-event" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
+        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_event_turn_step a cc:HookEvent ;
+    rdfs:label "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort" ;
+    rdfs:comment "官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。" ;
+    cc:attribute_event "turn.step" ;
+    cc:attribute_v "async-generator" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs Mod reference; event mounted to Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_event_ui_fault a cc:HookEvent ;
     rdfs:label "Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件" ;
@@ -8028,34 +8010,6 @@ cc:doc_mod_event_ui_fault a cc:HookEvent ;
     cc:rel_integrates_with cc:feat_mods,
         cc:fix_mod_client_fault_isolation ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_ui_focus a cc:HookEvent ;
-    rdfs:label "Mod ui.focus event: the focused control of a pane or the prompt band is about to change" ;
-    rdfs:comment "Official Mods reference: ui.focus fires before the focused control changes for a pane or the band; it pairs with ui.scroll, which tracks the scroll position of the same pane or band. Recorded as the documented focus-change lifecycle event." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "focus" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_ui_input a cc:HookEvent ;
-    rdfs:label "Mod ui.input event: an Input element a mod drew is used; grouped with ui.press and ui.select control interaction events" ;
-    rdfs:comment "Official Mods reference: ui.input fires when a mod-drawn Input control receives input; it sits beside ui.press (Button onPress) and ui.select (Select onSelect) as the control interaction event family. A plugin matcher targets another mod's control; without one the hook does not run for other mods' controls." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "input" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
         "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_event_ui_key a cc:HookEvent ;
@@ -8093,34 +8047,6 @@ cc:doc_mod_event_ui_pointer a cc:HookEvent ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_event_ui_press a cc:HookEvent ;
-    rdfs:label "Mod ui.press event: a Button element a mod drew is pressed; grouped with ui.input and ui.select control interaction events" ;
-    rdfs:comment "Official Mods reference: ui.press fires when a mod-drawn Button control is pressed; it sits beside ui.input (Input onInput) and ui.select (Select onSelect) as the control interaction event family. The hook reads the mounted control handle and cannot expose credentials or relax a permission rule." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "press" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_ui_render a cc:HookEvent ;
-    rdfs:label "Mod ui.render event: a render site is about to be drawn; hook observes, rewrites the tree, or answers in place" ;
-    rdfs:comment "Official Mods reference: ui.render fires before a render site draws; the hook reads e.component (the site) and e.props, and passes next({ ...e, props }) to rewrite the tree. It groups with the other $.ui interface control events and does not expose credentials or relax a permission rule. Recorded as the public render lifecycle event, separate from the $.ui.render API method node." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "render" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_event_ui_resolve a cc:HookEvent ;
     rdfs:label "Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列）" ;
     rdfs:comment "官方 Mods 参考页：ui.resolve 是 Mod UI 解析钩子事件；参考页在嵌套深度限额表中将其与 ui.render、异步生成器 Hook 并列为返回值嵌套深度限制的适用对象，深度上限 28,000 层。记录公开事件与限额边界。" ;
@@ -8131,20 +8057,6 @@ cc:doc_mod_event_ui_resolve a cc:HookEvent ;
     cc:note_integrates_with "mod-event-attached-to-mods-capability" ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_ui_scroll a cc:HookEvent ;
-    rdfs:label "Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change" ;
-    rdfs:comment "Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event." ;
-    cc:attribute_concept "mod_event" ;
-    cc:attribute_event "scroll" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor",
-        "official docs Mod reference; mounted to existing $.ui namespace anchor" ;
-    cc:rel_integrates_with cc:doc_mod_api_ui_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_event_ui_select a cc:HookEvent ;
     rdfs:label "Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列）" ;
@@ -8386,20 +8298,6 @@ cc:doc_mod_site_agent_row a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_site_ask_user_question a cc:Capability ;
-    rdfs:label "Mod render site AskUserQuestion: the dialog Claude opens to ask a question; question and options props; tool call id as requestId" ;
-    rdfs:comment "Official Mods reference and interface guide: AskUserQuestion is the render site for the question dialog Claude opens to ask the user. It carries the question and options; e.requestId is the tool call id. Renders on Terminal, Desktop and VS Code; this entry distinguishes the UI dialog site from the built-in AskUserQuestion tool." ;
-    cc:attribute_component "AskUserQuestion" ;
-    cc:attribute_concept "mod_render_site" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "official Mods render site mounted to existing Mods group",
-        "render site mounted to existing interface layout group" ;
-    cc:rel_integrates_with cc:feat_mods,
-        cc:mod_render_site_interface_layout ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_site_assistant_message a cc:Capability ;
     rdfs:label "Mod render site AssistantMessage: the reply text; drawn row id" ;
     rdfs:comment "Official Mods reference: AssistantMessage draws the assistant reply row; its prop is the reply text and e.requestId is the drawn row id. The site renders on Terminal, Desktop and VS Code. It records the message rendering location only; model output, approval decisions and usage remain separate governed entries." ;
@@ -8539,19 +8437,17 @@ cc:doc_mod_site_session_mode a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_site_spinner a cc:Capability ;
-    rdfs:label "Mod render site Spinner: props word, message, suffix, mode; requestId is the agent id; Terminal, Desktop and VS Code" ;
-    rdfs:comment "Official Mods reference: Spinner is the animated working-status row in the interface. Its props are word, message, suffix and mode; e.requestId holds the agent id. The site renders on Terminal, Desktop app and VS Code extension. Recorded as a separate render site from ToolProgress and TurnDuration." ;
-    cc:attribute_component "Spinner" ;
-    cc:attribute_concept "mod_render_site" ;
+cc:doc_mod_site_tool_group a cc:Capability ;
+    rdfs:label "Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id" ;
+    rdfs:comment "Official Mods reference: ToolGroup groups the tool's name, input and result with the ToolUse and ToolResult rows. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. The entry records this documented tool-group display site; SDK ToolUseBlock and ToolResultBlock content blocks are separate SDK entries." ;
+    cc:attribute_concept "mod-render-site" ;
     cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/interface" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "official Mods render site mounted to existing Mods group",
-        "render site mounted to existing interface layout group" ;
-    cc:rel_integrates_with cc:feat_mods,
-        cc:mod_render_site_interface_layout ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mod_render_site_interface_layout ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
+        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:doc_mod_site_tool_progress a cc:Capability ;
     rdfs:label "Mod render site ToolProgress: kind prop; tool call id as requestId; Terminal only" ;
@@ -8564,21 +8460,6 @@ cc:doc_mod_site_tool_progress a cc:Capability ;
     cc:rel_integrates_with cc:mod_render_site_interface_layout ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
-cc:doc_mod_site_tool_result a cc:Capability ;
-    rdfs:label "Mod render site ToolResult: completed tool-call result row; tool call id" ;
-    rdfs:comment "Official Mods reference render-site table: ToolResult draws the row for the result of a completed tool call; it stays grouped with the ToolUse row inside the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it records the documented result-row site and does not change tool permission, input or output." ;
-    cc:attribute_concept "mod-render-site" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/mods/interface" ;
-    cc:attribute_render_site "tool result" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "ToolResult result-row render site mounted under the Mod render-site layout group.",
-        "ToolResult row stays grouped with ToolUse inside the existing ToolGroup render site." ;
-    cc:rel_integrates_with cc:doc_mod_site_tool_group,
-        cc:mod_render_site_interface_layout ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_site_tool_use a cc:Capability ;
     rdfs:label "Mod render site ToolUse: tool name, input, result; tool call id" ;
@@ -8749,8 +8630,7 @@ cc:doc_mod_tool_describe_event a cc:HookEvent ;
     cc:attribute_page "plugins/mods/reference" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_api_tool_namespace,
-        cc:feat_mods ;
+    cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
@@ -8774,26 +8654,9 @@ cc:doc_mod_tool_offer_event a cc:HookEvent ;
     cc:attribute_page "plugins/mods/reference" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_api_tool_namespace,
-        cc:feat_mods ;
+    cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
-cc:doc_mod_turn_step_server_tool_uses a cc:Capability ;
-    rdfs:label "Mod turn.step result serverToolUses: server-side advisor tool calls listed in the request result" ;
-    rdfs:comment "Official Mods events guide: in a turn.step hook result, result.serverToolUses lists the tool calls the server (advisor side) ran itself during the request; Claude Code does not execute these calls, so no tool.call or tool.check hook fires for them. The field is absent when the response has no such calls; available since Claude Code v2.1.290. Records this documented result field; no internal model or provider internals are included." ;
-    cc:attribute_concept "mod-event-result-field" ;
-    cc:attribute_event "turn.step" ;
-    cc:attribute_field "serverToolUses" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_since_version "2.1.290" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "Listed server-side calls are advisor-side tool runs; anchored to the documented advisor CLI concept, not to an internal server model.",
-        "serverToolUses is a field on the turn.step hook result; bound to the turn.step event entry." ;
-    cc:rel_integrates_with cc:cli_advisor,
-        cc:doc_mod_event_turn_step ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_model_opusplan_setting a cc:ModelService ;
     rdfs:label "opusplan 模型别名：计划模式用 Opus，执行阶段切 Sonnet" ;
@@ -24406,18 +24269,6 @@ cc:entry_autofix_pr_webhook_missing_linked_account a cc:Capability ;
     cc:rel_depends_on cc:cap_git_workflow ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:entry_bg_agent_reply_no_separate_recap a cc:Capability ;
-    rdfs:label "Background agent replies no longer open with a separate recap of the user's message" ;
-    rdfs:comment "Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled." ;
-    cc:attribute_concept "background-agent-reply-presentation" ;
-    cc:attribute_origin "changelog" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_delegates_to "official changelog improvement; mounted to existing background subagent anchor" ;
-    cc:note_integrates_with "official changelog improvement; mounted to existing background subagent anchor" ;
-    cc:rel_delegates_to cc:bg_subagent ;
-    cc:rel_integrates_with cc:cap_subagents ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:entry_env_settings_absolute_path_shorthand_boundary a cc:SecurityBoundary ;
     rdfs:label "Settings env values copied as written; shell shorthand remains literal, paths need absolute form" ;
     rdfs:comment "Env-vars documentation: settings-file env values are copied into the process environment as written and are not shell-processed; shorthand such as ~ or $HOME stays typed, so path variables must use an absolute path." ;
@@ -38454,7 +38305,6 @@ cc:vendor_alibaba a cc:Vendor ;
         "百炼托管向量与重排序模型服务",
         "百炼托管语音识别/合成/实时对话模型服务",
         "百炼控制台产品通道",
-        "阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录",
         "阿里云 Model Studio 提供 Qwen 模型服务。" ;
     cc:rel_offers cc:agent_sdk_agentscope,
         cc:agent_sdk_dashscope_agenticx,
@@ -38498,19 +38348,14 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen_audio_30_realtime_plus_hosted,
         cc:model_qwen_audio_30_tts_plus_hosted,
         cc:model_qwen_audio_31_asr_flash_hosted,
-        cc:model_qwen_audio_31_captioner_hosted,
         cc:model_qwen_audio_31_live_hosted,
         cc:model_qwen_audio_31_realtime_plus_hosted,
         cc:model_qwen_audio_31_tts_plus_hosted,
         cc:model_qwen_audio_family,
-        cc:model_qwen_decision_hosted,
         cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_30_pro_hosted,
         cc:model_qwen_image_family,
-        cc:model_qwen_mt_flash_hosted,
-        cc:model_qwen_mt_lite_hosted,
-        cc:model_qwen_mt_plus_hosted,
         cc:model_qwen_omni_family,
         cc:model_qwen_series,
         cc:model_qwen_vl_family,
@@ -38926,7 +38771,6 @@ cc:vendor_openai a cc:Vendor ;
         cc:product_openai_custom_gpts,
         cc:repo_openai_evals,
         cc:repo_openai_gpt_oss,
-        cc:repo_openai_harmony,
         cc:repo_openai_mcp_extensions,
         cc:repo_openai_model_spec,
         cc:sdk_openai_auth_javascript,
@@ -39878,18 +39722,6 @@ cc:cap_antigravity_boost a cc:Capability ;
     cc:attribute_pattern "iterative-orchestrator-improvement-verification-pipeline" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://antigravity.google/docs/boost",
-        "https://antigravity.google/docs/subagents" .
-
-cc:cap_antigravity_dynamic_workflow a cc:Capability ;
-    rdfs:label "Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果）" ;
-    rdfs:comment "Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。" ;
-    cc:attribute_command "/run-workflow" ;
-    cc:attribute_framework "Antigravity" ;
-    cc:attribute_result_shape "structured JSON collected from each subagent" ;
-    cc:attribute_scheduling "['parallel', 'sequential']" ;
-    cc:attribute_tool "run_workflow" ;
-    cc:licenseStatus "official-documentation-capability" ;
-    cc:source "https://antigravity.google/docs/changelog/",
         "https://antigravity.google/docs/subagents" .
 
 cc:cap_antigravity_knowledge_work a cc:Capability ;
@@ -42239,20 +42071,6 @@ cc:doc_mod_api_config_list a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_api_http_fetch a cc:Capability ;
-    rdfs:label "Mods API `$.http.fetch`：http/https 请求方法，解析为 { status, ok, headers, text }；随官方网络策略边界受约束" ;
-    rdfs:comment "Official Mods API reference: `$.http.fetch(...)` is the request method inside the `$.http` namespace; it returns status, ok, headers and text. The namespace entry and the stream reader are recorded separately; this entry records the fetch method signature and its network boundary only, not internal implementation." ;
-    cc:attribute_concept "mod_api_method" ;
-    cc:attribute_namespace "$.http.fetch" ;
-    cc:attribute_origin "docs-plugins-mods-api" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "fetch method mounted under the $.http namespace entry",
-        "official Mods capability mounted to existing Mods group" ;
-    cc:rel_integrates_with cc:doc_mod_api_http_fetch_namespace,
-        cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_api_plugin_name a cc:Capability ;
     rdfs:label "Mods API `$.plugin.name`：当前 Mod 自身名称标识" ;
     rdfs:comment "官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。" ;
@@ -42306,12 +42124,8 @@ cc:doc_mod_api_ui_render a cc:Capability ;
     cc:attribute_namespace "$.ui.render" ;
     cc:attribute_origin "changelog-2.1.333" ;
     cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "",
-        "$.ui.render hook entry grouped with the Mod render-site layout; it returns the element tree a mod draws at a site.",
-        "ui.render matcher on component Backdrop is the hook that draws the backdrop scene; bound to the Backdrop render-site anchor." ;
-    cc:rel_integrates_with cc:doc_mod_theme_backdrop_render,
-        cc:feat_mods,
-        cc:mod_render_site_interface_layout ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
@@ -42359,63 +42173,6 @@ cc:doc_mod_event_audio_speak a cc:HookEvent ;
         cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_event_prompt_autocomplete a cc:HookEvent ;
-    rdfs:label "Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入" ;
-    rdfs:comment "官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。" ;
-    cc:attribute_concept "mod-hook-event" ;
-    cc:attribute_event "prompt.autocomplete" ;
-    cc:attribute_origin "changelog-2.1.333" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "mod-event-attached-to-mods-capability" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:doc_mod_event_session_end a cc:HookEvent ;
-    rdfs:label "Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason" ;
-    rdfs:comment "2.1.333 changelog：session.end 在 Claude Code 重启自身、或 Mod 所属插件被关闭/卸载时触发，reason 为 unload；供 Mod 做收尾清理，属公开生命周期事件边界，不暴露内部退出流程。" ;
-    cc:attribute_concept "mod-hook-event" ;
-    cc:attribute_event "session.end" ;
-    cc:attribute_origin "changelog-2.1.333" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/changelog",
-        "https://code.claude.com/docs/en/plugins/mods/reference" .
-
-cc:doc_mod_event_turn_complete a cc:HookEvent ;
-    rdfs:label "Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer" ;
-    rdfs:comment "Official Mods reference: turn.complete fires when a turn ended. The hook returns next(e), or { text } to show a line under the main conversation's answer. The entry records this documented turn-complete event and return contract; interruption cancellation and the turn.step hook model-request stage are separate existing entries." ;
-    cc:attribute_concept "mod-hook-event" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/mods/reference" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
-        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
-cc:doc_mod_event_turn_start a cc:HookEvent ;
-    rdfs:label "Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain" ;
-    rdfs:comment "Official Mods reference: turn.start fires when a turn begins. The hook returns next(e) to pass the event to the next handler in the chain. Turn events follow one answer from start to finish, including each request to the model within it. The entry records this documented turn-start event; the turn.step model-request hook and interruption classification remain separate existing entries." ;
-    cc:attribute_concept "mod-hook-event" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/mods/reference" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
-        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
-cc:doc_mod_event_turn_step a cc:HookEvent ;
-    rdfs:label "Mod turn.step event：一次模型请求发出前触发；异步生成器钩子可用 yield* next(e)，并可改写 model 或 effort" ;
-    rdfs:comment "官方 Mods reference 事件表：turn.step 跟进一个回合内每次发往模型的请求；钩子为异步生成器，yield* next(e) 放行，或返回 next({ ...e, model })、next({ ...e, effort }) 选择模型与努力等级。属回合内模型请求观察与改写边界，不能绕过会话权限模式或读取未公开内部模型状态。" ;
-    cc:attribute_event "turn.step" ;
-    cc:attribute_v "async-generator" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs Mod reference; event mounted to Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_events_hook_next_retry_answer a cc:HookEvent ;
     rdfs:label "Mod event hook can change arguments, retry through next(e), or answer a tool call without next" ;
     rdfs:comment "Mod 事件钩子公开三种处置：把修改后的参数传给 next；首结果为 isError 时再次调用 next(e) 重试；直接返回带 result 的对象、不调用 next；内置工具结果形状须遵循工具自身约定。" ;
@@ -42446,17 +42203,15 @@ cc:doc_mod_session_send_action a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api" .
 
-cc:doc_mod_site_tool_group a cc:Capability ;
-    rdfs:label "Mod render site ToolGroup: tool name, input and result row grouped with ToolUse and ToolResult; tool call id" ;
-    rdfs:comment "Official Mods reference: ToolGroup groups the tool's name, input and result with the ToolUse and ToolResult rows. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. The entry records this documented tool-group display site; SDK ToolUseBlock and ToolResultBlock content blocks are separate SDK entries." ;
-    cc:attribute_concept "mod-render-site" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/mods/interface" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
+cc:doc_mod_theme_backdrop_render a cc:Capability ;
+    rdfs:label "Mod theme backdrop and Backdrop render site" ;
+    rdfs:comment "$.theme.set 设置 backdrop 后需在 Backdrop render site 绘制背景；$.theme.clear 移除任一 mod 的背景；终端不绘制背景。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_render_site "Backdrop" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mod_render_site_interface_layout ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md",
-        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
 cc:doc_mod_tool_run_event a cc:HookEvent ;
     rdfs:label "Mod tool.run event: hook after an allowed call passes approval and before it executes" ;
@@ -42466,8 +42221,7 @@ cc:doc_mod_tool_run_event a cc:HookEvent ;
     cc:attribute_page "plugins/mods/reference" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mod_api_tool_namespace,
-        cc:feat_mods ;
+    cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
@@ -47967,11 +47721,9 @@ cc:model_openai_gpt_oss a cc:ModelService ;
     cc:attribute_open_weights "True" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "apache-2.0-open-weight-model-with-usage-policy" ;
-    cc:note_documented_by "",
-        "gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重" ;
+    cc:note_documented_by "" ;
     cc:note_exposes_surface "gpt-oss 兼容 Responses API 格式。" ;
-    cc:rel_documented_by cc:repo_openai_gpt_oss,
-        cc:repo_openai_harmony ;
+    cc:rel_documented_by cc:repo_openai_gpt_oss ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:source "https://help.openai.com/en/articles/10208805-openai-open-weight-models-gpt-oss",
         "https://openai.com/index/introducing-gpt-oss/" .
@@ -51104,6 +50856,13 @@ cc:ci_trigger_write_access a cc:CIIntegration ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:cli_advisor a cc:Capability ;
+    rdfs:label "--advisor 服务端 advisor 工具模型指定" ;
+    rdfs:comment "会话启用服务端 advisor 工具并指定模型别名 fable/opus/sonnet 或完整 ID；优先级高于 advisorModel 设置；fable 需 Fable 访问权限" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_service_claude .
+
 cc:cli_cmd_attach a cc:Capability ;
     rdfs:label "claude attach 附加到后台会话" ;
     rdfs:comment "在当前终端接入指定后台会话；可按会话 ID 或部分名称匹配" ;
@@ -51726,18 +51485,6 @@ cc:doc_mod_test_stub_fake_session_policy_test a cc:Capability ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/test.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
-
-cc:doc_mod_theme_backdrop_render a cc:Capability ;
-    rdfs:label "Mod theme backdrop and Backdrop render site" ;
-    rdfs:comment "$.theme.set 设置 backdrop 后需在 Backdrop render site 绘制背景；$.theme.clear 移除任一 mod 的背景；终端不绘制背景。" ;
-    cc:attribute_feature_area "mods" ;
-    cc:attribute_render_site "Backdrop" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "",
-        "Backdrop render site mounted under the Mod render-site layout group alongside Pane, Prompt band and other sites." ;
-    cc:rel_integrates_with cc:feat_mods,
-        cc:mod_render_site_interface_layout ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
 cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     rdfs:label "Mod tool.check e.isReadOnly read-only tool-call report" ;
@@ -53351,39 +53098,6 @@ cc:model_qwen_agentworld_open_weights a cc:ModelService ;
         "https://modelscope.cn/collections/Qwen/Qwen-AgentWorld",
         "https://qwen.ai/blog?id=qwen-agentworld" .
 
-cc:model_qwen_audio_31_captioner_hosted a cc:ModelService ;
-    rdfs:label "Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner)" ;
-    rdfs:comment "Model Studio / DashScope 托管的 qwen-audio-3.1-captioner 音频全要素打标模型：对录制的音频或视频文件异步标注，输出带时间对齐的语音、说话人信息、环境声、音效、背景音乐与整段场景描述；支持多人对话与重叠声音的音轨分离、毫秒级时间戳与多轨标记，服务于声学场景分析、音频监控与大规模数据集自动标注。属商业托管 API 服务。" ;
-    cc:attribute_capabilities "['full-information audio transcription and structured summary', 'acoustic scene and background classification', 'multi-speaker and overlapping-sound track separation', 'millisecond timestamps and multitrack annotation markers']" ;
-    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
-    cc:attribute_modality "audio/video asynchronous tagging" ;
-    cc:attribute_model_id "qwen-audio-3.1-captioner" ;
-    cc:attribute_region "China (Beijing)" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://help.aliyun.com/en/model-studio/audio-tagging",
-        "https://help.aliyun.com/en/model-studio/qwen-audio-asr-captioner-http-api",
-        "https://help.aliyun.com/zh/model-studio/audio-tagging",
-        "https://help.aliyun.com/zh/model-studio/newly-released-models" .
-
-cc:model_qwen_decision_hosted a cc:ModelService ;
-    rdfs:label "Model Studio Hosted Decision Model (decision-model, System One API)" ;
-    rdfs:comment "阿里云百炼 Model Studio 托管的决策模型 decision-model（预览版 decision-model-preview 另有下线安排）。通过 System One 协议 POST /compatible-mode/v1/systemone 调用，一次前向返回分类（choice）、是非判断（noul）与评分（score）及其概率分布和置信度，不生成自然语言文本；输入为工单文本、对话或结构化 state，正式版支持单张/多张图像输入。面向工单分流、内容审核、智能体路由与结果校验等高频结构化决策场景。属商业托管 API 服务，与开放权重决策模型分开建模。" ;
-    cc:attribute_context_tokens "268288" ;
-    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
-    cc:attribute_deployment_boundary "Hosted Model Studio / DashScope inference, API keys, permissions and billing are separate cloud service terms from any open-weight decision checkpoint license." ;
-    cc:attribute_modalities "['text', 'image']" ;
-    cc:attribute_model_id "decision-model" ;
-    cc:attribute_protocol "System One (POST /compatible-mode/v1/systemone)" ;
-    cc:attribute_question_types "['choice', 'noul', 'score']" ;
-    cc:attribute_region "China (Beijing)" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_exposes_surface "决策模型经由百炼托管 API 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准" ;
-    cc:rel_exposes_surface cc:api_dashscope_native_http ;
-    cc:source "https://help.aliyun.com/en/model-studio/decision-model-api",
-        "https://help.aliyun.com/zh/model-studio/decision-model",
-        "https://help.aliyun.com/zh/model-studio/decision-model-api",
-        "https://help.aliyun.com/zh/model-studio/newly-released-models" .
-
 cc:model_qwen_deep_research a cc:ModelService ;
     rdfs:label "Qwen-Deep-Research Hosted Research Model (Model Studio / DashScope)" ;
     rdfs:comment "Model Studio / DashScope 托管的 Qwen-Deep-Research 闭源研究模型：先澄清研究方向，再完成规划、多轮网页检索与结构化报告生成；主线版本持续更新，2025-12-15 快照版额外支持 MCP 工具调用。官方文档标注其仅面向中国大陆（北京）区域、当前仅支持 DashScope SDK 调用，不支持 Java DashScope SDK 或 OpenAI 兼容 API；本条目只建模托管商业 API 服务，不等同于 Qwen 开源权重模型或开源许可证。" ;
@@ -53391,53 +53105,6 @@ cc:model_qwen_deep_research a cc:ModelService ;
     cc:note_exposes_surface "研究调用经 DashScope 原生文本生成 HTTP 端点发起；官方文档说明该模型不支持 OpenAI 兼容 API。" ;
     cc:rel_exposes_surface cc:api_dashscope_native_http ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-deep-research" .
-
-cc:model_qwen_mt_flash_hosted a cc:ModelService ;
-    rdfs:label "Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash)" ;
-    rdfs:comment "Model Studio / DashScope 托管的 qwen-mt-flash 通用翻译模型，基于 Qwen3 架构，在翻译质量、速度与成本之间取平衡，支持 92 种语言与增量流式输出；提供术语干预、格式保留与领域适配；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本，最大输入/输出各 8,192 tokens。属商业托管 API 服务。" ;
-    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
-    cc:attribute_languages "92" ;
-    cc:attribute_max_input_tokens "8192" ;
-    cc:attribute_max_output_tokens "8192" ;
-    cc:attribute_modality "text-to-text translation" ;
-    cc:attribute_model_id "qwen-mt-flash" ;
-    cc:attribute_region "international" ;
-    cc:attribute_streaming "True" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://help.aliyun.com/en/model-studio/machine-translation",
-        "https://help.aliyun.com/en/model-studio/qwen-mt-flash",
-        "https://help.aliyun.com/zh/model-studio/qwen-mt-api" .
-
-cc:model_qwen_mt_lite_hosted a cc:ModelService ;
-    rdfs:label "Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite)" ;
-    rdfs:comment "Model Studio / DashScope 托管的 qwen-mt-lite 低延迟翻译模型，面向实时聊天、直播评论翻译等简单延迟敏感场景；覆盖 32 种语言，支持术语干预、格式保留与领域翻译，提供增量流式输出；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本。属商业托管 API 服务。" ;
-    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
-    cc:attribute_languages "32" ;
-    cc:attribute_modality "text-to-text translation" ;
-    cc:attribute_model_id "qwen-mt-lite" ;
-    cc:attribute_region "international" ;
-    cc:attribute_streaming "True" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://help.aliyun.com/en/model-studio/machine-translation",
-        "https://help.aliyun.com/en/model-studio/qwen-mt-lite",
-        "https://help.aliyun.com/zh/model-studio/qwen-mt-api" .
-
-cc:model_qwen_mt_plus_hosted a cc:ModelService ;
-    rdfs:label "Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus)" ;
-    rdfs:comment "Model Studio / DashScope 托管的 qwen-mt-plus 旗舰翻译模型，基于 Qwen3 架构升级，支持 92 种语言的文本到文本翻译；面向专业领域、正式文书、论文与技术报告等高翻译质量场景，提供上下文理解、术语控制与格式保留；不支持 Function Calling、结构化输出、联网检索、增量流式之外的批量推理与微调。输入/输出均为文本，上下文窗口 16,384 tokens。属商业托管 API 服务。" ;
-    cc:attribute_context_window_tokens "16384" ;
-    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
-    cc:attribute_languages "92" ;
-    cc:attribute_max_input_tokens "8192" ;
-    cc:attribute_max_output_tokens "8192" ;
-    cc:attribute_modality "text-to-text translation" ;
-    cc:attribute_model_id "qwen-mt-plus" ;
-    cc:attribute_region "international" ;
-    cc:attribute_streaming "False" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:source "https://help.aliyun.com/en/model-studio/machine-translation",
-        "https://help.aliyun.com/en/model-studio/qwen-mt-plus",
-        "https://help.aliyun.com/zh/model-studio/qwen-mt-api" .
 
 cc:perm_approval_save_scope a cc:PermissionMode ;
     rdfs:label "永久审批规则落盘位置与有效期" ;
@@ -53550,7 +53217,6 @@ cc:product_antigravity a cc:Product ;
         "Antigravity 产品暴露 /swarm 并行多代理编排能力。",
         "Antigravity 产品暴露 Citation Checker 文献技能。",
         "Antigravity 产品暴露 Dataset Curator 文献技能。",
-        "Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。",
         "Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。",
         "Antigravity 产品暴露 Paper Finder 文献技能。",
         "Antigravity 产品暴露 SSH 远程主机连接能力。",
@@ -53568,7 +53234,6 @@ cc:product_antigravity a cc:Product ;
         cc:boundary_antigravity_local_execution_policy ;
     cc:rel_exposes cc:cap_antigravity_automation,
         cc:cap_antigravity_boost,
-        cc:cap_antigravity_dynamic_workflow,
         cc:cap_antigravity_knowledge_work,
         cc:cap_antigravity_remote_agent,
         cc:cap_antigravity_shared_harness,
@@ -53900,21 +53565,6 @@ cc:repo_openai_gpt_oss a cc:RepositoryArtifact ;
     cc:licenseStatus "apache-2.0-verify-repository-license" ;
     cc:source "https://github.com/openai/gpt-oss",
         "https://openai.com/index/introducing-gpt-oss/" .
-
-cc:repo_openai_harmony a cc:RepositoryArtifact ;
-    rdfs:label "openai/harmony 官方 gpt-oss 响应格式渲染库仓库" ;
-    rdfs:comment "openai/harmony 是 gpt-oss 开放权重模型系列官方使用的 Harmony 响应格式渲染库，以 Rust crate 提供核心渲染能力并附带 Python 绑定；它负责把消息结构、推理通道、工具调用前导与结构化输出整理为模型可消费的 token 序列。格式设计对齐 OpenAI Responses API；当开发者在 vLLM、Ollama、llama.cpp 等开放推理栈之外自行构建 gpt-oss 推理方案时，需要使用该格式或等价模板。仓库源码与许可证以官方仓库 LICENSE 为准。" ;
-    cc:attribute_artifact_kind "model-response-format-renderer-repository" ;
-    cc:attribute_belongs_to "OpenAI official repositories" ;
-    cc:attribute_family "gpt-oss" ;
-    cc:attribute_language "Rust crate with Python bindings" ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "apache-2.0-verify-repository-license" ;
-    cc:source "https://cookbook.openai.com/article/harmony",
-        "https://github.com/openai/harmony",
-        "https://raw.githubusercontent.com/openai/harmony/main/LICENSE",
-        "https://raw.githubusercontent.com/openai/harmony/main/README.md" .
 
 cc:repo_piccolo_github a cc:RepositoryArtifact ;
     rdfs:label "agentscope-ai/Piccolo Official GitHub Repository" ;
@@ -54612,13 +54262,6 @@ cc:ci_review_levels a cc:Capability ;
     cc:rel_integrates_with cc:ci_code_review_service ;
     cc:source "https://code.claude.com/docs/en/code-review" .
 
-cc:cli_advisor a cc:Capability ;
-    rdfs:label "--advisor 服务端 advisor 工具模型指定" ;
-    rdfs:comment "会话启用服务端 advisor 工具并指定模型别名 fable/opus/sonnet 或完整 ID；优先级高于 advisorModel 设置；fable 需 Fable 访问权限" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_service_claude .
-
 cc:cli_cmd_auth_logout a cc:Capability ;
     rdfs:label "claude auth logout 登出命令" ;
     rdfs:comment "从当前 Anthropic 账户登出；与 auth status 同属认证命令族" ;
@@ -55001,6 +54644,18 @@ cc:doc_mcp_server_disable_toggle_panel a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:setting_project_mcp_servers_disabled ;
     cc:rel_integrates_with cc:mcp_status_disabled ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
+    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
+    cc:attribute_max_redirects "5" ;
+    cc:attribute_method "fetch" ;
+    cc:attribute_namespace "$.http" ;
+    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
     rdfs:label "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook" ;
@@ -56416,20 +56071,6 @@ cc:doc_mod_api_command_register a cc:Capability ;
     cc:rel_exposes cc:mods_api_command_tool_registration ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
-    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
-    cc:attribute_max_redirects "5" ;
-    cc:attribute_method "fetch" ;
-    cc:attribute_namespace "$.http" ;
-    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "",
-        "namespace exposes the fetch method" ;
-    cc:rel_exposes cc:doc_mod_api_http_fetch,
-        cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_model_complete_fork a cc:Capability ;
     rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
     rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
@@ -57507,6 +57148,18 @@ cc:tool_skill_exec a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
+cc:bg_subagent a cc:Capability ;
+    rdfs:label "Background subagent 后台子代理" ;
+    rdfs:comment "在主会话继续工作时并发执行的子代理；使用较小内置工具集，完成后把结果返回主对话。" ;
+    cc:attribute_context_isolation "own subagent context" ;
+    cc:attribute_related_docs "foreground subagents, fork mode" ;
+    cc:attribute_runtime "concurrent" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:fork_mode,
+        cc:fork_worktree ;
+    cc:source "https://code.claude.com/docs/en/subagents" .
+
 cc:ci_action_params a cc:CIIntegration ;
     rdfs:label "Action 常用输入参数集" ;
     rdfs:comment "prompt、claude_args、anthropic_api_key、claude_code_oauth_token、github_token、plugin_marketplaces、plugins、settings、trigger_phrase、use_bedrock/use_vertex/use_foundry" ;
@@ -57550,6 +57203,18 @@ cc:doc_mod_api_store_namespace a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_tool_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）" ;
+    rdfs:comment "官方 Mods reference 方法表中的 `$.tool` 命名空间：方法 register、call、check、list，供 Mod 声明自有工具或与既有工具检查结果交互。仅记录公开方法分组。" ;
+    cc:attribute_concept "mod_api_namespace" ;
+    cc:attribute_methods "['register', 'call', 'check', 'list']" ;
+    cc:attribute_namespace "$.tool" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_vcs_namespace a cc:Capability ;
     rdfs:label "Mods API `$.vcs`：版本控制工作副本命名空间（detect/diff/isolate/list/status/release；实验性，可能变更）" ;
@@ -57773,18 +57438,6 @@ cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
     cc:source "https://help.aliyun.com/zh/model-studio/qwen-audio-live",
         "https://www.alibabacloud.com/help/en/model-studio/audio-realtime-websocket-access",
         "https://www.alibabacloud.com/help/en/model-studio/fun-audiochat-realtime-websocket-api" .
-
-cc:bg_subagent a cc:Capability ;
-    rdfs:label "Background subagent 后台子代理" ;
-    rdfs:comment "在主会话继续工作时并发执行的子代理；使用较小内置工具集，完成后把结果返回主对话。" ;
-    cc:attribute_context_isolation "own subagent context" ;
-    cc:attribute_related_docs "foreground subagents, fork mode" ;
-    cc:attribute_runtime "concurrent" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:fork_mode,
-        cc:fork_worktree ;
-    cc:source "https://code.claude.com/docs/en/subagents" .
 
 cc:bp_code_review_subagent a cc:Capability ;
     rdfs:label "/code-review 独立子代理评审（未见对话历史）" ;
@@ -58237,18 +57890,6 @@ cc:doc_mod_api_prompt_namespace a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_api_tool_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）" ;
-    rdfs:comment "官方 Mods reference 方法表中的 `$.tool` 命名空间：方法 register、call、check、list，供 Mod 声明自有工具或与既有工具检查结果交互。仅记录公开方法分组。" ;
-    cc:attribute_concept "mod_api_namespace" ;
-    cc:attribute_methods "['register', 'call', 'check', 'list']" ;
-    cc:attribute_namespace "$.tool" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_sandbox_mask_credentials a cc:SecurityBoundary ;
     rdfs:label "Sandbox credential masking: sentinel placeholder, TLS termination, inject hosts and trusted settings scope" ;
     rdfs:comment "Official sandboxing docs: mask entries expose a per-session sentinel to the command; the sandbox proxy substitutes the real credential on approved outbound requests. Masking requires TLS termination, an allowed destination/injectHosts, and trusted user/managed/--settings scope; deny takes precedence over mask, and file masking behavior differs on macOS versus Linux/WSL2." ;
@@ -58283,14 +57924,12 @@ cc:model_qwen_audio_family a cc:ModelService ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_exposes_surface "Qwen-Audio speech family exposes the Realtime WebSocket API surface" ;
     cc:note_integrates_with "Model Studio / DashScope hosted official documentation, round440",
-        "Model Studio / DashScope hosted official documentation, round453",
-        "托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系" ;
+        "Model Studio / DashScope hosted official documentation, round453" ;
     cc:rel_exposes_surface cc:api_qwen_audio_realtime_websocket ;
     cc:rel_integrates_with cc:model_qwen_audio_30_asr_flash_hosted,
         cc:model_qwen_audio_30_realtime_plus_hosted,
         cc:model_qwen_audio_30_tts_plus_hosted,
         cc:model_qwen_audio_31_asr_flash_hosted,
-        cc:model_qwen_audio_31_captioner_hosted,
         cc:model_qwen_audio_31_live_hosted,
         cc:model_qwen_audio_31_realtime_plus_hosted,
         cc:model_qwen_audio_31_tts_plus_hosted ;
@@ -58439,7 +58078,6 @@ cc:model_qwen_series a cc:ModelService ;
         "Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。",
         "全模态模型接入百炼模型服务体系",
         "向量/重排序服务支撑百炼模型应用的检索与 RAG",
-        "托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系",
         "托管模型接入 DashScope / Model Studio Qwen 模型服务通道。",
         "语音模型家族接入百炼模型服务体系" ;
     cc:note_serves_backend_for "Qwen 模型服务作为 Qwen Code CLI 的后端模型" ;
@@ -58475,14 +58113,10 @@ cc:model_qwen_series a cc:ModelService ;
         cc:model_qwen_audio_31_realtime_plus_hosted,
         cc:model_qwen_audio_31_tts_plus_hosted,
         cc:model_qwen_audio_family,
-        cc:model_qwen_decision_hosted,
         cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_30_pro_hosted,
         cc:model_qwen_image_family,
-        cc:model_qwen_mt_flash_hosted,
-        cc:model_qwen_mt_lite_hosted,
-        cc:model_qwen_mt_plus_hosted,
         cc:model_qwen_omni_family,
         cc:model_qwen_vl_family,
         cc:model_qwq32b_open_weights ;
@@ -58580,6 +58214,20 @@ cc:doc_mod_api_model_background_session_messages a cc:Capability ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/api.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
+cc:doc_mod_api_ui_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）" ;
+    rdfs:comment "官方 Mods reference 方法表中的 `$.ui` 命名空间：面板、布局、反馈与输入交互方法；view 需 v2.1.300+，place 需 v2.1.314+。仅记录公开方法分组与版本边界。" ;
+    cc:attribute_concept "mod_api_namespace" ;
+    cc:attribute_methods "['resolve', 'invalidate', 'open', 'close', 'panes', 'place', 'focus', 'scroll', 'toast', 'notify', 'status', 'log', 'notice', 'ask', 'copy', 'selection', 'blit', 'view']" ;
+    cc:attribute_namespace "$.ui" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:attribute_place_min_version "2.1.314" ;
+    cc:attribute_view_min_version "2.1.300" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
     rdfs:label "Todo lifecycle states and structured progress-change observation" ;
@@ -59103,20 +58751,6 @@ cc:doc_cache_invalidate_compaction a cc:Capability ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/prompt-caching" .
 
-cc:doc_mod_api_ui_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）" ;
-    rdfs:comment "官方 Mods reference 方法表中的 `$.ui` 命名空间：面板、布局、反馈与输入交互方法；view 需 v2.1.300+，place 需 v2.1.314+。仅记录公开方法分组与版本边界。" ;
-    cc:attribute_concept "mod_api_namespace" ;
-    cc:attribute_methods "['resolve', 'invalidate', 'open', 'close', 'panes', 'place', 'focus', 'scroll', 'toast', 'notify', 'status', 'log', 'notice', 'ask', 'copy', 'selection', 'blit', 'view']" ;
-    cc:attribute_namespace "$.ui" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:attribute_place_min_version "2.1.314" ;
-    cc:attribute_view_min_version "2.1.300" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs reference; mounted to existing Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_sdk_sessions_page a cc:AgentSDK ;
     rdfs:label "Agent SDK sessions: continue, resume, fork, session ID capture and cross-host continuity" ;
     rdfs:comment "Official SDK sessions documentation covers choosing between continue, resume and fork, automatic session management for Python ClaudeSDKClient and TypeScript continue mode, session options with query(), captured session ID, resume by ID, fork to explore alternatives and resume across hosts. The entry records these public continuity paths; transcript storage details and external adapter internals are handled by separate session-storage entries." ;
@@ -59359,6 +58993,17 @@ cc:mem_auto_memory a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mod_render_site_interface_layout a cc:Capability ;
+    rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
+    rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
+    cc:attribute_area "mod-render-site-interface-layout" ;
+    cc:attribute_render_event "ui.render" ;
+    cc:attribute_render_sites "['pane', 'band above prompt', 'spinner', 'toast', 'log line']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
     rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
@@ -59398,6 +59043,22 @@ cc:Vendor a owl:Class ;
         cc:vendor_xai,
         cc:vendor_zhipu .
 
+cc:api_dashscope_native_http a cc:APISurface ;
+    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
+    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
+    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
+    cc:attribute_endpoint_family "DashScope native HTTP" ;
+    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
+    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
+    cc:attribute_transport "HTTPS REST" ;
+    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family,
+        cc:model_qwen_vl_family ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
+
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
     rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
@@ -59436,22 +59097,6 @@ cc:CodingAgent a owl:Class ;
         cc:product_openai_codex,
         cc:product_qwen_code_cli .
 
-cc:api_dashscope_native_http a cc:APISurface ;
-    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
-    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
-    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
-    cc:attribute_endpoint_family "DashScope native HTTP" ;
-    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
-    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
-    cc:attribute_transport "HTTPS REST" ;
-    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_qwen_audio_family,
-        cc:model_qwen_vl_family ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
-        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
-        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
-
 cc:cli_cmd_gateway a cc:Capability ;
     rdfs:label "claude gateway 自托管 Claude apps 网关服务" ;
     rdfs:comment "启动自托管网关服务器，供管理员在 Bedrock/Vertex/Foundry 前部署 SSO 与策略；需 --config 指定 gateway.yaml" ;
@@ -59486,6 +59131,15 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
+cc:hook_session_start a cc:HookEvent ;
+    rdfs:label "SessionStart / Setup" ;
+    rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:entry_2_1_332_session_title ;
+    cc:rel_integrates_with cc:session_transcript .
+
 cc:ClientSDK a owl:Class ;
     rdfs:label "客户端 SDK" ;
     cc:rel_instance_of cc:client_sdk_dashscope_csharp,
@@ -59513,15 +59167,6 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
 
-cc:hook_session_start a cc:HookEvent ;
-    rdfs:label "SessionStart / Setup" ;
-    rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:entry_2_1_332_session_title ;
-    cc:rel_integrates_with cc:session_transcript .
-
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
     rdfs:comment "同名键取最高层级设置；列表类规则跨层级合并而非整体覆盖；环境变量与设置键按成对规则判定" ;
@@ -59545,17 +59190,6 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:mod_render_site_interface_layout a cc:Capability ;
-    rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
-    rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
-    cc:attribute_area "mod-render-site-interface-layout" ;
-    cc:attribute_render_event "ui.render" ;
-    cc:attribute_render_sites "['pane', 'band above prompt', 'spinner', 'toast', 'log line']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
 
 cc:cap_mcp_tools a cc:Capability ;
     rdfs:label "MCP 外部工具与上下文接入" ;
@@ -60270,6 +59904,36 @@ cc:cap_subagents a cc:Capability ;
         cc:env_subagent_max_spawn_depth,
         cc:managed_subagent .
 
+cc:feat_mods a cc:Capability ;
+    rdfs:label "Claude Mods 插件深度行为修改机制" ;
+    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "",
+        "Mods reference: theme backdrop API exposed by Mods feature" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
+        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
+        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
+        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
+        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
+        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
+    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
+        cc:doc_mod_api_model_background_session_messages,
+        cc:doc_mod_api_theme_namespace,
+        cc:doc_mod_test_stub_fake_session_policy_test,
+        cc:doc_mod_ui_layout_text_markdown_code_box_input,
+        cc:doc_mods_overview_capabilities,
+        cc:doc_project_thread_instruction_context_overview_status ;
+    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
+        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
+        cc:doc_mod_events_hook_next_retry_answer,
+        cc:doc_mod_reference_files_hook_function_events_elements,
+        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
+        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
+        cc:doc_prompt_library_related_workflows_practices_external_blog,
+        cc:plugin_bundle .
+
 cc:session_resume a cc:Session ;
     rdfs:label "会话恢复 Resume/Continue" ;
     rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
@@ -60456,36 +60120,6 @@ cc:model_service_claude a cc:ModelService ;
     cc:rel_constrained_by cc:fix_streaming_failure_retry_shares_budget_not_fresh ;
     cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
     cc:source "https://www.anthropic.com/claude-code" .
-
-cc:feat_mods a cc:Capability ;
-    rdfs:label "Claude Mods 插件深度行为修改机制" ;
-    rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "",
-        "Mods reference: theme backdrop API exposed by Mods feature" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_gateway_subscription_separate_configuration_boundary,
-        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
-        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
-        cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
-        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
-        cc:doc_share_session_recipient_content_credential_redaction_boundary ;
-    cc:rel_exposes cc:doc_large_codebase_layered_claude_md_scope_skills_worktrees,
-        cc:doc_mod_api_model_background_session_messages,
-        cc:doc_mod_api_theme_namespace,
-        cc:doc_mod_test_stub_fake_session_policy_test,
-        cc:doc_mod_ui_layout_text_markdown_code_box_input,
-        cc:doc_mods_overview_capabilities,
-        cc:doc_project_thread_instruction_context_overview_status ;
-    cc:rel_integrates_with cc:doc_devcontainer_auth_settings_policy_network_egress_permission,
-        cc:doc_marketplace_host_private_access_company_rollout_size_limits,
-        cc:doc_mod_events_hook_next_retry_answer,
-        cc:doc_mod_reference_files_hook_function_events_elements,
-        cc:doc_plugin_loading_stage_origin_enabled_disk_version_conflict,
-        cc:doc_plugin_manifest_userconfig_channels_env_root_variable,
-        cc:doc_prompt_library_related_workflows_practices_external_blog,
-        cc:plugin_bundle .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "权限模式" ;
@@ -61185,7 +60819,6 @@ cc:RepositoryArtifact a owl:Class ;
         cc:repo_openai_gpt_oss,
         cc:repo_openai_guardrails_js,
         cc:repo_openai_guardrails_python,
-        cc:repo_openai_harmony,
         cc:repo_openai_java,
         cc:repo_openai_mcp_extensions,
         cc:repo_openai_mcp_tunnel_client,
@@ -61646,19 +61279,14 @@ cc:ModelService a owl:Class ;
         cc:model_qwen_audio_30_realtime_plus_hosted,
         cc:model_qwen_audio_30_tts_plus_hosted,
         cc:model_qwen_audio_31_asr_flash_hosted,
-        cc:model_qwen_audio_31_captioner_hosted,
         cc:model_qwen_audio_31_live_hosted,
         cc:model_qwen_audio_31_realtime_plus_hosted,
         cc:model_qwen_audio_31_tts_plus_hosted,
         cc:model_qwen_audio_family,
-        cc:model_qwen_decision_hosted,
         cc:model_qwen_deep_research,
         cc:model_qwen_embedding_family,
         cc:model_qwen_image_30_pro_hosted,
         cc:model_qwen_image_family,
-        cc:model_qwen_mt_flash_hosted,
-        cc:model_qwen_mt_lite_hosted,
-        cc:model_qwen_mt_plus_hosted,
         cc:model_qwen_omni_family,
         cc:model_qwen_series,
         cc:model_qwen_vl_family,
@@ -61708,7 +61336,6 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_event_plugin_register,
         cc:doc_mod_event_prompt_attachment,
         cc:doc_mod_event_prompt_autocomplete,
-        cc:doc_mod_event_prompt_autocomplete_token,
         cc:doc_mod_event_prompt_context,
         cc:doc_mod_event_prompt_edit,
         cc:doc_mod_event_prompt_mention,
@@ -61718,7 +61345,6 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_event_session_compact,
         cc:doc_mod_event_session_detach,
         cc:doc_mod_event_session_end,
-        cc:doc_mod_event_session_end_reason,
         cc:doc_mod_event_session_load,
         cc:doc_mod_event_session_measure,
         cc:doc_mod_event_session_receive,
@@ -61731,21 +61357,13 @@ cc:HookEvent a owl:Class ;
         cc:doc_mod_event_telemetry_log,
         cc:doc_mod_event_telemetry_mark,
         cc:doc_mod_event_turn_complete,
-        cc:doc_mod_event_turn_complete_result_fields,
         cc:doc_mod_event_turn_start,
-        cc:doc_mod_event_turn_start_turn_id,
         cc:doc_mod_event_turn_step,
-        cc:doc_mod_event_ui_close,
         cc:doc_mod_event_ui_fault,
-        cc:doc_mod_event_ui_focus,
-        cc:doc_mod_event_ui_input,
         cc:doc_mod_event_ui_key,
         cc:doc_mod_event_ui_message,
         cc:doc_mod_event_ui_pointer,
-        cc:doc_mod_event_ui_press,
-        cc:doc_mod_event_ui_render,
         cc:doc_mod_event_ui_resolve,
-        cc:doc_mod_event_ui_scroll,
         cc:doc_mod_event_ui_select,
         cc:doc_mod_events_hook_next_retry_answer,
         cc:doc_mod_guard_filtered_prompt_skill_session_hooks,
@@ -62160,6 +61778,348 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_structured_output,
         cc:sdk_todos_track .
 
+cc:Tool a owl:Class ;
+    rdfs:label "工具" ;
+    cc:rel_instance_of cc:bp_btw_command,
+        cc:bp_context_all,
+        cc:bp_init_command,
+        cc:built_in_gh_api_cloud_session,
+        cc:cap_artifact_watch_idle_deadline_3_5h,
+        cc:cap_openai_function_tools,
+        cc:change_artifact_publish_refuse_network_share_unmapped,
+        cc:cli_cmd_subtask_forked_subagent,
+        cc:cli_flag_advisor,
+        cc:disable_web_fetch_env,
+        cc:doc_agent_view_respawn_restart_saved_conversation,
+        cc:doc_agent_view_shell_id_logs_stop_commands,
+        cc:doc_artifact_comment_threads,
+        cc:doc_artifact_declared_file_download,
+        cc:doc_artifact_mcp_connector_live_data,
+        cc:doc_artifact_private_interactive_web_page,
+        cc:doc_artifact_republish_same_url_session_update,
+        cc:doc_artifact_static_page_no_backend_viewer_auth_boundary,
+        cc:doc_ask_user_question_multiple_choice_or_free_text,
+        cc:doc_ask_user_question_timeout,
+        cc:doc_bash_command_runs_in_separate_process,
+        cc:doc_channel_two_way_reply_tool_capability,
+        cc:doc_cli_plugin_validate,
+        cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
+        cc:doc_computer_use_screen_operation_flow,
+        cc:doc_custom_tool_image_block_inline_base64,
+        cc:doc_custom_tool_multi_tool_server_array,
+        cc:doc_desktop_session_finish_notification_scope,
+        cc:doc_env_file_read_max_output_tokens,
+        cc:doc_env_glob_hidden_dotfiles,
+        cc:doc_env_glob_timeout_seconds,
+        cc:doc_error_image_size_dimension_limits,
+        cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
+        cc:doc_feedback_draft_queue_capacity_retention_transcript,
+        cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
+        cc:doc_jetbrains_file_reference_keyboard_shortcut,
+        cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
+        cc:doc_mcp_get_server_details_command,
+        cc:doc_mcp_list_configured_servers_command,
+        cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
+        cc:doc_plugin_init_scaffold_command,
+        cc:doc_powershell_benign_exit_code_result_semantics,
+        cc:doc_powershell_tool_enable_environment,
+        cc:doc_read_large_file_paging_size_boundary,
+        cc:doc_sdk_custom_tool_annotation_and_access_policy,
+        cc:doc_sdk_custom_tool_audio_block_sdk_difference,
+        cc:doc_sdk_custom_tool_content_block_types,
+        cc:doc_sdk_custom_tool_definition_four_parts,
+        cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name,
+        cc:doc_sdk_custom_tool_resource_block,
+        cc:doc_sdk_custom_tool_structured_content,
+        cc:doc_sdk_custom_tool_structuredcontent_optional,
+        cc:doc_sdk_structured_output_tool_call_stream_contract,
+        cc:doc_sdk_todo_active_form_progress_label,
+        cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:doc_sdk_todo_stream_create_update_watch,
+        cc:doc_sdk_todo_tool_use_result_created_task_id,
+        cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
+        cc:doc_sdk_websearch_allowed_tool_option,
+        cc:doc_ship_watch_bot_comment_argument,
+        cc:doc_todo_creation_conditions_for_multistep_work,
+        cc:doc_tool_bash_separate_process_boundary,
+        cc:doc_tool_edit_match_uniqueness_rule,
+        cc:doc_tool_glob_sort_cap_null_byte_rule,
+        cc:doc_tool_grep_count_total_covers_all_matches,
+        cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
+        cc:doc_tool_monitor_watch_deadline_boundary,
+        cc:doc_tool_notebook_replace_cell_clears_outputs,
+        cc:doc_tool_read_image_and_notebook_size_limits,
+        cc:doc_tool_send_feedback_draft_conditions,
+        cc:doc_tool_websocket_watch_source,
+        cc:doc_tool_write_read_before_write_model_split,
+        cc:doc_tracking_monitor_taskcreate_taskupdate_stream_blocks,
+        cc:doc_tracking_task_tools_model_default_availability,
+        cc:doc_web_fetch_page_character_limits,
+        cc:doc_websearch_backend_returns_titles_urls_not_pages,
+        cc:doc_websearch_session_cap_and_refill,
+        cc:doc_write_full_content_no_append_or_merge,
+        cc:entry_2_1_212_powershell_51_utf16le_file_output,
+        cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
+        cc:entry_2_1_307_websearch_budget_exhausted_no_browser_or_computer_use,
+        cc:entry_2_1_310_monitor_plugin_monitors_bedrock_vertex_foundry,
+        cc:entry_2_1_323_artifact_docx_asset_upload,
+        cc:entry_2_1_329_mcp_octet_stream_attachment_bin_fix,
+        cc:entry_2_1_330_bash_slow_repo_large_ignored_folder_no_diff,
+        cc:entry_2_1_330_code_mode_builtin_chart_tool_failing,
+        cc:entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server,
+        cc:entry_2_1_330_linux_bash_slow_repo_ignored_folders_no_diff,
+        cc:entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting,
+        cc:entry_2_1_330_mcp_plugin_server_listing_grouping_builtin,
+        cc:entry_2_1_330_mcp_resources_connector_plugin_server_mention,
+        cc:entry_2_1_330_mcp_tool_input_schema_refused_session_growth,
+        cc:entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact,
+        cc:entry_2_1_330_notebook_bom_invalid_json_read_notebookedit,
+        cc:entry_2_1_330_read_page_range_two_page_spread_split,
+        cc:entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background,
+        cc:entry_2_1_330_vscode_advisor_calls_unsupported_content_type,
+        cc:entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link,
+        cc:entry_2_1_330_vscode_workflows_agent_map_view,
+        cc:entry_2_1_330_vscode_workflows_open_agent_map,
+        cc:entry_2_1_330_webfetch_session_freeze_empty_result,
+        cc:entry_2_1_330_windows_bash_slow_after_gitbash_start_no_custom,
+        cc:entry_2_1_331_artifact_list_web_pages_marked_docs_connector,
+        cc:entry_2_1_331_at_mention_line_range_attaches_whole_file,
+        cc:entry_2_1_331_at_mention_line_range_whole_file,
+        cc:entry_2_1_331_at_menu_no_files_found_large_workspace,
+        cc:entry_2_1_331_mcp_malformed_reply_local_websocket_hang,
+        cc:entry_2_1_331_mcp_malformed_reply_tool_call_hang_fix,
+        cc:entry_2_1_331_notebook_add_cell_to_chat,
+        cc:entry_2_1_331_notebook_null_or_error_output_read,
+        cc:entry_2_1_331_notebook_null_output_or_error_output_read,
+        cc:entry_2_1_331_push_notification_headless_first_minute_activity,
+        cc:entry_2_1_331_vscode_alt_k_line_range_sends_selected_lines,
+        cc:entry_2_1_331_vscode_notebook_add_cell_to_chat,
+        cc:entry_2_1_331_vscode_selected_lines_detached_after_tab_close,
+        cc:entry_2_1_331_windows_first_bash_speed_no_custom_shell,
+        cc:entry_2_1_332_at_mention_file_over_2000_lines_size_hint,
+        cc:entry_2_1_332_at_mention_long_unbroken_string_freeze,
+        cc:entry_2_1_332_at_mentioned_file_over_2000_lines_notice,
+        cc:entry_2_1_332_at_text_file_read_limit_size_notice,
+        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice,
+        cc:entry_2_1_332_bash_esc_file_diff_large_slow_repo,
+        cc:entry_2_1_332_bash_symlink_diff_unchanged_false_edit,
+        cc:entry_2_1_332_bash_symlink_unchanged_diff_editing,
+        cc:entry_2_1_332_cli_invalid_notebook_cell_type_save_refused,
+        cc:entry_2_1_332_code_mode_stopped_command_wait_minutes,
+        cc:entry_2_1_332_code_mode_tool_input_list_typed_array_boundary,
+        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description,
+        cc:entry_2_1_332_computer_use_esc_macos_popup,
+        cc:entry_2_1_332_esc_bash_file_diff_large_git_repo,
+        cc:entry_2_1_332_esc_bash_waiting_file_diff_large_git,
+        cc:entry_2_1_332_feedback_draft_not_now_layout,
+        cc:entry_2_1_332_feedback_draft_not_now_separate_rows,
+        cc:entry_2_1_332_feedback_draft_not_now_separate_rows_layout,
+        cc:entry_2_1_332_fixed_mcp_reconnect_all_and_mcp_disable_all_counting_a_built_in_server,
+        cc:entry_2_1_332_fixed_opentelemetry_reporting_a_failed_mcp_server_connection_event_at_,
+        cc:entry_2_1_332_grep_empty_match_eol_no_newline_multiline,
+        cc:entry_2_1_332_grep_o_empty_match_multiline_non_utf8_fixes,
+        cc:entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix,
+        cc:entry_2_1_332_grep_o_empty_match_nonutf8,
+        cc:entry_2_1_332_install_github_app_esc_back_workflow_tick,
+        cc:entry_2_1_332_listplugins_account_scope_description,
+        cc:entry_2_1_332_mcp_task_handle_id_1024_chars,
+        cc:entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply,
+        cc:entry_2_1_332_notebook_edit_cell_type_invalid_refused,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
+        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
+        cc:entry_2_1_332_read_named_pipe_20s_timeout,
+        cc:entry_2_1_332_remote_restart_mcp_session_id_persists,
+        cc:entry_2_1_332_self_hosted_runner_builtin_gh_api,
+        cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
+        cc:entry_2_1_332_task_id_reuse_completed_blocker,
+        cc:entry_2_1_332_task_id_reuse_deleted_revival_blocker_fix,
+        cc:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix,
+        cc:entry_2_1_332_task_ids_reused_deleted_tasks_returned,
+        cc:entry_2_1_332_web_search_allowed_blocked_domains_empty_duplicates,
+        cc:entry_2_1_332_web_search_domain_list_empty_duplicate,
+        cc:entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains,
+        cc:entry_2_1_332_web_search_empty_duplicate_domain_list,
+        cc:entry_2_1_332_webfetch_rate_limited_safety_check_no_retry_loop,
+        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error,
+        cc:entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix,
+        cc:env_cc_bash_no_login,
+        cc:feat_mcp_tool_result_images_persisted_file,
+        cc:feat_monitor_notification_output_exit_single,
+        cc:feat_vscode_on_demand_diagnostics,
+        cc:fix_artifact_design_system_file_list_retained,
+        cc:fix_artifact_org_design_system_missing,
+        cc:fix_artifact_publish_connector_unknown_tools,
+        cc:fix_artifact_publish_label_over_60_chars_shortened,
+        cc:fix_artifact_publish_retry_message_after_rate_limit,
+        cc:fix_artifacts_attached_after_resume_disappear,
+        cc:fix_artifacts_list_partial_load_retry,
+        cc:fix_at_mention_file_read_size_notice,
+        cc:fix_at_mentioned_text_file_over_read_limit,
+        cc:fix_atmentioned_extension_file_read_limit_size_hint,
+        cc:fix_background_session_watch_artifacts_republished_elsewhere,
+        cc:fix_background_subagent_lsp_tool_unavailable_with_plugin,
+        cc:fix_bash_profile_reload_only_when_plugin_bin_changed,
+        cc:fix_design_sync_renamed_uploaded_file_deletion,
+        cc:fix_edit_preview_multi_byte_location_mismatch,
+        cc:fix_feedback_bug_error_messages_excluded_prefill,
+        cc:fix_foreground_subagent_task_tracking_tools,
+        cc:fix_grep_empty_match_multiline_non_utf8,
+        cc:fix_grep_empty_match_multiline_utf8_boundary,
+        cc:fix_headless_mcp_refused_call_auth_state,
+        cc:fix_inter_session_message_undelivered_notice,
+        cc:fix_linux_clipboard_package_message,
+        cc:fix_lsp_dynamic_capability_timeout,
+        cc:fix_mcp_connector_protocol_version_reconnect,
+        cc:fix_mcp_list_changed_loop_cpu,
+        cc:fix_mcp_malformed_reply_hang_timeout,
+        cc:fix_mcp_protocol_version_double_or_stale_call,
+        cc:fix_mcp_task_handle_long_id_1024,
+        cc:fix_mcp_tool_org_blocked_warning_icon,
+        cc:fix_mcp_tool_search_bare_name,
+        cc:fix_notebook_attachment_cell_type_refused,
+        cc:fix_notebook_edit_cell_attachment_refused,
+        cc:fix_notebook_edit_cell_type_invalid_save,
+        cc:fix_notebook_null_output_traceback_read,
+        cc:fix_plugin_lsp_placeholder_values,
+        cc:fix_plugin_mcp_server_removed_on_reload_listing,
+        cc:fix_push_notification_headless_active_first_minute,
+        cc:fix_read_named_pipe_timeout_hang,
+        cc:fix_read_partial_view_token_notice,
+        cc:fix_remote_attachments_16_file_limit,
+        cc:fix_remote_file_upload_timeout_35s,
+        cc:fix_remote_oversize_image_scale_down,
+        cc:fix_tool_heartbeat_sdk_host_stalled_stream,
+        cc:fix_tool_input_large_list_typed_array_refused,
+        cc:fix_web_fetch_dotless_hostname_refusal_explained_curl,
+        cc:fix_workflow_resume_paused_code_mode_background_race,
+        cc:fix_workflow_subagent_stall_restart,
+        cc:flag_append_subagent_system_prompt_file,
+        cc:flag_debug,
+        cc:flag_disable_slash,
+        cc:flag_environment,
+        cc:flag_exclude_dynamic_prompt,
+        cc:flag_exec,
+        cc:flag_forward_subagent_text,
+        cc:flag_json_schema,
+        cc:flag_maintenance,
+        cc:flag_max_budget,
+        cc:flag_max_turns,
+        cc:flag_no_chrome,
+        cc:flag_permission_prompts,
+        cc:flag_plugin_dir,
+        cc:flag_plugin_url,
+        cc:flag_prompt_suggestions,
+        cc:improve_monitor_event_rows_printed_output_not_description,
+        cc:improve_send_now_subagent_command_background,
+        cc:improve_web_fetch_safety_check_rate_limit_no_retry_loop,
+        cc:improvement_artifact_publish_existing_update,
+        cc:improvement_glob_parallel_windows_many_cores,
+        cc:improvement_mcp_tool_search_description_whole,
+        cc:mcp_cmd_remove,
+        cc:mcp_reset_project_choices,
+        cc:mcp_wait_tool,
+        cc:perm_webfetch_rule_sandbox_domain_split,
+        cc:setting_input_needed_push_notification,
+        cc:setting_task_output_max_chars_removed,
+        cc:skill_injected_command_shell_selection,
+        cc:tool_adk_code_execution,
+        cc:tool_adk_function_tool,
+        cc:tool_adk_google_search,
+        cc:tool_adk_openapi_toolset,
+        cc:tool_adk_prebuilt_search_codeexec,
+        cc:tool_agent,
+        cc:tool_antigravity_browser_subagent,
+        cc:tool_artifact,
+        cc:tool_ask_user,
+        cc:tool_ask_user_question,
+        cc:tool_bash,
+        cc:tool_cron_create,
+        cc:tool_cron_delete,
+        cc:tool_cron_list,
+        cc:tool_cron_remote,
+        cc:tool_edit,
+        cc:tool_end_conversation,
+        cc:tool_enter_plan_mode,
+        cc:tool_enter_worktree,
+        cc:tool_exit_plan_mode,
+        cc:tool_exit_worktree,
+        cc:tool_exit_worktree_remove,
+        cc:tool_gemini_cli_tools_api,
+        cc:tool_gemini_code_execution,
+        cc:tool_gemini_computer_use,
+        cc:tool_gemini_file_search,
+        cc:tool_gemini_maps_grounding,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
+        cc:tool_gemini_search_grounding,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_url_context,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file,
+        cc:tool_glob,
+        cc:tool_grep,
+        cc:tool_list_agents,
+        cc:tool_list_mcp_resources,
+        cc:tool_list_plugins,
+        cc:tool_list_skills,
+        cc:tool_lsp,
+        cc:tool_lsp_navigation_actions,
+        cc:tool_mcp_wait,
+        cc:tool_monitor,
+        cc:tool_monitor_deadline,
+        cc:tool_monitor_websocket,
+        cc:tool_notebook_edit,
+        cc:tool_notebook_edit_cell_modes,
+        cc:tool_openai_agents_mcp,
+        cc:tool_openai_code_interpreter,
+        cc:tool_openai_computer_use,
+        cc:tool_openai_file_search,
+        cc:tool_openai_image_generation,
+        cc:tool_openai_mcp_tunnel_client,
+        cc:tool_openai_tool_search,
+        cc:tool_openai_web_search,
+        cc:tool_power_shell,
+        cc:tool_powershell,
+        cc:tool_propose_skills,
+        cc:tool_push_notification,
+        cc:tool_qwen_open_computer_use,
+        cc:tool_read,
+        cc:tool_read_mcp_resource,
+        cc:tool_remote_trigger,
+        cc:tool_repl,
+        cc:tool_report_findings,
+        cc:tool_schedule_wakeup,
+        cc:tool_search_plugins,
+        cc:tool_search_skills,
+        cc:tool_send_feedback,
+        cc:tool_send_message,
+        cc:tool_send_user_file,
+        cc:tool_share_onboarding,
+        cc:tool_skill_exec,
+        cc:tool_subagent_handback,
+        cc:tool_suggest_plugin,
+        cc:tool_suggest_plugin_install,
+        cc:tool_suggest_skills,
+        cc:tool_task,
+        cc:tool_task_create,
+        cc:tool_task_get,
+        cc:tool_task_list,
+        cc:tool_task_output,
+        cc:tool_task_output_removed,
+        cc:tool_task_stop,
+        cc:tool_task_update,
+        cc:tool_todo_write,
+        cc:tool_tool_search,
+        cc:tool_update_scheduled_task,
+        cc:tool_web_fetch,
+        cc:tool_web_fetch_content_negotiation_headers,
+        cc:tool_web_search,
+        cc:tool_web_search_domain_scope,
+        cc:tool_workflow,
+        cc:tool_write .
+
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "权限边界" ;
     cc:rel_instance_of cc:cap_fork_subagent_permission_mode_inherited,
@@ -62502,349 +62462,6 @@ cc:PermissionBoundary a owl:Class ;
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
-
-cc:Tool a owl:Class ;
-    rdfs:label "工具" ;
-    cc:rel_instance_of cc:bp_btw_command,
-        cc:bp_context_all,
-        cc:bp_init_command,
-        cc:built_in_gh_api_cloud_session,
-        cc:cap_artifact_watch_idle_deadline_3_5h,
-        cc:cap_openai_function_tools,
-        cc:change_artifact_publish_refuse_network_share_unmapped,
-        cc:cli_cmd_subtask_forked_subagent,
-        cc:cli_flag_advisor,
-        cc:cli_flag_init_only,
-        cc:disable_web_fetch_env,
-        cc:doc_agent_view_respawn_restart_saved_conversation,
-        cc:doc_agent_view_shell_id_logs_stop_commands,
-        cc:doc_artifact_comment_threads,
-        cc:doc_artifact_declared_file_download,
-        cc:doc_artifact_mcp_connector_live_data,
-        cc:doc_artifact_private_interactive_web_page,
-        cc:doc_artifact_republish_same_url_session_update,
-        cc:doc_artifact_static_page_no_backend_viewer_auth_boundary,
-        cc:doc_ask_user_question_multiple_choice_or_free_text,
-        cc:doc_ask_user_question_timeout,
-        cc:doc_bash_command_runs_in_separate_process,
-        cc:doc_channel_two_way_reply_tool_capability,
-        cc:doc_cli_plugin_validate,
-        cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
-        cc:doc_computer_use_screen_operation_flow,
-        cc:doc_custom_tool_image_block_inline_base64,
-        cc:doc_custom_tool_multi_tool_server_array,
-        cc:doc_desktop_session_finish_notification_scope,
-        cc:doc_env_file_read_max_output_tokens,
-        cc:doc_env_glob_hidden_dotfiles,
-        cc:doc_env_glob_timeout_seconds,
-        cc:doc_error_image_size_dimension_limits,
-        cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
-        cc:doc_feedback_draft_queue_capacity_retention_transcript,
-        cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
-        cc:doc_jetbrains_file_reference_keyboard_shortcut,
-        cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
-        cc:doc_mcp_get_server_details_command,
-        cc:doc_mcp_list_configured_servers_command,
-        cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
-        cc:doc_plugin_init_scaffold_command,
-        cc:doc_powershell_benign_exit_code_result_semantics,
-        cc:doc_powershell_tool_enable_environment,
-        cc:doc_read_large_file_paging_size_boundary,
-        cc:doc_sdk_custom_tool_annotation_and_access_policy,
-        cc:doc_sdk_custom_tool_audio_block_sdk_difference,
-        cc:doc_sdk_custom_tool_content_block_types,
-        cc:doc_sdk_custom_tool_definition_four_parts,
-        cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name,
-        cc:doc_sdk_custom_tool_resource_block,
-        cc:doc_sdk_custom_tool_structured_content,
-        cc:doc_sdk_custom_tool_structuredcontent_optional,
-        cc:doc_sdk_structured_output_tool_call_stream_contract,
-        cc:doc_sdk_todo_active_form_progress_label,
-        cc:doc_sdk_todo_lifecycle_and_progress_watch,
-        cc:doc_sdk_todo_stream_create_update_watch,
-        cc:doc_sdk_todo_tool_use_result_created_task_id,
-        cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
-        cc:doc_sdk_websearch_allowed_tool_option,
-        cc:doc_ship_watch_bot_comment_argument,
-        cc:doc_todo_creation_conditions_for_multistep_work,
-        cc:doc_tool_bash_separate_process_boundary,
-        cc:doc_tool_edit_match_uniqueness_rule,
-        cc:doc_tool_glob_sort_cap_null_byte_rule,
-        cc:doc_tool_grep_count_total_covers_all_matches,
-        cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
-        cc:doc_tool_monitor_watch_deadline_boundary,
-        cc:doc_tool_notebook_replace_cell_clears_outputs,
-        cc:doc_tool_read_image_and_notebook_size_limits,
-        cc:doc_tool_send_feedback_draft_conditions,
-        cc:doc_tool_websocket_watch_source,
-        cc:doc_tool_write_read_before_write_model_split,
-        cc:doc_tracking_monitor_taskcreate_taskupdate_stream_blocks,
-        cc:doc_tracking_task_tools_model_default_availability,
-        cc:doc_web_fetch_page_character_limits,
-        cc:doc_websearch_backend_returns_titles_urls_not_pages,
-        cc:doc_websearch_session_cap_and_refill,
-        cc:doc_write_full_content_no_append_or_merge,
-        cc:entry_2_1_212_powershell_51_utf16le_file_output,
-        cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
-        cc:entry_2_1_307_websearch_budget_exhausted_no_browser_or_computer_use,
-        cc:entry_2_1_310_monitor_plugin_monitors_bedrock_vertex_foundry,
-        cc:entry_2_1_323_artifact_docx_asset_upload,
-        cc:entry_2_1_329_mcp_octet_stream_attachment_bin_fix,
-        cc:entry_2_1_330_bash_slow_repo_large_ignored_folder_no_diff,
-        cc:entry_2_1_330_code_mode_builtin_chart_tool_failing,
-        cc:entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server,
-        cc:entry_2_1_330_linux_bash_slow_repo_ignored_folders_no_diff,
-        cc:entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting,
-        cc:entry_2_1_330_mcp_plugin_server_listing_grouping_builtin,
-        cc:entry_2_1_330_mcp_resources_connector_plugin_server_mention,
-        cc:entry_2_1_330_mcp_tool_input_schema_refused_session_growth,
-        cc:entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact,
-        cc:entry_2_1_330_notebook_bom_invalid_json_read_notebookedit,
-        cc:entry_2_1_330_read_page_range_two_page_spread_split,
-        cc:entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background,
-        cc:entry_2_1_330_vscode_advisor_calls_unsupported_content_type,
-        cc:entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link,
-        cc:entry_2_1_330_vscode_workflows_agent_map_view,
-        cc:entry_2_1_330_vscode_workflows_open_agent_map,
-        cc:entry_2_1_330_webfetch_session_freeze_empty_result,
-        cc:entry_2_1_330_windows_bash_slow_after_gitbash_start_no_custom,
-        cc:entry_2_1_331_artifact_list_web_pages_marked_docs_connector,
-        cc:entry_2_1_331_at_mention_line_range_attaches_whole_file,
-        cc:entry_2_1_331_at_mention_line_range_whole_file,
-        cc:entry_2_1_331_at_menu_no_files_found_large_workspace,
-        cc:entry_2_1_331_mcp_malformed_reply_local_websocket_hang,
-        cc:entry_2_1_331_mcp_malformed_reply_tool_call_hang_fix,
-        cc:entry_2_1_331_notebook_add_cell_to_chat,
-        cc:entry_2_1_331_notebook_null_or_error_output_read,
-        cc:entry_2_1_331_notebook_null_output_or_error_output_read,
-        cc:entry_2_1_331_push_notification_headless_first_minute_activity,
-        cc:entry_2_1_331_vscode_alt_k_line_range_sends_selected_lines,
-        cc:entry_2_1_331_vscode_notebook_add_cell_to_chat,
-        cc:entry_2_1_331_vscode_selected_lines_detached_after_tab_close,
-        cc:entry_2_1_331_windows_first_bash_speed_no_custom_shell,
-        cc:entry_2_1_332_at_mention_file_over_2000_lines_size_hint,
-        cc:entry_2_1_332_at_mention_long_unbroken_string_freeze,
-        cc:entry_2_1_332_at_mentioned_file_over_2000_lines_notice,
-        cc:entry_2_1_332_at_text_file_read_limit_size_notice,
-        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice,
-        cc:entry_2_1_332_bash_esc_file_diff_large_slow_repo,
-        cc:entry_2_1_332_bash_symlink_diff_unchanged_false_edit,
-        cc:entry_2_1_332_bash_symlink_unchanged_diff_editing,
-        cc:entry_2_1_332_cli_invalid_notebook_cell_type_save_refused,
-        cc:entry_2_1_332_code_mode_stopped_command_wait_minutes,
-        cc:entry_2_1_332_code_mode_tool_input_list_typed_array_boundary,
-        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description,
-        cc:entry_2_1_332_computer_use_esc_macos_popup,
-        cc:entry_2_1_332_esc_bash_file_diff_large_git_repo,
-        cc:entry_2_1_332_esc_bash_waiting_file_diff_large_git,
-        cc:entry_2_1_332_feedback_draft_not_now_layout,
-        cc:entry_2_1_332_feedback_draft_not_now_separate_rows,
-        cc:entry_2_1_332_feedback_draft_not_now_separate_rows_layout,
-        cc:entry_2_1_332_fixed_mcp_reconnect_all_and_mcp_disable_all_counting_a_built_in_server,
-        cc:entry_2_1_332_fixed_opentelemetry_reporting_a_failed_mcp_server_connection_event_at_,
-        cc:entry_2_1_332_grep_empty_match_eol_no_newline_multiline,
-        cc:entry_2_1_332_grep_o_empty_match_multiline_non_utf8_fixes,
-        cc:entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix,
-        cc:entry_2_1_332_grep_o_empty_match_nonutf8,
-        cc:entry_2_1_332_install_github_app_esc_back_workflow_tick,
-        cc:entry_2_1_332_listplugins_account_scope_description,
-        cc:entry_2_1_332_mcp_task_handle_id_1024_chars,
-        cc:entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply,
-        cc:entry_2_1_332_notebook_edit_cell_type_invalid_refused,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
-        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
-        cc:entry_2_1_332_read_named_pipe_20s_timeout,
-        cc:entry_2_1_332_remote_restart_mcp_session_id_persists,
-        cc:entry_2_1_332_self_hosted_runner_builtin_gh_api,
-        cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
-        cc:entry_2_1_332_task_id_reuse_completed_blocker,
-        cc:entry_2_1_332_task_id_reuse_deleted_revival_blocker_fix,
-        cc:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix,
-        cc:entry_2_1_332_task_ids_reused_deleted_tasks_returned,
-        cc:entry_2_1_332_web_search_allowed_blocked_domains_empty_duplicates,
-        cc:entry_2_1_332_web_search_domain_list_empty_duplicate,
-        cc:entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains,
-        cc:entry_2_1_332_web_search_empty_duplicate_domain_list,
-        cc:entry_2_1_332_webfetch_rate_limited_safety_check_no_retry_loop,
-        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error,
-        cc:entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix,
-        cc:env_cc_bash_no_login,
-        cc:feat_mcp_tool_result_images_persisted_file,
-        cc:feat_monitor_notification_output_exit_single,
-        cc:feat_vscode_on_demand_diagnostics,
-        cc:fix_artifact_design_system_file_list_retained,
-        cc:fix_artifact_org_design_system_missing,
-        cc:fix_artifact_publish_connector_unknown_tools,
-        cc:fix_artifact_publish_label_over_60_chars_shortened,
-        cc:fix_artifact_publish_retry_message_after_rate_limit,
-        cc:fix_artifacts_attached_after_resume_disappear,
-        cc:fix_artifacts_list_partial_load_retry,
-        cc:fix_at_mention_file_read_size_notice,
-        cc:fix_at_mentioned_text_file_over_read_limit,
-        cc:fix_atmentioned_extension_file_read_limit_size_hint,
-        cc:fix_background_session_watch_artifacts_republished_elsewhere,
-        cc:fix_background_subagent_lsp_tool_unavailable_with_plugin,
-        cc:fix_bash_profile_reload_only_when_plugin_bin_changed,
-        cc:fix_design_sync_renamed_uploaded_file_deletion,
-        cc:fix_edit_preview_multi_byte_location_mismatch,
-        cc:fix_feedback_bug_error_messages_excluded_prefill,
-        cc:fix_foreground_subagent_task_tracking_tools,
-        cc:fix_grep_empty_match_multiline_non_utf8,
-        cc:fix_grep_empty_match_multiline_utf8_boundary,
-        cc:fix_headless_mcp_refused_call_auth_state,
-        cc:fix_inter_session_message_undelivered_notice,
-        cc:fix_linux_clipboard_package_message,
-        cc:fix_lsp_dynamic_capability_timeout,
-        cc:fix_mcp_connector_protocol_version_reconnect,
-        cc:fix_mcp_list_changed_loop_cpu,
-        cc:fix_mcp_malformed_reply_hang_timeout,
-        cc:fix_mcp_protocol_version_double_or_stale_call,
-        cc:fix_mcp_task_handle_long_id_1024,
-        cc:fix_mcp_tool_org_blocked_warning_icon,
-        cc:fix_mcp_tool_search_bare_name,
-        cc:fix_notebook_attachment_cell_type_refused,
-        cc:fix_notebook_edit_cell_attachment_refused,
-        cc:fix_notebook_edit_cell_type_invalid_save,
-        cc:fix_notebook_null_output_traceback_read,
-        cc:fix_plugin_lsp_placeholder_values,
-        cc:fix_plugin_mcp_server_removed_on_reload_listing,
-        cc:fix_push_notification_headless_active_first_minute,
-        cc:fix_read_named_pipe_timeout_hang,
-        cc:fix_read_partial_view_token_notice,
-        cc:fix_remote_attachments_16_file_limit,
-        cc:fix_remote_file_upload_timeout_35s,
-        cc:fix_remote_oversize_image_scale_down,
-        cc:fix_tool_heartbeat_sdk_host_stalled_stream,
-        cc:fix_tool_input_large_list_typed_array_refused,
-        cc:fix_web_fetch_dotless_hostname_refusal_explained_curl,
-        cc:fix_workflow_resume_paused_code_mode_background_race,
-        cc:fix_workflow_subagent_stall_restart,
-        cc:flag_append_subagent_system_prompt_file,
-        cc:flag_debug,
-        cc:flag_disable_slash,
-        cc:flag_environment,
-        cc:flag_exclude_dynamic_prompt,
-        cc:flag_exec,
-        cc:flag_forward_subagent_text,
-        cc:flag_json_schema,
-        cc:flag_maintenance,
-        cc:flag_max_budget,
-        cc:flag_max_turns,
-        cc:flag_no_chrome,
-        cc:flag_permission_prompts,
-        cc:flag_plugin_dir,
-        cc:flag_plugin_url,
-        cc:flag_prompt_suggestions,
-        cc:improve_monitor_event_rows_printed_output_not_description,
-        cc:improve_send_now_subagent_command_background,
-        cc:improve_web_fetch_safety_check_rate_limit_no_retry_loop,
-        cc:improvement_artifact_publish_existing_update,
-        cc:improvement_glob_parallel_windows_many_cores,
-        cc:improvement_mcp_tool_search_description_whole,
-        cc:mcp_cmd_remove,
-        cc:mcp_reset_project_choices,
-        cc:mcp_wait_tool,
-        cc:perm_webfetch_rule_sandbox_domain_split,
-        cc:setting_input_needed_push_notification,
-        cc:setting_task_output_max_chars_removed,
-        cc:skill_injected_command_shell_selection,
-        cc:tool_adk_code_execution,
-        cc:tool_adk_function_tool,
-        cc:tool_adk_google_search,
-        cc:tool_adk_openapi_toolset,
-        cc:tool_adk_prebuilt_search_codeexec,
-        cc:tool_agent,
-        cc:tool_antigravity_browser_subagent,
-        cc:tool_artifact,
-        cc:tool_ask_user,
-        cc:tool_ask_user_question,
-        cc:tool_bash,
-        cc:tool_cron_create,
-        cc:tool_cron_delete,
-        cc:tool_cron_list,
-        cc:tool_cron_remote,
-        cc:tool_edit,
-        cc:tool_end_conversation,
-        cc:tool_enter_plan_mode,
-        cc:tool_enter_worktree,
-        cc:tool_exit_plan_mode,
-        cc:tool_exit_worktree,
-        cc:tool_exit_worktree_remove,
-        cc:tool_gemini_cli_tools_api,
-        cc:tool_gemini_code_execution,
-        cc:tool_gemini_computer_use,
-        cc:tool_gemini_file_search,
-        cc:tool_gemini_maps_grounding,
-        cc:tool_gemini_memory,
-        cc:tool_gemini_read_file,
-        cc:tool_gemini_read_many_files,
-        cc:tool_gemini_search_grounding,
-        cc:tool_gemini_shell,
-        cc:tool_gemini_url_context,
-        cc:tool_gemini_web_fetch,
-        cc:tool_gemini_web_search,
-        cc:tool_gemini_write_file,
-        cc:tool_glob,
-        cc:tool_grep,
-        cc:tool_list_agents,
-        cc:tool_list_mcp_resources,
-        cc:tool_list_plugins,
-        cc:tool_list_skills,
-        cc:tool_lsp,
-        cc:tool_lsp_navigation_actions,
-        cc:tool_mcp_wait,
-        cc:tool_monitor,
-        cc:tool_monitor_deadline,
-        cc:tool_monitor_websocket,
-        cc:tool_notebook_edit,
-        cc:tool_notebook_edit_cell_modes,
-        cc:tool_openai_agents_mcp,
-        cc:tool_openai_code_interpreter,
-        cc:tool_openai_computer_use,
-        cc:tool_openai_file_search,
-        cc:tool_openai_image_generation,
-        cc:tool_openai_mcp_tunnel_client,
-        cc:tool_openai_tool_search,
-        cc:tool_openai_web_search,
-        cc:tool_power_shell,
-        cc:tool_powershell,
-        cc:tool_propose_skills,
-        cc:tool_push_notification,
-        cc:tool_qwen_open_computer_use,
-        cc:tool_read,
-        cc:tool_read_mcp_resource,
-        cc:tool_remote_trigger,
-        cc:tool_repl,
-        cc:tool_report_findings,
-        cc:tool_schedule_wakeup,
-        cc:tool_search_plugins,
-        cc:tool_search_skills,
-        cc:tool_send_feedback,
-        cc:tool_send_message,
-        cc:tool_send_user_file,
-        cc:tool_share_onboarding,
-        cc:tool_skill_exec,
-        cc:tool_subagent_handback,
-        cc:tool_suggest_plugin,
-        cc:tool_suggest_plugin_install,
-        cc:tool_suggest_skills,
-        cc:tool_task,
-        cc:tool_task_create,
-        cc:tool_task_get,
-        cc:tool_task_list,
-        cc:tool_task_output,
-        cc:tool_task_output_removed,
-        cc:tool_task_stop,
-        cc:tool_task_update,
-        cc:tool_todo_write,
-        cc:tool_tool_search,
-        cc:tool_update_scheduled_task,
-        cc:tool_web_fetch,
-        cc:tool_web_fetch_content_negotiation_headers,
-        cc:tool_web_search,
-        cc:tool_web_search_domain_scope,
-        cc:tool_workflow,
-        cc:tool_write .
 
 cc:Session a owl:Class ;
     rdfs:label "会话" ;
@@ -63721,7 +63338,6 @@ cc:Capability a owl:Class ;
         cc:cap_agents_json_file_and_empty_prompt,
         cc:cap_antigravity_automation,
         cc:cap_antigravity_boost,
-        cc:cap_antigravity_dynamic_workflow,
         cc:cap_antigravity_knowledge_work,
         cc:cap_antigravity_remote_agent,
         cc:cap_antigravity_shared_harness,
@@ -64162,7 +63778,6 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_fs_rename,
         cc:doc_mod_api_fs_stat,
         cc:doc_mod_api_fs_write,
-        cc:doc_mod_api_http_fetch,
         cc:doc_mod_api_http_fetch_namespace,
         cc:doc_mod_api_http_stream,
         cc:doc_mod_api_mcp_call_method,
@@ -64290,7 +63905,6 @@ cc:Capability a owl:Class ;
         cc:doc_mod_site_above_prompt,
         cc:doc_mod_site_above_prompt_list,
         cc:doc_mod_site_agent_row,
-        cc:doc_mod_site_ask_user_question,
         cc:doc_mod_site_assistant_message,
         cc:doc_mod_site_beside_prompt,
         cc:doc_mod_site_command_output,
@@ -64302,10 +63916,8 @@ cc:Capability a owl:Class ;
         cc:doc_mod_site_placeholder,
         cc:doc_mod_site_prompt_hint,
         cc:doc_mod_site_session_mode,
-        cc:doc_mod_site_spinner,
         cc:doc_mod_site_tool_group,
         cc:doc_mod_site_tool_progress,
-        cc:doc_mod_site_tool_result,
         cc:doc_mod_site_tool_use,
         cc:doc_mod_site_turn_duration,
         cc:doc_mod_site_underlay,
@@ -64317,7 +63929,6 @@ cc:Capability a owl:Class ;
         cc:doc_mod_theme_backdrop_render,
         cc:doc_mod_theme_sound_lifecycle,
         cc:doc_mod_tool_check_readonly_flag,
-        cc:doc_mod_turn_step_server_tool_uses,
         cc:doc_mod_ui_layout_text_markdown_code_box_input,
         cc:doc_mod_ui_status_toast_log_notify_surfaces,
         cc:doc_model_adaptive_reasoning_fixed_thinking_budget,
@@ -64894,7 +64505,6 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_333_you_should_know_repeat_topic,
         cc:entry_autofix_pr_gh_view_native_error,
         cc:entry_autofix_pr_webhook_missing_linked_account,
-        cc:entry_bg_agent_reply_no_separate_recap,
         cc:entry_feedback_drafts_setting_toggle,
         cc:entry_mcp_serve_tool_call_progress_30s,
         cc:entry_mcp_tight_loop_list_changed_high_cpu,

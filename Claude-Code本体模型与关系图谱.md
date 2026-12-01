@@ -5853,6 +5853,11 @@
 | entry_bg_agent_reply_no_separate_recap | 能力项 | Background agent replies no longer open with a separate recap of the user's message | official-public-changelog-entry | Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled. |
 | cap_antigravity_dynamic_workflow | 能力项 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | official-documentation-capability | Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。 |
 | repo_openai_harmony | 仓库与分发制品 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | apache-2.0-verify-repository-license | openai/harmony 是 gpt-oss 开放权重模型系列官方使用的 Harmony 响应格式渲染库，以 Rust crate 提供核心渲染能力并附带 Python 绑定；它负责把消息结构、推理通道、工具调用前导与结构化输出整理为模型可消费的 token 序列。格式设计对齐 OpenAI Responses API；当开发者在 vLLM、Ollama、llama.cpp 等开放推理栈之外自行构建 gpt-oss 推理方案时，需要使用该格式或等价模板。仓库源码与许可证以官方仓库 LICENSE 为准。 |
+| model_qwen_decision_hosted | 模型服务 | Model Studio Hosted Decision Model (decision-model, System One API) | proprietary-cloud-model-service | 阿里云百炼 Model Studio 托管的决策模型 decision-model（预览版 decision-model-preview 另有下线安排）。通过 System One 协议 POST /compatible-mode/v1/systemone 调用，一次前向返回分类（choice）、是非判断（noul）与评分（score）及其概率分布和置信度，不生成自然语言文本；输入为工单文本、对话或结构化 state，正式版支持单张/多张图像输入。面向工单分流、内容审核、智能体路由与结果校验等高频结构化决策场景。属商业托管 API 服务，与开放权重决策模型分开建模。 |
+| model_qwen_audio_31_captioner_hosted | 模型服务 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-captioner 音频全要素打标模型：对录制的音频或视频文件异步标注，输出带时间对齐的语音、说话人信息、环境声、音效、背景音乐与整段场景描述；支持多人对话与重叠声音的音轨分离、毫秒级时间戳与多轨标记，服务于声学场景分析、音频监控与大规模数据集自动标注。属商业托管 API 服务。 |
+| model_qwen_mt_plus_hosted | 模型服务 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-plus 旗舰翻译模型，基于 Qwen3 架构升级，支持 92 种语言的文本到文本翻译；面向专业领域、正式文书、论文与技术报告等高翻译质量场景，提供上下文理解、术语控制与格式保留；不支持 Function Calling、结构化输出、联网检索、增量流式之外的批量推理与微调。输入/输出均为文本，上下文窗口 16,384 tokens。属商业托管 API 服务。 |
+| model_qwen_mt_flash_hosted | 模型服务 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-flash 通用翻译模型，基于 Qwen3 架构，在翻译质量、速度与成本之间取平衡，支持 92 种语言与增量流式输出；提供术语干预、格式保留与领域适配；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本，最大输入/输出各 8,192 tokens。属商业托管 API 服务。 |
+| model_qwen_mt_lite_hosted | 模型服务 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-lite 低延迟翻译模型，面向实时聊天、直播评论翻译等简单延迟敏感场景；覆盖 32 种语言，支持术语干预、格式保留与领域翻译，提供增量流式输出；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本。属商业托管 API 服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17736,6 +17741,22 @@
 | class:RepositoryArtifact | 归类为 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
 | OpenAI gpt-oss Open-Weight Reasoning Models | 由公开文档说明 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重 |
+| class:ModelService | 归类为 | Model Studio Hosted Decision Model (decision-model, System One API) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio Hosted Decision Model (decision-model, System One API) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Model Studio Hosted Decision Model (decision-model, System One API) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Model Studio Hosted Decision Model (decision-model, System One API) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 决策模型经由百炼托管 API 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:ModelService | 归类为 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
