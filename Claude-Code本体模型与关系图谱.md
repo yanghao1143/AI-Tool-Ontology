@@ -5794,6 +5794,22 @@
 | doc_mod_api_prompt_submit | 能力项 | Mods API `$.prompt.submit`：提示文本提交方法 | official-public-docs-entry | 以本人措辞提交提示文本；未带免框参数时由插件消息框定；hook 侧 origin 仍标记 plugin/asUser，转录保留插件名。边界：只提交输入，不绕过权限审批。 |
 | doc_mod_api_config_set | 能力项 | Mods API `$.config.set`：Mod 配置项写入方法 | official-public-docs-entry | 按 ConfigRow.key 写入当前 Mod 的 /config 用户配置字段，与 $.config.list 列举项对应。边界：插件配置作用域，不写托管策略（managed/policy）设置。 |
 | doc_mod_api_telemetry_mark | 能力项 | Mods API `$.telemetry.mark`：特性使用打点方法 | official-public-docs-entry | 记录一次特性使用：feature 蛇形名、kind（成功/失败等）、可选 reason；结果发送至 collector。边界：事件名限小写字母/数字/下划线且长度受限，不采集提示正文；与既有 telemetry.mark 事件叶子对应。 |
+| model_qwen36_plus_hosted | 模型服务 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6-Plus 多模态模型（调用 ID qwen3.6-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出；单模型可同时承担内容生成、图像与视频理解。本条只建模云端托管商业服务，开放权重变体（如 qwen3.6-35b-a3b）由开放权重家族节点单独记录。 |
+| model_qwen36_flash_hosted | 模型服务 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6-Flash 多模态高速模型（调用 ID qwen3.6-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出，面向成本敏感的多模态理解与生成场景。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
+| model_qwen35_plus_hosted | 模型服务 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Plus 多模态模型（调用 ID qwen3.5-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务；开放权重规格（qwen3.5-397b-a17b 等）由开放权重家族节点单独记录。 |
+| model_qwen35_flash_hosted | 模型服务 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Flash 多模态高速模型（调用 ID qwen3.5-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
+| doc_mod_event_ui_message | 钩子事件 | Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | official-public-documentation | 官方 Mods interface 文档：由第二个文件绘制的 Client/Svg 区域不提供 Mods API；其向 Hooks 投递的数据以 ui.message 事件到达。公开边界：消息来源为插件绘制实例，next.origin 的 client 标识数据来自代码；next 可改写 data，或以 props 把下一帧实例交给绘制，每实例每帧一次。不收录内部绘制算法、私有数据结构与未公开错误码。 |
+| doc_mod_event_ui_fault | 钩子事件 | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | official-public-documentation | 官方 Mods interface 文档：第二个文件绘制的 Client 区域在加载、绘制或运行失败时，Hooks 收到 ui.fault 事件；本条记录公开事件类型本身，与既有 changelog 故障隔离修复节点互补。边界：只记录触发通道与公开可见通知，不收录内部隔离实现、未公开错误码或渲染堆栈。 |
+| doc_mod_api_state_atom | 能力项 | Mods API `$.state.atom`：声明命名状态 atom（名称 + 默认值） | official-public-docs-entry | 官方 Mods 参考页：`$.state` 反应式状态的辅助封装从 `claude-code` 导入，atom 按名称与默认值声明状态单元；`$.state.get`/`set` 在其之上读写。公开状态声明原语；内部订阅引擎与 atom 存储结构不收录。 |
+| doc_mod_api_state_read | 能力项 | Mods API `$.state.read`：反应式状态读取辅助封装 | official-public-docs-entry | 官方 Mods 参考页：`read` 是 `claude-code` 导入的状态辅助封装，内部调用 `$.state.get` 读取 atom 当前值；订阅与重绘边界同 `$.state` 命名空间。公开辅助方法签名，不收录内部实现。 |
+| doc_mod_api_state_update | 能力项 | Mods API `$.state.update`：基于前值更新反应式状态的辅助封装 | official-public-docs-entry | 官方 Mods 参考页：`update` 是 `claude-code` 导入的状态辅助封装，内部调用 `$.state.set`，以当前值为基础派生新值写入；触发订阅者重绘。公开辅助方法，不收录内部不可变更新算法。 |
+| doc_mod_api_state_derive | 能力项 | Mods API `$.state.derive`：由既有状态派生计算值的辅助封装 | official-public-docs-entry | 官方 Mods 参考页：`derive` 是 `claude-code` 导入的状态辅助封装，从既有 atom 的值派生一个计算结果；依赖变更时派生值随之更新。公开派生原语，不收录依赖追踪内部机制。 |
+| doc_mod_api_state_memberof | 能力项 | Mods API `$.state.memberOf`：集合/成员归属判断辅助封装 | official-public-docs-entry | 官方 Mods 参考页：`memberOf` 是 `claude-code` 导入的状态辅助封装，用于判断值是否属于集合或某成员归属关系；服务反应式状态读取。公开辅助方法，内部集合结构不收录。 |
+| doc_mod_api_audio_namespace | 能力项 | Mods API `$.audio`：Mod 侧音频播放与语音朗读命名空间 | official-public-docs-entry | 官方 Mods 参考页：`$.audio` 聚合 `play`（播放一段音频）与 `speak`（朗读文本）两个方法；对应 `audio.play`/`audio.speak` 事件，Hook 可观察或拒绝。仅记录公开命名空间与方法边界，不收录音频编解码或合成内部实现。 |
+| doc_mod_api_audio_play_method | 能力项 | Mods API `$.audio.play`：Mod 请求播放一段音频的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.audio.play` 由 Hook 调用以请求播放音频，触发 `audio.play` 事件；到达事件可观察或拒绝。公开方法与事件对应关系；不收录音频文件格式、解码器与播放队列实现。 |
+| doc_mod_api_audio_speak_method | 能力项 | Mods API `$.audio.speak`：Mod 请求语音朗读文本的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.audio.speak` 由 Hook 调用以请求朗读一段文本，触发 `audio.speak` 事件；到达事件可观察或拒绝。公开方法与事件对应关系；语音合成后端与本地/远端处理路径不属本条目。 |
+| doc_mod_api_telemetry_log_method | 能力项 | Mods API `$.telemetry.log`：记录一条遥测记录的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.telemetry` 含 `log` 与 `mark`；`log` 记录一条遥测记录，`mark` 为特性使用打点。遥测记录仅在 Claude Code 或内置 Mod 发起调用时发送；方法本身不采集提示正文。 |
+| doc_mod_api_mcp_call_method | 能力项 | Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.mcp` 提供 `connect`（连接插件 manifest 所列 MCP 服务器）与 `call`；`call` 由 Hook 调用已连接服务器上的某个工具。公开调用边界；MCP 协议内部握手与工具 schema 解析不收录。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17511,6 +17527,42 @@
 | Mods API `$.prompt.submit`：提示文本提交方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | prompt 命名空间下的提示提交方法 |
 | Mods API `$.config.set`：Mod 配置项写入方法 | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | config 命名空间下的配置写入方法 |
 | Mods API `$.telemetry.mark`：特性使用打点方法 | 集成 | Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules | telemetry 命名空间下的打点记录方法，对应 doc_mod_event_telemetry_mark 事件 |
+| class:ModelService | 归类为 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.6-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.6-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| class:ModelService | 归类为 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 归类为 ModelService |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | Alibaba Cloud Model Studio / Qwen 官方提供该托管模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
+| Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | 集成 | Mods feature group | 挂载既有 feat_mods 分组 |
+| Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | 集成 | Mods feature group | 挂载既有 feat_mods 分组 |
+| Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | 集成 | Mod Client 绘制失败独立隔离并触发 ui.fault | 事件类型锚定既有故障隔离修复节点 |
+| class:HookEvent | 归类为 | Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | TBox standard class |
+| class:HookEvent | 归类为 | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | TBox standard class |
+| Mods API `$.state.atom`：声明命名状态 atom（名称 + 默认值） | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.state.read`：反应式状态读取辅助封装 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.state.update`：基于前值更新反应式状态的辅助封装 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.state.derive`：由既有状态派生计算值的辅助封装 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.state.memberOf`：集合/成员归属判断辅助封装 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.audio.play`：Mod 请求播放一段音频的方法 | 集成 | Mods API `$.audio`：Mod 侧音频播放与语音朗读命名空间 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.audio.speak`：Mod 请求语音朗读文本的方法 | 集成 | Mods API `$.audio`：Mod 侧音频播放与语音朗读命名空间 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.telemetry.log`：记录一条遥测记录的方法 | 集成 | Mods API `$.telemetry.mark`：特性使用打点方法 | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | 集成 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | official docs Mods reference; mounted to existing Mods namespace anchor |
+| Mods API `$.audio.play`：Mod 请求播放一段音频的方法 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official docs Mods reference; method maps to existing audio event leaf |
+| Mods API `$.audio.speak`：Mod 请求语音朗读文本的方法 | 集成 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official docs Mods reference; method maps to existing audio event leaf |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
