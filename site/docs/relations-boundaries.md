@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5791** 个实例、**11830** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5792** 个实例、**11834** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5306,6 +5306,7 @@
 | doc_powershell_benign_exit_code_result_semantics | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | official-public-documentation-entry | 官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。 |
 | env_cc_bash_no_login | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | official-public-changelog-entry | 2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。 |
 | tool_antigravity_browser_subagent | Antigravity 浏览器子代理（内置侧边栏浏览器 / `/browser` Chrome DevTools MCP） | capability-derived | Antigravity 浏览器子代理分两种后端：App v2.30.0+ 内置侧边栏浏览器（macOS/Windows/Linux，个人 Google 账号 Free/Plus/Pro/Ultra）无需另装浏览器，按账号隔离持久画像，内置浏览器标签页可并行隔离；CLI、企业版 App 与 IDE（v2.6.0+ / VS Code 扩展 v1.9.0+）的 `/browser` 子代理通过 Chrome DevTools MCP 驱动本机 Google Chrome v144+ 远程调试实例，支持控制台错误、网络请求、DevTools 性能轨迹、Lighthouse 审计、堆快照与节流检查；CLI v1.5.9+ 支持 MP4 会话录制，IDE 侧为 WebM 录制。任务以自然语言或 `/browser <task>` 发起，用于本地开发页面回放、缺陷复现与改动验证。 |
+| cli_flag_init_only | --init-only 仅运行 Setup 与 SessionStart Hooks 后退出 | proprietary-cli-flag-documented-publicly | CLI 旗帜 --init-only：运行 Setup 与 SessionStart Hooks 后直接退出，不启动对话交互；用于在不开会话的前提下完成钩子初始化与校验。边界：不进入交互模式、不消费对话轮次，具体钩子行为以 hooks 文档与会话事件定义为准。 |
 
 ## 关系清单
 
@@ -17141,6 +17142,10 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Model Studio / DashScope hosted official documentation, round453 |
+| --init-only 仅运行 Setup 与 SessionStart Hooks 后退出 | 集成 | SessionStart / Setup |  |
+| Mod tool.run event: hook after an allowed call passes approval and before it executes | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
+| Mod tool.describe event: tool-description hook, deferred tool-search loading and prompt-cache break flag | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
+| Mod tool.offer event: withhold a tool from the offered list; invalidate refresh boundary | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） |  |
 
 ## 边界规则
 
