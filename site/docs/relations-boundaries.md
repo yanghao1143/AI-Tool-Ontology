@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5891** 个实例、**12087** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5900** 个实例、**12103** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -612,6 +612,7 @@
 | doc_approvals_policy_rule_key_semantics | Approvals policy rule keys: paths, if, verdict, override, advisory, reuse, findings, locals and use semantics | official-public-documentation-entry | Official .claude/approvals.yml reference: each rule matches changed files through paths and an optional if condition; verdict states Claude's action (approves, comments, blocks) and the required seats; override lists condition-scoped replacement verdicts read top-down, first true applied; advisory lists classifiers that run and decide nothing and are still billed; reuse keeps earlier approvals or classifier answers after a push that changes the diff; findings names who may close a classifier finding thread; locals names reusable values and use copies maps into a rule. Keys and fixed values are lower case; an unknown key refuses the file. This entry records public YAML reference semantics, not internal policy evaluation implementation. |
 | ci_gemini_cli_action | google-github-actions/run-gemini-cli GitHub Action | apache-2.0-verify-repository-license | 官方 GitHub Action 在仓库工作流中调用 Gemini CLI，支持 Issue 分诊、Pull Request 评审、代码分析与按 @gemini-cli 指令委派编码任务；Gemini API Key 以 GitHub Secret 配置，Action 源码许可证与 Gemini API 商业服务条款分开标注。 |
 | ci_openai_codex_action | openai/codex-action GitHub Actions 流水线集成 | apache-2.0-verify-repository-license | OpenAI 官方 Codex GitHub Action：在 GitHub Actions 工作流中安装 Codex CLI，并配置通往 Responses API 的安全代理；提供权限配置、模型、推理强度与 runner 安全策略输入。OpenAI API 密钥必须由工作流通过 Actions secret 提供，节点不记录密钥值。 |
+| entry_2_1_334_self_hosted_runner_too_old_model_admin_warning | 自托管环境管理详情：对过旧 runner 与模型兼容性的警告（点名模型与最低 Claude Code 版本） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境管理详情页在部分 runner 对某模型过旧时给出警告，警告点名模型与最低 Claude Code 版本。属自托管部署兼容性提示；只记录公开警告条目与版本比较语义，不推断 runner 内部版本上报机制或模型路由实现。 |
 
 ## 核心能力
 
@@ -2899,6 +2900,7 @@
 | entry_2_1_334_fix_mcp_zero_retry_delay_event_stream_cpu | MCP 服务器要求零重试延迟并反复关闭事件流时，不再造成高 CPU 与每次重连后内存增长 | official-public-changelog-entry | 2.1.334 changelog：修复 MCP 服务器请求零重试延迟且持续关闭事件流时导致高 CPU、以及连接每次断开重连后内存增长的问题；记录 MCP 连接资源回收边界。 |
 | entry_2_1_334_fix_insights_session_tool_call_no_name | 保存会话包含无名工具调用时，/insights 不再失败 | official-public-changelog-entry | 2.1.334 changelog：修复 /insights 在保存会话含有不带名称的工具调用时失败的问题；记录洞察分析容错边界。 |
 | entry_2_1_334_fix_skills_reload_folder_under_git | 技能文件夹位于 .git 目录下时不再不重新加载 | official-public-changelog-entry | 2.1.334 changelog：修复技能文件夹位于 .git 目录下时技能未重新加载的问题；记录技能发现与重载边界。 |
+| entry_2_1_334_scheduled_task_api_token_regen_delete_confirmation | 定时任务 API token 重新生成或删除前的确认弹窗 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：重新生成或删除定时任务的 API token 之前弹出确认。属凭证变更前的确认交互能力；token 本身的签发、作用域与会话身份遵循官方 API trigger 与自托管会话凭证边界，本节点不记录内部算法、密钥常量或绕过流程。 |
 
 ## 安全与许可边界
 
@@ -3751,6 +3753,9 @@
 | doc_cloud_cli_followup_queue_no_reply | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
 | chan_qwen_code_im_repo_channels | Qwen Code 消息与代码托管频道 | open-source-cli-agent-project-verify-repository | Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。 |
 | env_anthropic_unix_socket | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | official-public-changelog-entry | 2.1.333 changelog：经 `ANTHROPIC_UNIX_SOCKET` 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。 |
+| entry_2_1_334_tag_slack_channel_read_only_repo_list | Claude Tag：Slack 频道 Configure 页对非编辑者只读的 GitHub 仓库列表 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack 频道 Configure 页向无权编辑列表的人展示只读 GitHub 仓库列表。属 Tag 管理通道的可见性分层；仓库编辑权限、访问包与频道绑定仍由官方 Tag 管理文档界定，本节点不记录仓库内部结构或私有内容。 |
+| entry_2_1_334_tag_connected_apps_slack_connection_section | Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Tag admin 设置顶部新增 Connected apps 区，展示当前 Slack 连接并提供管理按钮。属管理界面的连接状态分区；只记录可见的连接入口与管理动作，不推断 OAuth 交换、会话令牌存储或连接器内部实现。 |
+| entry_2_1_334_tag_copy_settings_share_access_bundles | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack workspace 与频道页 Tag admin 菜单提供 Copy settings to…，把附在该处的访问包共享到其他 workspace 与频道。属访问包跨频道分发动作；共享范围、审批与成员权限遵循官方 Tag 管理文档，本节点不建模私有包内容或权限推断。 |
 
 ## HookEvent
 
@@ -4708,6 +4713,7 @@
 | entry_2_1_334_fix_stop_ignored_cloud_refreshed_credentials | 等待刷新凭证的云会话中，Stop 最长一分钟不再被忽略 | official-public-changelog-entry | 2.1.334 changelog：修复云会话在等待刷新凭证时 Stop 最长一分钟被忽略的问题；记录中断信号在凭证等待期的响应边界。 |
 | entry_2_1_334_fix_continue_restore_permission_mode_worktree | --continue 不再仅恢复只含斜杠命令会话的权限模式与工作树 | official-public-changelog-entry | 2.1.334 changelog：修复 --continue 在会话仅包含斜杠命令时未恢复权限模式与工作树的问题；记录会话续接状态恢复边界。 |
 | entry_2_1_334_fix_branch_agent_lost_on_resume | 在 --agent 下用 /branch 建立的分支恢复后不再丢失代理 | official-public-changelog-entry | 2.1.334 changelog：修复 --agent 模式下 /branch 创建的分支在恢复后丢失代理的问题；记录分支与代理归属保持边界。 |
+| entry_2_1_334_cloud_session_rewind_confirmation_dialog | 云会话 Rewind 执行前确认（无 Undo，含 Don't show again 选项） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云端会话在执行 Rewind 前弹出确认；云会话没有 Undo，确认弹窗提供 Don't show again 选项。属会话操作前的确认交互边界；只记录确认动作与不可撤销语义，不扩展本地检查点追踪、diff 或历史还原规则。 |
 
 ## Skill
 
@@ -5039,6 +5045,8 @@
 | entry_2_1_333_vscode_open_deeplink_prompt_over_5000_chars_refused | [VSCode] vscode://anthropic.claude-code/open 深链拒绝超过 5,000 字符的提示 | official-public-changelog-entry | 2.1.333 changelog：vscode://anthropic.claude-code/open 打开链接不再接受提示长度超过 5,000 字符的请求；记录深链参数长度边界，不推断参数编码或内部路由。 |
 | entry_2_1_333_vscode_output_log_debug_lines_after_startup | [VSCode] 输出日志仅在 Debug 级别显示启动后的 Claude Code 调试行 | official-public-changelog-entry | 2.1.333 changelog：输出日志改动；Claude Code 启动后的调试行只在日志级别为 Debug 时展示。属 IDE 日志级别展示边界。 |
 | entry_2_1_334_model_picker_search_box | /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | official-public-changelog-entry | 2.1.334 changelog：模型列表超过 25 个时，/model 选择框新增搜索框，按名称与模型 ID 匹配；↓ 选择，s 与数字键可操作。仅为界面筛选辅助，不改变模型可用性、权限策略或默认模型。 |
+| entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：新建云端定时任务对话框的频率菜单新增 One-time 与 Custom 选项，云端 Claude Code 任务可只运行一次或按 cron 计划运行。仅记录频率选择界面选项；任务保留周期、触发失败与运行生命周期遵循官方云端定时任务文档，不推断调度内部实现。 |
+| entry_2_1_334_self_hosted_status_environment_machine_names_ids_copy | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境会话的 /status 展示环境与机器名称和 ID，每个 ID 配复制按钮。属状态界面的部署标识展示面；只记录公开可见的名称/ID 字段与复制动作，不推断主机名解析、内部网络地址或凭证信息。 |
 
 ## Tool
 
@@ -17491,6 +17499,22 @@
 | 插件重载期间 LSP 不再误报文件无服务器；大写扩展名（如 .R）语言服务器不再把文档当纯文本 | 集成 | LSP 语言服务器工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Capability | 归类为 | 技能文件夹位于 .git 目录下时不再不重新加载 |  |
 | 技能文件夹位于 .git 目录下时不再不重新加载 | 集成 | propose_skills 技能建议卡片工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Web Git providers 设置：Team/Enterprise Owner 限制可链接的 GitHub 组织与个人账户 | 集成 | Connected GitHub accounts: Owner connection installs the App on an org; Member connection links accounts the member owns where the App is installed | GitHub 连接账号边界；15-minute cron round472；official changelog 2.1.334 |
+| Web Git providers 设置：Team/Enterprise Owner 限制可链接的 GitHub 组织与个人账户 | 受边界约束 | Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide | Owner 托管设置角色授权边界；15-minute cron round472；official changelog 2.1.334 |
+| New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | 集成 | Scheduled Claude workflows: cloud routine, desktop local task and GitHub Actions CI option boundary | 云端/本地/CI 定时任务选型通道；15-minute cron round472；official changelog 2.1.334 |
+| New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | 集成 | Cloud sessions Scheduled tasks page: Include completed button shows finished one-off tasks when they are the only hidden rows | 云端定时任务列表界面锚点；15-minute cron round472；official changelog 2.1.334 |
+| 云会话 Rewind 执行前确认（无 Undo，含 Don't show again 选项） | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | /rewind 菜单操作锚点；15-minute cron round472；official changelog 2.1.334 |
+| 定时任务 API token 重新生成或删除前的确认弹窗 | 集成 | 定时任务 API trigger：外部程序调用触发运行 | 定时任务 API trigger 外部调用锚点；15-minute cron round472；official changelog 2.1.334 |
+| 自托管环境管理详情：对过旧 runner 与模型兼容性的警告（点名模型与最低 Claude Code 版本） | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 runner 注册进程锚点；15-minute cron round472；official changelog 2.1.334 |
+| 自托管环境管理详情：对过旧 runner 与模型兼容性的警告（点名模型与最低 Claude Code 版本） | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | runner 健康与指标端点锚点；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag：Slack 频道 Configure 页对非编辑者只读的 GitHub 仓库列表 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | Tag admin 四页签导航锚点；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag：Slack 频道 Configure 页对非编辑者只读的 GitHub 仓库列表 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack 频道 @Claude 云会话通道；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | Tag admin 四页签导航锚点；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack 频道 @Claude 云会话通道；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | Tag admin 四页签导航锚点；15-minute cron round472；official changelog 2.1.334 |
+| Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack 频道 @Claude 云会话通道；15-minute cron round472；official changelog 2.1.334 |
+| 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 自托管环境快速入门锚点；15-minute cron round472；official changelog 2.1.334 |
+| 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | VS Code Status 状态对话框（/status） | /status 状态对话框锚点；15-minute cron round472；official changelog 2.1.334 |
 
 ## 边界规则
 
