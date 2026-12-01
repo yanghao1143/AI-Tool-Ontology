@@ -5874,6 +5874,9 @@
 | model_qwen_mt_image_hosted | 模型服务 | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | proprietary-cloud-model-service | Model Studio / DashScope 托管的图像翻译模型服务，调用 ID qwen-mt-image-2.0（新版）与 qwen-mt-image（旧版）。将图片中的文字翻译到目标语种并尽量还原原图排版与内容；支持术语定义、敏感词过滤与商品主体检测等自定义能力。2.0 覆盖中英日等 55 个语言且无语种互译方向限制；旧版要求源语种或目标语种至少一项为中文或英文。经 image2image/image-synthesis 端点调用：2.0 支持同步返回，旧版必须异步创建任务并按 task_id 轮询；输出为与原图同尺寸的 JPG，图像 URL 有效期 24 小时。属商业托管 API 服务。 |
 | model_qwen3_vl_flash_hosted | 模型服务 | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-flash 视觉理解模型，Qwen3 系列小尺寸视觉模型，融合思考与非思考模式；输入文本、图片、视频，输出文本。中国内地范围支持 Function Calling 与结构化输出、前缀续写与上下文缓存；批量推理与微调不支持。上下文长度 262,144 Token；快照版本 qwen3-vl-flash-2026-01-22 并入本叶子，不单列。适用于安防、巡店、巡检、拍照解题等通用视觉识别与推理场景。属商业托管 API 服务。 |
 | model_qwen35_omni_plus_hosted | 模型服务 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-plus 全模态模型：输入文本、图片、视频、音频，输出文本与音频；作为 Qwen3-Omni 的进化版本，支持超过 10 小时音频理解与超过 400 秒 720P（1 FPS）音视频理解对话，60+ 种语言音频输入、30+ 种语言语音输出。上下文长度 262,144 Token（最大输入 196,608、最大输出 65,536）；中国内地范围经 Chat Completions 支持 Function Calling（文本输出）与联网搜索，批量推理在中国内地范围支持；快照 qwen3.5-omni-plus-2026-03-15 并入本叶子。属商业托管 API 服务。 |
+| mcp_task_input_request_fields | 集成制品 | MCP Tasks inputRequests / inputResponses: per-key task request and answer object | official-public-documentation-entry | MCP tasks 扩展中，服务器可在任务结果里携带 inputRequests：一个由客户端自选键映射到 { method, params } 的对象；Claude Code 经 tasks/update 以 { taskId, inputResponses } 回答，inputResponses 把同一键映射到该请求的结果。每个任务超过 16 个键的部分被忽略；交互终端会话中 elicitation/create 触达用户，云端会话按其支持的应答通道处理。仅建模公开协议字段与边界，不收录内部算法。 |
+| setting_cooldown_sessions | 能力项 | cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | official-doc-derived | Official settings-reference: cooldownSessions 控制 Claude Code 再次显示工作提示（spinner tip）之前等待的会话冷却长度，取值 0 到 1000，默认 0；作用域为会话（Sessions）。与 spinnerTipsEnabled / spinnerTipsOverride 同属提示节奏配置，不改变提示内容来源。 |
+| setting_attribution_project_policy | 权限边界 | attributionProjectPolicy: organization default Project for usage reports | official-doc-derived | Official settings-reference Privacy and telemetry: attributionProjectPolicy 设置组织用于用量报告的默认 Project，属托管（Managed）策略键；与按会话指定网关计费组的 attributionProject 区分。该键只确定用量上报归属项目，不设置 provider 价格或账单台账。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17848,6 +17851,10 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| MCP Tasks inputRequests / inputResponses: per-key task request and answer object | 集成 | MCP Tasks 扩展：服务器侧长任务 | 挂接既有 MCP Tasks 扩展锚点 |
+| cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 挂接设置优先级栈 |
+| cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | spinnerTipsEnabled 工作时旋转功能提示开关 | 与提示开关同属 spinner 提示节奏配置 |
+| attributionProjectPolicy: organization default Project for usage reports | 集成 | attribution.commit: commit attribution text or empty-string hiding boundary | 挂接既有署名/上报设置组 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -29285,6 +29285,21 @@
     rdfs:comment "Model Studio / DashScope 托管的 qwen3.5-omni-plus 全模态模型：输入文本、图片、视频、音频，输出文本与音频；作为 Qwen3-Omni 的进化版本，支持超过 10 小时音频理解与超过 400 秒 720P（1 FPS）音视频理解对话，60+ 种语言音频输入、30+ 种语言语音输出。上下文长度 262,144 Token（最大输入 196,608、最大输出 65,536）；中国内地范围经 Chat Completions 支持 Function Calling（文本输出）与联网搜索，批量推理在中国内地范围支持；快照 qwen3.5-omni-plus-2026-03-15 并入本叶子。属商业托管 API 服务。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:mcp_task_input_request_fields a :IntegrationArtifact ;
+    rdfs:label "MCP Tasks inputRequests / inputResponses: per-key task request and answer object" ;
+    rdfs:comment "MCP tasks 扩展中，服务器可在任务结果里携带 inputRequests：一个由客户端自选键映射到 { method, params } 的对象；Claude Code 经 tasks/update 以 { taskId, inputResponses } 回答，inputResponses 把同一键映射到该请求的结果。每个任务超过 16 个键的部分被忽略；交互终端会话中 elicitation/create 触达用户，云端会话按其支持的应答通道处理。仅建模公开协议字段与边界，不收录内部算法。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:setting_cooldown_sessions a :Capability ;
+    rdfs:label "cooldownSessions: wait before the spinner tip appears again (0–1000, default 0)" ;
+    rdfs:comment "Official settings-reference: cooldownSessions 控制 Claude Code 再次显示工作提示（spinner tip）之前等待的会话冷却长度，取值 0 到 1000，默认 0；作用域为会话（Sessions）。与 spinnerTipsEnabled / spinnerTipsOverride 同属提示节奏配置，不改变提示内容来源。" ;
+    :licenseStatus "official-doc-derived" .
+
+:setting_attribution_project_policy a :PermissionBoundary ;
+    rdfs:label "attributionProjectPolicy: organization default Project for usage reports" ;
+    rdfs:comment "Official settings-reference Privacy and telemetry: attributionProjectPolicy 设置组织用于用量报告的默认 Project，属托管（Managed）策略键；与按会话指定网关计费组的 attributionProject 区分。该键只确定用量上报归属项目，不设置 provider 价格或账单台账。" ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -65191,3 +65206,15 @@
 
 :model_qwen35_omni_plus_hosted :exposes_surface :api_dashscope_native_http ;
     :relationNote "托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准" .
+
+:mcp_task_input_request_fields :integrates_with :doc_mcp_server_task_extension ;
+    :relationNote "挂接既有 MCP Tasks 扩展锚点" .
+
+:setting_cooldown_sessions :integrates_with :settings_precedence ;
+    :relationNote "挂接设置优先级栈" .
+
+:setting_cooldown_sessions :integrates_with :setting_spinner_tips_enabled ;
+    :relationNote "与提示开关同属 spinner 提示节奏配置" .
+
+:setting_attribution_project_policy :integrates_with :setting_attribution_commit ;
+    :relationNote "挂接既有署名/上报设置组" .

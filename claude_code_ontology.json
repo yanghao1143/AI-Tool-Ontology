@@ -84763,6 +84763,58 @@
           "batch inference (China)"
         ]
       }
+    },
+    {
+      "id": "mcp_task_input_request_fields",
+      "class": "IntegrationArtifact",
+      "label": "MCP Tasks inputRequests / inputResponses: per-key task request and answer object",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "公开文档描述的任务扩展字段与协议行为；不代表服务器内部实现或账号授权。",
+      "summary": "MCP tasks 扩展中，服务器可在任务结果里携带 inputRequests：一个由客户端自选键映射到 { method, params } 的对象；Claude Code 经 tasks/update 以 { taskId, inputResponses } 回答，inputResponses 把同一键映射到该请求的结果。每个任务超过 16 个键的部分被忽略；交互终端会话中 elicitation/create 触达用户，云端会话按其支持的应答通道处理。仅建模公开协议字段与边界，不收录内部算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "topic": "mcp-tasks-input-request-fields",
+        "fields": [
+          "inputRequests",
+          "inputResponses"
+        ],
+        "per_task_key_limit": 16
+      }
+    },
+    {
+      "id": "setting_cooldown_sessions",
+      "class": "Capability",
+      "label": "cooldownSessions: wait before the spinner tip appears again (0–1000, default 0)",
+      "license_status": "official-doc-derived",
+      "permissions": "设置键只控制文档所述提示重复节奏；设置本身不授予任何权限。",
+      "summary": "Official settings-reference: cooldownSessions 控制 Claude Code 再次显示工作提示（spinner tip）之前等待的会话冷却长度，取值 0 到 1000，默认 0；作用域为会话（Sessions）。与 spinnerTipsEnabled / spinnerTipsOverride 同属提示节奏配置，不改变提示内容来源。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "cooldownSessions",
+        "range": "0-1000",
+        "default": 0,
+        "scope": "Sessions"
+      }
+    },
+    {
+      "id": "setting_attribution_project_policy",
+      "class": "PermissionBoundary",
+      "label": "attributionProjectPolicy: organization default Project for usage reports",
+      "license_status": "official-doc-derived",
+      "permissions": "托管策略键；仅记录文档所述组织默认上报项目边界，不代表计费组、账单或账号授权。",
+      "summary": "Official settings-reference Privacy and telemetry: attributionProjectPolicy 设置组织用于用量报告的默认 Project，属托管（Managed）策略键；与按会话指定网关计费组的 attributionProject 区分。该键只确定用量上报归属项目，不设置 provider 价格或账单台账。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "setting_key": "attributionProjectPolicy",
+        "scope": "Managed",
+        "domain": "privacy-telemetry"
+      }
     }
   ],
   "relations": [
@@ -192498,6 +192550,42 @@
       "target_id": "api_dashscope_native_http",
       "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
       "channel_or_note": "托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准"
+    },
+    {
+      "source_id": "mcp_task_input_request_fields",
+      "source_label": "MCP Tasks inputRequests / inputResponses: per-key task request and answer object",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_server_task_extension",
+      "target_label": "MCP Tasks 扩展：服务器侧长任务",
+      "channel_or_note": "挂接既有 MCP Tasks 扩展锚点"
+    },
+    {
+      "source_id": "setting_cooldown_sessions",
+      "source_label": "cooldownSessions: wait before the spinner tip appears again (0–1000, default 0)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "挂接设置优先级栈"
+    },
+    {
+      "source_id": "setting_cooldown_sessions",
+      "source_label": "cooldownSessions: wait before the spinner tip appears again (0–1000, default 0)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_spinner_tips_enabled",
+      "target_label": "spinnerTipsEnabled 工作时旋转功能提示开关",
+      "channel_or_note": "与提示开关同属 spinner 提示节奏配置"
+    },
+    {
+      "source_id": "setting_attribution_project_policy",
+      "source_label": "attributionProjectPolicy: organization default Project for usage reports",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_attribution_commit",
+      "target_label": "attribution.commit: commit attribution text or empty-string hiding boundary",
+      "channel_or_note": "挂接既有署名/上报设置组"
     }
   ],
   "boundaries": [

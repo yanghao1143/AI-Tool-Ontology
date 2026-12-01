@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5831** 个实例、**11969** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5834** 个实例、**11973** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2882,6 +2882,7 @@
 | entry_2_1_334_gateway_replayed_thinking_probe_env | CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE 关闭网关错误重放后的 thinking 探测重发 | official-public-changelog-entry | 2.1.334 changelog：当网关重写 API 错误时，未知 400/422 会被静默重发，随后再去掉先前的 thinking 设置；置 CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE=1 可关闭该重放探测。开关只控制探测重发行为，不改变模型自身 thinking 策略、网关路由或审批权限。 |
 | entry_2_1_334_orchestrator_health_host_flag | Orchestrator --health-host 127.0.0.1 健康与指标页面绑定主机 | official-public-changelog-entry | 2.1.334 changelog：自托管 runner 编排器新增 --health-host 127.0.0.1，用于指定健康检查与 Prometheus 指标页面的绑定主机；与既有 health-port 端口端点节点配套。只记录公开绑定面，不推断内部指标采集实现。 |
 | entry_2_1_334_gateway_config_check_flag | claude gateway --config <file> --check config 离线配置校验 | official-public-changelog-entry | 2.1.334 changelog：claude gateway --config <file> --check config 可不启动服务先校验配置文件；正常启动路径现在会在连接 Postgres 之前先上报错误的托管策略条目。属配置校验入口，不改变策略生效范围或 SSO 配置。 |
+| setting_cooldown_sessions | cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | official-doc-derived | Official settings-reference: cooldownSessions 控制 Claude Code 再次显示工作提示（spinner tip）之前等待的会话冷却长度，取值 0 到 1000，默认 0；作用域为会话（Sessions）。与 spinnerTipsEnabled / spinnerTipsOverride 同属提示节奏配置，不改变提示内容来源。 |
 
 ## 安全与许可边界
 
@@ -17320,6 +17321,10 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| MCP Tasks inputRequests / inputResponses: per-key task request and answer object | 集成 | MCP Tasks 扩展：服务器侧长任务 | 挂接既有 MCP Tasks 扩展锚点 |
+| cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | 挂接设置优先级栈 |
+| cooldownSessions: wait before the spinner tip appears again (0–1000, default 0) | 集成 | spinnerTipsEnabled 工作时旋转功能提示开关 | 与提示开关同属 spinner 提示节奏配置 |
+| attributionProjectPolicy: organization default Project for usage reports | 集成 | attribution.commit: commit attribution text or empty-string hiding boundary | 挂接既有署名/上报设置组 |
 
 ## 边界规则
 
