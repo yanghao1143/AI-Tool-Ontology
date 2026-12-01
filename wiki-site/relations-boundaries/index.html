@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5571</strong> 个实例、<strong>11368</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5581</strong> 个实例、<strong>11388</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -3022,6 +3022,24 @@
 <td>DashScope AgenticX Python Agent Runtime (<code>dashscope-agenticx</code>)</td>
 <td>mit-verify-repository-license</td>
 <td>AgenticX 1.0 是 DashScope 官方 Python 代理运行时，用于构建和运行领域专家代理；统一连接模型、工具、Skill、权限与持久会话，提供 CLI、TUI、Python SDK、嵌入式入口和本地令牌认证服务。运行时是本地/嵌入组件，不是托管工作流平台，也不是经过加固的操作系统沙箱。</td>
+</tr>
+<tr>
+<td>env_sdk_account_uuid</td>
+<td><code>CLAUDE_CODE_ACCOUNT_UUID</code>：SDK 调用方同步提供账号 UUID</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。</td>
+</tr>
+<tr>
+<td>env_sdk_user_email</td>
+<td><code>CLAUDE_CODE_USER_EMAIL</code>：SDK 调用方同步提供账号邮箱</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。</td>
+</tr>
+<tr>
+<td>env_sdk_organization_uuid</td>
+<td><code>CLAUDE_CODE_ORGANIZATION_UUID</code>：SDK 调用方同步提供组织 UUID</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。</td>
 </tr>
 </tbody>
 </table>
@@ -17260,6 +17278,30 @@
 <td>official-doc-derived</td>
 <td>托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。</td>
 </tr>
+<tr>
+<td>env_cc_model_catalog</td>
+<td><code>CLAUDE_CODE_MODEL_CATALOG=off</code>：关闭从 downloads.claude.ai 签名文件加载模型设置</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：Bedrock、Mantle、Vertex 与 Foundry 上的 Claude Code 改为从 downloads.claude.ai 的签名文件加载模型设置；置 <code>CLAUDE_CODE_MODEL_CATALOG=off</code> 可关闭该行为。条目只记录公开开关与适用托管面，不收录签名文件内部结构或模型目录私有条目。</td>
+</tr>
+<tr>
+<td>env_otel_exporter_otlp_timeout</td>
+<td><code>OTEL_EXPORTER_OTLP_TIMEOUT</code>：OTel 导出超时上限（秒）</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 <code>OTEL_EXPORTER_OTLP_TIMEOUT</code> 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。</td>
+</tr>
+<tr>
+<td>env_runner_auto_mode_session_env</td>
+<td><code>CCR_AUTO_MODE_ALLOW</code> / <code>CCR_AUTO_MODE_ENVIRONMENT</code> / <code>CCR_AUTO_MODE_SOFT_DENY</code>：Runner 不再透传进会话环境</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。</td>
+</tr>
+<tr>
+<td>env_prompt_caching_1h_bedrock_deprecated</td>
+<td><code>ENABLE_PROMPT_CACHING_1H_BEDROCK</code>：已弃用但仍被识别的 1 小时提示缓存 TTL 别名</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：<code>ENABLE_PROMPT_CACHING_1H</code> 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；<code>ENABLE_PROMPT_CACHING_1H_BEDROCK</code> 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -19781,6 +19823,12 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。</td>
 </tr>
+<tr>
+<td>env_cc_disable_looped_cert_drop</td>
+<td><code>CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP</code>：保留相互循环认证的系统交叉证书</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -22009,6 +22057,12 @@
 <td>Qwen Code 消息与代码托管频道</td>
 <td>open-source-cli-agent-project-verify-repository</td>
 <td>Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。</td>
+</tr>
+<tr>
+<td>env_anthropic_unix_socket</td>
+<td><code>ANTHROPIC_UNIX_SOCKET</code>：第三方本地代理（Unix socket）组织策略获取路径</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：经 <code>ANTHROPIC_UNIX_SOCKET</code> 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。</td>
 </tr>
 </tbody>
 </table>
@@ -31257,6 +31311,12 @@
 <td>PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界</td>
 <td>official-public-documentation-entry</td>
 <td>官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。</td>
+</tr>
+<tr>
+<td>env_cc_bash_no_login</td>
+<td><code>CLAUDE_BASH_NO_LOGIN=true</code>：旧前置开关，BashTool 有 shell 快照时跳过登录 shell</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（<code>-l</code>）以提升命令执行性能；此前该行为需设置 <code>CLAUDE_BASH_NO_LOGIN=true</code>。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。</td>
 </tr>
 </tbody>
 </table>
@@ -99478,6 +99538,126 @@
 <td>集成</td>
 <td>policyHelper: startup executable derives managed session policy</td>
 <td>官方文档配置锚点挂接</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_MODEL_CATALOG=off</code>：关闭从 downloads.claude.ai 签名文件加载模型设置</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_MODEL_CATALOG=off</code>：关闭从 downloads.claude.ai 签名文件加载模型设置</td>
+<td>集成</td>
+<td>网关 <code>models</code> 管理员模型目录与上游模型 ID 映射</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_ACCOUNT_UUID</code>：SDK 调用方同步提供账号 UUID</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_ACCOUNT_UUID</code>：SDK 调用方同步提供账号 UUID</td>
+<td>集成</td>
+<td>AccountInfo：accountInfo() 返回的账号描述记录</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_USER_EMAIL</code>：SDK 调用方同步提供账号邮箱</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_USER_EMAIL</code>：SDK 调用方同步提供账号邮箱</td>
+<td>集成</td>
+<td>AccountInfo：accountInfo() 返回的账号描述记录</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>AgentSDK</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_ORGANIZATION_UUID</code>：SDK 调用方同步提供组织 UUID</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_ORGANIZATION_UUID</code>：SDK 调用方同步提供组织 UUID</td>
+<td>集成</td>
+<td>AccountInfo：accountInfo() 返回的账号描述记录</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>归类为</td>
+<td><code>CLAUDE_BASH_NO_LOGIN=true</code>：旧前置开关，BashTool 有 shell 快照时跳过登录 shell</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_BASH_NO_LOGIN=true</code>：旧前置开关，BashTool 有 shell 快照时跳过登录 shell</td>
+<td>集成</td>
+<td>Bash Shell 命令执行工具</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td><code>OTEL_EXPORTER_OTLP_TIMEOUT</code>：OTel 导出超时上限（秒）</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_TIMEOUT</code>：OTel 导出超时上限（秒）</td>
+<td>集成</td>
+<td>OpenTelemetry metrics, log events and traces: independent exporter switches and signals</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td><code>CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP</code>：保留相互循环认证的系统交叉证书</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP</code>：保留相互循环认证的系统交叉证书</td>
+<td>受边界约束</td>
+<td>CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td><code>CCR_AUTO_MODE_ALLOW</code> / <code>CCR_AUTO_MODE_ENVIRONMENT</code> / <code>CCR_AUTO_MODE_SOFT_DENY</code>：Runner 不再透传进会话环境</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>CCR_AUTO_MODE_ALLOW</code> / <code>CCR_AUTO_MODE_ENVIRONMENT</code> / <code>CCR_AUTO_MODE_SOFT_DENY</code>：Runner 不再透传进会话环境</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>Channel</td>
+<td>归类为</td>
+<td><code>ANTHROPIC_UNIX_SOCKET</code>：第三方本地代理（Unix socket）组织策略获取路径</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_UNIX_SOCKET</code>：第三方本地代理（Unix socket）组织策略获取路径</td>
+<td>经由协议连通</td>
+<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td><code>ENABLE_PROMPT_CACHING_1H_BEDROCK</code>：已弃用但仍被识别的 1 小时提示缓存 TTL 别名</td>
+<td>changelog-2.1.333</td>
+</tr>
+<tr>
+<td><code>ENABLE_PROMPT_CACHING_1H_BEDROCK</code>：已弃用但仍被识别的 1 小时提示缓存 TTL 别名</td>
+<td>集成</td>
+<td>ENABLE_PROMPT_CACHING_1H 一小时提示缓存</td>
+<td>changelog-2.1.333</td>
 </tr>
 </tbody>
 </table>

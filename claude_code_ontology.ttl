@@ -27985,6 +27985,56 @@
     rdfs:comment "托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。" ;
     :licenseStatus "official-doc-derived" .
 
+:env_cc_model_catalog a :Capability ;
+    rdfs:label "`CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置" ;
+    rdfs:comment "2.1.333 changelog：Bedrock、Mantle、Vertex 与 Foundry 上的 Claude Code 改为从 downloads.claude.ai 的签名文件加载模型设置；置 `CLAUDE_CODE_MODEL_CATALOG=off` 可关闭该行为。条目只记录公开开关与适用托管面，不收录签名文件内部结构或模型目录私有条目。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_sdk_account_uuid a :AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID" ;
+    rdfs:comment "2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_sdk_user_email a :AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱" ;
+    rdfs:comment "2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_sdk_organization_uuid a :AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID" ;
+    rdfs:comment "2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_cc_bash_no_login a :Tool ;
+    rdfs:label "`CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell" ;
+    rdfs:comment "2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_otel_exporter_otlp_timeout a :Capability ;
+    rdfs:label "`OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒）" ;
+    rdfs:comment "2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 `OTEL_EXPORTER_OTLP_TIMEOUT` 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_cc_disable_looped_cert_drop a :SecurityBoundary ;
+    rdfs:label "`CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书" ;
+    rdfs:comment "2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_runner_auto_mode_session_env a :Capability ;
+    rdfs:label "`CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境" ;
+    rdfs:comment "2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_anthropic_unix_socket a :Channel ;
+    rdfs:label "`ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径" ;
+    rdfs:comment "2.1.333 changelog：经 `ANTHROPIC_UNIX_SOCKET` 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:env_prompt_caching_1h_bedrock_deprecated a :Capability ;
+    rdfs:label "`ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名" ;
+    rdfs:comment "2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62088,3 +62138,63 @@
 
 :env_policy_helper_claude_code_version :integrates_with :setting_policy_helper_executable ;
     :relationNote "官方文档配置锚点挂接" .
+
+:class:Capability :instance_of :env_cc_model_catalog ;
+    :relationNote "changelog-2.1.333" .
+
+:env_cc_model_catalog :integrates_with :doc_gateway_models_catalog_upstream_mapping ;
+    :relationNote "changelog-2.1.333" .
+
+:class:AgentSDK :instance_of :env_sdk_account_uuid ;
+    :relationNote "changelog-2.1.333" .
+
+:env_sdk_account_uuid :integrates_with :doc_sdk_ts_account_info ;
+    :relationNote "changelog-2.1.333" .
+
+:class:AgentSDK :instance_of :env_sdk_user_email ;
+    :relationNote "changelog-2.1.333" .
+
+:env_sdk_user_email :integrates_with :doc_sdk_ts_account_info ;
+    :relationNote "changelog-2.1.333" .
+
+:class:AgentSDK :instance_of :env_sdk_organization_uuid ;
+    :relationNote "changelog-2.1.333" .
+
+:env_sdk_organization_uuid :integrates_with :doc_sdk_ts_account_info ;
+    :relationNote "changelog-2.1.333" .
+
+:class:Tool :instance_of :env_cc_bash_no_login ;
+    :relationNote "changelog-2.1.333" .
+
+:env_cc_bash_no_login :integrates_with :tool_bash ;
+    :relationNote "changelog-2.1.333" .
+
+:class:Capability :instance_of :env_otel_exporter_otlp_timeout ;
+    :relationNote "changelog-2.1.333" .
+
+:env_otel_exporter_otlp_timeout :integrates_with :doc_otel_signal_exporters ;
+    :relationNote "changelog-2.1.333" .
+
+:class:SecurityBoundary :instance_of :env_cc_disable_looped_cert_drop ;
+    :relationNote "changelog-2.1.333" .
+
+:env_cc_disable_looped_cert_drop :constrained_by :env_cert_store_trust ;
+    :relationNote "changelog-2.1.333" .
+
+:class:Capability :instance_of :env_runner_auto_mode_session_env ;
+    :relationNote "changelog-2.1.333" .
+
+:env_runner_auto_mode_session_env :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "changelog-2.1.333" .
+
+:class:Channel :instance_of :env_anthropic_unix_socket ;
+    :relationNote "changelog-2.1.333" .
+
+:env_anthropic_unix_socket :connects_via :doc_network_https_proxy_variable ;
+    :relationNote "changelog-2.1.333" .
+
+:class:Capability :instance_of :env_prompt_caching_1h_bedrock_deprecated ;
+    :relationNote "changelog-2.1.333" .
+
+:env_prompt_caching_1h_bedrock_deprecated :integrates_with :env_enable_prompt_caching_1h ;
+    :relationNote "changelog-2.1.333" .

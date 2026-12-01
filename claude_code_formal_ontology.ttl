@@ -4809,17 +4809,6 @@ cc:doc_gateway_jwt_secret_staged_rotation a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_gateway_required_session_config ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md" .
 
-cc:doc_gateway_models_catalog_upstream_mapping a cc:Capability ;
-    rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
-    rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
-    cc:attribute_boundary "记录公开目录配置、上游匹配规则与启动校验边界；不收录未发布模型代号、私有部署模型清单或提供商内部路由策略。" ;
-    cc:attribute_concept "Gateway admin-curated model catalog and per-upstream model ID mapping" ;
-    cc:attribute_section "models" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "模型目录与上游 ID 映射属于自托管网关配置能力。" ;
-    cc:rel_integrates_with cc:cli_cmd_gateway ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
 cc:doc_gateway_no_non_claude_model_route a cc:SecurityBoundary ;
     rdfs:label "Other-gateway boundary: Anthropic does not support routing Claude Code to non-Claude models through any gateway" ;
     rdfs:comment "Official gateway documentation: Anthropic does not endorse, maintain, or audit third-party gateway products, and does not support routing Claude Code to non-Claude models through any gateway. The entry records this documented unsupported-route boundary; a separate existing entry covers provider-key server-side placement on other LLM gateways." ;
@@ -9545,19 +9534,6 @@ cc:doc_sdk_tool_search_rediscovery_after_compaction a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_tool_search_deferral_optimization_limit ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search.md" .
-
-cc:doc_sdk_ts_account_info a cc:AgentSDK ;
-    rdfs:label "AccountInfo：accountInfo() 返回的账号描述记录" ;
-    rdfs:comment "官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。" ;
-    cc:attribute_provenance_timestamp "2026-11-29T20:50:53Z" ;
-    cc:attribute_source_section "agent-sdk/typescript" ;
-    cc:attribute_topic "TypeScript SDK AccountInfo account descriptor returned by accountInfo" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "AccountInfo 字段随 init 阶段系统消息初始化响应暴露",
-        "账号描述记录挂接 TypeScript Agent SDK 参考层" ;
-    cc:rel_integrates_with cc:agent_sdk_typescript,
-        cc:doc_sdk_system_message_subtypes_init_compact_worker_info ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
 cc:doc_sdk_ts_agent_info a cc:AgentSDK ;
     rdfs:label "AgentInfo：supportedAgents() 返回的子代理描述记录" ;
@@ -22871,6 +22847,18 @@ cc:env_anthropic_small_fast_model_aws_region a cc:ModelService ;
     cc:rel_integrates_with cc:env_anthropic_small_fast_model ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
+cc:env_anthropic_unix_socket a cc:Channel ;
+    rdfs:label "`ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径" ;
+    rdfs:comment "2.1.333 changelog：经 `ANTHROPIC_UNIX_SOCKET` 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "ANTHROPIC_UNIX_SOCKET" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "third-party local proxy / Remote Control" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_connects_via "changelog-2.1.333" ;
+    cc:rel_connects_via cc:doc_network_https_proxy_variable ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_api_key_helper_ttl_ms a cc:Capability ;
     rdfs:label "CLAUDE_CODE_API_KEY_HELPER_TTL_MS" ;
     rdfs:comment "官方环境变量：Interval in milliseconds at which credentials should be refreshed (when using apiKeyHelper ) CLAUDE_CODE_ARTIFACT_AUTO_OPEN Set to 0 to stop Claude Code from opening the browser automatically when a n" ;
@@ -23078,6 +23066,18 @@ cc:env_bs_as_ctrl_backspace a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_cc_bash_no_login a cc:Tool ;
+    rdfs:label "`CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell" ;
+    rdfs:comment "2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_BASH_NO_LOGIN" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "BashTool" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_cc_byoc_enable_datadog a cc:PermissionBoundary ;
     rdfs:label "CLAUDE_CODE_BYOC_ENABLE_DATADOG 自托管 Datadog 上报开关" ;
     rdfs:comment "自托管环境默认关闭；置位后允许向 browser-intake-us5-datadoghq.com:443 上传 Anthropic 错误报告。属遥测出站边界，开关默认关闭。" ;
@@ -23093,6 +23093,18 @@ cc:env_cc_disable_artifact a cc:Capability ;
     cc:note_integrates_with "Runner 产物工具强制禁用" ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy" .
+
+cc:env_cc_disable_looped_cert_drop a cc:SecurityBoundary ;
+    rdfs:label "`CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书" ;
+    rdfs:comment "2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "certificate trust" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "changelog-2.1.333" ;
+    cc:rel_constrained_by cc:env_cert_store_trust ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_cc_disable_nonessential_traffic a cc:PermissionBoundary ;
     rdfs:label "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 非必要流量抑制开关" ;
@@ -23130,6 +23142,18 @@ cc:env_cc_mcp_startup_wait_ms a cc:Capability ;
     cc:note_integrates_with "MCP 启动等待时间窗配置" ;
     cc:rel_integrates_with cc:mcp_managed_config ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_cc_model_catalog a cc:Capability ;
+    rdfs:label "`CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置" ;
+    rdfs:comment "2.1.333 changelog：Bedrock、Mantle、Vertex 与 Foundry 上的 Claude Code 改为从 downloads.claude.ai 的签名文件加载模型设置；置 `CLAUDE_CODE_MODEL_CATALOG=off` 可关闭该行为。条目只记录公开开关与适用托管面，不收录签名文件内部结构或模型目录私有条目。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_CODE_MODEL_CATALOG" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "Bedrock/Mantle/Vertex/Foundry" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:doc_gateway_models_catalog_upstream_mapping ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_cc_remote_mcp_config a cc:Capability ;
     rdfs:label "CLAUDE_CODE_REMOTE_MCP_CONFIG 远程 MCP 配置文件路径" ;
@@ -24085,14 +24109,6 @@ cc:env_enable_gateway_model_discovery a cc:ModelService ;
     cc:rel_integrates_with cc:doc_workflow_agent_model_selection_and_allowlist_substitution ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:env_enable_prompt_caching_1h a cc:Capability ;
-    rdfs:label "ENABLE_PROMPT_CACHING_1H 一小时提示缓存" ;
-    rdfs:comment "环境变量：主会话提示缓存保持一小时生命周期；子代理可留在五分钟档。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "settings-reference 官方文档" ;
-    cc:rel_integrates_with cc:set_model_settings ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:env_enable_share_bundle a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_SHARE_BUNDLE" ;
     rdfs:comment "官方环境变量：Set to 1 to make /share save its report and the whole session transcript to a local archive under ~/.claude/feedback-bundles/ instead of sending the report to Anthropic. If your organization’s policy " ;
@@ -24521,6 +24537,18 @@ cc:env_otel_attribute_value_length_limit a cc:Capability ;
     cc:rel_integrates_with cc:env_otel_content_max_length ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_otel_exporter_otlp_timeout a cc:Capability ;
+    rdfs:label "`OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒）" ;
+    rdfs:comment "2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 `OTEL_EXPORTER_OTLP_TIMEOUT` 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "OTEL_EXPORTER_OTLP_TIMEOUT" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "OpenTelemetry exporter" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_otel_exporter_prometheus_host_port a cc:Capability ;
     rdfs:label "`OTEL_EXPORTER_PROMETHEUS_HOST` / `OTEL_EXPORTER_PROMETHEUS_PORT`: Prometheus 指标抓取端点绑定变量" ;
     rdfs:comment "Official settings-reference and monitoring documentation: these two variables bind the HTTP host and port used when the metrics exporter selects Prometheus. They are recorded as configuration variables only; Prometheus scrape implementation, network policy and collector deployment remain outside the ontology. The variables belong to the OpenTelemetry exporter destination group covered by the project/local settings precedence boundary." ;
@@ -24790,6 +24818,19 @@ cc:env_prompt_cache_ttl a cc:Capability ;
     cc:rel_integrates_with cc:set_model_settings ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:env_prompt_caching_1h_bedrock_deprecated a cc:Capability ;
+    rdfs:label "`ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名" ;
+    rdfs:comment "2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "ENABLE_PROMPT_CACHING_1H_BEDROCK" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "prompt cache TTL" ;
+    cc:attribute_status "deprecated-but-honored" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:env_enable_prompt_caching_1h ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_propagate_traceparent a cc:Capability ;
     rdfs:label "CLAUDE_CODE_PROPAGATE_TRACEPARENT" ;
     rdfs:comment "官方环境变量：Set to 1 to propagate W3C trace context when ANTHROPIC_BASE_URL points at a custom proxy. Propagation covers the traceparent header on model and HTTP MCP requests and the TRACEPARENT environment varia" ;
@@ -24951,6 +24992,18 @@ cc:env_runner_attempt a cc:Session ;
     cc:note_integrates_with "Official self-hosted runner hook counter variable mounted to the runner process." ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_runner_auto_mode_session_env a cc:Capability ;
+    rdfs:label "`CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境" ;
+    rdfs:comment "2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_keys "['CCR_AUTO_MODE_ALLOW', 'CCR_AUTO_MODE_ENVIRONMENT', 'CCR_AUTO_MODE_SOFT_DENY']" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "self-hosted runner session env" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_runner_base_dir a cc:Capability ;
     rdfs:label "SELF_HOSTED_RUNNER_BASE_DIR / --base-dir Runner 检出与会话工作目录根" ;
@@ -25339,6 +25392,18 @@ cc:env_scroll_speed a cc:Capability ;
     cc:rel_integrates_with cc:surface_terminal ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_sdk_account_uuid a cc:AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID" ;
+    rdfs:comment "2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_CODE_ACCOUNT_UUID" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "SDK caller" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:doc_sdk_ts_account_info ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:env_sdk_enable_file_checkpointing a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing）" ;
     rdfs:comment "Agent SDK 侧开启文件检查点的环境开关，对应 SDK 客户端的 enableFileCheckpointing 选项；与 CLI 侧 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING 作用域不同。仅控制检查点文件快照开关，不改变会话权限、上下文隔离或模型能力。" ;
@@ -25352,6 +25417,31 @@ cc:env_sdk_enable_file_checkpointing a cc:Capability ;
         cc:session_checkpoint ;
     cc:source "https://code.claude.com/docs/en/env-vars",
         "https://code.claude.com/docs/en/settings-reference" .
+
+cc:env_sdk_organization_uuid a cc:AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID" ;
+    rdfs:comment "2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_CODE_ORGANIZATION_UUID" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_scope "SDK caller" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:doc_sdk_ts_account_info ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_sdk_user_email a cc:AgentSDK ;
+    rdfs:label "`CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱" ;
+    rdfs:comment "2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。" ;
+    cc:attribute_concept "environment_variable" ;
+    cc:attribute_key "CLAUDE_CODE_USER_EMAIL" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:attribute_pii "email" ;
+    cc:attribute_scope "SDK caller" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.333" ;
+    cc:rel_integrates_with cc:doc_sdk_ts_account_info ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_send_feedback a cc:Capability ;
     rdfs:label "CLAUDE_CODE_SEND_FEEDBACK 关闭 Claude 草拟反馈开关" ;
@@ -39633,6 +39723,17 @@ cc:doc_footer_badge_link_constraints a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_gateway_models_catalog_upstream_mapping a cc:Capability ;
+    rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
+    rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
+    cc:attribute_boundary "记录公开目录配置、上游匹配规则与启动校验边界；不收录未发布模型代号、私有部署模型清单或提供商内部路由策略。" ;
+    cc:attribute_concept "Gateway admin-curated model catalog and per-upstream model ID mapping" ;
+    cc:attribute_section "models" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "模型目录与上游 ID 映射属于自托管网关配置能力。" ;
+    cc:rel_integrates_with cc:cli_cmd_gateway ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_optional_enforcement_fail_open_closed a cc:PermissionBoundary ;
     rdfs:label "Gateway optional enforcement section configures spend-limit fail-open or fail-closed behavior" ;
     rdfs:comment "The optional enforcement section governs spend-limit enforcement failure behavior: fail-open or fail-closed. It bounds how gateway spend limits behave on enforcement-related errors; it does not by itself define model routing, pricing, or session policy." ;
@@ -43569,18 +43670,6 @@ cc:env_byte_stream_idle_timeout_ms a cc:Capability ;
     cc:rel_integrates_with cc:env_enable_stream_watchdog ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
 
-cc:env_cert_store_trust a cc:SecurityBoundary ;
-    rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
-    rdfs:comment "官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。" ;
-    cc:attribute_area "tls-certificate-trust" ;
-    cc:attribute_changelog_version "2.1.329" ;
-    cc:attribute_env "CLAUDE_CODE_CERT_STORE" ;
-    cc:attribute_origin "official-changelog" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "TLS certificate trust boundary" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:env_claudecode_subprocess_marker a cc:Session ;
     rdfs:label "CLAUDECODE Claude 派生子进程标记环境变量" ;
     rdfs:comment "官方 env-vars 文档：Claude Code 派生的 Bash/PowerShell 工具、tmux 会话、Hook 命令、状态行命令与 stdio MCP 服务器子进程中设置 CLAUDECODE=1；IDE 扩展也会设置该标记。脚本可用它识别运行在 Claude 派生子进程内；要区分直接由工具/Hook 启动的子进程与长生命周期 stdio MCP 服务器，应使用 CLAUDE_CODE_CHILD_SESSION。" ;
@@ -43697,6 +43786,14 @@ cc:env_enable_byte_watchdog a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:env_enable_stream_watchdog ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_enable_prompt_caching_1h a cc:Capability ;
+    rdfs:label "ENABLE_PROMPT_CACHING_1H 一小时提示缓存" ;
+    rdfs:comment "环境变量：主会话提示缓存保持一小时生命周期；子代理可留在五分钟档。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "settings-reference 官方文档" ;
+    cc:rel_integrates_with cc:set_model_settings ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:env_enable_todo_tools a cc:Capability ;
     rdfs:label "CLAUDE_CODE_ENABLE_TODO_TOOLS 任务工具跨模型开启变量" ;
@@ -49309,18 +49406,6 @@ cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
-cc:doc_network_https_proxy_variable a cc:Channel ;
-    rdfs:label "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序" ;
-    rdfs:comment "官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。" ;
-    cc:attribute_fallback_order "['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']" ;
-    cc:attribute_loopback_proxy_excluded "True" ;
-    cc:attribute_managed_connection_scope "managed settings and ~/.claude/settings.json only" ;
-    cc:attribute_variable "HTTPS_PROXY" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:source "https://code.claude.com/docs/en/network-config.md" .
-
 cc:doc_otel_hook_plugin_metrics_event a cc:IntegrationArtifact ;
     rdfs:label "claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it" ;
     rdfs:comment "Official monitoring-usage documentation: hook_plugin_metrics logs per-invocation metrics for hooks in plugins installed from an official Anthropic marketplace. The event carries plugin_id in name@marketplace form, hook_event, and up to 20 plugin-emitted Boolean or numeric metric keys. Third-party marketplace plugins and user-configured hooks do not emit this event." ;
@@ -50097,6 +50182,18 @@ cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report a cc:Session ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_cert_store_trust a cc:SecurityBoundary ;
+    rdfs:label "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）" ;
+    rdfs:comment "官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。" ;
+    cc:attribute_area "tls-certificate-trust" ;
+    cc:attribute_changelog_version "2.1.329" ;
+    cc:attribute_env "CLAUDE_CODE_CERT_STORE" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "TLS certificate trust boundary" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_disable_notification_presence_check a cc:Capability ;
@@ -52220,6 +52317,18 @@ cc:doc_model_automatic_content_based_fallback a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/model-config.md" .
 
+cc:doc_network_https_proxy_variable a cc:Channel ;
+    rdfs:label "HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序" ;
+    rdfs:comment "官方企业网络配置文档：Claude Code 遵循标准代理环境变量；HTTPS_PROXY（及 HTTP_PROXY、NO_PROXY）在启动前于 shell 或 settings.json 配置。小写变体同样有效，Claude Code 按 https_proxy、HTTPS_PROXY、http_proxy、HTTP_PROXY 的顺序取第一个已设置项。loopback（localhost、::1、127.0.0.0/8）的 WebSocket 连接不经代理；桌面应用托管提供商连接的会话中代理变量只从托管设置与 ~/.claude/settings.json 读取。" ;
+    cc:attribute_fallback_order "['https_proxy', 'HTTPS_PROXY', 'http_proxy', 'HTTP_PROXY']" ;
+    cc:attribute_loopback_proxy_excluded "True" ;
+    cc:attribute_managed_connection_scope "managed settings and ~/.claude/settings.json only" ;
+    cc:attribute_variable "HTTPS_PROXY" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:source "https://code.claude.com/docs/en/network-config.md" .
+
 cc:doc_otel_service_name_and_resource_attributes a cc:Capability ;
     rdfs:label "OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES tag every emitted span, metric and event" ;
     rdfs:comment "Official observability documentation: the CLI defaults service.name to claude-code. Several agents or SDK services sharing one collector can override the service name and attach deployment metadata through OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES; these values are applied as OpenTelemetry resource attributes on every span, metric and event the agent emits." ;
@@ -52349,6 +52458,19 @@ cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_sdk_structured_output_schema_runtime ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md" .
+
+cc:doc_sdk_ts_account_info a cc:AgentSDK ;
+    rdfs:label "AccountInfo：accountInfo() 返回的账号描述记录" ;
+    rdfs:comment "官方 TypeScript SDK 参考：AccountInfo 由 accountInfo() 查询返回，并出现在初始化响应的 account 字段中，承载宿主会话可见的公开账号描述信息。条目只记录公开类型记录与挂载位置，不收录订阅权益内部结构、凭证值或会话私有令牌。" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:50:53Z" ;
+    cc:attribute_source_section "agent-sdk/typescript" ;
+    cc:attribute_topic "TypeScript SDK AccountInfo account descriptor returned by accountInfo" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "AccountInfo 字段随 init 阶段系统消息初始化响应暴露",
+        "账号描述记录挂接 TypeScript Agent SDK 参考层" ;
+    cc:rel_integrates_with cc:agent_sdk_typescript,
+        cc:doc_sdk_system_message_subtypes_init_compact_worker_info ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/typescript" .
 
 cc:doc_sdk_user_message_object a cc:AgentSDK ;
     rdfs:label "SDKUserMessage: TypeScript async-generator message object passed to query()" ;
@@ -55573,16 +55695,6 @@ cc:cli_cmd_auth_login a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_auth_status,
         cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1 .
 
-cc:doc_otel_signal_exporters a cc:Capability ;
-    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
-    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
-    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
-    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:doc_sandbox_filesystem_isolation a cc:SecurityBoundary ;
     rdfs:label "Sandbox filesystem isolation: write/read paths and per-user temp directory" ;
     rdfs:comment "Official sandboxing docs: sandboxed Bash/PowerShell/Monitor commands write to the working directory, added directories, and the per-user temp directory; default reads are broad except denied paths, while permissions.blockReadsOutsideWorkingDirectories narrows reads. filesystem.disabled turns the filesystem layer off but network isolation can remain." ;
@@ -55743,6 +55855,16 @@ cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_otel_signal_exporters a cc:Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
+    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
 
 cc:mcp_connection_status a cc:Protocol ;
     rdfs:label "MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked）" ;
@@ -56568,21 +56690,6 @@ cc:skill_workflow a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:tool_bash a cc:Tool ;
-    rdfs:label "Bash Shell 命令执行工具" ;
-    rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_constrained_by "" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "",
-        "official-doc" ;
-    cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
-    cc:rel_depends_on cc:fix_windows_piped_raw_mode_hang ;
-    cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
-        cc:env_bash_maintain_project_working_dir,
-        cc:tool_agent_message,
-        cc:tool_monitor .
-
 cc:model_gemini_series a cc:ModelService ;
     rdfs:label "Google Gemini Model Service" ;
     rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
@@ -56601,6 +56708,21 @@ cc:model_gemini_series a cc:ModelService ;
     cc:rel_serves_backend_for cc:product_gemini_cli ;
     cc:source "https://ai.google.dev/gemini-api/docs?hl=zh-tw",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli" .
+
+cc:tool_bash a cc:Tool ;
+    rdfs:label "Bash Shell 命令执行工具" ;
+    rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_constrained_by "" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "",
+        "official-doc" ;
+    cc:rel_constrained_by cc:doc_bash_cwd_env_persistence ;
+    cc:rel_depends_on cc:fix_windows_piped_raw_mode_hang ;
+    cc:rel_integrates_with cc:doc_bash_foreground_timeout_env,
+        cc:env_bash_maintain_project_working_dir,
+        cc:tool_agent_message,
+        cc:tool_monitor .
 
 cc:tool_workflow a cc:Tool ;
     rdfs:label "Workflow 动态工作流工具" ;
@@ -56737,6 +56859,7 @@ cc:Channel a owl:Class ;
         cc:entry_2_1_332_remote_control_waiting_dialog_mcp_queued_status,
         cc:entry_2_1_332_remote_control_waiting_session_status_mislabeled,
         cc:entry_2_1_332_synthetic_midturn_relayed_message_flag,
+        cc:env_anthropic_unix_socket,
         cc:feat_slack_related_channel_watch,
         cc:fix_remote_control_idle_during_compact,
         cc:fix_remote_control_mac_idle_sleep,
@@ -56939,6 +57062,17 @@ cc:Product a owl:Class ;
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
 
+cc:tool_artifact a cc:Tool ;
+    rdfs:label "Artifact 制品发布工具" ;
+    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:improvement_artifact_page_design_plan_in_page_title ;
+    cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
+        cc:fix_compacted_cloud_session_artifact_update_refused,
+        cc:tool_schedule_notify .
+
 cc:cli_cmd_self_hosted_runner a cc:Capability ;
     rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
     rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
@@ -56951,17 +57085,6 @@ cc:cli_cmd_self_hosted_runner a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox,
         cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
         cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
-cc:tool_artifact a cc:Tool ;
-    rdfs:label "Artifact 制品发布工具" ;
-    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:improvement_artifact_page_design_plan_in_page_title ;
-    cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
-        cc:fix_compacted_cloud_session_artifact_update_refused,
-        cc:tool_schedule_notify .
 
 cc:plugin_bundle a cc:Plugin ;
     rdfs:label "插件打包单元" ;
@@ -58751,6 +58874,9 @@ cc:AgentSDK a owl:Class ;
         cc:entry_2_1_332_code_mode_resume_last_reply_script_stopped,
         cc:entry_2_1_332_code_mode_subagent_stalled_script_over_10min,
         cc:entry_2_1_332_headless_cloud_foreground_fork_agent_status,
+        cc:env_sdk_account_uuid,
+        cc:env_sdk_organization_uuid,
+        cc:env_sdk_user_email,
         cc:fix_desktop_subagent_memory_mcp_tools,
         cc:fix_mcp_serve_agent_registry,
         cc:fix_subagent_handback_task_id_name,
@@ -58772,346 +58898,6 @@ cc:AgentSDK a owl:Class ;
         cc:sdk_stream_response,
         cc:sdk_structured_output,
         cc:sdk_todos_track .
-
-cc:Tool a owl:Class ;
-    rdfs:label "工具" ;
-    cc:rel_instance_of cc:bp_btw_command,
-        cc:bp_context_all,
-        cc:bp_init_command,
-        cc:built_in_gh_api_cloud_session,
-        cc:cap_artifact_watch_idle_deadline_3_5h,
-        cc:cap_openai_function_tools,
-        cc:change_artifact_publish_refuse_network_share_unmapped,
-        cc:cli_cmd_subtask_forked_subagent,
-        cc:cli_flag_advisor,
-        cc:disable_web_fetch_env,
-        cc:doc_agent_view_respawn_restart_saved_conversation,
-        cc:doc_agent_view_shell_id_logs_stop_commands,
-        cc:doc_artifact_comment_threads,
-        cc:doc_artifact_declared_file_download,
-        cc:doc_artifact_mcp_connector_live_data,
-        cc:doc_artifact_private_interactive_web_page,
-        cc:doc_artifact_republish_same_url_session_update,
-        cc:doc_artifact_static_page_no_backend_viewer_auth_boundary,
-        cc:doc_ask_user_question_multiple_choice_or_free_text,
-        cc:doc_ask_user_question_timeout,
-        cc:doc_bash_command_runs_in_separate_process,
-        cc:doc_channel_two_way_reply_tool_capability,
-        cc:doc_cli_plugin_validate,
-        cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
-        cc:doc_computer_use_screen_operation_flow,
-        cc:doc_custom_tool_image_block_inline_base64,
-        cc:doc_custom_tool_multi_tool_server_array,
-        cc:doc_desktop_session_finish_notification_scope,
-        cc:doc_env_file_read_max_output_tokens,
-        cc:doc_env_glob_hidden_dotfiles,
-        cc:doc_env_glob_timeout_seconds,
-        cc:doc_error_image_size_dimension_limits,
-        cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
-        cc:doc_feedback_draft_queue_capacity_retention_transcript,
-        cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
-        cc:doc_jetbrains_file_reference_keyboard_shortcut,
-        cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
-        cc:doc_mcp_get_server_details_command,
-        cc:doc_mcp_list_configured_servers_command,
-        cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
-        cc:doc_plugin_init_scaffold_command,
-        cc:doc_powershell_benign_exit_code_result_semantics,
-        cc:doc_powershell_tool_enable_environment,
-        cc:doc_read_large_file_paging_size_boundary,
-        cc:doc_sdk_custom_tool_annotation_and_access_policy,
-        cc:doc_sdk_custom_tool_audio_block_sdk_difference,
-        cc:doc_sdk_custom_tool_content_block_types,
-        cc:doc_sdk_custom_tool_definition_four_parts,
-        cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name,
-        cc:doc_sdk_custom_tool_resource_block,
-        cc:doc_sdk_custom_tool_structured_content,
-        cc:doc_sdk_custom_tool_structuredcontent_optional,
-        cc:doc_sdk_structured_output_tool_call_stream_contract,
-        cc:doc_sdk_todo_active_form_progress_label,
-        cc:doc_sdk_todo_lifecycle_and_progress_watch,
-        cc:doc_sdk_todo_stream_create_update_watch,
-        cc:doc_sdk_todo_tool_use_result_created_task_id,
-        cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
-        cc:doc_sdk_websearch_allowed_tool_option,
-        cc:doc_ship_watch_bot_comment_argument,
-        cc:doc_todo_creation_conditions_for_multistep_work,
-        cc:doc_tool_bash_separate_process_boundary,
-        cc:doc_tool_edit_match_uniqueness_rule,
-        cc:doc_tool_glob_sort_cap_null_byte_rule,
-        cc:doc_tool_grep_count_total_covers_all_matches,
-        cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
-        cc:doc_tool_monitor_watch_deadline_boundary,
-        cc:doc_tool_notebook_replace_cell_clears_outputs,
-        cc:doc_tool_read_image_and_notebook_size_limits,
-        cc:doc_tool_send_feedback_draft_conditions,
-        cc:doc_tool_websocket_watch_source,
-        cc:doc_tool_write_read_before_write_model_split,
-        cc:doc_tracking_monitor_taskcreate_taskupdate_stream_blocks,
-        cc:doc_tracking_task_tools_model_default_availability,
-        cc:doc_web_fetch_page_character_limits,
-        cc:doc_websearch_backend_returns_titles_urls_not_pages,
-        cc:doc_websearch_session_cap_and_refill,
-        cc:doc_write_full_content_no_append_or_merge,
-        cc:entry_2_1_212_powershell_51_utf16le_file_output,
-        cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
-        cc:entry_2_1_307_websearch_budget_exhausted_no_browser_or_computer_use,
-        cc:entry_2_1_310_monitor_plugin_monitors_bedrock_vertex_foundry,
-        cc:entry_2_1_323_artifact_docx_asset_upload,
-        cc:entry_2_1_329_mcp_octet_stream_attachment_bin_fix,
-        cc:entry_2_1_330_bash_slow_repo_large_ignored_folder_no_diff,
-        cc:entry_2_1_330_code_mode_builtin_chart_tool_failing,
-        cc:entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server,
-        cc:entry_2_1_330_linux_bash_slow_repo_ignored_folders_no_diff,
-        cc:entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting,
-        cc:entry_2_1_330_mcp_plugin_server_listing_grouping_builtin,
-        cc:entry_2_1_330_mcp_resources_connector_plugin_server_mention,
-        cc:entry_2_1_330_mcp_tool_input_schema_refused_session_growth,
-        cc:entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact,
-        cc:entry_2_1_330_notebook_bom_invalid_json_read_notebookedit,
-        cc:entry_2_1_330_read_page_range_two_page_spread_split,
-        cc:entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background,
-        cc:entry_2_1_330_vscode_advisor_calls_unsupported_content_type,
-        cc:entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link,
-        cc:entry_2_1_330_vscode_workflows_agent_map_view,
-        cc:entry_2_1_330_vscode_workflows_open_agent_map,
-        cc:entry_2_1_330_webfetch_session_freeze_empty_result,
-        cc:entry_2_1_330_windows_bash_slow_after_gitbash_start_no_custom,
-        cc:entry_2_1_331_artifact_list_web_pages_marked_docs_connector,
-        cc:entry_2_1_331_at_mention_line_range_attaches_whole_file,
-        cc:entry_2_1_331_at_mention_line_range_whole_file,
-        cc:entry_2_1_331_at_menu_no_files_found_large_workspace,
-        cc:entry_2_1_331_mcp_malformed_reply_local_websocket_hang,
-        cc:entry_2_1_331_mcp_malformed_reply_tool_call_hang_fix,
-        cc:entry_2_1_331_notebook_add_cell_to_chat,
-        cc:entry_2_1_331_notebook_null_or_error_output_read,
-        cc:entry_2_1_331_notebook_null_output_or_error_output_read,
-        cc:entry_2_1_331_push_notification_headless_first_minute_activity,
-        cc:entry_2_1_331_vscode_alt_k_line_range_sends_selected_lines,
-        cc:entry_2_1_331_vscode_notebook_add_cell_to_chat,
-        cc:entry_2_1_331_vscode_selected_lines_detached_after_tab_close,
-        cc:entry_2_1_331_windows_first_bash_speed_no_custom_shell,
-        cc:entry_2_1_332_at_mention_file_over_2000_lines_size_hint,
-        cc:entry_2_1_332_at_mention_long_unbroken_string_freeze,
-        cc:entry_2_1_332_at_mentioned_file_over_2000_lines_notice,
-        cc:entry_2_1_332_at_text_file_read_limit_size_notice,
-        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice,
-        cc:entry_2_1_332_bash_esc_file_diff_large_slow_repo,
-        cc:entry_2_1_332_bash_symlink_diff_unchanged_false_edit,
-        cc:entry_2_1_332_bash_symlink_unchanged_diff_editing,
-        cc:entry_2_1_332_cli_invalid_notebook_cell_type_save_refused,
-        cc:entry_2_1_332_code_mode_stopped_command_wait_minutes,
-        cc:entry_2_1_332_code_mode_tool_input_list_typed_array_boundary,
-        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description,
-        cc:entry_2_1_332_computer_use_esc_macos_popup,
-        cc:entry_2_1_332_esc_bash_file_diff_large_git_repo,
-        cc:entry_2_1_332_esc_bash_waiting_file_diff_large_git,
-        cc:entry_2_1_332_feedback_draft_not_now_layout,
-        cc:entry_2_1_332_feedback_draft_not_now_separate_rows,
-        cc:entry_2_1_332_feedback_draft_not_now_separate_rows_layout,
-        cc:entry_2_1_332_fixed_mcp_reconnect_all_and_mcp_disable_all_counting_a_built_in_server,
-        cc:entry_2_1_332_fixed_opentelemetry_reporting_a_failed_mcp_server_connection_event_at_,
-        cc:entry_2_1_332_grep_empty_match_eol_no_newline_multiline,
-        cc:entry_2_1_332_grep_o_empty_match_multiline_non_utf8_fixes,
-        cc:entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix,
-        cc:entry_2_1_332_grep_o_empty_match_nonutf8,
-        cc:entry_2_1_332_install_github_app_esc_back_workflow_tick,
-        cc:entry_2_1_332_listplugins_account_scope_description,
-        cc:entry_2_1_332_mcp_task_handle_id_1024_chars,
-        cc:entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply,
-        cc:entry_2_1_332_notebook_edit_cell_type_invalid_refused,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
-        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
-        cc:entry_2_1_332_read_named_pipe_20s_timeout,
-        cc:entry_2_1_332_remote_restart_mcp_session_id_persists,
-        cc:entry_2_1_332_self_hosted_runner_builtin_gh_api,
-        cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
-        cc:entry_2_1_332_task_id_reuse_completed_blocker,
-        cc:entry_2_1_332_task_id_reuse_deleted_revival_blocker_fix,
-        cc:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix,
-        cc:entry_2_1_332_task_ids_reused_deleted_tasks_returned,
-        cc:entry_2_1_332_web_search_allowed_blocked_domains_empty_duplicates,
-        cc:entry_2_1_332_web_search_domain_list_empty_duplicate,
-        cc:entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains,
-        cc:entry_2_1_332_web_search_empty_duplicate_domain_list,
-        cc:entry_2_1_332_webfetch_rate_limited_safety_check_no_retry_loop,
-        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error,
-        cc:entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix,
-        cc:feat_mcp_tool_result_images_persisted_file,
-        cc:feat_monitor_notification_output_exit_single,
-        cc:feat_vscode_on_demand_diagnostics,
-        cc:fix_artifact_design_system_file_list_retained,
-        cc:fix_artifact_org_design_system_missing,
-        cc:fix_artifact_publish_connector_unknown_tools,
-        cc:fix_artifact_publish_label_over_60_chars_shortened,
-        cc:fix_artifact_publish_retry_message_after_rate_limit,
-        cc:fix_artifacts_attached_after_resume_disappear,
-        cc:fix_artifacts_list_partial_load_retry,
-        cc:fix_at_mention_file_read_size_notice,
-        cc:fix_at_mentioned_text_file_over_read_limit,
-        cc:fix_atmentioned_extension_file_read_limit_size_hint,
-        cc:fix_background_session_watch_artifacts_republished_elsewhere,
-        cc:fix_background_subagent_lsp_tool_unavailable_with_plugin,
-        cc:fix_bash_profile_reload_only_when_plugin_bin_changed,
-        cc:fix_design_sync_renamed_uploaded_file_deletion,
-        cc:fix_edit_preview_multi_byte_location_mismatch,
-        cc:fix_feedback_bug_error_messages_excluded_prefill,
-        cc:fix_foreground_subagent_task_tracking_tools,
-        cc:fix_grep_empty_match_multiline_non_utf8,
-        cc:fix_grep_empty_match_multiline_utf8_boundary,
-        cc:fix_headless_mcp_refused_call_auth_state,
-        cc:fix_inter_session_message_undelivered_notice,
-        cc:fix_linux_clipboard_package_message,
-        cc:fix_lsp_dynamic_capability_timeout,
-        cc:fix_mcp_connector_protocol_version_reconnect,
-        cc:fix_mcp_list_changed_loop_cpu,
-        cc:fix_mcp_malformed_reply_hang_timeout,
-        cc:fix_mcp_protocol_version_double_or_stale_call,
-        cc:fix_mcp_task_handle_long_id_1024,
-        cc:fix_mcp_tool_org_blocked_warning_icon,
-        cc:fix_mcp_tool_search_bare_name,
-        cc:fix_notebook_attachment_cell_type_refused,
-        cc:fix_notebook_edit_cell_attachment_refused,
-        cc:fix_notebook_edit_cell_type_invalid_save,
-        cc:fix_notebook_null_output_traceback_read,
-        cc:fix_plugin_lsp_placeholder_values,
-        cc:fix_plugin_mcp_server_removed_on_reload_listing,
-        cc:fix_push_notification_headless_active_first_minute,
-        cc:fix_read_named_pipe_timeout_hang,
-        cc:fix_read_partial_view_token_notice,
-        cc:fix_remote_attachments_16_file_limit,
-        cc:fix_remote_file_upload_timeout_35s,
-        cc:fix_remote_oversize_image_scale_down,
-        cc:fix_tool_heartbeat_sdk_host_stalled_stream,
-        cc:fix_tool_input_large_list_typed_array_refused,
-        cc:fix_web_fetch_dotless_hostname_refusal_explained_curl,
-        cc:fix_workflow_resume_paused_code_mode_background_race,
-        cc:fix_workflow_subagent_stall_restart,
-        cc:flag_append_subagent_system_prompt_file,
-        cc:flag_debug,
-        cc:flag_disable_slash,
-        cc:flag_environment,
-        cc:flag_exclude_dynamic_prompt,
-        cc:flag_exec,
-        cc:flag_forward_subagent_text,
-        cc:flag_json_schema,
-        cc:flag_maintenance,
-        cc:flag_max_budget,
-        cc:flag_max_turns,
-        cc:flag_no_chrome,
-        cc:flag_permission_prompts,
-        cc:flag_plugin_dir,
-        cc:flag_plugin_url,
-        cc:flag_prompt_suggestions,
-        cc:improve_monitor_event_rows_printed_output_not_description,
-        cc:improve_send_now_subagent_command_background,
-        cc:improve_web_fetch_safety_check_rate_limit_no_retry_loop,
-        cc:improvement_artifact_publish_existing_update,
-        cc:improvement_glob_parallel_windows_many_cores,
-        cc:improvement_mcp_tool_search_description_whole,
-        cc:mcp_cmd_remove,
-        cc:mcp_reset_project_choices,
-        cc:mcp_wait_tool,
-        cc:perm_webfetch_rule_sandbox_domain_split,
-        cc:setting_input_needed_push_notification,
-        cc:setting_task_output_max_chars_removed,
-        cc:skill_injected_command_shell_selection,
-        cc:tool_adk_code_execution,
-        cc:tool_adk_function_tool,
-        cc:tool_adk_google_search,
-        cc:tool_adk_openapi_toolset,
-        cc:tool_adk_prebuilt_search_codeexec,
-        cc:tool_agent,
-        cc:tool_artifact,
-        cc:tool_ask_user,
-        cc:tool_ask_user_question,
-        cc:tool_bash,
-        cc:tool_cron_create,
-        cc:tool_cron_delete,
-        cc:tool_cron_list,
-        cc:tool_cron_remote,
-        cc:tool_edit,
-        cc:tool_end_conversation,
-        cc:tool_enter_plan_mode,
-        cc:tool_enter_worktree,
-        cc:tool_exit_plan_mode,
-        cc:tool_exit_worktree,
-        cc:tool_exit_worktree_remove,
-        cc:tool_gemini_cli_tools_api,
-        cc:tool_gemini_code_execution,
-        cc:tool_gemini_computer_use,
-        cc:tool_gemini_file_search,
-        cc:tool_gemini_maps_grounding,
-        cc:tool_gemini_memory,
-        cc:tool_gemini_read_file,
-        cc:tool_gemini_read_many_files,
-        cc:tool_gemini_search_grounding,
-        cc:tool_gemini_shell,
-        cc:tool_gemini_url_context,
-        cc:tool_gemini_web_fetch,
-        cc:tool_gemini_web_search,
-        cc:tool_gemini_write_file,
-        cc:tool_glob,
-        cc:tool_grep,
-        cc:tool_list_agents,
-        cc:tool_list_mcp_resources,
-        cc:tool_list_plugins,
-        cc:tool_list_skills,
-        cc:tool_lsp,
-        cc:tool_lsp_navigation_actions,
-        cc:tool_mcp_wait,
-        cc:tool_monitor,
-        cc:tool_monitor_deadline,
-        cc:tool_monitor_websocket,
-        cc:tool_notebook_edit,
-        cc:tool_notebook_edit_cell_modes,
-        cc:tool_openai_agents_mcp,
-        cc:tool_openai_code_interpreter,
-        cc:tool_openai_computer_use,
-        cc:tool_openai_file_search,
-        cc:tool_openai_image_generation,
-        cc:tool_openai_mcp_tunnel_client,
-        cc:tool_openai_tool_search,
-        cc:tool_openai_web_search,
-        cc:tool_power_shell,
-        cc:tool_powershell,
-        cc:tool_propose_skills,
-        cc:tool_push_notification,
-        cc:tool_qwen_open_computer_use,
-        cc:tool_read,
-        cc:tool_read_mcp_resource,
-        cc:tool_remote_trigger,
-        cc:tool_repl,
-        cc:tool_report_findings,
-        cc:tool_schedule_wakeup,
-        cc:tool_search_plugins,
-        cc:tool_search_skills,
-        cc:tool_send_feedback,
-        cc:tool_send_message,
-        cc:tool_send_user_file,
-        cc:tool_share_onboarding,
-        cc:tool_skill_exec,
-        cc:tool_subagent_handback,
-        cc:tool_suggest_plugin,
-        cc:tool_suggest_plugin_install,
-        cc:tool_suggest_skills,
-        cc:tool_task,
-        cc:tool_task_create,
-        cc:tool_task_get,
-        cc:tool_task_list,
-        cc:tool_task_output,
-        cc:tool_task_output_removed,
-        cc:tool_task_stop,
-        cc:tool_task_update,
-        cc:tool_todo_write,
-        cc:tool_tool_search,
-        cc:tool_update_scheduled_task,
-        cc:tool_web_fetch,
-        cc:tool_web_fetch_content_negotiation_headers,
-        cc:tool_web_search,
-        cc:tool_web_search_domain_scope,
-        cc:tool_workflow,
-        cc:tool_write .
 
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "权限边界" ;
@@ -59453,6 +59239,347 @@ cc:PermissionBoundary a owl:Class ;
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
+
+cc:Tool a owl:Class ;
+    rdfs:label "工具" ;
+    cc:rel_instance_of cc:bp_btw_command,
+        cc:bp_context_all,
+        cc:bp_init_command,
+        cc:built_in_gh_api_cloud_session,
+        cc:cap_artifact_watch_idle_deadline_3_5h,
+        cc:cap_openai_function_tools,
+        cc:change_artifact_publish_refuse_network_share_unmapped,
+        cc:cli_cmd_subtask_forked_subagent,
+        cc:cli_flag_advisor,
+        cc:disable_web_fetch_env,
+        cc:doc_agent_view_respawn_restart_saved_conversation,
+        cc:doc_agent_view_shell_id_logs_stop_commands,
+        cc:doc_artifact_comment_threads,
+        cc:doc_artifact_declared_file_download,
+        cc:doc_artifact_mcp_connector_live_data,
+        cc:doc_artifact_private_interactive_web_page,
+        cc:doc_artifact_republish_same_url_session_update,
+        cc:doc_artifact_static_page_no_backend_viewer_auth_boundary,
+        cc:doc_ask_user_question_multiple_choice_or_free_text,
+        cc:doc_ask_user_question_timeout,
+        cc:doc_bash_command_runs_in_separate_process,
+        cc:doc_channel_two_way_reply_tool_capability,
+        cc:doc_cli_plugin_validate,
+        cc:doc_computer_use_builtin_mcp_server_app_permission_scope,
+        cc:doc_computer_use_screen_operation_flow,
+        cc:doc_custom_tool_image_block_inline_base64,
+        cc:doc_custom_tool_multi_tool_server_array,
+        cc:doc_desktop_session_finish_notification_scope,
+        cc:doc_env_file_read_max_output_tokens,
+        cc:doc_env_glob_hidden_dotfiles,
+        cc:doc_env_glob_timeout_seconds,
+        cc:doc_error_image_size_dimension_limits,
+        cc:doc_error_pdf_attachment_pages_size_password_render_dependency,
+        cc:doc_feedback_draft_queue_capacity_retention_transcript,
+        cc:doc_jetbrains_diagnostic_sharing_get_diagnostics,
+        cc:doc_jetbrains_file_reference_keyboard_shortcut,
+        cc:doc_jetbrains_ide_mcp_visible_tool_rpc_filter,
+        cc:doc_mcp_get_server_details_command,
+        cc:doc_mcp_list_configured_servers_command,
+        cc:doc_plugin_eval_mock_mcp_server_substitute_layout,
+        cc:doc_plugin_init_scaffold_command,
+        cc:doc_powershell_benign_exit_code_result_semantics,
+        cc:doc_powershell_tool_enable_environment,
+        cc:doc_read_large_file_paging_size_boundary,
+        cc:doc_sdk_custom_tool_annotation_and_access_policy,
+        cc:doc_sdk_custom_tool_audio_block_sdk_difference,
+        cc:doc_sdk_custom_tool_content_block_types,
+        cc:doc_sdk_custom_tool_definition_four_parts,
+        cc:doc_sdk_custom_tool_fully_qualified_mcp_server_tool_name,
+        cc:doc_sdk_custom_tool_resource_block,
+        cc:doc_sdk_custom_tool_structured_content,
+        cc:doc_sdk_custom_tool_structuredcontent_optional,
+        cc:doc_sdk_structured_output_tool_call_stream_contract,
+        cc:doc_sdk_todo_active_form_progress_label,
+        cc:doc_sdk_todo_lifecycle_and_progress_watch,
+        cc:doc_sdk_todo_stream_create_update_watch,
+        cc:doc_sdk_todo_tool_use_result_created_task_id,
+        cc:doc_sdk_user_input_ask_user_question_canusetool_callback_tools_array,
+        cc:doc_sdk_websearch_allowed_tool_option,
+        cc:doc_ship_watch_bot_comment_argument,
+        cc:doc_todo_creation_conditions_for_multistep_work,
+        cc:doc_tool_bash_separate_process_boundary,
+        cc:doc_tool_edit_match_uniqueness_rule,
+        cc:doc_tool_glob_sort_cap_null_byte_rule,
+        cc:doc_tool_grep_count_total_covers_all_matches,
+        cc:doc_tool_lsp_inactive_without_code_intelligence_plugin,
+        cc:doc_tool_monitor_watch_deadline_boundary,
+        cc:doc_tool_notebook_replace_cell_clears_outputs,
+        cc:doc_tool_read_image_and_notebook_size_limits,
+        cc:doc_tool_send_feedback_draft_conditions,
+        cc:doc_tool_websocket_watch_source,
+        cc:doc_tool_write_read_before_write_model_split,
+        cc:doc_tracking_monitor_taskcreate_taskupdate_stream_blocks,
+        cc:doc_tracking_task_tools_model_default_availability,
+        cc:doc_web_fetch_page_character_limits,
+        cc:doc_websearch_backend_returns_titles_urls_not_pages,
+        cc:doc_websearch_session_cap_and_refill,
+        cc:doc_write_full_content_no_append_or_merge,
+        cc:entry_2_1_212_powershell_51_utf16le_file_output,
+        cc:entry_2_1_289_heapdump_js_heap_native_label_fix,
+        cc:entry_2_1_307_websearch_budget_exhausted_no_browser_or_computer_use,
+        cc:entry_2_1_310_monitor_plugin_monitors_bedrock_vertex_foundry,
+        cc:entry_2_1_323_artifact_docx_asset_upload,
+        cc:entry_2_1_329_mcp_octet_stream_attachment_bin_fix,
+        cc:entry_2_1_330_bash_slow_repo_large_ignored_folder_no_diff,
+        cc:entry_2_1_330_code_mode_builtin_chart_tool_failing,
+        cc:entry_2_1_330_esc_not_end_lsp_tool_call_slow_language_server,
+        cc:entry_2_1_330_linux_bash_slow_repo_ignored_folders_no_diff,
+        cc:entry_2_1_330_lsp_diagnostics_concurrent_calls_server_starting,
+        cc:entry_2_1_330_mcp_plugin_server_listing_grouping_builtin,
+        cc:entry_2_1_330_mcp_resources_connector_plugin_server_mention,
+        cc:entry_2_1_330_mcp_tool_input_schema_refused_session_growth,
+        cc:entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact,
+        cc:entry_2_1_330_notebook_bom_invalid_json_read_notebookedit,
+        cc:entry_2_1_330_read_page_range_two_page_spread_split,
+        cc:entry_2_1_330_sdk_priority_now_keeps_webfetch_websearch_background,
+        cc:entry_2_1_330_vscode_advisor_calls_unsupported_content_type,
+        cc:entry_2_1_330_vscode_whole_line_selection_off_by_one_range_link,
+        cc:entry_2_1_330_vscode_workflows_agent_map_view,
+        cc:entry_2_1_330_vscode_workflows_open_agent_map,
+        cc:entry_2_1_330_webfetch_session_freeze_empty_result,
+        cc:entry_2_1_330_windows_bash_slow_after_gitbash_start_no_custom,
+        cc:entry_2_1_331_artifact_list_web_pages_marked_docs_connector,
+        cc:entry_2_1_331_at_mention_line_range_attaches_whole_file,
+        cc:entry_2_1_331_at_mention_line_range_whole_file,
+        cc:entry_2_1_331_at_menu_no_files_found_large_workspace,
+        cc:entry_2_1_331_mcp_malformed_reply_local_websocket_hang,
+        cc:entry_2_1_331_mcp_malformed_reply_tool_call_hang_fix,
+        cc:entry_2_1_331_notebook_add_cell_to_chat,
+        cc:entry_2_1_331_notebook_null_or_error_output_read,
+        cc:entry_2_1_331_notebook_null_output_or_error_output_read,
+        cc:entry_2_1_331_push_notification_headless_first_minute_activity,
+        cc:entry_2_1_331_vscode_alt_k_line_range_sends_selected_lines,
+        cc:entry_2_1_331_vscode_notebook_add_cell_to_chat,
+        cc:entry_2_1_331_vscode_selected_lines_detached_after_tab_close,
+        cc:entry_2_1_331_windows_first_bash_speed_no_custom_shell,
+        cc:entry_2_1_332_at_mention_file_over_2000_lines_size_hint,
+        cc:entry_2_1_332_at_mention_long_unbroken_string_freeze,
+        cc:entry_2_1_332_at_mentioned_file_over_2000_lines_notice,
+        cc:entry_2_1_332_at_text_file_read_limit_size_notice,
+        cc:entry_2_1_332_atmentioned_file_over_2000_lines_preserved_notice,
+        cc:entry_2_1_332_bash_esc_file_diff_large_slow_repo,
+        cc:entry_2_1_332_bash_symlink_diff_unchanged_false_edit,
+        cc:entry_2_1_332_bash_symlink_unchanged_diff_editing,
+        cc:entry_2_1_332_cli_invalid_notebook_cell_type_save_refused,
+        cc:entry_2_1_332_code_mode_stopped_command_wait_minutes,
+        cc:entry_2_1_332_code_mode_tool_input_list_typed_array_boundary,
+        cc:entry_2_1_332_code_mode_tool_search_long_mcp_description,
+        cc:entry_2_1_332_computer_use_esc_macos_popup,
+        cc:entry_2_1_332_esc_bash_file_diff_large_git_repo,
+        cc:entry_2_1_332_esc_bash_waiting_file_diff_large_git,
+        cc:entry_2_1_332_feedback_draft_not_now_layout,
+        cc:entry_2_1_332_feedback_draft_not_now_separate_rows,
+        cc:entry_2_1_332_feedback_draft_not_now_separate_rows_layout,
+        cc:entry_2_1_332_fixed_mcp_reconnect_all_and_mcp_disable_all_counting_a_built_in_server,
+        cc:entry_2_1_332_fixed_opentelemetry_reporting_a_failed_mcp_server_connection_event_at_,
+        cc:entry_2_1_332_grep_empty_match_eol_no_newline_multiline,
+        cc:entry_2_1_332_grep_o_empty_match_multiline_non_utf8_fixes,
+        cc:entry_2_1_332_grep_o_empty_match_multiline_nonutf8_fix,
+        cc:entry_2_1_332_grep_o_empty_match_nonutf8,
+        cc:entry_2_1_332_install_github_app_esc_back_workflow_tick,
+        cc:entry_2_1_332_listplugins_account_scope_description,
+        cc:entry_2_1_332_mcp_task_handle_id_1024_chars,
+        cc:entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply,
+        cc:entry_2_1_332_notebook_edit_cell_type_invalid_refused,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
+        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
+        cc:entry_2_1_332_read_named_pipe_20s_timeout,
+        cc:entry_2_1_332_remote_restart_mcp_session_id_persists,
+        cc:entry_2_1_332_self_hosted_runner_builtin_gh_api,
+        cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
+        cc:entry_2_1_332_task_id_reuse_completed_blocker,
+        cc:entry_2_1_332_task_id_reuse_deleted_revival_blocker_fix,
+        cc:entry_2_1_332_task_id_reuse_deleted_task_and_blocker_fix,
+        cc:entry_2_1_332_task_ids_reused_deleted_tasks_returned,
+        cc:entry_2_1_332_web_search_allowed_blocked_domains_empty_duplicates,
+        cc:entry_2_1_332_web_search_domain_list_empty_duplicate,
+        cc:entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains,
+        cc:entry_2_1_332_web_search_empty_duplicate_domain_list,
+        cc:entry_2_1_332_webfetch_rate_limited_safety_check_no_retry_loop,
+        cc:entry_2_1_332_websearch_empty_duplicate_domain_list_api_error,
+        cc:entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix,
+        cc:env_cc_bash_no_login,
+        cc:feat_mcp_tool_result_images_persisted_file,
+        cc:feat_monitor_notification_output_exit_single,
+        cc:feat_vscode_on_demand_diagnostics,
+        cc:fix_artifact_design_system_file_list_retained,
+        cc:fix_artifact_org_design_system_missing,
+        cc:fix_artifact_publish_connector_unknown_tools,
+        cc:fix_artifact_publish_label_over_60_chars_shortened,
+        cc:fix_artifact_publish_retry_message_after_rate_limit,
+        cc:fix_artifacts_attached_after_resume_disappear,
+        cc:fix_artifacts_list_partial_load_retry,
+        cc:fix_at_mention_file_read_size_notice,
+        cc:fix_at_mentioned_text_file_over_read_limit,
+        cc:fix_atmentioned_extension_file_read_limit_size_hint,
+        cc:fix_background_session_watch_artifacts_republished_elsewhere,
+        cc:fix_background_subagent_lsp_tool_unavailable_with_plugin,
+        cc:fix_bash_profile_reload_only_when_plugin_bin_changed,
+        cc:fix_design_sync_renamed_uploaded_file_deletion,
+        cc:fix_edit_preview_multi_byte_location_mismatch,
+        cc:fix_feedback_bug_error_messages_excluded_prefill,
+        cc:fix_foreground_subagent_task_tracking_tools,
+        cc:fix_grep_empty_match_multiline_non_utf8,
+        cc:fix_grep_empty_match_multiline_utf8_boundary,
+        cc:fix_headless_mcp_refused_call_auth_state,
+        cc:fix_inter_session_message_undelivered_notice,
+        cc:fix_linux_clipboard_package_message,
+        cc:fix_lsp_dynamic_capability_timeout,
+        cc:fix_mcp_connector_protocol_version_reconnect,
+        cc:fix_mcp_list_changed_loop_cpu,
+        cc:fix_mcp_malformed_reply_hang_timeout,
+        cc:fix_mcp_protocol_version_double_or_stale_call,
+        cc:fix_mcp_task_handle_long_id_1024,
+        cc:fix_mcp_tool_org_blocked_warning_icon,
+        cc:fix_mcp_tool_search_bare_name,
+        cc:fix_notebook_attachment_cell_type_refused,
+        cc:fix_notebook_edit_cell_attachment_refused,
+        cc:fix_notebook_edit_cell_type_invalid_save,
+        cc:fix_notebook_null_output_traceback_read,
+        cc:fix_plugin_lsp_placeholder_values,
+        cc:fix_plugin_mcp_server_removed_on_reload_listing,
+        cc:fix_push_notification_headless_active_first_minute,
+        cc:fix_read_named_pipe_timeout_hang,
+        cc:fix_read_partial_view_token_notice,
+        cc:fix_remote_attachments_16_file_limit,
+        cc:fix_remote_file_upload_timeout_35s,
+        cc:fix_remote_oversize_image_scale_down,
+        cc:fix_tool_heartbeat_sdk_host_stalled_stream,
+        cc:fix_tool_input_large_list_typed_array_refused,
+        cc:fix_web_fetch_dotless_hostname_refusal_explained_curl,
+        cc:fix_workflow_resume_paused_code_mode_background_race,
+        cc:fix_workflow_subagent_stall_restart,
+        cc:flag_append_subagent_system_prompt_file,
+        cc:flag_debug,
+        cc:flag_disable_slash,
+        cc:flag_environment,
+        cc:flag_exclude_dynamic_prompt,
+        cc:flag_exec,
+        cc:flag_forward_subagent_text,
+        cc:flag_json_schema,
+        cc:flag_maintenance,
+        cc:flag_max_budget,
+        cc:flag_max_turns,
+        cc:flag_no_chrome,
+        cc:flag_permission_prompts,
+        cc:flag_plugin_dir,
+        cc:flag_plugin_url,
+        cc:flag_prompt_suggestions,
+        cc:improve_monitor_event_rows_printed_output_not_description,
+        cc:improve_send_now_subagent_command_background,
+        cc:improve_web_fetch_safety_check_rate_limit_no_retry_loop,
+        cc:improvement_artifact_publish_existing_update,
+        cc:improvement_glob_parallel_windows_many_cores,
+        cc:improvement_mcp_tool_search_description_whole,
+        cc:mcp_cmd_remove,
+        cc:mcp_reset_project_choices,
+        cc:mcp_wait_tool,
+        cc:perm_webfetch_rule_sandbox_domain_split,
+        cc:setting_input_needed_push_notification,
+        cc:setting_task_output_max_chars_removed,
+        cc:skill_injected_command_shell_selection,
+        cc:tool_adk_code_execution,
+        cc:tool_adk_function_tool,
+        cc:tool_adk_google_search,
+        cc:tool_adk_openapi_toolset,
+        cc:tool_adk_prebuilt_search_codeexec,
+        cc:tool_agent,
+        cc:tool_artifact,
+        cc:tool_ask_user,
+        cc:tool_ask_user_question,
+        cc:tool_bash,
+        cc:tool_cron_create,
+        cc:tool_cron_delete,
+        cc:tool_cron_list,
+        cc:tool_cron_remote,
+        cc:tool_edit,
+        cc:tool_end_conversation,
+        cc:tool_enter_plan_mode,
+        cc:tool_enter_worktree,
+        cc:tool_exit_plan_mode,
+        cc:tool_exit_worktree,
+        cc:tool_exit_worktree_remove,
+        cc:tool_gemini_cli_tools_api,
+        cc:tool_gemini_code_execution,
+        cc:tool_gemini_computer_use,
+        cc:tool_gemini_file_search,
+        cc:tool_gemini_maps_grounding,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
+        cc:tool_gemini_search_grounding,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_url_context,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file,
+        cc:tool_glob,
+        cc:tool_grep,
+        cc:tool_list_agents,
+        cc:tool_list_mcp_resources,
+        cc:tool_list_plugins,
+        cc:tool_list_skills,
+        cc:tool_lsp,
+        cc:tool_lsp_navigation_actions,
+        cc:tool_mcp_wait,
+        cc:tool_monitor,
+        cc:tool_monitor_deadline,
+        cc:tool_monitor_websocket,
+        cc:tool_notebook_edit,
+        cc:tool_notebook_edit_cell_modes,
+        cc:tool_openai_agents_mcp,
+        cc:tool_openai_code_interpreter,
+        cc:tool_openai_computer_use,
+        cc:tool_openai_file_search,
+        cc:tool_openai_image_generation,
+        cc:tool_openai_mcp_tunnel_client,
+        cc:tool_openai_tool_search,
+        cc:tool_openai_web_search,
+        cc:tool_power_shell,
+        cc:tool_powershell,
+        cc:tool_propose_skills,
+        cc:tool_push_notification,
+        cc:tool_qwen_open_computer_use,
+        cc:tool_read,
+        cc:tool_read_mcp_resource,
+        cc:tool_remote_trigger,
+        cc:tool_repl,
+        cc:tool_report_findings,
+        cc:tool_schedule_wakeup,
+        cc:tool_search_plugins,
+        cc:tool_search_skills,
+        cc:tool_send_feedback,
+        cc:tool_send_message,
+        cc:tool_send_user_file,
+        cc:tool_share_onboarding,
+        cc:tool_skill_exec,
+        cc:tool_subagent_handback,
+        cc:tool_suggest_plugin,
+        cc:tool_suggest_plugin_install,
+        cc:tool_suggest_skills,
+        cc:tool_task,
+        cc:tool_task_create,
+        cc:tool_task_get,
+        cc:tool_task_list,
+        cc:tool_task_output,
+        cc:tool_task_output_removed,
+        cc:tool_task_stop,
+        cc:tool_task_update,
+        cc:tool_todo_write,
+        cc:tool_tool_search,
+        cc:tool_update_scheduled_task,
+        cc:tool_web_fetch,
+        cc:tool_web_fetch_content_negotiation_headers,
+        cc:tool_web_search,
+        cc:tool_web_search_domain_scope,
+        cc:tool_workflow,
+        cc:tool_write .
 
 cc:Session a owl:Class ;
     rdfs:label "会话" ;
@@ -60162,6 +60289,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:entry_env_settings_absolute_path_shorthand_boundary,
         cc:entry_gateway_store_postgres_connect_timeout,
         cc:env_api_force_idle_timeout,
+        cc:env_cc_disable_looped_cert_drop,
         cc:env_cert_store_trust,
         cc:env_enable_claudeai_mcp_servers,
         cc:env_gateway_proxy_is_egress_boundary,
@@ -61388,6 +61516,7 @@ cc:Capability a owl:Class ;
         cc:env_cc_disable_powershell_parser_overlap,
         cc:env_cc_environment_kind,
         cc:env_cc_mcp_startup_wait_ms,
+        cc:env_cc_model_catalog,
         cc:env_cc_remote_mcp_config,
         cc:env_ccr_force_bundle,
         cc:env_checkpoint_disable_file_checkpointing,
@@ -61543,6 +61672,7 @@ cc:Capability a owl:Class ;
         cc:env_oauth_scopes,
         cc:env_otel_attribute_value_length_limit,
         cc:env_otel_content_max_length,
+        cc:env_otel_exporter_otlp_timeout,
         cc:env_otel_exporter_prometheus_host_port,
         cc:env_otel_flush_timeout_ms,
         cc:env_otel_headers_helper_debounce_ms,
@@ -61570,6 +61700,7 @@ cc:Capability a owl:Class ;
         cc:env_powershell_respect_execution_policy,
         cc:env_powershell_tool,
         cc:env_prompt_cache_ttl,
+        cc:env_prompt_caching_1h_bedrock_deprecated,
         cc:env_propagate_traceparent,
         cc:env_proxy_resolves_hosts,
         cc:env_remote_control_session_name_prefix,
@@ -61580,6 +61711,7 @@ cc:Capability a owl:Class ;
         cc:env_retry_watchdog_usage_limit_recheck_ms,
         cc:env_runner_alive_every_ms,
         cc:env_runner_api_base_url,
+        cc:env_runner_auto_mode_session_env,
         cc:env_runner_base_dir,
         cc:env_runner_checkout_path,
         cc:env_runner_client_label,

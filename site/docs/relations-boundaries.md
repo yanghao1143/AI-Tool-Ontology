@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5571** 个实例、**11368** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5581** 个实例、**11388** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -336,6 +336,9 @@
 | doc_sdk_hook_callback | HookCallback：Agent SDK 钩子回调函数类型 | official-doc-derived | Agent SDK 公开 HookCallback 契约：Python 签名接收 HookInput、可选 tool_use_id 与 HookContext；TypeScript 接收 HookInput、toolUseID 与 AbortSignal 选项，返回 HookJSONOutput。条目只记录公开回调签名与输入输出边界，不收录内部调度、匹配算法或未公开事件载荷。 |
 | doc_sdk_hook_input | HookInput：Agent SDK 钩子输入联合类型 | official-doc-derived | Agent SDK 公开 HookInput 联合类型：实际输入类型由 hook_event_name 区分，各事件输入继承基础字段并携带事件专属参数。条目记录公开联合契约与共享输入边界，不收录会话内部存储、隐藏状态或内部调度实现。 |
 | agent_sdk_dashscope_agenticx | DashScope AgenticX Python Agent Runtime (`dashscope-agenticx`) | mit-verify-repository-license | AgenticX 1.0 是 DashScope 官方 Python 代理运行时，用于构建和运行领域专家代理；统一连接模型、工具、Skill、权限与持久会话，提供 CLI、TUI、Python SDK、嵌入式入口和本地令牌认证服务。运行时是本地/嵌入组件，不是托管工作流平台，也不是经过加固的操作系统沙箱。 |
+| env_sdk_account_uuid | `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | official-public-changelog-entry | 2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。 |
+| env_sdk_user_email | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。 |
+| env_sdk_organization_uuid | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。 |
 
 ## 模型 Client SDK
 
@@ -2723,6 +2726,10 @@
 | cap_gemini_cli_release_channels | Gemini CLI release channels and nightly/preview/stable promotion cadence | official-documentation-capability | Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。 |
 | env_sdk_enable_file_checkpointing | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | official-doc-derived | Agent SDK 侧开启文件检查点的环境开关，对应 SDK 客户端的 enableFileCheckpointing 选项；与 CLI 侧 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING 作用域不同。仅控制检查点文件快照开关，不改变会话权限、上下文隔离或模型能力。 |
 | env_policy_helper_claude_code_version | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | official-doc-derived | 托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。 |
+| env_cc_model_catalog | `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | official-public-changelog-entry | 2.1.333 changelog：Bedrock、Mantle、Vertex 与 Foundry 上的 Claude Code 改为从 downloads.claude.ai 的签名文件加载模型设置；置 `CLAUDE_CODE_MODEL_CATALOG=off` 可关闭该行为。条目只记录公开开关与适用托管面，不收录签名文件内部结构或模型目录私有条目。 |
+| env_otel_exporter_otlp_timeout | `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | official-public-changelog-entry | 2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 `OTEL_EXPORTER_OTLP_TIMEOUT` 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。 |
+| env_runner_auto_mode_session_env | `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | official-public-changelog-entry | 2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。 |
+| env_prompt_caching_1h_bedrock_deprecated | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | official-public-changelog-entry | 2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。 |
 
 ## 安全与许可边界
 
@@ -3146,6 +3153,7 @@
 | boundary_openai_fence | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | mit-verify-repository-license | openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。 |
 | doc_runner_resumed_subagent_unpushed_changes_notice | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | official-public-changelog-entry | 子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。 |
 | entry_2_1_333_bedrock_region_prefix_invalid_identifier_error | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | official-public-changelog-entry | 2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。 |
+| env_cc_disable_looped_cert_drop | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | official-public-changelog-entry | 2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。 |
 
 ## 模型与托管服务
 
@@ -3526,6 +3534,7 @@
 | entry_2_1_330_remote_control_mobile_diff_pr_status_hidden | Remote Control 移动端不再隐藏 Diff 与 PR 按钮或把停止会话显示为运行中 | changelog-derived | 官方 changelog 2.1.330：会话进行中开启 Remote Control 后，移动应用曾隐藏 Diff 与拉取请求按钮，或把已停止会话显示为工作中；修复状态与按钮呈现。边界：遥控会话界面状态行为，不收录同步内部结构。 |
 | doc_cloud_cli_followup_queue_no_reply | CLI cloud follow-up queues a message and exits without waiting for the reply | official-public-docs-derived | Official cloud documentation: after a cloud session is running, claude --cloud <session-id> sends a follow-up from any logged-in machine. The CLI authenticates with Anthropic account credentials, sends no local session state, queues the message into the session, and exits without waiting for a reply; stdin can supply the message instead of an argument. |
 | chan_qwen_code_im_repo_channels | Qwen Code 消息与代码托管频道 | open-source-cli-agent-project-verify-repository | Qwen Code channels 将 Telegram、微信、QQ、钉钉、钉钉工作区、企业微信、飞书以及 GitHub/GitLab 仓库消息路由到同一 agent 进程；各频道维护独立会话、工作目录与配置，在 settings.json 的 channels 段声明，并通过 qwen channel start 启动。 |
+| env_anthropic_unix_socket | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | official-public-changelog-entry | 2.1.333 changelog：经 `ANTHROPIC_UNIX_SOCKET` 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。 |
 
 ## HookEvent
 
@@ -5090,6 +5099,7 @@
 | tool_openai_mcp_tunnel_client | OpenAI Secure MCP Tunnel 客户侧隧道客户端（CLI / Go SDK） | apache-2.0-verify-repository-license | 客户侧运行的 Secure MCP Tunnel 客户端，部署在私有或 localhost MCP 服务器旁边；经 OpenAI 托管的 MCP 隧道端点连接 ChatGPT、Codex、Responses API 与 AgentKit，使 MCP 服务器不暴露到公网。仓库同时提供可嵌入 Go 进程的 Go SDK。 |
 | doc_read_large_file_paging_size_boundary | Read 大文件分页读取与整文件 256 KB 拒绝边界 | official-public-documentation-entry | 官方 tools-reference：Read 单次调用默认最多返回 25,000 token，或由 CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS 覆盖；整文件超过 256 KB 会被拒绝，更大的文本文件按 offset/limit 分页读取。v2.1.296 及以后，上下文窗口尚有空间时可通过 allow_large: true 一次读取整文件或长行范围；图片、PDF 与笔记本保留各自独立限制。 |
 | doc_powershell_benign_exit_code_result_semantics | PowerShell 工具良性退出码 1 与 robocopy 结果码语义边界 | official-public-documentation-entry | 官方 tools-reference：PowerShell 工具中，where.exe 无匹配、fc.exe/diff.exe 发现文件不同，以及 grep、rg、egrep、fgrep、findstr、git grep、git diff 的退出码 1 可能只表示无匹配或文件不同，不代表命令失败；robocopy 退出码 1–7 为结果状态，8 及以上才表示失败。边界：仅解释 shell 退出码语义；shell: powershell 的 Skill 仍按该命令失败计数。 |
+| env_cc_bash_no_login | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | official-public-changelog-entry | 2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。 |
 
 ## 关系清单
 
@@ -16463,6 +16473,26 @@
 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 官方文档配置锚点挂接 |
 | class:Capability | 归类为 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | TBox 标准类归属 |
 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | 集成 | policyHelper: startup executable derives managed session policy | 官方文档配置锚点挂接 |
+| Capability | 归类为 | `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | changelog-2.1.333 |
+| `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | 集成 | 网关 `models` 管理员模型目录与上游模型 ID 映射 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | changelog-2.1.333 |
+| `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | changelog-2.1.333 |
+| `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | changelog-2.1.333 |
+| `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| Tool | 归类为 | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | changelog-2.1.333 |
+| `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | 集成 | Bash Shell 命令执行工具 | changelog-2.1.333 |
+| Capability | 归类为 | `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | changelog-2.1.333 |
+| `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | changelog-2.1.333 |
+| SecurityBoundary | 归类为 | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | changelog-2.1.333 |
+| `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | 受边界约束 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | changelog-2.1.333 |
+| Capability | 归类为 | `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | changelog-2.1.333 |
+| `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | 集成 | claude self-hosted-runner 自托管环境注册进程 | changelog-2.1.333 |
+| Channel | 归类为 | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | changelog-2.1.333 |
+| `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | 经由协议连通 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | changelog-2.1.333 |
+| Capability | 归类为 | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | changelog-2.1.333 |
+| `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | 集成 | ENABLE_PROMPT_CACHING_1H 一小时提示缓存 | changelog-2.1.333 |
 
 ## 边界规则
 

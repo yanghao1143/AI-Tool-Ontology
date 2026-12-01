@@ -5614,6 +5614,16 @@
 | repo_agentscope_tuft_github | 仓库与分发制品 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | mit-verify-repository-license | agentscope-ai/TuFT 是多租户大语言模型微调平台官方仓库：多用户在共享基础设施上经统一 API 微调模型，可经 Tinker SDK 或兼容客户端接入；提供 vLLM/Torch 后端选择、安装器与 CLI（PyPI 包 tuft 0.2.2）。仓库属训练平台工程制品，不发布模型权重。 |
 | env_sdk_enable_file_checkpointing | 能力项 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | official-doc-derived | Agent SDK 侧开启文件检查点的环境开关，对应 SDK 客户端的 enableFileCheckpointing 选项；与 CLI 侧 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING 作用域不同。仅控制检查点文件快照开关，不改变会话权限、上下文隔离或模型能力。 |
 | env_policy_helper_claude_code_version | 能力项 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | official-doc-derived | 托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。 |
+| env_cc_model_catalog | 能力项 | `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | official-public-changelog-entry | 2.1.333 changelog：Bedrock、Mantle、Vertex 与 Foundry 上的 Claude Code 改为从 downloads.claude.ai 的签名文件加载模型设置；置 `CLAUDE_CODE_MODEL_CATALOG=off` 可关闭该行为。条目只记录公开开关与适用托管面，不收录签名文件内部结构或模型目录私有条目。 |
+| env_sdk_account_uuid | 代理 SDK | `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | official-public-changelog-entry | 2.1.333 changelog：SDK 调用方可通过该变量同步提供账号 UUID，消除早期遥测事件缺少账号元数据的竞态。属公开账号标识提供边界；变量取值属会话身份信息，条目不记录具体 UUID 或凭证。 |
+| env_sdk_user_email | 代理 SDK | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。 |
+| env_sdk_organization_uuid | 代理 SDK | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。 |
+| env_cc_bash_no_login | 工具 | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | official-public-changelog-entry | 2.1.333 changelog：BashTool 在存在 shell 快照时默认跳过登录 shell（`-l`）以提升命令执行性能；此前该行为需设置 `CLAUDE_BASH_NO_LOGIN=true`。条目记录旧前置开关与当前默认行为边界，不收录 shell 内部启动脚本结构。 |
+| env_otel_exporter_otlp_timeout | 能力项 | `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | official-public-changelog-entry | 2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 `OTEL_EXPORTER_OTLP_TIMEOUT` 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。 |
+| env_cc_disable_looped_cert_drop | 安全与许可边界 | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | official-public-changelog-entry | 2.1.333 changelog：该开关保留彼此循环认证的系统交叉证书，供需要私有 CA 的服务器使用。属证书信任保留边界；条目不收录证书内容、私有 CA 结构或 TLS 握手内部算法。 |
+| env_runner_auto_mode_session_env | 能力项 | `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | official-public-changelog-entry | 2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。 |
+| env_anthropic_unix_socket | 通信通道 | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | official-public-changelog-entry | 2.1.333 changelog：经 `ANTHROPIC_UNIX_SOCKET` 设置的第三方本地代理此前会拦截组织策略获取；现恢复与其他自定义网关同等处理（含 Remote Control）。条目记录本地 socket 代理通道边界，不收录代理协议私有实现或策略内容。 |
+| env_prompt_caching_1h_bedrock_deprecated | 能力项 | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | official-public-changelog-entry | 2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16987,6 +16997,26 @@
 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 官方文档配置锚点挂接 |
 | class:Capability | 归类为 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | TBox 标准类归属 |
 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | 集成 | policyHelper: startup executable derives managed session policy | 官方文档配置锚点挂接 |
+| Capability | 归类为 | `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | changelog-2.1.333 |
+| `CLAUDE_CODE_MODEL_CATALOG=off`：关闭从 downloads.claude.ai 签名文件加载模型设置 | 集成 | 网关 `models` 管理员模型目录与上游模型 ID 映射 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | changelog-2.1.333 |
+| `CLAUDE_CODE_ACCOUNT_UUID`：SDK 调用方同步提供账号 UUID | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | changelog-2.1.333 |
+| `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| AgentSDK | 归类为 | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | changelog-2.1.333 |
+| `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | 集成 | AccountInfo：accountInfo() 返回的账号描述记录 | changelog-2.1.333 |
+| Tool | 归类为 | `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | changelog-2.1.333 |
+| `CLAUDE_BASH_NO_LOGIN=true`：旧前置开关，BashTool 有 shell 快照时跳过登录 shell | 集成 | Bash Shell 命令执行工具 | changelog-2.1.333 |
+| Capability | 归类为 | `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | changelog-2.1.333 |
+| `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | changelog-2.1.333 |
+| SecurityBoundary | 归类为 | `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | changelog-2.1.333 |
+| `CLAUDE_CODE_DISABLE_LOOPED_CROSS_CERT_DROP`：保留相互循环认证的系统交叉证书 | 受边界约束 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | changelog-2.1.333 |
+| Capability | 归类为 | `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | changelog-2.1.333 |
+| `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | 集成 | claude self-hosted-runner 自托管环境注册进程 | changelog-2.1.333 |
+| Channel | 归类为 | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | changelog-2.1.333 |
+| `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | 经由协议连通 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | changelog-2.1.333 |
+| Capability | 归类为 | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | changelog-2.1.333 |
+| `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | 集成 | ENABLE_PROMPT_CACHING_1H 一小时提示缓存 | changelog-2.1.333 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
