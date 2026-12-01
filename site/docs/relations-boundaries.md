@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5783** 个实例、**11794** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5791** 个实例、**11830** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3490,6 +3490,14 @@
 | model_qwen36_flash_hosted | Qwen3.6-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.6-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6-Flash 多模态高速模型（调用 ID qwen3.6-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。混合思考模式（默认开启），支持 Function Calling、内置工具、结构化输出，面向成本敏感的多模态理解与生成场景。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
 | model_qwen35_plus_hosted | Qwen3.5-Plus Hosted Multimodal Model (Model Studio / DashScope, qwen3.5-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Plus 多模态模型（调用 ID qwen3.5-plus）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务；开放权重规格（qwen3.5-397b-a17b 等）由开放权重家族节点单独记录。 |
 | model_qwen35_flash_hosted | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5-Flash 多模态高速模型（调用 ID qwen3.5-flash）：输入文本/图像/视频，输出文本；上下文 1M Token，最大输出 64k。支持思考模式、Function Calling、内置工具与结构化输出。本条只建模云端托管商业服务，开放权重变体不归入本节点。 |
+| model_qwen37_text_embedding_hosted | Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.7-text-embedding 文本向量模型：支持任务指令（instruct）与 dense / sparse / dense&sparse 三类向量输出，覆盖 201 种主流语种与方言，批上下文 128,000 Token，用于语义检索、RAG 与文本聚类；属商业托管 API 服务，与开源权重嵌入模型分开建模。 |
+| model_qwen37_text_embedding_flash_hosted | Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.7-text-embedding-flash 轻量文本向量模型：成本与吞吐优先，同样支持任务指令与三种向量输出类型，向量维度可选 256 至 1024，语种与上下文口径对齐标准版文本嵌入；属商业托管 API 服务。 |
+| model_qwen3_vl_embedding_hosted | Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-embedding 统一多模态向量模型：基于 Qwen3-VL，支持文本、图像（及视频）单模态或混合输入，输出统一表征向量，面向跨模态检索、图像/视频搜索、聚类与多模态检索标注；属商业托管 API 服务。 |
+| model_qwen37_text_rerank_hosted | Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.7-text-rerank 文本重排序模型：接收查询与候选文档列表，按相关性重排返回；单次最多 500 篇文档、单文档 30,000 Token，覆盖 201 种主流语种与方言，用于语义文本搜索与 RAG 检索精度提升；属商业托管 API 服务。 |
+| model_qwen_audio_31_asr_flash_hosted | Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-asr-flash 语音识别模型：音频输入、文本输出；支持多语种与汉语多方言识别、上下文增强、标点预测与文本归一化，以及可控的方言 ASR/AST 输出与多人对话角色化转写；streaming / message / filetrans 变体并入本叶子；属商业托管 API 服务。 |
+| model_qwen_audio_31_tts_plus_hosted | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-tts-plus 专业级语音合成模型：文本输入、音频输出；支持多语种与方言、流式合成、free-style 指令遵循及细粒度标签控制情绪、语气、角色、语速与音量；声音复刻对含噪混响参考音频更稳健，面向品牌音色、有声内容、影视配音与角色演绎；属商业托管 API 服务。 |
+| model_qwen_audio_31_realtime_plus_hosted | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-realtime-plus 实时双工语音对话模型：输入为音频与文本，经 Realtime API 接入；支持 Function Calling 与联网搜索（enable_search），面向语音助手与客服对话；沿用 3.0 Plus 接入协议并保留原有音色、新增系统音色；属商业托管 API 服务。 |
+| model_qwen_audio_31_live_hosted | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-live 全双工语音对话模型：输入文本与音频、输出文本与音频；Client 模式由应用处理任务，Responses 模式由 Model Studio 调用配置的后端模型；两种模式均可通过 Function Calling 接入业务工具；WebSocket 并发上限 5 条连接；属商业托管 API 服务。 |
 
 ## 仓库/分发制品
 
@@ -17097,6 +17105,42 @@
 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | 集成 | Model Context Protocol (MCP) | ChatGPT MCP 扩展仓库构建于 MCP 协议之上；扩展权限与数据边界以官方插件/平台文档为准 |
 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | documented_by | OpenAI Models API（模型列表与元数据检索接入面） | Model Spec 规范仓库对应 OpenAI 模型行为契约；公开文档制品不等同于服务端模型实现 |
 | Capability | 归类为 | Mod render site AbovePrompt: hasSurvey, isCollapsed, isWorking, maxRows, bodyColumns, scroll, view; one instance; Terminal, Desktop, VS Code | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:ModelService | 归类为 | Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio-3.1-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.1-asr-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio-3.1-TTS-Plus Hosted Speech Synthesis Model (Model Studio, qwen-audio-3.1-tts-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio-3.1-Realtime-Plus Hosted Duplex Realtime Speech Model (Model Studio, qwen-audio-3.1-realtime-plus) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Model Studio / DashScope hosted official documentation, round453 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | Model Studio / DashScope hosted official documentation, round453 |
+| Qwen-Audio-3.1-Live Hosted Full-Duplex Voice Conversation Model (Model Studio, qwen-audio-3.1-live) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Model Studio / DashScope hosted official documentation, round453 |
 
 ## 边界规则
 
