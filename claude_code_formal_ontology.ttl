@@ -178,18 +178,6 @@ cc:agent_adk_llm_agent a cc:AgentSDK ;
         cc:agent_adk_workflow_agents ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
-cc:agent_spawn_teammates a cc:Capability ;
-    rdfs:label "`agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态" ;
-    rdfs:comment "官方 changelog：队友代理可经 `agent.spawn` 派生；同一代理 ID 贯穿插件钩子事件；`$.agent.list()` 返回 idle 与 waiting 等运行状态。" ;
-    cc:attribute_api "agent.spawn" ;
-    cc:attribute_area "agent-teams" ;
-    cc:attribute_list_api "$.agent.list()" ;
-    cc:attribute_states "['idle', 'waiting']" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_delegates_to "" ;
-    cc:rel_delegates_to cc:cap_subagents ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:agent_team_experimental_flag a cc:PermissionMode ;
     rdfs:label "Agent Teams 实验开关 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`" ;
     rdfs:comment "Agent Teams 默认关闭，可通过环境变量或 settings.json 开启；用于多会话任务共享、代理间消息和集中管理。" ;
@@ -6230,6 +6218,18 @@ cc:doc_mobile_qr_entry_commands a cc:Surface ;
     cc:rel_integrates_with cc:mobile_app_surface ;
     cc:source "https://code.claude.com/docs/en/mobile" .
 
+cc:doc_mod_api_agent_list a cc:Capability ;
+    rdfs:label "Mods API `$.agent.list`：列出本会话子代理与队友，返回各代理运行状态" ;
+    rdfs:comment "官方 Mods reference 方法表：`$.agent.list()` 返回本会话的子代理（subagent）与代理团队队友（teammate），每条带 status：pending、running、waiting、idle、completed、failed、killed（idle/waiting 需 v2.1.289+）。仅记录公开方法用途与状态枚举；不收录代理内部实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_method "list" ;
+    cc:attribute_namespace "$.agent" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing agent teammate anchor" ;
+    cc:rel_integrates_with cc:agent_spawn_teammates ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_ask_render_site a cc:Capability ;
     rdfs:label "Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id" ;
     rdfs:comment "2.1.333 changelog：新增 Ask 渲染位，Mod 可在工具权限提示上方绘制解释；AskUserQuestion 渲染属性中携带 tool_use_id。公开界面扩展与权限提示边界。" ;
@@ -6354,6 +6354,18 @@ cc:doc_mod_api_http_stream a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
+cc:doc_mod_api_mcp_connect a cc:Capability ;
+    rdfs:label "Mods API `$.mcp.connect`：连接插件 manifest 所列的 MCP 服务器" ;
+    rdfs:comment "官方 Mods reference `$.mcp` 命名空间方法表：`connect(server)` 连接当前插件自身 manifest 列出的 MCP 服务器；与既有 `$.mcp.call` 调用已连接服务器工具的方法区分。挂接既有 `$.mcp` 命名空间锚点；服务器连接细节归既有 MCP 条目。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_method "connect" ;
+    cc:attribute_namespace "$.mcp" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing $.mcp namespace anchor" ;
+    cc:rel_integrates_with cc:doc_mod_api_mcp_call_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_method_event a cc:HookEvent ;
     rdfs:label "Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open" ;
     rdfs:comment "Official Mods reference: every Mods API method is also an event, named for its namespace and method, such as fs.read, model.complete or ui.open. A hook on one can return next(e), { deny: reason }, or { value }. Because some of these events also fire for Claude Code's own actions, a hook checks whether next.origin.plugin is engine before refusing one. The entry records the documented event naming, return contract and origin-check boundary." ;
@@ -6390,6 +6402,19 @@ cc:doc_mod_api_model_stream a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_model_complete_fork ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_process_hookenv a cc:Capability ;
+    rdfs:label "Mods API `$.process.hookEnv`：读取钩子进程环境变量（v2.1.326+）" ;
+    rdfs:comment "官方 Mods reference `$.process` 命名空间方法表：`$.process.hookEnv` 读取钩子运行进程的环境变量，要求 Claude Code v2.1.326 或更高版本。挂接既有 `$.process` 命名空间锚点；仅记录公开方法名与版本边界，不枚举变量名与取值。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_method "hookEnv" ;
+    cc:attribute_min_version "2.1.326" ;
+    cc:attribute_namespace "$.process" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing $.process namespace anchor" ;
+    cc:rel_integrates_with cc:doc_mod_api_process_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_process_run a cc:Capability ;
     rdfs:label "Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB" ;
@@ -37875,6 +37900,18 @@ cc:agent_sdk_dashscope_agenticx a cc:AgentSDK ;
         "https://raw.githubusercontent.com/dashscope/dashscope-agenticx/main/README.md",
         "https://raw.githubusercontent.com/dashscope/dashscope-agenticx/main/pyproject.toml" .
 
+cc:agent_spawn_teammates a cc:Capability ;
+    rdfs:label "`agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态" ;
+    rdfs:comment "官方 changelog：队友代理可经 `agent.spawn` 派生；同一代理 ID 贯穿插件钩子事件；`$.agent.list()` 返回 idle 与 waiting 等运行状态。" ;
+    cc:attribute_api "agent.spawn" ;
+    cc:attribute_area "agent-teams" ;
+    cc:attribute_list_api "$.agent.list()" ;
+    cc:attribute_states "['idle', 'waiting']" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:agent_type_allowlist a cc:PermissionMode ;
     rdfs:label "Agent(agent_type) 子代理类型白名单" ;
     rdfs:comment "限制可派生子代理类型的工具配置语法；未列入白名单的类型请求会失败。" ;
@@ -40713,17 +40750,6 @@ cc:doc_mobile_local_only_terminal_commands_remote_control_limit a cc:Surface ;
     cc:attribute_source_page "https://code.claude.com/docs/en/mobile.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/mobile.md" .
-
-cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook" ;
-    rdfs:comment "Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries." ;
-    cc:attribute_method "call" ;
-    cc:attribute_namespace "$.mcp" ;
-    cc:attribute_target "connected MCP server tool" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_api_session_messages_by_id a cc:Capability ;
     rdfs:label "Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息" ;
@@ -49922,6 +49948,17 @@ cc:doc_mdm_policy_managed_settings_source a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook" ;
+    rdfs:comment "Official Mods API documentation: $.mcp.call invokes a tool on a connected MCP server from inside a Mod. Like $.tool.call it can skip permission rules, permission prompts, a hook's ask and the auto-mode classifier by default under the guard boundary documented in admin.md. Records the documented namespace method and permission-skip boundary only; server connection details stay with existing MCP entries." ;
+    cc:attribute_method "call" ;
+    cc:attribute_namespace "$.mcp" ;
+    cc:attribute_target "connected MCP server tool" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
 cc:doc_mod_api_register_dispose a cc:Capability ;
     rdfs:label "Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法" ;
     rdfs:comment "2.1.333 changelog：command/tool/agent 注册调用返回的对象新增 dispose()，供 Mod 注销已注册项；属公开注册生命周期能力。" ;
@@ -54929,19 +54966,6 @@ cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
-cc:doc_mod_api_process_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
-    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
-    cc:attribute_default_timeout_seconds "30" ;
-    cc:attribute_methods "['run', 'spawn']" ;
-    cc:attribute_namespace "$.process" ;
-    cc:attribute_shell "False" ;
-    cc:attribute_spawn_withhold_undoable "False" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_store_namespace a cc:Capability ;
     rdfs:label "Mods API `$.store`: plugin-private JSON key-value store kept between sessions" ;
     rdfs:comment "Official Mods API documentation: $.store is a JSON key-value store belonging to the plugin itself, kept between sessions. Records the documented namespace and persistence boundary only; stored keys, values and internal serialization are not part of this entry." ;
@@ -55267,6 +55291,19 @@ cc:doc_mod_api_fs_namespace a cc:Capability ;
     cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
     cc:attribute_namespace "$.fs" ;
     cc:attribute_path_resolution "session or subagent working directory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_process_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
+    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
+    cc:attribute_default_timeout_seconds "30" ;
+    cc:attribute_methods "['run', 'spawn']" ;
+    cc:attribute_namespace "$.process" ;
+    cc:attribute_shell "False" ;
+    cc:attribute_spawn_withhold_undoable "False" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
@@ -61592,6 +61629,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_server_scope_hierarchy_precedence,
         cc:doc_mcp_task_call_requirements,
         cc:doc_mcp_tool_result_size_override,
+        cc:doc_mod_api_agent_list,
         cc:doc_mod_api_ask_render_site,
         cc:doc_mod_api_clock_after,
         cc:doc_mod_api_clock_every,
@@ -61607,10 +61645,12 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_http_fetch_namespace,
         cc:doc_mod_api_http_stream,
         cc:doc_mod_api_mcp_call_namespace,
+        cc:doc_mod_api_mcp_connect,
         cc:doc_mod_api_model_background_session_messages,
         cc:doc_mod_api_model_complete_fork,
         cc:doc_mod_api_model_fork,
         cc:doc_mod_api_model_stream,
+        cc:doc_mod_api_process_hookenv,
         cc:doc_mod_api_process_namespace,
         cc:doc_mod_api_process_run,
         cc:doc_mod_api_process_spawn,
