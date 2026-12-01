@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5907** 个实例、**12110** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5912** 个实例、**12125** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3541,6 +3541,11 @@
 | model_qwen_mt_image_hosted | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | proprietary-cloud-model-service | Model Studio / DashScope 托管的图像翻译模型服务，调用 ID qwen-mt-image-2.0（新版）与 qwen-mt-image（旧版）。将图片中的文字翻译到目标语种并尽量还原原图排版与内容；支持术语定义、敏感词过滤与商品主体检测等自定义能力。2.0 覆盖中英日等 55 个语言且无语种互译方向限制；旧版要求源语种或目标语种至少一项为中文或英文。经 image2image/image-synthesis 端点调用：2.0 支持同步返回，旧版必须异步创建任务并按 task_id 轮询；输出为与原图同尺寸的 JPG，图像 URL 有效期 24 小时。属商业托管 API 服务。 |
 | model_qwen3_vl_flash_hosted | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-flash 视觉理解模型，Qwen3 系列小尺寸视觉模型，融合思考与非思考模式；输入文本、图片、视频，输出文本。中国内地范围支持 Function Calling 与结构化输出、前缀续写与上下文缓存；批量推理与微调不支持。上下文长度 262,144 Token；快照版本 qwen3-vl-flash-2026-01-22 并入本叶子，不单列。适用于安防、巡店、巡检、拍照解题等通用视觉识别与推理场景。属商业托管 API 服务。 |
 | model_qwen35_omni_plus_hosted | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-plus 全模态模型：输入文本、图片、视频、音频，输出文本与音频；作为 Qwen3-Omni 的进化版本，支持超过 10 小时音频理解与超过 400 秒 720P（1 FPS）音视频理解对话，60+ 种语言音频输入、30+ 种语言语音输出。上下文长度 262,144 Token（最大输入 196,608、最大输出 65,536）；中国内地范围经 Chat Completions 支持 Function Calling（文本输出）与联网搜索，批量推理在中国内地范围支持；快照 qwen3.5-omni-plus-2026-03-15 并入本叶子。属商业托管 API 服务。 |
+| model_gemini_25_flash_live | Gemini 2.5 Flash Live real-time conversational agent audio model | proprietary-cloud-model-service | Gemini 2.5 Flash Live：面向实时对话代理的 Live API 音频模型，优化为亚秒级原生音频流式输出；归属 Gemini Live API 音频模型家族。 |
+| model_gemini_25_flash_tts | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | proprietary-cloud-model-service | Gemini 2.5 Flash TTS：可控的语音合成模型，支持对风格与节奏的细粒度控制，面向低延迟、低成本应用与实时助手；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_25_pro_tts | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | proprietary-cloud-model-service | Gemini 2.5 Pro TTS：高保真语音合成模型，面向播客、有声书等结构化工作流程；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_31_flash_live | Gemini 3.1 Flash Live legacy Live API preview audio model | proprietary-cloud-model-service | Gemini 3.1 Flash Live：旧版 Live API 预览音频模型；官方推荐升级到 Gemini 3.8 Live。归属 Gemini Live API 音频模型家族。 |
+| model_gemini_31_flash_tts | Gemini 3.1 Flash TTS legacy preview text-to-speech model | proprietary-cloud-model-service | Gemini 3.1 Flash TTS：旧版 TTS 预览模型；官方推荐升级到 Gemini 3.8 Flash TTS 或 Gemini 3.8 Flash-Lite TTS。归属 Gemini TTS 语音合成模型家族。 |
 
 ## 仓库/分发制品
 
@@ -17529,6 +17534,21 @@
 | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| class:ModelService | 归类为 | Gemini 2.5 Flash Live real-time conversational agent audio model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash Live real-time conversational agent audio model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Flash Live real-time conversational agent audio model | 依赖 | Gemini Live API audio model family | Variant belongs to the Gemini Live API audio model family. |
+| class:ModelService | 归类为 | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:ModelService | 归类为 | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:ModelService | 归类为 | Gemini 3.1 Flash Live legacy Live API preview audio model |  |
+| Google AI / Gemini | 提供 | Gemini 3.1 Flash Live legacy Live API preview audio model | Google offers this hosted Gemini API model service. |
+| Gemini 3.1 Flash Live legacy Live API preview audio model | 依赖 | Gemini Live API audio model family | Variant belongs to the Gemini Live API audio model family. |
+| class:ModelService | 归类为 | Gemini 3.1 Flash TTS legacy preview text-to-speech model |  |
+| Google AI / Gemini | 提供 | Gemini 3.1 Flash TTS legacy preview text-to-speech model | Google offers this hosted Gemini API model service. |
+| Gemini 3.1 Flash TTS legacy preview text-to-speech model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
 
 ## 边界规则
 
