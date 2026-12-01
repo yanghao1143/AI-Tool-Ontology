@@ -5943,6 +5943,13 @@
 | entry_2_1_334_tag_connected_apps_slack_connection_section | 通信通道 | Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Tag admin 设置顶部新增 Connected apps 区，展示当前 Slack 连接并提供管理按钮。属管理界面的连接状态分区；只记录可见的连接入口与管理动作，不推断 OAuth 交换、会话令牌存储或连接器内部实现。 |
 | entry_2_1_334_tag_copy_settings_share_access_bundles | 通信通道 | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack workspace 与频道页 Tag admin 菜单提供 Copy settings to…，把附在该处的访问包共享到其他 workspace 与频道。属访问包跨频道分发动作；共享范围、审批与成员权限遵循官方 Tag 管理文档，本节点不建模私有包内容或权限推断。 |
 | entry_2_1_334_self_hosted_status_environment_machine_names_ids_copy | 交互形态 | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境会话的 /status 展示环境与机器名称和 ID，每个 ID 配复制按钮。属状态界面的部署标识展示面；只记录公开可见的名称/ID 字段与复制动作，不推断主机名解析、内部网络地址或凭证信息。 |
+| entry_2_1_334_changed_autocompact_model_auto_400k | 能力项 | 自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步） | official-public-changelog-entry | 2.1.334 changelog [Changed]：自动压缩的按模型自动设置在多数当前 1M 模型上调整为接近 400K；-p 与 SDK 运行同样生效（逐步推出，第三方提供商或关闭遥测时已启用）。属模型默认压缩窗口档位变更；不改变用户手动保存的 /autocompact 设置、子代理 autoCompactWindow 字段或环境变量窗口优先级，也不推断压缩触发内部算法。 |
+| entry_2_1_334_changed_grep_fewer_ignore_files | 工具 | Grep 在部分会话中应用更少的忽略文件，可显示原先被隐藏的文件 | official-public-changelog-entry | 2.1.334 changelog [Changed]：Grep 调整忽略文件的应用范围，在部分会话中应用更少的忽略文件，从而显示原先被隐藏的文件。属文件搜索可见性行为变更；只记录忽略规则适用范围，不扩展 Glob 的 .gitignore 开关、搜索权限或文件读取边界。 |
+| entry_2_1_334_changed_posttooluse_rewrite_error_shape | 钩子事件 | 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | official-public-changelog-entry | 2.1.334 changelog [Changed]：托管 PostToolUse Hook 调整为——当工具无法使用改写（rewrite）时，Claude 收到说明该情况的错误；同时返回工具自身的输出形状以保留改写结构。属 Hook 工具结果改写失败时的错误与输出边界；不记录内部 Hook 实现、未公开算法或绕过审批流程。 |
+| entry_2_1_334_changed_grouped_session_limit_10000 | 交互形态 | VS Code 分组会话上限由每项目 1,000 提高到 10,000，超限加入时给出提示 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：分组会话（grouped sessions）每项目上限由 1,000 提高到 10,000；向分组添加会话会超出上限时给出提示。属会话分组容量边界；只记录容量档位与超限提示，不扩展分组持久化、恢复或 Agent View 其他目标目录规则。 |
+| entry_2_1_334_changed_design_sync_publish_reason_off_telemetry | 能力项 | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | official-public-changelog-entry | 2.1.334 changelog [Changed]：/design-sync 调整为在会话无法把设计系统发布到 Claude 时说明原因；同时支持在关闭遥测的情况下发布。属设计同步发布失败原因与遥测开关边界；不记录上传内部格式、凭证处理或未公开发布流程。 |
+| entry_2_1_334_changed_usage_reset_display_language | 交互形态 | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：用量（usage）重置时间在时间格式设置保持默认时，改为跟随 VS Code 的显示语言。属界面时间本地化显示边界；只记录显示语言跟随关系，不改变用量额度、重置周期或后台统计口径。 |
+| entry_2_1_334_changed_diff_beside_local_window_800px | 交互形态 | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：当 Claude 单独处于自有本地窗口且宽度为 800px 或更宽时，diff 改为在对话旁边打开，不再遮挡请求。属 diff 布局窗口条件；只记录宽度阈值与并排布局，不扩展 diff 文件范围、合并冲突解决或其他编辑器行为。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18051,6 +18058,13 @@
 | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack 频道 @Claude 云会话通道；15-minute cron round472；official changelog 2.1.334 |
 | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 自托管环境快速入门锚点；15-minute cron round472；official changelog 2.1.334 |
 | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | VS Code Status 状态对话框（/status） | /status 状态对话框锚点；15-minute cron round472；official changelog 2.1.334 |
+| 自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步） | 集成 | /autocompact 压缩窗口按模型分别保存；切模型时各自保留设置 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| Grep 在部分会话中应用更少的忽略文件，可显示原先被隐藏的文件 | 集成 | Grep 文件内容搜索工具 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | 集成 | PostToolUse Hook 事件 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| VS Code 分组会话上限由每项目 1,000 提高到 10,000，超限加入时给出提示 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
