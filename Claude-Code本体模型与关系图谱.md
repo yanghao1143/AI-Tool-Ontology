@@ -5609,6 +5609,11 @@
 | model_openai_gpt6_series | 模型服务 | OpenAI GPT-6 Model Series | proprietary-cloud-model-service | GPT-6 系列为 OpenAI 新一代云端模型服务家族；官方公告覆盖 GPT-6 Astra、GPT-6.1 Sol 与 GPT-6.2 Astra / Sol 等档位，面向计算机操作、浏览、软件工程、网络安全、科学与专业办公任务；经 OpenAI API、ChatGPT 与云托管渠道提供，模型档位与可用性以官方文档为准。 |
 | model_openai_gpt56_family | 模型服务 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | proprietary-cloud-model-service | GPT-5.6 家族为 GPT-5 系列的后续云端模型档位集合，官方公告列出 Sol（旗舰）、Terra（日常均衡）与 Luna（最高性价比）三档；在每令牌效率、单位成本性能与按需能力上推进，经 OpenAI API 与 ChatGPT 渠道提供，具体档位可用性以官方文档为准。 |
 | model_openai_images_2_6 | 模型服务 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | proprietary-cloud-model-service | Images 2.6 为 OpenAI 托管图像生成模型服务，官方公告称其出图速度较此前提升，并支持更可控的编辑轮次、GIF 动画与 API 控制；API 提供 GPT-Image-2.6 Flare 与 Sunburst 档位，低质量档 Flare 最快约六秒出图；服务覆盖 ChatGPT、Codex 与 API 渠道。 |
+| repo_agentscope_dojozero_github | 仓库与分发制品 | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | mit-verify-repository-license | agentscope-ai/DojoZero 是 AgentScope 官方连续自主代理试验竞技场仓库：支持在实时事件数据流上运行与评测代理、回放历史试验、可复现的代理人格与模型提供方对比；提供 CLI 试验、带调度/追踪/监控的仪表板服务，以及 dojozero-client 外部代理接入 SDK（PyPI dojozero 与 dojozero-client 0.5.0）。仓库为开源工程制品，不发布模型权重。 |
+| repo_agentscope_trinity_rft_github | 仓库与分发制品 | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/Trinity-RFT 是面向大语言模型的通用统一强化微调（RFT）框架官方仓库；提供即插即用的强化学习算法模块、RFT 数据集与数据流水线、代理应用训练工作流，PyPI 包 trinity-rft（0.6.0）。框架属训练工程制品，不发布模型权重；与百炼托管推理 API 分开建模。 |
+| repo_agentscope_tuft_github | 仓库与分发制品 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | mit-verify-repository-license | agentscope-ai/TuFT 是多租户大语言模型微调平台官方仓库：多用户在共享基础设施上经统一 API 微调模型，可经 Tinker SDK 或兼容客户端接入；提供 vLLM/Torch 后端选择、安装器与 CLI（PyPI 包 tuft 0.2.2）。仓库属训练平台工程制品，不发布模型权重。 |
+| env_sdk_enable_file_checkpointing | 能力项 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | official-doc-derived | Agent SDK 侧开启文件检查点的环境开关，对应 SDK 客户端的 enableFileCheckpointing 选项；与 CLI 侧 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING 作用域不同。仅控制检查点文件快照开关，不改变会话权限、上下文隔离或模型能力。 |
+| env_policy_helper_claude_code_version | 能力项 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | official-doc-derived | 托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16968,6 +16973,20 @@
 | class:ModelService | 归类为 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | 集成 | OpenAI Image Generation Model Service (DALL·E family) |  |
 | REVIEW.md 代码评审指导文件 | 集成 | /code-review 独立子代理评审（未见对话历史） | 2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent |
+| RepositoryArtifact | 归类为 | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| RepositoryArtifact | 归类为 | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| RepositoryArtifact | 归类为 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| class:Capability | 归类为 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | TBox 标准类归属 |
+| CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | 检查点回溯 Checkpointing | 官方文档配置锚点挂接 |
+| CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 官方文档配置锚点挂接 |
+| class:Capability | 归类为 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | TBox 标准类归属 |
+| policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | 集成 | policyHelper: startup executable derives managed session policy | 官方文档配置锚点挂接 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

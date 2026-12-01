@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5566** 个实例、**11354** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5571** 个实例、**11368** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2721,6 +2721,8 @@
 | entry_2_1_333_mod_ui_offer_decline_closed_issue | Mod `$.ui.offer`：可一并拒绝“你的问题已关闭”通知 | official-public-changelog-entry | 2.1.333 changelog：ui.offer 改进后 Mod 除接受外也可拒绝 issue-closed 通知；属 Mod 通知表面的交互选项边界。 |
 | entry_2_1_333_compact_door_append_mod_match_break | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | official-public-changelog-entry | 2.1.333 changelog：`/compact` 打印内容改为经 door compaction 进入 session.append；此前按 `/compact` 命令输出文本做匹配的 Mod 会被这一变更打破。属 Mod 兼容性边界，不提供新的用户开关，不收录内部命令实现细节。 |
 | cap_gemini_cli_release_channels | Gemini CLI release channels and nightly/preview/stable promotion cadence | official-documentation-capability | Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。 |
+| env_sdk_enable_file_checkpointing | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | official-doc-derived | Agent SDK 侧开启文件检查点的环境开关，对应 SDK 客户端的 enableFileCheckpointing 选项；与 CLI 侧 CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING 作用域不同。仅控制检查点文件快照开关，不改变会话权限、上下文隔离或模型能力。 |
+| env_policy_helper_claude_code_version | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | official-doc-derived | 托管设置助手（policyHelper）启动时，Claude Code 在其进程环境中注入 CLAUDE_CODE_VERSION 版本字符串；该值为 informational 版本标识，不属于凭证、密钥或令牌，助手输出仍以 stdout 的 JSON envelope 为准。 |
 
 ## 安全与许可边界
 
@@ -3457,6 +3459,9 @@
 | npm_gemini_cli | @google/gemini-cli npm package | apache-2.0-verify-package-metadata | Gemini CLI 官方 npm 分发包（@google/gemini-cli）；发布时打包为单一可执行文件，捆绑其依赖并包含 @google/gemini-cli-core；用户可通过 npm install -g 或 npx 运行。 |
 | npm_gemini_cli_core | @google/gemini-cli-core npm package | apache-2.0-verify-package-metadata | Gemini CLI 核心逻辑 npm 分发包（@google/gemini-cli-core）；负责 Gemini API 请求、认证处理与本地缓存，未被打包为单一可执行文件，以标准 Node.js 包连同自身依赖发布，可在其他项目中独立使用。 |
 | repo_qwen_flashqla_github | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | mit-verify-repository-license | FlashQLA 是 QwenLM 基于 TileLang 构建的高性能线性注意力（GDN Chunked Prefill）算子库，提供前向/反向算子融合、上下文并行（Dual CP）与 NVIDIA Hopper / Blackwell GPU 上的加速；仓库由 Qwen 官方组织维护，属开源工程制品，不等同于 Qwen 模型权重或云端模型服务。 |
+| repo_agentscope_dojozero_github | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | mit-verify-repository-license | agentscope-ai/DojoZero 是 AgentScope 官方连续自主代理试验竞技场仓库：支持在实时事件数据流上运行与评测代理、回放历史试验、可复现的代理人格与模型提供方对比；提供 CLI 试验、带调度/追踪/监控的仪表板服务，以及 dojozero-client 外部代理接入 SDK（PyPI dojozero 与 dojozero-client 0.5.0）。仓库为开源工程制品，不发布模型权重。 |
+| repo_agentscope_trinity_rft_github | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/Trinity-RFT 是面向大语言模型的通用统一强化微调（RFT）框架官方仓库；提供即插即用的强化学习算法模块、RFT 数据集与数据流水线、代理应用训练工作流，PyPI 包 trinity-rft（0.6.0）。框架属训练工程制品，不发布模型权重；与百炼托管推理 API 分开建模。 |
+| repo_agentscope_tuft_github | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | mit-verify-repository-license | agentscope-ai/TuFT 是多租户大语言模型微调平台官方仓库：多用户在共享基础设施上经统一 API 微调模型，可经 Tinker SDK 或兼容客户端接入；提供 vLLM/Torch 后端选择、安装器与 CLI（PyPI 包 tuft 0.2.2）。仓库属训练平台工程制品，不发布模型权重。 |
 
 ## Channel
 
@@ -16444,6 +16449,20 @@
 | class:ModelService | 归类为 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | 集成 | OpenAI Image Generation Model Service (DALL·E family) |  |
 | REVIEW.md 代码评审指导文件 | 集成 | /code-review 独立子代理评审（未见对话历史） | 2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent |
+| RepositoryArtifact | 归类为 | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/DojoZero Official Autonomous-Agent Continuous Trial Arena Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| RepositoryArtifact | 归类为 | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| RepositoryArtifact | 归类为 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | 开源仓库由官方 agentscope-ai 组织维护；对应云端模型服务条款另计。 |
+| agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | 集成 | AgentScope Multi-Agent Framework & Runtime (Alibaba) |  |
+| class:Capability | 归类为 | CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | TBox 标准类归属 |
+| CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | 检查点回溯 Checkpointing | 官方文档配置锚点挂接 |
+| CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING：Agent SDK 文件检查点开启开关（enableFileCheckpointing） | 集成 | Agent SDK file-checkpoint restore: capture checkpoint UUID from response stream; TypeScript rewindFiles(), Python rewind_files() | 官方文档配置锚点挂接 |
+| class:Capability | 归类为 | policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | TBox 标准类归属 |
+| policyHelper 进程环境注入 CLAUDE_CODE_VERSION：助手可见的 CLI 版本字符串 | 集成 | policyHelper: startup executable derives managed session policy | 官方文档配置锚点挂接 |
 
 ## 边界规则
 
