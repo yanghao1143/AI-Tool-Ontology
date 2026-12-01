@@ -82063,6 +82063,68 @@
         "concept": "mod_api_event",
         "namespace": "$.audio.speak"
       }
+    },
+    {
+      "id": "skill_antigravity_dataset_curator",
+      "class": "Skill",
+      "label": "Antigravity Dataset Curator（论文数据提取与溯源整理技能）",
+      "license_status": "official-documentation-capability",
+      "permissions": "技能在 Antigravity 项目与工作区边界内运行；提取的数据点与来源论文段落保持可追溯，不记录未公开的模型内部检索细节。",
+      "summary": "Dataset Curator 是 Antigravity Scientific Literature 插件中的文献数据整理技能：跨 PDF、图表与补充材料提取并合并定量与定性数据，把原本需要数周的手工表格整理压缩到数小时；每个提取出的数据点都回链到论文对应来源段落，便于溯源核查。可作为企业用户通过 Google Cloud 凭证登录的 Gemini Enterprise 会话使用。",
+      "sources": [
+        "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "plugin": "Scientific Literature",
+        "skill": "Dataset Curator"
+      }
+    },
+    {
+      "id": "skill_antigravity_citation_checker",
+      "class": "Skill",
+      "label": "Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）",
+      "license_status": "official-documentation-capability",
+      "permissions": "审计引用与主张时对照公开权威数据库与开放获取全文；结果在 Citation Checker Viewer 中与原始 PDF 并列呈现；不记录未公开的评分阈值或内部模型细节。",
+      "summary": "Citation Checker 是 Antigravity Scientific Literature 插件中的引用审计技能，分两层检查：Reference Existence Check 将书目条目对照 CrossRef、OpenAlex 与标准 Web 检索，标记不存在或错配的参考文献；Claim Entailment Check 拉取匹配文献的开放获取全文，验证被引论文是否在逻辑上支撑正文中归属它的主张，用于捕捉参考文献幻觉与无依据引用归属。审计结果可在交互式 Citation Checker Viewer 中基于原 PDF 可视化核查。",
+      "sources": [
+        "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "plugin": "Scientific Literature",
+        "skill": "Citation Checker",
+        "checks": [
+          "reference-existence",
+          "claim-entailment"
+        ],
+        "external_sources": [
+          "CrossRef",
+          "OpenAlex"
+        ]
+      }
+    },
+    {
+      "id": "skill_antigravity_paper_finder",
+      "class": "Skill",
+      "label": "Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）",
+      "license_status": "official-documentation-capability",
+      "permissions": "检索级联跨开放仓库获取 PDF、XML、图表与补充材料，遵守各仓库速率限制；仅处理开放获取内容，不记录绕过访问控制的手段。",
+      "summary": "Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。",
+      "sources": [
+        "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "plugin": "Scientific Literature",
+        "skill": "Paper Finder",
+        "retrieval_targets": [
+          "PDF",
+          "XML",
+          "figures",
+          "supplements"
+        ]
+      }
     }
   ],
   "relations": [
@@ -186513,6 +186575,60 @@
       "target_id": "doc_mod_event_audio_play",
       "target_label": "Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝",
       "channel_or_note": "paired $.audio output events: TTS speak paired with audio play"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "skill_antigravity_dataset_curator",
+      "target_label": "Antigravity Dataset Curator（论文数据提取与溯源整理技能）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_antigravity_dataset_curator",
+      "target_label": "Antigravity Dataset Curator（论文数据提取与溯源整理技能）",
+      "channel_or_note": "Antigravity 产品暴露 Dataset Curator 文献技能。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "skill_antigravity_citation_checker",
+      "target_label": "Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_antigravity_citation_checker",
+      "target_label": "Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能）",
+      "channel_or_note": "Antigravity 产品暴露 Citation Checker 文献技能。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "skill_antigravity_paper_finder",
+      "target_label": "Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_antigravity_paper_finder",
+      "target_label": "Antigravity Paper Finder（开放获取论文与补充材料检索级联技能）",
+      "channel_or_note": "Antigravity 产品暴露 Paper Finder 文献技能。"
     }
   ],
   "boundaries": [

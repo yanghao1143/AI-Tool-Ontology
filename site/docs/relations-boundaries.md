@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5699** 个实例、**11604** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5702** 个实例、**11610** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4676,6 +4676,9 @@
 | skill_gemini_api_skills | Gemini API official Skill pack collection | apache-2.0-open-source-repository-verify-license | Collection of official public skill packs for Gemini API, SDK and model/agent interactions. The repository README groups skills for API application development, shell-based Gemini API CLI use, bidirectional Live API applications and Omni Flash video generation; the corresponding source repository carries the Apache-2.0 license record. |
 | skill_modelstudio_skills | Model Studio Official Agent Skills Collection | apache-2.0-open-source-repository-verify-license | The Model Studio skills repository is the official curated and verified Agent Skills collection for Alibaba Cloud Model Studio (DashScope). The core bailian-cli skill remains in the modelstudioai/cli repository; this repository supplies optional first-party extensions and curated third-party skills covering creation, development, design, documentation and testing workflows for compatible AI agents. |
 | skill_antigravity_custom_agent | Antigravity Custom Agent（Markdown/YAML 自定义代理配置） | official-documentation-capability | Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 `.agents/agents/<name>.md`（或 `~/.gemini/config/agents/` 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；`subagent: true` 时可由主代理经 `invoke_subagent` 委派，`mainAgent: true` 时可直接选为主代理；系统指令由 Markdown 正文编译。 |
+| skill_antigravity_dataset_curator | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | official-documentation-capability | Dataset Curator 是 Antigravity Scientific Literature 插件中的文献数据整理技能：跨 PDF、图表与补充材料提取并合并定量与定性数据，把原本需要数周的手工表格整理压缩到数小时；每个提取出的数据点都回链到论文对应来源段落，便于溯源核查。可作为企业用户通过 Google Cloud 凭证登录的 Gemini Enterprise 会话使用。 |
+| skill_antigravity_citation_checker | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | official-documentation-capability | Citation Checker 是 Antigravity Scientific Literature 插件中的引用审计技能，分两层检查：Reference Existence Check 将书目条目对照 CrossRef、OpenAlex 与标准 Web 检索，标记不存在或错配的参考文献；Claim Entailment Check 拉取匹配文献的开放获取全文，验证被引论文是否在逻辑上支撑正文中归属它的主张，用于捕捉参考文献幻觉与无依据引用归属。审计结果可在交互式 Citation Checker Viewer 中基于原 PDF 可视化核查。 |
+| skill_antigravity_paper_finder | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | official-documentation-capability | Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。 |
 
 ## Surface
 
@@ -16824,6 +16827,12 @@
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
 | Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | same plugin identity namespace; root directory paired with name field |
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | paired $.audio output events: TTS speak paired with audio play |
+| class:Skill | 归类为 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | Antigravity 产品暴露 Dataset Curator 文献技能。 |
+| class:Skill | 归类为 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Citation Checker（参考文献存在性与主张蕴涵审计技能） | Antigravity 产品暴露 Citation Checker 文献技能。 |
+| class:Skill | 归类为 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | Antigravity 产品暴露 Paper Finder 文献技能。 |
 
 ## 边界规则
 
