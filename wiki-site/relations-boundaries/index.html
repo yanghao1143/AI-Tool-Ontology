@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5695</strong> 个实例、<strong>11598</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5699</strong> 个实例、<strong>11604</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17824,6 +17824,18 @@
 <td>official-public-docs-entry</td>
 <td>Official d.ts 类型声明：<code>surfaces(): Promise&lt;readonly RenderSurface[]&gt;</code>；普通 <code>-p</code> 运行中为空；<code>session.surface</code> 为已废弃的单表面读取。</td>
 </tr>
+<tr>
+<td>doc_mod_api_plugin_root</td>
+<td>Mods API <code>$.plugin.root</code>：当前 Mod 自身所在插件目录（只读标识字段）</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 方法表 <code>$.plugin</code> 命名空间第二成员 root；返回当前插件目录绝对路径，供 Hook 定位随包资源；与既有 <code>$.plugin.name</code> 同属插件身份只读字段，不是可注册命令或工具。</td>
+</tr>
+<tr>
+<td>doc_mod_api_config_list</td>
+<td>Mods API <code>$.config.list</code>：列举当前 Mod 可读写的 /config 配置项清单</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 方法表 <code>$.config</code> 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -23864,6 +23876,18 @@
 <td>Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 <code>{ deny: reason }</code> 拒绝；需 v2.1.290+</td>
 <td>official-public-docs-entry</td>
 <td>官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 <code>next({ ...e, path })</code> 改读其他文件或返回 <code>{ deny: reason }</code> 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。</td>
+</tr>
+<tr>
+<td>doc_mod_event_audio_play</td>
+<td>Mod <code>audio.play</code> event：Mod 请求播放一段音频，到达时可观察或拒绝</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 方法表 <code>$.audio</code> 命名空间成员 play；每次 API 调用同时是同名 HookEvent，Mod 链上可经 next(e) 放行、返回 deny 或改写；音频出站范围与权限边界以官方音频策略为准，本节点不记录内部实现。</td>
+</tr>
+<tr>
+<td>doc_mod_event_audio_speak</td>
+<td>Mod <code>audio.speak</code> event：Mod 请求语音朗读一段文本，到达时可观察或拒绝</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 方法表 <code>$.audio</code> 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。</td>
 </tr>
 </tbody>
 </table>
@@ -101584,6 +101608,42 @@
 <td>归类为</td>
 <td>Mods API <code>$.session.surfaces</code>：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）</td>
 <td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.plugin.root</code>：当前 Mod 自身所在插件目录（只读标识字段）</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mods reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.config.list</code>：列举当前 Mod 可读写的 /config 配置项清单</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mods reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod <code>audio.play</code> event：Mod 请求播放一段音频，到达时可观察或拒绝</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mods reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod <code>audio.speak</code> event：Mod 请求语音朗读一段文本，到达时可观察或拒绝</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mods reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mods API <code>$.plugin.root</code>：当前 Mod 自身所在插件目录（只读标识字段）</td>
+<td>集成</td>
+<td>Mods API <code>$.plugin.name</code>：当前 Mod 自身名称标识</td>
+<td>same plugin identity namespace; root directory paired with name field</td>
+</tr>
+<tr>
+<td>Mod <code>audio.speak</code> event：Mod 请求语音朗读一段文本，到达时可观察或拒绝</td>
+<td>集成</td>
+<td>Mod <code>audio.play</code> event：Mod 请求播放一段音频，到达时可观察或拒绝</td>
+<td>paired $.audio output events: TTS speak paired with audio play</td>
 </tr>
 </tbody>
 </table>

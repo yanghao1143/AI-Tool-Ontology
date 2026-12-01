@@ -5738,6 +5738,10 @@
 | doc_mod_api_session_turns | 能力项 | Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次） | official-public-docs-entry | Official d.ts 类型声明：`turns(): Promise<number>`；只读会话计数访问器。 |
 | doc_mod_api_session_identity | 能力项 | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | official-public-docs-entry | Official d.ts 类型声明：`identity(): Promise<SessionIdentity>`；user 层级调用在隐私/sec-default 下可能得到 `{ deny }`；不记录账号凭据。 |
 | doc_mod_api_session_surfaces | 能力项 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | official-public-docs-entry | Official d.ts 类型声明：`surfaces(): Promise<readonly RenderSurface[]>`；普通 `-p` 运行中为空；`session.surface` 为已废弃的单表面读取。 |
+| doc_mod_api_plugin_root | 能力项 | Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | official-public-docs-entry | 官方 Mods reference 方法表 `$.plugin` 命名空间第二成员 root；返回当前插件目录绝对路径，供 Hook 定位随包资源；与既有 `$.plugin.name` 同属插件身份只读字段，不是可注册命令或工具。 |
+| doc_mod_api_config_list | 能力项 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | official-public-docs-entry | 官方 Mods reference 方法表 `$.config` 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。 |
+| doc_mod_event_audio_play | 钩子事件 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 play；每次 API 调用同时是同名 HookEvent，Mod 链上可经 next(e) 放行、返回 deny 或改写；音频出站范围与权限边界以官方音频策略为准，本节点不记录内部实现。 |
+| doc_mod_event_audio_speak | 钩子事件 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17341,6 +17345,12 @@
 | class:Capability | 归类为 | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | TBox Capability classification |
 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | TBox Capability classification |
+| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | same plugin identity namespace; root directory paired with name field |
+| Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | paired $.audio output events: TTS speak paired with audio play |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

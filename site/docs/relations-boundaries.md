@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5695** 个实例、**11598** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5699** 个实例、**11604** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2817,6 +2817,8 @@
 | doc_mod_api_session_turns | Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次） | official-public-docs-entry | Official d.ts 类型声明：`turns(): Promise<number>`；只读会话计数访问器。 |
 | doc_mod_api_session_identity | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | official-public-docs-entry | Official d.ts 类型声明：`identity(): Promise<SessionIdentity>`；user 层级调用在隐私/sec-default 下可能得到 `{ deny }`；不记录账号凭据。 |
 | doc_mod_api_session_surfaces | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | official-public-docs-entry | Official d.ts 类型声明：`surfaces(): Promise<readonly RenderSurface[]>`；普通 `-p` 运行中为空；`session.surface` 为已废弃的单表面读取。 |
+| doc_mod_api_plugin_root | Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | official-public-docs-entry | 官方 Mods reference 方法表 `$.plugin` 命名空间第二成员 root；返回当前插件目录绝对路径，供 Hook 定位随包资源；与既有 `$.plugin.name` 同属插件身份只读字段，不是可注册命令或工具。 |
+| doc_mod_api_config_list | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | official-public-docs-entry | 官方 Mods reference 方法表 `$.config` 命名空间成员 list；与既有 config.set / config.describe HookEvent 配对，作为 Mod 侧读取配置项列表的能力入口；配置值变更仍经 config.set 事件通道。 |
 
 ## 安全与许可边界
 
@@ -3838,6 +3840,8 @@
 | doc_mod_event_session_detach | Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.detach 在外部应用断开当前会话连接时触发，Hook 调用 `next(e)` 放行；与 session.attach 配对，只记录公开断开生命周期事件。 |
 | doc_mod_event_session_stop | Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+ | official-public-docs-entry | 官方 Mods reference 事件表：session.stop 在用户中断 Claude（例如回合进行中按 Esc）时触发，Hook 调用 `next(e)` 放行；版本门槛 v2.1.326+；属公开中断事件边界，不能恢复被中止的模型请求或绕过审批。 |
 | doc_mod_event_prompt_mention | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | official-public-docs-entry | 官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。 |
+| doc_mod_event_audio_play | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 play；每次 API 调用同时是同名 HookEvent，Mod 链上可经 next(e) 放行、返回 deny 或改写；音频出站范围与权限边界以官方音频策略为准，本节点不记录内部实现。 |
+| doc_mod_event_audio_speak | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official-public-docs-entry | 官方 Mods reference 方法表 `$.audio` 命名空间成员 speak；与 play 配对的文本转语音输出事件；不区分本地合成与云端转写，归属待官方文档明确后再补关系。 |
 
 ## MemoryFile
 
@@ -16814,6 +16818,12 @@
 | class:Capability | 归类为 | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | TBox Capability classification |
 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | TBox Capability classification |
+| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
+| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | same plugin identity namespace; root directory paired with name field |
+| Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | paired $.audio output events: TTS speak paired with audio play |
 
 ## 边界规则
 
