@@ -81697,6 +81697,83 @@
         "concept": "mod-hook-event",
         "event": "session.send"
       }
+    },
+    {
+      "id": "doc_mod_event_session_compact",
+      "class": "HookEvent",
+      "label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.compact 在上下文压缩开始前触发，Hook 可返回 `{ skip: reason }` 表示本次跳过；属公开会话生命周期观察边界，不能改写历史转录、会话权限模式或模型服务内部。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod-hook-event",
+        "event": "session.compact"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_attach",
+      "class": "HookEvent",
+      "label": "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.attach 在外部应用连接到当前会话时触发，Hook 调用 `next(e)` 放行；只记录公开连接生命周期事件，不建模连接鉴权握手或内部会话句柄。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod-hook-event",
+        "event": "session.attach"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_detach",
+      "class": "HookEvent",
+      "label": "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.detach 在外部应用断开当前会话连接时触发，Hook 调用 `next(e)` 放行；与 session.attach 配对，只记录公开断开生命周期事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod-hook-event",
+        "event": "session.detach"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_stop",
+      "class": "HookEvent",
+      "label": "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：session.stop 在用户中断 Claude（例如回合进行中按 Esc）时触发，Hook 调用 `next(e)` 放行；版本门槛 v2.1.326+；属公开中断事件边界，不能恢复被中止的模型请求或绕过审批。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod-hook-event",
+        "event": "session.stop",
+        "min_version": "2.1.326"
+      }
+    },
+    {
+      "id": "doc_mod_event_prompt_mention",
+      "class": "HookEvent",
+      "label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "license_status": "official-public-docs-entry",
+      "summary": "官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod-hook-event",
+        "event": "prompt.mention",
+        "min_version": "2.1.290"
+      }
     }
   ],
   "relations": [
@@ -185733,6 +185810,114 @@
       "source_label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
       "target_label": "Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel",
       "relation_label": "integrates with"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_compact",
+      "target_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_compact",
+      "source_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_session_compact",
+      "source_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "event observes the existing compaction session concept"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_attach",
+      "target_label": "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_attach",
+      "source_label": "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_detach",
+      "target_label": "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_detach",
+      "source_label": "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_stop",
+      "target_label": "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_stop",
+      "source_label": "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_prompt_mention",
+      "target_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_prompt_mention",
+      "source_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_prompt_mention",
+      "source_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "wf_file_mention",
+      "target_label": "@ 文件/目录/MCP 资源引用语法与限制",
+      "channel_or_note": "paired with existing @-mention syntax capability"
     }
   ],
   "instance_relations": [
@@ -289769,6 +289954,114 @@
       "source_label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
       "target_label": "Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel",
       "relation_label": "integrates with"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_compact",
+      "target_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_compact",
+      "source_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_session_compact",
+      "source_label": "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "event observes the existing compaction session concept"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_attach",
+      "target_label": "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_attach",
+      "source_label": "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_detach",
+      "target_label": "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_detach",
+      "source_label": "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_session_stop",
+      "target_label": "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_session_stop",
+      "source_label": "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "HookEvent",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_mod_event_prompt_mention",
+      "target_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "channel_or_note": "TBox HookEvent class membership"
+    },
+    {
+      "source_id": "doc_mod_event_prompt_mention",
+      "source_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs Mod reference; event mounted to Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_prompt_mention",
+      "source_label": "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "wf_file_mention",
+      "target_label": "@ 文件/目录/MCP 资源引用语法与限制",
+      "channel_or_note": "paired with existing @-mention syntax capability"
     }
   ],
   "derived_relations": [
@@ -296988,17 +297281,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5676,
-    "relations": 11558,
+    "instances": 5681,
+    "relations": 11570,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
-    "errors": 4,
-    "warnings": 11035,
+    "errors": 0,
+    "warnings": 11049,
     "duplicate_relations": 0,
     "derived_relations": 595,
     "class_ancestor_edges": 48
   },
-  "reasoner_errors": 4,
-  "reasoner_warning_count": 11035
+  "reasoner_errors": 0,
+  "reasoner_warning_count": 11049
 }

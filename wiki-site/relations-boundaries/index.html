@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5676</strong> 个实例、<strong>11558</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5681</strong> 个实例、<strong>11570</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -23750,6 +23750,36 @@
 <td>Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind</td>
 <td>official-public-docs-entry</td>
 <td>官方 Mods API 参考页会话消息事件；<code>session.send</code> 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 <code>e.to</code>、<code>e.text</code>、<code>e.origin.kind</code>（model 或 plugin）；Hook 返回 <code>next(e)</code> 原样放行。与方法动作节点 <code>doc_mod_session_send_action</code>（<code>$.session.send({ to, text })</code> 投递调用）区分：本节点为观察事件。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_compact</td>
+<td>Mod session.compact event：对话即将被压缩；Hook 可返回 <code>{ skip: reason }</code> 请求跳过压缩</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.compact 在上下文压缩开始前触发，Hook 可返回 <code>{ skip: reason }</code> 表示本次跳过；属公开会话生命周期观察边界，不能改写历史转录、会话权限模式或模型服务内部。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_attach</td>
+<td>Mod session.attach event：另一应用连接到本会话时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.attach 在外部应用连接到当前会话时触发，Hook 调用 <code>next(e)</code> 放行；只记录公开连接生命周期事件，不建模连接鉴权握手或内部会话句柄。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_detach</td>
+<td>Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.detach 在外部应用断开当前会话连接时触发，Hook 调用 <code>next(e)</code> 放行；与 session.attach 配对，只记录公开断开生命周期事件。</td>
+</tr>
+<tr>
+<td>doc_mod_event_session_stop</td>
+<td>Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：session.stop 在用户中断 Claude（例如回合进行中按 Esc）时触发，Hook 调用 <code>next(e)</code> 放行；版本门槛 v2.1.326+；属公开中断事件边界，不能恢复被中止的模型请求或绕过审批。</td>
+</tr>
+<tr>
+<td>doc_mod_event_prompt_mention</td>
+<td>Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 <code>{ deny: reason }</code> 拒绝；需 v2.1.290+</td>
+<td>official-public-docs-entry</td>
+<td>官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 <code>next({ ...e, path })</code> 改读其他文件或返回 <code>{ deny: reason }</code> 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。</td>
 </tr>
 </tbody>
 </table>
@@ -101230,6 +101260,78 @@
 <td>集成</td>
 <td>Mod <code>$.session.send({ to, text })</code> delivers a message via the SendMessage delivery channel</td>
 <td>event observes the $.session.send delivery action</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.compact event：对话即将被压缩；Hook 可返回 <code>{ skip: reason }</code> 请求跳过压缩</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.compact event：对话即将被压缩；Hook 可返回 <code>{ skip: reason }</code> 请求跳过压缩</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>Mod session.compact event：对话即将被压缩；Hook 可返回 <code>{ skip: reason }</code> 请求跳过压缩</td>
+<td>集成</td>
+<td>上下文压缩 Compact</td>
+<td>event observes the existing compaction session concept</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.attach event：另一应用连接到本会话时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.attach event：另一应用连接到本会话时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 <code>next(e)</code> 放行</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>HookEvent</td>
+<td>归类为</td>
+<td>Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 <code>{ deny: reason }</code> 拒绝；需 v2.1.290+</td>
+<td>TBox HookEvent class membership</td>
+</tr>
+<tr>
+<td>Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 <code>{ deny: reason }</code> 拒绝；需 v2.1.290+</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs Mod reference; event mounted to Mods group</td>
+</tr>
+<tr>
+<td>Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 <code>{ deny: reason }</code> 拒绝；需 v2.1.290+</td>
+<td>集成</td>
+<td>@ 文件/目录/MCP 资源引用语法与限制</td>
+<td>paired with existing @-mention syntax capability</td>
 </tr>
 </tbody>
 </table>

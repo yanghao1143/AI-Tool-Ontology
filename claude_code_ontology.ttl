@@ -28510,6 +28510,31 @@
     rdfs:comment "官方 Mods API 参考页会话消息事件；`session.send` 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 `e.to`、`e.text`、`e.origin.kind`（model 或 plugin）；Hook 返回 `next(e)` 原样放行。与方法动作节点 `doc_mod_session_send_action`（`$.session.send({ to, text })` 投递调用）区分：本节点为观察事件。" ;
     :licenseStatus "official-public-docs-entry" .
 
+:doc_mod_event_session_compact a :HookEvent ;
+    rdfs:label "Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩" ;
+    rdfs:comment "官方 Mods reference 事件表：session.compact 在上下文压缩开始前触发，Hook 可返回 `{ skip: reason }` 表示本次跳过；属公开会话生命周期观察边界，不能改写历史转录、会话权限模式或模型服务内部。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_session_attach a :HookEvent ;
+    rdfs:label "Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行" ;
+    rdfs:comment "官方 Mods reference 事件表：session.attach 在外部应用连接到当前会话时触发，Hook 调用 `next(e)` 放行；只记录公开连接生命周期事件，不建模连接鉴权握手或内部会话句柄。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_session_detach a :HookEvent ;
+    rdfs:label "Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行" ;
+    rdfs:comment "官方 Mods reference 事件表：session.detach 在外部应用断开当前会话连接时触发，Hook 调用 `next(e)` 放行；与 session.attach 配对，只记录公开断开生命周期事件。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_session_stop a :HookEvent ;
+    rdfs:label "Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+" ;
+    rdfs:comment "官方 Mods reference 事件表：session.stop 在用户中断 Claude（例如回合进行中按 Esc）时触发，Hook 调用 `next(e)` 放行；版本门槛 v2.1.326+；属公开中断事件边界，不能恢复被中止的模型请求或绕过审批。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_prompt_mention a :HookEvent ;
+    rdfs:label "Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+" ;
+    rdfs:comment "官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -63183,3 +63208,39 @@
 
 :doc_mod_event_session_send :integrates_with :doc_mod_session_send_action ;
     :relationNote "event observes the $.session.send delivery action" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_compact ;
+    :relationNote "TBox HookEvent class membership" .
+
+:doc_mod_event_session_compact :integrates_with :feat_mods ;
+    :relationNote "official docs Mod reference; event mounted to Mods group" .
+
+:doc_mod_event_session_compact :integrates_with :session_compact ;
+    :relationNote "event observes the existing compaction session concept" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_attach ;
+    :relationNote "TBox HookEvent class membership" .
+
+:doc_mod_event_session_attach :integrates_with :feat_mods ;
+    :relationNote "official docs Mod reference; event mounted to Mods group" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_detach ;
+    :relationNote "TBox HookEvent class membership" .
+
+:doc_mod_event_session_detach :integrates_with :feat_mods ;
+    :relationNote "official docs Mod reference; event mounted to Mods group" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_stop ;
+    :relationNote "TBox HookEvent class membership" .
+
+:doc_mod_event_session_stop :integrates_with :feat_mods ;
+    :relationNote "official docs Mod reference; event mounted to Mods group" .
+
+:class:HookEvent :instance_of :doc_mod_event_prompt_mention ;
+    :relationNote "TBox HookEvent class membership" .
+
+:doc_mod_event_prompt_mention :integrates_with :feat_mods ;
+    :relationNote "official docs Mod reference; event mounted to Mods group" .
+
+:doc_mod_event_prompt_mention :integrates_with :wf_file_mention ;
+    :relationNote "paired with existing @-mention syntax capability" .

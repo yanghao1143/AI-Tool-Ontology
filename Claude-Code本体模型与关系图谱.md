@@ -5715,6 +5715,15 @@
 | doc_mod_api_ui_notice | 能力项 | Mods API `$.ui.notice`：显示界面通知条目方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；与 toast、notify、status、log 反馈方法区分。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 | doc_mod_api_ui_copy | 能力项 | Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 | doc_mod_api_ui_selection | 能力项 | Mods API `$.ui.selection`：读取当前界面选中文本方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_model_complete | 能力项 | Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段） | official-public-docs-entry | 官方 Mods API 参考页模型方法；`$.model.complete({ model, system, prompt })` 不携带当前会话上下文，独立发送提示词，prompt 成为用户消息、system 成为系统提示；结果 usage 带 API 缓存字段（cache_creation_input_tokens / cache_read_input_tokens）。对照 `$.model.fork` 在既有会话上下文末尾附加提示词。属模型调用入口，不改变权限审批与工具授权边界。 |
+| doc_mod_api_plugin_name | 能力项 | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | official-public-docs-entry | 官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。 |
+| doc_mod_event_session_receive | 钩子事件 | Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 | official-public-docs-entry | 官方 Mods API 参考页会话消息事件；`session.receive` 在消息到达本会话、Claude 读取之前触发，字段 `e.text` 与 `e.origin.kind`（peer / peer-send-message / task-notification / scheduled-trigger）；Hook 返回 `{ consumed: reason }` 可扣留消息不让 Claude 看到。拒绝入站的会话在该事件触发前即拒绝，Hook 不可见。属公开消息观察边界，不暴露内部投递队列。 |
+| doc_mod_event_session_send | 钩子事件 | Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | official-public-docs-entry | 官方 Mods API 参考页会话消息事件；`session.send` 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 `e.to`、`e.text`、`e.origin.kind`（model 或 plugin）；Hook 返回 `next(e)` 原样放行。与方法动作节点 `doc_mod_session_send_action`（`$.session.send({ to, text })` 投递调用）区分：本节点为观察事件。 |
+| doc_mod_event_session_compact | 钩子事件 | Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | official-public-docs-entry | 官方 Mods reference 事件表：session.compact 在上下文压缩开始前触发，Hook 可返回 `{ skip: reason }` 表示本次跳过；属公开会话生命周期观察边界，不能改写历史转录、会话权限模式或模型服务内部。 |
+| doc_mod_event_session_attach | 钩子事件 | Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.attach 在外部应用连接到当前会话时触发，Hook 调用 `next(e)` 放行；只记录公开连接生命周期事件，不建模连接鉴权握手或内部会话句柄。 |
+| doc_mod_event_session_detach | 钩子事件 | Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.detach 在外部应用断开当前会话连接时触发，Hook 调用 `next(e)` 放行；与 session.attach 配对，只记录公开断开生命周期事件。 |
+| doc_mod_event_session_stop | 钩子事件 | Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+ | official-public-docs-entry | 官方 Mods reference 事件表：session.stop 在用户中断 Claude（例如回合进行中按 Esc）时触发，Hook 调用 `next(e)` 放行；版本门槛 v2.1.326+；属公开中断事件边界，不能恢复被中止的模型请求或绕过审批。 |
+| doc_mod_event_prompt_mention | 钩子事件 | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | official-public-docs-entry | 官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17271,6 +17280,25 @@
 | Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
 | Mods API `$.ui.selection`：读取当前界面选中文本方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
 | Mods API `$.agent.spawn`：启动或恢复一个子代理/队友方法；`agent.spawn` 钩子事件对应模型选择与拒绝边界 | 集成 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | agent.spawn API method paired with existing spawn/teammate event anchor |
+| Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段） | 集成 | Mods API `$.model`：模型请求命名空间（complete/fork/classify） | official docs Mods API model.complete; mounted to $.model namespace anchor |
+| Mods API `$.plugin.name`：当前 Mod 自身名称标识 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods interface; plugin identity field mounted to Mods group |
+| class:HookEvent | 归类为 | Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 |  |
+| Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 | 集成 | Claude Mods 插件深度行为修改机制 | official docs session.receive event; mounted to Mods group |
+| class:HookEvent | 归类为 | Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind |  |
+| Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | 集成 | Claude Mods 插件深度行为修改机制 | official docs session.send event; mounted to Mods group |
+| Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | 集成 | Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel | event observes the $.session.send delivery action |
+| HookEvent | 归类为 | Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | TBox HookEvent class membership |
+| Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | 集成 | 上下文压缩 Compact | event observes the existing compaction session concept |
+| HookEvent | 归类为 | Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行 | TBox HookEvent class membership |
+| Mod session.attach event：另一应用连接到本会话时触发；Hook 以 `next(e)` 放行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行 | TBox HookEvent class membership |
+| Mod session.detach event：另一应用断开与本会话的连接时触发；Hook 以 `next(e)` 放行 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+ | TBox HookEvent class membership |
+| Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+ | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| HookEvent | 归类为 | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | TBox HookEvent class membership |
+| Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
+| Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | paired with existing @-mention syntax capability |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
