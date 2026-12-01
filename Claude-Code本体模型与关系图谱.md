@@ -5656,6 +5656,9 @@
 | model_qwen38_max_hosted | 模型服务 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Max 旗舰模型（调用 ID qwen3.8-max）：2.4 万亿参数 MoE（约 95B 激活），输入文本/图像/视频，输出文本；支持深度思考（reasoning_effort：xhigh/medium/low）、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理，面向编程、办公、专业任务与长程智能体任务。快照版本 qwen3.8-max-0902（别名 qwen3.8-max-2026-09-02）；兼容 OpenAI 与 Anthropic 主流接口协议。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
 | model_qwen38_livetranslate_flash_realtime | 模型服务 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) | proprietary-cloud-model-service | Model Studio 托管的 Qwen3.8-LiveTranslate-Flash-Realtime 多语言实时音视频同传模型（调用 ID qwen3.8-livetranslate-flash-realtime）：输入音频与图像，输出文本与音频；识别 60 种源语言、支持 29 种语言语音输出。基于 Qwen-Omni 的 Thinker–Talker 两模块设计，支持实时说话人分离、源文与译文双语同屏输出与长上下文消歧；经 Realtime API（AOQ、WebRTC、WebSocket）调用。该模型不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与微调。 |
 | api_qwen_livetranslate_realtime_surface | 接入面 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) | platform-api-documentation-service-terms-separate | 百炼 Model Studio Realtime API 面向 Qwen3.8-LiveTranslate-Flash-Realtime 等实时音视频模型的接入面：通过 AOQ、WebRTC 或 WebSocket 收发实时事件，传输通道与模型选择按官方 Realtime API 概览文档建模；与 Qwen-Audio Realtime WebSocket 语音对话端点（api_qwen_audio_realtime_websocket）并列，分别面向语音对话与实时同传场景。 |
+| doc_mod_api_state_namespace | 能力项 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。 |
+| doc_mod_api_state_get | 能力项 | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。 |
+| doc_mod_api_store_get | 能力项 | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | official-public-docs-entry | 官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17113,6 +17116,9 @@
 | ModelService | 归类为 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) |  |
 | ModelService | 归类为 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) |  |
 | APISurface | 归类为 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) |  |
+| Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | 集成 | Claude Mods 插件深度行为修改机制 | docs-plugins-mods-interface |
+| Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | docs-plugins-mods-interface |
+| Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | docs-plugins-mods-interface |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

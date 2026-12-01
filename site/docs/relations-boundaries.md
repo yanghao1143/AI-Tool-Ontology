@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5613** 个实例、**11452** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5616** 个实例、**11455** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2752,6 +2752,9 @@
 | cap_antigravity_swarm | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 | official-documentation-capability | `/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。 |
 | cap_antigravity_boost | Antigravity `/boost` 三阶段多代理深度推理流水线 | official-documentation-capability | `/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。 |
 | cap_antigravity_ssh_host | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） | official-documentation-capability | Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。 |
+| doc_mod_api_state_namespace | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。 |
+| doc_mod_api_state_get | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。 |
+| doc_mod_api_store_get | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | official-public-docs-entry | 官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。 |
 
 ## 安全与许可边界
 
@@ -16588,6 +16591,9 @@
 | ModelService | 归类为 | Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max) |  |
 | ModelService | 归类为 | Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio) |  |
 | APISurface | 归类为 | Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket) |  |
+| Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | 集成 | Claude Mods 插件深度行为修改机制 | docs-plugins-mods-interface |
+| Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | docs-plugins-mods-interface |
+| Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | docs-plugins-mods-interface |
 
 ## 边界规则
 
