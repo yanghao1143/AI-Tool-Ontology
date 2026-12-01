@@ -28160,6 +28160,26 @@
     rdfs:comment "Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:skill_antigravity_custom_agent a :Skill ;
+    rdfs:label "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）" ;
+    rdfs:comment "Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 `.agents/agents/<name>.md`（或 `~/.gemini/config/agents/` 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；`subagent: true` 时可由主代理经 `invoke_subagent` 委派，`mainAgent: true` 时可直接选为主代理；系统指令由 Markdown 正文编译。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_swarm a :Capability ;
+    rdfs:label "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排" ;
+    rdfs:comment "`/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_boost a :Capability ;
+    rdfs:label "Antigravity `/boost` 三阶段多代理深度推理流水线" ;
+    rdfs:comment "`/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_ssh_host a :Capability ;
+    rdfs:label "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）" ;
+    rdfs:comment "Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。" ;
+    :licenseStatus "official-documentation-capability" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62458,3 +62478,27 @@
 
 :model_qwen4_max :exposes_surface :api_dashscope_native_http ;
     :relationNote "模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。" .
+
+:class:Skill :instance_of :skill_antigravity_custom_agent ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_swarm ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_boost ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_ssh_host ;
+    :relationNote "" .
+
+:product_antigravity :exposes :skill_antigravity_custom_agent ;
+    :relationNote "Antigravity 产品暴露自定义代理配置能力。" .
+
+:product_antigravity :exposes :cap_antigravity_swarm ;
+    :relationNote "Antigravity 产品暴露 /swarm 并行多代理编排能力。" .
+
+:product_antigravity :exposes :cap_antigravity_boost ;
+    :relationNote "Antigravity 产品暴露 /boost 深度推理流水线能力。" .
+
+:product_antigravity :exposes :cap_antigravity_ssh_host ;
+    :relationNote "Antigravity 产品暴露 SSH 远程主机连接能力。" .
