@@ -4432,7 +4432,7 @@
 
 :model_openai_gpt_codex a :ModelService ;
     rdfs:label "OpenAI GPT / Codex Model Service" ;
-    rdfs:comment "OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。" ;
+    rdfs:comment "OpenAI 模型服务为 ChatGPT、Codex 和开发者 API 提供推理后端；公开材料覆盖代理循环中的 prompt、inference、工具调用、工具结果回灌和最终 assistant message。Codex 系列编程变体（含 GPT-5.3-Codex）面向智能体编程工作流，经 Codex 各接入面提供；ChatGPT 不支持 Codex 专用模型。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
 :model_gemini_series a :ModelService ;
@@ -16822,7 +16822,7 @@
 
 :model_openai_realtime_models a :ModelService ;
     rdfs:label "OpenAI Realtime 语音模型系列（GPT-Realtime / GPT-Live-1）" ;
-    rdfs:comment "Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 支持全双工对话、语调节奏风格控制与长会话可靠性，可把深层推理与工具调用委派给后端文本模型。" ;
+    rdfs:comment "Realtime 语音模型在单一模型内处理与生成音频，支持自然对话、中断检测、上下文管理与工具调用委派；GPT-Live-1 / 1.1 与 1.1 Quip 为全双工对话语音模型，支持语调节奏风格控制、长会话可靠性，并可把深层推理与工具调用委派给后端文本模型；gpt-realtime-2.1 与 2.1-mini 提供可配置推理力度、指令跟随与工具使用的语音代理交互。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
 :fix_remote_control_mac_idle_sleep_mid_turn a :Capability ;
@@ -28114,6 +28114,106 @@
     rdfs:label "Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated）" ;
     rdfs:comment "官方 Mods 参考页：`$.ui.view({ agentId })` 显示某 agent 的会话转录，`$.ui.view({})` 切回主对话；调用可来自命令或按钮；定时器发起的调用 resolve 为 `{ deny: 'not person-initiated' }`。该方法自 Claude Code v2.1.300 起可用。仅记录公开方法与调用边界，不收录内部实现。" ;
     :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_clock_now a :Capability ;
+    rdfs:label "Mods API `$.clock.now`：await 获取当前时间（毫秒），属 $.clock 定时器命名空间查询方法" ;
+    rdfs:comment "官方 Mods API 参考页：`await $.clock.now()` 返回当前时间的毫秒值；与 $.clock.every / $.clock.after 同属 $.clock 定时器命名空间。仅记录公开方法签名与用途边界，不收录内部实现。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:repo_openai_evals a :RepositoryArtifact ;
+    rdfs:label "openai/evals 官方 LLM 与 LLM 系统评测框架及基准注册表仓库" ;
+    rdfs:comment "Evals 是评测大语言模型及基于 LLM 构建系统的官方框架，并附带开源基准注册表；提供既有评测用例注册表与自定义评测编写能力，支持私有评测数据；可在 OpenAI Dashboard 中配置运行。仓库源码与 MIT 许可证以官方仓库为准。" ;
+    :licenseStatus "mit-verify-repository-license" .
+
+:doc_mod_api_ui_blit a :Capability ;
+    rdfs:label "Mods API `$.ui.blit`：按 requestId/key/尺寸重绘已在屏 Raster 元素，不重跑 ui.render Hook" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.ui.blit({ requestId, key, columns, rows, cells })` 对已在屏幕上的 Raster 元素按面板 id（requestId）、元素 key、相同尺寸与新单元格局部重绘；该元素刷新时不再重新运行 `$.ui.render` Hook。仅记录公开方法签名与用途边界，不收录内部渲染引擎实现。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_ui_resolve a :Capability ;
+    rdfs:label "Mods API `$.ui.resolve`：在 ui.render Hook 中按事件取出当前 Mod 可绘制的 Box/Text/Button 等组件" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.ui.resolve(e)` 在 `ui.render` Hook 处理函数中返回当前应用可绘制的组件（Box、Text、Button 等）供拼装面板行；与既有 HookEvent 节点 `doc_mod_event_ui_resolve`（ui.resolve 事件及其嵌套深度限额边界）区分，本节点承载 API 方法调用本身。仅记录公开方法用途与边界，不收录内部组件渲染实现。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:cap_antigravity_teamwork a :Capability ;
+    rdfs:label "Antigravity `/teamwork` 多代理协作研究工作流" ;
+    rdfs:comment "Antigravity `/teamwork` 多代理系统：人类专家与多个代理协作求解数学、化学、系统软件与 ML 工程开放问题；基于 Gemini 4 Argon、Carbon、Hydrogen 的多代理工作流编排，代理工具在 Antigravity 会话内通过 `/teamwork` 启动。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_remote_agent a :Capability ;
+    rdfs:label "Antigravity `--remote-agent` 远程代理会话与审批模式" ;
+    rdfs:comment "CLI `--remote-agent` 会话在远程环境运行代理；Agent Mode 分 default、accept-edits、plan：默认模式每次文件编辑前询问，accept-edits 自动放行编辑，plan 先产出计划供审阅；配套 Remote Control 浏览器视图展示文件、评审、子代理与后台任务概览。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_knowledge_work a :Capability ;
+    rdfs:label "Antigravity App Knowledge Work 知识工作界面布局" ;
+    rdfs:comment "App 内与 Software Engineering 并列的界面布局；同一 Antigravity 代理保留前沿模型、本地文件、插件、技能、规则、自定义代理与 MCP 访问；简化项目侧栏、对话进度行与审批口语化说明，概览聚焦文档、产物、链接、上传与后台任务，面向研究、写作与日常知识工作。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_voice_mode a :Capability ;
+    rdfs:label "Antigravity `/voice` 语音听写输入能力" ;
+    rdfs:comment "CLI `/voice` 听写：`f5` 与 `/voice` 切换快捷键把语音转写进提示词；`mic-serve` 子命令经 SSH 转发本地麦克风。属 Antigravity 交互输入能力，底层语音转写与合成由既有 Gemini Live、Transcribe、TTS 模型节点承载。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:model_qwen4_max a :ModelService ;
+    rdfs:label "Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:skill_antigravity_custom_agent a :Skill ;
+    rdfs:label "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）" ;
+    rdfs:comment "Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 `.agents/agents/<name>.md`（或 `~/.gemini/config/agents/` 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；`subagent: true` 时可由主代理经 `invoke_subagent` 委派，`mainAgent: true` 时可直接选为主代理；系统指令由 Markdown 正文编译。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_swarm a :Capability ;
+    rdfs:label "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排" ;
+    rdfs:comment "`/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_boost a :Capability ;
+    rdfs:label "Antigravity `/boost` 三阶段多代理深度推理流水线" ;
+    rdfs:comment "`/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_antigravity_ssh_host a :Capability ;
+    rdfs:label "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）" ;
+    rdfs:comment "Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:model_qwen38_max_hosted a :ModelService ;
+    rdfs:label "Qwen3.8-Max Hosted Flagship Model (Model Studio / DashScope, qwen3.8-max)" ;
+    rdfs:comment "Model Studio / DashScope 托管的 Qwen3.8-Max 旗舰模型（调用 ID qwen3.8-max）：2.4 万亿参数 MoE（约 95B 激活），输入文本/图像/视频，输出文本；支持深度思考（reasoning_effort：xhigh/medium/low）、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理，面向编程、办公、专业任务与长程智能体任务。快照版本 qwen3.8-max-0902（别名 qwen3.8-max-2026-09-02）；兼容 OpenAI 与 Anthropic 主流接口协议。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:model_qwen38_livetranslate_flash_realtime a :ModelService ;
+    rdfs:label "Qwen3.8-LiveTranslate-Flash-Realtime Multilingual Real-time AV Translation Model (Model Studio)" ;
+    rdfs:comment "Model Studio 托管的 Qwen3.8-LiveTranslate-Flash-Realtime 多语言实时音视频同传模型（调用 ID qwen3.8-livetranslate-flash-realtime）：输入音频与图像，输出文本与音频；识别 60 种源语言、支持 29 种语言语音输出。基于 Qwen-Omni 的 Thinker–Talker 两模块设计，支持实时说话人分离、源文与译文双语同屏输出与长上下文消歧；经 Realtime API（AOQ、WebRTC、WebSocket）调用。该模型不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与微调。" ;
+    :licenseStatus "proprietary-cloud-model-service" .
+
+:api_qwen_livetranslate_realtime_surface a :APISurface ;
+    rdfs:label "Qwen Realtime Translation API Surface (Model Studio Realtime API: AOQ / WebRTC / WebSocket)" ;
+    rdfs:comment "百炼 Model Studio Realtime API 面向 Qwen3.8-LiveTranslate-Flash-Realtime 等实时音视频模型的接入面：通过 AOQ、WebRTC 或 WebSocket 收发实时事件，传输通道与模型选择按官方 Realtime API 概览文档建模；与 Qwen-Audio Realtime WebSocket 语音对话端点（api_qwen_audio_realtime_websocket）并列，分别面向语音对话与实时同传场景。" ;
+    :licenseStatus "platform-api-documentation-service-terms-separate" .
+
+:doc_mod_api_state_namespace a :Capability ;
+    rdfs:label "Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_state_get a :Capability ;
+    rdfs:label "Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_store_get a :Capability ;
+    rdfs:label "Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:cap_antigravity_shared_harness a :Capability ;
+    rdfs:label "Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出" ;
+    rdfs:comment "CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。" ;
+    :licenseStatus "official-documentation-capability" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
@@ -62356,3 +62456,129 @@
 
 :doc_mod_api_ui_view :integrates_with :feat_mods ;
     :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_clock_now ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_clock_now :integrates_with :feat_mods ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:RepositoryArtifact :instance_of :repo_openai_evals ;
+    :relationNote "" .
+
+:vendor_openai :offers :repo_openai_evals ;
+    :relationNote "OpenAI 提供官方 Evals 评测框架与基准注册表开源仓库。" .
+
+:class:Capability :instance_of :doc_mod_api_ui_blit ;
+    :relationNote "" .
+
+:doc_mod_api_ui_blit :integrates_with :feat_mods ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_ui_resolve ;
+    :relationNote "TBox Capability 标准类" .
+
+:doc_mod_api_ui_resolve :integrates_with :feat_mods ;
+    :relationNote "挂接既有 Mods 分组锚点" .
+
+:class:Capability :instance_of :cap_antigravity_teamwork ;
+    :relationNote "" .
+
+:product_antigravity :exposes :cap_antigravity_teamwork ;
+    :relationNote "Antigravity 产品暴露 `/teamwork` 多代理协作工作流能力。" .
+
+:class:Capability :instance_of :cap_antigravity_remote_agent ;
+    :relationNote "" .
+
+:product_antigravity :exposes :cap_antigravity_remote_agent ;
+    :relationNote "Antigravity 产品暴露远程代理会话与审批模式能力。" .
+
+:class:Capability :instance_of :cap_antigravity_knowledge_work ;
+    :relationNote "" .
+
+:product_antigravity :exposes :cap_antigravity_knowledge_work ;
+    :relationNote "Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。" .
+
+:class:Capability :instance_of :cap_antigravity_voice_mode ;
+    :relationNote "" .
+
+:product_antigravity :exposes :cap_antigravity_voice_mode ;
+    :relationNote "Antigravity 产品暴露 `/voice` 语音听写输入能力。" .
+
+:vendor_alibaba :offers :model_qwen4_max ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。" .
+
+:model_qwen_series :integrates_with :model_qwen4_max ;
+    :relationNote "Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。" .
+
+:model_qwen4_max :exposes_surface :api_dashscope_native_http ;
+    :relationNote "模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。" .
+
+:class:Skill :instance_of :skill_antigravity_custom_agent ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_swarm ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_boost ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_antigravity_ssh_host ;
+    :relationNote "" .
+
+:product_antigravity :exposes :skill_antigravity_custom_agent ;
+    :relationNote "Antigravity 产品暴露自定义代理配置能力。" .
+
+:product_antigravity :exposes :cap_antigravity_swarm ;
+    :relationNote "Antigravity 产品暴露 /swarm 并行多代理编排能力。" .
+
+:product_antigravity :exposes :cap_antigravity_boost ;
+    :relationNote "Antigravity 产品暴露 /boost 深度推理流水线能力。" .
+
+:product_antigravity :exposes :cap_antigravity_ssh_host ;
+    :relationNote "Antigravity 产品暴露 SSH 远程主机连接能力。" .
+
+:vendor_alibaba :offers :model_qwen38_max_hosted ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-Max 旗舰模型服务。" .
+
+:vendor_alibaba :offers :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen3.8-LiveTranslate-Flash-Realtime 实时同传模型服务。" .
+
+:model_qwen_series :integrates_with :model_qwen38_max_hosted ;
+    :relationNote "Qwen3.8-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。" .
+
+:model_qwen_series :integrates_with :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "LiveTranslate 实时同传模型接入 DashScope / Model Studio Qwen 模型服务通道。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_dashscope_native_http ;
+    :relationNote "模型经 DashScope 原生 HTTP 端点调用。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_model_studio_openai_responses ;
+    :relationNote "模型兼容 OpenAI Responses 兼容端点。" .
+
+:model_qwen38_max_hosted :exposes_surface :api_model_studio_anthropic_compat ;
+    :relationNote "模型兼容 Anthropic Messages 兼容端点。" .
+
+:model_qwen38_livetranslate_flash_realtime :exposes_surface :api_qwen_livetranslate_realtime_surface ;
+    :relationNote "实时同传模型经 Model Studio Realtime API（AOQ / WebRTC / WebSocket）接入。" .
+
+:class:ModelService :instance_of :model_qwen38_max_hosted ;
+    :relationNote "" .
+
+:class:ModelService :instance_of :model_qwen38_livetranslate_flash_realtime ;
+    :relationNote "" .
+
+:class:APISurface :instance_of :api_qwen_livetranslate_realtime_surface ;
+    :relationNote "" .
+
+:doc_mod_api_state_namespace :integrates_with :feat_mods ;
+    :relationNote "docs-plugins-mods-interface" .
+
+:doc_mod_api_state_get :integrates_with :doc_mod_api_state_namespace ;
+    :relationNote "docs-plugins-mods-interface" .
+
+:doc_mod_api_store_get :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "docs-plugins-mods-interface" .
+
+:product_antigravity :exposes :cap_antigravity_shared_harness ;
+    :relationNote "official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0" .
