@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5824** 个实例、**11934** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5831** 个实例、**11969** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3513,6 +3513,13 @@
 | model_qwen_mt_plus_hosted | Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-plus 旗舰翻译模型，基于 Qwen3 架构升级，支持 92 种语言的文本到文本翻译；面向专业领域、正式文书、论文与技术报告等高翻译质量场景，提供上下文理解、术语控制与格式保留；不支持 Function Calling、结构化输出、联网检索、增量流式之外的批量推理与微调。输入/输出均为文本，上下文窗口 16,384 tokens。属商业托管 API 服务。 |
 | model_qwen_mt_flash_hosted | Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-flash 通用翻译模型，基于 Qwen3 架构，在翻译质量、速度与成本之间取平衡，支持 92 种语言与增量流式输出；提供术语干预、格式保留与领域适配；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本，最大输入/输出各 8,192 tokens。属商业托管 API 服务。 |
 | model_qwen_mt_lite_hosted | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-lite 低延迟翻译模型，面向实时聊天、直播评论翻译等简单延迟敏感场景；覆盖 32 种语言，支持术语干预、格式保留与领域翻译，提供增量流式输出；不支持 Function Calling、结构化输出、联网检索、批量推理与微调。输入/输出均为文本。属商业托管 API 服务。 |
+| model_qwen_audio_31_tts_flash_hosted | Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-tts-flash 语音合成模型，面向语音助手、实时对话与智能客服等低延迟交互场景；支持系统音色、音色复刻与音色设计、自然语言指令控制以及情感与富语言标签；同时覆盖实时（分段持续输入文本、流式返回音频）与非实时（一次性提交完整文本）两种合成方式。与 qwen-audio-3.1-tts-plus 的音质取向分开建模；属商业托管 API 服务。 |
+| model_qwen_audio_30_tts_flash_hosted | Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.0-tts-flash 低延迟语音合成模型，提供系统音色与复刻音色，支持非流式与单向/双向流式合成，对接大模型文本持续产生的实时交互场景；3.0 系列按字符计费。与 3.1-TTS-Flash 版本分开记录；属商业托管 API 服务。 |
+| model_qwen_audio_31_realtime_flash_hosted | Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-realtime-flash 实时双工语音对话模型：文本与音频输入、文本与音频输出；支持 Function Calling 工具调用、联网搜索与音色复刻；上下文长度 262,144 Token。接入沿用 3.0 Plus 协议，支持 WebSocket、AOQ 与 WebRTC；交互模式包括声学 VAD（server_vad）、智能语义轮次检测（smart_turn / smart_turn_v2）与手动按键通话（push-to-talk），并支持说话人增强。属商业托管 API 服务。 |
+| model_qwen_audio_31_tts_next_hosted | Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-audio-3.1-tts-next 音频生成模型，用于完整场景声音生成（人声、音效与环境音）。经 HTTPS POST SpeechSynthesizer 端点提交文本提示词与可选参考音频：text_prompt 上限 3,000 字符；参考音频最多 3 条、每条最长 30 秒且不超过 10 MB，按列表顺序对应 @voice1/@voice2/@voice3；输出 wav / mp3 / pcm，采样率 8,000–48,000 Hz。播客场景单次最多生成 240 秒，其他场景最多 120 秒；返回音频 URL 有效期 24 小时。属商业托管 API 服务。 |
+| model_qwen_mt_image_hosted | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | proprietary-cloud-model-service | Model Studio / DashScope 托管的图像翻译模型服务，调用 ID qwen-mt-image-2.0（新版）与 qwen-mt-image（旧版）。将图片中的文字翻译到目标语种并尽量还原原图排版与内容；支持术语定义、敏感词过滤与商品主体检测等自定义能力。2.0 覆盖中英日等 55 个语言且无语种互译方向限制；旧版要求源语种或目标语种至少一项为中文或英文。经 image2image/image-synthesis 端点调用：2.0 支持同步返回，旧版必须异步创建任务并按 task_id 轮询；输出为与原图同尺寸的 JPG，图像 URL 有效期 24 小时。属商业托管 API 服务。 |
+| model_qwen3_vl_flash_hosted | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-flash 视觉理解模型，Qwen3 系列小尺寸视觉模型，融合思考与非思考模式；输入文本、图片、视频，输出文本。中国内地范围支持 Function Calling 与结构化输出、前缀续写与上下文缓存；批量推理与微调不支持。上下文长度 262,144 Token；快照版本 qwen3-vl-flash-2026-01-22 并入本叶子，不单列。适用于安防、巡店、巡检、拍照解题等通用视觉识别与推理场景。属商业托管 API 服务。 |
+| model_qwen35_omni_plus_hosted | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-plus 全模态模型：输入文本、图片、视频、音频，输出文本与音频；作为 Qwen3-Omni 的进化版本，支持超过 10 小时音频理解与超过 400 秒 720P（1 FPS）音视频理解对话，60+ 种语言音频输入、30+ 种语言语音输出。上下文长度 262,144 Token（最大输入 196,608、最大输出 65,536）；中国内地范围经 Chat Completions 支持 Function Calling（文本输出）与联网搜索，批量推理在中国内地范围支持；快照 qwen3.5-omni-plus-2026-03-15 并入本叶子。属商业托管 API 服务。 |
 
 ## 仓库/分发制品
 
@@ -17278,6 +17285,41 @@
 | claude gateway --config <file> --check config 离线配置校验 | 集成 | Gateway optional managed section applies settings policies by IdP group | Bad managed policy reported before Postgres connect. |
 | /model 模型选择框搜索框（超过 25 个模型时按名称与模型 ID 匹配） | 集成 | 桌面应用 | Model picker selection aid rendered in the desktop/terminal surface. |
 | /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | 集成 | REVIEW.md 代码评审指导文件 | Folder-level lookup scope attached to the existing REVIEW.md guidance node. |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio-3.1-TTS-Flash Hosted Realtime/Non-Realtime TTS Model (Model Studio, qwen-audio-3.1-tts-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio-3.0-TTS-Flash Hosted Low-Latency TTS Model (Model Studio, qwen-audio-3.0-tts-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio-3.1-Realtime-Flash Hosted Duplex Speech-to-Speech Model (Model Studio, qwen-audio-3.1-realtime-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Audio-3.1-TTS-Next Hosted Full-Scene Audio Generation Model (Model Studio, qwen-audio-3.1-tts-next) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Image Generation Family on Model Studio | 集成 | Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3-VL-Flash Hosted Compact Vision Understanding Model (Model Studio, qwen3-vl-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3.5-Omni-Plus Hosted Omnimodal Model (Model Studio, qwen3.5-omni-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS HTTP 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
 
 ## 边界规则
 
