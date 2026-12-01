@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5739** 个实例、**11694** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5742** 个实例、**11701** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2843,6 +2843,7 @@
 | doc_mod_next_budget_middleware | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | official-public-docs-derived | Official Mods reference: inside a Mod hook, next.budget carries the hook's time limit in milliseconds; next.budget.ms is the whole limit and next.budget.remainingMs is what is left now. Hooks may observe the remaining budget to pace long-running work. Boundary: a scheduling deadline field on the middleware chain; not a telemetry metric node and not a model or process resource. |
 | doc_mod_next_error_catch_handler | Mod next.error: .catch handler error record (kind throw/timeout, message text) | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.error carries the caught failure; kind is `throw` or `timeout`, and message is the error's text. Boundary: a catch-only field on the middleware chain; unavailable in the regular next(e) handler, and not a model, telemetry metric or process resource. |
 | doc_mod_next_called_catch_handler | Mod next.called: .catch handler flag recording whether the hook had called next | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.called is true when the hook had called next before the failure. Boundary: a catch-only flag on the middleware chain; unavailable in the regular next(e) handler, and not an event, model or metric node. |
+| cap_antigravity_automation | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | official-documentation-capability | /automation 在后台按计划运行代理提示词（每日摘要、每周 PR 检查、夜间测试报告等）；每次运行开启全新代理会话，不携带前次运行记忆。编排流程由代理问答引导：选择频率（每小时/每日/每周/自定义 cron）、日期时间并以 IANA 时区钉住 CRON_TZ，将任务改写为自包含提示词，把自动化保存到 ~/.gemini/config/sidecars/<automation-id>/sidecar.json；新建自动化默认处于 Paused，可在 Automations 标签页审查权限后启用并立即 Run Now。自动化默认运行 Flash，创建或编辑时可选 Flash Lite、Flash 或 Pro。/automation 面向无需打开会话即可持续运行的无人值守任务；/schedule 用于当前会话内计时唤醒或轮询。 |
 
 ## 安全与许可边界
 
@@ -3946,6 +3947,7 @@
 | mem_gemini_memport | Gemini CLI Memport @-import processor for GEMINI.md | official-documentation-memory | Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 |
 | doc_memory_default_project_directory_worktree_share | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | local-markdown-files | 每个项目使用默认自动记忆目录 ~/.claude/projects/<project>/memory；<project> 路径由 Git 仓库派生，同一仓库内所有 worktree 与子目录共享一个自动记忆目录。目录包含 MEMORY.md 索引与按主题拆分的记忆文件。CLAUDE_CODE_PROJECT_DIR_NAME 与 autoMemoryDirectory 是另行建模的覆盖入口；本条目不替代其自定义路径规则。 |
 | doc_desktop_scheduled_task_prompt_file | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
+| mem_antigravity_skills_discovery | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | official-documentation-memory | Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。 |
 
 ## PermissionMode
 
@@ -4583,6 +4585,7 @@
 | env_slack_thread_ts | CLAUDE_CODE_REMOTE_SLACK_THREAD_TS Claude Tag 会话所属 Slack 线程时间戳 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, that thread's Slack timestamp, such as 1700000000.000100. Can be unset, and can be set when the thread URL variable is unset. Boundary: thread timestamp correlation only. |
 | env_slack_thread_url | CLAUDE_CODE_REMOTE_SLACK_THREAD_URL Claude Tag 会话所属 Slack 线程链接 | configuration-documentation | For a Claude Tag session that belongs to one Slack thread, the link to that thread; unset for other sessions, and can be unset for a thread session too. Boundary: thread URL correlation only. |
 | doc_stream_json_keep_alive_line | stream-json `keep_alive` 行：空闲期保活事件流 | official-public-changelog-entry | stream-json 输出在等待期间追加 keep_alive 行，避免事件流被判定空闲断开；与宿主退出且无子代理运行时结束后台命令、监控与唤醒任务的退出策略相互独立，也不替代 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS 的后台等待上限。 |
+| session_antigravity_conversation_mgmt | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | official-documentation-session | v2.35.0 起 Antigravity 提供内建 Conversation Management API 与 conversations 技能，代理、脚本、插件和自动化可创建、列出、检查、重命名、固定（pin）、收藏（star）、归档、打标签、分组和删除本地会话。CLI 会话历史按当前工作目录作用域隔离，防止上下文污染；支持交互 Session Picker TUI 与命令行标志（agy -c / --continue，以及 v1.5.16 的 -r / --resume 按会话 ID 恢复）；/fork（别名 /branch）复制截至当前回合的会话历史到独立新会话；/compact 将长会话摘要为检查点并可携带指令继续工作。 |
 
 ## Skill
 
@@ -16954,6 +16957,13 @@
 | Capability | 归类为 | Mod next.called: .catch handler flag recording whether the hook had called next | TBox Capability class membership |
 | Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.error / next.called are fields on the next object inside the hook .catch handler |
 | Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
+| class:Capability | 归类为 | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） |  |
+| class:MemoryFile | 归类为 | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） |  |
+| class:Session | 归类为 | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | Antigravity 产品暴露 /automation 定时后台自动化能力。 |
+| Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | 集成 | Google Antigravity (App / CLI / IDE / SDK) | 技能目录发现作用域随 Antigravity App / CLI / IDE 产品运行。 |
+| Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | 集成 | Antigravity CLI (`agy` TUI terminal client) | 会话管理 API 与本地会话记录在 Antigravity CLI 表面按工作目录作用域运行。 |
+| Antigravity CLI (`agy` TUI terminal client) | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | agy acp 子命令以 JSON-RPC over stdio 启动 ACP 服务，供 Zed、JetBrains、Android Studio、Xcode 等编辑器在自身聊天面板运行代理。 |
 
 ## 边界规则
 

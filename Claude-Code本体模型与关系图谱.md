@@ -5782,6 +5782,9 @@
 | doc_mod_next_budget_middleware | 能力项 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | official-public-docs-derived | Official Mods reference: inside a Mod hook, next.budget carries the hook's time limit in milliseconds; next.budget.ms is the whole limit and next.budget.remainingMs is what is left now. Hooks may observe the remaining budget to pace long-running work. Boundary: a scheduling deadline field on the middleware chain; not a telemetry metric node and not a model or process resource. |
 | doc_mod_next_error_catch_handler | 能力项 | Mod next.error: .catch handler error record (kind throw/timeout, message text) | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.error carries the caught failure; kind is `throw` or `timeout`, and message is the error's text. Boundary: a catch-only field on the middleware chain; unavailable in the regular next(e) handler, and not a model, telemetry metric or process resource. |
 | doc_mod_next_called_catch_handler | 能力项 | Mod next.called: .catch handler flag recording whether the hook had called next | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.called is true when the hook had called next before the failure. Boundary: a catch-only flag on the middleware chain; unavailable in the regular next(e) handler, and not an event, model or metric node. |
+| cap_antigravity_automation | 能力项 | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | official-documentation-capability | /automation 在后台按计划运行代理提示词（每日摘要、每周 PR 检查、夜间测试报告等）；每次运行开启全新代理会话，不携带前次运行记忆。编排流程由代理问答引导：选择频率（每小时/每日/每周/自定义 cron）、日期时间并以 IANA 时区钉住 CRON_TZ，将任务改写为自包含提示词，把自动化保存到 ~/.gemini/config/sidecars/<automation-id>/sidecar.json；新建自动化默认处于 Paused，可在 Automations 标签页审查权限后启用并立即 Run Now。自动化默认运行 Flash，创建或编辑时可选 Flash Lite、Flash 或 Pro。/automation 面向无需打开会话即可持续运行的无人值守任务；/schedule 用于当前会话内计时唤醒或轮询。 |
+| mem_antigravity_skills_discovery | 记忆文件 | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | official-documentation-memory | Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。 |
+| session_antigravity_conversation_mgmt | 会话 | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | official-documentation-session | v2.35.0 起 Antigravity 提供内建 Conversation Management API 与 conversations 技能，代理、脚本、插件和自动化可创建、列出、检查、重命名、固定（pin）、收藏（star）、归档、打标签、分组和删除本地会话。CLI 会话历史按当前工作目录作用域隔离，防止上下文污染；支持交互 Session Picker TUI 与命令行标志（agy -c / --continue，以及 v1.5.16 的 -r / --resume 按会话 ID 恢复）；/fork（别名 /branch）复制截至当前回合的会话历史到独立新会话；/compact 将长会话摘要为检查点并可携带指令继续工作。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17481,6 +17484,13 @@
 | Capability | 归类为 | Mod next.called: .catch handler flag recording whether the hook had called next | TBox Capability class membership |
 | Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.error / next.called are fields on the next object inside the hook .catch handler |
 | Mod next.called: .catch handler flag recording whether the hook had called next | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
+| class:Capability | 归类为 | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） |  |
+| class:MemoryFile | 归类为 | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） |  |
+| class:Session | 归类为 | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | Antigravity 产品暴露 /automation 定时后台自动化能力。 |
+| Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | 集成 | Google Antigravity (App / CLI / IDE / SDK) | 技能目录发现作用域随 Antigravity App / CLI / IDE 产品运行。 |
+| Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | 集成 | Antigravity CLI (`agy` TUI terminal client) | 会话管理 API 与本地会话记录在 Antigravity CLI 表面按工作目录作用域运行。 |
+| Antigravity CLI (`agy` TUI terminal client) | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | agy acp 子命令以 JSON-RPC over stdio 启动 ACP 服务，供 Zed、JetBrains、Android Studio、Xcode 等编辑器在自身聊天面板运行代理。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

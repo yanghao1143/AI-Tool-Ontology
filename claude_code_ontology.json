@@ -82757,6 +82757,82 @@
         "available_in": ".catch handler only",
         "type": "boolean"
       }
+    },
+    {
+      "id": "cap_antigravity_automation",
+      "class": "Capability",
+      "label": "Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限）",
+      "license_status": "official-documentation-capability",
+      "permissions": "无人值守运行自动拒绝一切原本需要人工审批的动作；测试运行后记录细粒度作用域 agent_permissions（命令、文件路径、MCP 工具、URL）；未批准命令默认拒绝。",
+      "summary": "/automation 在后台按计划运行代理提示词（每日摘要、每周 PR 检查、夜间测试报告等）；每次运行开启全新代理会话，不携带前次运行记忆。编排流程由代理问答引导：选择频率（每小时/每日/每周/自定义 cron）、日期时间并以 IANA 时区钉住 CRON_TZ，将任务改写为自包含提示词，把自动化保存到 ~/.gemini/config/sidecars/<automation-id>/sidecar.json；新建自动化默认处于 Paused，可在 Automations 标签页审查权限后启用并立即 Run Now。自动化默认运行 Flash，创建或编辑时可选 Flash Lite、Flash 或 Pro。/automation 面向无需打开会话即可持续运行的无人值守任务；/schedule 用于当前会话内计时唤醒或轮询。",
+      "sources": [
+        "https://antigravity.google/docs/commands/automation/",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "command": "/automation",
+        "config_path": "~/.gemini/config/sidecars/<automation-id>/sidecar.json",
+        "default_model": "Flash",
+        "models": [
+          "Flash Lite",
+          "Flash",
+          "Pro"
+        ]
+      }
+    },
+    {
+      "id": "mem_antigravity_skills_discovery",
+      "class": "MemoryFile",
+      "label": "Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则）",
+      "license_status": "official-documentation-memory",
+      "permissions": "技能目录按工作区与全局作用域读取；同名冲突时 ~/.gemini 技能优先；插件提供的技能位于插件目录下。技能内容为按需加载，不构成常驻上下文或模型权重记忆。",
+      "summary": "Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。",
+      "sources": [
+        "https://antigravity.google/docs/skills/",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "skill_dirs": [
+          "<workspace-root>/.agents/skills/<skill-folder>/",
+          "~/.gemini/config/skills/<skill-folder>/",
+          "~/.gemini/config/plugins/<plugin-folder>/skills/",
+          "~/.gemini/antigravity-cli/skills/",
+          "~/.gemini/skills/",
+          "~/.agents/skills/"
+        ],
+        "manifest": "SKILL.md"
+      }
+    },
+    {
+      "id": "session_antigravity_conversation_mgmt",
+      "class": "Session",
+      "label": "Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话）",
+      "license_status": "official-documentation-session",
+      "permissions": "会话记录按工作目录作用域隔离；管理操作经代理、脚本、插件与自动化内建 Conversation Management API 与 conversations 技能执行；操作口径以官方会话管理文档为准。",
+      "summary": "v2.35.0 起 Antigravity 提供内建 Conversation Management API 与 conversations 技能，代理、脚本、插件和自动化可创建、列出、检查、重命名、固定（pin）、收藏（star）、归档、打标签、分组和删除本地会话。CLI 会话历史按当前工作目录作用域隔离，防止上下文污染；支持交互 Session Picker TUI 与命令行标志（agy -c / --continue，以及 v1.5.16 的 -r / --resume 按会话 ID 恢复）；/fork（别名 /branch）复制截至当前回合的会话历史到独立新会话；/compact 将长会话摘要为检查点并可携带指令继续工作。",
+      "sources": [
+        "https://antigravity.google/docs/cli/conversations/",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "api": "Conversation Management API",
+        "skill": "conversations",
+        "operations": [
+          "create",
+          "list",
+          "inspect",
+          "rename",
+          "pin",
+          "star",
+          "archive",
+          "tag",
+          "group",
+          "delete"
+        ]
+      }
     }
   ],
   "relations": [
@@ -188017,6 +188093,69 @@
       "target_id": "feat_mods",
       "target_label": "Claude Mods 插件深度行为修改机制",
       "channel_or_note": "official docs Mod reference; mounted to Mods group"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_antigravity_automation",
+      "target_label": "Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "mem_antigravity_skills_discovery",
+      "target_label": "Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "session_antigravity_conversation_mgmt",
+      "target_label": "Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_automation",
+      "target_label": "Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限）",
+      "channel_or_note": "Antigravity 产品暴露 /automation 定时后台自动化能力。"
+    },
+    {
+      "source_id": "mem_antigravity_skills_discovery",
+      "source_label": "Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "product_antigravity",
+      "target_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "channel_or_note": "技能目录发现作用域随 Antigravity App / CLI / IDE 产品运行。"
+    },
+    {
+      "source_id": "session_antigravity_conversation_mgmt",
+      "source_label": "Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_antigravity_cli",
+      "target_label": "Antigravity CLI (`agy` TUI terminal client)",
+      "channel_or_note": "会话管理 API 与本地会话记录在 Antigravity CLI 表面按工作目录作用域运行。"
+    },
+    {
+      "source_id": "surface_antigravity_cli",
+      "source_label": "Antigravity CLI (`agy` TUI terminal client)",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "protocol_acp",
+      "target_label": "Agent Client Protocol (ACP, JSON-RPC over stdio)",
+      "channel_or_note": "agy acp 子命令以 JSON-RPC over stdio 启动 ACP 服务，供 Zed、JetBrains、Android Studio、Xcode 等编辑器在自身聊天面板运行代理。"
     }
   ],
   "boundaries": [
