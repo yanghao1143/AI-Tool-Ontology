@@ -5852,6 +5852,7 @@
 | doc_mod_event_ui_scroll | 钩子事件 | Mod ui.scroll event: the scroll position of a pane or the prompt band is about to change | official-public-docs-derived | Official Mods reference: ui.scroll fires before the scroll position changes for a pane or the band; it pairs with ui.focus, which tracks the focused control of the same pane or band. Recorded as the documented scroll-position lifecycle event. |
 | entry_bg_agent_reply_no_separate_recap | 能力项 | Background agent replies no longer open with a separate recap of the user's message | official-public-changelog-entry | Official changelog improvement: replies delivered from background agents to the user's messages no longer start with a separate recap of what the user said. This records the documented reply-presentation behavior boundary; the internal subagent message composition algorithm is not modeled. |
 | cap_antigravity_dynamic_workflow | 能力项 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | official-documentation-capability | Dynamic Workflow 是 Antigravity 的脚本化多代理编排能力：代理编写一段简短 Python 脚本，由脚本以并行或顺序方式启动子代理，并从每个子代理收集结构化结果。`/run-workflow`（内建工具 `run_workflow`）适合跨多文件/包重复运行的审计、扇出检查与分阶段审查-修复流水线；与 `/swarm`（命名工人 + 验证器共享消息板）、`/boost`（迭代挑战-修复流水线）和 `/teamwork`（里程碑角色团队）并列，区别在于编排顺序与阶段由脚本确定性控制。CLI 使用随附的 Python 运行时，无需在宿主机另行安装 Python。 |
+| repo_openai_harmony | 仓库与分发制品 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | apache-2.0-verify-repository-license | openai/harmony 是 gpt-oss 开放权重模型系列官方使用的 Harmony 响应格式渲染库，以 Rust crate 提供核心渲染能力并附带 Python 绑定；它负责把消息结构、推理通道、工具调用前导与结构化输出整理为模型可消费的 token 序列。格式设计对齐 OpenAI Responses API；当开发者在 vLLM、Ollama、llama.cpp 等开放推理栈之外自行构建 gpt-oss 推理方案时，需要使用该格式或等价模板。仓库源码与许可证以官方仓库 LICENSE 为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17732,6 +17733,9 @@
 | Background agent replies no longer open with a separate recap of the user's message | 集成 | 子代理编排 | official changelog improvement; mounted to existing background subagent anchor |
 | class:Capability | 归类为 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。 |
+| class:RepositoryArtifact | 归类为 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI gpt-oss Open-Weight Reasoning Models | 由公开文档说明 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

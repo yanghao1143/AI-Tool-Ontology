@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5809** 个实例、**11875** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5810** 个实例、**11878** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3649,6 +3649,7 @@
 | repo_openai_gpt_oss | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | apache-2.0-verify-repository-license | openai/gpt-oss 是 gpt-oss-120b 与 gpt-oss-20b 的官方仓库，保存模型卡、推理接入示例与权重下载指引；权重经 Hugging Face 分发，可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。该仓库是模型服务的公开制品锚点，不等同于 OpenAI 服务端 API、计费或 ChatGPT 可用入口。 |
 | repo_openai_model_spec | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | cc0-1.0-verify-repository-license | The OpenAI Model Spec 规定 OpenAI 各产品（含开发者 API）底层模型应具备的期望行为；该仓库保存 Model Spec 的 Markdown 源码、已发布版本归档与 changelog，在线版本发布于 model-spec.openai.com。规范条目经官方博客与版本说明演进，属于受控模型行为契约的公开文档制品。 |
 | repo_openai_mcp_extensions | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | apache-2.0-verify-repository-license | openai/mcp-extensions 在 MCP 之上补充 ChatGPT 专用的扩展能力，供开发者构建体验贴近原生一等功能的插件；仓库包含扩展定义与演示资源。扩展面向 ChatGPT 插件生态，其权限、审批与数据边界仍以官方插件与平台文档为准。 |
+| repo_openai_harmony | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | apache-2.0-verify-repository-license | openai/harmony 是 gpt-oss 开放权重模型系列官方使用的 Harmony 响应格式渲染库，以 Rust crate 提供核心渲染能力并附带 Python 绑定；它负责把消息结构、推理通道、工具调用前导与结构化输出整理为模型可消费的 token 序列。格式设计对齐 OpenAI Responses API；当开发者在 vLLM、Ollama、llama.cpp 等开放推理栈之外自行构建 gpt-oss 推理方案时，需要使用该格式或等价模板。仓库源码与许可证以官方仓库 LICENSE 为准。 |
 
 ## Channel
 
@@ -17204,6 +17205,9 @@
 | Background agent replies no longer open with a separate recap of the user's message | 集成 | 子代理编排 | official changelog improvement; mounted to existing background subagent anchor |
 | class:Capability | 归类为 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Dynamic Workflow（`/run-workflow` Python 脚本编排并行/顺序子代理并汇总结构化结果） | Antigravity 产品暴露 Dynamic Workflow 脚本化子代理编排能力。 |
+| class:RepositoryArtifact | 归类为 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI gpt-oss Open-Weight Reasoning Models | documented_by | openai/harmony 官方 gpt-oss 响应格式渲染库仓库 | gpt-oss 模型的 Harmony 响应格式由官方 harmony 仓库文档锚定；格式库不承载模型权重 |
 
 ## 边界规则
 
