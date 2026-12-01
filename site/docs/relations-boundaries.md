@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5728** 个实例、**11669** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5736** 个实例、**11685** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2836,6 +2836,10 @@
 | doc_mod_api_session_version | Mods API `$.session.version`：返回会话引擎版本、release base 与构建时间 | official-public-docs-entry | `$.session.version()` 返回完整 version、release base（如 2.1.280 或 dev 后缀）与 ISO builtAt；非发布构建 base 可能缺失，源码构建无时间戳时 builtAt 缺失；与引擎分析行携带的三值一致。 |
 | doc_mod_api_session_id | Mods API `$.session.id`：返回会话 ID，即 transcript 文件文件名 | official-public-docs-entry | `$.session.id()` 返回当前会话标识；与 transcript 文件文件名一致；仅记录公开 getter 用途，不展开内部 transcript 存储布局。 |
 | doc_mod_api_prompt_paint | Mods API `$.prompt.paint`：在草稿上设置本插件自己的装饰标注（文本/光标/撤销条目之外，不触发 prompt.change 或 prompt.edit） | official-public-docs-entry | `$.prompt.paint({ text, decorations })` 只绘制装饰；hooks 可改写或返回 `{ deny }`；草稿文本已不含 text 或其他插件 hook 了读取时，返回的框 `isPainted: false`。不写入文本、光标与撤销历史。 |
+| doc_mod_api_env_set | Mods API env.set：写入环境变量；被拒绝时拒绝 Promise 或解析为 deny 对象；deny 结果需 v2.1.301+ | official-public-docs-entry | 官方 Mods reference 方法表：env 命名空间含 get 与 set；set 的拒绝形态为 Promise reject 或 deny 对象；边界为 Mod 运行环境变量，不持久化用户 shell 配置。 |
+| doc_mod_api_session_model | Mods API session.model：读取当前会话所用模型标识的只读 getter；属既有 session 命名空间能力细化 | official-public-docs-entry | 官方 Mods reference 会话方法表：session 命名空间 getter 含 model；与既有 session.cwd/root/turns/id/repo/surfaces/version/info 等只读叶子同组；不触发模型切换，模型选择由既有模型设置能力管理。 |
+| doc_mod_api_session_compact | Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | official-public-docs-entry | 官方 Mods reference 会话方法表：session 命名空间方法含 compact；与既有 session.append/redact/send 叶子同组；压缩摘要与上下文窗口边界沿用既有压缩能力节点，不另立压缩策略类。 |
+| doc_mod_api_turn_abort | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | official-public-docs-entry | 官方 Mods reference 方法表：turn 命名空间仅列 abort；边界为中止进行中的模型轮次，不等同结束会话或注销登录；无独立签名描述行，方法名与用途以官方方法表为准。 |
 
 ## 安全与许可边界
 
@@ -3868,6 +3872,10 @@
 | doc_mod_event_session_append | Mod session.append event：会话保留每行记录（提示、响应块、工具结果、通知）存入前触发；可改写 message.content，不能改写 MCP 技能行 | official-public-docs-entry | 官方 Mods reference 事件表：session.append 对会话保留的每一行在存储前触发；钩子可经 next({ ...e, message }) 改写文本块或 tool_result 块内容；持有 MCP 服务器技能的行不可改写，改该技能文本应挂 skill.prompt 钩子。 |
 | doc_mod_event_session_measure | Mod session.measure event：每个回合结束后、以及计划限额百分比变化时触发；钩子以 next(e) 放行 | official-public-docs-entry | 官方 Mods reference 事件表：session.measure 在每回合结束后触发，并在计划限额已用百分比发生变化时再次触发；钩子返回 next(e) 放行。属用量/限额观测边界，记录公开指标字段，不收录内部计费或令牌后端结构。 |
 | doc_mod_event_skill_prompt | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | official-public-docs-entry | 官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。 |
+| doc_mod_event_prompt_section | Mod prompt.section event：系统提示词具名分区逐段触发；e.name 对应 prompt.compose 的分区 id；可返回 text 覆盖、text null 省略，或 breakPromptCache 在下一轮发送改动 | official-public-docs-entry | 官方 Mods reference 事件表：prompt.section 对系统提示词的每个命名分区触发一次；Hook 可改写分区文本、省略分区或标记 breakPromptCache；与既有 prompt.compose 事件配对，不扩展为系统提示词整体重写授权。 |
+| doc_mod_event_prompt_context | Mod prompt.context event：每个会话首条消息附带的上下文块触发；Hook 返回 blocks 调整随首条消息发送的上下文 | official-public-docs-entry | 官方 Mods reference 事件表：prompt.context 在每个会话为随首条消息发送的上下文触发一次；输入为会话上下文块，输出 blocks；边界为首条消息上下文，不接管后续轮次的记忆注入。 |
+| doc_mod_event_prompt_attachment | Mod prompt.attachment event：Claude Code 为 Claude 附加自身消息（如提醒）时触发；e.type 命名类型，e.detail 承载事实；可返回 text 改写或 text null 省略 | official-public-docs-entry | 官方 Mods reference 事件表：prompt.attachment 在产品向模型附加自有消息前触发；Hook 按类型调整文本或省略；不收录提醒消息的内部模板或敏感事实内容。 |
+| doc_mod_event_attribution_text | Mod attribution.text event：Claude Code 组装提交或 PR 署名文本时触发；Hook 返回 text 调整署名文本 | official-public-docs-entry | 官方 Mods reference 事件表：attribution.text 在提交或拉取请求署名文本组装阶段触发；输出为 text；与既有提交/PR 署名设置节点配对，不改变归属匹配规则本身。 |
 
 ## MemoryFile
 
@@ -16918,6 +16926,22 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Audio-3.0-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.0-asr-flash) | Model Studio / DashScope hosted official documentation, round440 |
 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen-Audio-3.0-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.0-asr-flash) | Model Studio / DashScope hosted official documentation, round440 |
 | Qwen-Audio-3.0-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.0-asr-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | Model Studio / DashScope hosted official documentation, round440 |
+| class:HookEvent | 归类为 | Mod prompt.section event：系统提示词具名分区逐段触发；e.name 对应 prompt.compose 的分区 id；可返回 text 覆盖、text null 省略，或 breakPromptCache 在下一轮发送改动 | TBox HookEvent classification |
+| Mod prompt.section event：系统提示词具名分区逐段触发；e.name 对应 prompt.compose 的分区 id；可返回 text 覆盖、text null 省略，或 breakPromptCache 在下一轮发送改动 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; mounted to existing TBox group |
+| class:HookEvent | 归类为 | Mod prompt.context event：每个会话首条消息附带的上下文块触发；Hook 返回 blocks 调整随首条消息发送的上下文 | TBox HookEvent classification |
+| Mod prompt.context event：每个会话首条消息附带的上下文块触发；Hook 返回 blocks 调整随首条消息发送的上下文 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; mounted to existing TBox group |
+| class:HookEvent | 归类为 | Mod prompt.attachment event：Claude Code 为 Claude 附加自身消息（如提醒）时触发；e.type 命名类型，e.detail 承载事实；可返回 text 改写或 text null 省略 | TBox HookEvent classification |
+| Mod prompt.attachment event：Claude Code 为 Claude 附加自身消息（如提醒）时触发；e.type 命名类型，e.detail 承载事实；可返回 text 改写或 text null 省略 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; mounted to existing TBox group |
+| class:HookEvent | 归类为 | Mod attribution.text event：Claude Code 组装提交或 PR 署名文本时触发；Hook 返回 text 调整署名文本 | TBox HookEvent classification |
+| Mod attribution.text event：Claude Code 组装提交或 PR 署名文本时触发；Hook 返回 text 调整署名文本 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API env.set：写入环境变量；被拒绝时拒绝 Promise 或解析为 deny 对象；deny 结果需 v2.1.301+ | TBox Capability classification |
+| Mods API env.set：写入环境变量；被拒绝时拒绝 Promise 或解析为 deny 对象；deny 结果需 v2.1.301+ | 集成 | Mods API `$.env.get` and `$.env.set`: read and write environment variables; name written as a string literal | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API session.model：读取当前会话所用模型标识的只读 getter；属既有 session 命名空间能力细化 | TBox Capability classification |
+| Mods API session.model：读取当前会话所用模型标识的只读 getter；属既有 session 命名空间能力细化 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | TBox Capability classification |
+| Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | TBox Capability classification |
+| Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
 
 ## 边界规则
 
