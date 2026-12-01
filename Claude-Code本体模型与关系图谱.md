@@ -5970,6 +5970,14 @@
 | entry_2_1_334_improved_gateway_logs_postgres_upstream | 能力项 | Claude apps 网关日志：Postgres/上游宕机时减少警告；客户端先断开时不记日志；被拒请求审计行带模型信息 | official-public-changelog-entry | 2.1.334 changelog Improved：网关在 Postgres 或上游不可达时减少警告，客户端在回复开始前断开则不产生日志；部分被拒请求审计行记录模型。属可观测性输出调整，不改变路由、鉴权或数据留存策略。 |
 | entry_2_1_334_improved_account_email_check_more_identities | 安全与许可边界 | 账户邮箱检查：同时拒绝 git 邮箱作为客户端身份；API key、Bedrock、Google Cloud Agent Platform 下运行；关闭 Privacy 插件可停用 | official-public-changelog-entry | 2.1.334 changelog Improved：账户邮箱身份检查扩展为也拒绝把 git 邮箱用作客户端身份，并在 API key、Bedrock、Google Cloud Agent Platform 场景运行；停用 Privacy 插件可关闭。属身份防混用边界，不豁免其他身份校验。 |
 | entry_2_1_334_improved_managed_mcp_placeholder_warn | 能力项 | 启动时告警：托管 MCP 服务器配置中含 ${...} 占位符会被 Claude Code 原样发送 | official-public-changelog-entry | 2.1.334 changelog Improved：网关启动时对托管 MCP 服务器配置里的 ${...} 占位符发出告警，该占位符会被 Claude Code 原样发出；提示属配置审计，不自动解析或替换占位符。 |
+| repo_openai_gabriel | 仓库与分发制品 | openai/gabriel 官方定性测量到定量数据集工具库仓库 | apache-2.0-verify-repository-license | openai/gabriel（Generalized Attribute Based Ratings Information Extraction Library）把非结构化定性语料整理为可分析数据集，由 GPT 完成提示组织、批处理、重试、检查点与审计轨迹；对应 PyPI 包 openai-gabriel。仓库源码与许可证以官方仓库 LICENSE 为准，研究测量库与托管 API、模型服务条款分开记录。 |
+| repo_openai_realtime_console | 仓库与分发制品 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | mit-verify-repository-license | openai/openai-realtime-console 是官方示例应用，演示如何通过 WebRTC 使用 OpenAI Realtime API；仓库提供本地开发启动流程与示例接线，Realtime API 本身由既有 api_openai_realtime 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
+| repo_openai_community_plugins | 仓库与分发制品 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | apache-2.0-verify-repository-license | openai/community-plugins 汇集可在安装前检视的 Codex 插件，每个插件附带清单、安装指引、测试与许可证或第三方声明；README 明确官方目录收录与仓库市场是两类渠道。仓库面向既有 Codex Agent 表面（product_openai_codex），不另立平行插件市场语义。 |
+| model_qwen35_omni_plus_realtime_hosted | 模型服务 | Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-plus-realtime 实时全模态模型，经 Realtime API（WebSocket）接入；输入文本、音频、图片、视频，支持 Function Calling 与联网搜索，不支持思考模式。快照 qwen3.5-omni-plus-realtime-2026-03-15 并入本叶子，不单列。属商业托管 API 服务。 |
+| model_qwen35_omni_flash_hosted | 模型服务 | Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-flash 全模态模型：输入文本、图片、视频、音频，输出文本与音频；作为 Qwen3-Omni 的进化版本，支持超过 10 小时音频理解与超过 400 秒 720P（1 FPS）音视频理解对话，60+ 种语言音频输入、30+ 种语言语音输出。上下文长度 262,144 Token（最大输入 196,608、最大输出 65,536）；中国内地范围经 Chat Completions 支持 Function Calling（文本输出）与联网搜索。快照 qwen3.5-omni-flash-2026-03-15 并入本叶子。属商业托管 API 服务。 |
+| model_qwen35_omni_flash_realtime_hosted | 模型服务 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-flash-realtime 实时全模态模型，经 Realtime API（WebSocket）接入；输入文本、音频、图片、视频，支持 Function Calling 与联网搜索，不支持思考模式。快照 qwen3.5-omni-flash-realtime-2026-03-15 并入本叶子，不单列。属商业托管 API 服务。 |
+| model_qwen35_ocr_hosted | 模型服务 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-ocr OCR 模型，输入图片、输出文本；面向文档解析、文本定位与关键信息提取，并强化身份证、驾驶证等真实业务卡证抽取。官方能力表不支持 Function Calling、联网搜索、结构化输出、前缀续写、上下文缓存、批量推理与模型调优。上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。属商业托管 API 服务。 |
+| model_qwen3_livetranslate_flash_hosted | 模型服务 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-livetranslate-flash 音视频文件翻译模型，支持 18 种语言互译；输入音频或视频，输出文本与 Base64 音频。经 OpenAI 兼容 Chat Completions 流式接口调用，translation_options 指定源语种与目标语种；模型为单轮翻译，不支持 system 角色全局设定。上下文长度 53,248 Token（最大输入 49,152、最大输出 4,096）；快照 qwen3-livetranslate-flash-2025-12-01 并入本叶子。属商业托管 API 服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18121,6 +18129,38 @@
 | Claude apps 网关日志：Postgres/上游宕机时减少警告；客户端先断开时不记日志；被拒请求审计行带模型信息 | 依赖 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334; official public documentation |
 | 账户邮箱检查：同时拒绝 git 邮箱作为客户端身份；API key、Bedrock、Google Cloud Agent Platform 下运行；关闭 Privacy 插件可停用 | 受边界约束 | 账户邮箱检查拒绝把自身邮箱作为脚本命令、文件写入、Web Fetch 与 MCP 调用中的客户端身份 | changelog 2.1.334; official public documentation |
 | 启动时告警：托管 MCP 服务器配置中含 ${...} 占位符会被 Claude Code 原样发送 | 集成 | MCP Server 连接状态分类（Connected/Needs auth/Failed/Pending/Disabled/Blocked） | changelog 2.1.334; official public documentation |
+| class:RepositoryArtifact | 归类为 | openai/gabriel 官方定性测量到定量数据集工具库仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/gabriel 官方定性测量到定量数据集工具库仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| class:RepositoryArtifact | 归类为 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Realtime API（实时语音 WebSocket/WebRTC） | 由公开文档说明 | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | 官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺 |
+| class:RepositoryArtifact | 归类为 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Codex Agent Surfaces | 由公开文档说明 | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | 官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺 |
+| class:ModelService | 归类为 | Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3.5-Omni-Plus-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-plus-realtime) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3.5-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3.5-omni-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 暴露接入面 | DashScope OpenAI-Compatible Chat Completions Endpoint | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
