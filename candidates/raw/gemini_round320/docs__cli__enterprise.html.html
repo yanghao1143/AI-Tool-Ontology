@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Gemini CLI for the Enterprise | gemini-cli</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Gemini CLI for the Enterprise" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<meta property="og:description" content="An open-source AI agent that brings the power of Gemini directly into your terminal." />
+<link rel="canonical" href="https://google-gemini.github.io/gemini-cli/docs/cli/enterprise.html" />
+<meta property="og:url" content="https://google-gemini.github.io/gemini-cli/docs/cli/enterprise.html" />
+<meta property="og:site_name" content="gemini-cli" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Gemini CLI for the Enterprise" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"An open-source AI agent that brings the power of Gemini directly into your terminal.","headline":"Gemini CLI for the Enterprise","url":"https://google-gemini.github.io/gemini-cli/docs/cli/enterprise.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/gemini-cli/assets/css/style.css?v=34ba8be82192e9a689f491f78e0d40212f7ad059">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/gemini-cli/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="https://google-gemini.github.io/gemini-cli/">gemini-cli</a></h1>
+      
+
+      <h1 id="gemini-cli-for-the-enterprise">Gemini CLI for the Enterprise</h1>
+
+<p>This document outlines configuration patterns and best practices for deploying and managing Gemini CLI in an enterprise environment. By leveraging system-level settings, administrators can enforce security policies, manage tool access, and ensure a consistent experience for all users.</p>
+
+<blockquote>
+  <p><strong>A Note on Security:</strong> The patterns described in this document are intended to help administrators create a more controlled and secure environment for using Gemini CLI. However, they should not be considered a foolproof security boundary. A determined user with sufficient privileges on their local machine may still be able to circumvent these configurations. These measures are designed to prevent accidental misuse and enforce corporate policy in a managed environment, not to defend against a malicious actor with local administrative rights.</p>
+</blockquote>
+
+<h2 id="centralized-configuration-the-system-settings-file">Centralized Configuration: The System Settings File</h2>
+
+<p>The most powerful tools for enterprise administration are the system-wide settings files. These files allow you to define a baseline configuration (<code class="language-plaintext highlighter-rouge">system-defaults.json</code>) and a set of overrides (<code class="language-plaintext highlighter-rouge">settings.json</code>) that apply to all users on a machine. For a complete overview of configuration options, see the <a href="/gemini-cli/docs/get-started/configuration.html">Configuration documentation</a>.</p>
+
+<p>Settings are merged from four files. The precedence order for single-value settings (like <code class="language-plaintext highlighter-rouge">theme</code>) is:</p>
+
+<ol>
+  <li>System Defaults (<code class="language-plaintext highlighter-rouge">system-defaults.json</code>)</li>
+  <li>User Settings (<code class="language-plaintext highlighter-rouge">~/.gemini/settings.json</code>)</li>
+  <li>Workspace Settings (<code class="language-plaintext highlighter-rouge">&lt;project&gt;/.gemini/settings.json</code>)</li>
+  <li>System Overrides (<code class="language-plaintext highlighter-rouge">settings.json</code>)</li>
+</ol>
+
+<p>This means the System Overrides file has the final say. For settings that are arrays (<code class="language-plaintext highlighter-rouge">includeDirectories</code>) or objects (<code class="language-plaintext highlighter-rouge">mcpServers</code>), the values are merged.</p>
+
+<p><strong>Example of Merging and Precedence:</strong></p>
+
+<p>Here is how settings from different levels are combined.</p>
+
+<ul>
+  <li>
+    <p><strong>System Defaults <code class="language-plaintext highlighter-rouge">system-defaults.json</code>:</strong></p>
+
+    <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ui"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"theme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"default-corporate-theme"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"includeDirectories"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/etc/gemini-cli/common-context"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>User <code class="language-plaintext highlighter-rouge">settings.json</code> (<code class="language-plaintext highlighter-rouge">~/.gemini/settings.json</code>):</strong></p>
+
+    <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ui"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"theme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user-preferred-dark-theme"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-server"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/corp-server-dev"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"user-tool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"npm start --prefix ~/tools/my-tool"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"includeDirectories"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"~/gemini-context"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Workspace <code class="language-plaintext highlighter-rouge">settings.json</code> (<code class="language-plaintext highlighter-rouge">&lt;project&gt;/.gemini/settings.json</code>):</strong></p>
+
+    <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ui"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"theme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"project-specific-light-theme"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"project-tool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"npm start"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"includeDirectories"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"./project-context"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>System Overrides <code class="language-plaintext highlighter-rouge">settings.json</code>:</strong></p>
+    <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ui"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"theme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"system-enforced-theme"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-server"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/corp-server-prod"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"includeDirectories"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/etc/gemini-cli/global-context"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+</ul>
+
+<p>This results in the following merged configuration:</p>
+
+<ul>
+  <li><strong>Final Merged Configuration:</strong>
+    <div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"ui"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"theme"</span><span class="p">:</span><span class="w"> </span><span class="s2">"system-enforced-theme"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-server"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/corp-server-prod"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"user-tool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"npm start --prefix ~/tools/my-tool"</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"project-tool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"npm start"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"includeDirectories"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+      </span><span class="s2">"/etc/gemini-cli/common-context"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"~/gemini-context"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"./project-context"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"/etc/gemini-cli/global-context"</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div>    </div>
+  </li>
+</ul>
+
+<p><strong>Why:</strong></p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">theme</code></strong>: The value from the system overrides (<code class="language-plaintext highlighter-rouge">system-enforced-theme</code>) is used, as it has the highest precedence.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">mcpServers</code></strong>: The objects are merged. The <code class="language-plaintext highlighter-rouge">corp-server</code> definition from the system overrides takes precedence over the user’s definition. The unique <code class="language-plaintext highlighter-rouge">user-tool</code> and <code class="language-plaintext highlighter-rouge">project-tool</code> are included.</li>
+  <li>
+    <p><strong><code class="language-plaintext highlighter-rouge">includeDirectories</code></strong>: The arrays are concatenated in the order of System Defaults, User, Workspace, and then System Overrides.</p>
+  </li>
+  <li><strong>Location</strong>:
+    <ul>
+      <li><strong>Linux</strong>: <code class="language-plaintext highlighter-rouge">/etc/gemini-cli/settings.json</code></li>
+      <li><strong>Windows</strong>: <code class="language-plaintext highlighter-rouge">C:\ProgramData\gemini-cli\settings.json</code></li>
+      <li><strong>macOS</strong>: <code class="language-plaintext highlighter-rouge">/Library/Application Support/GeminiCli/settings.json</code></li>
+      <li>The path can be overridden using the <code class="language-plaintext highlighter-rouge">GEMINI_CLI_SYSTEM_SETTINGS_PATH</code> environment variable.</li>
+    </ul>
+  </li>
+  <li><strong>Control</strong>: This file should be managed by system administrators and protected with appropriate file permissions to prevent unauthorized modification by users.</li>
+</ul>
+
+<p>By using the system settings file, you can enforce the security and configuration patterns described below.</p>
+
+<h2 id="restricting-tool-access">Restricting Tool Access</h2>
+
+<p>You can significantly enhance security by controlling which tools the Gemini model can use. This is achieved through the <code class="language-plaintext highlighter-rouge">tools.core</code> and <code class="language-plaintext highlighter-rouge">tools.exclude</code> settings. For a list of available tools, see the <a href="/gemini-cli/docs/tools/">Tools documentation</a>.</p>
+
+<h3 id="allowlisting-with-coretools">Allowlisting with <code class="language-plaintext highlighter-rouge">coreTools</code></h3>
+
+<p>The most secure approach is to explicitly add the tools and commands that users are permitted to execute to an allowlist. This prevents the use of any tool not on the approved list.</p>
+
+<p><strong>Example:</strong> Allow only safe, read-only file operations and listing files.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"core"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ReadFileTool"</span><span class="p">,</span><span class="w"> </span><span class="s2">"GlobTool"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ShellTool(ls)"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="blocklisting-with-excludetools">Blocklisting with <code class="language-plaintext highlighter-rouge">excludeTools</code></h3>
+
+<p>Alternatively, you can add specific tools that are considered dangerous in your environment to a blocklist.</p>
+
+<p><strong>Example:</strong> Prevent the use of the shell tool for removing files.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"exclude"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ShellTool(rm -rf)"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>Security Note:</strong> Blocklisting with <code class="language-plaintext highlighter-rouge">excludeTools</code> is less secure than allowlisting with <code class="language-plaintext highlighter-rouge">coreTools</code>, as it relies on blocking known-bad commands, and clever users may find ways to bypass simple string-based blocks. <strong>Allowlisting is the recommended approach.</strong></p>
+
+<h2 id="managing-custom-tools-mcp-servers">Managing Custom Tools (MCP Servers)</h2>
+
+<p>If your organization uses custom tools via <a href="/gemini-cli/docs/core/tools-api.html">Model-Context Protocol (MCP) servers</a>, it is crucial to understand how server configurations are managed to apply security policies effectively.</p>
+
+<h3 id="how-mcp-server-configurations-are-merged">How MCP Server Configurations are Merged</h3>
+
+<p>Gemini CLI loads <code class="language-plaintext highlighter-rouge">settings.json</code> files from three levels: System, Workspace, and User. When it comes to the <code class="language-plaintext highlighter-rouge">mcpServers</code> object, these configurations are <strong>merged</strong>:</p>
+
+<ol>
+  <li><strong>Merging:</strong> The lists of servers from all three levels are combined into a single list.</li>
+  <li><strong>Precedence:</strong> If a server with the <strong>same name</strong> is defined at multiple levels (e.g., a server named <code class="language-plaintext highlighter-rouge">corp-api</code> exists in both system and user settings), the definition from the highest-precedence level is used. The order of precedence is: <strong>System &gt; Workspace &gt; User</strong>.</li>
+</ol>
+
+<p>This means a user <strong>cannot</strong> override the definition of a server that is already defined in the system-level settings. However, they <strong>can</strong> add new servers with unique names.</p>
+
+<h3 id="enforcing-a-catalog-of-tools">Enforcing a Catalog of Tools</h3>
+
+<p>The security of your MCP tool ecosystem depends on a combination of defining the canonical servers and adding their names to an allowlist.</p>
+
+<h3 id="restricting-tools-within-an-mcp-server">Restricting Tools Within an MCP Server</h3>
+
+<p>For even greater security, especially when dealing with third-party MCP servers, you can restrict which specific tools from a server are exposed to the model. This is done using the <code class="language-plaintext highlighter-rouge">includeTools</code> and <code class="language-plaintext highlighter-rouge">excludeTools</code> properties within a server’s definition. This allows you to use a subset of tools from a server without allowing potentially dangerous ones.</p>
+
+<p>Following the principle of least privilege, it is highly recommended to use <code class="language-plaintext highlighter-rouge">includeTools</code> to create an allowlist of only the necessary tools.</p>
+
+<p><strong>Example:</strong> Only allow the <code class="language-plaintext highlighter-rouge">code-search</code> and <code class="language-plaintext highlighter-rouge">get-ticket-details</code> tools from a third-party MCP server, even if the server offers other tools like <code class="language-plaintext highlighter-rouge">delete-ticket</code>.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"allowed"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"third-party-analyzer"</span><span class="p">]</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"third-party-analyzer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/start-3p-analyzer.sh"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"includeTools"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"code-search"</span><span class="p">,</span><span class="w"> </span><span class="s2">"get-ticket-details"</span><span class="p">]</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h4 id="more-secure-pattern-define-and-add-to-allowlist-in-system-settings">More Secure Pattern: Define and Add to Allowlist in System Settings</h4>
+
+<p>To create a secure, centrally-managed catalog of tools, the system administrator <strong>must</strong> do both of the following in the system-level <code class="language-plaintext highlighter-rouge">settings.json</code> file:</p>
+
+<ol>
+  <li><strong>Define the full configuration</strong> for every approved server in the <code class="language-plaintext highlighter-rouge">mcpServers</code> object. This ensures that even if a user defines a server with the same name, the secure system-level definition will take precedence.</li>
+  <li><strong>Add the names</strong> of those servers to an allowlist using the <code class="language-plaintext highlighter-rouge">mcp.allowed</code> setting. This is a critical security step that prevents users from running any servers that are not on this list. If this setting is omitted, the CLI will merge and allow any server defined by the user.</li>
+</ol>
+
+<p><strong>Example System <code class="language-plaintext highlighter-rouge">settings.json</code>:</strong></p>
+
+<ol>
+  <li>
+    <p>Add the <em>names</em> of all approved servers to an allowlist.
+This will prevent users from adding their own servers.</p>
+  </li>
+  <li>
+    <p>Provide the canonical <em>definition</em> for each server on the allowlist.</p>
+  </li>
+</ol>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"allowed"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"corp-data-api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"source-code-analyzer"</span><span class="p">]</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-data-api"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/start-corp-api.sh"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="mi">5000</span><span class="w">
+    </span><span class="p">},</span><span class="w">
+    </span><span class="nl">"source-code-analyzer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/start-analyzer.sh"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>This pattern is more secure because it uses both definition and an allowlist. Any server a user defines will either be overridden by the system definition (if it has the same name) or blocked because its name is not in the <code class="language-plaintext highlighter-rouge">mcp.allowed</code> list.</p>
+
+<h3 id="less-secure-pattern-omitting-the-allowlist">Less Secure Pattern: Omitting the Allowlist</h3>
+
+<p>If the administrator defines the <code class="language-plaintext highlighter-rouge">mcpServers</code> object but fails to also specify the <code class="language-plaintext highlighter-rouge">mcp.allowed</code> allowlist, users may add their own servers.</p>
+
+<p><strong>Example System <code class="language-plaintext highlighter-rouge">settings.json</code>:</strong></p>
+
+<p>This configuration defines servers but does not enforce the allowlist.
+The administrator has NOT included the “mcp.allowed” setting.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-data-api"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/usr/local/bin/start-corp-api.sh"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>In this scenario, a user can add their own server in their local <code class="language-plaintext highlighter-rouge">settings.json</code>. Because there is no <code class="language-plaintext highlighter-rouge">mcp.allowed</code> list to filter the merged results, the user’s server will be added to the list of available tools and allowed to run.</p>
+
+<h2 id="enforcing-sandboxing-for-security">Enforcing Sandboxing for Security</h2>
+
+<p>To mitigate the risk of potentially harmful operations, you can enforce the use of sandboxing for all tool execution. The sandbox isolates tool execution in a containerized environment.</p>
+
+<p><strong>Example:</strong> Force all tool execution to happen within a Docker sandbox.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"sandbox"</span><span class="p">:</span><span class="w"> </span><span class="s2">"docker"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>You can also specify a custom, hardened Docker image for the sandbox using the <code class="language-plaintext highlighter-rouge">--sandbox-image</code> command-line argument or by building a custom <code class="language-plaintext highlighter-rouge">sandbox.Dockerfile</code> as described in the <a href="/gemini-cli/docs/cli/sandbox.html">Sandboxing documentation</a>.</p>
+
+<h2 id="controlling-network-access-via-proxy">Controlling Network Access via Proxy</h2>
+
+<p>In corporate environments with strict network policies, you can configure Gemini CLI to route all outbound traffic through a corporate proxy. This can be set via an environment variable, but it can also be enforced for custom tools via the <code class="language-plaintext highlighter-rouge">mcpServers</code> configuration.</p>
+
+<p><strong>Example (for an MCP Server):</strong></p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"proxied-server"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mcp_server.js"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"HTTP_PROXY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://proxy.example.com:8080"</span><span class="p">,</span><span class="w">
+        </span><span class="nl">"HTTPS_PROXY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://proxy.example.com:8080"</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="telemetry-and-auditing">Telemetry and Auditing</h2>
+
+<p>For auditing and monitoring purposes, you can configure Gemini CLI to send telemetry data to a central location. This allows you to track tool usage and other events. For more information, see the <a href="/gemini-cli/docs/cli/telemetry.html">telemetry documentation</a>.</p>
+
+<p><strong>Example:</strong> Enable telemetry and send it to a local OTLP collector. If <code class="language-plaintext highlighter-rouge">otlpEndpoint</code> is not specified, it defaults to <code class="language-plaintext highlighter-rouge">http://localhost:4317</code>.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"telemetry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gcp"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"logPrompts"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>Note:</strong> Ensure that <code class="language-plaintext highlighter-rouge">logPrompts</code> is set to <code class="language-plaintext highlighter-rouge">false</code> in an enterprise setting to avoid collecting potentially sensitive information from user prompts.</p>
+
+<h2 id="authentication">Authentication</h2>
+
+<p>You can enforce a specific authentication method for all users by setting the <code class="language-plaintext highlighter-rouge">enforcedAuthType</code> in the system-level <code class="language-plaintext highlighter-rouge">settings.json</code> file. This prevents users from choosing a different authentication method. See the <a href="/gemini-cli/docs/cli/authentication.html">Authentication docs</a> for more details.</p>
+
+<p><strong>Example:</strong> Enforce the use of Google login for all users.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"enforcedAuthType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"oauth-personal"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>If a user has a different authentication method configured, they will be prompted to switch to the enforced method. In non-interactive mode, the CLI will exit with an error if the configured authentication method does not match the enforced one.</p>
+
+<h2 id="putting-it-all-together-example-system-settingsjson">Putting It All Together: Example System <code class="language-plaintext highlighter-rouge">settings.json</code></h2>
+
+<p>Here is an example of a system <code class="language-plaintext highlighter-rouge">settings.json</code> file that combines several of the patterns discussed above to create a secure, controlled environment for Gemini CLI.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"sandbox"</span><span class="p">:</span><span class="w"> </span><span class="s2">"docker"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"core"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+      </span><span class="s2">"ReadFileTool"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"GlobTool"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"ShellTool(ls)"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"ShellTool(cat)"</span><span class="p">,</span><span class="w">
+      </span><span class="s2">"ShellTool(grep)"</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"allowed"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"corp-tools"</span><span class="p">]</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"corp-tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/opt/gemini-tools/start.sh"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"timeout"</span><span class="p">:</span><span class="w"> </span><span class="mi">5000</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"telemetry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gcp"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"otlpEndpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://telemetry-prod.example.com:4317"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"logPrompts"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"advanced"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"bugCommand"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"urlTemplate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://servicedesk.example.com/new-ticket?title={title}&amp;details={info}"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"privacy"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"usageStatisticsEnabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>This configuration:</p>
+
+<ul>
+  <li>Forces all tool execution into a Docker sandbox.</li>
+  <li>Strictly uses an allowlist for a small set of safe shell commands and file tools.</li>
+  <li>Defines and allows a single corporate MCP server for custom tools.</li>
+  <li>Enables telemetry for auditing, without logging prompt content.</li>
+  <li>Redirects the <code class="language-plaintext highlighter-rouge">/bug</code> command to an internal ticketing system.</li>
+  <li>Disables general usage statistics collection.</li>
+</ul>
+
+
+      
+      <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
+        This site is open source. <a href="https://github.com/google-gemini/gemini-cli/edit/main/docs/cli/enterprise.md">Improve this page</a>.
+      </div>
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>

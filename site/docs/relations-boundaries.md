@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5589** 个实例、**11400** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5590** 个实例、**11402** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3737,6 +3737,7 @@
 | doc_mod_event_prompt_edit | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | official-public-documentation | 官方 Mods 参考页：prompt.edit 是 Mod 插件可注册的提示词编辑钩子事件；参考页在执行时限表中标注其单次 Hook 执行时间上限为 50 毫秒。仅记录公开事件名与边界，不收录内部实现。 |
 | doc_mod_event_ui_pointer | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | official-public-documentation | 官方 Mods 参考页：ui.pointer 是 Mod UI 指针点击事件；参考页在限额表中规定其点击节流为每秒两次，多余事件由应用丢弃。记录公开事件与节流边界。 |
 | doc_mod_event_ui_resolve | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | official-public-documentation | 官方 Mods 参考页：ui.resolve 是 Mod UI 解析钩子事件；参考页在嵌套深度限额表中将其与 ui.render、异步生成器 Hook 并列为返回值嵌套深度限制的适用对象，深度上限 28,000 层。记录公开事件与限额边界。 |
+| doc_mod_event_prompt_autocomplete | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | official-public-documentation | 官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。 |
 
 ## MemoryFile
 
@@ -16513,6 +16514,8 @@
 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | class:Capability | 归类为 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） |  |
 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
+| HookEvent | 归类为 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | tbox-classification |
+| Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 
 ## 边界规则
 

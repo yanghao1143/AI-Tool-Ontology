@@ -1,0 +1,59 @@
+# Phase00 round327 retained candidates (not admitted to ABox)
+
+Dedupe against disk ontology: changelog latest 2.1.333 (Nov 30 2026); llms.txt 221 URLs all matched normalized sources.
+
+- `--input` - changelog 2.1.333 - Fixed pull requests opened with `gh api` being left out of the pull request count and session link when the command was multi-line, quoted its path, o
+- `GCE_METADATA_HOST` - changelog 2.1.333 - Fixed macOS asking to find devices on local networks when a Claude Desktop session on Google Cloud's Agent Platform has no credentials; a server named
+- `BROWSER` - changelog 2.1.333 - Fixed a `$BROWSER` that stays in the foreground being closed after ten minutes or when Claude Code exits
+- `WARNING` - doc_agent-teams.md - 
+- `ES2024` - doc_common-workflows.md - 
+- `--oneline` - doc_common-workflows.md - 
+- `APP_PRIVATE_KEY` - doc_github-actions.md - 
+- `AWS_ROLE_TO_ASSUME` - doc_github-actions.md - 
+- `AZURE_` - doc_github-actions.md - 
+- `APP_ID` - doc_github-actions.md - 
+- `NODE_ENV` - doc_hooks.md - 
+- `DEBUG_LOG` - doc_hooks.md - 
+- `ENV_BEFORE` - doc_hooks.md - 
+- `TASK_SUBJECT` - doc_hooks.md - 
+- `--quiet` - doc_hooks.md - 
+- `COMMAND` - doc_hooks.md - 
+- `--porcelain` - doc_hooks.md - 
+- `ABC123` - doc_hooks.md - 
+- `FILE_PATH` - doc_hooks.md - 
+- `MY_TOKEN` - doc_hooks.md - 
+- `VAR_NAME` - doc_hooks.md - 
+- `--arg` - doc_hooks.md - 
+- `TICKET` - doc_hooks.md - 
+- `RESULT` - doc_hooks.md - 
+- `CLAUDE_MODEL` - doc_hooks.md - 
+- `ENV_AFTER` - doc_hooks.md - 
+- `EXIT_CODE` - doc_hooks.md - 
+- `--dsn` - doc_mcp.md - 
+- `REDACTED` - doc_mcp.md - 
+- `SECRET` - doc_mcp.md - 
+- `API_KEY` - doc_mcp.md - 
+- `--api-key` - doc_mcp.md - 
+- `MCP_SERVER_PACKAGE` - doc_mcp.md - 
+- `DB_URL` - doc_mcp.md - 
+- `CACHE_DIR` - doc_mcp.md - 
+- `YOUR_TOKEN` - doc_mcp.md - 
+- `YOUR_KEY` - doc_mcp.md - 
+- `PASSWORD` - doc_mcp.md - 
+- `YOUR_GITHUB_PAT` - doc_mcp.md - 
+- `MY_REGISTRY_TOKEN` - doc_mcp.md - 
+- `API_BASE_URL` - doc_mcp.md - 
+- `--port` - doc_mcp.md - 
+- `AIRTABLE_API_KEY` - doc_mcp.md - 
+- `--client-id` - doc_mcp.md - 
+- `ENOENT` - doc_mcp.md - 
+- `--name-only` - doc_overview.md - 
+- `--cask` - doc_overview.md - 
+- `--watch` - doc_permissions.md - 
+- `--url` - doc_permissions.md - 
+- `--read-alias` - doc_permissions.md - 
+- `--output` - doc_permissions.md - 
+- `--connection` - doc_permissions.md - 
+- `--read-functions` - doc_permissions.md - 
+- `--context` - doc_permissions.md - 
+- `XDG_CONFIG_HOME` - doc_settings.md - 

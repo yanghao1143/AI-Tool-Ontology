@@ -1,0 +1,19 @@
+import json, re
+
+ont = json.load(open('/home/user/Doubao/chats/38456989767971842/claude-code-resources/claude_code_ontology.json'))
+inst = ont['instances']
+blob = {i['id']: (' '.join([i.get('label',''), i.get('summary',''), i['id']])).lower() for i in inst}
+
+envs = ["SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR","SELF_HOSTED_RUNNER_DEFER_SHUTDOWN_MAX_MS",
+"SELF_HOSTED_RUNNER_DRAIN_GRACE_MS","SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS",
+"SELF_HOSTED_RUNNER_LOCK_TO_ACCOUNT","SELF_HOSTED_RUNNER_MAX_HOLD_MS",
+"SELF_HOSTED_RUNNER_HOLD_IDLE_FILE","SELF_HOSTED_RUNNER_RETIRE_AT",
+"SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS","SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS",
+"SELF_HOSTED_RUNNER_POOL_SECRET","SELF_HOSTED_RUNNER_GIT_HOST_REWRITE",
+"SELF_HOSTED_RUNNER_GIT_SSH_REWRITE","SELF_HOSTED_RUNNER_HEALTH_PORT",
+"SELF_HOSTED_RUNNER_LOG_FILE","SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS",
+"SELF_HOSTED_RUNNER_EXIT_IF_UNUSED_MIN"]
+for e in envs:
+    low=e.lower()
+    hits=[iid for iid,b in blob.items() if low in b]
+    print(e, '=>', hits[:2])

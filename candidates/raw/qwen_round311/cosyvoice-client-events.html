@@ -1,0 +1,641 @@
+# CosyVoice client events
+
+> Client event reference for CosyVoice: run-task, continue-task, and finish-task fields, event order, and corresponding server events.
+
+<meta property="og:title" content="CosyVoice client events" />
+
+<style>/\* API sections: shared markup, theme-aware presentation, no document JavaScript. \*/ .rkb-api \{   --rkb-api-accent: var(--adoc-color-primary, #1677ff);   --rkb-api-muted: var(--adoc-color-text-secondary, #667085);   --rkb-api-border: var(--adoc-color-border, #e4e7ec);   --rkb-api-surface: var(--adoc-color-bg-secondary, #f7f8fa);   --rkb-api-required: var(--adoc-badge-color-red, #b42318);   --rkb-api-required-bg: var(--adoc-badge-color-red-bg, #fef3f2);   --rkb-api-body-size: 14px;   --rkb-api-body-line-height: 1.75;   --rkb-api-top: calc(var(--topbar-height, 112px) + 16px);   container-type: inline-size;   container-name: rkb-api;   margin-block: 24px 36px;   min-width: 0;   color: inherit;   font-family: inherit; }  .rkb-api, .rkb-api \* \{ box-sizing: border-box; } .dark .rkb-api, \[data-theme="dark"] .rkb-api \{   --rkb-api-required: var(--adoc-badge-color-red, #fda29b);   --rkb-api-required-bg: var(--adoc-badge-color-red-bg, #3b1d20); } .rkb-api .rkb-api-layout \{   display: grid;   grid-template-columns: minmax(0, 1fr);   align-items: start;   gap: 28px; } .rkb-api .rkb-api-fields, .rkb-api .rkb-api-examples \{ min-width: 0; } .rkb-api .rkb-api-endpoint \{   display: flex;   align-items: flex-start;   gap: 12px;   margin: 0 0 28px;   padding: 12px 14px;   border: 1px solid var(--rkb-api-border);   border-radius: 8px;   background: var(--rkb-api-surface);   line-height: 1.6; } .rkb-api .rkb-api-method \{   flex: none;   padding: 2px 7px;   border-radius: 4px;   color: var(--rkb-api-accent);   background: var(--adoc-badge-color-blue-bg, #eaf3ff);   font-size: 12px;   font-weight: 650;   line-height: 20px; } .rkb-api .rkb-api-endpoint > code \{   padding: 2px 0;   border: 0;   background: transparent;   color: inherit;   font-size: 13px;   overflow-wrap: anywhere;   white-space: normal; } .rkb-api .rkb-api-group + .rkb-api-group \{ margin-top: 32px; } /\* Keep the host's heading levels. Only trim the start of each column/group;    empty anchor spans are not content, and later headings retain their spacing. \*/ .rkb-api :is(.rkb-api-fields, .rkb-api-examples, .rkb-api-group) > :nth-child(1 of :not(span\[id]:empty)) \{   margin-top: 0; } .rkb-api .rkb-api-field \{   margin: 0;   padding: 18px 0;   border-bottom: 1px solid var(--rkb-api-border);   overflow-wrap: anywhere; } .rkb-api .rkb-api-field:last-child \{ border-bottom: 0; } .rkb-api :is(.rkb-api-fields, .rkb-api-examples, .rkb-api-group) > .rkb-api-field:nth-child(1 of :not(span\[id]:empty)) \{   padding-top: 0; } .rkb-api .rkb-api-field-head \{   display: flex;   align-items: baseline;   flex-wrap: wrap;   gap: 6px 8px;   margin: 0 0 9px;   line-height: 1.7; } .rkb-api .rkb-api-field-head > code \{   padding: 0;   border: 0;   border-radius: 0;   background: transparent;   color: var(--rkb-api-accent);   font-size: 14px;   font-weight: 600;   white-space: normal;   overflow-wrap: anywhere; } /\* Portal inline-code spacing is unsuitable for standalone field names. \*/ .rkb-api .rkb-api-field .rkb-api-field-head > code::before, .rkb-api .rkb-api-field .rkb-api-field-head > code::after \{   content: none; } .rkb-api .rkb-api-type, .rkb-api .rkb-api-required, .rkb-api .rkb-api-optional \{   padding: 1px 6px;   border-radius: 4px;   font-size: 12px;   font-weight: 400;   line-height: 1.65;   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .rkb-api .rkb-api-type, .rkb-api .rkb-api-optional \{   color: var(--rkb-api-muted);   background: var(--rkb-api-surface); } .rkb-api .rkb-api-required \{   color: var(--rkb-api-required);   background: var(--rkb-api-required-bg); } .rkb-api .rkb-api-field > p, .rkb-api .rkb-api-field > \[data-as="p"], .rkb-api .rkb-api-field > ul, .rkb-api .rkb-api-field > ol \{   margin: 8px 0;   color: inherit; } /\* Include nested descriptions and lists; leave headings, badges and code alone. \*/ .rkb-api .rkb-api-field :is(p, \[data-as="p"], ul, ol, li) \{   font-size: var(--rkb-api-body-size);   line-height: var(--rkb-api-body-line-height); } .rkb-api .rkb-api-field > \[data-as="p"] \{ display: block; } .rkb-api .rkb-api-field > :last-child \{ margin-bottom: 0; } .rkb-api .rkb-api-field > .rkb-api-meta \{   color: var(--rkb-api-muted);   font-size: 13px; } .rkb-api .rkb-api-children \{   margin: 16px 0 0 4px;   padding-left: 18px;   border-left: 2px solid var(--rkb-api-border); } .rkb-api .rkb-api-children > .rkb-api-field \{ padding-block: 12px; } /\* End each nesting rail at its last field's content, without stacking tail gaps. \*/ .rkb-api .rkb-api-children > .rkb-api-field:last-child \{ padding-bottom: 0; } .rkb-api .rkb-api-children > .rkb-api-field:last-child > .rkb-api-description:last-child > :last-child \{   margin-bottom: 0; } .rkb-api .rkb-api-example-title \{   margin: 0 0 10px;   padding: 0;   color: inherit;   font-size: 14px;   font-weight: 600;   line-height: 1.6; } .rkb-api .rkb-api-examples \{   align-self: start; } .rkb-api .rkb-api-examples > :last-child \{ margin-bottom: 0; } .rkb-api .rkb-api-examples :is(.code-group, .code-block, .tabbed-codeblock-box, .help-code-block) \{   margin-top: 0;   min-width: 0; } /\* A readable fallback before the portal wraps a compiled code block. \*/ .rkb-api .rkb-api-examples > pre \{   margin: 0;   padding: 16px;   border: 1px solid var(--rkb-api-border);   border-radius: 8px;   background: var(--rkb-api-surface);   overflow: auto;   font-size: 13px;   line-height: 1.7; } /\* Budget room for two code panes plus tabs, headers and spacing. Scroll only    code content; native expandable roots retain their own height and overflow. \*/ .rkb-api .rkb-api-examples > pre, .rkb-api .rkb-api-examples .code-block-background\[data-component-part="code-block-root"]:not(.overflow-y-hidden):not(.overflow-y-auto) \{   max-height: var(--rkb-api-code-max-height, clamp(120px, calc((100dvh - var(--rkb-api-top) - 240px) / 2), 320px));   overflow-y: auto; } :where(.icms-help-docs-content) .rkb-api-examples pre \{   height: auto !important;   max-height: var(--rkb-api-code-max-height, clamp(120px, calc((100dvh - var(--rkb-api-top) - 240px) / 2), 320px)) !important;   overflow-y: auto; } /\* Opt-in code scrolling on Help Center only. Keep native expandable heights. \*/ .icms-help-docs-content .rkb-code-height pre \{   height: auto !important;   max-height: var(--rkb-code-height, 400px) !important;   overflow-y: auto; }  /\* The portal's overflow:hidden otherwise becomes sticky's scrolling ancestor. \*/ .markdown-body:has(.rkb-api) \{ overflow: clip; } .markdown-body .rkb-api \{ --rkb-api-top: 128px; }  /\* Use available article width, not the outer browser width. \*/ @container rkb-api (min-width: 720px) \{   .rkb-api .rkb-api-layout \{ grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 36px; }   .rkb-api .rkb-api-examples \{     position: sticky;     top: var(--rkb-api-top);   } } /\* Keep wide example groups sticky even when content extends below the viewport. \*/ @media print \{   .rkb-api \{ container-type: normal; }   .rkb-api .rkb-api-layout \{ display: block; }   .rkb-api .rkb-api-examples \{ position: static; max-height: none; overflow: visible; --rkb-api-code-max-height: none !important; }   .icms-help-docs-content .rkb-code-height pre \{ max-height: none !important; overflow: visible; } }</style>
+
+## Event flow
+
+1. Send [run-task](/en/model-studio/cosyvoice-client-events#run-task) to start and configure the task, then wait for [task-started](/en/model-studio/cosyvoice-server-events#task-started).
+2. After receiving `task-started`, send text through [continue-task](/en/model-studio/cosyvoice-client-events#continue-task) while receiving [result-generated](/en/model-studio/cosyvoice-server-events#result-generated) events and synthesized audio.
+3. After sending all text, send [finish-task](/en/model-studio/cosyvoice-client-events#finish-task) and keep receiving remaining results and audio until [task-finished](/en/model-studio/cosyvoice-server-events#task-finished) arrives. A failed task returns [task-failed](/en/model-studio/cosyvoice-server-events#task-failed).
+
+`result-generated` returns sentence metadata. Audio is transmitted separately as binary frames over WebSocket or through an Audio Track over AOQ. For connection setup, authentication, and audio transport, see [WebSocket API](/en/model-studio/cosyvoice-websocket-api) or [AOQ access](/en/model-studio/cosyvoice-aoq-access).
+
+## run-task <span id="h3runtask" />
+
+Immediately after establishing the connection, the client sends `run-task` to start a speech synthesis task and set the model, voice, sample rate, and other parameters.
+
+<Tip>
+  **Wait for `task-started` before sending `continue-task`.** `run-task` only starts and configures the task. Send the text to synthesize through `continue-task`.
+</Tip>
+
+<div className="rkb-api">
+  <div className="rkb-api-layout">
+    <div className="rkb-api-fields">
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>header</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>action</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The command type. Set to `run-task`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>task\_id</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              A client-generated task ID in UUID format. This ID correlates subsequent events and must match the `task_id` in the `continue-task` and `finish-task` commands.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>streaming</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Set to `duplex`.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>payload</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>task\_group</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The task group. Set to `audio`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>task</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The task type. Set to `tts`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>function</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The function type. Set to `SpeechSynthesizer`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>model</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The model name.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>parameters</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Speech synthesis parameters.
+            </div>
+
+            <div className="rkb-api-children">
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>text\_type</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+                <div className="rkb-api-description">
+                  Set to `PlainText`.
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>voice</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+                <div className="rkb-api-description">
+                  The voice used for speech synthesis.
+
+                  - <strong>System voices</strong>: See [CosyVoice Voice list](/en/model-studio/cosyvoice-voice-list)
+                  - <strong>Cloned voices</strong>: Custom voices created through voice cloning
+                  - <strong>Custom voices</strong>: Custom voices created through voice design
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>format</code><span className="rkb-api-type">string</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The audio encoding format.
+
+                  Valid values:
+
+                  - `pcm`
+                  - `wav`
+                  - `mp3` (default)
+                  - `opus`
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>sample\_rate</code><span className="rkb-api-type">integer</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The audio sample rate in Hz.
+
+                  Valid values: 8000, 16000, 22050 (default), 24000, 44100, 48000.
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>volume</code><span className="rkb-api-type">integer</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The volume level.
+
+                  Default value: 50.
+
+                  Valid values: \[0, 100].
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>rate</code><span className="rkb-api-type">float</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The speech rate.
+
+                  Default value: 1.0.
+
+                  Valid values: \[0.5, 2.0].
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>pitch</code><span className="rkb-api-type">float</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The pitch.
+
+                  Default value: 1.0.
+
+                  Valid values: \[0.5, 2.0].
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>bit\_rate</code><span className="rkb-api-type">integer</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  The audio bit rate in kbps. When the audio format is `mp3` or `opus`, use `bit_rate` to adjust the bit rate.
+
+                  Default value: 32.
+
+                  Valid values: \[6, 510].
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>enable\_ssml</code><span className="rkb-api-type">boolean</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Specifies whether to enable SSML.
+
+                  Default value: `false`.
+
+                  <Note>
+                    When set to `true`, only one `continue-task` command is allowed.
+                  </Note>
+
+                  For the SSML usage restrictions (supported models, voices, and APIs), see [Limitations](/en/model-studio/ssml-latex-user-guide#sl01_constraint_h3).
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>word\_timestamp\_enabled</code><span className="rkb-api-type">boolean</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Specifies whether to enable word-level timestamps.
+
+                  Default value: `false`.
+
+                  <Note>
+                    Available only in streaming output mode. Supported voices: cloned voices of cosyvoice-v3.5-plus, cosyvoice-v3.5-flash, cosyvoice-v3-flash, cosyvoice-v3-plus, cosyvoice-v2, and system voices marked as supported in [CosyVoice Voice list](/en/model-studio/cosyvoice-voice-list). Cloned voices of other models do not support this feature.
+                  </Note>
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>seed</code><span className="rkb-api-type">integer</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  A random seed for controlling variation in the synthesis output. When the model version, text, voice, and other parameters are unchanged, using the same seed produces identical results.
+
+                  Default value: 0.
+
+                  Valid values: \[0, 65535].
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>language\_hints</code><span className="rkb-api-type">array\[string]</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  <Note>
+                    - This parameter is an array, but the current version only processes the first element. Pass a single value.
+                    - This parameter specifies the target language for speech synthesis. It's unrelated to the language of the audio sample used in voice cloning. To set the source language for a cloning task, see the <Link href="/en/model-studio/voice-clone-design-http-api#h2-create">voice cloning API reference</Link>.
+                  </Note>
+
+                  Specifies the target language for speech synthesis to improve output quality.
+
+                  When digit `pronunciation`, abbreviation expansion, symbol reading, or minority-language synthesis doesn't meet expectations, use this parameter. For example:
+
+                  - Unexpected digit `pronunciation`: "hello, this is 110" is read as "hello, this is one one zero" instead of the expected Chinese `pronunciation`
+                  - Inaccurate symbol `pronunciation`: "@" is read as the Chinese equivalent instead of "at"
+                  - Poor minor language synthesis quality with unnatural results
+
+                  <Accordion title="Valid values">
+                    * `zh`: Chinese
+                    * `en`: English
+                    * `fr`: French
+                    * `de`: German
+                    * `ja`: Japanese
+                    * `ko`: Korean
+                    * `ru`: Russian
+                    * `pt`: Portuguese
+                    * `th`: Thai
+                    * `id`: Indonesian
+                    * `vi`: Vietnamese
+                    * `es`: Spanish
+                    * `it`: Italian
+                    * `ms`: Malaysian
+                    * `fil`: Filipino
+                    * `ar`: Arabic
+                  </Accordion>
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>instruction</code><span className="rkb-api-type">string</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Sets an instruction to control dialect, emotion, or voice character during synthesis. For detailed usage, see [Instruction control](/en/model-studio/realtime-tts-user-guide#12884a10929p9).
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>enable\_aigc\_tag</code><span className="rkb-api-type">boolean</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Specifies whether to embed an AIGC watermark in the generated audio. When set to `true`, the watermark is embedded in audio files of supported formats (`wav`/`mp3`/`opus`).
+
+                  Default value: `false`.
+
+                  <Note>
+                    Only cosyvoice-v3-flash, cosyvoice-v3-plus, cosyvoice-v2 support this feature.
+                  </Note>
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>aigc\_propagator</code><span className="rkb-api-type">string</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Sets the `ContentPropagator` field in the AIGC watermark, identifying the content propagator. Takes effect only when `enable_aigc_tag` is `true`.
+
+                  Default value: Alibaba Cloud UID.
+
+                  <Note>
+                    Only cosyvoice-v3-flash, cosyvoice-v3-plus, cosyvoice-v2 support this feature.
+                  </Note>
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>aigc\_propagate\_id</code><span className="rkb-api-type">string</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Sets the `PropagateID` field in the AIGC watermark, uniquely identifying a specific propagation action. Takes effect only when `enable_aigc_tag` is `true`.
+
+                  Default value: The request ID of the current speech synthesis request.
+
+                  <Note>
+                    Only cosyvoice-v3-flash, cosyvoice-v3-plus, cosyvoice-v2 support this feature.
+                  </Note>
+                </div>
+              </div>
+
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>enable\_markdown\_filter</code><span className="rkb-api-type">boolean</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  <Note>
+                    cosyvoice-v2 does not support this feature.
+                  </Note>
+
+                  Whether to enable Markdown filtering. When enabled, the service converts Markdown into text suitable for reading aloud before synthesis.
+
+                  Default value: `false`.
+
+                  Valid values:
+
+                  - `true`: Enable Markdown filtering
+                  - `false`: Disable Markdown filtering
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>input</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Set to an empty object `{}`. Send the text to synthesize through the `continue-task` command.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="rkb-api-examples">
+      ```json title="Request: run-task"
+      {
+        "header": {
+          "action": "run-task",
+          "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "input": {},
+          "task_group": "audio",
+          "task": "tts",
+          "function": "SpeechSynthesizer",
+          "model": "cosyvoice-v3-plus",
+          "parameters": {
+            "text_type": "PlainText",
+            "voice": "longanyang",
+            "format": "mp3",
+            "sample_rate": 22050
+          }
+        }
+      }
+      ```
+
+      ```json title="Response: task-started"
+      {
+        "header": {
+          "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+          "task_uuid": "1dd2b10b644e45b798f58ef96405215e",
+          "event": "task-started",
+          "attributes": {}
+        },
+        "payload": {}
+      }
+      ```
+    </div>
+  </div>
+</div>
+
+## continue-task <span id="h3continuetask" />
+
+After receiving `task-started`, the client sends `continue-task` to submit text for synthesis. Text can be sent all at once or in sequential segments.
+
+<div className="rkb-api">
+  <div className="rkb-api-layout">
+    <div className="rkb-api-fields">
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>header</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>action</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The command type. Set to `continue-task`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>task\_id</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The task ID in UUID format. Must match the `task_id` in `run-task`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>streaming</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Set to `duplex`.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>payload</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>input</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Contains the text to synthesize.
+            </div>
+
+            <div className="rkb-api-children">
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>text</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+                <div className="rkb-api-description">
+                  The text to synthesize. Maximum of 20,000 characters per message and 200,000 characters cumulatively.
+
+                  <Note>
+                    The send interval must not exceed 23 seconds; otherwise, the connection times out.
+                  </Note>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="rkb-api-examples">
+      ```json title="Request: continue-task"
+      {
+        "header": {
+          "action": "continue-task",
+          "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+          "streaming": "duplex"
+        },
+        "payload": {
+          "input": {
+            "text": "Welcome to the speech synthesis service."
+          }
+        }
+      }
+      ```
+
+      ```json title="Response: result-generated"
+      {
+        "header": {
+          "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+          "event": "result-generated",
+          "attributes": {
+            "x-dashscope-inner-response-type": "ws"
+          }
+        },
+        "payload": {
+          "output": {
+            "sentence": {
+              "index": 0,
+              "words": []
+            },
+            "type": "sentence-begin",
+            "original_text": "Welcome to the speech synthesis service.",
+            "normalized_text": "Welcome to the speech synthesis service."
+          }
+        }
+      }
+      ```
+    </div>
+  </div>
+</div>
+
+## finish-task <span id="h3finishtask" />
+
+Immediately after sending all text, the client sends `finish-task` to notify the server that text input is complete and request task completion. To cancel the current synthesis turn, set `directive` to `cancel` in `input`.
+
+<Tip>
+  **After sending `finish-task`, keep receiving remaining synthesis results and audio until `task-finished` arrives.** When a task is cancelled, the server stops outputting subsequent audio and returns `task-finished`.
+</Tip>
+
+<div className="rkb-api">
+  <div className="rkb-api-layout">
+    <div className="rkb-api-fields">
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>header</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>action</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The command type. Set to `finish-task`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>task\_id</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              The task ID in UUID format. Must match the `task_id` in `run-task`.
+            </div>
+          </div>
+
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>streaming</code><span className="rkb-api-type">string</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Set to `duplex`.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="rkb-api-field">
+        <div className="rkb-api-field-head"><code>payload</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+        <div className="rkb-api-children">
+          <div className="rkb-api-field">
+            <div className="rkb-api-field-head"><code>input</code><span className="rkb-api-type">object</span><span className="rkb-api-required">Required</span></div>
+
+            <div className="rkb-api-description">
+              Set to `{}` for normal task completion. Include `directive` to cancel the current synthesis turn.
+            </div>
+
+            <div className="rkb-api-children">
+              <div className="rkb-api-field">
+                <div className="rkb-api-field-head"><code>directive</code><span className="rkb-api-type">string</span><span className="rkb-api-optional">Optional</span></div>
+
+                <div className="rkb-api-description">
+                  Controls how the task ends. Currently only `cancel` is supported. When set to `cancel`, the current synthesis turn is canceled and the server immediately returns a `task-finished` event without producing further audio.
+
+                  After cancellation, you can start a new synthesis task on the same WebSocket connection by sending a new `run-task` event without reconnecting.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="rkb-api-examples">
+      <Tabs>
+        <Tab title="Normal completion">
+          ```json title="Request: finish-task"
+          {
+            "header": {
+              "action": "finish-task",
+              "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+              "streaming": "duplex"
+            },
+            "payload": {
+              "input": {}
+            }
+          }
+          ```
+
+          ```json title="Response: task-finished"
+          {
+            "header": {
+              "task_id": "b6e6cdf6-e9fa-429c-b1c1-cd231977c918",
+              "event": "task-finished",
+              "attributes": {
+                "x-dashscope-inner-response-type": "ws"
+              }
+            },
+            "payload": {
+              "output": {},
+              "usage": {
+                "characters": 40
+              }
+            }
+          }
+          ```
+        </Tab>
+
+        <Tab title="Cancel task">
+          ```json title="Request: finish-task"
+          {
+            "header": {
+              "action": "finish-task",
+              "task_id": "701d0875-20f8-4d39-8e50-ee5be2f0e364",
+              "streaming": "duplex"
+            },
+            "payload": {
+              "input": {
+                "directive": "cancel"
+              }
+            }
+          }
+          ```
+
+          ```json title="Response: task-finished"
+          {
+            "header": {
+              "task_id": "701d0875-20f8-4d39-8e50-ee5be2f0e364",
+              "event": "task-finished",
+              "attributes": {
+                "x-dashscope-inner-response-type": "ws"
+              }
+            },
+            "payload": {
+              "output": {}
+            }
+          }
+          ```
+        </Tab>
+      </Tabs>
+    </div>
+  </div>
+</div>
