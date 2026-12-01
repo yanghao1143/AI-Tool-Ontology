@@ -28490,6 +28490,26 @@
     rdfs:comment "挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。" ;
     :licenseStatus "official-public-docs-entry" .
 
+:doc_mod_api_model_complete a :Capability ;
+    rdfs:label "Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段）" ;
+    rdfs:comment "官方 Mods API 参考页模型方法；`$.model.complete({ model, system, prompt })` 不携带当前会话上下文，独立发送提示词，prompt 成为用户消息、system 成为系统提示；结果 usage 带 API 缓存字段（cache_creation_input_tokens / cache_read_input_tokens）。对照 `$.model.fork` 在既有会话上下文末尾附加提示词。属模型调用入口，不改变权限审批与工具授权边界。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_plugin_name a :Capability ;
+    rdfs:label "Mods API `$.plugin.name`：当前 Mod 自身名称标识" ;
+    rdfs:comment "官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_session_receive a :HookEvent ;
+    rdfs:label "Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留" ;
+    rdfs:comment "官方 Mods API 参考页会话消息事件；`session.receive` 在消息到达本会话、Claude 读取之前触发，字段 `e.text` 与 `e.origin.kind`（peer / peer-send-message / task-notification / scheduled-trigger）；Hook 返回 `{ consumed: reason }` 可扣留消息不让 Claude 看到。拒绝入站的会话在该事件触发前即拒绝，Hook 不可见。属公开消息观察边界，不暴露内部投递队列。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_event_session_send a :HookEvent ;
+    rdfs:label "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind" ;
+    rdfs:comment "官方 Mods API 参考页会话消息事件；`session.send` 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 `e.to`、`e.text`、`e.origin.kind`（model 或 plugin）；Hook 返回 `next(e)` 原样放行。与方法动作节点 `doc_mod_session_send_action`（`$.session.send({ to, text })` 投递调用）区分：本节点为观察事件。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -63142,3 +63162,24 @@
 
 :doc_mod_api_agent_spawn :integrates_with :agent_spawn_teammates ;
     :relationNote "agent.spawn API method paired with existing spawn/teammate event anchor" .
+
+:doc_mod_api_model_complete :integrates_with :doc_mod_api_model_namespace ;
+    :relationNote "official docs Mods API model.complete; mounted to $.model namespace anchor" .
+
+:doc_mod_api_plugin_name :integrates_with :feat_mods ;
+    :relationNote "official docs Mods interface; plugin identity field mounted to Mods group" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_receive ;
+    :relationNote "" .
+
+:doc_mod_event_session_receive :integrates_with :feat_mods ;
+    :relationNote "official docs session.receive event; mounted to Mods group" .
+
+:class:HookEvent :instance_of :doc_mod_event_session_send ;
+    :relationNote "" .
+
+:doc_mod_event_session_send :integrates_with :feat_mods ;
+    :relationNote "official docs session.send event; mounted to Mods group" .
+
+:doc_mod_event_session_send :integrates_with :doc_mod_session_send_action ;
+    :relationNote "event observes the $.session.send delivery action" .

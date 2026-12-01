@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5672** 个实例、**11551** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5676** 个实例、**11558** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2801,6 +2801,8 @@
 | doc_mod_api_ui_notice | Mods API `$.ui.notice`：显示界面通知条目方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；与 toast、notify、status、log 反馈方法区分。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 | doc_mod_api_ui_copy | Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 | doc_mod_api_ui_selection | Mods API `$.ui.selection`：读取当前界面选中文本方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_model_complete | Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段） | official-public-docs-entry | 官方 Mods API 参考页模型方法；`$.model.complete({ model, system, prompt })` 不携带当前会话上下文，独立发送提示词，prompt 成为用户消息、system 成为系统提示；结果 usage 带 API 缓存字段（cache_creation_input_tokens / cache_read_input_tokens）。对照 `$.model.fork` 在既有会话上下文末尾附加提示词。属模型调用入口，不改变权限审批与工具授权边界。 |
+| doc_mod_api_plugin_name | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | official-public-docs-entry | 官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。 |
 
 ## 安全与许可边界
 
@@ -3815,6 +3817,8 @@
 | doc_mod_event_ui_pointer | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | official-public-documentation | 官方 Mods 参考页：ui.pointer 是 Mod UI 指针点击事件；参考页在限额表中规定其点击节流为每秒两次，多余事件由应用丢弃。记录公开事件与节流边界。 |
 | doc_mod_event_ui_resolve | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | official-public-documentation | 官方 Mods 参考页：ui.resolve 是 Mod UI 解析钩子事件；参考页在嵌套深度限额表中将其与 ui.render、异步生成器 Hook 并列为返回值嵌套深度限制的适用对象，深度上限 28,000 层。记录公开事件与限额边界。 |
 | doc_mod_event_prompt_autocomplete | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | official-public-documentation | 官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。 |
+| doc_mod_event_session_receive | Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 | official-public-docs-entry | 官方 Mods API 参考页会话消息事件；`session.receive` 在消息到达本会话、Claude 读取之前触发，字段 `e.text` 与 `e.origin.kind`（peer / peer-send-message / task-notification / scheduled-trigger）；Hook 返回 `{ consumed: reason }` 可扣留消息不让 Claude 看到。拒绝入站的会话在该事件触发前即拒绝，Hook 不可见。属公开消息观察边界，不暴露内部投递队列。 |
+| doc_mod_event_session_send | Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | official-public-docs-entry | 官方 Mods API 参考页会话消息事件；`session.send` 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 `e.to`、`e.text`、`e.origin.kind`（model 或 plugin）；Hook 返回 `next(e)` 原样放行。与方法动作节点 `doc_mod_session_send_action`（`$.session.send({ to, text })` 投递调用）区分：本节点为观察事件。 |
 
 ## MemoryFile
 
@@ -16744,6 +16748,13 @@
 | Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
 | Mods API `$.ui.selection`：读取当前界面选中文本方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
 | Mods API `$.agent.spawn`：启动或恢复一个子代理/队友方法；`agent.spawn` 钩子事件对应模型选择与拒绝边界 | 集成 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | agent.spawn API method paired with existing spawn/teammate event anchor |
+| Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段） | 集成 | Mods API `$.model`：模型请求命名空间（complete/fork/classify） | official docs Mods API model.complete; mounted to $.model namespace anchor |
+| Mods API `$.plugin.name`：当前 Mod 自身名称标识 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods interface; plugin identity field mounted to Mods group |
+| class:HookEvent | 归类为 | Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 |  |
+| Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留 | 集成 | Claude Mods 插件深度行为修改机制 | official docs session.receive event; mounted to Mods group |
+| class:HookEvent | 归类为 | Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind |  |
+| Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | 集成 | Claude Mods 插件深度行为修改机制 | official docs session.send event; mounted to Mods group |
+| Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind | 集成 | Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel | event observes the $.session.send delivery action |
 
 ## 边界规则
 

@@ -81633,6 +81633,70 @@
         "namespace": "$.ui",
         "method": "selection"
       }
+    },
+    {
+      "id": "doc_mod_api_model_complete",
+      "class": "Capability",
+      "label": "Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段）",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods API 参考页模型方法；`$.model.complete({ model, system, prompt })` 不携带当前会话上下文，独立发送提示词，prompt 成为用户消息、system 成为系统提示；结果 usage 带 API 缓存字段（cache_creation_input_tokens / cache_read_input_tokens）。对照 `$.model.fork` 在既有会话上下文末尾附加提示词。属模型调用入口，不改变权限审批与工具授权边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-api",
+        "concept": "mod_api_method",
+        "namespace": "$.model.complete"
+      }
+    },
+    {
+      "id": "doc_mod_api_plugin_name",
+      "class": "Capability",
+      "label": "Mods API `$.plugin.name`：当前 Mod 自身名称标识",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/interface"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-api",
+        "concept": "mod_api_method",
+        "namespace": "$.plugin.name"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_receive",
+      "class": "HookEvent",
+      "label": "Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods API 参考页会话消息事件；`session.receive` 在消息到达本会话、Claude 读取之前触发，字段 `e.text` 与 `e.origin.kind`（peer / peer-send-message / task-notification / scheduled-trigger）；Hook 返回 `{ consumed: reason }` 可扣留消息不让 Claude 看到。拒绝入站的会话在该事件触发前即拒绝，Hook 不可见。属公开消息观察边界，不暴露内部投递队列。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-api",
+        "concept": "mod-hook-event",
+        "event": "session.receive"
+      }
+    },
+    {
+      "id": "doc_mod_event_session_send",
+      "class": "HookEvent",
+      "label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods API 参考页会话消息事件；`session.send` 在消息即将离开（来自 SendMessage 工具或 Mod）时触发，字段 `e.to`、`e.text`、`e.origin.kind`（model 或 plugin）；Hook 返回 `next(e)` 原样放行。与方法动作节点 `doc_mod_session_send_action`（`$.session.send({ to, text })` 投递调用）区分：本节点为观察事件。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/api"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-api",
+        "concept": "mod-hook-event",
+        "event": "session.send"
+      }
     }
   ],
   "relations": [
@@ -185606,6 +185670,69 @@
       "target_id": "agent_spawn_teammates",
       "target_label": "`agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态",
       "channel_or_note": "agent.spawn API method paired with existing spawn/teammate event anchor"
+    },
+    {
+      "source_id": "doc_mod_api_model_complete",
+      "relation": "integrates_with",
+      "target_id": "doc_mod_api_model_namespace",
+      "channel_or_note": "official docs Mods API model.complete; mounted to $.model namespace anchor",
+      "source_label": "Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段）",
+      "target_label": "Mods API `$.model`：模型请求命名空间（complete/fork/classify）",
+      "relation_label": "integrates with"
+    },
+    {
+      "source_id": "doc_mod_api_plugin_name",
+      "relation": "integrates_with",
+      "target_id": "feat_mods",
+      "channel_or_note": "official docs Mods interface; plugin identity field mounted to Mods group",
+      "source_label": "Mods API `$.plugin.name`：当前 Mod 自身名称标识",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "relation_label": "integrates with"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "relation": "instance_of",
+      "target_id": "doc_mod_event_session_receive",
+      "channel_or_note": "",
+      "source_label": "class:HookEvent",
+      "target_label": "Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留",
+      "relation_label": "instance of"
+    },
+    {
+      "source_id": "doc_mod_event_session_receive",
+      "relation": "integrates_with",
+      "target_id": "feat_mods",
+      "channel_or_note": "official docs session.receive event; mounted to Mods group",
+      "source_label": "Mod session.receive event：入站消息在 Claude 读取前到达，可观察或返回 consumed 扣留",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "relation_label": "integrates with"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "relation": "instance_of",
+      "target_id": "doc_mod_event_session_send",
+      "channel_or_note": "",
+      "source_label": "class:HookEvent",
+      "target_label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
+      "relation_label": "instance of"
+    },
+    {
+      "source_id": "doc_mod_event_session_send",
+      "relation": "integrates_with",
+      "target_id": "feat_mods",
+      "channel_or_note": "official docs session.send event; mounted to Mods group",
+      "source_label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "relation_label": "integrates with"
+    },
+    {
+      "source_id": "doc_mod_event_session_send",
+      "relation": "integrates_with",
+      "target_id": "doc_mod_session_send_action",
+      "channel_or_note": "event observes the $.session.send delivery action",
+      "source_label": "Mod session.send event：消息离开本会话前触发，可观察 e.to / e.text / e.origin.kind",
+      "target_label": "Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel",
+      "relation_label": "integrates with"
     }
   ],
   "boundaries": [
