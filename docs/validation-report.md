@@ -4,18 +4,29 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 5630 |
-| 业务与归类关系 | 11485 |
+| 实例 | 5635 |
+| 业务与归类关系 | 11495 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 0 |
+| 错误 | 10 |
 | 警告 | 698 |
 | 重复关系 | 0 |
 
 ## 错误
 
-无阻断错误。
+| 代码 | 说明 |
+| --- | --- |
+| instance-of-class-unknown | 归类边 source class doc_mod_api_ui_status is outside TBox |
+| instance-of-target-missing | 归类边 target Capability does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_api_model_fork is outside TBox |
+| instance-of-target-missing | 归类边 target Capability does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_api_process_spawn is outside TBox |
+| instance-of-target-missing | 归类边 target Capability does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_api_theme_set is outside TBox |
+| instance-of-target-missing | 归类边 target Capability does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_api_theme_clear is outside TBox |
+| instance-of-target-missing | 归类边 target Capability does not exist |
 
 ## 警告
 

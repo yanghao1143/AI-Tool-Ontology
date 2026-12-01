@@ -5673,6 +5673,11 @@
 | doc_mod_api_ui_close | 能力项 | Mods API `$.ui.close`：关闭指定面板（pane）的界面方法；事件携带面板 id 与 origin 来源 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法；`$.ui.close` 对应 `ui.close` 事件，`e.id` 为面板、`e.origin.kind` 为 plugin/person/unload。仅记录公开方法签名与用途边界。 |
 | doc_mod_api_ui_notify | 能力项 | Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法清单（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）；与 toast、status、log 同属后台作业界面提示面。仅记录公开方法签名与用途边界。 |
 | doc_mod_api_ui_log | 能力项 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法清单；`$.ui.log` 与 toast、status、notify 同属后台作业界面提示面，在既有 status/toast/log/notify 锚点下挂载。仅记录公开方法签名与用途边界。 |
+| doc_mod_api_ui_status | 能力项 | Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名） | official-public-docs-entry | 官方 Mods API 参考页 `$.ui` 命名空间方法；`$.ui.status(text)` 在提示行下方展示一行常驻状态文本，以 ⚠ 与 Mod 名开头（如 `⚠ my-mod: checks: 3 passing`），直到被新状态替换；与 toast（数秒消失）、log（转录暗行）、notify 同属后台作业界面提示面。仅记录公开方法签名与用途边界，不收录内部渲染实现。 |
+| doc_mod_api_model_fork | 能力项 | Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求 | official-public-docs-entry | 官方 Mods API 参考页模型方法；`$.model.fork({ prompt })` 在当前会话既有对话上下文末尾附加提示词后发起请求，模型取会话当前模型、系统提示与会话系统提示一致；对照 `$.model.complete` 仅发送独立提示词。属模型调用入口，不改变权限审批与工具授权边界。 |
+| doc_mod_api_process_spawn | 能力项 | Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | official-public-docs-entry | 官方 Mods API 参考页 `$.process` 命名空间方法；`$.process.spawn` 派生命令进程，与 `$.process.run` 参数列表执行、无 shell 同属进程表面；后续链路 Mod 可在命令产生输出或退出后观察、改写或拒绝该调用，被扣留结果不撤销命令已执行动作；拒绝时错误消息带拒绝 Mod 的原因。仅记录公开签名与边界。 |
+| doc_mod_api_theme_set | 能力项 | Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.set` 替代 v2.1.319 移除的 `$.ui.backdrop({ id })`，为桌面或移动应用对话背景设置主题层；仅记录公开方法用途与替代关系，背景场景、玻璃与配色属性由既有 Backdrop 渲染位节点承载。 |
+| doc_mod_api_theme_clear | 能力项 | Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | official-public-docs-entry | 官方 Mods interface 参考页 `$.theme` 命名空间方法；`$.theme.clear()` 替代 v2.1.319 移除的 `$.ui.backdrop(undefined)`，移除任何 Mod 设置的背景层；仅记录公开方法用途与替代关系，不收录内部主题合成实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17163,6 +17168,16 @@
 | Mods API `$.ui.notify`：界面通知方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | TBox Capability classification |
 | Mods API `$.ui.log`：界面日志输出方法，归入 `$.ui` 表面命名空间 | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
+| Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名） | 归类为 | Capability | TBox class alignment |
+| Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求 | 归类为 | Capability | TBox class alignment |
+| Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 归类为 | Capability | TBox class alignment |
+| Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | 归类为 | Capability | TBox class alignment |
+| Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | 归类为 | Capability | TBox class alignment |
+| Mods API `$.ui.status`：提示行常驻状态文本（前缀警告图标与 Mod 名） | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
+| Mods API `$.model.fork`：携带当前会话上下文并附加提示词发起模型请求 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | official docs reference; mounted to existing TBox group |
+| Mods API `$.process.spawn`：派生后台进程；命令退出后插件扣留其结果不可撤销 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
+| Mods API `$.theme.set`：为 Desktop/移动应用设置背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
+| Mods API `$.theme.clear`：移除任一 Mod 设置的背景层主题 | 集成 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official docs reference; mounted to existing TBox group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
