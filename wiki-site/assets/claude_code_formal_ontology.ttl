@@ -7599,6 +7599,21 @@ cc:doc_mod_direct_api_call_approval_skip_and_guard_precedence a cc:PermissionBou
         cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/admin.md#know-what-happens-by-default" .
 
+cc:doc_mod_engine_fetch_own_request_fields a cc:Capability ;
+    rdfs:label "Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming" ;
+    rdfs:comment "Official Mods reference: on an http.fetch hook whose next.origin is { plugin: 'engine', tier: 'core' } (Claude Code's own request, not a mod's $.http.fetch call), e.init.compress marks a body compressed after the hook; e.init.body holds the uncompressed body, and a mod can send it uncompressed via next({ ...e, init: { ...e.init, compress: undefined } }). value.isStreaming is true when Claude Code reads the response body itself, so value.text is empty and value.status / value.headers should be read instead. Requires Claude Code v2.1.321 or later. Boundary: engine-request inspection fields; the documented next({...e, init}) shape does not grant unrestricted request rewriting." ;
+    cc:attribute_fields "['e.init.compress', 'e.init.body', 'value.isStreaming', 'value.status', 'value.headers']" ;
+    cc:attribute_min_version "2.1.321" ;
+    cc:attribute_namespace "$.http" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "official public Mods reference documentation; Capability TBox class" ;
+    cc:note_integrates_with "Mods capability mounted to the feat_mods grouping anchor",
+        "Mounted to the existing Mods middleware/namespace anchor" ;
+    cc:rel_documented_by cc:doc_mod_reference_files_hook_function_events_elements ;
+    cc:rel_integrates_with cc:doc_mod_api_http_fetch_namespace,
+        cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
 cc:doc_mod_event_agent_offer a cc:HookEvent ;
     rdfs:label "Mod agent.offer event: a subagent type is offered to Claude; withhold it with isOffered false" ;
     rdfs:comment "Official Mods reference: agent.offer fires when a subagent type is offered to Claude. The hook returns { isOffered: false } to withhold that subagent type from the offer list. The entry records this documented offer-list subagent event; the agent.spawn teammate/teammate-start lifecycle and $.agent.list statuses remain separate existing subagent entries." ;
@@ -8226,6 +8241,22 @@ cc:doc_mod_next_called_catch_handler a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods,
         cc:mod_event_middleware_observe_rewrite_answer ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_next_event_wildcard_name a cc:Capability ;
+    rdfs:label "Mod next.event: matched event-name string on a wildcard on('ui.*') hook" ;
+    rdfs:comment "Official Mods reference/events: inside a wildcard hook registered as on('ui.*', hook), next.event carries the name of the event that fired (e.g. 'ui.focus'); it sits beside next.origin on the middleware next object, so a single wildcard handler can branch on the event name before calling next(e). Boundary: a read-only event-name field on the middleware chain; not an event, model, or metric node." ;
+    cc:attribute_field "event" ;
+    cc:attribute_introduced_context "wildcard on(namespace.*) hook; v2.1.323+ plugin matcher semantics" ;
+    cc:attribute_namespace "middleware next" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "official public Mods reference documentation; Capability TBox class" ;
+    cc:note_integrates_with "Mods capability mounted to the feat_mods grouping anchor",
+        "Mounted to the existing Mods middleware/namespace anchor" ;
+    cc:rel_documented_by cc:doc_mod_reference_files_hook_function_events_elements ;
+    cc:rel_integrates_with cc:doc_mod_next_origin_plugin_tier,
+        cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
+        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:doc_mod_next_signal_abort a cc:Capability ;
     rdfs:label "Mod next.signal: AbortSignal that aborts when the hook event is abandoned" ;
@@ -57562,20 +57593,6 @@ cc:doc_mod_api_command_register a cc:Capability ;
     cc:rel_exposes cc:mods_api_command_tool_registration ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
-cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
-    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
-    cc:attribute_max_redirects "5" ;
-    cc:attribute_method "fetch" ;
-    cc:attribute_namespace "$.http" ;
-    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "",
-        "namespace exposes the fetch method" ;
-    cc:rel_exposes cc:doc_mod_api_http_fetch,
-        cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_model_complete_fork a cc:Capability ;
     rdfs:label "Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt" ;
     rdfs:comment "Official Mods API documentation: $.model.complete sends the passed model and one user prompt, a short attribution system block plus optional system, and no project CLAUDE.md context or tools. $.model.fork({ prompt }) repeats the current conversation, appending the prompt as a user message; it keeps the session model and session system prompt, includes project context, and Claude's tools are exposed but the model cannot call them. Both calls use the session credentials and bill to the user plan, API key or cloud provider; a fork repeats the last request so the Claude API serves most of it from prompt cache while the conversation stays cached." ;
@@ -58443,6 +58460,20 @@ cc:doc_mod_api_agent_namespace a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
+cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
+    rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
+    cc:attribute_max_redirects "5" ;
+    cc:attribute_method "fetch" ;
+    cc:attribute_namespace "$.http" ;
+    cc:attribute_origin_switch_kept_headers "['accept', 'accept-language', 'content-type', 'user-agent']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "",
+        "namespace exposes the fetch method" ;
+    cc:rel_exposes cc:doc_mod_api_http_fetch,
+        cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
 cc:doc_mod_ui_status_toast_log_notify_surfaces a cc:Capability ;
     rdfs:label "Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify`" ;
     rdfs:comment "后台任务可在不启动回合的情况下展示文本：`$.ui.status` 提示行常驻提示下方；`$.ui.toast` 几秒后消失；`$.ui.log` 写入 transcript 的暗色行且 Claude 不读取；`$.ui.notify` 按 `preferredNotifChannel` 设置发出终端通知。`isSent: true` 仅表示已发出，终端不回报用户是否看到。" ;
@@ -58833,14 +58864,6 @@ cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
     cc:rel_integrates_with cc:doc_mod_reference_files_hook_function_events_elements ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
-cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifact ;
-    rdfs:label "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements" ;
-    rdfs:comment "Mod 参考页登记文件组织、钩子函数、事件对象、API 方法、渲染站点与界面元素；条目只记录公开参考结构，不收录未公开源码或算法。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
 cc:doc_remote_control_local_vs_cloud_session_runtime_boundary a cc:SecurityBoundary ;
     rdfs:label "Remote Control runs the local machine session; cloud sessions run Anthropic-managed cloud infrastructure" ;
     rdfs:comment "官方 Remote Control 文档：Remote Control 与云会话共享 claude.ai/code 界面，区别在运行位置：Remote Control 在用户机器上执行，本地 MCP 服务器、工具和项目配置保持可用；云会话在云基础设施执行，默认由 Anthropic 托管。本地机器须保持开机且 claude 进程持续运行。" ;
@@ -59129,18 +59152,6 @@ cc:doc_mod_api_state_namespace a cc:Capability ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
 
-cc:doc_mod_next_origin_plugin_tier a cc:Capability ;
-    rdfs:label "Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action" ;
-    rdfs:comment "Official Mods reference: next.origin carries { plugin, tier } of whoever fired the event. Claude Code itself is { plugin: 'engine', tier: 'core' }; a Mod's tier is its priority group in the order Mods run: prepend, user, append, or builtin. Hooks should check next.origin.plugin before refusing an event that also fires for Claude Code's own actions. The entry records this documented source-marker boundary only." ;
-    cc:attribute_concept "mod-middleware-field" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "plugins/mods/reference" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mod_event_middleware_observe_rewrite_answer ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
-        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
 cc:doc_provider_authentication_switch_env_vars a cc:PermissionMode ;
     rdfs:label "提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关" ;
     rdfs:comment "官方特性可用性文档：CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_MANTLE、CLAUDE_CODE_USE_ANTHROPIC_AWS、CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD、CLAUDE_CODE_USE_VERTEX、CLAUDE_CODE_USE_FOUNDRY 标识对应提供商认证路径；变量只记录选择边界，不记录凭证值。" ;
@@ -59284,6 +59295,26 @@ cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     cc:note_implements "" ;
     cc:rel_implements cc:mcp_scope_project_file ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mod_next_origin_plugin_tier a cc:Capability ;
+    rdfs:label "Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action" ;
+    rdfs:comment "Official Mods reference: next.origin carries { plugin, tier } of whoever fired the event. Claude Code itself is { plugin: 'engine', tier: 'core' }; a Mod's tier is its priority group in the order Mods run: prepend, user, append, or builtin. Hooks should check next.origin.plugin before refusing an event that also fires for Claude Code's own actions. The entry records this documented source-marker boundary only." ;
+    cc:attribute_concept "mod-middleware-field" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mod_event_middleware_observe_rewrite_answer ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
+        "https://code.claude.com/docs/en/plugins/mods/reference.md" .
+
+cc:doc_mod_reference_files_hook_function_events_elements a cc:IntegrationArtifact ;
+    rdfs:label "Mod reference: files, hook function, events, Mods API methods, render sites and UI elements" ;
+    rdfs:comment "Mod 参考页登记文件组织、钩子函数、事件对象、API 方法、渲染站点与界面元素；条目只记录公开参考结构，不收录未公开源码或算法。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/reference.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference.md" .
 
 cc:doc_sdk_otel_trace_link_enduser_and_export_control a cc:Capability ;
     rdfs:label "Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control" ;
@@ -65643,11 +65674,13 @@ cc:Capability a owl:Class ;
         cc:doc_mod_box_border_style,
         cc:doc_mod_box_spacing_step,
         cc:doc_mod_dialog_hold_toasts,
+        cc:doc_mod_engine_fetch_own_request_fields,
         cc:doc_mod_event_matcher_filter,
         cc:doc_mod_middleware_chain_order,
         cc:doc_mod_next_budget_middleware,
         cc:doc_mod_next_called_catch_handler,
         cc:doc_mod_next_error_catch_handler,
+        cc:doc_mod_next_event_wildcard_name,
         cc:doc_mod_next_origin_plugin_tier,
         cc:doc_mod_next_signal_abort,
         cc:doc_mod_next_to_tier_skip,

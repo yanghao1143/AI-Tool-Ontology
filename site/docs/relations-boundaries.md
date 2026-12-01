@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5912** 个实例、**12125** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5914** 个实例、**12133** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2903,6 +2903,8 @@
 | entry_2_1_334_scheduled_task_api_token_regen_delete_confirmation | 定时任务 API token 重新生成或删除前的确认弹窗 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：重新生成或删除定时任务的 API token 之前弹出确认。属凭证变更前的确认交互能力；token 本身的签发、作用域与会话身份遵循官方 API trigger 与自托管会话凭证边界，本节点不记录内部算法、密钥常量或绕过流程。 |
 | entry_2_1_334_changed_autocompact_model_auto_400k | 自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步） | official-public-changelog-entry | 2.1.334 changelog [Changed]：自动压缩的按模型自动设置在多数当前 1M 模型上调整为接近 400K；-p 与 SDK 运行同样生效（逐步推出，第三方提供商或关闭遥测时已启用）。属模型默认压缩窗口档位变更；不改变用户手动保存的 /autocompact 设置、子代理 autoCompactWindow 字段或环境变量窗口优先级，也不推断压缩触发内部算法。 |
 | entry_2_1_334_changed_design_sync_publish_reason_off_telemetry | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | official-public-changelog-entry | 2.1.334 changelog [Changed]：/design-sync 调整为在会话无法把设计系统发布到 Claude 时说明原因；同时支持在关闭遥测的情况下发布。属设计同步发布失败原因与遥测开关边界；不记录上传内部格式、凭证处理或未公开发布流程。 |
+| doc_mod_next_event_wildcard_name | Mod next.event: matched event-name string on a wildcard on('ui.*') hook | official-public-docs-derived | Official Mods reference/events: inside a wildcard hook registered as on('ui.*', hook), next.event carries the name of the event that fired (e.g. 'ui.focus'); it sits beside next.origin on the middleware next object, so a single wildcard handler can branch on the event name before calling next(e). Boundary: a read-only event-name field on the middleware chain; not an event, model, or metric node. |
+| doc_mod_engine_fetch_own_request_fields | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | official-public-docs-derived | Official Mods reference: on an http.fetch hook whose next.origin is { plugin: 'engine', tier: 'core' } (Claude Code's own request, not a mod's $.http.fetch call), e.init.compress marks a body compressed after the hook; e.init.body holds the uncompressed body, and a mod can send it uncompressed via next({ ...e, init: { ...e.init, compress: undefined } }). value.isStreaming is true when Claude Code reads the response body itself, so value.text is empty and value.status / value.headers should be read instead. Requires Claude Code v2.1.321 or later. Boundary: engine-request inspection fields; the documented next({...e, init}) shape does not grant unrestricted request rewriting. |
 
 ## 安全与许可边界
 
@@ -17549,6 +17551,14 @@
 | class:ModelService | 归类为 | Gemini 3.1 Flash TTS legacy preview text-to-speech model |  |
 | Google AI / Gemini | 提供 | Gemini 3.1 Flash TTS legacy preview text-to-speech model | Google offers this hosted Gemini API model service. |
 | Gemini 3.1 Flash TTS legacy preview text-to-speech model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:Capability | 归类为 | Mod next.event: matched event-name string on a wildcard on('ui.*') hook |  |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | 集成 | Claude Mods 插件深度行为修改机制 | Mods capability mounted to the feat_mods grouping anchor |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | Mounted to the existing Mods middleware/namespace anchor |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | documented_by | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | official public Mods reference documentation; Capability TBox class |
+| class:Capability | 归类为 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming |  |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Claude Mods 插件深度行为修改机制 | Mods capability mounted to the feat_mods grouping anchor |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | Mounted to the existing Mods middleware/namespace anchor |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | documented_by | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | official public Mods reference documentation; Capability TBox class |
 
 ## 边界规则
 

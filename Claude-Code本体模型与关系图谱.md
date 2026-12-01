@@ -5950,6 +5950,13 @@
 | entry_2_1_334_changed_design_sync_publish_reason_off_telemetry | 能力项 | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | official-public-changelog-entry | 2.1.334 changelog [Changed]：/design-sync 调整为在会话无法把设计系统发布到 Claude 时说明原因；同时支持在关闭遥测的情况下发布。属设计同步发布失败原因与遥测开关边界；不记录上传内部格式、凭证处理或未公开发布流程。 |
 | entry_2_1_334_changed_usage_reset_display_language | 交互形态 | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：用量（usage）重置时间在时间格式设置保持默认时，改为跟随 VS Code 的显示语言。属界面时间本地化显示边界；只记录显示语言跟随关系，不改变用量额度、重置周期或后台统计口径。 |
 | entry_2_1_334_changed_diff_beside_local_window_800px | 交互形态 | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：当 Claude 单独处于自有本地窗口且宽度为 800px 或更宽时，diff 改为在对话旁边打开，不再遮挡请求。属 diff 布局窗口条件；只记录宽度阈值与并排布局，不扩展 diff 文件范围、合并冲突解决或其他编辑器行为。 |
+| model_gemini_25_flash_live | 模型服务 | Gemini 2.5 Flash Live real-time conversational agent audio model | proprietary-cloud-model-service | Gemini 2.5 Flash Live：面向实时对话代理的 Live API 音频模型，优化为亚秒级原生音频流式输出；归属 Gemini Live API 音频模型家族。 |
+| model_gemini_25_flash_tts | 模型服务 | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | proprietary-cloud-model-service | Gemini 2.5 Flash TTS：可控的语音合成模型，支持对风格与节奏的细粒度控制，面向低延迟、低成本应用与实时助手；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_25_pro_tts | 模型服务 | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | proprietary-cloud-model-service | Gemini 2.5 Pro TTS：高保真语音合成模型，面向播客、有声书等结构化工作流程；归属 Gemini TTS 语音合成模型家族。 |
+| model_gemini_31_flash_live | 模型服务 | Gemini 3.1 Flash Live legacy Live API preview audio model | proprietary-cloud-model-service | Gemini 3.1 Flash Live：旧版 Live API 预览音频模型；官方推荐升级到 Gemini 3.8 Live。归属 Gemini Live API 音频模型家族。 |
+| model_gemini_31_flash_tts | 模型服务 | Gemini 3.1 Flash TTS legacy preview text-to-speech model | proprietary-cloud-model-service | Gemini 3.1 Flash TTS：旧版 TTS 预览模型；官方推荐升级到 Gemini 3.8 Flash TTS 或 Gemini 3.8 Flash-Lite TTS。归属 Gemini TTS 语音合成模型家族。 |
+| doc_mod_next_event_wildcard_name | 能力项 | Mod next.event: matched event-name string on a wildcard on('ui.*') hook | official-public-docs-derived | Official Mods reference/events: inside a wildcard hook registered as on('ui.*', hook), next.event carries the name of the event that fired (e.g. 'ui.focus'); it sits beside next.origin on the middleware next object, so a single wildcard handler can branch on the event name before calling next(e). Boundary: a read-only event-name field on the middleware chain; not an event, model, or metric node. |
+| doc_mod_engine_fetch_own_request_fields | 能力项 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | official-public-docs-derived | Official Mods reference: on an http.fetch hook whose next.origin is { plugin: 'engine', tier: 'core' } (Claude Code's own request, not a mod's $.http.fetch call), e.init.compress marks a body compressed after the hook; e.init.body holds the uncompressed body, and a mod can send it uncompressed via next({ ...e, init: { ...e.init, compress: undefined } }). value.isStreaming is true when Claude Code reads the response body itself, so value.text is empty and value.status / value.headers should be read instead. Requires Claude Code v2.1.321 or later. Boundary: engine-request inspection fields; the documented next({...e, init}) shape does not grant unrestricted request rewriting. |
 
 ## 3. 关系表：组件如何连通
 
@@ -18065,6 +18072,29 @@
 | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| class:ModelService | 归类为 | Gemini 2.5 Flash Live real-time conversational agent audio model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash Live real-time conversational agent audio model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Flash Live real-time conversational agent audio model | 依赖 | Gemini Live API audio model family | Variant belongs to the Gemini Live API audio model family. |
+| class:ModelService | 归类为 | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Flash TTS controllable low-latency text-to-speech model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:ModelService | 归类为 | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model |  |
+| Google AI / Gemini | 提供 | Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | Google offers this hosted Gemini API model service. |
+| Gemini 2.5 Pro TTS high-fidelity structured-workflow speech synthesis model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:ModelService | 归类为 | Gemini 3.1 Flash Live legacy Live API preview audio model |  |
+| Google AI / Gemini | 提供 | Gemini 3.1 Flash Live legacy Live API preview audio model | Google offers this hosted Gemini API model service. |
+| Gemini 3.1 Flash Live legacy Live API preview audio model | 依赖 | Gemini Live API audio model family | Variant belongs to the Gemini Live API audio model family. |
+| class:ModelService | 归类为 | Gemini 3.1 Flash TTS legacy preview text-to-speech model |  |
+| Google AI / Gemini | 提供 | Gemini 3.1 Flash TTS legacy preview text-to-speech model | Google offers this hosted Gemini API model service. |
+| Gemini 3.1 Flash TTS legacy preview text-to-speech model | 依赖 | Gemini TTS text-to-speech model family | Variant belongs to the Gemini TTS text-to-speech model family. |
+| class:Capability | 归类为 | Mod next.event: matched event-name string on a wildcard on('ui.*') hook |  |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | 集成 | Claude Mods 插件深度行为修改机制 | Mods capability mounted to the feat_mods grouping anchor |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | Mounted to the existing Mods middleware/namespace anchor |
+| Mod next.event: matched event-name string on a wildcard on('ui.*') hook | 由公开文档说明 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | official public Mods reference documentation; Capability TBox class |
+| class:Capability | 归类为 | Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming |  |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Claude Mods 插件深度行为修改机制 | Mods capability mounted to the feat_mods grouping anchor |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop | Mounted to the existing Mods middleware/namespace anchor |
+| Mods engine-owned http.fetch request fields: e.init.compress and value.isStreaming | 由公开文档说明 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements | official public Mods reference documentation; Capability TBox class |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
