@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5620** 个实例、**11464** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5624** 个实例、**11473** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2756,6 +2756,10 @@
 | doc_mod_api_state_get | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。 |
 | doc_mod_api_store_get | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | official-public-docs-entry | 官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。 |
 | cap_antigravity_shared_harness | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official-documentation-capability | CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。 |
+| doc_mod_api_store_set | Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 | official-public-docs-entry | 官方 Mods 参考页：`$.store` 是本机所有会话共享的键值存储；`$.store.set` 写入键值，配合 compare-and-set 版本条件（ifVersion）仅在版本未变时落盘。4 MiB JSON 总量上限；属持久插件私有状态，与会话期反应式 `$.state` 区分。 |
+| doc_mod_api_store_delete | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 | official-public-docs-entry | 官方 Mods 参考页：`$.store.delete` 从 `$.store` 键值存储移除指定键；删除可挂 ifVersion 版本条件，版本被其他会话改动时条件不成立。与 `$.store.get`、`$.store.set` 同属持久存储命名空间。 |
+| doc_mod_api_state_set | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 | official-public-docs-entry | 官方 Mods 参考页：`$.state` 为会话期反应式状态；`$.state.set` 按 atom 名称写入状态值，订阅该 atom 的 `ui.render` Hook 自动重绘。辅助封装 read/update 内部调用 `$.state.get` 与 `$.state.set`；不跨会话持久化。 |
+| doc_mod_api_theme_namespace | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official-public-docs-entry | 官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。 |
 
 ## 安全与许可边界
 
@@ -16605,6 +16609,15 @@
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 模型兼容 Anthropic Messages 兼容端点。 |
+| Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | Mods reference: $.store persistent key-value namespace |
+| Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | Mods reference: $.store persistent key-value namespace |
+| Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | Mods reference: $.state session reactive state namespace |
+| Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | 集成 | Mod theme backdrop and Backdrop render site | Mods reference: backdrop theme render site and $.theme namespace |
+| Claude Mods 插件深度行为修改机制 | 暴露能力 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | Mods reference: theme backdrop API exposed by Mods feature |
+| class:Capability | 归类为 | Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 |  |
+| class:Capability | 归类为 | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 |  |
+| class:Capability | 归类为 | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 |  |
+| class:Capability | 归类为 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 |  |
 
 ## 边界规则
 

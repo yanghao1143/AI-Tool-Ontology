@@ -28230,6 +28230,26 @@
     rdfs:comment "Model Studio / DashScope 托管的 Qwen3.8-Flash 多模态高速模型（调用 ID qwen3.8-flash）：输入文本/图像/视频，输出文本；原生百万级上下文窗口，面向编程辅助、智能体协作、图文理解、长文档与代码仓库处理；支持 Function Calling、结构化输出、联网搜索、前缀续写与上下文缓存，中国内地区域支持批量推理；不支持模型微调。兼容 OpenAI 与 Anthropic 主流接口协议，可接入 Claude Code、Codex 等开发者工具。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:doc_mod_api_store_set a :Capability ;
+    rdfs:label "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件" ;
+    rdfs:comment "官方 Mods 参考页：`$.store` 是本机所有会话共享的键值存储；`$.store.set` 写入键值，配合 compare-and-set 版本条件（ifVersion）仅在版本未变时落盘。4 MiB JSON 总量上限；属持久插件私有状态，与会话期反应式 `$.state` 区分。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_store_delete a :Capability ;
+    rdfs:label "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用" ;
+    rdfs:comment "官方 Mods 参考页：`$.store.delete` 从 `$.store` 键值存储移除指定键；删除可挂 ifVersion 版本条件，版本被其他会话改动时条件不成立。与 `$.store.get`、`$.store.set` 同属持久存储命名空间。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_state_set a :Capability ;
+    rdfs:label "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘" ;
+    rdfs:comment "官方 Mods 参考页：`$.state` 为会话期反应式状态；`$.state.set` 按 atom 名称写入状态值，订阅该 atom 的 `ui.render` Hook 自动重绘。辅助封装 read/update 内部调用 `$.state.get` 与 `$.state.set`；不跨会话持久化。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_theme_namespace a :Capability ;
+    rdfs:label "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间" ;
+    rdfs:comment "官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62621,3 +62641,30 @@
 
 :model_qwen38_flash_hosted :exposes_surface :api_model_studio_anthropic_compat ;
     :relationNote "模型兼容 Anthropic Messages 兼容端点。" .
+
+:doc_mod_api_store_set :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "Mods reference: $.store persistent key-value namespace" .
+
+:doc_mod_api_store_delete :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "Mods reference: $.store persistent key-value namespace" .
+
+:doc_mod_api_state_set :integrates_with :doc_mod_api_state_namespace ;
+    :relationNote "Mods reference: $.state session reactive state namespace" .
+
+:doc_mod_api_theme_namespace :integrates_with :doc_mod_theme_backdrop_render ;
+    :relationNote "Mods reference: backdrop theme render site and $.theme namespace" .
+
+:feat_mods :exposes :doc_mod_api_theme_namespace ;
+    :relationNote "Mods reference: theme backdrop API exposed by Mods feature" .
+
+:class:Capability :instance_of :doc_mod_api_store_set ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_store_delete ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_state_set ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_api_theme_namespace ;
+    :relationNote "" .

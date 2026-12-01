@@ -80651,6 +80651,70 @@
         "open_weights": false,
         "weights_family_node": "model_qwen38_open_weights"
       }
+    },
+    {
+      "id": "doc_mod_api_store_set",
+      "class": "Capability",
+      "label": "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods 参考页：`$.store` 是本机所有会话共享的键值存储；`$.store.set` 写入键值，配合 compare-and-set 版本条件（ifVersion）仅在版本未变时落盘。4 MiB JSON 总量上限；属持久插件私有状态，与会话期反应式 `$.state` 区分。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.store.set"
+      }
+    },
+    {
+      "id": "doc_mod_api_store_delete",
+      "class": "Capability",
+      "label": "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods 参考页：`$.store.delete` 从 `$.store` 键值存储移除指定键；删除可挂 ifVersion 版本条件，版本被其他会话改动时条件不成立。与 `$.store.get`、`$.store.set` 同属持久存储命名空间。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.store.delete"
+      }
+    },
+    {
+      "id": "doc_mod_api_state_set",
+      "class": "Capability",
+      "label": "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods 参考页：`$.state` 为会话期反应式状态；`$.state.set` 按 atom 名称写入状态值，订阅该 atom 的 `ui.render` Hook 自动重绘。辅助封装 read/update 内部调用 `$.state.get` 与 `$.state.set`；不跨会话持久化。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.state.set"
+      }
+    },
+    {
+      "id": "doc_mod_api_theme_namespace",
+      "class": "Capability",
+      "label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "license_status": "official-public-docs-entry",
+      "permissions": "public-read",
+      "summary": "官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_namespace",
+        "namespace": "$.theme"
+      }
     }
   ],
   "relations": [
@@ -183841,6 +183905,87 @@
       "target_id": "api_model_studio_anthropic_compat",
       "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
       "channel_or_note": "模型兼容 Anthropic Messages 兼容端点。"
+    },
+    {
+      "source_id": "doc_mod_api_store_set",
+      "source_label": "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_store_namespace",
+      "target_label": "Mods API `$.store`: plugin-private JSON key-value store kept between sessions",
+      "channel_or_note": "Mods reference: $.store persistent key-value namespace"
+    },
+    {
+      "source_id": "doc_mod_api_store_delete",
+      "source_label": "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_store_namespace",
+      "target_label": "Mods API `$.store`: plugin-private JSON key-value store kept between sessions",
+      "channel_or_note": "Mods reference: $.store persistent key-value namespace"
+    },
+    {
+      "source_id": "doc_mod_api_state_set",
+      "source_label": "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_state_namespace",
+      "target_label": "Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘",
+      "channel_or_note": "Mods reference: $.state session reactive state namespace"
+    },
+    {
+      "source_id": "doc_mod_api_theme_namespace",
+      "source_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_theme_backdrop_render",
+      "target_label": "Mod theme backdrop and Backdrop render site",
+      "channel_or_note": "Mods reference: backdrop theme render site and $.theme namespace"
+    },
+    {
+      "source_id": "feat_mods",
+      "source_label": "Claude Mods 插件深度行为修改机制",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "doc_mod_api_theme_namespace",
+      "target_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "channel_or_note": "Mods reference: theme backdrop API exposed by Mods feature"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_store_set",
+      "target_label": "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_store_delete",
+      "target_label": "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_state_set",
+      "target_label": "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_theme_namespace",
+      "target_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -287031,6 +287176,87 @@
       "target_id": "api_model_studio_anthropic_compat",
       "target_label": "Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic)",
       "channel_or_note": "模型兼容 Anthropic Messages 兼容端点。"
+    },
+    {
+      "source_id": "doc_mod_api_store_set",
+      "source_label": "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_store_namespace",
+      "target_label": "Mods API `$.store`: plugin-private JSON key-value store kept between sessions",
+      "channel_or_note": "Mods reference: $.store persistent key-value namespace"
+    },
+    {
+      "source_id": "doc_mod_api_store_delete",
+      "source_label": "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_store_namespace",
+      "target_label": "Mods API `$.store`: plugin-private JSON key-value store kept between sessions",
+      "channel_or_note": "Mods reference: $.store persistent key-value namespace"
+    },
+    {
+      "source_id": "doc_mod_api_state_set",
+      "source_label": "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_state_namespace",
+      "target_label": "Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘",
+      "channel_or_note": "Mods reference: $.state session reactive state namespace"
+    },
+    {
+      "source_id": "doc_mod_api_theme_namespace",
+      "source_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_theme_backdrop_render",
+      "target_label": "Mod theme backdrop and Backdrop render site",
+      "channel_or_note": "Mods reference: backdrop theme render site and $.theme namespace"
+    },
+    {
+      "source_id": "feat_mods",
+      "source_label": "Claude Mods 插件深度行为修改机制",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "doc_mod_api_theme_namespace",
+      "target_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "channel_or_note": "Mods reference: theme backdrop API exposed by Mods feature"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_store_set",
+      "target_label": "Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_store_delete",
+      "target_label": "Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_state_set",
+      "target_label": "Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_mod_api_theme_namespace",
+      "target_label": "Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -294190,17 +294416,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5620,
-    "relations": 11464,
+    "instances": 5624,
+    "relations": 11473,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10904,
+    "warnings": 10913,
     "duplicate_relations": 0,
     "derived_relations": 590,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10904
+  "reasoner_warning_count": 10913
 }

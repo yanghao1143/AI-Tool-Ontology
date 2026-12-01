@@ -5663,6 +5663,10 @@
 | perm_rule_syntax | 权限边界 | Permission rule syntax: Tool or Tool(specifier) rule format | configuration-documentation | 官方权限规则语法格式：规则遵循 Tool 或 Tool(specifier) 写法；裸工具名匹配该工具全部调用，括号内 specifier 收敛到特定命令、路径或标量参数。语法本身是授权判断输入，不改变工具执行边界。 |
 | perm_rule_specifier | 权限边界 | Permission rule specifier: parenthesized per-call match argument | configuration-documentation | 权限规则的细粒度收敛参数：在工具名后括号内附加 specifier，把规则限定到特定工具调用；可用于命令、文件路径或任意标量参数匹配，与工具名通配符、输入参数规则分属不同匹配维度。 |
 | model_qwen38_flash_hosted | 模型服务 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8-Flash 多模态高速模型（调用 ID qwen3.8-flash）：输入文本/图像/视频，输出文本；原生百万级上下文窗口，面向编程辅助、智能体协作、图文理解、长文档与代码仓库处理；支持 Function Calling、结构化输出、联网搜索、前缀续写与上下文缓存，中国内地区域支持批量推理；不支持模型微调。兼容 OpenAI 与 Anthropic 主流接口协议，可接入 Claude Code、Codex 等开发者工具。本条只建模云端托管服务，开放权重变体归入既有 model_qwen38_open_weights 开放权重家族，不重复建叶子。 |
+| doc_mod_api_store_set | 能力项 | Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 | official-public-docs-entry | 官方 Mods 参考页：`$.store` 是本机所有会话共享的键值存储；`$.store.set` 写入键值，配合 compare-and-set 版本条件（ifVersion）仅在版本未变时落盘。4 MiB JSON 总量上限；属持久插件私有状态，与会话期反应式 `$.state` 区分。 |
+| doc_mod_api_store_delete | 能力项 | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 | official-public-docs-entry | 官方 Mods 参考页：`$.store.delete` 从 `$.store` 键值存储移除指定键；删除可挂 ifVersion 版本条件，版本被其他会话改动时条件不成立。与 `$.store.get`、`$.store.set` 同属持久存储命名空间。 |
+| doc_mod_api_state_set | 能力项 | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 | official-public-docs-entry | 官方 Mods 参考页：`$.state` 为会话期反应式状态；`$.state.set` 按 atom 名称写入状态值，订阅该 atom 的 `ui.render` Hook 自动重绘。辅助封装 read/update 内部调用 `$.state.get` 与 `$.state.set`；不跨会话持久化。 |
+| doc_mod_api_theme_namespace | 能力项 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | official-public-docs-entry | 官方 Mods 参考页：`$.theme` 命名空间提供 `set`、`clear` 方法，为 Desktop 或移动应用设置背景层或将背景移除；v2.1.319 起可用。背景场景、插件、玻璃与配色方案属性由 Backdrop 渲染位承载；消息样式与声音为 v2.1.329 起的独立主题层。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17132,6 +17136,15 @@
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
 | Qwen3.8-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.8-flash) | 暴露接入面 | Model Studio Anthropic Messages-Compatible Endpoint (/apps/anthropic) | 模型兼容 Anthropic Messages 兼容端点。 |
+| Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | Mods reference: $.store persistent key-value namespace |
+| Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | Mods reference: $.store persistent key-value namespace |
+| Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | Mods reference: $.state session reactive state namespace |
+| Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | 集成 | Mod theme backdrop and Backdrop render site | Mods reference: backdrop theme render site and $.theme namespace |
+| Claude Mods 插件深度行为修改机制 | 提供能力 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 | Mods reference: theme backdrop API exposed by Mods feature |
+| class:Capability | 归类为 | Mods API `$.store.set`：写入插件私有持久 JSON 键值，compare-and-set 可带 ifVersion 条件 |  |
+| class:Capability | 归类为 | Mods API `$.store.delete`：按键删除持久 JSON 键值，compare-and-set 版本条件同样适用 |  |
+| class:Capability | 归类为 | Mods API `$.state.set`：写入会话期反应式状态，ui.render 订阅后自动重绘 |  |
+| class:Capability | 归类为 | Mods API `$.theme`：桌面/移动应用背景（backdrop）绘制与移除命名空间 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
