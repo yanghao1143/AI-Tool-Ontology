@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5590** 个实例、**11402** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5592** 个实例、**11404** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2735,6 +2735,8 @@
 | doc_mod_api_ui_place | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | official-public-docs-entry | `$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。 |
 | doc_mod_api_clock_sleep | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | official-public-docs-entry | `$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。 |
 | entry_2_1_333_mod_session_messages_running_rows_since_compaction | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | official-public-changelog-entry | 2.1.333 changelog：Mod 在终端会话读取当前运行会话自上次压缩以来的各行，每行附带 handle；与按 id 读取其他已保存会话的 `$.session.messages({ id })` 同属 messages API。访问范围与权限以官方文档为准；不收录内部句柄或会话状态实现。 |
+| doc_mod_api_ui_invalidate | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | official-public-documentation | 官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。 |
+| doc_mod_api_ui_ask | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | official-public-documentation | 官方 Mods 参考页：$.ui.ask 是 Mod 的询问交互方法；参考页时限表规定 plugin.register Hook 等待 Mods API 调用时 ui.render 限 30 秒、plugin.register 限 10 秒，且 $.ui.ask 不计入该等待预算。记录公开方法与时限豁免边界，不收录内部实现。 |
 
 ## 安全与许可边界
 
@@ -16516,6 +16518,8 @@
 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
 | HookEvent | 归类为 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | tbox-classification |
 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
+| Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
 
 ## 边界规则
 

@@ -5633,6 +5633,8 @@
 | doc_mod_event_ui_resolve | 钩子事件 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | official-public-documentation | 官方 Mods 参考页：ui.resolve 是 Mod UI 解析钩子事件；参考页在嵌套深度限额表中将其与 ui.render、异步生成器 Hook 并列为返回值嵌套深度限制的适用对象，深度上限 28,000 层。记录公开事件与限额边界。 |
 | entry_2_1_333_mod_session_messages_running_rows_since_compaction | 能力项 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | official-public-changelog-entry | 2.1.333 changelog：Mod 在终端会话读取当前运行会话自上次压缩以来的各行，每行附带 handle；与按 id 读取其他已保存会话的 `$.session.messages({ id })` 同属 messages API。访问范围与权限以官方文档为准；不收录内部句柄或会话状态实现。 |
 | doc_mod_event_prompt_autocomplete | 钩子事件 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | official-public-documentation | 官方 changelog 2.1.333：prompt.autocomplete 与 prompt.edit 同属 Mod 提示词钩子；matcher 不匹配时不再拖慢无关按键的输入速度。仅记录公开事件名与边界，不收录内部实现；参考页事件表未单列该名，证据以 changelog 条目为准。 |
+| doc_mod_api_ui_invalidate | 能力项 | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | official-public-documentation | 官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。 |
+| doc_mod_api_ui_ask | 能力项 | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | official-public-documentation | 官方 Mods 参考页：$.ui.ask 是 Mod 的询问交互方法；参考页时限表规定 plugin.register Hook 等待 Mods API 调用时 ui.render 限 30 秒、plugin.register 限 10 秒，且 $.ui.ask 不计入该等待预算。记录公开方法与时限豁免边界，不收录内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17040,6 +17042,8 @@
 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
 | HookEvent | 归类为 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | tbox-classification |
 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
+| Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
