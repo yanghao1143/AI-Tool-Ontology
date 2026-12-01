@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5681** 个实例、**11570** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5695** 个实例、**11598** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2803,6 +2803,20 @@
 | doc_mod_api_ui_selection | Mods API `$.ui.selection`：读取当前界面选中文本方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 | doc_mod_api_model_complete | Mods API `$.model.complete`：独立提示词模型请求（system/prompt，usage 缓存字段） | official-public-docs-entry | 官方 Mods API 参考页模型方法；`$.model.complete({ model, system, prompt })` 不携带当前会话上下文，独立发送提示词，prompt 成为用户消息、system 成为系统提示；结果 usage 带 API 缓存字段（cache_creation_input_tokens / cache_read_input_tokens）。对照 `$.model.fork` 在既有会话上下文末尾附加提示词。属模型调用入口，不改变权限审批与工具授权边界。 |
 | doc_mod_api_plugin_name | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | official-public-docs-entry | 官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 `$.plugin.name` 取得本 Mod 的名称，与 `e.props.plugin` 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。 |
+| doc_mod_api_fs_exists | Mods API `$.fs.exists`：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开 | official-public-docs-entry | Official d.ts 类型声明：`exists(path): Promise<boolean>`；仅记录公开签名与用途边界，不记录内部文件系统实现。 |
+| doc_mod_api_fs_stat | Mods API `$.fs.stat`：返回路径类型、大小、mtimeMs、符号链接与版本；可选 `resolve` 返回 realPath | official-public-docs-entry | Official d.ts 类型声明：`stat(path, options?)`；缺失路径以 ENOENT 拒绝；`resolve:true` 额外解析 realPath。 |
+| doc_mod_api_fs_rename | Mods API `$.fs.rename`：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录 | official-public-docs-entry | Official d.ts 类型声明与 changelog 2.1.333：跨设备 EXDEV 拒绝；读 `from`、写 `to` 被拒时整体拒绝。 |
+| doc_mod_api_fs_copy | Mods API `$.fs.copy`：复制普通文件并保留修改时间；目标按 `$.fs.write` 规则写入 | official-public-docs-entry | Official d.ts 类型声明与 changelog 2.1.333：复制中断（中止、磁盘满、源变更）会留下已写入部分。 |
+| doc_mod_api_fs_remove | Mods API `$.fs.remove`：删除普通文件；可选 `ifVersion` 按版本条件删除 | official-public-docs-entry | Official d.ts 类型声明与 changelog 2.1.333：目标缺失或非空、钩子或写入规则拒绝、占用 EBUSY、沙箱限制命令名时拒绝。 |
+| doc_mod_api_fs_ancestors | Mods API `$.fs.ancestors`：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序） | official-public-docs-entry | Official d.ts 类型声明：返回根在前的 `{ dir, name, content }`；`of`/`below` 限定嵌套遍历；内容含 `@include` 展开结果。 |
+| doc_mod_api_env_get | Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量 | official-public-docs-entry | Official d.ts 类型声明：`get(name): Promise<string \| undefined>`；不可信背景会话中多数设置变量值被省略。 |
+| doc_mod_api_store_keys | Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列 | official-public-docs-entry | Official d.ts 类型声明：`keys(): Promise<string[]>`；仅列键名，不记录值内容。 |
+| doc_mod_api_process_hook_env | Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | official-public-docs-entry | Official d.ts 类型声明：`hookEnv(): Promise<Record<string,string>>`；供子进程继承钩子运行环境。 |
+| doc_mod_api_session_cwd | Mods API `$.session.cwd`：返回会话运行目录的绝对路径 | official-public-docs-entry | Official d.ts 类型声明：`cwd(): Promise<string>`；定时器跨出钩子读取时须在钩子内取值（子代理自身目录另算）。 |
+| doc_mod_api_session_root | Mods API `$.session.root`：返回会话项目根目录绝对路径；`/cd`、主机目录变更或 worktree 移动会改变它 | official-public-docs-entry | Official d.ts 类型声明：`root(): Promise<string>`；会话内 shell `cd` 不移动根；嵌套指令文件仅在其下读取。 |
+| doc_mod_api_session_turns | Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次） | official-public-docs-entry | Official d.ts 类型声明：`turns(): Promise<number>`；只读会话计数访问器。 |
+| doc_mod_api_session_identity | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | official-public-docs-entry | Official d.ts 类型声明：`identity(): Promise<SessionIdentity>`；user 层级调用在隐私/sec-default 下可能得到 `{ deny }`；不记录账号凭据。 |
+| doc_mod_api_session_surfaces | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | official-public-docs-entry | Official d.ts 类型声明：`surfaces(): Promise<readonly RenderSurface[]>`；普通 `-p` 运行中为空；`session.surface` 为已废弃的单表面读取。 |
 
 ## 安全与许可边界
 
@@ -16772,6 +16786,34 @@
 | HookEvent | 归类为 | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | TBox HookEvent class membership |
 | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; event mounted to Mods group |
 | Mod prompt.mention event：Claude 即将读取 @-提及文件时触发；可重定向路径或以 `{ deny: reason }` 拒绝；需 v2.1.290+ | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | paired with existing @-mention syntax capability |
+| Mods API `$.fs.exists`：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.exists`：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开 | TBox Capability classification |
+| Mods API `$.fs.stat`：返回路径类型、大小、mtimeMs、符号链接与版本；可选 `resolve` 返回 realPath | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.stat`：返回路径类型、大小、mtimeMs、符号链接与版本；可选 `resolve` 返回 realPath | TBox Capability classification |
+| Mods API `$.fs.rename`：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.rename`：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录 | TBox Capability classification |
+| Mods API `$.fs.copy`：复制普通文件并保留修改时间；目标按 `$.fs.write` 规则写入 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.copy`：复制普通文件并保留修改时间；目标按 `$.fs.write` 规则写入 | TBox Capability classification |
+| Mods API `$.fs.remove`：删除普通文件；可选 `ifVersion` 按版本条件删除 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.remove`：删除普通文件；可选 `ifVersion` 按版本条件删除 | TBox Capability classification |
+| Mods API `$.fs.ancestors`：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序） | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.ancestors`：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序） | TBox Capability classification |
+| Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量 | 集成 | Mods API `$.env.get` and `$.env.set`: read and write environment variables; name written as a string literal | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量 | TBox Capability classification |
+| Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列 | TBox Capability classification |
+| Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | TBox Capability classification |
+| Mods API `$.session.cwd`：返回会话运行目录的绝对路径 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.session.cwd`：返回会话运行目录的绝对路径 | TBox Capability classification |
+| Mods API `$.session.root`：返回会话项目根目录绝对路径；`/cd`、主机目录变更或 worktree 移动会改变它 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.session.root`：返回会话项目根目录绝对路径；`/cd`、主机目录变更或 worktree 移动会改变它 | TBox Capability classification |
+| Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次） | TBox Capability classification |
+| Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制） | TBox Capability classification |
+| Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列） | TBox Capability classification |
 
 ## 边界规则
 

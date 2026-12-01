@@ -28535,6 +28535,76 @@
     rdfs:comment "官方 Mods reference 事件表：prompt.mention 在 Claude 读取被提示词 @-提及的文件前触发，Hook 可 `next({ ...e, path })` 改读其他文件或返回 `{ deny: reason }` 拒绝；版本门槛 v2.1.290+；与既有 @-提及语法能力节点配对，不扩展为文件系统遍历授权。" ;
     :licenseStatus "official-public-docs-entry" .
 
+:doc_mod_api_fs_exists a :Capability ;
+    rdfs:label "Mods API `$.fs.exists`：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开" ;
+    rdfs:comment "Official d.ts 类型声明：`exists(path): Promise<boolean>`；仅记录公开签名与用途边界，不记录内部文件系统实现。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_fs_stat a :Capability ;
+    rdfs:label "Mods API `$.fs.stat`：返回路径类型、大小、mtimeMs、符号链接与版本；可选 `resolve` 返回 realPath" ;
+    rdfs:comment "Official d.ts 类型声明：`stat(path, options?)`；缺失路径以 ENOENT 拒绝；`resolve:true` 额外解析 realPath。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_fs_rename a :Capability ;
+    rdfs:label "Mods API `$.fs.rename`：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录" ;
+    rdfs:comment "Official d.ts 类型声明与 changelog 2.1.333：跨设备 EXDEV 拒绝；读 `from`、写 `to` 被拒时整体拒绝。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_fs_copy a :Capability ;
+    rdfs:label "Mods API `$.fs.copy`：复制普通文件并保留修改时间；目标按 `$.fs.write` 规则写入" ;
+    rdfs:comment "Official d.ts 类型声明与 changelog 2.1.333：复制中断（中止、磁盘满、源变更）会留下已写入部分。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_fs_remove a :Capability ;
+    rdfs:label "Mods API `$.fs.remove`：删除普通文件；可选 `ifVersion` 按版本条件删除" ;
+    rdfs:comment "Official d.ts 类型声明与 changelog 2.1.333：目标缺失或非空、钩子或写入规则拒绝、占用 EBUSY、沙箱限制命令名时拒绝。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_fs_ancestors a :Capability ;
+    rdfs:label "Mods API `$.fs.ancestors`：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序）" ;
+    rdfs:comment "Official d.ts 类型声明：返回根在前的 `{ dir, name, content }`；`of`/`below` 限定嵌套遍历；内容含 `@include` 展开结果。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_env_get a :Capability ;
+    rdfs:label "Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量" ;
+    rdfs:comment "Official d.ts 类型声明：`get(name): Promise<string | undefined>`；不可信背景会话中多数设置变量值被省略。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_store_keys a :Capability ;
+    rdfs:label "Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列" ;
+    rdfs:comment "Official d.ts 类型声明：`keys(): Promise<string[]>`；仅列键名，不记录值内容。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_process_hook_env a :Capability ;
+    rdfs:label "Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用" ;
+    rdfs:comment "Official d.ts 类型声明：`hookEnv(): Promise<Record<string,string>>`；供子进程继承钩子运行环境。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_cwd a :Capability ;
+    rdfs:label "Mods API `$.session.cwd`：返回会话运行目录的绝对路径" ;
+    rdfs:comment "Official d.ts 类型声明：`cwd(): Promise<string>`；定时器跨出钩子读取时须在钩子内取值（子代理自身目录另算）。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_root a :Capability ;
+    rdfs:label "Mods API `$.session.root`：返回会话项目根目录绝对路径；`/cd`、主机目录变更或 worktree 移动会改变它" ;
+    rdfs:comment "Official d.ts 类型声明：`root(): Promise<string>`；会话内 shell `cd` 不移动根；嵌套指令文件仅在其下读取。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_turns a :Capability ;
+    rdfs:label "Mods API `$.session.turns`：返回本会话用户已发送的提示条数（transcript 中的用户轮次）" ;
+    rdfs:comment "Official d.ts 类型声明：`turns(): Promise<number>`；只读会话计数访问器。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_identity a :Capability ;
+    rdfs:label "Mods API `$.session.identity`：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制）" ;
+    rdfs:comment "Official d.ts 类型声明：`identity(): Promise<SessionIdentity>`；user 层级调用在隐私/sec-default 下可能得到 `{ deny }`；不记录账号凭据。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_surfaces a :Capability ;
+    rdfs:label "Mods API `$.session.surfaces`：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）" ;
+    rdfs:comment "Official d.ts 类型声明：`surfaces(): Promise<readonly RenderSurface[]>`；普通 `-p` 运行中为空；`session.surface` 为已废弃的单表面读取。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -63244,3 +63314,87 @@
 
 :doc_mod_event_prompt_mention :integrates_with :wf_file_mention ;
     :relationNote "paired with existing @-mention syntax capability" .
+
+:doc_mod_api_fs_exists :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_exists ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_fs_stat :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_stat ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_fs_rename :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_rename ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_fs_copy :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_copy ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_fs_remove :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_remove ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_fs_ancestors :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_fs_ancestors ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_env_get :integrates_with :doc_mod_api_env_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_env_get ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_store_keys :integrates_with :doc_mod_api_store_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_store_keys ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_process_hook_env :integrates_with :doc_mod_api_process_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_process_hook_env ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_session_cwd :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_session_cwd ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_session_root :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_session_root ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_session_turns :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_session_turns ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_session_identity :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_session_identity ;
+    :relationNote "TBox Capability classification" .
+
+:doc_mod_api_session_surfaces :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:class:Capability :instance_of :doc_mod_api_session_surfaces ;
+    :relationNote "TBox Capability classification" .

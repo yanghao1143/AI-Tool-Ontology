@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5681</strong> 个实例、<strong>11570</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5695</strong> 个实例、<strong>11598</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -17739,6 +17739,90 @@
 <td>Mods API <code>$.plugin.name</code>：当前 Mod 自身名称标识</td>
 <td>official-public-docs-entry</td>
 <td>官方 Mods interface 参考页；在 ui.render 与事件 Hook 中以 <code>$.plugin.name</code> 取得本 Mod 的名称，与 <code>e.props.plugin</code> 比较以识别本 Mod 归属的面板或场景；属插件身份只读字段，不是可注册命令或工具。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_exists</td>
+<td>Mods API <code>$.fs.exists</code>：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>exists(path): Promise&lt;boolean&gt;</code>；仅记录公开签名与用途边界，不记录内部文件系统实现。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_stat</td>
+<td>Mods API <code>$.fs.stat</code>：返回路径类型、大小、mtimeMs、符号链接与版本；可选 <code>resolve</code> 返回 realPath</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>stat(path, options?)</code>；缺失路径以 ENOENT 拒绝；<code>resolve:true</code> 额外解析 realPath。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_rename</td>
+<td>Mods API <code>$.fs.rename</code>：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明与 changelog 2.1.333：跨设备 EXDEV 拒绝；读 <code>from</code>、写 <code>to</code> 被拒时整体拒绝。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_copy</td>
+<td>Mods API <code>$.fs.copy</code>：复制普通文件并保留修改时间；目标按 <code>$.fs.write</code> 规则写入</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明与 changelog 2.1.333：复制中断（中止、磁盘满、源变更）会留下已写入部分。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_remove</td>
+<td>Mods API <code>$.fs.remove</code>：删除普通文件；可选 <code>ifVersion</code> 按版本条件删除</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明与 changelog 2.1.333：目标缺失或非空、钩子或写入规则拒绝、占用 EBUSY、沙箱限制命令名时拒绝。</td>
+</tr>
+<tr>
+<td>doc_mod_api_fs_ancestors</td>
+<td>Mods API <code>$.fs.ancestors</code>：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序）</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：返回根在前的 <code>{ dir, name, content }</code>；<code>of</code>/<code>below</code> 限定嵌套遍历；内容含 <code>@include</code> 展开结果。</td>
+</tr>
+<tr>
+<td>doc_mod_api_env_get</td>
+<td>Mods API <code>$.env.get</code>：读取环境变量；未设置返回 undefined；变量名须为字符串字面量</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>get(name): Promise&lt;string \| undefined&gt;</code>；不可信背景会话中多数设置变量值被省略。</td>
+</tr>
+<tr>
+<td>doc_mod_api_store_keys</td>
+<td>Mods API <code>$.store.keys</code>：返回插件私有 JSON 键值存储中全部键，按插入顺序排列</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>keys(): Promise&lt;string[]&gt;</code>；仅列键名，不记录值内容。</td>
+</tr>
+<tr>
+<td>doc_mod_api_process_hook_env</td>
+<td>Mods API <code>$.process.hookEnv</code>：返回钩子进程环境变量记录，供 <code>$.process.run</code> 的 <code>env</code> 复用</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>hookEnv(): Promise&lt;Record&lt;string,string&gt;&gt;</code>；供子进程继承钩子运行环境。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_cwd</td>
+<td>Mods API <code>$.session.cwd</code>：返回会话运行目录的绝对路径</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>cwd(): Promise&lt;string&gt;</code>；定时器跨出钩子读取时须在钩子内取值（子代理自身目录另算）。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_root</td>
+<td>Mods API <code>$.session.root</code>：返回会话项目根目录绝对路径；<code>/cd</code>、主机目录变更或 worktree 移动会改变它</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>root(): Promise&lt;string&gt;</code>；会话内 shell <code>cd</code> 不移动根；嵌套指令文件仅在其下读取。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_turns</td>
+<td>Mods API <code>$.session.turns</code>：返回本会话用户已发送的提示条数（transcript 中的用户轮次）</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>turns(): Promise&lt;number&gt;</code>；只读会话计数访问器。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_identity</td>
+<td>Mods API <code>$.session.identity</code>：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制）</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>identity(): Promise&lt;SessionIdentity&gt;</code>；user 层级调用在隐私/sec-default 下可能得到 <code>{ deny }</code>；不记录账号凭据。</td>
+</tr>
+<tr>
+<td>doc_mod_api_session_surfaces</td>
+<td>Mods API <code>$.session.surfaces</code>：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）</td>
+<td>official-public-docs-entry</td>
+<td>Official d.ts 类型声明：<code>surfaces(): Promise&lt;readonly RenderSurface[]&gt;</code>；普通 <code>-p</code> 运行中为空；<code>session.surface</code> 为已废弃的单表面读取。</td>
 </tr>
 </tbody>
 </table>
@@ -101332,6 +101416,174 @@
 <td>集成</td>
 <td>@ 文件/目录/MCP 资源引用语法与限制</td>
 <td>paired with existing @-mention syntax capability</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.exists</code>：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.exists</code>：判断路径是否存在；网络位置拒绝，存在性与拒绝语义分开</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.stat</code>：返回路径类型、大小、mtimeMs、符号链接与版本；可选 <code>resolve</code> 返回 realPath</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.stat</code>：返回路径类型、大小、mtimeMs、符号链接与版本；可选 <code>resolve</code> 返回 realPath</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.rename</code>：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.rename</code>：一步移动普通文件，覆盖目标普通文件并按需创建目录；不移动链接或目录</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.copy</code>：复制普通文件并保留修改时间；目标按 <code>$.fs.write</code> 规则写入</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.copy</code>：复制普通文件并保留修改时间；目标按 <code>$.fs.write</code> 规则写入</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.remove</code>：删除普通文件；可选 <code>ifVersion</code> 按版本条件删除</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.remove</code>：删除普通文件；可选 <code>ifVersion</code> 按版本条件删除</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.fs.ancestors</code>：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序）</td>
+<td>集成</td>
+<td>Mods API <code>$.fs</code>: read, write, exists, stat, list over files and directories; list is non-recursive</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.fs.ancestors</code>：沿会话初始工作目录向上读取指令文件（同 CLAUDE.md 遍历顺序）</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.env.get</code>：读取环境变量；未设置返回 undefined；变量名须为字符串字面量</td>
+<td>集成</td>
+<td>Mods API <code>$.env.get</code> and <code>$.env.set</code>: read and write environment variables; name written as a string literal</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.env.get</code>：读取环境变量；未设置返回 undefined；变量名须为字符串字面量</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.store.keys</code>：返回插件私有 JSON 键值存储中全部键，按插入顺序排列</td>
+<td>集成</td>
+<td>Mods API <code>$.store</code>: plugin-private JSON key-value store kept between sessions</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.store.keys</code>：返回插件私有 JSON 键值存储中全部键，按插入顺序排列</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.process.hookEnv</code>：返回钩子进程环境变量记录，供 <code>$.process.run</code> 的 <code>env</code> 复用</td>
+<td>集成</td>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.process.hookEnv</code>：返回钩子进程环境变量记录，供 <code>$.process.run</code> 的 <code>env</code> 复用</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.cwd</code>：返回会话运行目录的绝对路径</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.cwd</code>：返回会话运行目录的绝对路径</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.root</code>：返回会话项目根目录绝对路径；<code>/cd</code>、主机目录变更或 worktree 移动会改变它</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.root</code>：返回会话项目根目录绝对路径；<code>/cd</code>、主机目录变更或 worktree 移动会改变它</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.turns</code>：返回本会话用户已发送的提示条数（transcript 中的用户轮次）</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.turns</code>：返回本会话用户已发送的提示条数（transcript 中的用户轮次）</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.identity</code>：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制）</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.identity</code>：返回会话登录方式、账号 id、创建日期及组织/套餐/邮箱（受隐私与 sec-default 限制）</td>
+<td>TBox Capability classification</td>
+</tr>
+<tr>
+<td>Mods API <code>$.session.surfaces</code>：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）</td>
+<td>集成</td>
+<td>Mods API <code>$.session.messages()</code> transcript list and <code>$.session.usage()</code> context-window use and plan limits</td>
+<td>official docs reference; mounted to existing TBox group</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Mods API <code>$.session.surfaces</code>：返回会话绘制的全部交互表面（终端在先，远程附加者按序排列）</td>
+<td>TBox Capability classification</td>
 </tr>
 </tbody>
 </table>
