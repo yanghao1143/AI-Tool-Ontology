@@ -3361,7 +3361,6 @@
 | entry_2_1_332_sandbox_excludedcommands_compound_match | 权限边界 | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 | official-public-changelog-entry | 官方 changelog：修复 excludedCommands 通配符只要复合命令某一段命中就豁免整条命令沙箱的问题；现在每一段都必须匹配才排除。 |
 | entry_2_1_332_headless_resume_saves_cost_totals | 会话 | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 | official-public-changelog-entry | 官方 changelog：修复 headless 恢复把成本和用量合计从零开始的问题；headless 会话现在在退出时保存这些合计。 |
 | entry_2_1_332_mcp_oauth_client_registration_consent_fix | 安全与许可边界 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 | official-public-changelog-entry | 官方 changelog：修复 MCP OAuth 客户端注册处理——拒绝同意会强制新建、另一重定向 URI 的注册被复用、并发写可能删除有效注册或保留错配注册。 |
-| entry_2_1_332_stop_prompt_hooks_repeat_block_label | 钩子事件 | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | official-public-changelog-entry | 官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。 |
 | entry_2_1_332_background_tasks_single_model_call | 能力项 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 | official-public-changelog-entry | 官方 changelog：修复 headless 与 SDK 会话每个完成的后台任务都发起一次模型调用；已排队的补全现在由一次调用统一应答。 |
 | entry_2_1_332_remote_control_unavailable_when_telemetry_off | 安全与许可边界 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 | official-public-changelog-entry | 官方 changelog：修复付费计划在关闭遥测时 Remote Control 仍不可用的问题；本条记录该可用性与遥测开关的关联边界。 |
 | entry_2_1_332_plugin_installed_json_invalid_record_recovery | 能力项 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 | official-public-changelog-entry | 官方 changelog：修复 installed_plugins.json 含无效插件 ID 记录时显示无插件、以及不可读记录被重写丢失的问题；损坏内容先备份到旁侧文件，claude plugin 命令指明记录与恢复方式。 |
@@ -5813,6 +5812,9 @@
 | doc_mod_register_on_hook_registration | 能力项 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | official-public-docs-derived | 官方 Mods reference：Mod 的 hooks 模块（如 hooks/register.js）导出 register(on, options)；register 内部通过 on 传入事件名、可选 matcher 过滤器与 hook 函数完成注册；on 返回的注册对象仅带 .catch(handler) 错误处理器。属公开模块装载契约；不记录内部源码结构或未公开实现。 |
 | doc_mod_register_options_userconfig | 能力项 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | official-public-docs-derived | 官方 Mods reference：register 收到的 options 保存插件清单所声明 userConfig 字段的值，默认值已填入；与既有 pluginConfigs（持久化非敏感用户配置回答）和清单 userConfig 条目互补，记录的是运行时注入给 register 的参数边界。 |
 | doc_mod_event_ui_select | 钩子事件 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | official-public-docs-derived | Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node. |
+| doc_mod_tool_call_event | 钩子事件 | Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | official-public-docs-derived | Official Mods reference: tool.call fires when Claude Code is about to run a tool, including subagent and MCP tool calls; e.tool names the tool and its arguments are event fields such as e.command for Bash. A hook returns next(e), { deny: reason }, or { result }. This records the documented tool-call trigger and return contract; permission enforcement and classifier internals are separate existing boundary entries. |
+| doc_mod_tool_check_event | 钩子事件 | Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | official-public-docs-derived | Official Mods reference: tool.check fires when Claude Code decides whether a tool call may run, after the tool.call and PreToolUse hooks; next(e) resolves to the decision the rules, permission mode and hooks reached, and a hook can return next(e) or { decision } with allow, ask or deny and an optional reason. e.agentId and e.ceiling mark teammate/subagent calls and organization approval ceilings (version-gated). This records the decision-point event; read-only and teammate markers are existing separate field entries. |
+| doc_mod_event_agent_spawn | 钩子事件 | Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | official-public-docs-derived | Official Mods reference: agent.spawn fires when a subagent or an agent-team teammate is about to start, or a subagent that finished or stopped is about to run again; e.isTeammate marks a teammate and e.resume marks a resumed run. The hook passes next({ ...e, model }) to choose the model or returns { deny: reason } to refuse; model changes are ignored on a resumed run. This records the documented spawn/resume lifecycle event; the $.agent.spawn API method and agent.list statuses remain separate existing entries. |
 
 ## 3. 关系表：组件如何连通
 
@@ -9367,7 +9369,6 @@
 | --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 | 受边界约束 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
 | Artifact MCP connector calls for viewer live data | 受边界约束 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads |  |
 | Monorepo 子目录 CLAUDE.md 分层指令 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
-| Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | 集成 | Skill / Plugin 检索与执行 |  |
 | MCP task handle ID supports up to 1024 characters | 集成 | MCP 资源与工具调用 |  |
 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules |  |
 | PermissionDenied 自动模式拒绝事件 | 受边界约束 | 权限与沙箱边界 |  |
@@ -13821,7 +13822,6 @@
 | class:PermissionBoundary | 归类为 | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 |  |
 | class:Session | 归类为 | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 |  |
 | class:SecurityBoundary | 归类为 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 |  |
-| class:HookEvent | 归类为 | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 |  |
 | class:Capability | 归类为 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 |  |
 | class:SecurityBoundary | 归类为 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
 | class:Capability | 归类为 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 |  |
@@ -17574,6 +17574,12 @@
 | HookEvent | 归类为 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | class:HookEvent |
 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间 | official docs Mod reference; mounted to existing $.ui namespace anchor |
+| Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
+| Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
+| Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; mounted to existing namespace anchor |
+| Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

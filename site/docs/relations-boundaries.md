@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5770** 个实例、**11756** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5772** 个实例、**11760** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3821,7 +3821,6 @@
 | doc_mod_event_turn_start | Mod turn.start event: a turn begins; hook passes next(e) to continue the middleware chain | official-public-docs-derived | Official Mods reference: turn.start fires when a turn begins. The hook returns next(e) to pass the event to the next handler in the chain. Turn events follow one answer from start to finish, including each request to the model within it. The entry records this documented turn-start event; the turn.step model-request hook and interruption classification remain separate existing entries. |
 | doc_mod_event_turn_complete | Mod turn.complete event: a turn ended; next(e) or a text line shown under the main answer | official-public-docs-derived | Official Mods reference: turn.complete fires when a turn ended. The hook returns next(e), or { text } to show a line under the main conversation's answer. The entry records this documented turn-complete event and return contract; interruption cancellation and the turn.step hook model-request stage are separate existing entries. |
 | entry_2_1_332_sessionstart_synced_plugin_cloud_session_fix | SessionStart hooks from synced plugins now run in new cloud sessions | official-document-derived-entry | 修复来自已同步插件的 SessionStart 钩子在新建云会话中不运行的问题。 |
-| entry_2_1_332_stop_prompt_hooks_repeat_block_label | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | official-public-changelog-entry | 官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。 |
 | entry_2_1_332_stop_prompt_hook_repeat_block_label | Stop prompt hooks no longer resend their whole prompt on every conversation block; repeat blocks name the condition with a 500-character label | official-public-docs-derived | Official changelog: Stop prompt hooks previously re-sent their whole prompt on every block in a conversation; repeat blocks now name the condition with a 500-character label. The entry hangs off the existing stop-hook anchor and records this repetition reduction. |
 | entry_2_1_332_added_a_preskillshellcommand_hook_event_that_can_refuse_a_skill_or_com | Added a PreSkillShellCommand hook event that can refuse a skill or command’s inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start | official-public-changelog-entry | Added a PreSkillShellCommand hook event that can refuse a skill or command’s inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start |
 | entry_2_1_332_added_an_opentelemetry_assistant_response_event_for_text_claude_sends_ | Added an OpenTelemetry assistant_response event for text Claude sends through SendUserMessage or Cowork’s message tool, when response logging is on | official-public-changelog-entry | Added an OpenTelemetry assistant_response event for text Claude sends through SendUserMessage or Cowork’s message tool, when response logging is on |
@@ -3907,6 +3906,9 @@
 | doc_mod_event_ui_message | Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | official-public-documentation | 官方 Mods interface 文档：由第二个文件绘制的 Client/Svg 区域不提供 Mods API；其向 Hooks 投递的数据以 ui.message 事件到达。公开边界：消息来源为插件绘制实例，next.origin 的 client 标识数据来自代码；next 可改写 data，或以 props 把下一帧实例交给绘制，每实例每帧一次。不收录内部绘制算法、私有数据结构与未公开错误码。 |
 | doc_mod_event_ui_fault | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | official-public-documentation | 官方 Mods interface 文档：第二个文件绘制的 Client 区域在加载、绘制或运行失败时，Hooks 收到 ui.fault 事件；本条记录公开事件类型本身，与既有 changelog 故障隔离修复节点互补。边界：只记录触发通道与公开可见通知，不收录内部隔离实现、未公开错误码或渲染堆栈。 |
 | doc_mod_event_ui_select | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | official-public-docs-derived | Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node. |
+| doc_mod_tool_call_event | Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | official-public-docs-derived | Official Mods reference: tool.call fires when Claude Code is about to run a tool, including subagent and MCP tool calls; e.tool names the tool and its arguments are event fields such as e.command for Bash. A hook returns next(e), { deny: reason }, or { result }. This records the documented tool-call trigger and return contract; permission enforcement and classifier internals are separate existing boundary entries. |
+| doc_mod_tool_check_event | Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | official-public-docs-derived | Official Mods reference: tool.check fires when Claude Code decides whether a tool call may run, after the tool.call and PreToolUse hooks; next(e) resolves to the decision the rules, permission mode and hooks reached, and a hook can return next(e) or { decision } with allow, ask or deny and an optional reason. e.agentId and e.ceiling mark teammate/subagent calls and organization approval ceilings (version-gated). This records the decision-point event; read-only and teammate markers are existing separate field entries. |
+| doc_mod_event_agent_spawn | Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | official-public-docs-derived | Official Mods reference: agent.spawn fires when a subagent or an agent-team teammate is about to start, or a subagent that finished or stopped is about to run again; e.isTeammate marks a teammate and e.resume marks a resumed run. The hook passes next({ ...e, model }) to choose the model or returns { deny: reason } to refuse; model changes are ignored on a resumed run. This records the documented spawn/resume lifecycle event; the $.agent.spawn API method and agent.list statuses remain separate existing entries. |
 
 ## MemoryFile
 
@@ -8839,7 +8841,6 @@
 | --permission-prompts none 用于无人应答审批的定时任务等场景；无人值守运行关闭权限提示的边界 | 受边界约束 | --bare non-interactive mode: skip hooks, skills, commands, subagents, plugins, MCP, memory and CLAUDE.md discovery |  |
 | Artifact MCP connector calls for viewer live data | 受边界约束 | Artifact file download requires declared downloads capability; page scripts cannot self-start data: or blob: downloads |  |
 | Monorepo 子目录 CLAUDE.md 分层指令 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
-| Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 | 集成 | Skill / Plugin 检索与执行 |  |
 | MCP task handle ID supports up to 1024 characters | 集成 | MCP 资源与工具调用 |  |
 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules |  |
 | PermissionDenied 自动模式拒绝事件 | 受边界约束 | 权限与沙箱边界 |  |
@@ -13293,7 +13294,6 @@
 | class:PermissionBoundary | 归类为 | sandbox.excludedCommands 通配规则须匹配复合 Bash 命令的每一段，而非整命令豁免 |  |
 | class:Session | 归类为 | headless 恢复会话（-p --resume、SDK、VS Code 扩展重载）退出时保存成本与用量合计 |  |
 | class:SecurityBoundary | 归类为 | MCP OAuth 客户端注册：拒绝同意不再强制新建注册，并发写不再误删有效注册 |  |
-| class:HookEvent | 归类为 | Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示 |  |
 | class:Capability | 归类为 | 后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用 |  |
 | class:SecurityBoundary | 归类为 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
 | class:Capability | 归类为 | installed_plugins.json 含无效插件 ID 记录时仍可加载，损坏记录先备份再重建 |  |
@@ -17046,6 +17046,12 @@
 | HookEvent | 归类为 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | class:HookEvent |
 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs Mod reference; mounted to existing $.ui namespace anchor |
+| Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
+| Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
+| Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; mounted to existing namespace anchor |
+| Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
 
 ## 边界规则
 

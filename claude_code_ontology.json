@@ -45260,21 +45260,6 @@
       }
     },
     {
-      "id": "entry_2_1_332_stop_prompt_hooks_repeat_block_label",
-      "class": "HookEvent",
-      "label": "Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示",
-      "license_status": "official-public-changelog-entry",
-      "permissions": "变更行为与配置范围以官方 changelog 与文档为准；本条只记录可追溯的修复或能力边界。",
-      "summary": "官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。",
-      "sources": [
-        "https://code.claude.com/docs/en/changelog"
-      ],
-      "attributes": {
-        "changelog_version": "2.1.332",
-        "topic": "Stop prompt hook repeated block label"
-      }
-    },
-    {
       "id": "entry_2_1_332_background_tasks_single_model_call",
       "class": "Capability",
       "label": "后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用",
@@ -83356,6 +83341,60 @@
         "namespace": "$.ui",
         "event": "select"
       }
+    },
+    {
+      "id": "doc_mod_tool_call_event",
+      "class": "HookEvent",
+      "label": "Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public Mod hook boundary: the tool.call hook observes or rewrites a call or answers for it; it cannot relax the session permission mode, workspace trust or tool approval rules.",
+      "summary": "Official Mods reference: tool.call fires when Claude Code is about to run a tool, including subagent and MCP tool calls; e.tool names the tool and its arguments are event fields such as e.command for Bash. A hook returns next(e), { deny: reason }, or { result }. This records the documented tool-call trigger and return contract; permission enforcement and classifier internals are separate existing boundary entries.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference.md",
+        "https://code.claude.com/docs/en/plugins/mods/events.md"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_event",
+        "namespace": "$.tool",
+        "event": "tool.call"
+      }
+    },
+    {
+      "id": "doc_mod_tool_check_event",
+      "class": "HookEvent",
+      "label": "Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public Mod hook boundary: the check hook supplies or observes a decision but does not relax inherited subagent permissions, filesystem trust or approval policy.",
+      "summary": "Official Mods reference: tool.check fires when Claude Code decides whether a tool call may run, after the tool.call and PreToolUse hooks; next(e) resolves to the decision the rules, permission mode and hooks reached, and a hook can return next(e) or { decision } with allow, ask or deny and an optional reason. e.agentId and e.ceiling mark teammate/subagent calls and organization approval ceilings (version-gated). This records the decision-point event; read-only and teammate markers are existing separate field entries.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference.md",
+        "https://code.claude.com/docs/en/plugins/mods/events.md"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_event",
+        "namespace": "$.tool",
+        "event": "tool.check"
+      }
+    },
+    {
+      "id": "doc_mod_event_agent_spawn",
+      "class": "HookEvent",
+      "label": "Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Public Mod hook boundary: the spawn hook chooses a model or refuses a start; it does not grant inherited subagent tool permissions or bypass workspace trust.",
+      "summary": "Official Mods reference: agent.spawn fires when a subagent or an agent-team teammate is about to start, or a subagent that finished or stopped is about to run again; e.isTeammate marks a teammate and e.resume marks a resumed run. The hook passes next({ ...e, model }) to choose the model or returns { deny: reason } to refuse; model changes are ignored on a resumed run. This records the documented spawn/resume lifecycle event; the $.agent.spawn API method and agent.list statuses remain separate existing entries.",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference.md",
+        "https://code.claude.com/docs/en/plugins/mods/events.md"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_event",
+        "namespace": "$.agent",
+        "event": "agent.spawn"
+      }
     }
   ],
   "relations": [
@@ -115298,15 +115337,6 @@
       "relation_label": "集成",
       "target_id": "mem_claude_md",
       "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
-      "channel_or_note": ""
-    },
-    {
-      "source_id": "entry_2_1_332_stop_prompt_hooks_repeat_block_label",
-      "source_label": "Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示",
-      "relation": "integrates_with",
-      "relation_label": "集成",
-      "target_id": "tool_plugin_skill",
-      "target_label": "Skill / Plugin 检索与执行",
       "channel_or_note": ""
     },
     {
@@ -155392,15 +155422,6 @@
       "channel_or_note": ""
     },
     {
-      "source_id": "class:HookEvent",
-      "source_label": "class:HookEvent",
-      "relation": "instance_of",
-      "relation_label": "instance_of",
-      "target_id": "entry_2_1_332_stop_prompt_hooks_repeat_block_label",
-      "target_label": "Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示",
-      "channel_or_note": ""
-    },
-    {
       "source_id": "class:Capability",
       "source_label": "class:Capability",
       "relation": "instance_of",
@@ -189174,6 +189195,60 @@
       "target_id": "doc_mod_api_ui_namespace",
       "target_label": "Mods API `$.ui`：界面绘制与交互命名空间",
       "channel_or_note": "official docs Mod reference; mounted to existing $.ui namespace anchor"
+    },
+    {
+      "source_id": "doc_mod_tool_call_event",
+      "source_label": "Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_tool_namespace",
+      "target_label": "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）",
+      "channel_or_note": "official docs reference; mounted to existing namespace anchor"
+    },
+    {
+      "source_id": "doc_mod_tool_call_event",
+      "source_label": "Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs reference; mounted to existing Mods group"
+    },
+    {
+      "source_id": "doc_mod_tool_check_event",
+      "source_label": "Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_tool_namespace",
+      "target_label": "Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list）",
+      "channel_or_note": "official docs reference; mounted to existing namespace anchor"
+    },
+    {
+      "source_id": "doc_mod_tool_check_event",
+      "source_label": "Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs reference; mounted to existing Mods group"
+    },
+    {
+      "source_id": "doc_mod_event_agent_spawn",
+      "source_label": "Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_api_agent_namespace",
+      "target_label": "Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits）",
+      "channel_or_note": "official docs reference; mounted to existing namespace anchor"
+    },
+    {
+      "source_id": "doc_mod_event_agent_spawn",
+      "source_label": "Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_mods",
+      "target_label": "Claude Mods 插件深度行为修改机制",
+      "channel_or_note": "official docs reference; mounted to existing Mods group"
     }
   ],
   "boundaries": [

@@ -16720,11 +16720,6 @@
     rdfs:comment "官方 changelog：修复 MCP OAuth 客户端注册处理——拒绝同意会强制新建、另一重定向 URI 的注册被复用、并发写可能删除有效注册或保留错配注册。" ;
     :licenseStatus "official-public-changelog-entry" .
 
-:entry_2_1_332_stop_prompt_hooks_repeat_block_label a :HookEvent ;
-    rdfs:label "Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示" ;
-    rdfs:comment "官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。" ;
-    :licenseStatus "official-public-changelog-entry" .
-
 :entry_2_1_332_background_tasks_single_model_call a :Capability ;
     rdfs:label "后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用" ;
     rdfs:comment "官方 changelog：修复 headless 与 SDK 会话每个完成的后台任务都发起一次模型调用；已排队的补全现在由一次调用统一应答。" ;
@@ -28980,6 +28975,21 @@
     rdfs:comment "Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node." ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_mod_tool_call_event a :HookEvent ;
+    rdfs:label "Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result" ;
+    rdfs:comment "Official Mods reference: tool.call fires when Claude Code is about to run a tool, including subagent and MCP tool calls; e.tool names the tool and its arguments are event fields such as e.command for Bash. A hook returns next(e), { deny: reason }, or { result }. This records the documented tool-call trigger and return contract; permission enforcement and classifier internals are separate existing boundary entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_tool_check_event a :HookEvent ;
+    rdfs:label "Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny" ;
+    rdfs:comment "Official Mods reference: tool.check fires when Claude Code decides whether a tool call may run, after the tool.call and PreToolUse hooks; next(e) resolves to the decision the rules, permission mode and hooks reached, and a hook can return next(e) or { decision } with allow, ask or deny and an optional reason. e.agentId and e.ceiling mark teammate/subagent calls and organization approval ceilings (version-gated). This records the decision-point event; read-only and teammate markers are existing separate field entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_event_agent_spawn a :HookEvent ;
+    rdfs:label "Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary" ;
+    rdfs:comment "Official Mods reference: agent.spawn fires when a subagent or an agent-team teammate is about to start, or a subagent that finished or stopped is about to run again; e.isTeammate marks a teammate and e.resume marks a resumed run. The hook passes next({ ...e, model }) to choose the model or returns { deny: reason } to refuse; model changes are ignored on a resumed run. This records the documented spawn/resume lifecycle event; the $.agent.spawn API method and agent.list statuses remain separate existing entries." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -39625,9 +39635,6 @@
     :relationNote "" .
 
 :doc_large_codebase_per_subdirectory_claude_md :integrates_with :mem_claude_md ;
-    :relationNote "" .
-
-:entry_2_1_332_stop_prompt_hooks_repeat_block_label :integrates_with :tool_plugin_skill ;
     :relationNote "" .
 
 :entry_2_1_332_mcp_task_handle_id_1024_chars :integrates_with :tool_mcp_resources ;
@@ -52989,9 +52996,6 @@
 :class:SecurityBoundary :instance_of :entry_2_1_332_mcp_oauth_client_registration_consent_fix ;
     :relationNote "" .
 
-:class:HookEvent :instance_of :entry_2_1_332_stop_prompt_hooks_repeat_block_label ;
-    :relationNote "" .
-
 :class:Capability :instance_of :entry_2_1_332_background_tasks_single_model_call ;
     :relationNote "" .
 
@@ -64247,3 +64251,21 @@
 
 :doc_mod_event_ui_select :integrates_with :doc_mod_api_ui_namespace ;
     :relationNote "official docs Mod reference; mounted to existing $.ui namespace anchor" .
+
+:doc_mod_tool_call_event :integrates_with :doc_mod_api_tool_namespace ;
+    :relationNote "official docs reference; mounted to existing namespace anchor" .
+
+:doc_mod_tool_call_event :integrates_with :feat_mods ;
+    :relationNote "official docs reference; mounted to existing Mods group" .
+
+:doc_mod_tool_check_event :integrates_with :doc_mod_api_tool_namespace ;
+    :relationNote "official docs reference; mounted to existing namespace anchor" .
+
+:doc_mod_tool_check_event :integrates_with :feat_mods ;
+    :relationNote "official docs reference; mounted to existing Mods group" .
+
+:doc_mod_event_agent_spawn :integrates_with :doc_mod_api_agent_namespace ;
+    :relationNote "official docs reference; mounted to existing namespace anchor" .
+
+:doc_mod_event_agent_spawn :integrates_with :feat_mods ;
+    :relationNote "official docs reference; mounted to existing Mods group" .

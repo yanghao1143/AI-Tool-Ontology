@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>5770</strong> 个实例、<strong>11756</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>5772</strong> 个实例、<strong>11760</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -23764,12 +23764,6 @@
 <td>修复来自已同步插件的 SessionStart 钩子在新建云会话中不运行的问题。</td>
 </tr>
 <tr>
-<td>entry_2_1_332_stop_prompt_hooks_repeat_block_label</td>
-<td>Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示</td>
-<td>official-public-changelog-entry</td>
-<td>官方 changelog：修复 Stop prompt hooks 在对话每个块上重发完整提示；重复块现在用 500 字符标签命名条件。</td>
-</tr>
-<tr>
 <td>entry_2_1_332_stop_prompt_hook_repeat_block_label</td>
 <td>Stop prompt hooks no longer resend their whole prompt on every conversation block; repeat blocks name the condition with a 500-character label</td>
 <td>official-public-docs-derived</td>
@@ -24278,6 +24272,24 @@
 <td>Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列）</td>
 <td>official-public-docs-derived</td>
 <td>Official Mods events reference: ui.select fires when a Select element a mod drew is used; it groups with ui.press (Button onPress) and ui.input (Input onInput) as the control interaction events. To hook another mod's control on these events, pass a { plugin } matcher; without one the hook does not run for other mods' controls, and { plugin: '*' } requires v2.1.323 or later (use { plugin: /./ } for cross-version matching). Boundary: a control interaction HookEvent on the $.ui surface; not a Mods API method namespace node.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_call_event</td>
+<td>Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.call fires when Claude Code is about to run a tool, including subagent and MCP tool calls; e.tool names the tool and its arguments are event fields such as e.command for Bash. A hook returns next(e), { deny: reason }, or { result }. This records the documented tool-call trigger and return contract; permission enforcement and classifier internals are separate existing boundary entries.</td>
+</tr>
+<tr>
+<td>doc_mod_tool_check_event</td>
+<td>Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: tool.check fires when Claude Code decides whether a tool call may run, after the tool.call and PreToolUse hooks; next(e) resolves to the decision the rules, permission mode and hooks reached, and a hook can return next(e) or { decision } with allow, ask or deny and an optional reason. e.agentId and e.ceiling mark teammate/subagent calls and organization approval ceilings (version-gated). This records the decision-point event; read-only and teammate markers are existing separate field entries.</td>
+</tr>
+<tr>
+<td>doc_mod_event_agent_spawn</td>
+<td>Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary</td>
+<td>official-public-docs-derived</td>
+<td>Official Mods reference: agent.spawn fires when a subagent or an agent-team teammate is about to start, or a subagent that finished or stopped is about to run again; e.isTeammate marks a teammate and e.resume marks a resumed run. The hook passes next({ ...e, model }) to choose the model or returns { deny: reason } to refuse; model changes are ignored on a resumed run. This records the documented spawn/resume lifecycle event; the $.agent.spawn API method and agent.list statuses remain separate existing entries.</td>
 </tr>
 </tbody>
 </table>
@@ -53736,12 +53748,6 @@
 <td></td>
 </tr>
 <tr>
-<td>Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示</td>
-<td>集成</td>
-<td>Skill / Plugin 检索与执行</td>
-<td></td>
-</tr>
-<tr>
 <td>MCP task handle ID supports up to 1024 characters</td>
 <td>集成</td>
 <td>MCP 资源与工具调用</td>
@@ -80460,12 +80466,6 @@
 <td></td>
 </tr>
 <tr>
-<td>class:HookEvent</td>
-<td>归类为</td>
-<td>Stop prompt hooks 重复块只输出 500 字符条件标签，不再每块重发完整提示</td>
-<td></td>
-</tr>
-<tr>
 <td>class:Capability</td>
 <td>归类为</td>
 <td>后台任务完成时已排队的补全由一次模型调用应答，不再每个后台任务单独调用</td>
@@ -102976,6 +102976,42 @@
 <td>集成</td>
 <td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
 <td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
+</tr>
+<tr>
+<td>Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result</td>
+<td>集成</td>
+<td>Mods API <code>$.tool</code>：Mod 注册与调用工具命名空间（register/call/check/list）</td>
+<td>official docs reference; mounted to existing namespace anchor</td>
+</tr>
+<tr>
+<td>Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny</td>
+<td>集成</td>
+<td>Mods API <code>$.tool</code>：Mod 注册与调用工具命名空间（register/call/check/list）</td>
+<td>official docs reference; mounted to existing namespace anchor</td>
+</tr>
+<tr>
+<td>Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs reference; mounted to existing Mods group</td>
+</tr>
+<tr>
+<td>Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary</td>
+<td>集成</td>
+<td>Mods API <code>$.agent</code>：子代理与队友操作命名空间（register/spawn/call/list/limits）</td>
+<td>official docs reference; mounted to existing namespace anchor</td>
+</tr>
+<tr>
+<td>Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary</td>
+<td>集成</td>
+<td>Claude Mods 插件深度行为修改机制</td>
+<td>official docs reference; mounted to existing Mods group</td>
 </tr>
 </tbody>
 </table>
