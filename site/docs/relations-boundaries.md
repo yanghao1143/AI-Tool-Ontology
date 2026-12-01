@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5563** 个实例、**11343** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5566** 个实例、**11354** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3317,6 +3317,9 @@
 | model_lyria_3_clip | Lyria 3 Clip short musical clip generation model | proprietary-cloud-model-service | Lyria 3 Clip：面向最长 30 秒短音乐片段、循环与预览生成优化的音乐模型；归属 Lyria 音乐生成模型家族。 |
 | model_lyria_3_pro | Lyria 3 Pro previous-generation full-song music generation model | proprietary-cloud-model-service | Lyria 3 Pro：上一代完整歌曲音乐生成模型；归属 Lyria 音乐生成模型家族。 |
 | model_lyria_realtime | Lyria RealTime high-fidelity real-time streaming music generation model | proprietary-cloud-model-service | Lyria RealTime：高保真音乐生成模型，提供细粒度创作控制与实时流式生成能力；归属 Lyria 音乐生成模型家族。 |
+| model_openai_gpt6_series | OpenAI GPT-6 Model Series | proprietary-cloud-model-service | GPT-6 系列为 OpenAI 新一代云端模型服务家族；官方公告覆盖 GPT-6 Astra、GPT-6.1 Sol 与 GPT-6.2 Astra / Sol 等档位，面向计算机操作、浏览、软件工程、网络安全、科学与专业办公任务；经 OpenAI API、ChatGPT 与云托管渠道提供，模型档位与可用性以官方文档为准。 |
+| model_openai_gpt56_family | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | proprietary-cloud-model-service | GPT-5.6 家族为 GPT-5 系列的后续云端模型档位集合，官方公告列出 Sol（旗舰）、Terra（日常均衡）与 Luna（最高性价比）三档；在每令牌效率、单位成本性能与按需能力上推进，经 OpenAI API 与 ChatGPT 渠道提供，具体档位可用性以官方文档为准。 |
+| model_openai_images_2_6 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | proprietary-cloud-model-service | Images 2.6 为 OpenAI 托管图像生成模型服务，官方公告称其出图速度较此前提升，并支持更可控的编辑轮次、GIF 动画与 API 控制；API 提供 GPT-Image-2.6 Flare 与 Sunburst 档位，低质量档 Flare 最快约六秒出图；服务覆盖 ChatGPT、Codex 与 API 渠道。 |
 
 ## 仓库/分发制品
 
@@ -16430,6 +16433,17 @@
 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | 集成 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | compact door append change integrates with compaction attachment re-attach policy |
 | Gemini CLI release channels and nightly/preview/stable promotion cadence | 集成 | Gemini CLI | 发布通道与版本推广流程挂载到 Gemini CLI 产品锚点 |
 | 能力项 | 归类为 | Gemini CLI release channels and nightly/preview/stable promotion cadence |  |
+| OpenAI | 提供 | OpenAI GPT-6 Model Series |  |
+| class:ModelService | 归类为 | OpenAI GPT-6 Model Series |  |
+| OpenAI GPT-6 Model Series | 暴露接入面 | OpenAI Responses Compatible Format |  |
+| OpenAI GPT-6 Model Series | 暴露接入面 | OpenAI Chat Completions Compatible Format |  |
+| OpenAI | 提供 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） |  |
+| class:ModelService | 归类为 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） |  |
+| OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | 集成 | OpenAI GPT-5 Model Series |  |
+| OpenAI | 提供 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
+| class:ModelService | 归类为 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
+| OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | 集成 | OpenAI Image Generation Model Service (DALL·E family) |  |
+| REVIEW.md 代码评审指导文件 | 集成 | /code-review 独立子代理评审（未见对话历史） | 2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent |
 
 ## 边界规则
 

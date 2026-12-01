@@ -5606,6 +5606,9 @@
 | entry_2_1_333_held_message_expires_unanswered | 权限边界 | 跨会话 held message 超时未应答过期提示：另一会话待处理消息无人回应时给出通知 | official-public-changelog-entry | 2.1.333 changelog：来自另一会话的 held message 在超时且未被应答时给出过期通知；属跨会话消息审批状态告知边界，不改变 accept/hold/refuse 规则，也不自动投递或拒绝消息。 |
 | entry_2_1_333_compact_door_append_mod_match_break | 能力项 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | official-public-changelog-entry | 2.1.333 changelog：`/compact` 打印内容改为经 door compaction 进入 session.append；此前按 `/compact` 命令输出文本做匹配的 Mod 会被这一变更打破。属 Mod 兼容性边界，不提供新的用户开关，不收录内部命令实现细节。 |
 | cap_gemini_cli_release_channels | 能力项 | Gemini CLI release channels and nightly/preview/stable promotion cadence | official-documentation-capability | Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。 |
+| model_openai_gpt6_series | 模型服务 | OpenAI GPT-6 Model Series | proprietary-cloud-model-service | GPT-6 系列为 OpenAI 新一代云端模型服务家族；官方公告覆盖 GPT-6 Astra、GPT-6.1 Sol 与 GPT-6.2 Astra / Sol 等档位，面向计算机操作、浏览、软件工程、网络安全、科学与专业办公任务；经 OpenAI API、ChatGPT 与云托管渠道提供，模型档位与可用性以官方文档为准。 |
+| model_openai_gpt56_family | 模型服务 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | proprietary-cloud-model-service | GPT-5.6 家族为 GPT-5 系列的后续云端模型档位集合，官方公告列出 Sol（旗舰）、Terra（日常均衡）与 Luna（最高性价比）三档；在每令牌效率、单位成本性能与按需能力上推进，经 OpenAI API 与 ChatGPT 渠道提供，具体档位可用性以官方文档为准。 |
+| model_openai_images_2_6 | 模型服务 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | proprietary-cloud-model-service | Images 2.6 为 OpenAI 托管图像生成模型服务，官方公告称其出图速度较此前提升，并支持更可控的编辑轮次、GIF 动画与 API 控制；API 提供 GPT-Image-2.6 Flare 与 Sunburst 档位，低质量档 Flare 最快约六秒出图；服务覆盖 ChatGPT、Codex 与 API 渠道。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16954,6 +16957,17 @@
 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | 集成 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | compact door append change integrates with compaction attachment re-attach policy |
 | Gemini CLI release channels and nightly/preview/stable promotion cadence | 集成 | Gemini CLI | 发布通道与版本推广流程挂载到 Gemini CLI 产品锚点 |
 | 能力项 | 归类为 | Gemini CLI release channels and nightly/preview/stable promotion cadence |  |
+| OpenAI | 提供 | OpenAI GPT-6 Model Series |  |
+| class:ModelService | 归类为 | OpenAI GPT-6 Model Series |  |
+| OpenAI GPT-6 Model Series | 暴露接入面 | OpenAI Responses Compatible Format |  |
+| OpenAI GPT-6 Model Series | 暴露接入面 | OpenAI Chat Completions Compatible Format |  |
+| OpenAI | 提供 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） |  |
+| class:ModelService | 归类为 | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） |  |
+| OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | 集成 | OpenAI GPT-5 Model Series |  |
+| OpenAI | 提供 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
+| class:ModelService | 归类为 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） |  |
+| OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | 集成 | OpenAI Image Generation Model Service (DALL·E family) |  |
+| REVIEW.md 代码评审指导文件 | 集成 | /code-review 独立子代理评审（未见对话历史） | 2.1.333 changelog: local review follows root REVIEW.md on the repository default branch; REVIEW.md guidance mounted to the /code-review review subagent |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
