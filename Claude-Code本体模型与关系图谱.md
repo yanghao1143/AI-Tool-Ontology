@@ -5810,6 +5810,8 @@
 | doc_mod_api_audio_speak_method | 能力项 | Mods API `$.audio.speak`：Mod 请求语音朗读文本的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.audio.speak` 由 Hook 调用以请求朗读一段文本，触发 `audio.speak` 事件；到达事件可观察或拒绝。公开方法与事件对应关系；语音合成后端与本地/远端处理路径不属本条目。 |
 | doc_mod_api_telemetry_log_method | 能力项 | Mods API `$.telemetry.log`：记录一条遥测记录的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.telemetry` 含 `log` 与 `mark`；`log` 记录一条遥测记录，`mark` 为特性使用打点。遥测记录仅在 Claude Code 或内置 Mod 发起调用时发送；方法本身不采集提示正文。 |
 | doc_mod_api_mcp_call_method | 能力项 | Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.mcp` 提供 `connect`（连接插件 manifest 所列 MCP 服务器）与 `call`；`call` 由 Hook 调用已连接服务器上的某个工具。公开调用边界；MCP 协议内部握手与工具 schema 解析不收录。 |
+| doc_mod_register_on_hook_registration | 能力项 | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | official-public-docs-derived | 官方 Mods reference：Mod 的 hooks 模块（如 hooks/register.js）导出 register(on, options)；register 内部通过 on 传入事件名、可选 matcher 过滤器与 hook 函数完成注册；on 返回的注册对象仅带 .catch(handler) 错误处理器。属公开模块装载契约；不记录内部源码结构或未公开实现。 |
+| doc_mod_register_options_userconfig | 能力项 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | official-public-docs-derived | 官方 Mods reference：register 收到的 options 保存插件清单所声明 userConfig 字段的值，默认值已填入；与既有 pluginConfigs（持久化非敏感用户配置回答）和清单 userConfig 条目互补，记录的是运行时注入给 register 的参数边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17563,6 +17565,11 @@
 | Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | 集成 | Mods API `$.mcp.call`: call a tool on a connected MCP server from a Mod hook | official docs Mods reference; mounted to existing Mods namespace anchor |
 | Mods API `$.audio.play`：Mod 请求播放一段音频的方法 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | official docs Mods reference; method maps to existing audio event leaf |
 | Mods API `$.audio.speak`：Mod 请求语音朗读文本的方法 | 集成 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | official docs Mods reference; method maps to existing audio event leaf |
+| Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Claude Mods 插件深度行为修改机制 | Mod register 入口挂载到 Mods 功能分组 |
+| Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | 集成 | Claude Mods 插件深度行为修改机制 | Mod register options 参数挂载到 Mods 功能分组 |
+| Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | on 返回注册对象；与 register 调用返回的 dispose() 清理方法同属注册生命周期 |
+| Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | 集成 | Mod next.error: .catch handler error record (kind throw/timeout, message text) | on 返回对象的 .catch(handler) 设置错误处理器，与 next.error/next.called 捕获记录配套 |
+| Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | 依赖 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | options.userConfig 的字段定义来源是插件清单 userConfig 声明 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

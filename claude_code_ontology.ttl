@@ -28965,6 +28965,16 @@
     rdfs:comment "官方 Mods 参考页：`$.mcp` 提供 `connect`（连接插件 manifest 所列 MCP 服务器）与 `call`；`call` 由 Hook 调用已连接服务器上的某个工具。公开调用边界；MCP 协议内部握手与工具 schema 解析不收录。" ;
     :licenseStatus "official-public-docs-entry" .
 
+:doc_mod_register_on_hook_registration a :Capability ;
+    rdfs:label "Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器" ;
+    rdfs:comment "官方 Mods reference：Mod 的 hooks 模块（如 hooks/register.js）导出 register(on, options)；register 内部通过 on 传入事件名、可选 matcher 过滤器与 hook 函数完成注册；on 返回的注册对象仅带 .catch(handler) 错误处理器。属公开模块装载契约；不记录内部源码结构或未公开实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_register_options_userconfig a :Capability ;
+    rdfs:label "Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值" ;
+    rdfs:comment "官方 Mods reference：register 收到的 options 保存插件清单所声明 userConfig 字段的值，默认值已填入；与既有 pluginConfigs（持久化非敏感用户配置回答）和清单 userConfig 条目互补，记录的是运行时注入给 register 的参数边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -64208,3 +64218,18 @@
 
 :doc_mod_api_audio_speak_method :integrates_with :doc_mod_event_audio_speak ;
     :relationNote "official docs Mods reference; method maps to existing audio event leaf" .
+
+:doc_mod_register_on_hook_registration :integrates_with :feat_mods ;
+    :relationNote "Mod register 入口挂载到 Mods 功能分组" .
+
+:doc_mod_register_options_userconfig :integrates_with :feat_mods ;
+    :relationNote "Mod register options 参数挂载到 Mods 功能分组" .
+
+:doc_mod_register_on_hook_registration :integrates_with :doc_mod_api_register_dispose ;
+    :relationNote "on 返回注册对象；与 register 调用返回的 dispose() 清理方法同属注册生命周期" .
+
+:doc_mod_register_on_hook_registration :integrates_with :doc_mod_next_error_catch_handler ;
+    :relationNote "on 返回对象的 .catch(handler) 设置错误处理器，与 next.error/next.called 捕获记录配套" .
+
+:doc_mod_register_options_userconfig :depends_on :doc_plugin_manifest_userconfig_channels_env_root_variable ;
+    :relationNote "options.userConfig 的字段定义来源是插件清单 userConfig 声明" .
