@@ -5688,6 +5688,33 @@
 | model_qwen37_plus_hosted | 模型服务 | Qwen3.7-Plus Hosted Cost-Effective Multimodal Model (Model Studio / DashScope, qwen3.7-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.7-Plus 中高性价比多模态模型（调用 ID qwen3.7-plus）：输入文本/图像/视频，输出文本；在文本能力之上升级视觉语言能力，保留编码、工具使用与生产力工作流的完整智能体能力，可感知真实世界场景、读取屏幕并操作 GUI、基于视觉参考生成代码、端到端导航移动应用。支持 Function Calling、结构化输出、联网搜索、前缀续写与上下文缓存；模型微调不支持。快照版本 qwen3.7-plus-2026-05-26 并入本节点不单列叶子。 |
 | model_qwen38_omni_flash_hosted | 模型服务 | Qwen3.8-Omni-Flash Hosted Non-Realtime Omnimodal Model (Model Studio, qwen3.8-omni-flash) | proprietary-cloud-model-service | 百炼托管的 Qwen3.8-Omni-Flash 全模态模型（调用 ID qwen3.8-omni-flash）：面向音视频理解与内容分析，输入文本、图片、音频、视频，输出文本。支持 Function Calling 自定义工具调用、深度思考（默认开启、可调强度）、联网搜索、自动隐式缓存与 Responses Session 缓存；支持空间多通道音频输入（Chat Completions 经 use_multichannel 开启）；上下文长度 1M Token。经 Chat Completions 或 Responses API 非实时调用；与实时变体分开记录。 |
 | model_qwen38_omni_flash_realtime_hosted | 模型服务 | Qwen3.8-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.8-omni-flash-realtime) | proprietary-cloud-model-service | 百炼托管的 Qwen3.8-Omni-Flash-Realtime 实时全模态模型（调用 ID qwen3.8-omni-flash-realtime）：面向实时音视频交互，输入文本、流式音频与视频连续帧，输出文本与音频。支持 Function Calling 自定义工具调用与远程 MCP 工具；WebSocket 接入支持 1/2/4 声道、16 kHz PCM 多通道音频；视频历史经 session.video.input.representation_compact 配置。输入 Token 上限 196,608；音频历史最多 100 轮 / 累计 600 秒，视频历史最多 50 轮 / 累计 240 秒；输出上限 65,536 Token。经 WebSocket、WebRTC 或 AOQ 接入；与非实时 omni-flash 变体分开建模。 |
+| doc_mod_api_agent_namespace | 能力项 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.agent` 命名空间：方法 register、spawn、call、list、limits；call 与 limits 需 Claude Code v2.1.326+。仅记录公开方法分组与版本边界。 |
+| doc_mod_api_tool_namespace | 能力项 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.tool` 命名空间：方法 register、call、check、list，供 Mod 声明自有工具或与既有工具检查结果交互。仅记录公开方法分组。 |
+| doc_mod_api_model_namespace | 能力项 | Mods API `$.model`：模型请求命名空间（complete/fork/classify） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.model` 命名空间：complete（独立提示请求）、fork（沿会话重复并追加提示）、classify。仅记录公开方法分组。 |
+| doc_mod_api_prompt_namespace | 能力项 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.prompt` 命名空间：submit、read、fill、suggest、compose；submit({text}) 以 Mod 为发送方让模型读取文本。仅记录公开方法分组。 |
+| doc_mod_api_command_namespace | 能力项 | Mods API `$.command`：命令注册与执行命名空间（register/run/list） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.command` 命名空间：register、run、list；与既有 `$.command.register` 叶子同属该分组。仅记录公开方法分组。 |
+| doc_mod_api_ui_namespace | 能力项 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official-public-docs-entry | 官方 Mods reference 方法表中的 `$.ui` 命名空间：面板、布局、反馈与输入交互方法；view 需 v2.1.300+，place 需 v2.1.314+。仅记录公开方法分组与版本边界。 |
+| doc_mod_api_agent_register | 能力项 | Mods API `$.agent.register`：注册一个供 Claude 选用的子代理类型方法 | official-public-docs-entry | 向插件侧登记子代理定义，挂接 `$.agent` 命名空间；具体签名以官方类型定义为准。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_agent_spawn | 能力项 | Mods API `$.agent.spawn`：启动或恢复一个子代理/队友方法；`agent.spawn` 钩子事件对应模型选择与拒绝边界 | official-public-docs-entry | 启动子代理或代理团队队友；恢复运行时 e.resume 携带 agentId；可经 next 选择启动模型或以 deny 拒绝；与既有 agent.spawn 钩子事件互补记录 API 方法侧。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_agent_call | 能力项 | Mods API `$.agent.call`：调用子代理方法（需 Claude Code v2.1.326+） | official-public-docs-entry | 在 Mod 钩子里直接调用本会话子代理；版本边界 v2.1.326+；仅记录公开调用入口。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_agent_limits | 能力项 | Mods API `$.agent.limits`：读取子代理/队友限制方法（需 Claude Code v2.1.326+） | official-public-docs-entry | 暴露代理运行限制配置；版本边界 v2.1.326+；不收录内部配额算法。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_tool_register | 能力项 | Mods API `$.tool.register`：Mod 注册自有工具方法 | official-public-docs-entry | 向工具列表登记一个插件工具；挂接 `$.tool` 命名空间；工具描述与只读标志以既有 tool.describe/check 事件为准。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_tool_call | 能力项 | Mods API `$.tool.call`：从 Mod 钩子调用一个已注册/既有工具方法 | official-public-docs-entry | 在钩子上下文触发工具调用；挂接 `$.tool` 命名空间；不绕过权限模式与组织 ceiling 规则。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_tool_check | 能力项 | Mods API `$.tool.check`：读取工具调用允许/询问/拒绝判定结果方法 | official-public-docs-entry | 对应 tool.check 钩子决策（allow/ask/deny 与 reason）；挂接 `$.tool` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_tool_list | 能力项 | Mods API `$.tool.list`：列出当前会话可用工具方法 | official-public-docs-entry | 返回工具清单；挂接 `$.tool` 命名空间；与 tool.offer 事件的隐藏/可见性区分记录。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_model_classify | 能力项 | Mods API `$.model.classify`：对模型输出/内容做分类判定方法 | official-public-docs-entry | 挂接 `$.model` 命名空间；与 complete、fork 并列；分类用途与输入边界以官方类型定义为准，不推断内部模型。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_prompt_read | 能力项 | Mods API `$.prompt.read`：读取提示文本方法 | official-public-docs-entry | 读取当前提示相关文本；挂接 `$.prompt` 命名空间；read 与 submit/fill/suggest/compose 并列。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_prompt_fill | 能力项 | Mods API `$.prompt.fill`：填充提示输入方法 | official-public-docs-entry | 向提示输入框填充文本；挂接 `$.prompt` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_prompt_suggest | 能力项 | Mods API `$.prompt.suggest`：提供提示自动补全建议方法 | official-public-docs-entry | 对应提示自动完成建议；挂接 `$.prompt` 命名空间；仅记录公开方法入口。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_prompt_compose | 能力项 | Mods API `$.prompt.compose`：组合提示文本方法 | official-public-docs-entry | 拼装提示内容；挂接 `$.prompt` 命名空间；不收录内部模板。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_command_run | 能力项 | Mods API `$.command.run`：运行已注册命令方法 | official-public-docs-entry | 触发既有注册命令；挂接 `$.command` 命名空间；与 command.run 钩子事件（命令即将运行）区分记录 API 调用侧。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_command_list | 能力项 | Mods API `$.command.list`：列出已注册命令方法 | official-public-docs-entry | 返回命令清单；挂接 `$.command` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_focus | 能力项 | Mods API `$.ui.focus`：将焦点移到指定界面控件/面板方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；界面焦点控制公开入口。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_scroll | 能力项 | Mods API `$.ui.scroll`：滚动指定界面区域方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；列表/视图滚动公开入口。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_panes | 能力项 | Mods API `$.ui.panes`：读取/管理当前面板集合方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；与 open/close/place 面板方法并列。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_notice | 能力项 | Mods API `$.ui.notice`：显示界面通知条目方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间；与 toast、notify、status、log 反馈方法区分。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_copy | 能力项 | Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
+| doc_mod_api_ui_selection | 能力项 | Mods API `$.ui.selection`：读取当前界面选中文本方法 | official-public-docs-entry | 挂接 `$.ui` 命名空间。 来源：官方 Mods reference 方法表；不收录内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17216,6 +17243,34 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.8-omni-flash-realtime) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
 | Qwen3.8-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.8-omni-flash-realtime) | 集成 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 归入 Qwen Omni 全模态模型家族的实时变体。 |
 | Qwen3.8-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.8-omni-flash-realtime) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 实时模型经 WebSocket 实时接入面收发流式音频与视频帧；与 Qwen-Audio 语音对话家族条目并列，模态边界按官方文档区分。 |
+| Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.model`：模型请求命名空间（complete/fork/classify） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.command`：命令注册与执行命名空间（register/run/list） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mods API `$.agent.register`：注册一个供 Claude 选用的子代理类型方法 | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.agent.spawn`：启动或恢复一个子代理/队友方法；`agent.spawn` 钩子事件对应模型选择与拒绝边界 | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.agent.call`：调用子代理方法（需 Claude Code v2.1.326+） | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.agent.limits`：读取子代理/队友限制方法（需 Claude Code v2.1.326+） | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.tool.register`：Mod 注册自有工具方法 | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.tool.call`：从 Mod 钩子调用一个已注册/既有工具方法 | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.tool.check`：读取工具调用允许/询问/拒绝判定结果方法 | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.tool.list`：列出当前会话可用工具方法 | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.model.classify`：对模型输出/内容做分类判定方法 | 集成 | Mods API `$.model`：模型请求命名空间（complete/fork/classify） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.prompt.read`：读取提示文本方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.prompt.fill`：填充提示输入方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.prompt.suggest`：提供提示自动补全建议方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.prompt.compose`：组合提示文本方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.command.run`：运行已注册命令方法 | 集成 | Mods API `$.command`：命令注册与执行命名空间（register/run/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.command.list`：列出已注册命令方法 | 集成 | Mods API `$.command`：命令注册与执行命名空间（register/run/list） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.focus`：将焦点移到指定界面控件/面板方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.scroll`：滚动指定界面区域方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.panes`：读取/管理当前面板集合方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.notice`：显示界面通知条目方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.copy`：复制选中文本到剪贴板方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.ui.selection`：读取当前界面选中文本方法 | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs reference; leaf mounted to existing namespace anchor |
+| Mods API `$.agent.spawn`：启动或恢复一个子代理/队友方法；`agent.spawn` 钩子事件对应模型选择与拒绝边界 | 集成 | `agent.spawn` 队友派生：跨插件钩子事件的统一代理 ID，`$.agent.list()` 含 idle/waiting 状态 | agent.spawn API method paired with existing spawn/teammate event anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
