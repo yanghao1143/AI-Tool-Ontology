@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5742** 个实例、**11701** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5745** 个实例、**11706** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2844,6 +2844,8 @@
 | doc_mod_next_error_catch_handler | Mod next.error: .catch handler error record (kind throw/timeout, message text) | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.error carries the caught failure; kind is `throw` or `timeout`, and message is the error's text. Boundary: a catch-only field on the middleware chain; unavailable in the regular next(e) handler, and not a model, telemetry metric or process resource. |
 | doc_mod_next_called_catch_handler | Mod next.called: .catch handler flag recording whether the hook had called next | official-public-docs-derived | Official Mods reference: inside a Mod hook's .catch(handler), next.called is true when the hook had called next before the failure. Boundary: a catch-only flag on the middleware chain; unavailable in the regular next(e) handler, and not an event, model or metric node. |
 | cap_antigravity_automation | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | official-documentation-capability | /automation 在后台按计划运行代理提示词（每日摘要、每周 PR 检查、夜间测试报告等）；每次运行开启全新代理会话，不携带前次运行记忆。编排流程由代理问答引导：选择频率（每小时/每日/每周/自定义 cron）、日期时间并以 IANA 时区钉住 CRON_TZ，将任务改写为自包含提示词，把自动化保存到 ~/.gemini/config/sidecars/<automation-id>/sidecar.json；新建自动化默认处于 Paused，可在 Automations 标签页审查权限后启用并立即 Run Now。自动化默认运行 Flash，创建或编辑时可选 Flash Lite、Flash 或 Pro。/automation 面向无需打开会话即可持续运行的无人值守任务；/schedule 用于当前会话内计时唤醒或轮询。 |
+| cap_openai_agents_api_subagents | Agents API · 多代理并行子代理编排（multi-agent） | official-public-documentation | multi-agent 配置（enabled、max_concurrent_subagents）将复杂任务拆为独立片段并并行委派给子代理；每个子代理维护自身上下文以保持专注，主代理负责协调并汇总结果，开发者无需自建子代理编排。该能力面向研究、分析与编码等可并行拆分的任务。 |
+| cap_openai_agents_api_hosted_sandbox | Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱） | official-public-documentation | Agents API 提供三类代理运行环境：OpenAI 托管沙箱复用 Codex 与 ChatGPT 同源沙箱基础设施，由 OpenAI 供给并管理，代理在其中运行代码、处理文件并产出制品，可按需配置文件、软件包、技能与插件；也可选部署在客户自有 VPC / 自有基础设施，或经生态合作方沙箱运行。合作方集成覆盖 Blaxel、Cloudflare、Daytona、DigitalOcean、E2B、Modal、Oracle、Runloop、Vercel 等。 |
 
 ## 安全与许可边界
 
@@ -16964,6 +16966,11 @@
 | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | 集成 | Google Antigravity (App / CLI / IDE / SDK) | 技能目录发现作用域随 Antigravity App / CLI / IDE 产品运行。 |
 | Antigravity 会话管理与 Conversation Management API（创建/列出/检查/重命名/固定/收藏/归档/标签/分组/删除本地会话） | 集成 | Antigravity CLI (`agy` TUI terminal client) | 会话管理 API 与本地会话记录在 Antigravity CLI 表面按工作目录作用域运行。 |
 | Antigravity CLI (`agy` TUI terminal client) | 经由协议连通 | Agent Client Protocol (ACP, JSON-RPC over stdio) | agy acp 子命令以 JSON-RPC over stdio 启动 ACP 服务，供 Zed、JetBrains、Android Studio、Xcode 等编辑器在自身聊天面板运行代理。 |
+| OpenAI | 提供 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） |  |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API · 多代理并行子代理编排（multi-agent） |  |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱） |  |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 经由协议连通 | Model Context Protocol (MCP) |  |
+| OpenAI Agents SDK | 暴露接入面 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） |  |
 
 ## 边界规则
 

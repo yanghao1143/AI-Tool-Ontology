@@ -38392,7 +38392,8 @@ cc:vendor_openai a cc:Vendor ;
         "OpenAI 提供文本转语音模型服务",
         "OpenAI 提供语音转文本模型服务",
         "嵌入模型服务" ;
-    cc:rel_offers cc:api_openai_assistants,
+    cc:rel_offers cc:api_openai_agents_api,
+        cc:api_openai_assistants,
         cc:api_openai_audio,
         cc:api_openai_batch,
         cc:api_openai_billing_usage,
@@ -39513,6 +39514,24 @@ cc:cap_openai_agents_agent_definition a cc:Capability ;
     cc:rel_integrates_with cc:cap_openai_agents_model_settings ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/agents/" .
+
+cc:cap_openai_agents_api_hosted_sandbox a cc:Capability ;
+    rdfs:label "Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱）" ;
+    rdfs:comment "Agents API 提供三类代理运行环境：OpenAI 托管沙箱复用 Codex 与 ChatGPT 同源沙箱基础设施，由 OpenAI 供给并管理，代理在其中运行代码、处理文件并产出制品，可按需配置文件、软件包、技能与插件；也可选部署在客户自有 VPC / 自有基础设施，或经生态合作方沙箱运行。合作方集成覆盖 Blaxel、Cloudflare、Daytona、DigitalOcean、E2B、Modal、Oracle、Runloop、Vercel 等。" ;
+    cc:attribute_belongs_to "OpenAI Agents API" ;
+    cc:attribute_object "environment" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://openai.com/index/introducing-the-agents-api/" .
+
+cc:cap_openai_agents_api_subagents a cc:Capability ;
+    rdfs:label "Agents API · 多代理并行子代理编排（multi-agent）" ;
+    rdfs:comment "multi-agent 配置（enabled、max_concurrent_subagents）将复杂任务拆为独立片段并并行委派给子代理；每个子代理维护自身上下文以保持专注，主代理负责协调并汇总结果，开发者无需自建子代理编排。该能力面向研究、分析与编码等可并行拆分的任务。" ;
+    cc:attribute_belongs_to "OpenAI Agents API" ;
+    cc:attribute_object "multi_agent" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:source "https://openai.com/index/introducing-the-agents-api/" .
 
 cc:cap_openai_agents_as_tools a cc:Capability ;
     rdfs:label "Agents SDK · Agents as Tools（代理作为可调用工具）" ;
@@ -50160,6 +50179,22 @@ cc:api_model_studio_managed_agents a cc:APISurface ;
     cc:rel_integrates_with cc:client_sdk_dashscope_python ;
     cc:source "https://help.aliyun.com/en/model-studio/managed-agents-quickstart" .
 
+cc:api_openai_agents_api a cc:APISurface ;
+    rdfs:label "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）" ;
+    rdfs:comment "官方 Agents API（public beta）：以单次 API 调用创建生产可用代理，传入任务、模型、工具与环境；OpenAI 托管并维护支撑 Codex 的 harness（上下文管理、高效工具使用、子代理协调）。开发者可选代理计算环境：OpenAI 托管沙箱、自有基础设施或沙箱合作方；会话可跨长时间运行，上下文接近上限时自动压缩；支持工具检索、程序化并行工具调用、MCP、自定义函数与内置工具（如网页搜索），并可将复杂任务并行分派给子代理。公测期间按代理使用的 token 与工具计费，不另收 API 附加费。" ;
+    cc:attribute_belongs_to "OpenAI Agents API" ;
+    cc:attribute_harness "Codex harness, open-source public codebase" ;
+    cc:attribute_region "international" ;
+    cc:attribute_release_stage "public-beta" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_connects_via "" ;
+    cc:note_exposes "" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_exposes cc:cap_openai_agents_api_hosted_sandbox,
+        cc:cap_openai_agents_api_subagents ;
+    cc:source "https://github.com/openai/codex",
+        "https://openai.com/index/introducing-the-agents-api/" .
+
 cc:api_openai_assistants a cc:APISurface ;
     rdfs:label "OpenAI Assistants API (v2)" ;
     rdfs:comment "Assistants API 在应用内构建 AI 助手；官方 Help Center 记录其 v2 特性、限额、价格及向 Responses API 迁移事项。" ;
@@ -55787,6 +55822,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "SDK 暴露实时代理能力",
         "SDK 暴露流式中间输出",
         "SDK 暴露语音管线" ;
+    cc:note_exposes_surface "" ;
     cc:note_integrates_with "",
         "Runner 可使用 previousResponseId 续接响应链。",
         "Runner 可挂接 conversationId 服务端对话状态。",
@@ -55842,6 +55878,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_file_search,
         cc:tool_openai_tool_search,
         cc:tool_openai_web_search ;
+    cc:rel_exposes_surface cc:api_openai_agents_api ;
     cc:rel_integrates_with cc:sdk_openai_guardrails_python,
         cc:sdk_openai_guardrails_typescript,
         cc:session_openai_conversation_id,
@@ -58673,6 +58710,15 @@ cc:session_checkpoint a cc:Session ;
     cc:rel_integrates_with cc:checkpoint_midturn_message_no_snapshot,
         cc:entry_2_1_332_vscode_held_up_key_unsent_message_history .
 
+cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
+    rdfs:label "SessionStore external transcript adapter interface" ;
+    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
+    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
+    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
+    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
+
 cc:APISurface a owl:Class ;
     rdfs:label "接入面" ;
     cc:rel_instance_of cc:api_adk_rest_server,
@@ -58683,6 +58729,7 @@ cc:APISurface a owl:Class ;
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_managed_agents,
         cc:api_model_studio_openai_responses,
+        cc:api_openai_agents_api,
         cc:api_openai_assistants,
         cc:api_openai_audio,
         cc:api_openai_batch,
@@ -58709,15 +58756,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
-
-cc:doc_sdk_sessionstore_external_adapter a cc:AgentSDK ;
-    rdfs:label "SessionStore external transcript adapter interface" ;
-    rdfs:comment "Official Agent SDK session-storage reference: SessionStore mirrors JSONL transcripts to an external object store, key-value store, or database so a session from one host can be resumed on another matching the original working directory. This records the adapter interface and durability/multi-host use case, not a hosted database or a persistence guarantee provided by the SDK alone." ;
-    cc:attribute_methods "['append', 'load', 'listSessions', 'listSessionSummaries', 'delete', 'listSubkeys']" ;
-    cc:attribute_provenance_timestamp "2026-11-28T12:08:51Z" ;
-    cc:attribute_topic "Agent SDK SessionStore external transcript adapter" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -62617,6 +62655,8 @@ cc:Capability a owl:Class ;
         cc:cap_nonstreaming_timeout_retries,
         cc:cap_openai_agent_cloning,
         cc:cap_openai_agents_agent_definition,
+        cc:cap_openai_agents_api_hosted_sandbox,
+        cc:cap_openai_agents_api_subagents,
         cc:cap_openai_agents_as_tools,
         cc:cap_openai_agents_configuration,
         cc:cap_openai_agents_error_handlers,

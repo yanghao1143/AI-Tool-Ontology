@@ -82833,6 +82833,56 @@
           "delete"
         ]
       }
+    },
+    {
+      "id": "api_openai_agents_api",
+      "class": "APISurface",
+      "label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "license_status": "proprietary-cloud-api-surface",
+      "permissions": "接入面与计费说明来自官方公开公告；不记录未发布模型代号、私有推理常量、密钥常量或被平台匿名拦截的参考页内容。",
+      "summary": "官方 Agents API（public beta）：以单次 API 调用创建生产可用代理，传入任务、模型、工具与环境；OpenAI 托管并维护支撑 Codex 的 harness（上下文管理、高效工具使用、子代理协调）。开发者可选代理计算环境：OpenAI 托管沙箱、自有基础设施或沙箱合作方；会话可跨长时间运行，上下文接近上限时自动压缩；支持工具检索、程序化并行工具调用、MCP、自定义函数与内置工具（如网页搜索），并可将复杂任务并行分派给子代理。公测期间按代理使用的 token 与工具计费，不另收 API 附加费。",
+      "sources": [
+        "https://openai.com/index/introducing-the-agents-api/",
+        "https://github.com/openai/codex"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents API",
+        "release_stage": "public-beta",
+        "harness": "Codex harness, open-source public codebase"
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_subagents",
+      "class": "Capability",
+      "label": "Agents API · 多代理并行子代理编排（multi-agent）",
+      "license_status": "official-public-documentation",
+      "permissions": "编排配置项以官方 Agents API 公告与公开代码示例为准；本节点不记录私有编排策略或未公开调度参数。",
+      "summary": "multi-agent 配置（enabled、max_concurrent_subagents）将复杂任务拆为独立片段并并行委派给子代理；每个子代理维护自身上下文以保持专注，主代理负责协调并汇总结果，开发者无需自建子代理编排。该能力面向研究、分析与编码等可并行拆分的任务。",
+      "sources": [
+        "https://openai.com/index/introducing-the-agents-api/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents API",
+        "object": "multi_agent"
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_hosted_sandbox",
+      "class": "Capability",
+      "label": "Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱）",
+      "license_status": "official-public-documentation",
+      "permissions": "环境类型与合作方名单来自官方公开公告；沙箱内部权限、文件与密钥策略以平台正式文档为准，本节点不扩展未披露的隔离实现细节。",
+      "summary": "Agents API 提供三类代理运行环境：OpenAI 托管沙箱复用 Codex 与 ChatGPT 同源沙箱基础设施，由 OpenAI 供给并管理，代理在其中运行代码、处理文件并产出制品，可按需配置文件、软件包、技能与插件；也可选部署在客户自有 VPC / 自有基础设施，或经生态合作方沙箱运行。合作方集成覆盖 Blaxel、Cloudflare、Daytona、DigitalOcean、E2B、Modal、Oracle、Runloop、Vercel 等。",
+      "sources": [
+        "https://openai.com/index/introducing-the-agents-api/"
+      ],
+      "attributes": {
+        "region": "international",
+        "belongs_to": "OpenAI Agents API",
+        "object": "environment"
+      }
     }
   ],
   "relations": [
@@ -188156,6 +188206,51 @@
       "target_id": "protocol_acp",
       "target_label": "Agent Client Protocol (ACP, JSON-RPC over stdio)",
       "channel_or_note": "agy acp 子命令以 JSON-RPC over stdio 启动 ACP 服务，供 Zed、JetBrains、Android Studio、Xcode 等编辑器在自身聊天面板运行代理。"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_agents_api",
+      "target_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_subagents",
+      "target_label": "Agents API · 多代理并行子代理编排（multi-agent）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_hosted_sandbox",
+      "target_label": "Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_openai_agents_api",
+      "target_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [
