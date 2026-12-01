@@ -6418,6 +6418,17 @@ cc:doc_mod_api_settings_read a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
+cc:doc_mod_api_state_get a cc:Capability ;
+    rdfs:label "Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.state.get" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "docs-plugins-mods-interface" ;
+    cc:rel_integrates_with cc:doc_mod_api_state_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
+
 cc:doc_mod_api_store_compare_set a cc:Capability ;
     rdfs:label "Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion）" ;
     rdfs:comment "2.1.333 changelog：插件私有键值存储 $.store 支持版本化 CAS：先带版本读键，再以 ifVersion 条件 set 或 delete；只在版本未变时生效。公开存储一致性原语。" ;
@@ -6429,6 +6440,17 @@ cc:doc_mod_api_store_compare_set a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_store_namespace ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_store_get a cc:Capability ;
+    rdfs:label "Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.store.get" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "docs-plugins-mods-interface" ;
+    cc:rel_integrates_with cc:doc_mod_api_store_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
 
 cc:doc_mod_api_ui_ask a cc:Capability ;
     rdfs:label "Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算" ;
@@ -38228,6 +38250,16 @@ cc:cap_antigravity_remote_agent a cc:Capability ;
     cc:source "https://antigravity.google/blog/remote-control-for-antigravity",
         "https://antigravity.google/docs/changelog/" .
 
+cc:cap_antigravity_shared_harness a cc:Capability ;
+    rdfs:label "Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出" ;
+    rdfs:comment "CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。" ;
+    cc:attribute_features "['shared-settings-sync', 'conversation-export', 'same-agent-engine']" ;
+    cc:attribute_framework "Antigravity" ;
+    cc:attribute_shared_core "agent-harness" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://antigravity.google/docs/cli/overview",
+        "https://raw.githubusercontent.com/google-antigravity/antigravity-cli/main/README.md" .
+
 cc:cap_antigravity_ssh_host a cc:Capability ;
     rdfs:label "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）" ;
     rdfs:comment "Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。" ;
@@ -40537,6 +40569,17 @@ cc:doc_mod_api_session_messages_by_id a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_state_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘" ;
+    rdfs:comment "官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。" ;
+    cc:attribute_concept "mod_api_namespace" ;
+    cc:attribute_namespace "$.state" ;
+    cc:attribute_origin "docs-plugins-mods-interface" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "docs-plugins-mods-interface" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/interface" .
 
 cc:doc_mod_api_ui_render a cc:Capability ;
     rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
@@ -46426,7 +46469,8 @@ cc:product_antigravity a cc:Product ;
         "Antigravity 产品暴露 `/teamwork` 多代理协作工作流能力。",
         "Antigravity 产品暴露 `/voice` 语音听写输入能力。",
         "Antigravity 产品暴露自定义代理配置能力。",
-        "Antigravity 产品暴露远程代理会话与审批模式能力。" ;
+        "Antigravity 产品暴露远程代理会话与审批模式能力。",
+        "official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0" ;
     cc:note_exposes_surface "Antigravity 产品提供 CLI TUI 表面。",
         "Antigravity 产品提供桌面 App 表面。",
         "Antigravity 产品提供独立 IDE 表面。" ;
@@ -46435,6 +46479,7 @@ cc:product_antigravity a cc:Product ;
     cc:rel_exposes cc:cap_antigravity_boost,
         cc:cap_antigravity_knowledge_work,
         cc:cap_antigravity_remote_agent,
+        cc:cap_antigravity_shared_harness,
         cc:cap_antigravity_ssh_host,
         cc:cap_antigravity_swarm,
         cc:cap_antigravity_teamwork,
@@ -49706,17 +49751,6 @@ cc:doc_mod_api_register_dispose a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
-cc:doc_mod_api_store_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.store`: plugin-private JSON key-value store kept between sessions" ;
-    rdfs:comment "Official Mods API documentation: $.store is a JSON key-value store belonging to the plugin itself, kept between sessions. Records the documented namespace and persistence boundary only; stored keys, values and internal serialization are not part of this entry." ;
-    cc:attribute_namespace "$.store" ;
-    cc:attribute_persistence "kept between sessions" ;
-    cc:attribute_type "plugin-private JSON key-value store" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_dialog_hold_toasts a cc:Capability ;
     rdfs:label "Mod dialog holdToasts delays notifications while decision pane shows" ;
     rdfs:comment "$.ui.open 对对话框传 holdToasts:true 时，toast 在用户决策期间不显示；终端中保持条件为该 pane 正在显示，等待结束后再展示。" ;
@@ -52678,6 +52712,17 @@ cc:doc_mod_api_model_complete_fork a cc:Capability ;
     cc:attribute_credentials "session credentials; billed to plan/API key/cloud provider" ;
     cc:attribute_fork_context "conversation so far, session system prompt, project context; tools not callable" ;
     cc:attribute_methods "['$.model.complete', '$.model.fork']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
+cc:doc_mod_api_store_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.store`: plugin-private JSON key-value store kept between sessions" ;
+    rdfs:comment "Official Mods API documentation: $.store is a JSON key-value store belonging to the plugin itself, kept between sessions. Records the documented namespace and persistence boundary only; stored keys, values and internal serialization are not part of this entry." ;
+    cc:attribute_namespace "$.store" ;
+    cc:attribute_persistence "kept between sessions" ;
+    cc:attribute_type "plugin-private JSON key-value store" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
@@ -60898,6 +60943,7 @@ cc:Capability a owl:Class ;
         cc:cap_antigravity_boost,
         cc:cap_antigravity_knowledge_work,
         cc:cap_antigravity_remote_agent,
+        cc:cap_antigravity_shared_harness,
         cc:cap_antigravity_ssh_host,
         cc:cap_antigravity_swarm,
         cc:cap_antigravity_teamwork,
@@ -61324,7 +61370,10 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_session_redact,
         cc:doc_mod_api_session_wait_until,
         cc:doc_mod_api_settings_read,
+        cc:doc_mod_api_state_get,
+        cc:doc_mod_api_state_namespace,
         cc:doc_mod_api_store_compare_set,
+        cc:doc_mod_api_store_get,
         cc:doc_mod_api_store_namespace,
         cc:doc_mod_api_ui_ask,
         cc:doc_mod_api_ui_blit,

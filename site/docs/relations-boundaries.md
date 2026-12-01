@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5616** 个实例、**11455** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5617** 个实例、**11456** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2755,6 +2755,7 @@
 | doc_mod_api_state_namespace | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。 |
 | doc_mod_api_state_get | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | official-public-docs-entry | 官方 Mods 界面参考页：`$.state.get` 读取由 atom（名称与默认值）声明的状态值；模块辅助封装的 read/update 内部调用 `$.state.get` 与 `$.state.set`。公开读取原语；默认值、atom 声明清单与内部订阅机制不属本条目。 |
 | doc_mod_api_store_get | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | official-public-docs-entry | 官方 Mods 界面参考页：`$.store.get(key)` 读取插件私有持久 JSON 键值存储中的键；键不存在时解析为 undefined。存储位于插件自身 `~/.claude/plugins/store/` JSON 文件；公开读取方法与未定义边界，不收录序列化格式与磁盘布局细节。 |
+| cap_antigravity_shared_harness | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official-documentation-capability | CLI（TUI 终端界面）与 Antigravity 2.0 桌面编辑器运行同一共享核心代理引擎：多步推理、多文件编辑、工具调用与代码理解等改进同时作用于两侧；偏好、权限与安全配置在两界面之间自动双向同步；活动会话可在平台间导出接续，终端会话复杂度上升后可导出到 2.0 进行可视化编排。CLI 面向键盘效率、低开销与 SSH/无头会话，2.0 面向本地工作区与重型编排。 |
 
 ## 安全与许可边界
 
@@ -16594,6 +16595,7 @@
 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | 集成 | Claude Mods 插件深度行为修改机制 | docs-plugins-mods-interface |
 | Mods API `$.state.get`：按 atom 名称读取会话期反应式状态值 | 集成 | Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘 | docs-plugins-mods-interface |
 | Mods API `$.store.get`：按键读取插件私有持久 JSON 键值，缺键解析为 undefined | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | docs-plugins-mods-interface |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出 | official Antigravity CLI docs: shared agent harness, settings sync and conversation export across CLI and Antigravity 2.0 |
 
 ## 边界规则
 
