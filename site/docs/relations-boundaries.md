@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5562** 个实例、**11341** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5563** 个实例、**11343** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2720,6 +2720,7 @@
 | entry_2_1_333_mod_session_authorize_saved_signin_refresh | Mod `$.session.authorize()`：已保存的 claude.ai 登录句柄在登录刷新后继续有效 | official-public-changelog-entry | 2.1.333 changelog：改进 Mod 的 $.session.authorize()；一个已保存的 claude.ai 登录句柄在登录信息刷新后仍保持可用。属认证句柄续期边界，条目不收录凭证值、令牌常量或内部会话后端结构。 |
 | entry_2_1_333_mod_ui_offer_decline_closed_issue | Mod `$.ui.offer`：可一并拒绝“你的问题已关闭”通知 | official-public-changelog-entry | 2.1.333 changelog：ui.offer 改进后 Mod 除接受外也可拒绝 issue-closed 通知；属 Mod 通知表面的交互选项边界。 |
 | entry_2_1_333_compact_door_append_mod_match_break | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | official-public-changelog-entry | 2.1.333 changelog：`/compact` 打印内容改为经 door compaction 进入 session.append；此前按 `/compact` 命令输出文本做匹配的 Mod 会被这一变更打破。属 Mod 兼容性边界，不提供新的用户开关，不收录内部命令实现细节。 |
+| cap_gemini_cli_release_channels | Gemini CLI release channels and nightly/preview/stable promotion cadence | official-documentation-capability | Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。 |
 
 ## 安全与许可边界
 
@@ -16427,6 +16428,8 @@
 | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | 受边界约束 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official changelog 2.1.333; phase10 round322 |
 | 跨会话 held message 超时未应答过期提示：另一会话待处理消息无人回应时给出通知 | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | cross-session held-message expiry notice constrained by inbound accept/hold/refuse controls |
 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | 集成 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | compact door append change integrates with compaction attachment re-attach policy |
+| Gemini CLI release channels and nightly/preview/stable promotion cadence | 集成 | Gemini CLI | 发布通道与版本推广流程挂载到 Gemini CLI 产品锚点 |
+| 能力项 | 归类为 | Gemini CLI release channels and nightly/preview/stable promotion cadence |  |
 
 ## 边界规则
 

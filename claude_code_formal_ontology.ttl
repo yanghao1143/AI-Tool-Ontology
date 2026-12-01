@@ -597,6 +597,19 @@ cc:cap_fork_subagent_permission_mode_inherited a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:cap_gemini_cli_release_channels a cc:Capability ;
+    rdfs:label "Gemini CLI release channels and nightly/preview/stable promotion cadence" ;
+    rdfs:comment "Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。" ;
+    cc:attribute_distribution "npm" ;
+    cc:attribute_region "international" ;
+    cc:attribute_release_channels "['nightly', 'preview', 'stable']" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "发布通道与版本推广流程挂载到 Gemini CLI 产品锚点" ;
+    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/",
+        "https://google-gemini.github.io/gemini-cli/docs/releases.html" .
+
 cc:cap_gemini_headless a cc:Capability ;
     rdfs:label "Gemini CLI headless / scripting mode" ;
     rdfs:comment "Gemini CLI headless 模式，供脚本化与自动化工作流以非交互方式调用代理。" ;
@@ -33046,6 +33059,7 @@ cc:repo_adk_go a cc:RepositoryArtifact ;
     cc:rel_documented_by cc:agent_google_adk ;
     cc:rel_implements cc:sdk_impl_adk_go ;
     cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-go",
         "https://google.github.io/adk-docs/" .
 
 cc:repo_adk_java a cc:RepositoryArtifact ;
@@ -33057,6 +33071,7 @@ cc:repo_adk_java a cc:RepositoryArtifact ;
     cc:rel_documented_by cc:agent_google_adk ;
     cc:rel_implements cc:sdk_impl_adk_java ;
     cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-java",
         "https://google.github.io/adk-docs/" .
 
 cc:repo_adk_js a cc:RepositoryArtifact ;
@@ -33068,6 +33083,7 @@ cc:repo_adk_js a cc:RepositoryArtifact ;
     cc:rel_documented_by cc:agent_google_adk ;
     cc:rel_implements cc:sdk_impl_adk_typescript ;
     cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-js",
         "https://google.github.io/adk-docs/" .
 
 cc:repo_adk_kotlin a cc:RepositoryArtifact ;
@@ -55378,57 +55394,6 @@ cc:mcp_managed_config a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
-cc:product_gemini_cli a cc:CodingAgent ;
-    rdfs:label "Gemini CLI" ;
-    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
-    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
-    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
-    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
-    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
-    cc:note_bundles "CLI bundles built-in memory tool",
-        "CLI bundles built-in read file tool",
-        "CLI bundles built-in shell tool",
-        "CLI bundles built-in web fetch tool",
-        "CLI bundles built-in web search tool",
-        "CLI bundles built-in write file tool",
-        "CLI 产品对应官方公开仓库源码与文档构件。",
-        "CLI 内置 read_many_files 多文件读取工具。",
-        "CLI 发布包捆绑 @google/gemini-cli npm 分发包" ;
-    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
-        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
-    cc:note_exposes "CLI 提供 token 缓存成本优化能力。",
-        "Gemini CLI Core exposes the Tools API contract for registered tools.",
-        "Gemini CLI exposes the documented Google authentication entry methods." ;
-    cc:note_exposes_surface "CLI runs in Cloud Shell surface",
-        "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
-    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
-        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
-    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
-    cc:rel_bundles cc:npm_gemini_cli,
-        cc:repo_gemini_cli_github,
-        cc:tool_gemini_memory,
-        cc:tool_gemini_read_file,
-        cc:tool_gemini_read_many_files,
-        cc:tool_gemini_shell,
-        cc:tool_gemini_web_fetch,
-        cc:tool_gemini_web_search,
-        cc:tool_gemini_write_file ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:protocol_acp ;
-    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
-        cc:cap_gemini_token_caching,
-        cc:tool_gemini_cli_tools_api ;
-    cc:rel_exposes_surface cc:surface_cloud_shell,
-        cc:surface_gemini_ide_companion ;
-    cc:rel_integrates_with cc:ci_gemini_cli_action,
-        cc:surface_gemini_code_assist ;
-    cc:rel_serves_backend_for cc:model_gemini_series ;
-    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:sa_agent_definition a cc:Capability ;
     rdfs:label "子代理定义（prompt/frontmatter 字段集）" ;
     rdfs:comment "文件或 --agents JSON 定义子代理；字段 prompt/description/tools/disallowedTools/model/permissionMode/mcpServers/hooks/maxTurns/memory/isolation 等" ;
@@ -55532,6 +55497,57 @@ cc:plugin_mod_hooks_module a cc:Capability ;
     cc:rel_integrates_with cc:feat_you_should_know,
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
+
+cc:product_gemini_cli a cc:CodingAgent ;
+    rdfs:label "Gemini CLI" ;
+    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
+    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
+    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
+    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
+    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_bundles "CLI bundles built-in memory tool",
+        "CLI bundles built-in read file tool",
+        "CLI bundles built-in shell tool",
+        "CLI bundles built-in web fetch tool",
+        "CLI bundles built-in web search tool",
+        "CLI bundles built-in write file tool",
+        "CLI 产品对应官方公开仓库源码与文档构件。",
+        "CLI 内置 read_many_files 多文件读取工具。",
+        "CLI 发布包捆绑 @google/gemini-cli npm 分发包" ;
+    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
+        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
+    cc:note_exposes "CLI 提供 token 缓存成本优化能力。",
+        "Gemini CLI Core exposes the Tools API contract for registered tools.",
+        "Gemini CLI exposes the documented Google authentication entry methods." ;
+    cc:note_exposes_surface "CLI runs in Cloud Shell surface",
+        "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
+    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
+        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
+    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
+    cc:rel_bundles cc:npm_gemini_cli,
+        cc:repo_gemini_cli_github,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:protocol_acp ;
+    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_token_caching,
+        cc:tool_gemini_cli_tools_api ;
+    cc:rel_exposes_surface cc:surface_cloud_shell,
+        cc:surface_gemini_ide_companion ;
+    cc:rel_integrates_with cc:ci_gemini_cli_action,
+        cc:surface_gemini_code_assist ;
+    cc:rel_serves_backend_for cc:model_gemini_series ;
+    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
@@ -60193,6 +60209,7 @@ cc:Capability a owl:Class ;
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
         cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_cli_release_channels,
         cc:cap_gemini_document_understanding,
         cc:cap_gemini_function_calling,
         cc:cap_gemini_headless,

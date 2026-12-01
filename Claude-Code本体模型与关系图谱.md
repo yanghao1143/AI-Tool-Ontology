@@ -5605,6 +5605,7 @@
 | entry_2_1_333_bedrock_region_prefix_invalid_identifier_error | 安全与许可边界 | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | official-public-changelog-entry | 2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。 |
 | entry_2_1_333_held_message_expires_unanswered | 权限边界 | 跨会话 held message 超时未应答过期提示：另一会话待处理消息无人回应时给出通知 | official-public-changelog-entry | 2.1.333 changelog：来自另一会话的 held message 在超时且未被应答时给出过期通知；属跨会话消息审批状态告知边界，不改变 accept/hold/refuse 规则，也不自动投递或拒绝消息。 |
 | entry_2_1_333_compact_door_append_mod_match_break | 能力项 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | official-public-changelog-entry | 2.1.333 changelog：`/compact` 打印内容改为经 door compaction 进入 session.append；此前按 `/compact` 命令输出文本做匹配的 Mod 会被这一变更打破。属 Mod 兼容性边界，不提供新的用户开关，不收录内部命令实现细节。 |
+| cap_gemini_cli_release_channels | 能力项 | Gemini CLI release channels and nightly/preview/stable promotion cadence | official-documentation-capability | Gemini CLI 官方发布节奏：main 每晚推送 nightly，至多一周后推广为 preview，再经一周由 preview 推广为 stable；补丁版本按需在 preview 与 stable 上产出。npm 标签分别为 nightly、preview、latest(stable)，每周二由 Promote Release 工作流自动完成 preview→stable、nightly→preview 推广并创建下一轮 nightly 版本 PR。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -16951,6 +16952,8 @@
 | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | 受边界约束 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official changelog 2.1.333; phase10 round322 |
 | 跨会话 held message 超时未应答过期提示：另一会话待处理消息无人回应时给出通知 | 受边界约束 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | cross-session held-message expiry notice constrained by inbound accept/hold/refuse controls |
 | `/compact` 输出改走 door compaction 的 session.append；匹配旧输出文本的 Mod 兼容性边界 | 集成 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | compact door append change integrates with compaction attachment re-attach policy |
+| Gemini CLI release channels and nightly/preview/stable promotion cadence | 集成 | Gemini CLI | 发布通道与版本推广流程挂载到 Gemini CLI 产品锚点 |
+| 能力项 | 归类为 | Gemini CLI release channels and nightly/preview/stable promotion cadence |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
