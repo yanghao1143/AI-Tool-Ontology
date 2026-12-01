@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5592** 个实例、**11404** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5596** 个实例、**11412** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2737,6 +2737,10 @@
 | entry_2_1_333_mod_session_messages_running_rows_since_compaction | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | official-public-changelog-entry | 2.1.333 changelog：Mod 在终端会话读取当前运行会话自上次压缩以来的各行，每行附带 handle；与按 id 读取其他已保存会话的 `$.session.messages({ id })` 同属 messages API。访问范围与权限以官方文档为准；不收录内部句柄或会话状态实现。 |
 | doc_mod_api_ui_invalidate | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | official-public-documentation | 官方 Mods 参考页：Mod 调用 $.ui.invalidate('prompt.section') 或 $.ui.invalidate('tool.describe') 使运行会话中已变化的提示段或工具描述失效，让匹配 Hook 再次运行；配合返回的 { text/description, breakPromptCache } 决定提示缓存是否断开。仅记录公开方法名、入参语义与边界，不收录内部实现。 |
 | doc_mod_api_ui_ask | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | official-public-documentation | 官方 Mods 参考页：$.ui.ask 是 Mod 的询问交互方法；参考页时限表规定 plugin.register Hook 等待 Mods API 调用时 ui.render 限 30 秒、plugin.register 限 10 秒，且 $.ui.ask 不计入该等待预算。记录公开方法与时限豁免边界，不收录内部实现。 |
+| doc_mod_api_fs_write | Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | official-public-docs-entry | Mods 参考页：`$.fs.write` 为 Mod 文件写入入口，与 `$.fs.read` 同属 `$.fs` 命名空间；单文件读写 4 MiB 上限。属既有文件命名空间子方法，不另立平行文件概念。 |
+| doc_mod_api_process_run | Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | official-public-docs-entry | Mods 参考页：`$.process.run` 以参数列表调用命令、不经 shell；默认超时 30 秒、最长 10 分钟，stdout 与 stderr 各 4 MiB，截断时 isStdoutTruncated/isStderrTruncated 为 true。属 `$.process` 命名空间子方法。 |
+| doc_mod_api_ui_open | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | official-public-docs-entry | Mods 参考页：`$.ui.open` 打开 Mod 面板；面板内容为树形结构，行数受 rows 字段上限约束，超出后面板整体滚动。生命周期等待语义（wait）由既有 changelog 选项节点承载。 |
+| doc_mod_api_ui_toast | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | official-public-docs-entry | Mods 参考页：`$.ui.toast` 在通知栏展示单行提示，默认 4 秒，可用 timeoutMs 覆盖；经典渲染器中更新的 toast 可替换正在展示或排队的旧 toast。place/key/priority 选项由既有 changelog 节点承载。 |
 
 ## 安全与许可边界
 
@@ -16520,6 +16524,14 @@
 | Mod prompt.autocomplete event: 提示词自动补全钩子事件，Mod Hook 可在补全建议生成时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | Mod $.ui.invalidate(reason) API: 使既有提示段/工具描述等 Hook 结果在运行会话中失效并重新运行对应 Hook | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
 | Mod $.ui.ask API: Mod 询问/提示交互调用；在 register Hook 等待时限中被豁免计入 ui.render 30 秒等待预算 | 集成 | Claude Mods 插件深度行为修改机制 | official mods reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | TBox Capability classification |
+| Mods API `$.fs.write`：按路径写入文件；单文件读写 4 MiB 上限 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | TBox Capability classification |
+| Mods API `$.process.run`：参数列表执行命令，无 shell；默认超时 30 秒、上限 10 分钟，stdout/stderr 各 4 MiB | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | TBox Capability classification |
+| Mods API `$.ui.open`：打开 Mod 面板；树形内容行数受 rows 上限约束，面板随整体滚动 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| class:Capability | 归类为 | Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | TBox Capability classification |
+| Mods API `$.ui.toast`：通知栏单行提示；默认展示 4 秒，可传 timeoutMs | 集成 | Mod background-job display surfaces: `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.notify` | official docs reference; mounted to existing TBox group |
 
 ## 边界规则
 
