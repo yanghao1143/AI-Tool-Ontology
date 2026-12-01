@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5553** 个实例、**11325** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5560** 个实例、**11339** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2716,6 +2716,9 @@
 | entry_2_1_333_team_onboarding_session_sharing | `/team-onboarding`：Team/Enterprise 仅在 claude.ai 登录的会话中提供团队分享 | official-public-changelog-entry | 2.1.333 changelog：Team 与 Enterprise 计划的 /team-onboarding 改为只在已登录 claude.ai 的会话里提供团队分享选项。属会话分享适用范围边界。 |
 | entry_2_1_333_you_should_know_repeat_topic | You should know 插件：早前会话话题可能以不同措辞再次出现，完全重复仍被丢弃 | official-public-changelog-entry | 2.1.333 changelog：该内置 Mod 的行为调整为早前会话话题可换措辞再次浮现；字面完全重复仍被去重。属记忆/提示重复判定边界。 |
 | entry_2_1_333_mcp_add_desktop_wsl_skip | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | official-public-changelog-entry | 2.1.333 changelog：WSL 下该命令跳过取值形似 Windows 路径或使用未设置变量的服务器，并说明导入自哪个配置文件。属 MCP 配置导入兼容边界。 |
+| entry_2_1_333_mod_validate_registered_names_mark | `claude plugin validate --json` 列出 Mod 注册名并标注可再注册其他名称的调用 | official-public-changelog-entry | 2.1.333 changelog：plugin validate 的 --json 输出纳入 Mod 在 $.command.register、$.tool.register、$.agent.register 调用处注册的名称；对可能再注册其他名称的调用给出标记。属离线审计输出边界，不推断插件市场内部审核流程。 |
+| entry_2_1_333_mod_session_authorize_saved_signin_refresh | Mod `$.session.authorize()`：已保存的 claude.ai 登录句柄在登录刷新后继续有效 | official-public-changelog-entry | 2.1.333 changelog：改进 Mod 的 $.session.authorize()；一个已保存的 claude.ai 登录句柄在登录信息刷新后仍保持可用。属认证句柄续期边界，条目不收录凭证值、令牌常量或内部会话后端结构。 |
+| entry_2_1_333_mod_ui_offer_decline_closed_issue | Mod `$.ui.offer`：可一并拒绝“你的问题已关闭”通知 | official-public-changelog-entry | 2.1.333 changelog：ui.offer 改进后 Mod 除接受外也可拒绝 issue-closed 通知；属 Mod 通知表面的交互选项边界。 |
 
 ## 安全与许可边界
 
@@ -3138,6 +3141,7 @@
 | doc_sandbox_jest_watchman_incompatibility_boundary | Jest/Watchman sandbox incompatibility: use jest --no-watchman | official-doc-derived | Official sandbox troubleshooting: Watchman is incompatible with the sandbox, so Jest may hang or fail; run `jest --no-watchman` as the documented workaround. This records the command workaround boundary and does not change filesystem or network isolation. |
 | boundary_openai_fence | OpenAI Fence GitHub Actions Runner 出站过滤与锁定边界 | mit-verify-repository-license | openai/fence 是官方 GitHub Action，作为 GitHub 托管 Linux x64 作业的第一步执行 runner 出站过滤与锁定：默认阻断非必要出站连接，仅放行 runner 必需连接与工作流 allowlist；关闭免密 sudo 与 Docker 访问，并在作业摘要和日志中报告网络活动。Audit 模式只报告预计阻断项而不改变网络、sudo 与 Docker 访问。README 明确 Fence 不是完整沙箱；仓库同时记录威胁模型、兼容性与 runner 服务检查边界。 |
 | doc_runner_resumed_subagent_unpushed_changes_notice | Runner 恢复子代理一次性提示：先前未推送的文件变更可能已丢失 | official-public-changelog-entry | 子代理被新的 Claude Code 进程在任意 runner 上恢复时，给出一次性提示：此前未推送（unpushed）的文件变更可能已不存在；属恢复场景下的工作区状态告知边界，提示本身不自动提交、保留或丢弃变更。 |
+| entry_2_1_333_bedrock_region_prefix_invalid_identifier_error | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | official-public-changelog-entry | 2.1.333 changelog：改进 Amazon Bedrock 的模型标识无效错误；Claude Code 无法确认 eu. 这类区域前缀时会说明原因及修复方式。属第三方提供商错误提示边界，不收录内部模型路由配置。 |
 
 ## 模型与托管服务
 
@@ -4731,6 +4735,9 @@
 | entry_2_1_333_vscode_mcp_input_panel_notice | [VSCode] MCP 服务器请求面板无法展示的输入时提示（此前静默拒绝） | official-public-changelog-entry | 2.1.333 changelog：MCP 服务器请求输入而面板无法展示时，现在给出通知；此前该请求被静默拒绝。属 MCP 交互可见性边界。 |
 | entry_2_1_333_vscode_held_message_buttons | [VSCode] 跨会话 held message 的 Deny、Deliver、Always deliver 按钮 | official-public-changelog-entry | 2.1.333 changelog：来自其他会话的 held message 在 VS Code 提供 Deny、Deliver 与 Always deliver 操作按钮；与既有跨会话入站控制边界配套。 |
 | entry_2_1_333_vscode_gateway_signin_error_link | [VSCode] Claude 应用网关不再接受会话时，错误提示提供 Sign in 链接 | official-public-changelog-entry | 2.1.333 changelog：当 Claude apps 网关不再接受当前会话时，错误界面给出登录（Sign in）链接。属会话失效引导表面，不记录凭证或令牌。 |
+| entry_2_1_333_vscode_teleported_session_hidden_until_local_copy_gone | [VSCode] 云端迁移会话在本地副本存在期间保持隐藏 | official-public-changelog-entry | 2.1.333 changelog：Cloud 会话列表改动；一个新迁移（teleported）会话只要本地副本仍存在就继续隐藏。属 VS Code 会话列表展示边界，不建模内部同步队列。 |
+| entry_2_1_333_vscode_open_deeplink_prompt_over_5000_chars_refused | [VSCode] vscode://anthropic.claude-code/open 深链拒绝超过 5,000 字符的提示 | official-public-changelog-entry | 2.1.333 changelog：vscode://anthropic.claude-code/open 打开链接不再接受提示长度超过 5,000 字符的请求；记录深链参数长度边界，不推断参数编码或内部路由。 |
+| entry_2_1_333_vscode_output_log_debug_lines_after_startup | [VSCode] 输出日志仅在 Debug 级别显示启动后的 Claude Code 调试行 | official-public-changelog-entry | 2.1.333 changelog：输出日志改动；Claude Code 启动后的调试行只在日志级别为 Debug 时展示。属 IDE 日志级别展示边界。 |
 
 ## Tool
 
@@ -16403,6 +16410,20 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | 开源仓库由官方 QwenLM 组织维护；对应云端模型服务条款另计。 |
 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | changelog-2.1.333 |
 | MemoryContext | 归类为 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | TBox 归类 |
+| Capability | 归类为 | `claude plugin validate --json` 列出 Mod 注册名并标注可再注册其他名称的调用 | TBox 标准类归类边 |
+| `claude plugin validate --json` 列出 Mod 注册名并标注可再注册其他名称的调用 | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | official changelog 2.1.333; phase10 round322 |
+| Capability | 归类为 | Mod `$.session.authorize()`：已保存的 claude.ai 登录句柄在登录刷新后继续有效 | TBox 标准类归类边 |
+| Mod `$.session.authorize()`：已保存的 claude.ai 登录句柄在登录刷新后继续有效 | 集成 | Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action | official changelog 2.1.333; phase10 round322 |
+| Capability | 归类为 | Mod `$.ui.offer`：可一并拒绝“你的问题已关闭”通知 | TBox 标准类归类边 |
+| Mod `$.ui.offer`：可一并拒绝“你的问题已关闭”通知 | 集成 | Mod dialog holdToasts delays notifications while decision pane shows | official changelog 2.1.333; phase10 round322 |
+| Surface | 归类为 | [VSCode] 云端迁移会话在本地副本存在期间保持隐藏 | TBox 标准类归类边 |
+| [VSCode] 云端迁移会话在本地副本存在期间保持隐藏 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | official changelog 2.1.333; phase10 round322 |
+| Surface | 归类为 | [VSCode] vscode://anthropic.claude-code/open 深链拒绝超过 5,000 字符的提示 | TBox 标准类归类边 |
+| [VSCode] vscode://anthropic.claude-code/open 深链拒绝超过 5,000 字符的提示 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | official changelog 2.1.333; phase10 round322 |
+| Surface | 归类为 | [VSCode] 输出日志仅在 Debug 级别显示启动后的 Claude Code 调试行 | TBox 标准类归类边 |
+| [VSCode] 输出日志仅在 Debug 级别显示启动后的 Claude Code 调试行 | 集成 | crossSessionInbound accept, hold, refuse controls and held-message approval/expiry rules | official changelog 2.1.333; phase10 round322 |
+| SecurityBoundary | 归类为 | Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | TBox 标准类归类边 |
+| Bedrock “model identifier invalid” 错误：区域前缀（如 eu.）无法确认时给出原因与修复提示 | 受边界约束 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | official changelog 2.1.333; phase10 round322 |
 
 ## 边界规则
 
