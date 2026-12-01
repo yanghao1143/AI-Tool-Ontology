@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5772** 个实例、**11760** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5779** 个实例、**11775** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2864,6 +2864,13 @@
 | doc_mod_api_mcp_call_method | Mods API `$.mcp.call`：调用已连接 MCP 服务器上工具的方法 | official-public-docs-entry | 官方 Mods 参考页：`$.mcp` 提供 `connect`（连接插件 manifest 所列 MCP 服务器）与 `call`；`call` 由 Hook 调用已连接服务器上的某个工具。公开调用边界；MCP 协议内部握手与工具 schema 解析不收录。 |
 | doc_mod_register_on_hook_registration | Mod register(on, options) 入口：hooks 模块导出的 register 函数在内部调用 on(event, matcher, hook) 注册每个事件处理器 | official-public-docs-derived | 官方 Mods reference：Mod 的 hooks 模块（如 hooks/register.js）导出 register(on, options)；register 内部通过 on 传入事件名、可选 matcher 过滤器与 hook 函数完成注册；on 返回的注册对象仅带 .catch(handler) 错误处理器。属公开模块装载契约；不记录内部源码结构或未公开实现。 |
 | doc_mod_register_options_userconfig | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | official-public-docs-derived | 官方 Mods reference：register 收到的 options 保存插件清单所声明 userConfig 字段的值，默认值已填入；与既有 pluginConfigs（持久化非敏感用户配置回答）和清单 userConfig 条目互补，记录的是运行时注入给 register 的参数边界。 |
+| doc_mod_site_pane | Mod render site Pane: title, isFocused, bodyColumns, placement, scroll, view; pane id | official-public-documentation-entry | Official Mods reference: Pane draws a side-by-side panel beside the transcript (above the prompt in narrow terminals). Props are title, isFocused, bodyColumns, placement, scroll and view; e.requestId is the pane id. The site renders on Terminal, Desktop and VS Code. This entry records the pane render location; pane focus hotkeys and keyboard rules remain separate entries. |
+| doc_mod_site_user_message | Mod render site UserMessage: text, origin, isExpanded, plus task or from by origin; drawn row id | official-public-documentation-entry | Official Mods reference: UserMessage draws a row for the message the user typed. Props are text, origin and isExpanded, with a task or from field chosen by origin; e.requestId is the drawn row id. The site renders on Terminal, Desktop and VS Code. Display-only row; it does not alter message approval, submission or transcript retention. |
+| doc_mod_site_assistant_message | Mod render site AssistantMessage: the reply text; drawn row id | official-public-documentation-entry | Official Mods reference: AssistantMessage draws the assistant reply row; its prop is the reply text and e.requestId is the drawn row id. The site renders on Terminal, Desktop and VS Code. It records the message rendering location only; model output, approval decisions and usage remain separate governed entries. |
+| doc_mod_site_tool_use | Mod render site ToolUse: tool name, input, result; tool call id | official-public-documentation-entry | Official Mods reference: ToolUse draws the row for an in-progress tool call with the tool name and input; ToolResult renders the result after completion and stays grouped within the existing ToolGroup entry. e.requestId is the tool call id. The site renders on Terminal, Desktop and VS Code. Display-only: it does not change the tool call permission, input or output. |
+| doc_mod_site_turn_duration | Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | official-public-documentation-entry | Official Mods reference: TurnDuration renders the elapsed-turn row with props word and durationMs; e.requestId is the drawn row id. The site renders on Terminal only. It records the timing display location; turn timing, abort and background-work fate stay in separate entries. |
+| doc_mod_site_prompt_hint | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | official-public-documentation-entry | Official Mods reference: PromptHint draws the suggestion or draft hint line under the prompt; props are isDraft, isWorking and hint, and one instance renders on Terminal and Desktop. It records the hint display location; prompt autocomplete suggestions and the mod-submit flow remain separate entries. |
+| doc_mod_site_placed | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official-public-documentation-entry | Official Mods reference: Placed is the render site for a component mounted through $.ui.place; props are id, plugin and onScreen, and e.requestId is the requestId $.ui.place returned. The site renders on Terminal. It records the placed-component location; the placement method and its 500-row limit remain the existing $.ui.place entry. |
 
 ## 安全与许可边界
 
@@ -17052,6 +17059,21 @@
 | Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
 | Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Mods API `$.agent`：子代理与队友操作命名空间（register/spawn/call/list/limits） | official docs reference; mounted to existing namespace anchor |
 | Mod agent.spawn event: a subagent or agent-team teammate is about to start, or a finished/stopped subagent resumes; model choice or deny boundary | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
+| Mod render site Pane: title, isFocused, bodyColumns, placement, scroll, view; pane id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | Pane render site mounted under the Mod render-site layout group; separate from theme/backdrop and from the $.ui.panes method. |
+| Mod render site UserMessage: text, origin, isExpanded, plus task or from by origin; drawn row id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | UserMessage row render site under the Mod render-site layout group. |
+| Mod render site AssistantMessage: the reply text; drawn row id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | AssistantMessage row render site under the Mod render-site layout group. |
+| Mod render site ToolUse: tool name, input, result; tool call id | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | ToolUse row render site under the Mod render-site layout group; ToolResult grouped within the existing ToolGroup entry. |
+| Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | TurnDuration render site under the Mod render-site layout group; Terminal-only surface. |
+| Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | PromptHint row render site under the Mod render-site layout group. |
+| Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render | Placed render site under the Mod render-site layout group; linked to the existing $.ui.place method entry. |
+| Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | 集成 | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | Placed render site is the component location returned by the $.ui.place placement method |
+| class:Capability | 归类为 | Mod render site Pane: title, isFocused, bodyColumns, placement, scroll, view; pane id | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site UserMessage: text, origin, isExpanded, plus task or from by origin; drawn row id | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site AssistantMessage: the reply text; drawn row id | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site ToolUse: tool name, input, result; tool call id | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
+| class:Capability | 归类为 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | TBox 标准类归属：Mod 渲染位归入既有 Capability 标准类，未另立平行类 |
 
 ## 边界规则
 
