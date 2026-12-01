@@ -5779,6 +5779,7 @@
 | doc_mod_api_session_model | 能力项 | Mods API session.model：读取当前会话所用模型标识的只读 getter；属既有 session 命名空间能力细化 | official-public-docs-entry | 官方 Mods reference 会话方法表：session 命名空间 getter 含 model；与既有 session.cwd/root/turns/id/repo/surfaces/version/info 等只读叶子同组；不触发模型切换，模型选择由既有模型设置能力管理。 |
 | doc_mod_api_session_compact | 能力项 | Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | official-public-docs-entry | 官方 Mods reference 会话方法表：session 命名空间方法含 compact；与既有 session.append/redact/send 叶子同组；压缩摘要与上下文窗口边界沿用既有压缩能力节点，不另立压缩策略类。 |
 | doc_mod_api_turn_abort | 能力项 | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | official-public-docs-entry | 官方 Mods reference 方法表：turn 命名空间仅列 abort；边界为中止进行中的模型轮次，不等同结束会话或注销登录；无独立签名描述行，方法名与用途以官方方法表为准。 |
+| doc_mod_next_budget_middleware | 能力项 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | official-public-docs-derived | Official Mods reference: inside a Mod hook, next.budget carries the hook's time limit in milliseconds; next.budget.ms is the whole limit and next.budget.remainingMs is what is left now. Hooks may observe the remaining budget to pace long-running work. Boundary: a scheduling deadline field on the middleware chain; not a telemetry metric node and not a model or process resource. |
 
 ## 3. 关系表：组件如何连通
 
@@ -17469,6 +17470,9 @@
 | Mods API session.compact：触发或访问会话压缩流程的会话方法；属既有 session 命名空间能力细化 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | TBox Capability classification |
 | Mods API turn.abort：中止当前轮次；属既有 turn 命名空间唯一方法 | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing TBox group |
+| Capability | 归类为 | Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | TBox Capability class membership |
+| Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | 集成 | Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain | official docs Mod reference; next.budget is a field on the next middleware object |
+| Mod next.budget: hook time-limit budget in milliseconds (whole limit and remainingMs) | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mod reference; mounted to Mods group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
