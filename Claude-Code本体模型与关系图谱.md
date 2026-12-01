@@ -5822,6 +5822,9 @@
 | doc_mod_site_turn_duration | 能力项 | Mod render site TurnDuration: word and durationMs; drawn row id; Terminal only | official-public-documentation-entry | Official Mods reference: TurnDuration renders the elapsed-turn row with props word and durationMs; e.requestId is the drawn row id. The site renders on Terminal only. It records the timing display location; turn timing, abort and background-work fate stay in separate entries. |
 | doc_mod_site_prompt_hint | 能力项 | Mod render site PromptHint: isDraft, isWorking, hint; one instance; Terminal and Desktop | official-public-documentation-entry | Official Mods reference: PromptHint draws the suggestion or draft hint line under the prompt; props are isDraft, isWorking and hint, and one instance renders on Terminal and Desktop. It records the hint display location; prompt autocomplete suggestions and the mod-submit flow remain separate entries. |
 | doc_mod_site_placed | 能力项 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official-public-documentation-entry | Official Mods reference: Placed is the render site for a component mounted through $.ui.place; props are id, plugin and onScreen, and e.requestId is the requestId $.ui.place returned. The site renders on Terminal. It records the placed-component location; the placement method and its 500-row limit remain the existing $.ui.place entry. |
+| repo_openai_gpt_oss | 仓库与分发制品 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | apache-2.0-verify-repository-license | openai/gpt-oss 是 gpt-oss-120b 与 gpt-oss-20b 的官方仓库，保存模型卡、推理接入示例与权重下载指引；权重经 Hugging Face 分发，可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。该仓库是模型服务的公开制品锚点，不等同于 OpenAI 服务端 API、计费或 ChatGPT 可用入口。 |
+| repo_openai_model_spec | 仓库与分发制品 | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | cc0-1.0-verify-repository-license | The OpenAI Model Spec 规定 OpenAI 各产品（含开发者 API）底层模型应具备的期望行为；该仓库保存 Model Spec 的 Markdown 源码、已发布版本归档与 changelog，在线版本发布于 model-spec.openai.com。规范条目经官方博客与版本说明演进，属于受控模型行为契约的公开文档制品。 |
+| repo_openai_mcp_extensions | 仓库与分发制品 | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | apache-2.0-verify-repository-license | openai/mcp-extensions 在 MCP 之上补充 ChatGPT 专用的扩展能力，供开发者构建体验贴近原生一等功能的插件；仓库包含扩展定义与演示资源。扩展面向 ChatGPT 插件生态，其权限、审批与数据边界仍以官方插件与平台文档为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17610,6 +17613,7 @@
 | Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model | 依赖 | Google Gemini Model Service | 3.8 Flash-Lite TTS 属 Gemini 模型服务家族 |
 | Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Google Gemini Model Service | 3.5 Transcribe 属 Gemini 模型服务家族 |
 | Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service | 3.5 Live Translate 属 Gemini 模型服务家族 |
+| OpenAI gpt-oss Open-Weight Reasoning Models | 由公开文档说明 | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

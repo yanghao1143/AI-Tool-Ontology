@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5779** 个实例、**11783** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5782** 个实例、**11784** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3630,6 +3630,9 @@
 | repo_agentscope_trinity_rft_github | agentscope-ai/Trinity-RFT Official Unified Reinforcement Fine-Tuning Framework Repository | apache-2.0-open-source-repository-verify-license | agentscope-ai/Trinity-RFT 是面向大语言模型的通用统一强化微调（RFT）框架官方仓库；提供即插即用的强化学习算法模块、RFT 数据集与数据流水线、代理应用训练工作流，PyPI 包 trinity-rft（0.6.0）。框架属训练工程制品，不发布模型权重；与百炼托管推理 API 分开建模。 |
 | repo_agentscope_tuft_github | agentscope-ai/TuFT Official Multi-Tenant LLM Fine-Tuning Platform Repository | mit-verify-repository-license | agentscope-ai/TuFT 是多租户大语言模型微调平台官方仓库：多用户在共享基础设施上经统一 API 微调模型，可经 Tinker SDK 或兼容客户端接入；提供 vLLM/Torch 后端选择、安装器与 CLI（PyPI 包 tuft 0.2.2）。仓库属训练平台工程制品，不发布模型权重。 |
 | repo_openai_evals | openai/evals 官方 LLM 与 LLM 系统评测框架及基准注册表仓库 | mit-verify-repository-license | Evals 是评测大语言模型及基于 LLM 构建系统的官方框架，并附带开源基准注册表；提供既有评测用例注册表与自定义评测编写能力，支持私有评测数据；可在 OpenAI Dashboard 中配置运行。仓库源码与 MIT 许可证以官方仓库为准。 |
+| repo_openai_gpt_oss | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 | apache-2.0-verify-repository-license | openai/gpt-oss 是 gpt-oss-120b 与 gpt-oss-20b 的官方仓库，保存模型卡、推理接入示例与权重下载指引；权重经 Hugging Face 分发，可在 vLLM、Ollama、llama.cpp 等开放推理栈或自管 GPU 环境运行。该仓库是模型服务的公开制品锚点，不等同于 OpenAI 服务端 API、计费或 ChatGPT 可用入口。 |
+| repo_openai_model_spec | openai/model_spec 官方 Model Spec 规范 Markdown 源码仓库 | cc0-1.0-verify-repository-license | The OpenAI Model Spec 规定 OpenAI 各产品（含开发者 API）底层模型应具备的期望行为；该仓库保存 Model Spec 的 Markdown 源码、已发布版本归档与 changelog，在线版本发布于 model-spec.openai.com。规范条目经官方博客与版本说明演进，属于受控模型行为契约的公开文档制品。 |
+| repo_openai_mcp_extensions | openai/mcp-extensions 官方 ChatGPT MCP 扩展能力仓库 | apache-2.0-verify-repository-license | openai/mcp-extensions 在 MCP 之上补充 ChatGPT 专用的扩展能力，供开发者构建体验贴近原生一等功能的插件；仓库包含扩展定义与演示资源。扩展面向 ChatGPT 插件生态，其权限、审批与数据边界仍以官方插件与平台文档为准。 |
 
 ## Channel
 
@@ -17082,6 +17085,7 @@
 | Gemini 3.8 Flash-Lite TTS fast cost-efficient TTS model | 依赖 | Google Gemini Model Service | 3.8 Flash-Lite TTS 属 Gemini 模型服务家族 |
 | Gemini 3.5 Transcribe low-latency speech-to-text model | 依赖 | Google Gemini Model Service | 3.5 Transcribe 属 Gemini 模型服务家族 |
 | Gemini 3.5 Live Translate real-time speech-to-speech translation model | 依赖 | Google Gemini Model Service | 3.5 Live Translate 属 Gemini 模型服务家族 |
+| OpenAI gpt-oss Open-Weight Reasoning Models | documented_by | openai/gpt-oss 官方开放权重模型代码与模型卡仓库 |  |
 
 ## 边界规则
 
