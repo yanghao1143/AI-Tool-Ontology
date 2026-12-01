@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5745** 个实例、**11706** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5751** 个实例、**11712** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2846,6 +2846,12 @@
 | cap_antigravity_automation | Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限） | official-documentation-capability | /automation 在后台按计划运行代理提示词（每日摘要、每周 PR 检查、夜间测试报告等）；每次运行开启全新代理会话，不携带前次运行记忆。编排流程由代理问答引导：选择频率（每小时/每日/每周/自定义 cron）、日期时间并以 IANA 时区钉住 CRON_TZ，将任务改写为自包含提示词，把自动化保存到 ~/.gemini/config/sidecars/<automation-id>/sidecar.json；新建自动化默认处于 Paused，可在 Automations 标签页审查权限后启用并立即 Run Now。自动化默认运行 Flash，创建或编辑时可选 Flash Lite、Flash 或 Pro。/automation 面向无需打开会话即可持续运行的无人值守任务；/schedule 用于当前会话内计时唤醒或轮询。 |
 | cap_openai_agents_api_subagents | Agents API · 多代理并行子代理编排（multi-agent） | official-public-documentation | multi-agent 配置（enabled、max_concurrent_subagents）将复杂任务拆为独立片段并并行委派给子代理；每个子代理维护自身上下文以保持专注，主代理负责协调并汇总结果，开发者无需自建子代理编排。该能力面向研究、分析与编码等可并行拆分的任务。 |
 | cap_openai_agents_api_hosted_sandbox | Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱） | official-public-documentation | Agents API 提供三类代理运行环境：OpenAI 托管沙箱复用 Codex 与 ChatGPT 同源沙箱基础设施，由 OpenAI 供给并管理，代理在其中运行代码、处理文件并产出制品，可按需配置文件、软件包、技能与插件；也可选部署在客户自有 VPC / 自有基础设施，或经生态合作方沙箱运行。合作方集成覆盖 Blaxel、Cloudflare、Daytona、DigitalOcean、E2B、Modal、Oracle、Runloop、Vercel 等。 |
+| doc_mod_api_session_authorize | Mods API `$.session.authorize`：会话授权句柄读取 | official-public-docs-entry | 返回 SessionAuthorization（handle 与 kind: bearer \| api-key），供 $.http.fetch 附带授权；会话离开登录态后该句柄被拒绝。边界：只读授权句柄，不发起登录流程。 |
+| doc_mod_api_session_send | Mods API `$.session.send`：会话间消息投递方法 | official-public-docs-entry | 向收件人（代理名 / agentId / 会话地址）投递非空文本消息；结果标记是否送达收件人队列或收件箱。边界：不替代代理委派，消息框定在会话通道内。 |
+| doc_mod_api_session_usage | Mods API `$.session.usage`：会话上下文用量读取方法 | official-public-docs-entry | 返回会话 token 用量与计划额度；可选参数请求 context.breakdown 明细（full 逐工具/记忆文件计数，summary 本地估算）。边界：只读，不改变上下文内容。 |
+| doc_mod_api_prompt_submit | Mods API `$.prompt.submit`：提示文本提交方法 | official-public-docs-entry | 以本人措辞提交提示文本；未带免框参数时由插件消息框定；hook 侧 origin 仍标记 plugin/asUser，转录保留插件名。边界：只提交输入，不绕过权限审批。 |
+| doc_mod_api_config_set | Mods API `$.config.set`：Mod 配置项写入方法 | official-public-docs-entry | 按 ConfigRow.key 写入当前 Mod 的 /config 用户配置字段，与 $.config.list 列举项对应。边界：插件配置作用域，不写托管策略（managed/policy）设置。 |
+| doc_mod_api_telemetry_mark | Mods API `$.telemetry.mark`：特性使用打点方法 | official-public-docs-entry | 记录一次特性使用：feature 蛇形名、kind（成功/失败等）、可选 reason；结果发送至 collector。边界：事件名限小写字母/数字/下划线且长度受限，不采集提示正文；与既有 telemetry.mark 事件叶子对应。 |
 
 ## 安全与许可边界
 
@@ -16971,6 +16977,12 @@
 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱） |  |
 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 经由协议连通 | Model Context Protocol (MCP) |  |
 | OpenAI Agents SDK | 暴露接入面 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） |  |
+| Mods API `$.session.authorize`：会话授权句柄读取 | 集成 | Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules | session API 命名空间下的授权读取方法 |
+| Mods API `$.session.send`：会话间消息投递方法 | 集成 | Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules | session API 命名空间下的跨会话消息投递方法 |
+| Mods API `$.session.usage`：会话上下文用量读取方法 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | session API 命名空间下的用量读取方法 |
+| Mods API `$.prompt.submit`：提示文本提交方法 | 集成 | Mods API `$.prompt`：提示文本命名空间（submit/read/fill/suggest/compose） | prompt 命名空间下的提示提交方法 |
+| Mods API `$.config.set`：Mod 配置项写入方法 | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | config 命名空间下的配置写入方法 |
+| Mods API `$.telemetry.mark`：特性使用打点方法 | 集成 | Mods API `$.session.info`：读取会话 transcript 路径、prompt id、agent 类型、配置根、平台、托管方式、屏幕阅读器与远程工作区标记及 dataRules | telemetry 命名空间下的打点记录方法，对应 doc_mod_event_telemetry_mark 事件 |
 
 ## 边界规则
 

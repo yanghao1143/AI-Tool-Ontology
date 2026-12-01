@@ -28855,6 +28855,36 @@
     rdfs:comment "Agents API 提供三类代理运行环境：OpenAI 托管沙箱复用 Codex 与 ChatGPT 同源沙箱基础设施，由 OpenAI 供给并管理，代理在其中运行代码、处理文件并产出制品，可按需配置文件、软件包、技能与插件；也可选部署在客户自有 VPC / 自有基础设施，或经生态合作方沙箱运行。合作方集成覆盖 Blaxel、Cloudflare、Daytona、DigitalOcean、E2B、Modal、Oracle、Runloop、Vercel 等。" ;
     :licenseStatus "official-public-documentation" .
 
+:doc_mod_api_session_authorize a :Capability ;
+    rdfs:label "Mods API `$.session.authorize`：会话授权句柄读取" ;
+    rdfs:comment "返回 SessionAuthorization（handle 与 kind: bearer | api-key），供 $.http.fetch 附带授权；会话离开登录态后该句柄被拒绝。边界：只读授权句柄，不发起登录流程。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_send a :Capability ;
+    rdfs:label "Mods API `$.session.send`：会话间消息投递方法" ;
+    rdfs:comment "向收件人（代理名 / agentId / 会话地址）投递非空文本消息；结果标记是否送达收件人队列或收件箱。边界：不替代代理委派，消息框定在会话通道内。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_usage a :Capability ;
+    rdfs:label "Mods API `$.session.usage`：会话上下文用量读取方法" ;
+    rdfs:comment "返回会话 token 用量与计划额度；可选参数请求 context.breakdown 明细（full 逐工具/记忆文件计数，summary 本地估算）。边界：只读，不改变上下文内容。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_prompt_submit a :Capability ;
+    rdfs:label "Mods API `$.prompt.submit`：提示文本提交方法" ;
+    rdfs:comment "以本人措辞提交提示文本；未带免框参数时由插件消息框定；hook 侧 origin 仍标记 plugin/asUser，转录保留插件名。边界：只提交输入，不绕过权限审批。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_config_set a :Capability ;
+    rdfs:label "Mods API `$.config.set`：Mod 配置项写入方法" ;
+    rdfs:comment "按 ConfigRow.key 写入当前 Mod 的 /config 用户配置字段，与 $.config.list 列举项对应。边界：插件配置作用域，不写托管策略（managed/policy）设置。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_telemetry_mark a :Capability ;
+    rdfs:label "Mods API `$.telemetry.mark`：特性使用打点方法" ;
+    rdfs:comment "记录一次特性使用：feature 蛇形名、kind（成功/失败等）、可选 reason；结果发送至 collector。边界：事件名限小写字母/数字/下划线且长度受限，不采集提示正文；与既有 telemetry.mark 事件叶子对应。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -63972,3 +64002,21 @@
 
 :product_openai_agents_sdk :exposes_surface :api_openai_agents_api ;
     :relationNote "" .
+
+:doc_mod_api_session_authorize :integrates_with :doc_mod_api_session_info ;
+    :relationNote "session API 命名空间下的授权读取方法" .
+
+:doc_mod_api_session_send :integrates_with :doc_mod_api_session_info ;
+    :relationNote "session API 命名空间下的跨会话消息投递方法" .
+
+:doc_mod_api_session_usage :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "session API 命名空间下的用量读取方法" .
+
+:doc_mod_api_prompt_submit :integrates_with :doc_mod_api_prompt_namespace ;
+    :relationNote "prompt 命名空间下的提示提交方法" .
+
+:doc_mod_api_config_set :integrates_with :doc_mod_api_config_list ;
+    :relationNote "config 命名空间下的配置写入方法" .
+
+:doc_mod_api_telemetry_mark :integrates_with :doc_mod_api_session_info ;
+    :relationNote "telemetry 命名空间下的打点记录方法，对应 doc_mod_event_telemetry_mark 事件" .
