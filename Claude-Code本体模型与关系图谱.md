@@ -5628,6 +5628,10 @@
 | doc_mod_api_session_redact | 能力项 | Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | official-public-docs-entry | Mod 会话文本脱敏方法；传入 redact 文本超过 100,000 字符的调用被拒绝。属既有 `$.session` 命名空间能力细化，不收录任何具体密钥或敏感值。 |
 | doc_mod_api_ui_place | 能力项 | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | official-public-docs-entry | `$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。 |
 | doc_mod_api_clock_sleep | 能力项 | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | official-public-docs-entry | `$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。 |
+| doc_mod_event_prompt_edit | 钩子事件 | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | official-public-documentation | 官方 Mods 参考页：prompt.edit 是 Mod 插件可注册的提示词编辑钩子事件；参考页在执行时限表中标注其单次 Hook 执行时间上限为 50 毫秒。仅记录公开事件名与边界，不收录内部实现。 |
+| doc_mod_event_ui_pointer | 钩子事件 | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | official-public-documentation | 官方 Mods 参考页：ui.pointer 是 Mod UI 指针点击事件；参考页在限额表中规定其点击节流为每秒两次，多余事件由应用丢弃。记录公开事件与节流边界。 |
+| doc_mod_event_ui_resolve | 钩子事件 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | official-public-documentation | 官方 Mods 参考页：ui.resolve 是 Mod UI 解析钩子事件；参考页在嵌套深度限额表中将其与 ui.render、异步生成器 Hook 并列为返回值嵌套深度限制的适用对象，深度上限 28,000 层。记录公开事件与限额边界。 |
+| entry_2_1_333_mod_session_messages_running_rows_since_compaction | 能力项 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | official-public-changelog-entry | 2.1.333 changelog：Mod 在终端会话读取当前运行会话自上次压缩以来的各行，每行附带 handle；与按 id 读取其他已保存会话的 `$.session.messages({ id })` 同属 messages API。访问范围与权限以官方文档为准；不收录内部句柄或会话状态实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -17025,6 +17029,14 @@
 | Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | 集成 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | official docs reference; mounted to existing TBox group |
 | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
+| Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | 归类为 | HookEvent | class:HookEvent |
+| Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | 归类为 | HookEvent | class:HookEvent |
+| Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | 归类为 | HookEvent | class:HookEvent |
+| Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
+| class:Capability | 归类为 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） |  |
+| Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

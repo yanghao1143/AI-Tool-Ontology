@@ -4,18 +4,25 @@
 
 | 项目 | 数值 |
 | --- | --- |
-| 实例 | 5585 |
-| 业务与归类关系 | 11392 |
+| 实例 | 5589 |
+| 业务与归类关系 | 11400 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 0 |
+| 错误 | 6 |
 | 警告 | 698 |
 | 重复关系 | 0 |
 
 ## 错误
 
-无阻断错误。
+| 代码 | 说明 |
+| --- | --- |
+| instance-of-class-unknown | 归类边 source class doc_mod_event_prompt_edit is outside TBox |
+| instance-of-target-missing | 归类边 target HookEvent does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_event_ui_pointer is outside TBox |
+| instance-of-target-missing | 归类边 target HookEvent does not exist |
+| instance-of-class-unknown | 归类边 source class doc_mod_event_ui_resolve is outside TBox |
+| instance-of-target-missing | 归类边 target HookEvent does not exist |
 
 ## 警告
 
