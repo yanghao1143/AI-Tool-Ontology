@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5581** 个实例、**11388** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5585** 个实例、**11392** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2730,6 +2730,10 @@
 | env_otel_exporter_otlp_timeout | `OTEL_EXPORTER_OTLP_TIMEOUT`：OTel 导出超时上限（秒） | official-public-changelog-entry | 2.1.333 changelog：代理超过 10 秒未到达收集器时，导出现允许 25 秒；该值同时是 `OTEL_EXPORTER_OTLP_TIMEOUT` 可设上限（此前为 30 秒）。条目只记录公开导出超时边界，不收录导出器队列、重试实现或私有上报通道。 |
 | env_runner_auto_mode_session_env | `CCR_AUTO_MODE_ALLOW` / `CCR_AUTO_MODE_ENVIRONMENT` / `CCR_AUTO_MODE_SOFT_DENY`：Runner 不再透传进会话环境 | official-public-changelog-entry | 2.1.333 changelog：自托管 Runner 改为不再把这三个自动模式变量透传进会话环境。条目记录 Runner 会话环境排除边界与变量名集合；不收录自动模式分类器规则内部实现。 |
 | env_prompt_caching_1h_bedrock_deprecated | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | official-public-changelog-entry | 2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。 |
+| doc_mod_api_fs_read | Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节 | official-public-docs-entry | 2.1.333 参考页：`$.fs.read` 为 Mod 文件读取入口，单文件读写 4 MiB 上限；v2.1.326 起大文件可按 offset/length 分段读取。属既有 `$.fs` 命名空间子方法，不另立平行文件概念。 |
+| doc_mod_api_session_redact | Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | official-public-docs-entry | Mod 会话文本脱敏方法；传入 redact 文本超过 100,000 字符的调用被拒绝。属既有 `$.session` 命名空间能力细化，不收录任何具体密钥或敏感值。 |
+| doc_mod_api_ui_place | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | official-public-docs-entry | `$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。 |
+| doc_mod_api_clock_sleep | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | official-public-docs-entry | `$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。 |
 
 ## 安全与许可边界
 
@@ -16493,6 +16497,10 @@
 | `ANTHROPIC_UNIX_SOCKET`：第三方本地代理（Unix socket）组织策略获取路径 | 经由协议连通 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | changelog-2.1.333 |
 | Capability | 归类为 | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | changelog-2.1.333 |
 | `ENABLE_PROMPT_CACHING_1H_BEDROCK`：已弃用但仍被识别的 1 小时提示缓存 TTL 别名 | 集成 | ENABLE_PROMPT_CACHING_1H 一小时提示缓存 | changelog-2.1.333 |
+| Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive | official docs reference; mounted to existing TBox group |
+| Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
+| Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | 集成 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | official docs reference; mounted to existing TBox group |
+| Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
 
 ## 边界规则
 

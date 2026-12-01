@@ -28035,6 +28035,26 @@
     rdfs:comment "2.1.333 changelog：`ENABLE_PROMPT_CACHING_1H` 在 API key、Bedrock、Vertex 与 Foundry 上选择 1 小时缓存 TTL；`ENABLE_PROMPT_CACHING_1H_BEDROCK` 已弃用但仍被识别。条目标注退役/兼容边界，不作为当前推荐开关；不收录缓存分层内部实现。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_mod_api_fs_read a :Capability ;
+    rdfs:label "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节" ;
+    rdfs:comment "2.1.333 参考页：`$.fs.read` 为 Mod 文件读取入口，单文件读写 4 MiB 上限；v2.1.326 起大文件可按 offset/length 分段读取。属既有 `$.fs` 命名空间子方法，不另立平行文件概念。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_session_redact a :Capability ;
+    rdfs:label "Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝" ;
+    rdfs:comment "Mod 会话文本脱敏方法；传入 redact 文本超过 100,000 字符的调用被拒绝。属既有 `$.session` 命名空间能力细化，不收录任何具体密钥或敏感值。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_ui_place a :Capability ;
+    rdfs:label "Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false" ;
+    rdfs:comment "`$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。" ;
+    :licenseStatus "official-public-docs-entry" .
+
+:doc_mod_api_clock_sleep a :Capability ;
+    rdfs:label "Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用" ;
+    rdfs:comment "`$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。" ;
+    :licenseStatus "official-public-docs-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -62198,3 +62218,15 @@
 
 :env_prompt_caching_1h_bedrock_deprecated :integrates_with :env_enable_prompt_caching_1h ;
     :relationNote "changelog-2.1.333" .
+
+:doc_mod_api_fs_read :integrates_with :doc_mod_api_fs_namespace ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:doc_mod_api_session_redact :integrates_with :doc_mod_api_session_messages_usage ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:doc_mod_api_ui_place :integrates_with :doc_mod_api_ui_render ;
+    :relationNote "official docs reference; mounted to existing TBox group" .
+
+:doc_mod_api_clock_sleep :integrates_with :doc_mod_background_timer_jobs ;
+    :relationNote "official docs reference; mounted to existing TBox group" .

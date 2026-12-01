@@ -79894,6 +79894,66 @@
         "status": "deprecated-but-honored",
         "scope": "prompt cache TTL"
       }
+    },
+    {
+      "id": "doc_mod_api_fs_read",
+      "class": "Capability",
+      "label": "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节",
+      "license_status": "official-public-docs-entry",
+      "summary": "2.1.333 参考页：`$.fs.read` 为 Mod 文件读取入口，单文件读写 4 MiB 上限；v2.1.326 起大文件可按 offset/length 分段读取。属既有 `$.fs` 命名空间子方法，不另立平行文件概念。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.fs.read"
+      }
+    },
+    {
+      "id": "doc_mod_api_session_redact",
+      "class": "Capability",
+      "label": "Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝",
+      "license_status": "official-public-docs-entry",
+      "summary": "Mod 会话文本脱敏方法；传入 redact 文本超过 100,000 字符的调用被拒绝。属既有 `$.session` 命名空间能力细化，不收录任何具体密钥或敏感值。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.session.redact"
+      }
+    },
+    {
+      "id": "doc_mod_api_ui_place",
+      "class": "Capability",
+      "label": "Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false",
+      "license_status": "official-public-docs-entry",
+      "summary": "`$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.ui.place"
+      }
+    },
+    {
+      "id": "doc_mod_api_clock_sleep",
+      "class": "Capability",
+      "label": "Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用",
+      "license_status": "official-public-docs-entry",
+      "summary": "`$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。",
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/mods/reference"
+      ],
+      "attributes": {
+        "origin": "docs-plugins-mods-reference",
+        "concept": "mod_api_method",
+        "namespace": "$.clock.sleep"
+      }
     }
   ],
   "relations": [
@@ -182400,6 +182460,42 @@
       "target_id": "env_enable_prompt_caching_1h",
       "target_label": "ENABLE_PROMPT_CACHING_1H 一小时提示缓存",
       "channel_or_note": "changelog-2.1.333"
+    },
+    {
+      "source_id": "doc_mod_api_fs_read",
+      "source_label": "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_fs_namespace",
+      "target_label": "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_redact",
+      "source_label": "Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_place",
+      "source_label": "Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_render",
+      "target_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_clock_sleep",
+      "source_label": "Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_background_timer_jobs",
+      "target_label": "Mod background timer jobs via $.clock.every and $.clock.after",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
     }
   ],
   "instance_relations": [
@@ -284906,6 +285002,42 @@
       "target_id": "env_enable_prompt_caching_1h",
       "target_label": "ENABLE_PROMPT_CACHING_1H 一小时提示缓存",
       "channel_or_note": "changelog-2.1.333"
+    },
+    {
+      "source_id": "doc_mod_api_fs_read",
+      "source_label": "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_fs_namespace",
+      "target_label": "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_session_redact",
+      "source_label": "Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_session_messages_usage",
+      "target_label": "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_ui_place",
+      "source_label": "Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_api_ui_render",
+      "target_label": "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
+    },
+    {
+      "source_id": "doc_mod_api_clock_sleep",
+      "source_label": "Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用",
+      "relation": "integrates_with",
+      "relation_label": "挂接既有锚点",
+      "target_id": "doc_mod_background_timer_jobs",
+      "target_label": "Mod background timer jobs via $.clock.every and $.clock.after",
+      "channel_or_note": "official docs reference; mounted to existing TBox group"
     }
   ],
   "derived_relations": [
@@ -292017,17 +292149,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5581,
-    "relations": 11388,
+    "instances": 5585,
+    "relations": 11392,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10836,
+    "warnings": 10844,
     "duplicate_relations": 0,
     "derived_relations": 586,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10836
+  "reasoner_warning_count": 10844
 }

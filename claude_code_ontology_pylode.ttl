@@ -6242,6 +6242,17 @@ cc:doc_mod_api_ask_render_site a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
+cc:doc_mod_api_clock_sleep a cc:Capability ;
+    rdfs:label "Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用" ;
+    rdfs:comment "`$.clock.sleep` 为 Mod 时钟延迟方法；Hook 单事件自身执行时间统计不把 `next` 之外的该 Mod API 调用计入。属既有 `$.clock` 定时器命名空间子方法。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.clock.sleep" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_background_timer_jobs ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_env_namespace a cc:Capability ;
     rdfs:label "Mods API `$.env.get` and `$.env.set`: read and write environment variables; name written as a string literal" ;
     rdfs:comment "Official Mods API documentation: $.env exposes get and set for environment variables; the name is written as a string literal. Records the documented namespace method pair and literal-name boundary only; specific environment variables and values are not enumerated here." ;
@@ -6264,6 +6275,17 @@ cc:doc_mod_api_fs_compare_set a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_fs_namespace ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:doc_mod_api_fs_read a cc:Capability ;
+    rdfs:label "Mods API `$.fs.read`：按路径读取文件；支持 `{ offset, length }` 分段读取字节" ;
+    rdfs:comment "2.1.333 参考页：`$.fs.read` 为 Mod 文件读取入口，单文件读写 4 MiB 上限；v2.1.326 起大文件可按 offset/length 分段读取。属既有 `$.fs` 命名空间子方法，不另立平行文件概念。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.fs.read" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_fs_namespace ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_http_stream a cc:Capability ;
     rdfs:label "Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口" ;
@@ -6339,6 +6361,17 @@ cc:doc_mod_api_session_messages_by_id a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
+cc:doc_mod_api_session_redact a cc:Capability ;
+    rdfs:label "Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝" ;
+    rdfs:comment "Mod 会话文本脱敏方法；传入 redact 文本超过 100,000 字符的调用被拒绝。属既有 `$.session` 命名空间能力细化，不收录任何具体密钥或敏感值。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.session.redact" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_session_messages_usage ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_api_session_wait_until a cc:Capability ;
     rdfs:label "Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒）" ;
     rdfs:comment "插件登记 PromiseLike 工作后，claude -p 与 SDK 运行在退出前等待该工作完成，上限约 30 秒；可带 label 标注等待项。属会话退出期后台等待机制，不改变权限审批、工具授权或模型调用边界。" ;
@@ -6376,17 +6409,16 @@ cc:doc_mod_api_store_compare_set a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
-cc:doc_mod_api_ui_render a cc:Capability ;
-    rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
-    rdfs:comment "2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。" ;
-    cc:attribute_concept "mods-api-namespace" ;
-    cc:attribute_namespace "$.ui.render" ;
-    cc:attribute_origin "changelog-2.1.333" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/changelog",
-        "https://code.claude.com/docs/en/plugins/mods/api" .
+cc:doc_mod_api_ui_place a cc:Capability ;
+    rdfs:label "Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false" ;
+    rdfs:comment "`$.ui.place` 将 Mod 绘制行放入会话；同一 Mod 在一次会话内放置行数上限 500，超限新 id 调用解析为 `{ isPlaced:false, reason }`。属既有 `$.ui` 渲染命名空间子方法。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_namespace "$.ui.place" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:doc_mod_api_ui_render ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_api_wasm_compile a cc:Capability ;
     rdfs:label "Mods API `$.wasm.compile`: load a file up to 64 MiB as a WebAssembly module; v2.1.326 or later" ;
@@ -6399,16 +6431,6 @@ cc:doc_mod_api_wasm_compile a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:doc_mod_background_timer_jobs a cc:Capability ;
-    rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
-    rdfs:comment "跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。" ;
-    cc:attribute_feature_area "mods" ;
-    cc:attribute_timer_api "['$.clock.every', '$.clock.after']" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
 
 cc:doc_mod_box_border_style a cc:Capability ;
     rdfs:label "Mod Box borderStyle: named terminal border styles for a Box element" ;
@@ -40255,11 +40277,33 @@ cc:doc_mod_api_mcp_call_namespace a cc:Capability ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
+cc:doc_mod_api_ui_render a cc:Capability ;
+    rdfs:label "Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件" ;
+    rdfs:comment "2.1.333 changelog：$.ui.render 使 Mod 绘制一个组件，其他 Mod 可在其上包装、重定义样式或替换；属公开界面扩展能力，不收录内部渲染引擎细节。" ;
+    cc:attribute_concept "mods-api-namespace" ;
+    cc:attribute_namespace "$.ui.render" ;
+    cc:attribute_origin "changelog-2.1.333" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
+
 cc:doc_mod_background_prompt_submit a cc:Capability ;
     rdfs:label "Mod background job $.prompt.submit starts a new idle session turn" ;
     rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
     cc:attribute_api "$.prompt.submit" ;
     cc:attribute_feature_area "mods" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_mod_hooks_module ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/api.md" .
+
+cc:doc_mod_background_timer_jobs a cc:Capability ;
+    rdfs:label "Mod background timer jobs via $.clock.every and $.clock.after" ;
+    rdfs:comment "跨事件存活的工作使用 session.start 启动定时器；$.clock.every 与 $.clock.after 替代 setInterval/setTimeout，延迟单位毫秒，返回可 cancel 的定时器。" ;
+    cc:attribute_feature_area "mods" ;
+    cc:attribute_timer_api "['$.clock.every', '$.clock.after']" ;
     cc:licenseStatus "mixed-source-verify-license" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
@@ -52268,18 +52312,6 @@ cc:doc_mcp_server_disable_toggle_panel a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:mcp_status_disabled ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_mod_api_fs_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
-    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
-    cc:attribute_list_recursive "False" ;
-    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
-    cc:attribute_namespace "$.fs" ;
-    cc:attribute_path_resolution "session or subagent working directory" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_http_fetch_namespace a cc:Capability ;
     rdfs:label "Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop" ;
     rdfs:comment "Official Mods API documentation: $.http.fetch(url, init) works over http or https and resolves to { status, ok, headers, text } once the body is read. It follows up to five redirects; on a redirect to a different origin it keeps only accept, accept-language, content-type and user-agent request headers and drops the rest, so a request depending on another header such as Authorization can fail after that redirect. Timeout and body-size limits are documented in the Mods reference limits section." ;
@@ -53530,6 +53562,18 @@ cc:doc_mod_api_command_register a cc:Capability ;
     cc:rel_exposes cc:mods_api_command_tool_registration ;
     cc:source "https://code.claude.com/docs/en/api.md" .
 
+cc:doc_mod_api_fs_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive" ;
+    rdfs:comment "Official Mods API documentation: $.fs covers read(path), write(path, text), exists(path), stat(path) and list(path) on files and directories. In $.fs and $.process a relative path resolves against the session working directory, or that of the subagent whose event the hook handles. $.fs.list returns one directory's entries as { name, kind, size, isLink } and is not recursive. Mods reach these with the same permissions as the user running Claude Code; the hooks module itself has no Node APIs, timers, network or file access of its own." ;
+    cc:attribute_list_recursive "False" ;
+    cc:attribute_methods "['read', 'write', 'exists', 'stat', 'list']" ;
+    cc:attribute_namespace "$.fs" ;
+    cc:attribute_path_resolution "session or subagent working directory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
+
 cc:doc_mod_ui_layout_text_markdown_code_box_input a cc:Capability ;
     rdfs:label "Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes" ;
     rdfs:comment "Mod 界面参考公开组件：文本、Markdown、链接、代码与变更展示、Box 布局和输入控件；元素在面板中组织并响应按压与输入状态。" ;
@@ -54287,17 +54331,6 @@ cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/server-managed-settings.md" .
 
-cc:doc_mod_api_session_messages_usage a cc:Capability ;
-    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
-    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
-    cc:attribute_messages_shape "{ role, text, toolUses }" ;
-    cc:attribute_methods "['messages', 'usage']" ;
-    cc:attribute_namespace "$.session" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_pr_steward_agent a cc:CodingAgent ;
     rdfs:label "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）" ;
     rdfs:comment "官方 PR Steward 代理在云端会话处理打开的 GitHub PR：针对失败检查、合并冲突、人工或 Code Review 评审反馈推送小修复并回复评论；公开文档明确其设计上不批准、不合并 PR。" ;
@@ -54596,6 +54629,17 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_mod_api_session_messages_usage a cc:Capability ;
+    rdfs:label "Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits" ;
+    rdfs:comment "Official Mods API documentation: $.session.messages() returns the transcript as a list of { role, text, toolUses }, along with the working directory, model and more. $.session.usage() returns context-window use and plan limits. Records the documented read-only session accessors only; transcript contents and internal usage accounting are not part of this entry." ;
+    cc:attribute_messages_shape "{ role, text, toolUses }" ;
+    cc:attribute_methods "['messages', 'usage']" ;
+    cc:attribute_namespace "$.session" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_other_mods_plugin_register_event a cc:HookEvent ;
     rdfs:label "Mod plugin.register event: intervene before another mod's hooks module loads" ;
@@ -60858,10 +60902,12 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_task_call_requirements,
         cc:doc_mcp_tool_result_size_override,
         cc:doc_mod_api_ask_render_site,
+        cc:doc_mod_api_clock_sleep,
         cc:doc_mod_api_command_register,
         cc:doc_mod_api_env_namespace,
         cc:doc_mod_api_fs_compare_set,
         cc:doc_mod_api_fs_namespace,
+        cc:doc_mod_api_fs_read,
         cc:doc_mod_api_http_fetch_namespace,
         cc:doc_mod_api_http_stream,
         cc:doc_mod_api_mcp_call_namespace,
@@ -60874,10 +60920,12 @@ cc:Capability a owl:Class ;
         cc:doc_mod_api_session_load,
         cc:doc_mod_api_session_messages_by_id,
         cc:doc_mod_api_session_messages_usage,
+        cc:doc_mod_api_session_redact,
         cc:doc_mod_api_session_wait_until,
         cc:doc_mod_api_settings_read,
         cc:doc_mod_api_store_compare_set,
         cc:doc_mod_api_store_namespace,
+        cc:doc_mod_api_ui_place,
         cc:doc_mod_api_ui_render,
         cc:doc_mod_api_wasm_compile,
         cc:doc_mod_background_prompt_submit,
