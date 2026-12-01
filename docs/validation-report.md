@@ -5,12 +5,12 @@
 | 项目 | 数值 |
 | --- | --- |
 | 实例 | 5815 |
-| 业务与归类关系 | 11894 |
+| 业务与归类关系 | 11916 |
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 698 |
+| 警告 | 687 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -132,17 +132,6 @@
 | instance-field-missing | session_checkpoint: missing sources |
 | instance-field-missing | session_script_export: missing sources |
 | instance-field-missing | session_transcript_storage: missing sources |
-| instance-field-missing | hook_stop: missing sources |
-| instance-field-missing | hook_stop_failure: missing sources |
-| instance-field-missing | hook_notification: missing sources |
-| instance-field-missing | hook_subagent_start: missing sources |
-| instance-field-missing | hook_subagent_stop: missing sources |
-| instance-field-missing | hook_pre_compact: missing sources |
-| instance-field-missing | hook_post_compact: missing sources |
-| instance-field-missing | hook_config_change: missing sources |
-| instance-field-missing | hook_teammate_idle: missing sources |
-| instance-field-missing | hook_task_created: missing sources |
-| instance-field-missing | hook_task_completed: missing sources |
 | instance-field-missing | hook_instructions_loaded: missing sources |
 | instance-field-missing | hook_cwd_changed: missing sources |
 | instance-field-missing | hook_directory_added: missing sources |
@@ -221,4 +210,15 @@
 | instance-field-missing | settings_managed_model_lock: missing sources |
 | instance-field-missing | settings_cloud_repo_keys: missing sources |
 | instance-field-missing | tool_read: missing sources |
+| instance-field-missing | tool_write: missing sources |
+| instance-field-missing | tool_edit: missing sources |
+| instance-field-missing | tool_web_fetch: missing sources |
+| instance-field-missing | tool_web_search: missing sources |
+| instance-field-missing | tool_enter_plan_mode: missing sources |
+| instance-field-missing | tool_exit_plan_mode: missing sources |
+| instance-field-missing | tool_agent: missing sources |
+| instance-field-missing | tool_cron_create: missing sources |
+| instance-field-missing | tool_cron_delete: missing sources |
+| instance-field-missing | tool_cron_list: missing sources |
+| instance-field-missing | tool_remote_trigger: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。

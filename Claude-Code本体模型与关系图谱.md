@@ -172,18 +172,18 @@
 | session_script_export | 会话 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） | capability-derived | -p --output-format json/stream-json 输出结果、会话 ID、用量与成本；Hook 与状态栏命令接收 transcript_path；Agent SDK 按消息接收 |
 | session_transcript_storage | 记忆文件 | Transcript 存储位置与保留配置 | configuration-documentation | 默认 ~/.claude/projects/<project>/<session-id>.jsonl；存储位置、项目目录名、保留天数与本地 GC 可经环境变量或 settings 配置；条目格式为内部实现，不建议脚本直接解析 |
 | hook_session_end | 钩子事件 | SessionEnd 会话结束事件 | official-public-documentation | 会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。 |
-| hook_stop | 钩子事件 | capability-derived | Stop 停止事件 | per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话 |
-| hook_stop_failure | 钩子事件 | capability-derived | StopFailure 停止失败事件 | per-turn 事件；停止失败时触发，按错误类型匹配（rate_limit/auth/billing/model_not_found 等）；决策输出被忽略 |
-| hook_notification | 钩子事件 | capability-derived | Notification 通知事件 | Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制 |
+| hook_stop | 钩子事件 | Stop 停止事件 | official-public-documentation | per-turn 事件；Claude 准备停止时触发；exit 2 可阻止停止并继续对话。 |
+| hook_stop_failure | 钩子事件 | StopFailure 停止失败事件 | official-public-documentation | per-turn 事件；停止失败时触发，按错误类型匹配（rate_limit/auth/billing/model_not_found 等）；决策输出被忽略。 |
+| hook_notification | 钩子事件 | Notification 通知事件 | official-public-documentation | Claude Code 发送通知时触发；按通知类型匹配；exit 2 与 stderr 被忽略，无决策控制。 |
 | hook_message_display | 钩子事件 | MessageDisplay 消息展示事件 | official-public-documentation | 助手消息文本展示期间触发；无 matcher 支持，消息每次出现都会触发。 |
-| hook_subagent_start | 钩子事件 | capability-derived | SubagentStart 子代理启动事件 | 按代理类型匹配（general-purpose/Explore/Plan/自定义或插件代理名）；无阻断能力 |
-| hook_subagent_stop | 钩子事件 | capability-derived | SubagentStop 子代理停止事件 | 按代理类型匹配；exit 2 可阻止子代理停止 |
-| hook_pre_compact | 钩子事件 | capability-derived | PreCompact 压缩前事件 | 按压缩触发原因匹配 manual/auto；上下文压缩前触发 |
-| hook_post_compact | 钩子事件 | capability-derived | PostCompact 压缩后事件 | 按压缩触发原因匹配 manual/auto；上下文压缩后触发 |
-| hook_config_change | 钩子事件 | capability-derived | ConfigChange 配置变更事件 | 按配置来源匹配 user/project/local/policy_settings/skills；exit 2 可阻止配置生效（policy_settings 除外） |
-| hook_teammate_idle | 钩子事件 | capability-derived | TeammateIdle 队友空闲事件 | 队友代理进入空闲时触发；exit 2 可阻止其空闲、继续工作；无 matcher |
-| hook_task_created | 钩子事件 | capability-derived | TaskCreated 任务创建事件 | 任务创建时触发；exit 2 可回滚任务创建；无 matcher |
-| hook_task_completed | 钩子事件 | capability-derived | TaskCompleted 任务完成事件 | 任务完成标记时触发；exit 2 可阻止标记完成；无 matcher |
+| hook_subagent_start | 钩子事件 | SubagentStart 子代理启动事件 | official-public-documentation | 按代理类型匹配（general-purpose/Explore/Plan/自定义或插件代理名）；无阻断能力。 |
+| hook_subagent_stop | 钩子事件 | SubagentStop 子代理停止事件 | official-public-documentation | 按代理类型匹配；exit 2 可阻止子代理停止。 |
+| hook_pre_compact | 钩子事件 | PreCompact 压缩前事件 | official-public-documentation | 按压缩触发原因匹配 manual/auto；上下文压缩前触发。 |
+| hook_post_compact | 钩子事件 | PostCompact 压缩后事件 | official-public-documentation | 按压缩触发原因匹配 manual/auto；上下文压缩后触发。 |
+| hook_config_change | 钩子事件 | ConfigChange 配置变更事件 | official-public-documentation | 按配置来源匹配 user/project/local/policy_settings/skills；exit 2 可阻止配置生效（policy_settings 除外）。 |
+| hook_teammate_idle | 钩子事件 | TeammateIdle 队友空闲事件 | official-public-documentation | 队友代理进入空闲时触发；exit 2 可阻止其空闲、继续工作；无 matcher。 |
+| hook_task_created | 钩子事件 | TaskCreated 任务创建事件 | official-public-documentation | 任务创建时触发；exit 2 可回滚任务创建；无 matcher。 |
+| hook_task_completed | 钩子事件 | TaskCompleted 任务完成事件 | official-public-documentation | 任务完成标记时触发；exit 2 可阻止标记完成；无 matcher。 |
 | hook_pre_model_switch | 钩子事件 | PreModelSwitch 模型切换前事件 | official-public-documentation | 按切换目标模型规范名匹配；在模型切换发生前触发。 |
 | hook_post_model_switch | 钩子事件 | PostModelSwitch 模型切换后事件 | official-public-documentation | 按切换后的模型规范名匹配；在模型切换发生后触发。 |
 | hook_instructions_loaded | 钩子事件 | InstructionsLoaded 指令文件加载事件 | 能力派生 | CLAUDE.md 或 .claude/rules/*.md 加载进上下文时触发；会话开始及会话中惰性加载时均触发，无决策控制 |
@@ -17757,6 +17757,28 @@
 | class:ModelService | 归类为 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 托管模型叶子并入既有 Qwen 模型系列 / Qwen-Audio 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Stop 停止事件 | 集成 | Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | HookEvent lifecycle grouping; official hooks reference |
+| Stop 停止事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| StopFailure 停止失败事件 | 集成 | Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure） | HookEvent lifecycle grouping; official hooks reference |
+| StopFailure 停止失败事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| Notification 通知事件 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | HookEvent lifecycle grouping; official hooks reference |
+| Notification 通知事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| SubagentStart 子代理启动事件 | 集成 | 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | HookEvent lifecycle grouping; official hooks reference |
+| SubagentStart 子代理启动事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| SubagentStop 子代理停止事件 | 集成 | SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | HookEvent lifecycle grouping; official hooks reference |
+| SubagentStop 子代理停止事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| PreCompact 压缩前事件 | 集成 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart  | HookEvent lifecycle grouping; official hooks reference |
+| PreCompact 压缩前事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| PostCompact 压缩后事件 | 集成 | 子代理压缩时，PreCompact、PostCompact 与压缩后 SessionStart  | HookEvent lifecycle grouping; official hooks reference |
+| PostCompact 压缩后事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| ConfigChange 配置变更事件 | 集成 | Hook 事件节奏：每会话级（SessionStart / SessionEnd） | HookEvent lifecycle grouping; official hooks reference |
+| ConfigChange 配置变更事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| TeammateIdle 队友空闲事件 | 集成 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | HookEvent lifecycle grouping; official hooks reference |
+| TeammateIdle 队友空闲事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| TaskCreated 任务创建事件 | 集成 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | HookEvent lifecycle grouping; official hooks reference |
+| TaskCreated 任务创建事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
+| TaskCompleted 任务完成事件 | 集成 | Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted） | HookEvent lifecycle grouping; official hooks reference |
+| TaskCompleted 任务完成事件 | 由公开文档说明 | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples | official public documentation; HookEvent TBox class; sources carried on the instance |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
