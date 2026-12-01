@@ -9,16 +9,13 @@
 | 边界规则 | 9 |
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
-| 错误 | 2 |
+| 错误 | 0 |
 | 警告 | 698 |
 | 重复关系 | 0 |
 
 ## 错误
 
-| 代码 | 说明 |
-| --- | --- |
-| instance-of-class-unknown | 归类边 source class entry_2_1_333_compaction_attachments_not_reattached is outside TBox |
-| instance-of-target-missing | 归类边 target class:MemoryContext does not exist |
+无阻断错误。
 
 ## 警告
 

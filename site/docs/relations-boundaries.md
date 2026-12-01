@@ -16401,8 +16401,8 @@
 | `claude mcp add-from-claude-desktop` 在 WSL 跳过 Windows 路径或未设变量的服务器，并标注导入配置文件 | 集成 | claude mcp add-from-claude-desktop：从 Claude Desktop 配置导入 MCP 服务器 | changelog-2.1.333 |
 | RepositoryArtifact | 归类为 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/FlashQLA Official High-Performance Linear Attention Kernel Repository | 开源仓库由官方 QwenLM 组织维护；对应云端模型服务条款另计。 |
-| 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | 归类为 | MemoryContext | TBox 归类 |
 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | 集成 | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | changelog-2.1.333 |
+| MemoryContext | 归类为 | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | TBox 归类 |
 
 ## 边界规则
 
