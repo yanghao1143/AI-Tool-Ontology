@@ -80328,6 +80328,78 @@
         ],
         "open_weights": false
       }
+    },
+    {
+      "id": "skill_antigravity_custom_agent",
+      "class": "Skill",
+      "label": "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）",
+      "license_status": "official-documentation-capability",
+      "summary": "Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 `.agents/agents/<name>.md`（或 `~/.gemini/config/agents/` 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；`subagent: true` 时可由主代理经 `invoke_subagent` 委派，`mainAgent: true` 时可直接选为主代理；系统指令由 Markdown 正文编译。",
+      "permissions": "自定义代理继承父代理的命令前缀、读写目录与沙箱设置；工具审批请求上浮到主界面；具体命令执行策略以官方 subagents 文档与本地安全边界为准。",
+      "sources": [
+        "https://antigravity.google/docs/subagents",
+        "https://antigravity.google/blog/introducing-custom-agents"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "pattern": "custom-agent-markdown-config",
+        "paths": [
+          ".agents/agents/<name>.md",
+          "~/.gemini/config/agents/<name>.md"
+        ]
+      }
+    },
+    {
+      "id": "cap_antigravity_swarm",
+      "class": "Capability",
+      "label": "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排",
+      "license_status": "official-documentation-capability",
+      "summary": "`/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。",
+      "permissions": "Swarm 为预览能力；企业/商务账号需组织管理员允许；worker 工具审批与工作区隔离口径沿用既有 Antigravity 本地执行边界。",
+      "sources": [
+        "https://antigravity.google/docs/swarm",
+        "https://antigravity.google/docs/subagents",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "command": "/swarm",
+        "pattern": "multi-agent-coordinator-worker-verifier-board"
+      }
+    },
+    {
+      "id": "cap_antigravity_boost",
+      "class": "Capability",
+      "label": "Antigravity `/boost` 三阶段多代理深度推理流水线",
+      "license_status": "official-documentation-capability",
+      "summary": "`/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。",
+      "permissions": "改进 worker 与验证在隔离子代理上下文运行；命令执行与审批口径沿用官方 subagents 权限继承与本地沙箱边界。",
+      "sources": [
+        "https://antigravity.google/docs/boost",
+        "https://antigravity.google/docs/subagents"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "command": "/boost",
+        "pattern": "iterative-orchestrator-improvement-verification-pipeline"
+      }
+    },
+    {
+      "id": "cap_antigravity_ssh_host",
+      "class": "Capability",
+      "label": "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）",
+      "license_status": "official-documentation-capability",
+      "summary": "Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。",
+      "permissions": "SSH 认证复用 OpenSSH 密钥/ssh-agent/ProxyJump；远程工具、Shell 命令与终端沙箱在主机侧运行；macOS、Windows、musl Linux（Alpine）不受支持。",
+      "sources": [
+        "https://antigravity.google/docs/ssh",
+        "https://antigravity.google/docs/changelog/"
+      ],
+      "attributes": {
+        "framework": "Antigravity",
+        "connection": "OpenSSH",
+        "remote_os": "64-bit Linux x86_64/arm64, glibc 2.26+"
+      }
     }
   ],
   "relations": [
@@ -183239,6 +183311,78 @@
       "target_id": "api_dashscope_native_http",
       "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
       "channel_or_note": "模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_antigravity_custom_agent",
+      "target_label": "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_swarm",
+      "target_label": "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_boost",
+      "target_label": "Antigravity `/boost` 三阶段多代理深度推理流水线",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_ssh_host",
+      "target_label": "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_antigravity_custom_agent",
+      "target_label": "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）",
+      "channel_or_note": "Antigravity 产品暴露自定义代理配置能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_swarm",
+      "target_label": "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排",
+      "channel_or_note": "Antigravity 产品暴露 /swarm 并行多代理编排能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_boost",
+      "target_label": "Antigravity `/boost` 三阶段多代理深度推理流水线",
+      "channel_or_note": "Antigravity 产品暴露 /boost 深度推理流水线能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_ssh_host",
+      "target_label": "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）",
+      "channel_or_note": "Antigravity 产品暴露 SSH 远程主机连接能力。"
     }
   ],
   "instance_relations": [
@@ -286150,6 +286294,78 @@
       "target_id": "api_dashscope_native_http",
       "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
       "channel_or_note": "模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_antigravity_custom_agent",
+      "target_label": "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_swarm",
+      "target_label": "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_boost",
+      "target_label": "Antigravity `/boost` 三阶段多代理深度推理流水线",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_antigravity_ssh_host",
+      "target_label": "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_antigravity_custom_agent",
+      "target_label": "Antigravity Custom Agent（Markdown/YAML 自定义代理配置）",
+      "channel_or_note": "Antigravity 产品暴露自定义代理配置能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_swarm",
+      "target_label": "Antigravity `/swarm` 命名工人 + 验证器并行消息板编排",
+      "channel_or_note": "Antigravity 产品暴露 /swarm 并行多代理编排能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_boost",
+      "target_label": "Antigravity `/boost` 三阶段多代理深度推理流水线",
+      "channel_or_note": "Antigravity 产品暴露 /boost 深度推理流水线能力。"
+    },
+    {
+      "source_id": "product_antigravity",
+      "source_label": "Google Antigravity (App / CLI / IDE / SDK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_antigravity_ssh_host",
+      "target_label": "Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行）",
+      "channel_or_note": "Antigravity 产品暴露 SSH 远程主机连接能力。"
     }
   ],
   "derived_relations": [
@@ -293273,17 +293489,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 5606,
-    "relations": 11433,
+    "instances": 5610,
+    "relations": 11441,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 10879,
+    "warnings": 10880,
     "duplicate_relations": 0,
     "derived_relations": 587,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 10879
+  "reasoner_warning_count": 10880
 }

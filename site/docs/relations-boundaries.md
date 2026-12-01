@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5605** 个实例、**11430** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5610** 个实例、**11441** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2749,6 +2749,9 @@
 | cap_antigravity_remote_agent | Antigravity `--remote-agent` 远程代理会话与审批模式 | official-documentation-capability | CLI `--remote-agent` 会话在远程环境运行代理；Agent Mode 分 default、accept-edits、plan：默认模式每次文件编辑前询问，accept-edits 自动放行编辑，plan 先产出计划供审阅；配套 Remote Control 浏览器视图展示文件、评审、子代理与后台任务概览。 |
 | cap_antigravity_knowledge_work | Antigravity App Knowledge Work 知识工作界面布局 | official-documentation-capability | App 内与 Software Engineering 并列的界面布局；同一 Antigravity 代理保留前沿模型、本地文件、插件、技能、规则、自定义代理与 MCP 访问；简化项目侧栏、对话进度行与审批口语化说明，概览聚焦文档、产物、链接、上传与后台任务，面向研究、写作与日常知识工作。 |
 | cap_antigravity_voice_mode | Antigravity `/voice` 语音听写输入能力 | official-documentation-capability | CLI `/voice` 听写：`f5` 与 `/voice` 切换快捷键把语音转写进提示词；`mic-serve` 子命令经 SSH 转发本地麦克风。属 Antigravity 交互输入能力，底层语音转写与合成由既有 Gemini Live、Transcribe、TTS 模型节点承载。 |
+| cap_antigravity_swarm | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 | official-documentation-capability | `/swarm` 把当前会话作为协调者：拆分任务到命名 worker（如 `@parser`、`@api-tests`），每个 worker 独立干净上下文并在共享消息板上发布 brief；协调者另加 `@verifier` 审阅 diff、跑测试并回退问题，以及 `@monitor` 空闲唤醒看护；worker 可按模型分配，默认共享工作区或按 worker 独立工作副本。App 与 CLI 均提供 `/swarm board` 实时消息板；预览状态，多 worker 配额消耗高于单会话。 |
+| cap_antigravity_boost | Antigravity `/boost` 三阶段多代理深度推理流水线 | official-documentation-capability | `/boost` 面向难题（并发缺陷、竞态、算法优化、紧耦合重构）启动三阶段流水线：阶段一编排器判定实现（DeepCoder）或根因分析（DeepInvestigator）并交给协调者；阶段二隔离子代理上下文中分派初始实现/调查 worker 与多轮改进 worker，后者独立复核要求、尝试打破前序产出并修复、重跑测试；阶段三编排器对照提示词需求抽检代码改动与测试记录，残留问题再开委派轮次，全部通过后交付精简结论。付费计划可用。 |
+| cap_antigravity_ssh_host | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） | official-documentation-capability | Antigravity App 经 OpenSSH 连接远程 64 位 Linux 主机（x86_64/arm64，glibc 2.26+）：侧栏、项目菜单或命令面板选择 SSH Host，也可用 `--ssh-host=<destination>`；远程服务器自动安装，项目、Git worktree、代理、终端与自定义配置在主机上运行，关闭窗口或睡眠后代理仍继续。支持 `~/.ssh/config`、IdentityFile、ssh-agent 与 ProxyJump；主机需放行 AllowTcpForwarding；技能、规则、hooks、MCP 服务器与插件从主机 `~/.gemini/` 及项目目录加载。 |
 
 ## 安全与许可边界
 
@@ -3349,6 +3352,7 @@
 | model_openai_gpt6_series | OpenAI GPT-6 Model Series | proprietary-cloud-model-service | GPT-6 系列为 OpenAI 新一代云端模型服务家族；官方公告覆盖 GPT-6 Astra、GPT-6.1 Sol 与 GPT-6.2 Astra / Sol 等档位，面向计算机操作、浏览、软件工程、网络安全、科学与专业办公任务；经 OpenAI API、ChatGPT 与云托管渠道提供，模型档位与可用性以官方文档为准。 |
 | model_openai_gpt56_family | OpenAI GPT-5.6 Model Family（Sol / Terra / Luna） | proprietary-cloud-model-service | GPT-5.6 家族为 GPT-5 系列的后续云端模型档位集合，官方公告列出 Sol（旗舰）、Terra（日常均衡）与 Luna（最高性价比）三档；在每令牌效率、单位成本性能与按需能力上推进，经 OpenAI API 与 ChatGPT 渠道提供，具体档位可用性以官方文档为准。 |
 | model_openai_images_2_6 | OpenAI Images 2.6 Image Generation Model Service（GPT-Image-2.6） | proprietary-cloud-model-service | Images 2.6 为 OpenAI 托管图像生成模型服务，官方公告称其出图速度较此前提升，并支持更可控的编辑轮次、GIF 动画与 API 控制；API 提供 GPT-Image-2.6 Flare 与 Sunburst 档位，低质量档 Flare 最快约六秒出图；服务覆盖 ChatGPT、Codex 与 API 渠道。 |
+| model_qwen4_max | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen4-Max 旗舰多模态模型（调用 ID qwen4-max）：输入文本/图像/视频，输出文本；支持深度思考、Function Calling、并行工具调用、Web 检索、结构化输出（JSON Object / JSON Schema）、前缀补全、显式/隐式缓存与批量推理；兼容 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 与 DashScope 接口；不支持微调与模型部署。Qwen4 架构稀疏 MoE，2.4 万亿总参数、原生视觉、100 万 token 上下文；仅建模云端商业服务，未发布开放权重。 |
 
 ## 仓库/分发制品
 
@@ -4586,6 +4590,7 @@
 | skill_agentscope_skills | AgentScope Skills Official Skill Pack Collection | apache-2.0-open-source-repository-verify-license | agentscope-skills 是 AgentScope 生态与 QwenPaw 应用的官方 Skill 包集合，可安装到 Claude Code、Cursor 等兼容编码助手；现有 AgentScope 库 Skill 与 nano-memory 持久记忆工作流，为代理提供 API、设计模式、示例和最佳实践上下文。 |
 | skill_gemini_api_skills | Gemini API official Skill pack collection | apache-2.0-open-source-repository-verify-license | Collection of official public skill packs for Gemini API, SDK and model/agent interactions. The repository README groups skills for API application development, shell-based Gemini API CLI use, bidirectional Live API applications and Omni Flash video generation; the corresponding source repository carries the Apache-2.0 license record. |
 | skill_modelstudio_skills | Model Studio Official Agent Skills Collection | apache-2.0-open-source-repository-verify-license | The Model Studio skills repository is the official curated and verified Agent Skills collection for Alibaba Cloud Model Studio (DashScope). The core bailian-cli skill remains in the modelstudioai/cli repository; this repository supplies optional first-party extensions and curated third-party skills covering creation, development, design, documentation and testing workflows for compatible AI agents. |
+| skill_antigravity_custom_agent | Antigravity Custom Agent（Markdown/YAML 自定义代理配置） | official-documentation-capability | Custom Agent 是 Antigravity 中按 Markdown 文件 + YAML frontmatter 定义的可复用专用代理：工作区路径 `.agents/agents/<name>.md`（或 `~/.gemini/config/agents/` 全局路径）。frontmatter 声明 name、description、tools、skills、model、mainAgent、subagent、mcpServers 与 commandExecutionPolicy；`subagent: true` 时可由主代理经 `invoke_subagent` 委派，`mainAgent: true` 时可直接选为主代理；系统指令由 Markdown 正文编译。 |
 
 ## Surface
 
@@ -16559,6 +16564,17 @@
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity App Knowledge Work 知识工作界面布局 | Antigravity 产品暴露 Knowledge Work 知识工作界面布局能力。 |
 | class:Capability | 归类为 | Antigravity `/voice` 语音听写输入能力 |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity `/voice` 语音听写输入能力 | Antigravity 产品暴露 `/voice` 语音听写输入能力。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。 |
+| Skill | 归类为 | Antigravity Custom Agent（Markdown/YAML 自定义代理配置） |  |
+| Capability | 归类为 | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 |  |
+| Capability | 归类为 | Antigravity `/boost` 三阶段多代理深度推理流水线 |  |
+| Capability | 归类为 | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Custom Agent（Markdown/YAML 自定义代理配置） | Antigravity 产品暴露自定义代理配置能力。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 | Antigravity 产品暴露 /swarm 并行多代理编排能力。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity `/boost` 三阶段多代理深度推理流水线 | Antigravity 产品暴露 /boost 深度推理流水线能力。 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity SSH 远程 Linux 主机连接（OpenSSH 远程代理运行） | Antigravity 产品暴露 SSH 远程主机连接能力。 |
 
 ## 边界规则
 
