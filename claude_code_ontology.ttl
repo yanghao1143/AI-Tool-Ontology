@@ -30975,6 +30975,41 @@
     rdfs:comment "openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。" ;
     :licenseStatus "apache-2.0-verify-repository-license" .
 
+:doc_pr_steward_vs_autofix_steward_identity_usage_boundary a :PermissionBoundary ;
+    rdfs:label "PR Steward vs auto-fix and `/steward`: GitHub App identity bills the organization; auto-fix and `/steward` run in the user's own session as the user and count against personal usage" ;
+    rdfs:comment "Official pr-steward documentation: auto-fix and the `/steward` command also work on failing checks and review comments, but they run in the user's own sessions, act as the user, and count against the user's own usage. PR Steward acts as the Claude GitHub App and bills the organization. A requested auto-fix on a PR watched by PR Steward fails. The entry records this actor/usage-subject distinction; it does not model internal token accounting or App permission internals." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_review_before_install_inventory_workflow a :Plugin ;
+    rdfs:label "Review a plugin before install: marketplace source via `claude plugin marketplace list`, `/plugin` details pane Will-install component list, source files read, and `plugin details` component inventory" ;
+    rdfs:comment "Official plugins/security documentation: before installing a plugin, check the marketplace source with `claude plugin marketplace list` (GitHub repository or directory); in a session run `/plugin`, select the plugin, and read the details pane Will-install section listing commands, agents, skills, hooks, and MCP and LSP servers; open the homepage or GitHub entry and read hooks/hooks.json, .mcp.json and bin/; then run `claude --plugin-dir <dir> plugin details <name>` (or `claude plugin details <name>` after install) for the component inventory of skills, commands, agents, hooks with event, and MCP/LSP servers. The entry records the documented review workflow; component inventory contents and cache paths follow the public plugin reference." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_skill_shared_name_location_precedence_resolution a :Skill ;
+    rdfs:label "Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs" ;
+    rdfs:comment "Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_reach_permission_secrets_session_boundary a :SecurityBoundary ;
+    rdfs:label "What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed" ;
+    rdfs:comment "Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_active_session_listing_default_on a :Plugin ;
+    rdfs:label "Mods are on by default; `/plugin` dim active-mod count and names line such as `1 mod active · first-mod`; built-in mods are omitted from that line" ;
+    rdfs:comment "Official plugins/mods overview: mods are on by default (terminal requires Claude Code v2.1.287 or later; Desktop works from v2.1.286). To see which mods a terminal session loaded, run `/plugin`; a dim line under the tabs gives the count and names, such as `1 mod active · first-mod`. The active-mods line omits built-in mods; built-in mods appear under Built-in on the Installed tab and cannot be updated or uninstalled. Turning a mod off can disable/uninstall its plugin, use `--safe-mode` for one session, or set `disableAllHooks: true` for every session; organization-managed mods keep running under managed settings." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_mod_selection_matrix_hook_skill_mcp_comparison a :Capability ;
+    rdfs:label "Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it" ;
+    rdfs:comment "Official plugins/mods overview comparison table: Mods are functions in a plugin that Claude Code calls in its own process and can change tool calls, prompts, commands, turns and what the interface draws, can draw in the interface, and are written in JavaScript or TypeScript; pick a mod for a pane, a band above the prompt, a custom command, or to rewrite an event. Settings hooks are a shell command, HTTP request or prompt run on a lifecycle event and decide whether a tool call or prompt proceeds, its arguments/result and added context, do not draw in the interface, and are a script plus a settings.json entry; pick one to block, allow or log an event with an existing script. Skills are a SKILL.md instruction file Claude reads, change what Claude knows and does, do not draw in the interface, and are Markdown; pick one when the same instructions are pasted repeatedly. MCP servers are an external process or service giving Claude tools, change which tools Claude has, do not draw in the interface, and are a server in any language; pick one when Claude needs to reach an external system. A plugin can hold all of them together." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars a :Plugin ;
+    rdfs:label "Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory" ;
+    rdfs:comment "Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `\"sensitive\": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -69032,3 +69067,45 @@
 
 :class:RepositoryArtifact :instance_of :repo_openai_math ;
     :relationNote "" .
+
+:class:PermissionBoundary :instance_of :doc_pr_steward_vs_autofix_steward_identity_usage_boundary ;
+    :relationNote "" .
+
+:class:Plugin :instance_of :doc_plugin_review_before_install_inventory_workflow ;
+    :relationNote "" .
+
+:class:Skill :instance_of :doc_skill_shared_name_location_precedence_resolution ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :doc_mod_reach_permission_secrets_session_boundary ;
+    :relationNote "" .
+
+:class:Plugin :instance_of :doc_mod_active_session_listing_default_on ;
+    :relationNote "" .
+
+:class:Capability :instance_of :doc_mod_selection_matrix_hook_skill_mcp_comparison ;
+    :relationNote "" .
+
+:class:Plugin :instance_of :doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars ;
+    :relationNote "" .
+
+:doc_pr_steward_vs_autofix_steward_identity_usage_boundary :constrained_by :doc_pr_steward_session_environment_boundary ;
+    :relationNote "Steward App-hosted session boundary complements the actor/usage-subject distinction" .
+
+:doc_plugin_review_before_install_inventory_workflow :integrates_with :doc_plugin_uninstall_keep_data_boundary ;
+    :relationNote "Review workflow and uninstall data-retention records are adjacent plugin trust lifecycle entries" .
+
+:doc_skill_shared_name_location_precedence_resolution :integrates_with :skill_synced_frontmatter_session_wide ;
+    :relationNote "Shared-name resolution applies alongside synced claude.ai skill frontmatter behavior" .
+
+:doc_mod_reach_permission_secrets_session_boundary :constrained_by :doc_admin_guard_allow_managed_mods_only ;
+    :relationNote "Built-in guard and allowManagedModsOnly limit what a user-installed mod can do" .
+
+:doc_mod_active_session_listing_default_on :integrates_with :doc_mod_selection_matrix_hook_skill_mcp_comparison ;
+    :relationNote "Default-on listing and selection comparison are both Mods overview concepts" .
+
+:doc_mod_selection_matrix_hook_skill_mcp_comparison :integrates_with :doc_mod_reach_permission_secrets_session_boundary ;
+    :relationNote "Selection matrix references the documented mod reach categories" .
+
+:doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars :integrates_with :doc_plugin_manifest_userconfig_channels_env_root_variable ;
+    :relationNote "userConfig sensitive storage and path variables sit with the manifest reference anchor" .

@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6169</strong> 个实例、<strong>12686</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6176</strong> 个实例、<strong>12700</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18832,6 +18832,12 @@
 <td>official-documentation-capability</td>
 <td>LoopAgent 是 ADK 模板工作流代理，按指定迭代次数或直到终止条件满足为止循环执行子代理；用于重复性步骤的流水线编排。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/</td>
 </tr>
+<tr>
+<td>doc_mod_selection_matrix_hook_skill_mcp_comparison</td>
+<td>Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it</td>
+<td>official-public-docs-derived</td>
+<td>Official plugins/mods overview comparison table: Mods are functions in a plugin that Claude Code calls in its own process and can change tool calls, prompts, commands, turns and what the interface draws, can draw in the interface, and are written in JavaScript or TypeScript; pick a mod for a pane, a band above the prompt, a custom command, or to rewrite an event. Settings hooks are a shell command, HTTP request or prompt run on a lifecycle event and decide whether a tool call or prompt proceeds, its arguments/result and added context, do not draw in the interface, and are a script plus a settings.json entry; pick one to block, allow or log an event with an existing script. Skills are a SKILL.md instruction file Claude reads, change what Claude knows and does, do not draw in the interface, and are Markdown; pick one when the same instructions are pasted repeatedly. MCP servers are an external process or service giving Claude tools, change which tools Claude has, do not draw in the interface, and are a server in any language; pick one when Claude needs to reach an external system. A plugin can hold all of them together.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -21400,6 +21406,12 @@
 <td>生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置</td>
 <td>official-doc-derived</td>
 <td>官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。</td>
+</tr>
+<tr>
+<td>doc_mod_reach_permission_secrets_session_boundary</td>
+<td>What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed</td>
+<td>official-public-docs-derived</td>
+<td>Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately.</td>
 </tr>
 </tbody>
 </table>
@@ -27618,6 +27630,24 @@
 <td>official-public-docs-derived</td>
 <td>官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 <code>cc-plugin-agents-md@builtin</code> 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。</td>
 </tr>
+<tr>
+<td>doc_plugin_review_before_install_inventory_workflow</td>
+<td>Review a plugin before install: marketplace source via <code>claude plugin marketplace list</code>, <code>/plugin</code> details pane Will-install component list, source files read, and <code>plugin details</code> component inventory</td>
+<td>official-public-docs-derived</td>
+<td>Official plugins/security documentation: before installing a plugin, check the marketplace source with <code>claude plugin marketplace list</code> (GitHub repository or directory); in a session run <code>/plugin</code>, select the plugin, and read the details pane Will-install section listing commands, agents, skills, hooks, and MCP and LSP servers; open the homepage or GitHub entry and read hooks/hooks.json, .mcp.json and bin/; then run <code>claude --plugin-dir &lt;dir&gt; plugin details &lt;name&gt;</code> (or <code>claude plugin details &lt;name&gt;</code> after install) for the component inventory of skills, commands, agents, hooks with event, and MCP/LSP servers. The entry records the documented review workflow; component inventory contents and cache paths follow the public plugin reference.</td>
+</tr>
+<tr>
+<td>doc_mod_active_session_listing_default_on</td>
+<td>Mods are on by default; <code>/plugin</code> dim active-mod count and names line such as <code>1 mod active · first-mod</code>; built-in mods are omitted from that line</td>
+<td>official-public-docs-derived</td>
+<td>Official plugins/mods overview: mods are on by default (terminal requires Claude Code v2.1.287 or later; Desktop works from v2.1.286). To see which mods a terminal session loaded, run <code>/plugin</code>; a dim line under the tabs gives the count and names, such as <code>1 mod active · first-mod</code>. The active-mods line omits built-in mods; built-in mods appear under Built-in on the Installed tab and cannot be updated or uninstalled. Turning a mod off can disable/uninstall its plugin, use <code>--safe-mode</code> for one session, or set <code>disableAllHooks: true</code> for every session; organization-managed mods keep running under managed settings.</td>
+</tr>
+<tr>
+<td>doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars</td>
+<td>Plugin userConfig: <code>sensitive: true</code> masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory</td>
+<td>official-public-docs-derived</td>
+<td>Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set <code>"sensitive": true</code> for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: <code>${CLAUDE_PLUGIN_ROOT}</code> is the install directory (per-version cache directory, path changes on update, do not write state there); <code>${CLAUDE_PLUGIN_DATA}</code> survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; <code>${CLAUDE_PROJECT_DIR}</code> is the project root. The data-directory <code>&lt;id&gt;</code> replaces non-alphanumeric/underscore/dash characters with <code>-</code>. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into <code>${CLAUDE_PLUGIN_DATA}</code> on first run and after a package.json update.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="session">Session<a class="headerlink" href="#session" title="Permanent link">&para;</a></h2>
@@ -31045,6 +31075,12 @@
 <td>捆绑技能 /summarize-changes（基于工作树的变更摘要）</td>
 <td>official-public-docs-derived</td>
 <td>捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。</td>
+</tr>
+<tr>
+<td>doc_skill_shared_name_location_precedence_resolution</td>
+<td>Resolve skills that share a name: location precedence enterprise &gt; personal &gt; project; bundled/built-in and added-directory and plugin namespacing rules decide which <code>/name</code> runs</td>
+<td>official-public-docs-derived</td>
+<td>Official skills documentation: when two skills share a directory or file name, their source decides which one <code>/name</code> runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a <code>.claude/commands/</code> file; reserved ship/ship-local/steward names keep the bundled <code>/ship</code> or <code>/steward</code>; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced <code>/plugin-name:skill-name</code>; a synced claude.ai short name loses to another skill or command and runs only under its full name.</td>
 </tr>
 </tbody>
 </table>
@@ -110848,6 +110884,90 @@
 <td>归类为</td>
 <td>openai/math 官方数学手稿与 Lean 证明研究数据仓库</td>
 <td></td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>PR Steward vs auto-fix and <code>/steward</code>: GitHub App identity bills the organization; auto-fix and <code>/steward</code> run in the user's own session as the user and count against personal usage</td>
+<td></td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>归类为</td>
+<td>Review a plugin before install: marketplace source via <code>claude plugin marketplace list</code>, <code>/plugin</code> details pane Will-install component list, source files read, and <code>plugin details</code> component inventory</td>
+<td></td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>归类为</td>
+<td>Resolve skills that share a name: location precedence enterprise &gt; personal &gt; project; bundled/built-in and added-directory and plugin namespacing rules decide which <code>/name</code> runs</td>
+<td></td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed</td>
+<td></td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>归类为</td>
+<td>Mods are on by default; <code>/plugin</code> dim active-mod count and names line such as <code>1 mod active · first-mod</code>; built-in mods are omitted from that line</td>
+<td></td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it</td>
+<td></td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>归类为</td>
+<td>Plugin userConfig: <code>sensitive: true</code> masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory</td>
+<td></td>
+</tr>
+<tr>
+<td>PR Steward vs auto-fix and <code>/steward</code>: GitHub App identity bills the organization; auto-fix and <code>/steward</code> run in the user's own session as the user and count against personal usage</td>
+<td>受边界约束</td>
+<td>PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示</td>
+<td>Steward App-hosted session boundary complements the actor/usage-subject distinction</td>
+</tr>
+<tr>
+<td>Review a plugin before install: marketplace source via <code>claude plugin marketplace list</code>, <code>/plugin</code> details pane Will-install component list, source files read, and <code>plugin details</code> component inventory</td>
+<td>集成</td>
+<td><code>claude plugin uninstall</code> (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies</td>
+<td>Review workflow and uninstall data-retention records are adjacent plugin trust lifecycle entries</td>
+</tr>
+<tr>
+<td>Resolve skills that share a name: location precedence enterprise &gt; personal &gt; project; bundled/built-in and added-directory and plugin namespacing rules decide which <code>/name</code> runs</td>
+<td>集成</td>
+<td>claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程</td>
+<td>Shared-name resolution applies alongside synced claude.ai skill frontmatter behavior</td>
+</tr>
+<tr>
+<td>What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed</td>
+<td>受边界约束</td>
+<td><code>allowManagedModsOnly</code> guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks</td>
+<td>Built-in guard and allowManagedModsOnly limit what a user-installed mod can do</td>
+</tr>
+<tr>
+<td>Mods are on by default; <code>/plugin</code> dim active-mod count and names line such as <code>1 mod active · first-mod</code>; built-in mods are omitted from that line</td>
+<td>集成</td>
+<td>Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it</td>
+<td>Default-on listing and selection comparison are both Mods overview concepts</td>
+</tr>
+<tr>
+<td>Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it</td>
+<td>集成</td>
+<td>What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed</td>
+<td>Selection matrix references the documented mod reach categories</td>
+</tr>
+<tr>
+<td>Plugin userConfig: <code>sensitive: true</code> masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory</td>
+<td>集成</td>
+<td>Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT</td>
+<td>userConfig sensitive storage and path variables sit with the manifest reference anchor</td>
 </tr>
 </tbody>
 </table>
