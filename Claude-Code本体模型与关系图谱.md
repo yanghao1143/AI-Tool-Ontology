@@ -6246,6 +6246,7 @@
 | perm_gemini_cli_enterprise_policy | 权限边界 | Gemini CLI centralized enterprise admin policy | organization-public-ecosystem-entry | 企业部署 Gemini CLI 的集中管理策略：系统级设置文件统一配置，coreTools 允许清单与 excludeTools 阻止清单限制工具访问，可强制工具目录、代理 MCP 服务器范围、网络代理与遥测审计。官方文档说明这些配置模式是受控管理实践，并非不可绕过的绝对安全边界。 |
 | integration_gemini_cli_mcp_tools | 集成制品 | Gemini CLI MCP server connector | official-public-docs-derived | Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。 |
 | model_qwen_image_edit_hosted | 模型服务 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-image-edit 图像编辑模型：支持多图输入与多图输出，可按指令精确修改图内文字、增删或移动物体、改变主体动作与迁移构图；仅记录官方公开的模态与编辑能力边界，不收录内部生成算法。 |
+| env_max_thinking_tokens | 能力项 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | configuration-documentation | 官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19026,6 +19027,9 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
 | Qwen Image Generation Family on Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| class:Capability | 归类为 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 |  |
+| MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | env-vars: fixed thinking budget token count anchor |
+| MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | 环境变量与设置键配对覆盖 | env-vars pairing anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
