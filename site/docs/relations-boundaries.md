@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6178** 个实例、**12708** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6186** 个实例、**12724** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2986,6 +2986,10 @@
 | cap_adk_parallel_agent | ADK ParallelAgent（并行模板工作流代理） | official-documentation-capability | ParallelAgent 是 ADK 模板工作流代理，并发执行多个子代理；适用于彼此独立、可并行完成的任务，可缩短整体流水线耗时。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/ |
 | cap_adk_loop_agent | ADK LoopAgent（循环模板工作流代理） | official-documentation-capability | LoopAgent 是 ADK 模板工作流代理，按指定迭代次数或直到终止条件满足为止循环执行子代理；用于重复性步骤的流水线编排。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/ |
 | doc_mod_selection_matrix_hook_skill_mcp_comparison | Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it | official-public-docs-derived | Official plugins/mods overview comparison table: Mods are functions in a plugin that Claude Code calls in its own process and can change tool calls, prompts, commands, turns and what the interface draws, can draw in the interface, and are written in JavaScript or TypeScript; pick a mod for a pane, a band above the prompt, a custom command, or to rewrite an event. Settings hooks are a shell command, HTTP request or prompt run on a lifecycle event and decide whether a tool call or prompt proceeds, its arguments/result and added context, do not draw in the interface, and are a script plus a settings.json entry; pick one to block, allow or log an event with an existing script. Skills are a SKILL.md instruction file Claude reads, change what Claude knows and does, do not draw in the interface, and are Markdown; pick one when the same instructions are pasted repeatedly. MCP servers are an external process or service giving Claude tools, change which tools Claude has, do not draw in the interface, and are a server in any language; pick one when Claude needs to reach an external system. A plugin can hold all of them together. |
+| fix_gateway_config_check_flag | claude gateway --config <file> --check：网关配置文件离线校验命令行标志 | official-public-changelog-entry | 2.1.334 changelog：gateway 提供 --config <file> --check 配置校验入口，在不启动服务的情况下检查网关配置文件。只记录公开 CLI 校验标志与用途边界；不收录内部配置解析算法与私有字段。 |
+| fix_gateway_postgres_upstream_log_warning | 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 | official-public-changelog-entry | 2.1.334 changelog：Claude apps 网关日志改进——Postgres 或上游宕机时减少警告；客户端在回复开始前断开时不产生告警；降低无关日志噪音。记录公开观测性行为边界，不推断内部队列或日志存储实现。 |
+| fix_workflow_progress_persisted_across_folder_worktree_move | 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 | official-public-changelog-entry | 2.1.334 changelog：修复运行中工作流的进度在会话移动到另一个文件夹或 worktree 后未被保存的问题。记录跨目录/工作树的进度持久化边界；不推断内部状态存储格式。 |
+| fix_subagents_code_mode_stall_after_script_timeout | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 | official-public-changelog-entry | 2.1.334 changelog：修复 2.1.333 回归——Code Mode 中脚本运行超过 10 分钟后子代理报 “Agent stalled” 并丢失命令。记录 Code Mode 子代理长时运行边界；脚本工具与其他 Code Mode 行为沿用既有锚点。 |
 
 ## 安全与许可边界
 
@@ -5675,6 +5679,10 @@
 | entry_2_1_334_fix_read_notebook_output_image_format | Read：笔记本输出图片字节与保存类型不符时，不再以错误格式发送 | official-public-changelog-entry | 2.1.334 changelog 修复：Read 工具读取笔记本输出图片的格式推断修正；记录工具输出边界。 |
 | entry_2_1_334_fix_ide_malformed_diagnostics_lost_turn | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：IDE 诊断消息容错解析修正；记录 IDE 扩展接入边界。 |
 | entry_2_1_334_fix_shell_alias_hash_typeset_every_bash | 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | official-public-changelog-entry | 2.1.334 changelog Fixed（issue #101498）：用户 shell 中名为 hash 或 typeset 的别名此前被注入每条 Bash 命令；现按命令隔离。记录 shell 别名隔离边界。 |
+| fix_notebook_edit_cell_type_reported_to_hooks | NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） | official-public-changelog-entry | 2.1.334 changelog：NotebookEdit 向 hooks 与 SDK 宿主报告单元格类型时，修复 markdown 单元格被当作代码单元格的误报。记录工具侧类型报告边界；单元格其他编辑行为沿用 NotebookEdit 既有锚点。 |
+| fix_lsp_symbol_annotation_comment_instead_of_name | LSP 工具修复：标注或注释行不再返回，改为返回符号名称 | official-public-changelog-entry | 2.1.334 changelog：LSP 工具此前在标注或注释行给出注释内容而非符号名；修复后返回正确的符号名称。记录语言服务器工具的解析修正边界，不涉及内部索引算法。 |
+| fix_agent_mention_name_agent_prefix_not_found | @提及代理名含 agent- 前缀时不再查找不到代理 | official-public-changelog-entry | 2.1.334 changelog：修复从菜单选取的 @提及在代理名称包含 “agent-” 前缀时找不到代理的问题。记录提及匹配规则边界；代理发现与列表行为沿用 ListAgents 工具锚点。 |
+| fix_mcp_desktop_import_duplicate_server_name | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 | official-public-changelog-entry | 2.1.334 changelog：修复导入 Claude Desktop 的 MCP 服务器配置时两台服务器被赋予相同名称的问题。记录 MCP 配置迁移的命名边界；协议字段与连接行为沿用 MCP 协议锚点。 |
 
 ## 关系清单
 
@@ -18388,6 +18396,22 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| claude gateway --config <file> --check：网关配置文件离线校验命令行标志 | 集成 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334 derived |
+| 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 | 集成 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334 derived |
+| NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） | 集成 | NotebookEdit Jupyter 单元格编辑工具 | changelog 2.1.334 derived |
+| LSP 工具修复：标注或注释行不再返回，改为返回符号名称 | 集成 | LSP 语言服务器工具 | changelog 2.1.334 derived |
+| 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | changelog 2.1.334 derived |
+| @提及代理名含 agent- 前缀时不再查找不到代理 | 集成 | ListAgents 代理列表工具 | changelog 2.1.334 derived |
+| 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 | 集成 | Model Context Protocol (MCP) | changelog 2.1.334 derived |
+| Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | changelog 2.1.334 derived |
+| class:Capability | 归类为 | claude gateway --config <file> --check：网关配置文件离线校验命令行标志 |  |
+| class:Capability | 归类为 | 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 |  |
+| class:Tool | 归类为 | NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） |  |
+| class:Tool | 归类为 | LSP 工具修复：标注或注释行不再返回，改为返回符号名称 |  |
+| class:Capability | 归类为 | 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 |  |
+| class:Tool | 归类为 | @提及代理名含 agent- 前缀时不再查找不到代理 |  |
+| class:Tool | 归类为 | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 |  |
+| class:Capability | 归类为 | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 |  |
 
 ## 边界规则
 

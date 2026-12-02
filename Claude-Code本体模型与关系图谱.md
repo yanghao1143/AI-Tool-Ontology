@@ -6221,6 +6221,14 @@
 | doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars | 插件 | Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory | official-public-docs-derived | Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `"sensitive": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update. |
 | model_qwen3_vl_rerank_hosted | 模型服务 | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-rerank 多模态重排模型：理解文本、图片、视频信息，在初步检索结果上做跨模态二次排序，提升跨模态搜索、图搜与视频检索精准度并辅助图像聚类分组；属商业托管 API 服务，与开放权重仓库分开建模。 |
 | model_gte_rerank_v2_hosted | 模型服务 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 gte-rerank-v2 通义实验室多语言文本统一排序模型：给定 Query 与候选文档，按语义相关性从高到低排序，用于语义检索与 RAG 提升文本检索效果；属商业托管 API 服务，与开放权重仓库分开建模。 |
+| fix_gateway_config_check_flag | 能力项 | claude gateway --config <file> --check：网关配置文件离线校验命令行标志 | official-public-changelog-entry | 2.1.334 changelog：gateway 提供 --config <file> --check 配置校验入口，在不启动服务的情况下检查网关配置文件。只记录公开 CLI 校验标志与用途边界；不收录内部配置解析算法与私有字段。 |
+| fix_gateway_postgres_upstream_log_warning | 能力项 | 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 | official-public-changelog-entry | 2.1.334 changelog：Claude apps 网关日志改进——Postgres 或上游宕机时减少警告；客户端在回复开始前断开时不产生告警；降低无关日志噪音。记录公开观测性行为边界，不推断内部队列或日志存储实现。 |
+| fix_notebook_edit_cell_type_reported_to_hooks | 工具 | NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） | official-public-changelog-entry | 2.1.334 changelog：NotebookEdit 向 hooks 与 SDK 宿主报告单元格类型时，修复 markdown 单元格被当作代码单元格的误报。记录工具侧类型报告边界；单元格其他编辑行为沿用 NotebookEdit 既有锚点。 |
+| fix_lsp_symbol_annotation_comment_instead_of_name | 工具 | LSP 工具修复：标注或注释行不再返回，改为返回符号名称 | official-public-changelog-entry | 2.1.334 changelog：LSP 工具此前在标注或注释行给出注释内容而非符号名；修复后返回正确的符号名称。记录语言服务器工具的解析修正边界，不涉及内部索引算法。 |
+| fix_workflow_progress_persisted_across_folder_worktree_move | 能力项 | 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 | official-public-changelog-entry | 2.1.334 changelog：修复运行中工作流的进度在会话移动到另一个文件夹或 worktree 后未被保存的问题。记录跨目录/工作树的进度持久化边界；不推断内部状态存储格式。 |
+| fix_agent_mention_name_agent_prefix_not_found | 工具 | @提及代理名含 agent- 前缀时不再查找不到代理 | official-public-changelog-entry | 2.1.334 changelog：修复从菜单选取的 @提及在代理名称包含 “agent-” 前缀时找不到代理的问题。记录提及匹配规则边界；代理发现与列表行为沿用 ListAgents 工具锚点。 |
+| fix_mcp_desktop_import_duplicate_server_name | 工具 | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 | official-public-changelog-entry | 2.1.334 changelog：修复导入 Claude Desktop 的 MCP 服务器配置时两台服务器被赋予相同名称的问题。记录 MCP 配置迁移的命名边界；协议字段与连接行为沿用 MCP 协议锚点。 |
+| fix_subagents_code_mode_stall_after_script_timeout | 能力项 | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 | official-public-changelog-entry | 2.1.334 changelog：修复 2.1.333 回归——Code Mode 中脚本运行超过 10 分钟后子代理报 “Agent stalled” 并丢失命令。记录 Code Mode 子代理长时运行边界；脚本工具与其他 Code Mode 行为沿用既有锚点。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18934,6 +18942,22 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| claude gateway --config <file> --check：网关配置文件离线校验命令行标志 | 集成 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334 derived |
+| 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 | 集成 | claude gateway 自托管 Claude apps 网关服务 | changelog 2.1.334 derived |
+| NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） | 集成 | NotebookEdit Jupyter 单元格编辑工具 | changelog 2.1.334 derived |
+| LSP 工具修复：标注或注释行不再返回，改为返回符号名称 | 集成 | LSP 语言服务器工具 | changelog 2.1.334 derived |
+| 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | changelog 2.1.334 derived |
+| @提及代理名含 agent- 前缀时不再查找不到代理 | 集成 | ListAgents 代理列表工具 | changelog 2.1.334 derived |
+| 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 | 集成 | Model Context Protocol (MCP) | changelog 2.1.334 derived |
+| Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | changelog 2.1.334 derived |
+| class:Capability | 归类为 | claude gateway --config <file> --check：网关配置文件离线校验命令行标志 |  |
+| class:Capability | 归类为 | 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 |  |
+| class:Tool | 归类为 | NotebookEdit 不再把 markdown 单元格误报为代码单元格（hooks 与 SDK 宿主侧） |  |
+| class:Tool | 归类为 | LSP 工具修复：标注或注释行不再返回，改为返回符号名称 |  |
+| class:Capability | 归类为 | 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 |  |
+| class:Tool | 归类为 | @提及代理名含 agent- 前缀时不再查找不到代理 |  |
+| class:Tool | 归类为 | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 |  |
+| class:Capability | 归类为 | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
