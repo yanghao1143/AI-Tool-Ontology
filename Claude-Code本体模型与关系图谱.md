@@ -6193,6 +6193,8 @@
 | feat_vscode_chat_editor_fontsize_setting | 能力项 | chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | configuration-documentation | 官方 changelog 2.1.334：chat.editor.fontSize 是 VS Code 用户 settings.json 中的编辑器字号配置项；修复前新外观会忽略取值 12 与 14。只记录公开设置键与行为边界，不建模编辑器内部渲染布局。 |
 | entry_2_1_334_fix_session_count_metric_excludes_background_helper | 能力项 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | configuration-documentation | 官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。 |
 | metric_orchestrator_pool_pending_sessions | 流水线集成 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
+| model_qvq_max_hosted | 模型服务 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Max 视觉推理模型（调用 ID qvq-max）：输入文本/图像/视频，输出文本与思维链；面向数学、编程、视觉分析、创作与通用视觉任务。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。版本等同快照 qvq-max-2025-03-25。仅建模云端商业服务，未发布开放权重。 |
+| model_qvq_plus_hosted | 模型服务 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18823,6 +18825,18 @@
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器 |
 | Runner /healthz 与 /metrics 健康和指标端点 | 提供能力 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | self-hosted reference metrics series |
 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | 集成 | self-hosted runner orchestrator metric claude_code_self_hosted_orchestrator_sessions_given_up_total | orchestrator metric series group |
+| class:ModelService | 归类为 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | TBox 标准类实例归类。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 阿里云百炼 Model Studio / Qwen 官方提供托管 QVQ 视觉推理模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | QVQ 视觉推理模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen-VL Multimodal Model Family | 集成 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
+| QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
+| class:ModelService | 归类为 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | TBox 标准类实例归类。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 阿里云百炼 Model Studio / Qwen 官方提供托管 QVQ 视觉推理模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 视觉推理模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen-VL Multimodal Model Family | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
+| QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

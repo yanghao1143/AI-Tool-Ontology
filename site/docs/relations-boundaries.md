@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6150** 个实例、**12625** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6152** 个实例、**12637** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3654,6 +3654,8 @@
 | model_tongyi_intent_detect_v3_hosted | Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义意图识别模型（调用 ID tongyi-intent-detect-v3）：在一次输出中联合预测指令 API 的意图（intent）与槽位参数（slots），结果为标准 JSON 格式；输入文本，输出文本；上下文 8,192 Token，最大输入 8,192、最大输出 4,096。不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。本条只建模云端托管商业服务。 |
 | model_tongyi_xiaomi_analysis_flash_hosted | Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Flash 模型（调用 ID tongyi-xiaomi-analysis-flash）：面向对话信息抽取、场景分类等日常分析需求，支持自定义分析标准，适用于低时延的离线与在线分析任务；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持 Function Calling 与上下文缓存；不支持结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
 | model_tongyi_xiaomi_analysis_pro_hosted | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Pro 模型（调用 ID tongyi-xiaomi-analysis-pro）：面向具备复杂业务逻辑的复杂质检规则等高阶分析需求，支持更细粒度的自定义分析标准，具备更强的多轮上下文建模、深层语义理解与推理能力；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持上下文缓存；不支持 Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
+| model_qvq_max_hosted | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Max 视觉推理模型（调用 ID qvq-max）：输入文本/图像/视频，输出文本与思维链；面向数学、编程、视觉分析、创作与通用视觉任务。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。版本等同快照 qvq-max-2025-03-25。仅建模云端商业服务，未发布开放权重。 |
+| model_qvq_plus_hosted | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。 |
 
 ## 仓库/分发制品
 
@@ -18278,6 +18280,18 @@
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器 |
 | Runner /healthz 与 /metrics 健康和指标端点 | 暴露能力 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | self-hosted reference metrics series |
 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | 集成 | self-hosted runner orchestrator metric claude_code_self_hosted_orchestrator_sessions_given_up_total | orchestrator metric series group |
+| class:ModelService | 归类为 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | TBox 标准类实例归类。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 阿里云百炼 Model Studio / Qwen 官方提供托管 QVQ 视觉推理模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | QVQ 视觉推理模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen-VL Multimodal Model Family | 集成 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
+| QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
+| class:ModelService | 归类为 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | TBox 标准类实例归类。 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 阿里云百炼 Model Studio / Qwen 官方提供托管 QVQ 视觉推理模型服务。 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 视觉推理模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| Qwen-VL Multimodal Model Family | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
+| QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
+| QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
 
 ## 边界规则
 
