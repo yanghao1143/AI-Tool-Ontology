@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6207** 个实例、**12784** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6209** 个实例、**12788** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3002,6 +3002,7 @@
 | cap_adk_agent_optimization | ADK agent optimization job (adk optimize) | official-documentation-capability | ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。 |
 | env_max_thinking_tokens | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | configuration-documentation | 官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。 |
 | doc_gateway_http_tuning_blocks | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | official-public-docs-derived | Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration. |
+| cap_antigravity_local_model_runtime | Antigravity SDK local on-device and local-server model runtime | official-documentation-capability | Antigravity SDK 本地模型运行时：LiteRTAgentConfig 经本地回环服务器与 .litertlm 检查点在设备端运行 LiteRT 本地模型（GPU/NPU 后端）；LocalOpenAIAgentConfig 连接暴露 OpenAI 兼容 API 的外部本地服务器（如 Ollama、LM Studio、vLLM），并可调用 lightweight() 应用面向本地模型的工具与提示优化。 |
 
 ## 安全与许可边界
 
@@ -5700,6 +5701,7 @@
 | tool_gemini_glob | Gemini CLI glob file-pattern matching tool | official-documentation-builtin-tool | glob 文件模式匹配工具，按文件路径通配模式筛选目标文件，配合目录列举与内容搜索使用。 |
 | tool_gemini_search_file_content | Gemini CLI search_file_content (SearchText) tool | official-documentation-builtin-tool | search_file_content（显示名 SearchText）在指定目录的文件内容中按正则表达式搜索，可用 glob 过滤文件，返回匹配行。 |
 | tool_gemini_replace | Gemini CLI replace (Edit) file-text tool | official-documentation-builtin-tool | replace（显示名 Edit）在文件内做定向文本替换：默认替换单次出现；指定 expected_replacements 时可替换多次；要求精确文本匹配。 |
+| tool_adk_vertex_agent_search | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
 
 ## 关系清单
 
@@ -18489,6 +18491,10 @@
 | class:Capability | 归类为 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks |  |
 | class:PermissionBoundary | 归类为 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA |  |
 | class:CIIntegration | 归类为 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts |  |
+| TBox 类 | 归类为 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
+| TBox 类 | 归类为 | Antigravity SDK local on-device and local-server model runtime |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity SDK local on-device and local-server model runtime |  |
 
 ## 边界规则
 
