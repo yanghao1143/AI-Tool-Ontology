@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6115** 个实例、**12541** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6130** 个实例、**12556** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2965,6 +2965,7 @@
 | doc_pr_steward_comment_instruction | Per-PR @claude comment instruction steers PR Steward work on one pull request | official-public-documentation-entry | 官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。 |
 | doc_pr_steward_personal_settings_scope_options | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
 | entry_2_1_334_fix_worktreeinclude_non_ascii_file_names | .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | official-public-changelog-entry | 2.1.334 changelog Fixed：worktree 复制清单 .worktreeinclude 此前跳过非 ASCII 文件名；现按名称正常纳入。只记录清单匹配边界，不扩展 worktree 环境变量或忽略规则。 |
+| entry_2_1_334_fix_self_hosted_paused_browser_session_resume | 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：浏览器中保持打开的暂停自托管会话此前点击或在消息框输入后不恢复；修复后可恢复，Rewind 到该状态亦保留。记录自托管会话浏览器续接边界，不收录会话进程或容器内部结构。 |
 
 ## 安全与许可边界
 
@@ -3868,6 +3869,7 @@
 | entry_2_1_334_removed_legacy_slack_app_unconnected_workspace_answers | 未连接 Claude Tag 的工作区中旧版 Claude Slack 应用残留应答移除，多数用户改为收到提示 | official-public-changelog-entry | 2.1.334 changelog Removed：移除旧版 Claude in Slack 应用在未连接 Claude Tag 工作区（含 Pro/Max 账户）中的剩余应答；多数用户现在收到提示而非应答。 |
 | entry_2_1_334_improved_slack_expired_connection_private_reply_link | Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | official-public-changelog-entry | 2.1.334 changelog Improved：Slack 中 “Your Claude connection expired” 消息下，链接过期后点 Reconnect Claude account 现在也可收到带新链接的私有回复。 |
 | entry_2_1_334_fix_tag_custom_connector_disconnected_state_label | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：自定义连接器管理页在连接器被移除后正确标注未连接状态；记录连接器表面状态边界，不建模 OAuth 内部流程。 |
+| entry_2_1_334_fix_remote_control_default_branch_compare_main | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
 
 ## HookEvent
 
@@ -4863,6 +4865,16 @@
 | entry_2_1_334_fix_background_session_status_undone_clear_cd | 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 | official-public-changelog-entry | 2.1.334 changelog 修复：后台会话状态与命令清理/目录切换的并发顺序边界修正；记录后台会话状态边界。 |
 | entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | official-public-changelog-entry | 2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。 |
 | entry_2_1_334_fix_branch_agent_subagent_lost_on_resume | /branch 在 --agent 下创建的分支恢复会话时不再丢失代理归属 | official-public-changelog-entry | 2.1.334 changelog Fixed：经 /branch 且 --agent 创建的分支在会话恢复时不再丢失其代理；只记录分支—代理归属持久化边界。 |
+| entry_2_1_334_fix_web_files_pane_search_timeout_no_match | Web Files 面板：云会话未及时响应搜索时不再误报无匹配文件 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：运行中的云会话未及时回答 Files 面板搜索时，此前显示 “No matching files”；修复后按超时响应如实提示。记录文件列表搜索容错展示边界，不收录会话容器或搜索索引内部实现。 |
+| entry_2_1_334_fix_web_cloud_session_env_vars_setup_script_preserved | 新建云会话：输入过程中保存的环境变量与 setup 脚本不再丢失 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：新建云会话有时在开始输入后未带上此前保存的环境变量或 setup 脚本；修复后初始化配置保留。记录云会话启动配置保留边界，不收录配置注入内部流程。 |
+| entry_2_1_334_fix_web_cloud_session_branch_list_enter_match | 新建云会话分支列表：Enter 采纳输入文本或唯一匹配，选择跨托管环境保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：新建云会话分支列表修复——Enter 采纳键入文本或唯一匹配；所选分支在 Anthropic 托管环境之间保留。记录分支选择边界，不收录分支命名或远端 Git 内部流程。 |
+| entry_2_1_334_fix_web_archived_tab_latest_only_missing_older | 归档标签页：此前有时只列出刚归档的会话，遗漏更早归档会话 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：会话归档标签页此前有时只列出刚归档的云会话、遗漏更早归档会话；修复后完整列出。记录归档会话列表展示边界，与 transcript 删除和备份恢复无关。 |
+| entry_2_1_334_fix_web_changes_pane_renamed_large_diff_listed | Changes 面板：超大 diff、大图与仅重命名文件此前有时缺失，现已完整列出 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话 Changes 面板中图片、超大 diff 与仅重命名文件此前有时缺失；修复后列出。记录变更面板文件清单边界，不收录 diff 计算或渲染内部实现。 |
+| entry_2_1_334_fix_web_private_share_already_stopped_error | Private 共享：已在其他标签页停止共享时选择 Private 不再报错 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：会话选择 Private 时，若已在其他标签页停止共享此前报错；修复后共享状态一致。记录共享/取消共享状态边界，不收录链接生成或权限校验内部实现。 |
+| entry_2_1_334_fix_web_uploaded_local_repo_session_resume_inside | 本地上传仓库启动的云会话：加入另一仓库后不再恢复到仓库之外 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分从本地上传仓库启动的云会话在另一仓库加入后恢复到仓库之外；修复后重新定位到原仓库。记录上传仓库会话恢复边界，不收录文件挂载内部流程。 |
+| entry_2_1_334_fix_web_pr_watch_second_update_empty | 监听 PR 的云会话：评审者留内联评论后常收到一条无新内容的第二次更新 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：监听 GitHub PR 的云会话在评审者留下内联评论后，常收到一条无新内容的第二次更新；记录 PR 轮询重复更新边界，不收录 Webhook 或事件分发内部实现。 |
+| entry_2_1_334_fix_web_git_push_rejected_false_403 | 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话中 git 因远端分支已有更新提交而被拒绝推送时，此前偶发错误 HTTP 403；修复后拒绝状态如实呈现。记录推送拒绝状态展示边界，不改变 Git 鉴权或远端权限。 |
+| entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
 
 ## Skill
 
@@ -5234,6 +5246,9 @@
 | entry_2_1_334_fix_macos_devtools_dialog_mod_git | macOS：未安装开发者工具的 Mac 上 Mod 运行 git 时不再弹出开发者工具安装对话框 | official-public-changelog-entry | 2.1.334 changelog 修复：Mod 触发 git 的系统工具弹窗边界修正；仅记录平台行为表现。 |
 | entry_2_1_334_changed_panel_terminology_session_not_conversation | 面板菜单、对话框与通知统一称 session，不再混用 conversation / chat；New Conversation 命令同步更名 | official-public-changelog-entry | 2.1.334 changelog Changed：VS Code 面板术语将 conversation、chat 统一为 session，New Conversation 命令随之更名；只记录表面文案命名边界。 |
 | entry_2_1_334_fix_agent_map_row_names_agent_and_task | VS Code agent map 行显示代理名称与其任务，并展示各工作代理最新活动 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：代理地图每行标注代理名称与任务，并展示各工作代理最新活动；记录子代理表面信息边界，不建模地图内部布局算法。 |
+| entry_2_1_334_fix_self_hosted_crash_start_card_accurate | 自托管崩溃与启动失败：卡片如实说明 Claude Code 已停止及原因，不再误报 API 或登录错误 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境部分崩溃与启动失败此前显示为 API 或登录错误；卡片现说明 Claude Code 已停止及原因。记录自托管故障展示边界，不收录服务进程内部诊断。 |
+| entry_2_1_334_fix_web_env_row_settings_button_screen_reader | 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：环境菜单中云环境一行上的设置按钮此前对屏幕阅读器隐藏；修复后可见。记录无障碍表面边界，不收录界面控件内部布局。 |
+| entry_2_1_334_fix_web_notifications_prompt_waits_typing | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
 
 ## Tool
 
@@ -18160,6 +18175,21 @@
 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
 | Qwen-VL Multimodal Model Family | 集成 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Web Files 面板：云会话未及时响应搜索时不再误报无匹配文件 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Web Files 面板搜索超时展示锚点 |
+| 新建云会话：输入过程中保存的环境变量与 setup 脚本不再丢失 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 新建云会话初始化配置保留锚点 |
+| 新建云会话分支列表：Enter 采纳输入文本或唯一匹配，选择跨托管环境保留 | 集成 | 会话分支 Branch / Fork | 云会话分支选择锚点 |
+| 归档标签页：此前有时只列出刚归档的会话，遗漏更早归档会话 | 集成 | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 归档会话列表展示锚点 |
+| Changes 面板：超大 diff、大图与仅重命名文件此前有时缺失，现已完整列出 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | Changes 面板文件清单锚点 |
+| 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | 集成 | 管理员详情中 runner ID 自动换行不再被截断 | 自托管会话浏览器续接锚点 |
+| Private 共享：已在其他标签页停止共享时选择 Private 不再报错 | 集成 | 免费账号打开他人链接共享会话通常可读取 | 会话共享状态锚点 |
+| 自托管崩溃与启动失败：卡片如实说明 Claude Code 已停止及原因，不再误报 API 或登录错误 | 集成 | 管理员默认环境列表按托管/自托管分组展示 | 自托管故障卡片展示锚点 |
+| 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | 集成 | 管理员默认环境列表按托管/自托管分组展示 | 环境菜单无障碍展示锚点 |
+| 本地上传仓库启动的云会话：加入另一仓库后不再恢复到仓库之外 | 集成 | 未运行云会话的文件链接可先启动会话再打开文件 | 上传仓库会话恢复定位锚点 |
+| 监听 PR 的云会话：评审者留内联评论后常收到一条无新内容的第二次更新 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | PR 监听重复更新锚点 |
+| 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | git 推送拒绝状态展示锚点 |
+| Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | 集成 | Web 浏览器形态 | Web 通知提示时机锚点 |
+| PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | PR 创建选项时机锚点 |
+| Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
 
 ## 边界规则
 

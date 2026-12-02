@@ -6149,6 +6149,30 @@
 | entry_2_1_334_fix_cloud_env_variable_unquoted_hash | 权限边界 | 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web] Fixed：云环境变量值含未引用 # 号时保存不再被截断；保存校验失败会提示。记录环境变量配置边界。 |
 | entry_2_1_334_fix_tag_custom_connector_disconnected_state_label | 通信通道 | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：自定义连接器管理页在连接器被移除后正确标注未连接状态；记录连接器表面状态边界，不建模 OAuth 内部流程。 |
 | entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 钩子事件 | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
+| model_qwen35_397b_a17b_hosted | 模型服务 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 397B-A17B 原生视觉语言模型（调用 ID qwen3.5-397b-a17b）：混合架构融合线性注意力与稀疏 MoE；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen35_122b_a10b_hosted | 模型服务 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 122B-A10B 原生视觉语言模型（调用 ID qwen3.5-122b-a10b）：综合表现仅次于 397B-A17B，文本能力优于 Qwen3-235B-2507，视觉能力优于 Qwen3-VL-235B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen35_27b_hosted | 模型服务 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.5-27b）：融合线性注意力，响应速度快，综合能力接近 122B-A10B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存与批量推理不支持，部分区域支持模型调优。本条只建模云端托管商业服务。 |
+| model_qwen35_35b_a3b_hosted | 模型服务 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 35B-A3B 原生视觉语言 MoE 模型（调用 ID qwen3.5-35b-a3b）：混合架构融合线性注意力与稀疏 MoE，综合表现接近 27B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen36_27b_hosted | 模型服务 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.6-27b）：相较 3.5-27B 重点提升 Agentic coding、STEM 与推理能力，视觉侧增强空间智能、物体定位检测、视频理解、文档 OCR 与视觉 Agent；输入图像/文本/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持 Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen36_35b_a3b_hosted | 模型服务 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6 系列 35B-A3B 原生视觉语言 MoE 模型（调用 ID qwen3.6-35b-a3b）：相较 3.5-35B-A3B 提升 agentic coding、数学与代码推理、空间智能、物体定位与目标检测；输入图像/文本/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持 Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen_flash_hosted | 模型服务 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3 系列 Flash 模型（调用 ID qwen-flash）：思考与非思考模式在对话中可切换，复杂推理、指令遵循与文本理解能力增强；上下文 1,000,000 Token，最大输入 997,952、最大输出 32,768；按上下文长度阶梯计费。当前版本功能等同于快照 qwen-flash-2025-07-28。本条只建模云端托管商业服务。 |
+| model_qwen3_vl_plus_hosted | 模型服务 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3 系列视觉理解模型（调用 ID qwen3-vl-plus）：融合思考与非思考模式，视觉智能体能力对标 OS World 等公开测试集，在视觉 coding、空间感知、多模态思考与超长视频理解方向升级；输入文本/图像/视频，输出文本。部分区域支持 Function Calling；支持结构化输出、前缀续写与上下文缓存；联网搜索、模型调优不支持，批量推理可用性随区域不同。本条只建模云端托管商业服务。 |
+| model_qwen_vl_ocr_hosted | 模型服务 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen-VL-OCR 稳定版 OCR 模型（调用 ID qwen-vl-ocr，快照 qwen-vl-ocr-2025-11-20）：基于 Qwen3-VL 架构，支持文档解析、文字定位（高精识别）、信息抽取、表格解析、公式识别、通用与多语言文字识别及图像旋转矫正；max_tokens 默认 4096，调高至 4097–8192 需商务申请。早期快照 qwen-vl-ocr-2024-10-28 不推荐使用。本条只建模云端托管商业服务。 |
+| entry_2_1_334_fix_web_files_pane_search_timeout_no_match | 会话 | Web Files 面板：云会话未及时响应搜索时不再误报无匹配文件 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：运行中的云会话未及时回答 Files 面板搜索时，此前显示 “No matching files”；修复后按超时响应如实提示。记录文件列表搜索容错展示边界，不收录会话容器或搜索索引内部实现。 |
+| entry_2_1_334_fix_web_cloud_session_env_vars_setup_script_preserved | 会话 | 新建云会话：输入过程中保存的环境变量与 setup 脚本不再丢失 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：新建云会话有时在开始输入后未带上此前保存的环境变量或 setup 脚本；修复后初始化配置保留。记录云会话启动配置保留边界，不收录配置注入内部流程。 |
+| entry_2_1_334_fix_web_cloud_session_branch_list_enter_match | 会话 | 新建云会话分支列表：Enter 采纳输入文本或唯一匹配，选择跨托管环境保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：新建云会话分支列表修复——Enter 采纳键入文本或唯一匹配；所选分支在 Anthropic 托管环境之间保留。记录分支选择边界，不收录分支命名或远端 Git 内部流程。 |
+| entry_2_1_334_fix_web_archived_tab_latest_only_missing_older | 会话 | 归档标签页：此前有时只列出刚归档的会话，遗漏更早归档会话 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：会话归档标签页此前有时只列出刚归档的云会话、遗漏更早归档会话；修复后完整列出。记录归档会话列表展示边界，与 transcript 删除和备份恢复无关。 |
+| entry_2_1_334_fix_web_changes_pane_renamed_large_diff_listed | 会话 | Changes 面板：超大 diff、大图与仅重命名文件此前有时缺失，现已完整列出 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话 Changes 面板中图片、超大 diff 与仅重命名文件此前有时缺失；修复后列出。记录变更面板文件清单边界，不收录 diff 计算或渲染内部实现。 |
+| entry_2_1_334_fix_self_hosted_paused_browser_session_resume | 能力项 | 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：浏览器中保持打开的暂停自托管会话此前点击或在消息框输入后不恢复；修复后可恢复，Rewind 到该状态亦保留。记录自托管会话浏览器续接边界，不收录会话进程或容器内部结构。 |
+| entry_2_1_334_fix_web_private_share_already_stopped_error | 会话 | Private 共享：已在其他标签页停止共享时选择 Private 不再报错 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：会话选择 Private 时，若已在其他标签页停止共享此前报错；修复后共享状态一致。记录共享/取消共享状态边界，不收录链接生成或权限校验内部实现。 |
+| entry_2_1_334_fix_self_hosted_crash_start_card_accurate | 交互形态 | 自托管崩溃与启动失败：卡片如实说明 Claude Code 已停止及原因，不再误报 API 或登录错误 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境部分崩溃与启动失败此前显示为 API 或登录错误；卡片现说明 Claude Code 已停止及原因。记录自托管故障展示边界，不收录服务进程内部诊断。 |
+| entry_2_1_334_fix_web_env_row_settings_button_screen_reader | 交互形态 | 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：环境菜单中云环境一行上的设置按钮此前对屏幕阅读器隐藏；修复后可见。记录无障碍表面边界，不收录界面控件内部布局。 |
+| entry_2_1_334_fix_web_uploaded_local_repo_session_resume_inside | 会话 | 本地上传仓库启动的云会话：加入另一仓库后不再恢复到仓库之外 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分从本地上传仓库启动的云会话在另一仓库加入后恢复到仓库之外；修复后重新定位到原仓库。记录上传仓库会话恢复边界，不收录文件挂载内部流程。 |
+| entry_2_1_334_fix_web_pr_watch_second_update_empty | 会话 | 监听 PR 的云会话：评审者留内联评论后常收到一条无新内容的第二次更新 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：监听 GitHub PR 的云会话在评审者留下内联评论后，常收到一条无新内容的第二次更新；记录 PR 轮询重复更新边界，不收录 Webhook 或事件分发内部实现。 |
+| entry_2_1_334_fix_web_git_push_rejected_false_403 | 会话 | 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话中 git 因远端分支已有更新提交而被拒绝推送时，此前偶发错误 HTTP 403；修复后拒绝状态如实呈现。记录推送拒绝状态展示边界，不改变 Git 鉴权或远端权限。 |
+| entry_2_1_334_fix_web_notifications_prompt_waits_typing | 交互形态 | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
+| entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | 会话 | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
+| entry_2_1_334_fix_remote_control_default_branch_compare_main | 通信通道 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18648,6 +18672,68 @@
 | 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | 受边界约束 | 云端定时任务 Cloud Scheduled Tasks | official changelog 2.1.334; phase35 round488 |
 | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | official changelog 2.1.334; phase35 round488 |
 | 归档云会话的工作进程不再跳过 SessionEnd Hook | 集成 | SessionStart / Setup | official changelog 2.1.334; phase35 round488 |
+| TBox class ModelService | 归类为 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| TBox class ModelService | 归类为 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Web Files 面板：云会话未及时响应搜索时不再误报无匹配文件 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Web Files 面板搜索超时展示锚点 |
+| 新建云会话：输入过程中保存的环境变量与 setup 脚本不再丢失 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 新建云会话初始化配置保留锚点 |
+| 新建云会话分支列表：Enter 采纳输入文本或唯一匹配，选择跨托管环境保留 | 集成 | 会话分支 Branch / Fork | 云会话分支选择锚点 |
+| 归档标签页：此前有时只列出刚归档的会话，遗漏更早归档会话 | 集成 | Cloud session archive and unarchive: remove sidebar entry, restore from Archived tab | 归档会话列表展示锚点 |
+| Changes 面板：超大 diff、大图与仅重命名文件此前有时缺失，现已完整列出 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | Changes 面板文件清单锚点 |
+| 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | 集成 | 管理员详情中 runner ID 自动换行不再被截断 | 自托管会话浏览器续接锚点 |
+| Private 共享：已在其他标签页停止共享时选择 Private 不再报错 | 集成 | 免费账号打开他人链接共享会话通常可读取 | 会话共享状态锚点 |
+| 自托管崩溃与启动失败：卡片如实说明 Claude Code 已停止及原因，不再误报 API 或登录错误 | 集成 | 管理员默认环境列表按托管/自托管分组展示 | 自托管故障卡片展示锚点 |
+| 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | 集成 | 管理员默认环境列表按托管/自托管分组展示 | 环境菜单无障碍展示锚点 |
+| 本地上传仓库启动的云会话：加入另一仓库后不再恢复到仓库之外 | 集成 | 未运行云会话的文件链接可先启动会话再打开文件 | 上传仓库会话恢复定位锚点 |
+| 监听 PR 的云会话：评审者留内联评论后常收到一条无新内容的第二次更新 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | PR 监听重复更新锚点 |
+| 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | git 推送拒绝状态展示锚点 |
+| Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | 集成 | Web 浏览器形态 | Web 通知提示时机锚点 |
+| PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | PR 创建选项时机锚点 |
+| Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
