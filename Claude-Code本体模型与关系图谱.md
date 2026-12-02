@@ -4646,14 +4646,14 @@
 | repo_genai_go | 仓库与分发制品 | googleapis/go-genai (Google GenAI Go SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Go GenAI SDK 官方源码仓库；对应 go.dev 模块 google.golang.org/genai，提供 Client 与 interactions/models 等调用实现。 |
 | repo_genai_java | 仓库与分发制品 | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
 | repo_genai_dotnet | 仓库与分发制品 | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
-| doc_action_trigger_runner_permission | 流水线集成 | Action 可触发运行的主体与仓库写权限边界 |  | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
-| doc_action_troubleshooting_not_responding | 流水线集成 | Action 不响应 @claude 命令排查清单 |  | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
-| doc_action_troubleshooting_ci_not_running | 流水线集成 | Claude 提交未触发 CI 排查边界 |  | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
-| doc_action_troubleshooting_auth_errors | 安全与许可边界 | Action 认证错误排查与密钥配置边界 |  | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
-| doc_action_examples_directory | 仓库与分发制品 | Action 官方 examples 工作流目录 |  | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
-| doc_action_beta_migration_direct_prompt_field | 流水线集成 | beta 升级：direct_prompt 迁移至 prompt 字段 |  | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
-| doc_action_best_practice_credentials | 安全与许可边界 | Action 凭证保护最佳实践：禁止提交 API 密钥 |  | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
-| doc_action_best_practice_project_standards_claude_md | 插件技能 | Action 项目标准：仓库根 CLAUDE.md 规范 |  | 官方最佳实践：在仓库根创建 CLAUDE.md 定义代码风格、评审标准、项目专属规则与推荐模式；Claude 创建 PR 和响应请求时遵循这些指引。指向 memory/CLAUDE.md 机制，不重复记忆文件条目本体。 |
+| doc_action_trigger_runner_permission | 流水线集成 | Action 可触发运行的主体与仓库写权限边界 | configuration-documentation | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
+| doc_action_troubleshooting_not_responding | 流水线集成 | Action 不响应 @claude 命令排查清单 | configuration-documentation | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
+| doc_action_troubleshooting_ci_not_running | 流水线集成 | Claude 提交未触发 CI 排查边界 | configuration-documentation | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
+| doc_action_troubleshooting_auth_errors | 安全与许可边界 | Action 认证错误排查与密钥配置边界 | configuration-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
+| doc_action_examples_directory | 仓库与分发制品 | Action 官方 examples 工作流目录 | configuration-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
+| doc_action_beta_migration_direct_prompt_field | 流水线集成 | beta 升级：direct_prompt 迁移至 prompt 字段 | configuration-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
+| doc_action_best_practice_credentials | 安全与许可边界 | Action 凭证保护最佳实践：禁止提交 API 密钥 | configuration-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
+| doc_action_best_practice_project_standards_claude_md | 插件技能 | Action 项目标准：仓库根 CLAUDE.md 规范 | configuration-documentation | 官方最佳实践：在仓库根创建 CLAUDE.md 定义代码风格、评审标准、项目专属规则与推荐模式；Claude 创建 PR 和响应请求时遵循这些指引。指向 memory/CLAUDE.md 机制，不重复记忆文件条目本体。 |
 | product_openai_cli | 产品形态 | OpenAI CLI（官方 REST API 命令行工具，区别于 Codex 编程代理 CLI） | mixed-product-verify-official-terms | OpenAI 官方命令行工具，面向 OpenAI REST API：支持发送 API 请求、生成图片并保存到本地、上传与取回文件、批量（Batch）运行请求，以及导出供脚本使用的 API 数据与 JSON 输出。该 CLI 是 API 接入终端，不是编程代理；README 明确说明编码代理场景应使用 Codex CLI。CLI 通过 OpenAI API 运行，模型调用与数据边界以 OpenAI 官方平台条款为准。 |
 | repo_openai_cli | 仓库与分发制品 | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | apache-2.0-open-source-cli-repository-verify-license | OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。 |
 | cli_cmd_mcp | 能力项 | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
@@ -18800,6 +18800,11 @@
 | class:Capability | 归类为 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 |  |
 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 集成 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout | Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node. |
 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Orchestrator runs as a subcommand of the self-hosted runner CLI. |
+| Action 认证错误排查与密钥配置边界 | 集成 | anthropics/claude-code-action |  |
+| Action 官方 examples 工作流目录 | 集成 | anthropics/claude-code-action |  |
+| beta 升级：direct_prompt 迁移至 prompt 字段 | 集成 | anthropics/claude-code-action |  |
+| Action 凭证保护最佳实践：禁止提交 API 密钥 | 集成 | anthropics/claude-code-action |  |
+| Action 项目标准：仓库根 CLAUDE.md 规范 | 集成 | anthropics/claude-code-action |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

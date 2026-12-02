@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6145** 个实例、**12607** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6145** 个实例、**12612** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -600,10 +600,10 @@
 | entry_2_1_332_runner_configure_git_hung_version | 自托管 Runner --configure-git 不再把挂起的 git --version 误判为 PATH 缺失 | official-document-derived-entry | Runner 初始化 git 配置时，git --version 命令挂起不再被报告为 git 不在 PATH。 |
 | entry_2_1_332_install_github_app_workflow_esc | /install-github-app 返回 Esc 后不再重复勾选工作流 | official-document-derived-entry | Esc 返回后安装 GitHub App 流程不再重复勾选同一工作流。 |
 | entry_2_1_332_runner_git_config_includeif_clone | Runner 首次克隆不再受 git includeIf gitdir/onbranch 配置影响 | official-document-derived-entry | 机器 git 配置含 includeIf gitdir: 或 git 2.44–2.46 onbranch: 段时，自托管 Runner 在 Anthropic 托管 git 下首次克隆不再失败。 |
-| doc_action_trigger_runner_permission | Action 可触发运行的主体与仓库写权限边界 | unlicensed-documentation | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
-| doc_action_troubleshooting_not_responding | Action 不响应 @claude 命令排查清单 | unlicensed-documentation | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
-| doc_action_troubleshooting_ci_not_running | Claude 提交未触发 CI 排查边界 | unlicensed-documentation | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
-| doc_action_beta_migration_direct_prompt_field | beta 升级：direct_prompt 迁移至 prompt 字段 | unlicensed-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
+| doc_action_trigger_runner_permission | Action 可触发运行的主体与仓库写权限边界 | configuration-documentation | GitHub Action 由交互模式触发短语或自动化 prompt 驱动；评论/Issue 触发者须对仓库具备写权限；仅仓库已安装 GitHub App、workflow 已启用且密钥已配置时才会响应。对应文档“Who can trigger runs”小节。 |
+| doc_action_troubleshooting_not_responding | Action 不响应 @claude 命令排查清单 | configuration-documentation | 官方排障项：确认 GitHub App 已安装到仓库、workflow 已启用、API key 或 OAuth token 已写入仓库 secrets、评论中 @claude 为完整单词（非 /claude 或 @claude-bot）、评论用户具备写权限。属排障知识条目，不收录内部错误码。 |
+| doc_action_troubleshooting_ci_not_running | Claude 提交未触发 CI 排查边界 | configuration-documentation | 官方排障方向：Claude 自身产生的提交未触发 workflow 时，检查触发事件对机器人/应用提交的过滤规则与 workflow 配置；仅记录文档公开的排查主题，不推断未公开的内部调度机制。 |
+| doc_action_beta_migration_direct_prompt_field | beta 升级：direct_prompt 迁移至 prompt 字段 | configuration-documentation | beta 到 v1 迁移中：移除 mode 输入；direct_prompt 字段改名为 prompt；max_turns、model 等 CLI 选项移入 claude_args；custom_instructions 无直接等价字段。补充 doc_action_beta_to_v1_upgrade 未覆盖的字段映射细节。 |
 | doc_ghes_admin_owner_app_manifest_guided_or_manual_setup | GHES 管理员接入：Owner 角色、引导式 GitHub App manifest 与被阻断跳转后的手动安装流程 | official-public-docs-derived | 官方 GHES 接入流程：连接实例须为 Claude 组织 Owner 或 Primary Owner，并具备在 GHES 上创建 GitHub App 的权限。引导式安装从 Organization settings > Git providers 发起，填写至多 20 字符显示名与 GHES 主机名（可选私钥 CA 证书），浏览器跳转 GHES 按预填 manifest 一键创建 GitHub App，凭据自动保存；随后在 GHES App 页面把 App 安装到所需仓库或组织。网络阻断跳转流时改用手动安装：在 GHES 自建 GitHub App（沿用同一套权限与订阅事件），表单录入显示名、主机名与端口、App ID、client ID、client secret、webhook secret、私钥及可选 CA 证书与只读副本主机名；保存后 Claude 生成 webhook URL，复制回填到 GHES App 的 webhook 设置并使用同一 webhook secret。 |
 | doc_approvals_github_status_check_source_boundary | Approvals GitHub required status-check source: select the Claude app that reported the approval check | official-public-docs-derived | Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation. |
 | doc_gitlab_ci_mention_trigger_context_collection | GitLab CI/CD @claude 提及触发与上下文收集 | official-doc-derived | GitLab 流水线采用事件驱动编排：监听 Issue、MR 或评审线程中 @claude 提及等所选触发条件；作业随后收集仓库与讨论上下文供代理处理。条目记录公开触发与上下文收集边界，不推断内部消息投递或令牌流程。 |
@@ -3289,8 +3289,8 @@
 | selfhost_environment_secret | Environment secret (environment key) shared runner credential | official-document-derived-entry | Single shared credential runners use to authenticate and register with the Environment; shown once at Environment creation and labeled environment key in the admin UI. Boundary: credential itself is not recorded. |
 | env_cert_store_trust | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | configuration-documentation | 官方 changelog 2.1.329：默认信任操作系统 CA 证书库，使企业 TLS 代理无需额外配置；设为 bundled 仅使用内置 CA。VS Code 听写在 TLS 检查代理下也遵循该变量，不再只读取 settings.json 中的 NODE_EXTRA_CA_CERTS。边界：只约束证书信任来源，不绕过代理认证、不收录证书内部结构。 |
 | env_gateway_proxy_is_egress_boundary | CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY 网关前向代理作为唯一出口边界 | configuration-documentation | 官方 changelog：置 1 用于仅以前向代理为出口的 Claude apps 网关；所有出站请求经代理转交。边界：声明网络出口边界，不等同于鉴权或访问控制策略。 |
-| doc_action_troubleshooting_auth_errors | Action 认证错误排查与密钥配置边界 | unlicensed-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
-| doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | unlicensed-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
+| doc_action_troubleshooting_auth_errors | Action 认证错误排查与密钥配置边界 | configuration-documentation | 官方排障项：认证错误时核对 anthropic_api_key 或 claude_code_oauth_token 已存入仓库 secrets；密钥不得提交进仓库代码。记录凭证配置与排查边界，不收录密钥值或绕过步骤。 |
+| doc_action_best_practice_credentials | Action 凭证保护最佳实践：禁止提交 API 密钥 | configuration-documentation | 官方最佳实践：绝不把 API key、OAuth token 或云凭证提交进仓库代码；凭证通过仓库 secrets 注入 workflow。与 Action 认证排障条目分开建模，属仓库使用规范边界。 |
 | doc_workspace_trust_key_scoping | 工作区信任键定位：仓库根 / 启动目录 / 家目录会话级 | official-doc-derived | 信任按位置键存：仓库内以 git 仓库根为键（worktree 用主检出根，嵌套子模块仓库除外）；仓库外以启动目录及其子目录为键；在家目录启动时信任仅保留当前会话、不落盘。项目 allow 规则与 additionalDirectories 须在信任对话框接受后才生效，deny/ask 规则不受影响。 |
 | doc_hook_command_runs_full_user_permissions_disclaimer | Command hook 以完整用户权限执行 shell 命令；可修改/删除/访问账号可访问的任何文件，添加前须审查并测试 | official-public-documentation-entry | 官方 hooks 文档安全提示：command 钩子以当前用户完整权限执行 shell 命令，能够修改、删除或访问用户账号可访问的任何文件；在把钩子命令加入配置之前必须审查并测试。该条目记录官方公开的执行权限边界与免责要求，不等同于钩子被沙箱隔离；钩子是否阻断工具调用另由退出码、onFailure 与事件类型决定。 |
 | env_enable_claudeai_mcp_servers | ENABLE_CLAUDEAI_MCP_SERVERS claude.ai MCP 服务器拉取开关 | official-doc-derived | 官方 MCP/settings 文档：登录用户默认拉取 claude.ai MCP 服务器；置 false 可停止。按项目或组织禁用应使用 disableClaudeAiConnectors 等托管设置；开关与连接器授权边界分开标注。 |
@@ -3701,7 +3701,7 @@
 | repo_genai_go | googleapis/go-genai (Google GenAI Go SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Go GenAI SDK 官方源码仓库；对应 go.dev 模块 google.golang.org/genai，提供 Client 与 interactions/models 等调用实现。 |
 | repo_genai_java | googleapis/java-genai (Google GenAI Java SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 Java GenAI SDK 官方源码仓库；对应 Maven 构件 com.google.genai:google-genai，含 Client、请求构建器与示例代码。 |
 | repo_genai_dotnet | googleapis/dotnet-genai (Google GenAI .NET SDK source repository) | official-open-source-repository-verify-apache-2-0 | googleapis 组织下 .NET GenAI SDK 官方源码仓库；对应 NuGet 包 Google.GenAI，含 IChatClient 适配与生成内容、媒体、嵌入、缓存、批处理实现。 |
-| doc_action_examples_directory | Action 官方 examples 工作流目录 | unlicensed-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
+| doc_action_examples_directory | Action 官方 examples 工作流目录 | configuration-documentation | anthropics/claude-code-action 仓库 examples 目录提供开箱即用的场景化 workflow；示例默认 API key 认证，订阅认证需将 anthropic_api_key 行替换为 claude_code_oauth_token 对应 secret。 |
 | repo_openai_cli | openai/openai-cli 官方 CLI 源码仓库（Apache-2.0） | apache-2.0-open-source-cli-repository-verify-license | OpenAI 官方托管的 openai/openai-cli 源码仓库，提供 OpenAI REST API CLI 的发布二进制、安装方式（Homebrew、预编译二进制、Go 安装）、命令参考与开发指南；仓库 LICENSE 为 Apache License 2.0。开源代码许可与 CLI 调用 OpenAI 托管 API 的服务条款分开标注。 |
 | repo_dashscope_sdk_python_github | dashscope/dashscope-sdk-python Official GitHub Repository | open-source-sdk-apache-2.0-verify-repository | DashScope Python 官方客户端库 dashscope 的上游 GitHub 仓库，承载文本生成、多模态对话、Embedding、语音与应用调用等 SDK 源码与发布材料；2.0 起提供资源式 dashscope.Client。 |
 | repo_dashscope_sdk_nodejs_github | dashscope/dashscope-sdk-nodejs Official GitHub Repository | official-client-sdk-verify-repository-license | DashScope Node.js 官方客户端（npm 包 dashscope-sdk-official）的上游 GitHub 仓库，覆盖单/多轮文本、流式对话、OpenAI 兼容 Chat Completions、图像视频异步任务、多模态对话、Embedding、语音与 Omni Realtime 等接口。 |
@@ -18255,6 +18255,11 @@
 | class:Capability | 归类为 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 |  |
 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 集成 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout | Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node. |
 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Orchestrator runs as a subcommand of the self-hosted runner CLI. |
+| Action 认证错误排查与密钥配置边界 | 集成 | anthropics/claude-code-action |  |
+| Action 官方 examples 工作流目录 | 集成 | anthropics/claude-code-action |  |
+| beta 升级：direct_prompt 迁移至 prompt 字段 | 集成 | anthropics/claude-code-action |  |
+| Action 凭证保护最佳实践：禁止提交 API 密钥 | 集成 | anthropics/claude-code-action |  |
+| Action 项目标准：仓库根 CLAUDE.md 规范 | 集成 | anthropics/claude-code-action |  |
 
 ## 边界规则
 
