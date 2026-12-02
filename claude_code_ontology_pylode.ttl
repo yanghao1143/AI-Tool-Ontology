@@ -9947,17 +9947,6 @@ cc:doc_rules_paths_frontmatter_file_scope a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_rules_user_level_preferences_file a cc:MemoryFile ;
-    rdfs:label "User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project" ;
-    rdfs:comment "Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor." ;
-    cc:attribute_concept "user-level-rules-preferences-workflows-files" ;
-    cc:attribute_doc_section "individual-preferences" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor." ;
-    cc:rel_integrates_with cc:mem_rules_directory ;
-    cc:source "https://code.claude.com/docs/en/memory.md" .
-
 cc:doc_runner_debug_token_dir_boundary a cc:Capability ;
     rdfs:label "--debug-token-dir / SELF_HOSTED_RUNNER_DEBUG_TOKEN_DIR Runner 调试令牌落盘目录（生产禁用边界）" ;
     rdfs:comment "把 live token 写入磁盘供检查；仅调试用途，生产环境禁用。边界：本体只记录该调试开关存在及其禁用边界，不记录任何 token 值、令牌常量或目录下凭证。" ;
@@ -36575,6 +36564,21 @@ cc:mcp_wait_tool a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_mcp_wait .
 
+cc:mem_agents_md_excluded_local_override_variants a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录" ;
+    rdfs:comment "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。" ;
+    cc:attribute_concept "agents-md-excluded-local-override-variants" ;
+    cc:attribute_excluded_directory ".agents/" ;
+    cc:attribute_excluded_files "['AGENTS.local.md', 'AGENTS.override.md']" ;
+    cc:attribute_ingestion_phase "05-minute cron round487" ;
+    cc:attribute_mutual_exclusion "CLAUDE.local.md present blocks AGENTS.md; keep both via claude-md-and-agents-md project-instructions mode" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md,
+        cc:mem_project_instructions_mode ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_antigravity_skills_discovery a cc:MemoryFile ;
     rdfs:label "Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则）" ;
     rdfs:comment "Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。" ;
@@ -36673,19 +36677,27 @@ cc:mem_on_demand_recall a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_file_read .
 
-cc:mem_project_instructions_mode a cc:MemoryFile ;
-    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
-    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_agents_md .
-
 cc:mem_retention_sweep a cc:Capability ;
     rdfs:label "记忆保留与 transcript 清理扫描" ;
     rdfs:comment "cleanupPeriodDays 到期删除旧 transcript；记忆目录中的 MEMORY.md 与主题文件排除在保留扫描之外，留存到人工或 Claude 编辑删除" ;
     cc:licenseStatus "session-context-management" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript_storage .
+
+cc:mem_rules_file_character_budget_by_context_window a cc:MemoryFile ;
+    rdfs:label "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）" ;
+    rdfs:comment "官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。" ;
+    cc:attribute_area "project-rules" ;
+    cc:attribute_check_command "wc -m path/to/CLAUDE.md" ;
+    cc:attribute_concept "memory-rules-file-character-budget" ;
+    cc:attribute_context_window_budget "{'200K': '40,000 characters', '1M_opus4_6_sonnet4_6': '200,000 characters', '1M_later_models': '150,000 characters'}" ;
+    cc:attribute_ingestion_phase "05-minute cron round487" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_rules_user_level_preferences_file,
+        cc:mem_rules_directory ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_rules_symlink_share a cc:MemoryFile ;
     rdfs:label "规则目录跨项目符号链接共享" ;
@@ -37003,6 +37015,23 @@ cc:permission_mode_plan_shift_tab_announcement a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sdk_cap_permissions ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:plugin_agents_md_builtin a cc:Plugin ;
+    rdfs:label "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）" ;
+    rdfs:comment "官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。" ;
+    cc:attribute_concept "builtin-agents-md-plugin" ;
+    cc:attribute_ingestion_phase "05-minute cron round487" ;
+    cc:attribute_legacy_plugin_id "agents-md@builtin" ;
+    cc:attribute_legacy_since_version "2.1.285" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_plugin_id "cc-plugin-agents-md@builtin" ;
+    cc:attribute_settings_key "pluginConfigs[\"cc-plugin-agents-md@builtin\"].options.instructionFiles" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md,
+        cc:setting_plugin_configs ;
+    cc:source "https://code.claude.com/docs/en/memory",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:plugin_cli_hint_tag a cc:Capability ;
     rdfs:label "CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt" ;
@@ -39053,16 +39082,6 @@ cc:setting_plans_directory a cc:Capability ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
-cc:setting_plugin_configs a cc:Plugin ;
-    rdfs:label "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID" ;
-    rdfs:comment "Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file." ;
-    cc:attribute_setting_key "pluginConfigs" ;
-    cc:attribute_stored_secrets "False" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_publish_distribution ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_plugin_trust_message a cc:Plugin ;
@@ -45386,6 +45405,17 @@ cc:doc_routine_run_now_manage_list_update_cli a cc:CIIntegration ;
     cc:rel_exposes cc:doc_routine_schedule_trigger ;
     cc:source "https://code.claude.com/docs/en/routines.md" .
 
+cc:doc_rules_user_level_preferences_file a cc:MemoryFile ;
+    rdfs:label "User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project" ;
+    rdfs:comment "Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor." ;
+    cc:attribute_concept "user-level-rules-preferences-workflows-files" ;
+    cc:attribute_doc_section "individual-preferences" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Named user-level rules files sit inside the existing rules directory; scope and load order follow the directory anchor." ;
+    cc:rel_integrates_with cc:mem_rules_directory ;
+    cc:source "https://code.claude.com/docs/en/memory.md" .
+
 cc:doc_runtime_error_reference_surface_scope a cc:Capability ;
     rdfs:label "Runtime error reference: CLI, Desktop app and cloud sessions share the same wrapped CLI error and recovery catalog" ;
     rdfs:comment "Official error-reference documentation: except wrapper and IDE errors printed by the launching program, runtime errors and recovery steps apply across the CLI, Desktop app and cloud sessions because all three wrap the same Claude Code CLI. Most runtime errors map to an underlying Claude API error code; the reference covers meaning and recovery inside Claude Code rather than raw HTTP platform status definitions." ;
@@ -49874,6 +49904,13 @@ cc:mem_policy_scope_file a cc:MemoryFile ;
         cc:mem_scope_user_project ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_project_instructions_mode a cc:MemoryFile ;
+    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
+    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md .
+
 cc:mem_scope_user_project a cc:Capability ;
     rdfs:label "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享" ;
     rdfs:comment "CLAUDE.md 分用户/项目/组织作用域；同一 git 仓库所有 worktree 与子目录共享一个 auto memory 目录；机器本地不跨机器云同步" ;
@@ -52549,6 +52586,16 @@ cc:setting_permissions_default_mode a cc:PermissionBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:glossary_permission_rule ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
+cc:setting_plugin_configs a cc:Plugin ;
+    rdfs:label "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID" ;
+    rdfs:comment "Official settings-reference: pluginConfigs stores non-sensitive answers to a plugin's userConfig dialog, keyed by plugin ID. Each entry has an options field mapping option names to strings, numbers, Booleans or string arrays, and an optional mcpServers field holding per-server user configuration. Claude Code writes this key to the user settings file." ;
+    cc:attribute_setting_key "pluginConfigs" ;
+    cc:attribute_stored_secrets "False" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_publish_distribution ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_preferred_notification_channel a cc:Channel ;
@@ -60627,24 +60674,6 @@ cc:mcp_oauth_signin a cc:Protocol ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:mem_agents_md a cc:MemoryFile ;
-    rdfs:label "AGENTS.md 指令文件" ;
-    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_claude_md .
-
-cc:mem_rules_directory a cc:MemoryFile ;
-    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
-    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
-    cc:attribute_area "project-rules" ;
-    cc:attribute_directory ".claude/rules/" ;
-    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:model_gemini_live a cc:ModelService ;
     rdfs:label "Gemini Live API audio model family" ;
     rdfs:comment "Gemini Live API 实时双向语音/对话模型家族（如 2.5 Flash Live、3.8 Live、Live Extended Thinking、3.5 Live Translate），支持低延迟原生音频流式交互。" ;
@@ -61069,6 +61098,17 @@ cc:hook_post_tool_use a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_monitor .
 
+cc:mem_rules_directory a cc:MemoryFile ;
+    rdfs:label ".claude/rules/ 模块化规则文件目录" ;
+    rdfs:comment "项目指令按主题拆分为 Markdown 规则文件；目录递归发现子目录；无 paths frontmatter 的规则启动时随 CLAUDE.md 同等优先级加载；任务专属指令应改用 Skill 以避免常驻上下文噪声。" ;
+    cc:attribute_area "project-rules" ;
+    cc:attribute_directory ".claude/rules/" ;
+    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     rdfs:label "Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain" ;
     rdfs:comment "Official Mod events documentation: an on() handler receives the $ API, event e and next; it observes by returning next(e), rewrites by passing a modified event copy, or answers itself. Handlers form a middleware chain before Claude Code native behavior runs." ;
@@ -61342,6 +61382,13 @@ cc:hook_session_end a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:mem_agents_md a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 指令文件" ;
+    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_claude_md .
 
 cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
@@ -63499,6 +63546,29 @@ cc:settings_managed a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:settings_precedence .
 
+cc:plugin_marketplace a cc:Plugin ;
+    rdfs:label "插件市场 marketplace.json 目录仓库" ;
+    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "",
+        "An addable catalog must be a manifest-backed source; the claude.com/marketplace browse website is a separate surface and cannot be added as a catalog.",
+        "Marketplace official/community/third-party classification follows the documented name and anthropics-source rule before plugin installation trust decisions.",
+        "official Claude Code plugin troubleshooting documentation" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
+        cc:doc_claude_marketplace_website_vs_addable_catalog,
+        cc:doc_plugin_marketplace_missing_manifest_file,
+        cc:doc_plugin_marketplace_name_tier_classification,
+        cc:doc_plugin_marketplace_seed_managed_readonly,
+        cc:doc_plugin_marketplace_ssh_host_key_unknown,
+        cc:doc_plugin_url_marketplace_relative_source_refused,
+        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
+    cc:rel_exposes cc:plugin_bundle ;
+    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
+        cc:improvement_marketplace_add_same_name_replace_undo,
+        cc:improvement_marketplace_git_address_refusal_plain_error .
+
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
@@ -63534,6 +63604,7 @@ cc:MemoryFile a owl:Class ;
         cc:managed_service_reads_both_instructions_local_claude_md_only,
         cc:mem_additional_dir_claude_md,
         cc:mem_agents_md,
+        cc:mem_agents_md_excluded_local_override_variants,
         cc:mem_antigravity_skills_discovery,
         cc:mem_at_path_import_depth,
         cc:mem_claude_md_excludes_globs,
@@ -63551,6 +63622,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_project_instructions_mode,
         cc:mem_review_md,
         cc:mem_rules_directory,
+        cc:mem_rules_file_character_budget_by_context_window,
         cc:mem_rules_symlink_share,
         cc:mem_spec_md,
         cc:mem_subagent_memory,
@@ -63566,29 +63638,6 @@ cc:MemoryFile a owl:Class ;
         cc:setting_global_config_file,
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
-
-cc:plugin_marketplace a cc:Plugin ;
-    rdfs:label "插件市场 marketplace.json 目录仓库" ;
-    rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "",
-        "An addable catalog must be a manifest-backed source; the claude.com/marketplace browse website is a separate surface and cannot be added as a catalog.",
-        "Marketplace official/community/third-party classification follows the documented name and anthropics-source rule before plugin installation trust decisions.",
-        "official Claude Code plugin troubleshooting documentation" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:change_plugin_install_refuse_npm_git_folder_source,
-        cc:doc_claude_marketplace_website_vs_addable_catalog,
-        cc:doc_plugin_marketplace_missing_manifest_file,
-        cc:doc_plugin_marketplace_name_tier_classification,
-        cc:doc_plugin_marketplace_seed_managed_readonly,
-        cc:doc_plugin_marketplace_ssh_host_key_unknown,
-        cc:doc_plugin_url_marketplace_relative_source_refused,
-        cc:fix_plugin_install_id_dot_dash_at_case_collision_refused ;
-    cc:rel_exposes cc:plugin_bundle ;
-    cc:rel_integrates_with cc:fix_plugin_marketplace_ssh_git_ssh_command,
-        cc:improvement_marketplace_add_same_name_replace_undo,
-        cc:improvement_marketplace_git_address_refusal_plain_error .
 
 cc:Channel a owl:Class ;
     rdfs:label "通信通道" ;
@@ -64654,6 +64703,7 @@ cc:Plugin a owl:Class ;
         cc:improve_plugin_dependency_install_retry,
         cc:improve_plugin_marketplace_error_clarity,
         cc:plugin_adk_plugins,
+        cc:plugin_agents_md_builtin,
         cc:plugin_bundle,
         cc:plugin_dependency_semver_range,
         cc:plugin_gemini_extension,
