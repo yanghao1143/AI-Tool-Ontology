@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6230** 个实例、**12851** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6236** 个实例、**12861** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3009,6 +3009,7 @@
 | capability_qwen_omni_voice_cloning | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) | official-model-service-feature-documented | Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。 |
 | cap_adk_agent_config | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
 | cap_adk_agent_as_mcp_server | ADK agent/tool exposed as MCP server (to_mcp_server) | official-documentation-capability | ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。 |
+| cap_adk_session_schema_migration | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON | official-public-docs-derived | For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL). |
 
 ## 安全与许可边界
 
@@ -5722,6 +5723,7 @@
 | entry_2_1_334_fix_edit_notebookedit_utf16le_odd_byte_refusal | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | official-public-changelog-entry | 2.1.334 changelog（#105747）：Edit 此前会静默丢弃奇数字节计数 UTF-16LE 文件的最后一个字节；修复后 Edit 与 NotebookEdit 直接拒绝此类文件。记录工具侧编码守卫边界，不收录编码转换内部实现。 |
 | entry_2_1_334_fix_linked_tasks_deleted_revival | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
 | entry_2_1_334_fix_grep_description_unknown_include_param | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
+| tool_adk_computer_use | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium | official-public-docs-derived | Computer Use Toolset lets an ADK agent operate a computer user interface such as browsers to complete tasks; it uses a specific Gemini model together with the Playwright testing tool to control a Chromium browser, interacting with web pages through screenshots, clicks, typing and navigation. Preview release; Playwright and Chromium dependencies must be installed. |
 
 ## 关系清单
 
@@ -18578,6 +18580,16 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
 | ADK agent/tool exposed as MCP server (to_mcp_server) | 集成 | ADK MCP external data, resource and tool connector | Server-side exposure direction paired with the existing ADK MCP client connector anchor. |
 | Windows：图片粘贴（image paste）速度改进 | 集成 | 图片拖放/粘贴/路径三种附加方式细节 | changelog 2.1.334; image paste performance improvement anchored to documented image input workflow |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Agent Registry client: discover and connect to AI agents and MCP servers |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Agent Registry client: discover and connect to AI agents and MCP servers |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| ADK Agent Skill packaged instructions, resources and tools | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Agent Identity auth manager: OAuth tokens and API keys lifecycle |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Secret Manager: runtime retrieval of secrets without exposing them to the LLM |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
+| Gemini Computer Use 浏览器/移动/桌面控制工具 | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
+| ADK Session Service (session state) | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
 
 ## 边界规则
 

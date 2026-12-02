@@ -6273,6 +6273,12 @@
 | cap_adk_agent_config | 能力项 | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
 | cap_adk_agent_as_mcp_server | 能力项 | ADK agent/tool exposed as MCP server (to_mcp_server) | official-documentation-capability | ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。 |
 | entry_2_1_334_windows_image_paste_speed | 交互形态 | Windows：图片粘贴（image paste）速度改进 | official-public-changelog-entry | 2.1.334 changelog：Windows 环境下改进图片粘贴（image paste）的响应速度；条目仅记录官方界面性能改进概念与平台边界，不推断内部粘贴缓冲、压缩或上传实现。 |
+| integration_adk_agent_registry | 集成制品 | ADK Google Cloud Agent Registry client: discover and connect to AI agents and MCP servers | official-public-docs-derived | ADK Agent Registry client library lets agents discover, look up and connect to AI Agents and MCP Servers cataloged in the Google Cloud Agent Registry, supporting dynamic composition of governed agent applications at runtime. |
+| integration_adk_skill_registry | 集成制品 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills | official-public-docs-derived | Google Cloud Skill Registry integration lets ADK agents dynamically search, discover and fetch remote Skills from a central catalog on demand, loading only the system instructions and tools required by the current prompt to preserve context window; dynamically loaded skills are cached in session state or isolated sandbox. |
+| integration_adk_agent_identity | 集成制品 | ADK Google Cloud Agent Identity auth manager: OAuth tokens and API keys lifecycle | official-public-docs-derived | Agent Identity Auth Manager for ADK provides a Google-managed lifecycle for agent auth credentials: storing credential configurations, generating and storing tokens, and auditing access, so agents can use managed secure credentials instead of embedding keys in source code. |
+| integration_adk_secret_manager | 集成制品 | ADK Google Cloud Secret Manager: runtime retrieval of secrets without exposing them to the LLM | official-public-docs-derived | Secret Manager integration gives ADK agents a standard interface to retrieve sensitive credentials (API keys, database passwords, private keys) at runtime; secrets are loaded on demand into memory and are not hardcoded in source or exposed in the LLM context, conversation history or observability logs. |
+| tool_adk_computer_use | 工具 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium | official-public-docs-derived | Computer Use Toolset lets an ADK agent operate a computer user interface such as browsers to complete tasks; it uses a specific Gemini model together with the Playwright testing tool to control a Chromium browser, interacting with web pages through screenshots, clicks, typing and navigation. Preview release; Playwright and Chromium dependencies must be installed. |
+| cap_adk_session_schema_migration | 能力项 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON | official-public-docs-derived | For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL). |
 
 ## 3. 关系表：组件如何连通
 
@@ -19129,6 +19135,16 @@
 | Google Agent Development Kit (ADK) | 提供能力 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
 | ADK agent/tool exposed as MCP server (to_mcp_server) | 集成 | ADK MCP external data, resource and tool connector | Server-side exposure direction paired with the existing ADK MCP client connector anchor. |
 | Windows：图片粘贴（image paste）速度改进 | 集成 | 图片拖放/粘贴/路径三种附加方式细节 | changelog 2.1.334; image paste performance improvement anchored to documented image input workflow |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Agent Registry client: discover and connect to AI agents and MCP servers |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Agent Registry client: discover and connect to AI agents and MCP servers |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| ADK Agent Skill packaged instructions, resources and tools | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Agent Identity auth manager: OAuth tokens and API keys lifecycle |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Secret Manager: runtime retrieval of secrets without exposing them to the LLM |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
+| Gemini Computer Use 浏览器/移动/桌面控制工具 | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
+| ADK Session Service (session state) | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
