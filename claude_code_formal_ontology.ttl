@@ -2073,18 +2073,6 @@ cc:comp_gemini_cli_client a cc:Product ;
         cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
-cc:context_adk_memory a cc:MemoryContext ;
-    rdfs:label "ADK MemoryService long-term knowledge context" ;
-    rdfs:comment "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_memory_scope "long-term-knowledge" ;
-    cc:licenseStatus "official-documentation-capability" ;
-    cc:note_depends_on "Long-term memory complements the ADK session service that tracks per-conversation state." ;
-    cc:note_integrates_with "MemoryService is an ADK framework capability." ;
-    cc:rel_depends_on cc:agent_adk_session_service ;
-    cc:rel_integrates_with cc:agent_google_adk ;
-    cc:source "https://adk.dev/sessions/memory/" .
-
 cc:disable_web_fetch_env a cc:Tool ;
     rdfs:label "`CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量关闭 WebFetch 工具" ;
     rdfs:comment "官方 changelog：设置 `CLAUDE_CODE_DISABLE_WEB_FETCH` 环境变量可关闭 WebFetch 工具；该开关只控制 WebFetch，不替代网络沙箱域名规则。" ;
@@ -27844,9 +27832,10 @@ cc:env_disable_git_instructions a cc:Capability ;
 
 cc:env_disable_growthbook a cc:Capability ;
     rdfs:label "DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称）" ;
-    rdfs:comment "官方 env-vars：置 1 关闭 feature-flag 拉取（v2.1.124+）；已被 CLAUDE_CODE_DISABLE_FEATURE_FLAGS（v2.1.319+）取代；旧名在 v2.1.318 及更早机器上仍可读。" ;
+    rdfs:comment "官方 env-vars：置 1 关闭 feature-flag 拉取（v2.1.124+）；已被 CLAUDE_CODE_DISABLE_FEATURE_FLAGS（v2.1.319+）取代；旧名在 v2.1.318 及更早机器上仍可读。 DISABLE_BUG_COMMAND 为同一项旧名兼容别名（旧版 /feedback 命令关闭开关），当前文档仅作兼容识别。" ;
     cc:attribute_area "cli-environment-configuration" ;
     cc:attribute_concept "DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称）" ;
+    cc:attribute_legacy_aliases "['DISABLE_BUG_COMMAND']" ;
     cc:attribute_variable "DISABLE_GROWTHBOOK" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "官方 env-vars 文档；feature-flag 开关分组" ;
@@ -37150,6 +37139,17 @@ cc:mcp_wait_tool a cc:Tool ;
     cc:rel_integrates_with cc:tool_mcp_wait ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:mem_adk_memory_bank a cc:MemoryContext ;
+    rdfs:label "ADK Memory Bank persistent memory store" ;
+    rdfs:comment "ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_scope "long-term memory" ;
+    cc:attribute_store "Memory Bank" ;
+    cc:licenseStatus "official-documentation-memory" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:context_adk_memory ;
+    cc:source "https://google.github.io/adk-docs/sessions/memory/" .
+
 cc:mem_agents_md_excluded_local_override_variants a cc:MemoryFile ;
     rdfs:label "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录" ;
     rdfs:comment "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。" ;
@@ -37511,6 +37511,17 @@ cc:perm_end_conversation_exempt a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_bare_tool_removal ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_gemini_cli_enterprise_policy a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI centralized enterprise admin policy" ;
+    rdfs:comment "企业部署 Gemini CLI 的集中管理策略：系统级设置文件统一配置，coreTools 允许清单与 excludeTools 阻止清单限制工具访问，可强制工具目录、代理 MCP 服务器范围、网络代理与遥测审计。官方文档说明这些配置模式是受控管理实践，并非不可绕过的绝对安全边界。" ;
+    cc:attribute_boundary "enterprise admin policy" ;
+    cc:attribute_product "Gemini CLI" ;
+    cc:attribute_scope "tool access, network, telemetry" ;
+    cc:licenseStatus "organization-public-ecosystem-entry" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:product_gemini_cli ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/enterprise.html" .
 
 cc:perm_gemini_trusted_folders a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI Trusted Folders policy" ;
@@ -42672,6 +42683,15 @@ cc:cap_adk_a2a_reliability_extension a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/a2a/a2a-extension/" .
 
+cc:cap_adk_agent_optimization a cc:Capability ;
+    rdfs:label "ADK agent optimization job (adk optimize)" ;
+    rdfs:comment "ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。" ;
+    cc:attribute_command "adk optimize" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_scope "agent optimization" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/optimize/" .
+
 cc:cap_adk_agent_routing a cc:Capability ;
     rdfs:label "ADK RoutedAgent runtime agent routing" ;
     rdfs:comment "ADK RoutedAgent 提供运行时代理路由：路由函数接收可用代理映射与当前上下文，返回本次调用应执行的代理键；支持错误回退等路由策略。它区别于 Sequential/Parallel 等固定流水线工作流代理，也区别于 LLM 自主选择子代理的委派。" ;
@@ -42807,6 +42827,24 @@ cc:cap_adk_human_input a cc:Capability ;
     cc:attribute_runtime_object "RequestInput" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/graphs/human-input/" .
+
+cc:cap_adk_live_agent_tools a cc:Capability ;
+    rdfs:label "ADK live agent tool execution modes" ;
+    rdfs:comment "ADK Live 代理的工具执行模式：自动工具执行、保持代理响应的非阻塞工具、流式工具以及视频流式工具；工具执行上下文在 Live 运行时内传递。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_scope "tool execution" ;
+    cc:attribute_surface "Live agent" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/live/tools/" .
+
+cc:cap_adk_live_graph_workflow a cc:Capability ;
+    rdfs:label "ADK graph workflow for live agents" ;
+    rdfs:comment "面向 Live 代理的图式工作流：在图中运行多个代理，读取单一事件流，并在对话中途完成代理交接；区别于固定模板的 Sequential/Parallel/Loop 工作流代理。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_scope "graph workflow" ;
+    cc:attribute_surface "Live agent" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:source "https://google.github.io/adk-docs/live/workflows/" .
 
 cc:cap_adk_live_voice_agents a cc:Capability ;
     rdfs:label "ADK Live and Voice Agents browser runtime" ;
@@ -43853,6 +43891,18 @@ cc:community_leak_event a cc:SecurityBoundary ;
     cc:licenseStatus "unverified-community-source" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_license .
+
+cc:context_adk_memory a cc:MemoryContext ;
+    rdfs:label "ADK MemoryService long-term knowledge context" ;
+    rdfs:comment "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_memory_scope "long-term-knowledge" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_depends_on "Long-term memory complements the ADK session service that tracks per-conversation state." ;
+    cc:note_integrates_with "MemoryService is an ADK framework capability." ;
+    cc:rel_depends_on cc:agent_adk_session_service ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/sessions/memory/" .
 
 cc:doc_action_beta_to_v1_upgrade a cc:CIIntegration ;
     rdfs:label "GitHub Action beta 到 v1 升级：移除 mode 输入" ;
@@ -50708,6 +50758,17 @@ cc:integration_antigravity_mcp_tools a cc:IntegrationArtifact ;
     cc:source "https://antigravity.google/docs/changelog/",
         "https://antigravity.google/docs/mcp/",
         "https://antigravity.google/docs/sdk/overview/" .
+
+cc:integration_gemini_cli_mcp_tools a cc:IntegrationArtifact ;
+    rdfs:label "Gemini CLI MCP server connector" ;
+    rdfs:comment "Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。" ;
+    cc:attribute_architecture "client-server" ;
+    cc:attribute_product "Gemini CLI" ;
+    cc:attribute_protocol "MCP" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html" .
 
 cc:internal_prompt_builder a cc:Capability ;
     rdfs:label "系统提示词分段构建与缓存分界（社区逆向观察）" ;
@@ -61384,7 +61445,7 @@ cc:doc_env_subprocess_scrub a cc:SecurityBoundary ;
     rdfs:comment "Official env-vars docs: the scrub removes recognized credential variables/values from Bash, hook and stdio MCP subprocess environments to reduce prompt-injection exposure; the Claude Code process retains credentials for its own API calls. It removes ANTHROPIC_API_KEY/AWS secret, name-shaped secrets such as NPM_TOKEN/DB_PASSWORD, and password-shaped DATABASE_URL; retains GitHub tokens and HTTP(S)_PROXY settings. On Linux it also runs Bash subprocesses in an isolated PID namespace so /proc cannot read host process environments." ;
     cc:attribute_linux_isolation "isolated PID namespace" ;
     cc:attribute_removed_examples "['ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'NPM_TOKEN', 'DB_PASSWORD', 'DATABASE_URL with password']" ;
-    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY']" ;
+    cc:attribute_retained_examples "['GITHUB_TOKEN', 'GH_TOKEN', 'HTTP_PROXY', 'HTTPS_PROXY', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN']" ;
     cc:attribute_variable "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
@@ -64246,62 +64307,6 @@ cc:plugin_mod_hooks_module a cc:Capability ;
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
 
-cc:product_gemini_cli a cc:CodingAgent ;
-    rdfs:label "Gemini CLI" ;
-    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
-    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
-    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
-    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
-    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
-    cc:note_bundles "CLI bundles built-in memory tool",
-        "CLI bundles built-in read file tool",
-        "CLI bundles built-in shell tool",
-        "CLI bundles built-in web fetch tool",
-        "CLI bundles built-in web search tool",
-        "CLI bundles built-in write file tool",
-        "CLI 产品对应官方公开仓库源码与文档构件。",
-        "CLI 内置 read_many_files 多文件读取工具。",
-        "CLI 内置文件系统工具。",
-        "CLI 发布包捆绑 @google/gemini-cli npm 分发包" ;
-    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
-        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
-    cc:note_exposes "CLI 提供 token 缓存成本优化能力。",
-        "Gemini CLI Core exposes the Tools API contract for registered tools.",
-        "Gemini CLI exposes the documented Google authentication entry methods." ;
-    cc:note_exposes_surface "CLI runs in Cloud Shell surface",
-        "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
-    cc:note_integrates_with "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
-        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
-    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
-    cc:rel_bundles cc:npm_gemini_cli,
-        cc:repo_gemini_cli_github,
-        cc:tool_gemini_glob,
-        cc:tool_gemini_list_directory,
-        cc:tool_gemini_memory,
-        cc:tool_gemini_read_file,
-        cc:tool_gemini_read_many_files,
-        cc:tool_gemini_replace,
-        cc:tool_gemini_search_file_content,
-        cc:tool_gemini_shell,
-        cc:tool_gemini_web_fetch,
-        cc:tool_gemini_web_search,
-        cc:tool_gemini_write_file ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:protocol_acp ;
-    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
-        cc:cap_gemini_token_caching,
-        cc:tool_gemini_cli_tools_api ;
-    cc:rel_exposes_surface cc:surface_cloud_shell,
-        cc:surface_gemini_ide_companion ;
-    cc:rel_integrates_with cc:ci_gemini_cli_action,
-        cc:surface_gemini_code_assist ;
-    cc:rel_serves_backend_for cc:model_gemini_series ;
-    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
-        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:set_model_settings a cc:Capability ;
     rdfs:label "modelSettings 分模型设置（与 effortLevel 联合解析）" ;
     rdfs:comment "按单个模型解析的设置条目；与 effortLevel 一起确定某模型适用的文件值" ;
@@ -64381,6 +64386,64 @@ cc:perm_rule_deny a cc:PermissionMode ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:product_gemini_cli a cc:CodingAgent ;
+    rdfs:label "Gemini CLI" ;
+    rdfs:comment "Gemini CLI 是终端优先的开源 AI 代理；客户端应用与本地核心服务协作，使用 ReAct 循环、内置文件读写、Shell、Google Search grounding、Web Fetch、MCP、GEMINI.md 项目上下文、会话检查点恢复和 GitHub Action/Issue 集成。" ;
+    cc:attribute_agent_loop "Reason-and-Act 循环结合内置工具与本地或远程 MCP 服务器，完成缺陷修复、新功能、测试覆盖和本地自动化任务。" ;
+    cc:attribute_extension_surfaces "['MCP servers', 'CLI extensions', 'GEMINI.md context file', 'custom tool restrictions']" ;
+    cc:attribute_product_forms "['Terminal CLI', 'VS Code / Code Assist agent mode subset', 'Cloud Shell', 'GitHub Action', 'Issue/PR assistance']" ;
+    cc:attribute_public_capabilities "['codebase query and edit', 'multimodal app generation', 'debugging', 'shell operations', 'web fetch', 'search grounding', 'MCP extension', 'project context file', 'session checkpoint and resume', 'GitHub workflow integration']" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
+    cc:note_bundles "CLI bundles built-in memory tool",
+        "CLI bundles built-in read file tool",
+        "CLI bundles built-in shell tool",
+        "CLI bundles built-in web fetch tool",
+        "CLI bundles built-in web search tool",
+        "CLI bundles built-in write file tool",
+        "CLI 产品对应官方公开仓库源码与文档构件。",
+        "CLI 内置 read_many_files 多文件读取工具。",
+        "CLI 内置文件系统工具。",
+        "CLI 发布包捆绑 @google/gemini-cli npm 分发包" ;
+    cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
+        "Gemini CLI 支持本地或远程 MCP 服务器。" ;
+    cc:note_exposes "CLI 提供 token 缓存成本优化能力。",
+        "Gemini CLI Core exposes the Tools API contract for registered tools.",
+        "Gemini CLI exposes the documented Google authentication entry methods." ;
+    cc:note_exposes_surface "CLI runs in Cloud Shell surface",
+        "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
+    cc:note_integrates_with "",
+        "Gemini CLI 为 VS Code Code Assist agent mode 提供能力子集。",
+        "GitHub Action 在仓库流水线中调用 Gemini CLI。" ;
+    cc:note_serves_backend_for "Gemini CLI 调用 Gemini 模型服务。" ;
+    cc:rel_bundles cc:npm_gemini_cli,
+        cc:repo_gemini_cli_github,
+        cc:tool_gemini_glob,
+        cc:tool_gemini_list_directory,
+        cc:tool_gemini_memory,
+        cc:tool_gemini_read_file,
+        cc:tool_gemini_read_many_files,
+        cc:tool_gemini_replace,
+        cc:tool_gemini_search_file_content,
+        cc:tool_gemini_shell,
+        cc:tool_gemini_web_fetch,
+        cc:tool_gemini_web_search,
+        cc:tool_gemini_write_file ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:protocol_acp ;
+    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_token_caching,
+        cc:tool_gemini_cli_tools_api ;
+    cc:rel_exposes_surface cc:surface_cloud_shell,
+        cc:surface_gemini_ide_companion ;
+    cc:rel_integrates_with cc:ci_gemini_cli_action,
+        cc:integration_gemini_cli_mcp_tools,
+        cc:surface_gemini_code_assist ;
+    cc:rel_serves_backend_for cc:model_gemini_series ;
+    cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
+        "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
+
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
     rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
@@ -64457,27 +64520,6 @@ cc:tool_file_read a cc:Capability ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
-
-cc:MemoryContext a owl:Class ;
-    rdfs:label "记忆上下文" ;
-    cc:rel_instance_of cc:context_adk_memory,
-        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
-        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
-        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
-        cc:doc_context_window_compaction_survivors,
-        cc:doc_large_codebase_layered_claude_md,
-        cc:doc_memory_files_context_not_enforced_config,
-        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
-        cc:doc_team_teammate_independent_context_window,
-        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
-        cc:entry_2_1_333_compaction_attachments_not_reattached,
-        cc:fix_memory_dir_outside_block_reads,
-        cc:memctx_agentscope_reme,
-        cc:memctx_openai_agents_alternative_session_backends,
-        cc:memctx_openai_agents_context,
-        cc:memctx_openai_agents_sqlalchemy_session,
-        cc:memctx_openai_responses_compaction_session,
-        cc:skill_content_lifecycle_message_persists_permission_clears .
 
 cc:cap_voice_dictation a cc:Capability ;
     rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
@@ -64574,6 +64616,28 @@ cc:tool_shell a cc:Capability ;
     cc:rel_integrates_with cc:git_for_windows ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:MemoryContext a owl:Class ;
+    rdfs:label "记忆上下文" ;
+    cc:rel_instance_of cc:context_adk_memory,
+        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
+        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
+        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
+        cc:doc_context_window_compaction_survivors,
+        cc:doc_large_codebase_layered_claude_md,
+        cc:doc_memory_files_context_not_enforced_config,
+        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_team_teammate_independent_context_window,
+        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
+        cc:entry_2_1_333_compaction_attachments_not_reattached,
+        cc:fix_memory_dir_outside_block_reads,
+        cc:mem_adk_memory_bank,
+        cc:memctx_agentscope_reme,
+        cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_context,
+        cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_responses_compaction_session,
+        cc:skill_content_lifecycle_message_persists_permission_clears .
+
 cc:agent_google_adk a cc:AgentSDK ;
     rdfs:label "Google Agent Development Kit (ADK)" ;
     rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
@@ -64616,6 +64680,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:perm_adk_tool_confirmation ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_optimization,
         cc:cap_adk_agent_routing,
         cc:cap_adk_ambient_agents,
         cc:cap_adk_artifacts,
@@ -64631,6 +64696,8 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:cap_adk_evaluation_criteria,
         cc:cap_adk_event_loop,
         cc:cap_adk_human_input,
+        cc:cap_adk_live_agent_tools,
+        cc:cap_adk_live_graph_workflow,
         cc:cap_adk_live_voice_agents,
         cc:cap_adk_live_voice_architectures,
         cc:cap_adk_logging,
@@ -66367,6 +66434,7 @@ cc:IntegrationArtifact a owl:Class ;
         cc:integration_adk_mcp_tools,
         cc:integration_antigravity_mcp_tools,
         cc:integration_dashscope_claude_code_config,
+        cc:integration_gemini_cli_mcp_tools,
         cc:mcp_task_input_request_fields,
         cc:mcp_task_poll_ttl_status_fields,
         cc:otel_assistant_response_event,
@@ -68157,6 +68225,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_code_mode_managed_org_disable,
         cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
+        cc:perm_gemini_cli_enterprise_policy,
         cc:perm_gemini_trusted_folders,
         cc:perm_rule_canonical_tool_name,
         cc:perm_rule_specifier,
@@ -69484,6 +69553,7 @@ cc:Capability a owl:Class ;
         cc:bp_unattended_precheck,
         cc:bp_worktree_include,
         cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_optimization,
         cc:cap_adk_agent_routing,
         cc:cap_adk_ambient_agents,
         cc:cap_adk_artifacts,
@@ -69502,6 +69572,8 @@ cc:Capability a owl:Class ;
         cc:cap_adk_graph_routes,
         cc:cap_adk_graph_workflow,
         cc:cap_adk_human_input,
+        cc:cap_adk_live_agent_tools,
+        cc:cap_adk_live_graph_workflow,
         cc:cap_adk_live_voice_agents,
         cc:cap_adk_live_voice_architectures,
         cc:cap_adk_logging,

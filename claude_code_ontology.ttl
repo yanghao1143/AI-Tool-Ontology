@@ -31110,6 +31110,36 @@
     rdfs:comment "replace（显示名 Edit）在文件内做定向文本替换：默认替换单次出现；指定 expected_replacements 时可替换多次；要求精确文本匹配。" ;
     :licenseStatus "official-documentation-builtin-tool" .
 
+:cap_adk_live_agent_tools a :Capability ;
+    rdfs:label "ADK live agent tool execution modes" ;
+    rdfs:comment "ADK Live 代理的工具执行模式：自动工具执行、保持代理响应的非阻塞工具、流式工具以及视频流式工具；工具执行上下文在 Live 运行时内传递。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_live_graph_workflow a :Capability ;
+    rdfs:label "ADK graph workflow for live agents" ;
+    rdfs:comment "面向 Live 代理的图式工作流：在图中运行多个代理，读取单一事件流，并在对话中途完成代理交接；区别于固定模板的 Sequential/Parallel/Loop 工作流代理。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:cap_adk_agent_optimization a :Capability ;
+    rdfs:label "ADK agent optimization job (adk optimize)" ;
+    rdfs:comment "ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。" ;
+    :licenseStatus "official-documentation-capability" .
+
+:mem_adk_memory_bank a :MemoryContext ;
+    rdfs:label "ADK Memory Bank persistent memory store" ;
+    rdfs:comment "ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。" ;
+    :licenseStatus "official-documentation-memory" .
+
+:perm_gemini_cli_enterprise_policy a :PermissionBoundary ;
+    rdfs:label "Gemini CLI centralized enterprise admin policy" ;
+    rdfs:comment "企业部署 Gemini CLI 的集中管理策略：系统级设置文件统一配置，coreTools 允许清单与 excludeTools 阻止清单限制工具访问，可强制工具目录、代理 MCP 服务器范围、网络代理与遥测审计。官方文档说明这些配置模式是受控管理实践，并非不可绕过的绝对安全边界。" ;
+    :licenseStatus "organization-public-ecosystem-entry" .
+
+:integration_gemini_cli_mcp_tools a :IntegrationArtifact ;
+    rdfs:label "Gemini CLI MCP server connector" ;
+    rdfs:comment "Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -69383,3 +69413,42 @@
 
 :model_qwen3_rerank_hosted :exposes_surface :api_dashscope_native_http ;
     :relationNote "DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。" .
+
+:class:Capability :instance_of :cap_adk_live_agent_tools ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_live_agent_tools ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_live_graph_workflow ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_live_graph_workflow ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_agent_optimization ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_agent_optimization ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :mem_adk_memory_bank ;
+    :relationNote "" .
+
+:mem_adk_memory_bank :depends_on :context_adk_memory ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :perm_gemini_cli_enterprise_policy ;
+    :relationNote "" .
+
+:perm_gemini_cli_enterprise_policy :constrained_by :product_gemini_cli ;
+    :relationNote "" .
+
+:class:IntegrationArtifact :instance_of :integration_gemini_cli_mcp_tools ;
+    :relationNote "" .
+
+:product_gemini_cli :integrates_with :integration_gemini_cli_mcp_tools ;
+    :relationNote "" .
+
+:integration_gemini_cli_mcp_tools :connects_via :mcp_protocol ;
+    :relationNote "" .

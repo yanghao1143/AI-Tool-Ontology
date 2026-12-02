@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6196** 个实例、**12758** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6202** 个实例、**12771** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2996,6 +2996,9 @@
 | cap_adk_environment_simulation | ADK Environment Simulation tool-pipeline backend | official-documentation-capability | ADK 环境模拟：经 before_tool_callback 钩子或插件系统接入工具执行管道，位于代理与其工具之间提供稳定后端；无需修改代理代码即可模拟工具环境。 |
 | cap_adk_logging | ADK configurable diagnostic logging | official-documentation-capability | ADK 日志：面向应用开发者可配置的诊断日志，默认不过度冗长，提供运行期诊断信息。 |
 | cap_adk_metrics | ADK OpenTelemetry GenAI semantics metrics | official-documentation-capability | ADK 指标：在 OpenTelemetry GenAI 语义约定下采集代理生命周期、工作流步骤与工具执行等指标；实现轻量、标准化且与监控后端选择无关。 |
+| cap_adk_live_agent_tools | ADK live agent tool execution modes | official-documentation-capability | ADK Live 代理的工具执行模式：自动工具执行、保持代理响应的非阻塞工具、流式工具以及视频流式工具；工具执行上下文在 Live 运行时内传递。 |
+| cap_adk_live_graph_workflow | ADK graph workflow for live agents | official-documentation-capability | 面向 Live 代理的图式工作流：在图中运行多个代理，读取单一事件流，并在对话中途完成代理交接；区别于固定模板的 Sequential/Parallel/Loop 工作流代理。 |
+| cap_adk_agent_optimization | ADK agent optimization job (adk optimize) | official-documentation-capability | ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。 |
 
 ## 安全与许可边界
 
@@ -18456,6 +18459,19 @@
 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| TBox 类 | 归类为 | ADK live agent tool execution modes |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK live agent tool execution modes |  |
+| TBox 类 | 归类为 | ADK graph workflow for live agents |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK graph workflow for live agents |  |
+| TBox 类 | 归类为 | ADK agent optimization job (adk optimize) |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK agent optimization job (adk optimize) |  |
+| TBox 类 | 归类为 | ADK Memory Bank persistent memory store |  |
+| ADK Memory Bank persistent memory store | 依赖 | ADK MemoryService long-term knowledge context |  |
+| TBox 类 | 归类为 | Gemini CLI centralized enterprise admin policy |  |
+| Gemini CLI centralized enterprise admin policy | 受边界约束 | Gemini CLI |  |
+| TBox 类 | 归类为 | Gemini CLI MCP server connector |  |
+| Gemini CLI | 集成 | Gemini CLI MCP server connector |  |
+| Gemini CLI MCP server connector | 经由协议连通 | Model Context Protocol (MCP) |  |
 
 ## 边界规则
 
