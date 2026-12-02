@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6228** 个实例、**12847** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6229** 个实例、**12850** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3008,6 +3008,7 @@
 | capability_qwen_structured_output | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) | official-model-service-feature-documented | 结构化输出确保 Qwen 模型返回标准 JSON 字符串：JSON Object 模式仅保证合法 JSON，JSON Schema 模式通过 response_format 的 json_schema/strict 精确约束输出结构与类型；参数适用于 Chat Completions API，Responses API 使用对应等价设置。 |
 | capability_qwen_omni_voice_cloning | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) | official-model-service-feature-documented | Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。 |
 | cap_adk_agent_config | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
+| cap_adk_agent_as_mcp_server | ADK agent/tool exposed as MCP server (to_mcp_server) | official-documentation-capability | ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。 |
 
 ## 安全与许可边界
 
@@ -18572,6 +18573,9 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Agent Config code-free YAML agent definition |  |
 | ADK Agent Config code-free YAML agent definition | 集成 | ADK Python SDK (`google-adk`) |  |
 | ADK Agent Config code-free YAML agent definition | 集成 | ADK Java SDK (`com.google.adk:google-adk`) |  |
+| TBox 类 | 归类为 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
+| ADK agent/tool exposed as MCP server (to_mcp_server) | 集成 | ADK MCP external data, resource and tool connector | Server-side exposure direction paired with the existing ADK MCP client connector anchor. |
 
 ## 边界规则
 

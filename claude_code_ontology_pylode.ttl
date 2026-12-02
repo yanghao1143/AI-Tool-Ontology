@@ -42818,6 +42818,20 @@ cc:cap_adk_a2a_reliability_extension a cc:Capability ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/a2a/a2a-extension/" .
 
+cc:cap_adk_agent_as_mcp_server a cc:Capability ;
+    rdfs:label "ADK agent/tool exposed as MCP server (to_mcp_server)" ;
+    rdfs:comment "ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_mechanism "to_mcp_server()" ;
+    cc:attribute_protocol "MCP" ;
+    cc:attribute_transport "stdio" ;
+    cc:attribute_variants "['full LlmAgent exposure', 'individual FunctionTool exposure']" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "Server-side exposure direction paired with the existing ADK MCP client connector anchor." ;
+    cc:rel_integrates_with cc:integration_adk_mcp_tools ;
+    cc:source "https://google.github.io/adk-docs/tools-custom/mcp-tools/agent-as-server/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/tools-custom/mcp-tools/agent-as-server.md" .
+
 cc:cap_adk_agent_config a cc:Capability ;
     rdfs:label "ADK Agent Config code-free YAML agent definition" ;
     rdfs:comment "ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。" ;
@@ -50912,17 +50926,6 @@ cc:improvement_usage_memory_many_sessions a cc:Capability ;
     cc:rel_integrates_with cc:fix_usage_mcp_server_tool_call_crediting_connecting ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:integration_adk_mcp_tools a cc:IntegrationArtifact ;
-    rdfs:label "ADK MCP external data, resource and tool connector" ;
-    rdfs:comment "ADK uses an MCP client to reach external data sources, resources, prompts and tool functions exposed by an MCP Server. MCP follows an open client-server architecture as the connection mechanism between a generative AI model and external systems." ;
-    cc:attribute_architecture "client-server" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_protocol "MCP" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_connects_via "ADK MCP connector communicates over MCP" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:source "https://google.github.io/adk-docs/tools-custom/mcp-tools/" .
-
 cc:integration_antigravity_mcp_tools a cc:IntegrationArtifact ;
     rdfs:label "Antigravity SDK MCP external server and tool connector" ;
     rdfs:comment "Antigravity Python SDK 通过 MCP 客户端接入外部 Model Context Protocol 服务器，把外部工具、资源与数据接入自定义代理；该接入件只表示协议连接器，不等同于官方认证、相同许可证或服务条款合并。" ;
@@ -57200,6 +57203,17 @@ cc:improve_bedrock_vertex_switch_older_available_model_same_tier a cc:ModelServi
     cc:rel_depends_on cc:model_service_claude ;
     cc:rel_integrates_with cc:feat_third_party_provider ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:integration_adk_mcp_tools a cc:IntegrationArtifact ;
+    rdfs:label "ADK MCP external data, resource and tool connector" ;
+    rdfs:comment "ADK uses an MCP client to reach external data sources, resources, prompts and tool functions exposed by an MCP Server. MCP follows an open client-server architecture as the connection mechanism between a generative AI model and external systems." ;
+    cc:attribute_architecture "client-server" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_protocol "MCP" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_connects_via "ADK MCP connector communicates over MCP" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://google.github.io/adk-docs/tools-custom/mcp-tools/" .
 
 cc:integration_dashscope_claude_code_config a cc:IntegrationArtifact ;
     rdfs:label "DashScope Claude Code Router Configuration Package (`@dashscope-js/claude-code-config`)" ;
@@ -65026,6 +65040,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:perm_adk_tool_confirmation ;
     cc:rel_depends_on cc:model_gemini_series ;
     cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_as_mcp_server,
         cc:cap_adk_agent_config,
         cc:cap_adk_agent_optimization,
         cc:cap_adk_agent_routing,
@@ -69923,6 +69938,7 @@ cc:Capability a owl:Class ;
         cc:bp_unattended_precheck,
         cc:bp_worktree_include,
         cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_as_mcp_server,
         cc:cap_adk_agent_config,
         cc:cap_adk_agent_optimization,
         cc:cap_adk_agent_routing,

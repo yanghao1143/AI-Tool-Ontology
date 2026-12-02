@@ -6271,6 +6271,7 @@
 | model_qwen3_asr_flash_realtime_hosted | 模型服务 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash-realtime，是千问3-ASR-Flash 的实时版：高精度、高智能、高鲁棒性的多语种实时语音识别，自动判断语种并在复杂音频环境下完成实时转录；属商业托管 API 服务。 |
 | model_qwen3_tts_flash_hosted | 模型服务 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
 | cap_adk_agent_config | 能力项 | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
+| cap_adk_agent_as_mcp_server | 能力项 | ADK agent/tool exposed as MCP server (to_mcp_server) | official-documentation-capability | ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19123,6 +19124,9 @@
 | Google Agent Development Kit (ADK) | 提供能力 | ADK Agent Config code-free YAML agent definition |  |
 | ADK Agent Config code-free YAML agent definition | 集成 | ADK Python SDK (`google-adk`) |  |
 | ADK Agent Config code-free YAML agent definition | 集成 | ADK Java SDK (`com.google.adk:google-adk`) |  |
+| TBox 类 | 归类为 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
+| ADK agent/tool exposed as MCP server (to_mcp_server) | 集成 | ADK MCP external data, resource and tool connector | Server-side exposure direction paired with the existing ADK MCP client connector anchor. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
