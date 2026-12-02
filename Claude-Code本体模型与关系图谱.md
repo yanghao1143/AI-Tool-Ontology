@@ -6002,6 +6002,16 @@
 | entry_2_1_334_fix_edit_curly_quote_escape | 工具 | Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | official-public-changelog-entry | 2.1.334 changelog：修复 Edit 在被替换文本以 \u2019 风格转义给出时，把 Unicode 弯引号写进代码的问题。记录定向编辑工具的字符处理边界；不收录编辑器内部字符串解析或补丁算法。 |
 | entry_2_1_334_fix_tag_spend_limit_comma_parsing | 权限边界 | Claude Tag 限额框：千分位逗号不再被丢弃导致数值误合并；非法输入报错且不可保存 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：花费限额页面的限额输入框不再丢弃键入的逗号（例如 62,50 不再变成 6250）；非法数值现在显示错误且无法保存。记录限额录入校验边界；额度计算与组织计费遵循既有花费限额策略节点。 |
 | entry_2_1_334_fix_tag_spend_limit_unsaved_blocked_channels | 权限边界 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：离开花费限额页面时，若组织级或默认限额有未保存改动则先询问；长按 Backspace 清空文本时保留已保存的 Blocked channel 频道模式。记录设置页未保存改动与屏蔽频道留存边界，不建模表单内部状态。 |
+| entry_2_1_334_vscode_permission_card_open_diff_link | 交互形态 | VS Code：会话列表打开的编辑/写权限卡片新增 Open diff 链接（new look 除外） | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：在会话列表打开的对话中，编辑与写权限卡片新增 Open diff 链接；new look 界面除外。记录权限卡片与 diff 入口的界面挂载关系；不建模 diff 渲染内部状态或权限审批算法。 |
+| entry_2_1_334_vscode_queued_message_action_buttons | 交互形态 | VS Code：待发送消息在 new look 中提供 Remove、Edit、Send now 操作按钮 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：new look 中排队（queued）消息提供 Remove、Edit 与 Send now 按钮。记录待发送消息行的操作入口；不建模消息排队顺序、重试或草稿存储。 |
+| entry_2_1_334_vscode_reply_retry_on_server_failure | 交互形态 | VS Code：回复因服务端错误、过载或断线失败时，回复下方提供 Try again 按钮 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：在 new look 中，回复遇到服务端错误、过载或连接丢失时，回复下方出现 Try again 按钮。记录失败回复的重试入口界面；重试触发的服务端请求与会话历史重建不收录。 |
+| entry_2_1_334_vscode_reply_selection_quote_side_question | 交互形态 | VS Code：选中文本后提供 Quote 与 Side question，按钮、右键菜单与命令面板均可触发 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：回复中选中的文本可通过 Quote 与 Side question 操作；入口同时出现在按钮、右键菜单与命令面板。记录选中文本的派生提问入口；不建模引用文本的截断或子代理上下文组装。 |
+| entry_2_1_334_vscode_scroll_jump_to_bottom_button | 交互形态 | VS Code：向上滚动后提供返回对话底部的跳转按钮 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：new look 中向上滚动后出现按钮，点击跳回对话底部。记录滚动位置导航入口；不建模滚动渲染、虚拟列表或输入框聚焦行为。 |
+| entry_2_1_334_vscode_changed_lines_header_review_command | 交互形态 | VS Code：聊天头部显示变更行数；Review Session Changes 命令在同一 diff 标签页打开会话编辑过的文件 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：聊天头部显示变更行数；Review Session Changes 命令把本次会话中 Claude 编辑过的文件在一个 diff 标签页集中打开。记录会话变更概览界面与命令入口；文件改动集合的计算与 diff 内部实现不收录。 |
+| entry_2_1_334_vscode_mermaid_diagram_source_editor | 交互形态 | VS Code：回复中的 Mermaid 图支持 Show source 查看文本，并可在编辑器标签页打开 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：new look 中 Claude 回复内的 Mermaid 图提供 Show source 读取图文本，并提供在编辑器标签页打开的按钮。记录图表附属查看入口；Mermaid 解析、渲染与导出内部实现不收录。 |
+| entry_2_1_334_web_scheduled_task_round_info_box | 交互形态 | Web 定时任务：每轮任务开始处显示带时间与提示词的信息框 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added（界面亦覆盖 Web 定时任务）：每个定时任务轮次开始处有信息框，展示该轮时间与提示词。记录轮次信息展示界面；任务调度、提示词文件读取与轮次历史存储不收录。 |
+| entry_2_1_334_vscode_new_look_toggle_command | 交互形态 | VS Code：命令菜单提供 Turn off new look 关闭新外观 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：new look 的命令菜单提供 Turn off new look 条目，可切回旧外观。记录外观切换命令入口；主题资源加载与旧界面回退内部实现不收录。 |
+| entry_2_1_334_vscode_allow_more_shift_enter_keyboard | 交互形态 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：权限提示需要点击 allow-more 应答时，可用 Ctrl+Shift+Enter（macOS 为 Cmd+Shift+Enter）；被忽略按键的提示更早送达 VoiceOver。记录键盘应答与无障碍通知边界；权限判定规则遵循既有权限节点。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18235,6 +18245,26 @@
 | PermissionBoundary | 归类为 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Claude Tag Slack 通道锚点 |
 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 受边界约束 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 花费限额审批策略边界 |
+| Surface | 归类为 | VS Code：会话列表打开的编辑/写权限卡片新增 Open diff 链接（new look 除外） | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：会话列表打开的编辑/写权限卡片新增 Open diff 链接（new look 除外） | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：待发送消息在 new look 中提供 Remove、Edit、Send now 操作按钮 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：待发送消息在 new look 中提供 Remove、Edit、Send now 操作按钮 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：回复因服务端错误、过载或断线失败时，回复下方提供 Try again 按钮 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：回复因服务端错误、过载或断线失败时，回复下方提供 Try again 按钮 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：选中文本后提供 Quote 与 Side question，按钮、右键菜单与命令面板均可触发 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：选中文本后提供 Quote 与 Side question，按钮、右键菜单与命令面板均可触发 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：向上滚动后提供返回对话底部的跳转按钮 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：向上滚动后提供返回对话底部的跳转按钮 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：聊天头部显示变更行数；Review Session Changes 命令在同一 diff 标签页打开会话编辑过的文件 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：聊天头部显示变更行数；Review Session Changes 命令在同一 diff 标签页打开会话编辑过的文件 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：回复中的 Mermaid 图支持 Show source 查看文本，并可在编辑器标签页打开 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：回复中的 Mermaid 图支持 Show source 查看文本，并可在编辑器标签页打开 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | Web 定时任务：每轮任务开始处显示带时间与提示词的信息框 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| Web 定时任务：每轮任务开始处显示带时间与提示词的信息框 | 集成 | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | Web 定时任务对话框界面锚点 |
+| Surface | 归类为 | VS Code：命令菜单提供 Turn off new look 关闭新外观 | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：命令菜单提供 Turn off new look 关闭新外观 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Surface | 归类为 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
+| VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
