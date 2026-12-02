@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6165** 个实例、**12678** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6168** 个实例、**12684** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2982,6 +2982,9 @@
 | cap_adk_graph_routes | ADK Graph routes（图路由条件分支） | official-documentation-capability | Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/ |
 | cap_adk_graph_data_handling | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
 | entry_2_1_334_gateway_managed_mcp_unresolved_placeholder_warning | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | official-public-changelog-entry | 2.1.334 changelog [Improved]：Claude 应用网关在启动时告警——当托管 MCP 服务器配置持有未解析的 ${...} 占位符时，Claude Code 会按原样把占位符发出；该节点只记录公开启动诊断与配置边界，不收录内部占位符解析算法或服务器实现。 |
+| cap_adk_sequential_agent | ADK SequentialAgent（顺序模板工作流代理） | official-documentation-capability | SequentialAgent 是 ADK 模板工作流代理，按给定列表顺序依次执行子代理；用于需要严格固定执行顺序的流水线。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/sequential-agents/ |
+| cap_adk_parallel_agent | ADK ParallelAgent（并行模板工作流代理） | official-documentation-capability | ParallelAgent 是 ADK 模板工作流代理，并发执行多个子代理；适用于彼此独立、可并行完成的任务，可缩短整体流水线耗时。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/ |
+| cap_adk_loop_agent | ADK LoopAgent（循环模板工作流代理） | official-documentation-capability | LoopAgent 是 ADK 模板工作流代理，按指定迭代次数或直到终止条件满足为止循环执行子代理；用于重复性步骤的流水线编排。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/ |
 
 ## 安全与许可边界
 
@@ -18346,6 +18349,12 @@
 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关服务锚点；告警在网关启动阶段触发。 |
 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | Model Context Protocol (MCP) | MCP 协议锚点；占位符随 MCP 服务器配置外发。 |
 | class:Capability | 归类为 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 |  |
+| class:Capability | 归类为 | ADK SequentialAgent（顺序模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK SequentialAgent（顺序模板工作流代理） |  |
+| class:Capability | 归类为 | ADK ParallelAgent（并行模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK ParallelAgent（并行模板工作流代理） |  |
+| class:Capability | 归类为 | ADK LoopAgent（循环模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK LoopAgent（循环模板工作流代理） |  |
 
 ## 边界规则
 

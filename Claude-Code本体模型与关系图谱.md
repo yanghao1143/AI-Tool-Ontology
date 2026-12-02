@@ -6208,6 +6208,9 @@
 | model_tongyi_text_embedding_v4_hosted | 模型服务 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 训练的多语言统一文本向量模型 V4；Text→Text，支持 64~2048 维自定义向量维度；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优；仅建模托管商业 API 服务，不等同开源权重或开源许可证。 |
 | model_qwen3_rerank_hosted | 模型服务 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
 | entry_2_1_334_gateway_managed_mcp_unresolved_placeholder_warning | 能力项 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | official-public-changelog-entry | 2.1.334 changelog [Improved]：Claude 应用网关在启动时告警——当托管 MCP 服务器配置持有未解析的 ${...} 占位符时，Claude Code 会按原样把占位符发出；该节点只记录公开启动诊断与配置边界，不收录内部占位符解析算法或服务器实现。 |
+| cap_adk_sequential_agent | 能力项 | ADK SequentialAgent（顺序模板工作流代理） | official-documentation-capability | SequentialAgent 是 ADK 模板工作流代理，按给定列表顺序依次执行子代理；用于需要严格固定执行顺序的流水线。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/sequential-agents/ |
+| cap_adk_parallel_agent | 能力项 | ADK ParallelAgent（并行模板工作流代理） | official-documentation-capability | ParallelAgent 是 ADK 模板工作流代理，并发执行多个子代理；适用于彼此独立、可并行完成的任务，可缩短整体流水线耗时。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/ |
+| cap_adk_loop_agent | 能力项 | ADK LoopAgent（循环模板工作流代理） | official-documentation-capability | LoopAgent 是 ADK 模板工作流代理，按指定迭代次数或直到终止条件满足为止循环执行子代理；用于重复性步骤的流水线编排。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/ |
 
 ## 3. 关系表：组件如何连通
 
@@ -18891,6 +18894,12 @@
 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关服务锚点；告警在网关启动阶段触发。 |
 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | Model Context Protocol (MCP) | MCP 协议锚点；占位符随 MCP 服务器配置外发。 |
 | class:Capability | 归类为 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 |  |
+| class:Capability | 归类为 | ADK SequentialAgent（顺序模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK SequentialAgent（顺序模板工作流代理） |  |
+| class:Capability | 归类为 | ADK ParallelAgent（并行模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK ParallelAgent（并行模板工作流代理） |  |
+| class:Capability | 归类为 | ADK LoopAgent（循环模板工作流代理） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK LoopAgent（循环模板工作流代理） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
