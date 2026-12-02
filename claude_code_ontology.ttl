@@ -31310,6 +31310,31 @@
     rdfs:comment "For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL)." ;
     :licenseStatus "official-public-docs-derived" .
 
+:mem_loaded_file_choice_setting a :MemoryFile ;
+    rdfs:label "/config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only）" ;
+    rdfs:comment "官方 memory 文档：会话内 /config 的 Project instructions 取值决定加载 CLAUDE.md、AGENTS.md 或两者；默认 claude-md-or-agents-md 表示无 CLAUDE.md / CLAUDE.local.md 时回退读 AGENTS.md；managed-only 为托管策略模式。条目只记录可选值与加载边界，不记录内部匹配算法。" ;
+    :licenseStatus "official-doc-derived" .
+
+:mem_agents_md_unavailable_conditions a :MemoryFile ;
+    rdfs:label "AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话" ;
+    rdfs:comment "官方 memory 文档：当 Claude Code 版本早于 v2.1.277、/plugin 禁用读取 AGENTS.md 的内置插件，或从 v2.1.276 及更早版本升级后的首会话时，会话只读 CLAUDE.md，/config 面板不显示 Project instructions；后续会话起恢复读取。条目仅记录公开触发条件与版本边界。" ;
+    :licenseStatus "official-doc-derived" .
+
+:mem_agents_md_workaround_cleanup a :MemoryFile ;
+    rdfs:label "早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除" ;
+    rdfs:comment "官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。" ;
+    :licenseStatus "official-doc-derived" .
+
+:mem_agents_md_hook_add_dir_difference a :MemoryFile ;
+    rdfs:label "AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为" ;
+    rdfs:comment "官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。" ;
+    :licenseStatus "official-doc-derived" .
+
+:mem_init_migrate_other_tool_rules a :MemoryFile ;
+    rdfs:label "/init 与 /import 迁移其他工具指令文件到 CLAUDE.md" ;
+    rdfs:comment "官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。" ;
+    :licenseStatus "official-doc-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -69892,3 +69917,30 @@
 
 :agent_google_adk :exposes :cap_adk_session_schema_migration ;
     :relationNote "" .
+
+:mem_loaded_file_choice_setting :integrates_with :mem_claude_md ;
+    :relationNote "memory page grouping" .
+
+:mem_agents_md_unavailable_conditions :integrates_with :mem_claude_md ;
+    :relationNote "memory page grouping" .
+
+:mem_agents_md_workaround_cleanup :integrates_with :mem_claude_md ;
+    :relationNote "memory page grouping" .
+
+:mem_agents_md_hook_add_dir_difference :integrates_with :mem_claude_md ;
+    :relationNote "memory page grouping" .
+
+:mem_init_migrate_other_tool_rules :integrates_with :mem_claude_md ;
+    :relationNote "memory page grouping" .
+
+:mem_agents_md_unavailable_conditions :connects_via :mem_agents_md ;
+    :relationNote "AGENTS.md availability boundary" .
+
+:mem_agents_md_workaround_cleanup :connects_via :mem_agents_md ;
+    :relationNote "legacy AGENTS.md workaround cleanup" .
+
+:mem_agents_md_hook_add_dir_difference :connects_via :mem_agents_md ;
+    :relationNote "AGENTS.md vs CLAUDE.md behavioral difference" .
+
+:mem_loaded_file_choice_setting :integrates_with :mem_project_instructions_mode ;
+    :relationNote "same project-instruction selection setting" .

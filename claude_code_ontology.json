@@ -93478,6 +93478,82 @@
         "component": "DatabaseSessionService",
         "migration": "v0-pickle -> v1-json"
       }
+    },
+    {
+      "id": "mem_loaded_file_choice_setting",
+      "class": "MemoryFile",
+      "label": "/config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only）",
+      "license_status": "official-doc-derived",
+      "summary": "官方 memory 文档：会话内 /config 的 Project instructions 取值决定加载 CLAUDE.md、AGENTS.md 或两者；默认 claude-md-or-agents-md 表示无 CLAUDE.md / CLAUDE.local.md 时回退读 AGENTS.md；managed-only 为托管策略模式。条目只记录可选值与加载边界，不记录内部匹配算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "instruction-file-selection",
+        "setting": "project-instructions",
+        "provenance_timestamp": "2026-12-02T16:32:38Z"
+      }
+    },
+    {
+      "id": "mem_agents_md_unavailable_conditions",
+      "class": "MemoryFile",
+      "label": "AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话",
+      "license_status": "official-doc-derived",
+      "summary": "官方 memory 文档：当 Claude Code 版本早于 v2.1.277、/plugin 禁用读取 AGENTS.md 的内置插件，或从 v2.1.276 及更早版本升级后的首会话时，会话只读 CLAUDE.md，/config 面板不显示 Project instructions；后续会话起恢复读取。条目仅记录公开触发条件与版本边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "agents-md-availability",
+        "min_version": "2.1.277",
+        "provenance_timestamp": "2026-12-02T16:32:38Z"
+      }
+    },
+    {
+      "id": "mem_agents_md_workaround_cleanup",
+      "class": "MemoryFile",
+      "label": "早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除",
+      "license_status": "official-doc-derived",
+      "summary": "官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "agents-md-migration",
+        "provenance_timestamp": "2026-12-02T16:32:38Z"
+      }
+    },
+    {
+      "id": "mem_agents_md_hook_add_dir_difference",
+      "class": "MemoryFile",
+      "label": "AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为",
+      "license_status": "official-doc-derived",
+      "summary": "官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "agents-md-vs-claude-md",
+        "provenance_timestamp": "2026-12-02T16:32:38Z"
+      }
+    },
+    {
+      "id": "mem_init_migrate_other_tool_rules",
+      "class": "MemoryFile",
+      "label": "/init 与 /import 迁移其他工具指令文件到 CLAUDE.md",
+      "license_status": "official-doc-derived",
+      "summary": "官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "area": "instruction-migration",
+        "commands": [
+          "/init",
+          "/import"
+        ],
+        "provenance_timestamp": "2026-12-02T16:32:38Z"
+      }
     }
   ],
   "relations": [
@@ -209241,6 +209317,87 @@
       "target_id": "cap_adk_session_schema_migration",
       "target_label": "ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_loaded_file_choice_setting",
+      "source_label": "/config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "memory page grouping"
+    },
+    {
+      "source_id": "mem_agents_md_unavailable_conditions",
+      "source_label": "AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "memory page grouping"
+    },
+    {
+      "source_id": "mem_agents_md_workaround_cleanup",
+      "source_label": "早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "memory page grouping"
+    },
+    {
+      "source_id": "mem_agents_md_hook_add_dir_difference",
+      "source_label": "AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "memory page grouping"
+    },
+    {
+      "source_id": "mem_init_migrate_other_tool_rules",
+      "source_label": "/init 与 /import 迁移其他工具指令文件到 CLAUDE.md",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "memory page grouping"
+    },
+    {
+      "source_id": "mem_agents_md_unavailable_conditions",
+      "source_label": "AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": "AGENTS.md availability boundary"
+    },
+    {
+      "source_id": "mem_agents_md_workaround_cleanup",
+      "source_label": "早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": "legacy AGENTS.md workaround cleanup"
+    },
+    {
+      "source_id": "mem_agents_md_hook_add_dir_difference",
+      "source_label": "AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为",
+      "relation": "connects_via",
+      "relation_label": "经由协议连通",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": "AGENTS.md vs CLAUDE.md behavioral difference"
+    },
+    {
+      "source_id": "mem_loaded_file_choice_setting",
+      "source_label": "/config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_project_instructions_mode",
+      "target_label": "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）",
+      "channel_or_note": "same project-instruction selection setting"
     }
   ],
   "boundaries": [

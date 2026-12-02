@@ -6279,6 +6279,11 @@
 | integration_adk_secret_manager | 集成制品 | ADK Google Cloud Secret Manager: runtime retrieval of secrets without exposing them to the LLM | official-public-docs-derived | Secret Manager integration gives ADK agents a standard interface to retrieve sensitive credentials (API keys, database passwords, private keys) at runtime; secrets are loaded on demand into memory and are not hardcoded in source or exposed in the LLM context, conversation history or observability logs. |
 | tool_adk_computer_use | 工具 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium | official-public-docs-derived | Computer Use Toolset lets an ADK agent operate a computer user interface such as browsers to complete tasks; it uses a specific Gemini model together with the Playwright testing tool to control a Chromium browser, interacting with web pages through screenshots, clicks, typing and navigation. Preview release; Playwright and Chromium dependencies must be installed. |
 | cap_adk_session_schema_migration | 能力项 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON | official-public-docs-derived | For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL). |
+| mem_loaded_file_choice_setting | 记忆文件 | /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | official-doc-derived | 官方 memory 文档：会话内 /config 的 Project instructions 取值决定加载 CLAUDE.md、AGENTS.md 或两者；默认 claude-md-or-agents-md 表示无 CLAUDE.md / CLAUDE.local.md 时回退读 AGENTS.md；managed-only 为托管策略模式。条目只记录可选值与加载边界，不记录内部匹配算法。 |
+| mem_agents_md_unavailable_conditions | 记忆文件 | AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | official-doc-derived | 官方 memory 文档：当 Claude Code 版本早于 v2.1.277、/plugin 禁用读取 AGENTS.md 的内置插件，或从 v2.1.276 及更早版本升级后的首会话时，会话只读 CLAUDE.md，/config 面板不显示 Project instructions；后续会话起恢复读取。条目仅记录公开触发条件与版本边界。 |
+| mem_agents_md_workaround_cleanup | 记忆文件 | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | official-doc-derived | 官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。 |
+| mem_agents_md_hook_add_dir_difference | 记忆文件 | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | official-doc-derived | 官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。 |
+| mem_init_migrate_other_tool_rules | 记忆文件 | /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | official-doc-derived | 官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19145,6 +19150,15 @@
 | Gemini Computer Use 浏览器/移动/桌面控制工具 | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
 | ADK Session Service (session state) | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
 | Google Agent Development Kit (ADK) | 提供能力 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md availability boundary |
+| 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 经由协议连通 | AGENTS.md 指令文件 | legacy AGENTS.md workaround cleanup |
+| AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md vs CLAUDE.md behavioral difference |
+| /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | same project-instruction selection setting |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

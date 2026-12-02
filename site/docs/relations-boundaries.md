@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6236** 个实例、**12861** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6241** 个实例、**12870** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4256,6 +4256,11 @@
 | mem_rules_file_character_budget_by_context_window | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | official-public-docs-derived | 官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。 |
 | mem_agents_md_excluded_local_override_variants | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | official-public-docs-derived | 官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。 |
 | entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | official-public-changelog-entry | 2.1.334 changelog（#80890）：规则、技能、命令、代理与输出样式文件此前在 Windows 换行（CRLF）下会忽略头部（paths、name）字段；修复后头部解析正确。记录指令文件头部解析边界，不收录文件解析内部算法。 |
+| mem_loaded_file_choice_setting | /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | official-doc-derived | 官方 memory 文档：会话内 /config 的 Project instructions 取值决定加载 CLAUDE.md、AGENTS.md 或两者；默认 claude-md-or-agents-md 表示无 CLAUDE.md / CLAUDE.local.md 时回退读 AGENTS.md；managed-only 为托管策略模式。条目只记录可选值与加载边界，不记录内部匹配算法。 |
+| mem_agents_md_unavailable_conditions | AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | official-doc-derived | 官方 memory 文档：当 Claude Code 版本早于 v2.1.277、/plugin 禁用读取 AGENTS.md 的内置插件，或从 v2.1.276 及更早版本升级后的首会话时，会话只读 CLAUDE.md，/config 面板不显示 Project instructions；后续会话起恢复读取。条目仅记录公开触发条件与版本边界。 |
+| mem_agents_md_workaround_cleanup | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | official-doc-derived | 官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。 |
+| mem_agents_md_hook_add_dir_difference | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | official-doc-derived | 官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。 |
+| mem_init_migrate_other_tool_rules | /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | official-doc-derived | 官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。 |
 
 ## PermissionMode
 
@@ -18590,6 +18595,15 @@
 | Gemini Computer Use 浏览器/移动/桌面控制工具 | 集成 | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium |  |
 | ADK Session Service (session state) | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | memory page grouping |
+| AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md availability boundary |
+| 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 经由协议连通 | AGENTS.md 指令文件 | legacy AGENTS.md workaround cleanup |
+| AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md vs CLAUDE.md behavioral difference |
+| /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | same project-instruction selection setting |
 
 ## 边界规则
 

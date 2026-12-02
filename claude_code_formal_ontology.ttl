@@ -37307,6 +37307,43 @@ cc:mem_agents_md_excluded_local_override_variants a cc:MemoryFile ;
         cc:mem_project_instructions_mode ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_agents_md_hook_add_dir_difference a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为" ;
+    rdfs:comment "官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。" ;
+    cc:attribute_area "agents-md-vs-claude-md" ;
+    cc:attribute_provenance_timestamp "2026-12-02T16:32:38Z" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_connects_via "AGENTS.md vs CLAUDE.md behavioral difference" ;
+    cc:note_integrates_with "memory page grouping" ;
+    cc:rel_connects_via cc:mem_agents_md ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_agents_md_unavailable_conditions a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 不可用条件：旧版本、禁用内置插件或升级后首会话" ;
+    rdfs:comment "官方 memory 文档：当 Claude Code 版本早于 v2.1.277、/plugin 禁用读取 AGENTS.md 的内置插件，或从 v2.1.276 及更早版本升级后的首会话时，会话只读 CLAUDE.md，/config 面板不显示 Project instructions；后续会话起恢复读取。条目仅记录公开触发条件与版本边界。" ;
+    cc:attribute_area "agents-md-availability" ;
+    cc:attribute_min_version "2.1.277" ;
+    cc:attribute_provenance_timestamp "2026-12-02T16:32:38Z" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_connects_via "AGENTS.md availability boundary" ;
+    cc:note_integrates_with "memory page grouping" ;
+    cc:rel_connects_via cc:mem_agents_md ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_agents_md_workaround_cleanup a cc:MemoryFile ;
+    rdfs:label "早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除" ;
+    rdfs:comment "官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。" ;
+    cc:attribute_area "agents-md-migration" ;
+    cc:attribute_provenance_timestamp "2026-12-02T16:32:38Z" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_connects_via "legacy AGENTS.md workaround cleanup" ;
+    cc:note_integrates_with "memory page grouping" ;
+    cc:rel_connects_via cc:mem_agents_md ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_antigravity_skills_discovery a cc:MemoryFile ;
     rdfs:label "Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则）" ;
     rdfs:comment "Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。" ;
@@ -37387,6 +37424,30 @@ cc:mem_gemini_memport a cc:MemoryFile ;
     cc:note_integrates_with "Memport 导入片段挂载到 GEMINI.md 项目上下文文件。" ;
     cc:rel_integrates_with cc:mem_gemini_md ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/core/memport.html" .
+
+cc:mem_init_migrate_other_tool_rules a cc:MemoryFile ;
+    rdfs:label "/init 与 /import 迁移其他工具指令文件到 CLAUDE.md" ;
+    rdfs:comment "官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。" ;
+    cc:attribute_area "instruction-migration" ;
+    cc:attribute_commands "['/init', '/import']" ;
+    cc:attribute_provenance_timestamp "2026-12-02T16:32:38Z" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "memory page grouping" ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_loaded_file_choice_setting a cc:MemoryFile ;
+    rdfs:label "/config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only）" ;
+    rdfs:comment "官方 memory 文档：会话内 /config 的 Project instructions 取值决定加载 CLAUDE.md、AGENTS.md 或两者；默认 claude-md-or-agents-md 表示无 CLAUDE.md / CLAUDE.local.md 时回退读 AGENTS.md；managed-only 为托管策略模式。条目只记录可选值与加载边界，不记录内部匹配算法。" ;
+    cc:attribute_area "instruction-file-selection" ;
+    cc:attribute_provenance_timestamp "2026-12-02T16:32:38Z" ;
+    cc:attribute_setting "project-instructions" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "memory page grouping",
+        "same project-instruction selection setting" ;
+    cc:rel_integrates_with cc:mem_claude_md,
+        cc:mem_project_instructions_mode ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
     rdfs:label "托管 CLAUDE.md：managed-settings.json 的 claudeMd 内容键" ;
@@ -51117,14 +51178,6 @@ cc:mem_policy_scope_file a cc:MemoryFile ;
         cc:mem_scope_user_project ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:mem_project_instructions_mode a cc:MemoryFile ;
-    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
-    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_agents_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:mem_scope_user_project a cc:Capability ;
     rdfs:label "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享" ;
     rdfs:comment "CLAUDE.md 分用户/项目/组织作用域；同一 git 仓库所有 worktree 与子目录共享一个 auto memory 目录；机器本地不跨机器云同步" ;
@@ -57355,6 +57408,14 @@ cc:mem_local_md a cc:MemoryFile ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_project_instructions_mode a cc:MemoryFile ;
+    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
+    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_symlink_import a cc:MemoryFile ;
@@ -63656,14 +63717,6 @@ cc:hook_session_end a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:mem_agents_md a cc:MemoryFile ;
-    rdfs:label "AGENTS.md 指令文件" ;
-    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
     rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
@@ -64226,6 +64279,14 @@ cc:hook_handler_types a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:hook_matcher_group .
+
+cc:mem_agents_md a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 指令文件" ;
+    rdfs:comment "供其他编码代理使用的指令文件；无 CLAUDE.md 时由 Claude Code 读取，可与 CLAUDE.md 同时加载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:model_qwen_series a cc:ModelService ;
     rdfs:label "Qwen Model Service on DashScope / Model Studio" ;
@@ -65438,16 +65499,6 @@ cc:channel_vertex_agent_platform a cc:Channel ;
     cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
         "https://google.github.io/adk-docs/" .
 
-cc:mem_claude_md a cc:Capability ;
-    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
-    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_license ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
     rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
@@ -65694,6 +65745,16 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:mem_claude_md a cc:Capability ;
+    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
+    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_license ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
@@ -65999,77 +66060,6 @@ cc:plugin_marketplace a cc:Plugin ;
         cc:improvement_marketplace_git_address_refusal_plain_error ;
     cc:source "https://code.claude.com/docs/en/plugins" .
 
-cc:MemoryFile a owl:Class ;
-    rdfs:label "记忆文件" ;
-    cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
-        cc:doc_context_agents_md_loads_in_place_of_claude_md,
-        cc:doc_desktop_scheduled_task_prompt_file,
-        cc:doc_feature_claude_md_skill_composition,
-        cc:doc_large_codebase_rules_versus_per_directory_claude_md,
-        cc:doc_memory_agents_md_hook_import_add_dir_difference,
-        cc:doc_memory_default_project_directory_worktree_share,
-        cc:doc_memory_import_at_path_recursive_depth,
-        cc:doc_memory_memory_command_file_view_edit,
-        cc:doc_memory_project_instructions_file_selector,
-        cc:doc_memory_shared_file_cross_tool_migration,
-        cc:doc_rules_paths_frontmatter_file_scope,
-        cc:doc_rules_user_level_preferences_file,
-        cc:doc_security_review_rule_file_scope_locations_size_cap,
-        cc:doc_subagent_memory_scope_field,
-        cc:entry_2_1_325_temp_scratchpad_folder_kept_files_note,
-        cc:entry_2_1_330_claudemd_memory_html_comment_link_reference_drop,
-        cc:entry_2_1_332_memory_frontmatter_inline_hash_truncation,
-        cc:entry_2_1_332_vscode_compaction_summary_own_prompt_history,
-        cc:entry_2_1_332_worktree_resume_rules_files_not_resent,
-        cc:entry_2_1_334_fix_memory_config_dir_claude_md_naming,
-        cc:entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header,
-        cc:entry_2_1_334_review_md_folder_level_lookup,
-        cc:feat_memory_critical_warn,
-        cc:fix_concurrent_claude_json_save_corrupt_report,
-        cc:fix_dotclaude_json_concurrent_save_not_corrupted,
-        cc:fix_feedback_transcript_redacted_json_lines,
-        cc:fix_path_scoped_rules_load_on_edit,
-        cc:fix_plan_file_fork_rewind_copy_warning,
-        cc:fix_vscode_ntfs_memory_output_style_creation,
-        cc:glossary_claude_directory,
-        cc:managed_service_reads_both_instructions_local_claude_md_only,
-        cc:mem_additional_dir_claude_md,
-        cc:mem_agents_md,
-        cc:mem_agents_md_excluded_local_override_variants,
-        cc:mem_antigravity_skills_discovery,
-        cc:mem_at_path_import_depth,
-        cc:mem_claude_md_excludes_globs,
-        cc:mem_custom_directory,
-        cc:mem_env_additional_dirs_claude_md,
-        cc:mem_env_new_init,
-        cc:mem_frontmatter_timestamp,
-        cc:mem_gemini_md,
-        cc:mem_gemini_memport,
-        cc:mem_local_md,
-        cc:mem_managed_claude_md_content_key,
-        cc:mem_memory_md_index,
-        cc:mem_path_scoped_rules,
-        cc:mem_policy_scope_file,
-        cc:mem_project_instructions_mode,
-        cc:mem_review_md,
-        cc:mem_rules_directory,
-        cc:mem_rules_file_character_budget_by_context_window,
-        cc:mem_rules_symlink_share,
-        cc:mem_spec_md,
-        cc:mem_subagent_memory,
-        cc:mem_symlink_import,
-        cc:mem_toggle_scope,
-        cc:mem_topic_file,
-        cc:review_instructions_base_default_branch_boundary,
-        cc:review_md_at_included_files_rule,
-        cc:review_md_skill_source_copy_boundary,
-        cc:review_md_subdirectory_exclusion_limit,
-        cc:session_transcript_storage,
-        cc:setting_copy_on_select,
-        cc:setting_global_config_file,
-        cc:setting_pr_status_footer_enabled,
-        cc:settings_state_dotclaude .
-
 cc:Product a owl:Class ;
     rdfs:label "产品形态" ;
     cc:rel_instance_of cc:chan_channels,
@@ -66234,6 +66224,82 @@ cc:Channel a owl:Class ;
         cc:fix_slack_thread_other_channel_follow,
         cc:setting_preferred_notification_channel,
         cc:tool_monitor_ws_subprotocols .
+
+cc:MemoryFile a owl:Class ;
+    rdfs:label "记忆文件" ;
+    cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
+        cc:doc_context_agents_md_loads_in_place_of_claude_md,
+        cc:doc_desktop_scheduled_task_prompt_file,
+        cc:doc_feature_claude_md_skill_composition,
+        cc:doc_large_codebase_rules_versus_per_directory_claude_md,
+        cc:doc_memory_agents_md_hook_import_add_dir_difference,
+        cc:doc_memory_default_project_directory_worktree_share,
+        cc:doc_memory_import_at_path_recursive_depth,
+        cc:doc_memory_memory_command_file_view_edit,
+        cc:doc_memory_project_instructions_file_selector,
+        cc:doc_memory_shared_file_cross_tool_migration,
+        cc:doc_rules_paths_frontmatter_file_scope,
+        cc:doc_rules_user_level_preferences_file,
+        cc:doc_security_review_rule_file_scope_locations_size_cap,
+        cc:doc_subagent_memory_scope_field,
+        cc:entry_2_1_325_temp_scratchpad_folder_kept_files_note,
+        cc:entry_2_1_330_claudemd_memory_html_comment_link_reference_drop,
+        cc:entry_2_1_332_memory_frontmatter_inline_hash_truncation,
+        cc:entry_2_1_332_vscode_compaction_summary_own_prompt_history,
+        cc:entry_2_1_332_worktree_resume_rules_files_not_resent,
+        cc:entry_2_1_334_fix_memory_config_dir_claude_md_naming,
+        cc:entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header,
+        cc:entry_2_1_334_review_md_folder_level_lookup,
+        cc:feat_memory_critical_warn,
+        cc:fix_concurrent_claude_json_save_corrupt_report,
+        cc:fix_dotclaude_json_concurrent_save_not_corrupted,
+        cc:fix_feedback_transcript_redacted_json_lines,
+        cc:fix_path_scoped_rules_load_on_edit,
+        cc:fix_plan_file_fork_rewind_copy_warning,
+        cc:fix_vscode_ntfs_memory_output_style_creation,
+        cc:glossary_claude_directory,
+        cc:managed_service_reads_both_instructions_local_claude_md_only,
+        cc:mem_additional_dir_claude_md,
+        cc:mem_agents_md,
+        cc:mem_agents_md_excluded_local_override_variants,
+        cc:mem_agents_md_hook_add_dir_difference,
+        cc:mem_agents_md_unavailable_conditions,
+        cc:mem_agents_md_workaround_cleanup,
+        cc:mem_antigravity_skills_discovery,
+        cc:mem_at_path_import_depth,
+        cc:mem_claude_md_excludes_globs,
+        cc:mem_custom_directory,
+        cc:mem_env_additional_dirs_claude_md,
+        cc:mem_env_new_init,
+        cc:mem_frontmatter_timestamp,
+        cc:mem_gemini_md,
+        cc:mem_gemini_memport,
+        cc:mem_init_migrate_other_tool_rules,
+        cc:mem_loaded_file_choice_setting,
+        cc:mem_local_md,
+        cc:mem_managed_claude_md_content_key,
+        cc:mem_memory_md_index,
+        cc:mem_path_scoped_rules,
+        cc:mem_policy_scope_file,
+        cc:mem_project_instructions_mode,
+        cc:mem_review_md,
+        cc:mem_rules_directory,
+        cc:mem_rules_file_character_budget_by_context_window,
+        cc:mem_rules_symlink_share,
+        cc:mem_spec_md,
+        cc:mem_subagent_memory,
+        cc:mem_symlink_import,
+        cc:mem_toggle_scope,
+        cc:mem_topic_file,
+        cc:review_instructions_base_default_branch_boundary,
+        cc:review_md_at_included_files_rule,
+        cc:review_md_skill_source_copy_boundary,
+        cc:review_md_subdirectory_exclusion_limit,
+        cc:session_transcript_storage,
+        cc:setting_copy_on_select,
+        cc:setting_global_config_file,
+        cc:setting_pr_status_footer_enabled,
+        cc:settings_state_dotclaude .
 
 cc:tool_artifact a cc:Tool ;
     rdfs:label "Artifact 制品发布工具" ;
