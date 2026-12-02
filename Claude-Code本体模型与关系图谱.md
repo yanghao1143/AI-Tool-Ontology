@@ -6128,6 +6128,10 @@
 | doc_pr_steward_comment_instruction | 能力项 | Per-PR @claude comment instruction steers PR Steward work on one pull request | official-public-documentation-entry | 官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。 |
 | doc_pr_steward_personal_settings_scope_options | 能力项 | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
 | doc_pr_steward_instruction_precedence | 技能 | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | official-public-documentation-entry | 官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。 |
+| doc_self_hosted_cloud_metadata_endpoint_block_boundary | 安全与许可边界 | 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | official-public-document-boundary | 官方自托管部署加固文档：子网级 egress 策略不拦截链路本地元数据流量，须在容器网络命名空间内直接屏蔽云元数据端点；做法含 IMDSv2 hop limit 设为 1、GKE Workload Identity 元数据隐藏、对 169.254.169.254 的显式拒绝。屏蔽同时覆盖 wrapper 脚本与生命周期钩子（共享同一容器）；会话令牌换票应对自有令牌服务或文件式 Web 身份（IRSA）。记录网络身份隔离边界，不收录各云厂商元数据响应格式或凭证算法。 |
+| doc_self_hosted_ephemeral_per_session_container_isolation | 安全与许可边界 | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | official-public-document-boundary | 官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。 |
+| doc_self_hosted_host_iam_least_privilege_identity_boundary | 安全与许可边界 | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | official-public-document-boundary | 官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。 |
+| doc_self_hosted_host_github_credential_session_readable_boundary | 权限边界 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | official-public-document-boundary | 官方自托管部署加固文档：会话可读的任何 GitHub 凭证都会按其授予范围被 Claude 使用；Runner 主机自身的宽范围 GitHub 凭证必须置于会话不可读之处，含个人访问令牌、gh auth login 保存的账号令牌、Runner 环境变量中的 GH_TOKEN。启用 Anthropic 托管 Git 时此类凭证会使 Claude 直连 GitHub 而非走托管 Git；未启用时检出凭证可按镜像内 Git 配置小节收紧范围存放。记录主机凭证与会话可读文件之间的权限边界；不收录凭证轮换流程或 Git 认证内部协议。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18584,6 +18588,18 @@
 | openai/openai-agents-python 官方代码仓库 | 实现 | OpenAI Agents SDK | Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系 |
 | openai/openai-guardrails-python 官方 Guardrails Python 仓库 | 实现 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | openai-guardrails-python 源码仓库实现 Guardrails Python 客户端 SDK |
 | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | 实现 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | openai-guardrails-js 源码仓库实现 Guardrails TypeScript/JavaScript 客户端 SDK |
+| SecurityBoundary | 归类为 | 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 受边界约束 | 自托管部署默认拒绝出站网络访问 | 容器级元数据屏蔽受默认拒绝出站策略约束 |
+| 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| SecurityBoundary | 归类为 | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 进程命令锚点 |
+| SecurityBoundary | 归类为 | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 受边界约束 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 会话派生凭证按单会话范围授权，受本边界约束 |
+| 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| PermissionBoundary | 归类为 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 受边界约束 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 会话派生凭证单会话范围授权约束 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

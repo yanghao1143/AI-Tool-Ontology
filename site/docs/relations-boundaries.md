@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6085** 个实例、**12451** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6092** 个实例、**12474** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3390,6 +3390,9 @@
 | boundary_antigravity_browser_actuation_policy | Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界 | boundary-or-capability-derived | 浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。 |
 | entry_2_1_334_improved_account_email_check_more_identities | 账户邮箱检查：同时拒绝 git 邮箱作为客户端身份；API key、Bedrock、Google Cloud Agent Platform 下运行；关闭 Privacy 插件可停用 | official-public-changelog-entry | 2.1.334 changelog Improved：账户邮箱身份检查扩展为也拒绝把 git 邮箱用作客户端身份，并在 API key、Bedrock、Google Cloud Agent Platform 场景运行；停用 Privacy 插件可关闭。属身份防混用边界，不豁免其他身份校验。 |
 | entry_2_1_334_fix_mtls_stale_cert_after_http400 | mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件 | official-public-changelog-entry | 2.1.334 changelog Fixed：修复 mTLS 会话在一次临时 HTTP 400 证书错误后误切换到磁盘上过期/不可用证书文件的问题；边界为客户端证书选择，不收录证书内部结构。 |
+| doc_self_hosted_cloud_metadata_endpoint_block_boundary | 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | official-public-document-boundary | 官方自托管部署加固文档：子网级 egress 策略不拦截链路本地元数据流量，须在容器网络命名空间内直接屏蔽云元数据端点；做法含 IMDSv2 hop limit 设为 1、GKE Workload Identity 元数据隐藏、对 169.254.169.254 的显式拒绝。屏蔽同时覆盖 wrapper 脚本与生命周期钩子（共享同一容器）；会话令牌换票应对自有令牌服务或文件式 Web 身份（IRSA）。记录网络身份隔离边界，不收录各云厂商元数据响应格式或凭证算法。 |
+| doc_self_hosted_ephemeral_per_session_container_isolation | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | official-public-document-boundary | 官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。 |
+| doc_self_hosted_host_iam_least_privilege_identity_boundary | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | official-public-document-boundary | 官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。 |
 
 ## 模型与托管服务
 
@@ -3623,6 +3626,8 @@
 | model_qwen_mt_uni_hosted | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-uni 全模态翻译模型，通过统一格式识别、智能路由、内容抽取、跨模态翻译与原格式重构链路，对图片、文本、音频及各类文档实现一体化高保真翻译。输入与输出均覆盖 Text / Document / Image / Audio；单文件上限 100 MB、文档上限 200 页、音频时长 3 秒至 60 分钟。官方能力表不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
 | model_qwen_plus_hosted | Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-plus Qwen3 系列 Plus 模型，融合思考与非思考模式并可在对话中切换；推理能力显著超过 QwQ、通用能力显著超过 Qwen2.5-Plus。功能等同于快照 qwen-plus-2025-12-01。输入输出均为文本；国内区域支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理；国际 / 全球区域 Function Calling 与联网搜索不支持。属商业托管 API 服务。 |
 | model_qwen_max_hosted | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-max 千问 2.5 系列千亿级超大规模语言模型，支持中英文等多语言输入并滚动更新；固定版本使用历史快照。功能等同于快照 qwen-max-2025-01-25。输入输出均为文本；上下文长度 32,768 Token（最大输入 30,720、最大输出 8,192）。国内区域支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理；国际区域 Function Calling 与联网搜索不支持。属商业托管 API 服务。 |
+| model_qwen3_omni_flash_hosted | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-omni-flash 全模态模型，基于 Thinker–Talker MoE 架构，支持文本、图像、音频、视频理解与语音生成；输入模态 Text / Image / Video / Audio，输出 Text / Audio，上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。国内区域支持 Function Calling，国际区域不支持；不支持结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
+| model_qwen3_next_open_weights | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | open-weight-model-verify-license-per-model-card | QwenLM 开放权重的 Qwen3-Next 超稀疏 MoE 模型系列：官方材料记录 80B 总参数、每步约 3B 激活，512 个专家（10 路由 + 1 共享）；开放权重经 Hugging Face 与 ModelScope 分发。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。与百炼托管 API 服务分开建模。 |
 
 ## 仓库/分发制品
 
@@ -3776,6 +3781,7 @@
 | repo_openai_realtime_console | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | mit-verify-repository-license | openai/openai-realtime-console 是官方示例应用，演示如何通过 WebRTC 使用 OpenAI Realtime API；仓库提供本地开发启动流程与示例接线，Realtime API 本身由既有 api_openai_realtime 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
 | repo_openai_community_plugins | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | apache-2.0-verify-repository-license | openai/community-plugins 汇集可在安装前检视的 Codex 插件，每个插件附带清单、安装指引、测试与许可证或第三方声明；README 明确官方目录收录与仓库市场是两类渠道。仓库面向既有 Codex Agent 表面（product_openai_codex），不另立平行插件市场语义。 |
 | repo_openai_quickstart_node | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | mit-verify-repository-license | openai/openai-quickstart-node 是官方 Node.js SDK 入门示例集合，按 API 分目录组织，覆盖 Chat Completions、Assistants、Fine-tuning、Embeddings、Moderations、Batch 与 Images；仓库为示例源码与接线指引，Chat Completions 接入面由既有 api_openai_chat_completions 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
+| repo_qwen3_next_github | QwenLM/Qwen3-Next Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3-Next 是 Qwen3-Next 开放权重模型系列的官方 GitHub 仓库，仓库内 LICENSE 为 Apache-2.0；链接 Hugging Face 与 ModelScope 权重分发渠道。仓库与百炼 / DashScope 商业 API 服务分开记录。 |
 
 ## Channel
 
@@ -18043,6 +18049,29 @@
 | openai/openai-agents-python 官方代码仓库 | 实现 | OpenAI Agents SDK | Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系 |
 | openai/openai-guardrails-python 官方 Guardrails Python 仓库 | 实现 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | openai-guardrails-python 源码仓库实现 Guardrails Python 客户端 SDK |
 | openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | 实现 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | openai-guardrails-js 源码仓库实现 Guardrails TypeScript/JavaScript 客户端 SDK |
+| SecurityBoundary | 归类为 | 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 受边界约束 | 自托管部署默认拒绝出站网络访问 | 容器级元数据屏蔽受默认拒绝出站策略约束 |
+| 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| SecurityBoundary | 归类为 | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 进程命令锚点 |
+| SecurityBoundary | 归类为 | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 受边界约束 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 会话派生凭证按单会话范围授权，受本边界约束 |
+| 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| PermissionBoundary | 归类为 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 官方部署文档边界条目；TBox 既有标准类 |
+| 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
+| 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 受边界约束 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 会话派生凭证单会话范围授权约束 |
+| class:ModelService | 归类为 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen3 Open-Weight Model Series | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen3-Next Official GitHub Repository | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Next Official GitHub Repository | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| QwenLM/Qwen3-Next Official GitHub Repository | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 
 ## 边界规则
 

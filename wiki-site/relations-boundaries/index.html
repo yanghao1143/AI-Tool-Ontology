@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6085</strong> 个实例、<strong>12448</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6089</strong> 个实例、<strong>12463</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -21244,6 +21244,24 @@
 <td>mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.334 changelog Fixed：修复 mTLS 会话在一次临时 HTTP 400 证书错误后误切换到磁盘上过期/不可用证书文件的问题；边界为客户端证书选择，不收录证书内部结构。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_cloud_metadata_endpoint_block_boundary</td>
+<td>自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝）</td>
+<td>official-public-document-boundary</td>
+<td>官方自托管部署加固文档：子网级 egress 策略不拦截链路本地元数据流量，须在容器网络命名空间内直接屏蔽云元数据端点；做法含 IMDSv2 hop limit 设为 1、GKE Workload Identity 元数据隐藏、对 169.254.169.254 的显式拒绝。屏蔽同时覆盖 wrapper 脚本与生命周期钩子（共享同一容器）；会话令牌换票应对自有令牌服务或文件式 Web 身份（IRSA）。记录网络身份隔离边界，不收录各云厂商元数据响应格式或凭证算法。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_ephemeral_per_session_container_isolation</td>
+<td>自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统）</td>
+<td>official-public-document-boundary</td>
+<td>官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_host_iam_least_privilege_identity_boundary</td>
+<td>自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份</td>
+<td>official-public-document-boundary</td>
+<td>官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。</td>
 </tr>
 </tbody>
 </table>
@@ -108940,6 +108958,96 @@
 <td>集成</td>
 <td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
 <td>指令优先级层级挂载到 Steward 代理节点</td>
+</tr>
+<tr>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>实现</td>
+<td>OpenAI Agents SDK</td>
+<td>Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系</td>
+</tr>
+<tr>
+<td>openai/openai-guardrails-python 官方 Guardrails Python 仓库</td>
+<td>实现</td>
+<td>OpenAI Guardrails Python 客户端库（<code>openai-guardrails</code>）</td>
+<td>openai-guardrails-python 源码仓库实现 Guardrails Python 客户端 SDK</td>
+</tr>
+<tr>
+<td>openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库</td>
+<td>实现</td>
+<td>OpenAI Guardrails TypeScript 客户端库（<code>@openai/guardrails</code>）</td>
+<td>openai-guardrails-js 源码仓库实现 Guardrails TypeScript/JavaScript 客户端 SDK</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝）</td>
+<td>官方部署文档边界条目；TBox 既有标准类</td>
+</tr>
+<tr>
+<td>自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝）</td>
+<td>受边界约束</td>
+<td>自托管部署默认拒绝出站网络访问</td>
+<td>容器级元数据屏蔽受默认拒绝出站策略约束</td>
+</tr>
+<tr>
+<td>自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝）</td>
+<td>集成</td>
+<td>Self-hosted Environment: named runner group routed sessions</td>
+<td>自托管环境组锚点</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统）</td>
+<td>官方部署文档边界条目；TBox 既有标准类</td>
+</tr>
+<tr>
+<td>自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统）</td>
+<td>集成</td>
+<td>Self-hosted Environment: named runner group routed sessions</td>
+<td>自托管环境组锚点</td>
+</tr>
+<tr>
+<td>自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统）</td>
+<td>集成</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner 进程命令锚点</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份</td>
+<td>官方部署文档边界条目；TBox 既有标准类</td>
+</tr>
+<tr>
+<td>自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份</td>
+<td>受边界约束</td>
+<td>Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail</td>
+<td>会话派生凭证按单会话范围授权，受本边界约束</td>
+</tr>
+<tr>
+<td>自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份</td>
+<td>集成</td>
+<td>Self-hosted Environment: named runner group routed sessions</td>
+<td>自托管环境组锚点</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN）</td>
+<td>官方部署文档边界条目；TBox 既有标准类</td>
+</tr>
+<tr>
+<td>自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN）</td>
+<td>集成</td>
+<td>Self-hosted Environment: named runner group routed sessions</td>
+<td>自托管环境组锚点</td>
+</tr>
+<tr>
+<td>自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN）</td>
+<td>受边界约束</td>
+<td>Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail</td>
+<td>会话派生凭证单会话范围授权约束</td>
 </tr>
 </tbody>
 </table>

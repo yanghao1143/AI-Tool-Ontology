@@ -30555,6 +30555,26 @@
     rdfs:comment "官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:doc_self_hosted_cloud_metadata_endpoint_block_boundary a :SecurityBoundary ;
+    rdfs:label "自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝）" ;
+    rdfs:comment "官方自托管部署加固文档：子网级 egress 策略不拦截链路本地元数据流量，须在容器网络命名空间内直接屏蔽云元数据端点；做法含 IMDSv2 hop limit 设为 1、GKE Workload Identity 元数据隐藏、对 169.254.169.254 的显式拒绝。屏蔽同时覆盖 wrapper 脚本与生命周期钩子（共享同一容器）；会话令牌换票应对自有令牌服务或文件式 Web 身份（IRSA）。记录网络身份隔离边界，不收录各云厂商元数据响应格式或凭证算法。" ;
+    :licenseStatus "official-public-document-boundary" .
+
+:doc_self_hosted_ephemeral_per_session_container_isolation a :SecurityBoundary ;
+    rdfs:label "自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统）" ;
+    rdfs:comment "官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。" ;
+    :licenseStatus "official-public-document-boundary" .
+
+:doc_self_hosted_host_iam_least_privilege_identity_boundary a :SecurityBoundary ;
+    rdfs:label "自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份" ;
+    rdfs:comment "官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。" ;
+    :licenseStatus "official-public-document-boundary" .
+
+:doc_self_hosted_host_github_credential_session_readable_boundary a :PermissionBoundary ;
+    rdfs:label "自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN）" ;
+    rdfs:comment "官方自托管部署加固文档：会话可读的任何 GitHub 凭证都会按其授予范围被 Claude 使用；Runner 主机自身的宽范围 GitHub 凭证必须置于会话不可读之处，含个人访问令牌、gh auth login 保存的账号令牌、Runner 环境变量中的 GH_TOKEN。启用 Anthropic 托管 Git 时此类凭证会使 Claude 直连 GitHub 而非走托管 Git；未启用时检出凭证可按镜像内 Git 配置小节收紧范围存放。记录主机凭证与会话可读文件之间的权限边界；不收录凭证轮换流程或 Git 认证内部协议。" ;
+    :licenseStatus "official-public-document-boundary" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -67907,3 +67927,39 @@
 
 :repo_openai_guardrails_js :implements :sdk_openai_guardrails_typescript ;
     :relationNote "openai-guardrails-js 源码仓库实现 Guardrails TypeScript/JavaScript 客户端 SDK" .
+
+:class:SecurityBoundary :instance_of :doc_self_hosted_cloud_metadata_endpoint_block_boundary ;
+    :relationNote "官方部署文档边界条目；TBox 既有标准类" .
+
+:doc_self_hosted_cloud_metadata_endpoint_block_boundary :constrained_by :doc_network_egress_default_deny ;
+    :relationNote "容器级元数据屏蔽受默认拒绝出站策略约束" .
+
+:doc_self_hosted_cloud_metadata_endpoint_block_boundary :integrates_with :selfhost_environment_group ;
+    :relationNote "自托管环境组锚点" .
+
+:class:SecurityBoundary :instance_of :doc_self_hosted_ephemeral_per_session_container_isolation ;
+    :relationNote "官方部署文档边界条目；TBox 既有标准类" .
+
+:doc_self_hosted_ephemeral_per_session_container_isolation :integrates_with :selfhost_environment_group ;
+    :relationNote "自托管环境组锚点" .
+
+:doc_self_hosted_ephemeral_per_session_container_isolation :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 进程命令锚点" .
+
+:class:SecurityBoundary :instance_of :doc_self_hosted_host_iam_least_privilege_identity_boundary ;
+    :relationNote "官方部署文档边界条目；TBox 既有标准类" .
+
+:doc_self_hosted_host_iam_least_privilege_identity_boundary :constrained_by :doc_self_hosted_derived_credentials_session_scope_boundary ;
+    :relationNote "会话派生凭证按单会话范围授权，受本边界约束" .
+
+:doc_self_hosted_host_iam_least_privilege_identity_boundary :integrates_with :selfhost_environment_group ;
+    :relationNote "自托管环境组锚点" .
+
+:class:PermissionBoundary :instance_of :doc_self_hosted_host_github_credential_session_readable_boundary ;
+    :relationNote "官方部署文档边界条目；TBox 既有标准类" .
+
+:doc_self_hosted_host_github_credential_session_readable_boundary :integrates_with :selfhost_environment_group ;
+    :relationNote "自托管环境组锚点" .
+
+:doc_self_hosted_host_github_credential_session_readable_boundary :constrained_by :doc_self_hosted_derived_credentials_session_scope_boundary ;
+    :relationNote "会话派生凭证单会话范围授权约束" .
