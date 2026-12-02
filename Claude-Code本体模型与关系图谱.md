@@ -6190,6 +6190,8 @@
 | doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene | 能力项 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | official-public-documentation-entry | 官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。 |
 | env_is_demo | 能力项 | IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | configuration-documentation | 官方 env-vars 文档：IS_DEMO 设为任意非空值（如 1）即启用演示模式，从头部与 /status 输出中隐藏邮箱和组织名并跳过 onboarding；与多数开关变量不同，设为 0 或 false 仍启用演示模式，需取消设置该变量才能关闭；适用于会话录屏或直播场景。只记录公开行为边界，不收录内部演示标记实现。 |
 | env_task_max_output_length_removed | 能力项 | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | configuration-documentation | 官方 env-vars 文档：TASK_MAX_OUTPUT_LENGTH 随 TaskOutput 工具一并在 v2.1.277 移除，现为 no-op；此前用于限制 TaskOutput 保留的后台任务输出最大字符数；后台任务输出改由 Read 读取输出文件。只记录已移除变量的历史边界，不建模旧工具内部缓冲。 |
+| feat_vscode_chat_editor_fontsize_setting | 能力项 | chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | configuration-documentation | 官方 changelog 2.1.334：chat.editor.fontSize 是 VS Code 用户 settings.json 中的编辑器字号配置项；修复前新外观会忽略取值 12 与 14。只记录公开设置键与行为边界，不建模编辑器内部渲染布局。 |
+| entry_2_1_334_fix_session_count_metric_excludes_background_helper | 能力项 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | configuration-documentation | 官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18813,6 +18815,11 @@
 | IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | 集成 | ShareOnboardingGuide 入职指南分享工具 |  |
 | 能力项 | 归类为 | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） |  |
 | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | 集成 | TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 |  |
+| Capability | 归类为 | chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | phase15 round493; official changelog 2.1.334; 归类边 |
+| chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | 集成 | Claude Code IDE / Desktop / Web Surfaces | phase15 round493; official changelog 2.1.334; VS Code 扩展宿主 |
+| Capability | 归类为 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | phase15 round493; official changelog 2.1.334; 归类边 |
+| claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | phase15 round493; official changelog 2.1.334; Team/Enterprise 用量指标面板 |
+| claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
