@@ -6139,6 +6139,16 @@
 | mem_rules_file_character_budget_by_context_window | 记忆文件 | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | official-public-docs-derived | 官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。 |
 | mem_agents_md_excluded_local_override_variants | 记忆文件 | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | official-public-docs-derived | 官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。 |
 | plugin_agents_md_builtin | 插件 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | official-public-docs-derived | 官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。 |
+| entry_2_1_334_fix_agent_team_teammate_lead_approval | 代理 SDK | Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | official-public-changelog-entry | 2.1.334 changelog Fixed：agent team 队友状态在同回合先前工具调用被先应答时，不再误显示等待 Lead 批准；只记录团队批准状态显示边界，不建模内部调度队列。 |
+| entry_2_1_334_fix_code_review_duplicate_repository_selection | 编程代理 | Code Review：Add a repository 对话框不再允许重复选择已在清单中的同名（含大小写）仓库 | official-public-changelog-entry | 2.1.334 changelog [Code Review] Fixed：添加仓库对话框阻止重复选择已列入清单的 GitHub 仓库（名称含大小写差异）；记录评审仓库去重边界，不扩展评审权限或 PR 匹配规则。 |
+| entry_2_1_334_fix_worktreeinclude_non_ascii_file_names | 能力项 | .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | official-public-changelog-entry | 2.1.334 changelog Fixed：worktree 复制清单 .worktreeinclude 此前跳过非 ASCII 文件名；现按名称正常纳入。只记录清单匹配边界，不扩展 worktree 环境变量或忽略规则。 |
+| entry_2_1_334_fix_branch_agent_subagent_lost_on_resume | 会话 | /branch 在 --agent 下创建的分支恢复会话时不再丢失代理归属 | official-public-changelog-entry | 2.1.334 changelog Fixed：经 /branch 且 --agent 创建的分支在会话恢复时不再丢失其代理；只记录分支—代理归属持久化边界。 |
+| entry_2_1_334_fix_shell_alias_hash_typeset_every_bash | 工具 | 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | official-public-changelog-entry | 2.1.334 changelog Fixed（issue #101498）：用户 shell 中名为 hash 或 typeset 的别名此前被注入每条 Bash 命令；现按命令隔离。记录 shell 别名隔离边界。 |
+| entry_2_1_334_changed_panel_terminology_session_not_conversation | 交互形态 | 面板菜单、对话框与通知统一称 session，不再混用 conversation / chat；New Conversation 命令同步更名 | official-public-changelog-entry | 2.1.334 changelog Changed：VS Code 面板术语将 conversation、chat 统一为 session，New Conversation 命令随之更名；只记录表面文案命名边界。 |
+| entry_2_1_334_fix_agent_map_row_names_agent_and_task | 交互形态 | VS Code agent map 行显示代理名称与其任务，并展示各工作代理最新活动 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：代理地图每行标注代理名称与任务，并展示各工作代理最新活动；记录子代理表面信息边界，不建模地图内部布局算法。 |
+| entry_2_1_334_fix_cloud_env_variable_unquoted_hash | 权限边界 | 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web] Fixed：云环境变量值含未引用 # 号时保存不再被截断；保存校验失败会提示。记录环境变量配置边界。 |
+| entry_2_1_334_fix_tag_custom_connector_disconnected_state_label | 通信通道 | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：自定义连接器管理页在连接器被移除后正确标注未连接状态；记录连接器表面状态边界，不建模 OAuth 内部流程。 |
+| entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 钩子事件 | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18628,6 +18638,16 @@
 | class:Plugin | 归类为 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） |  |
 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | AGENTS.md 指令文件 |  |
 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
+| Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | 集成 | 子代理编排 | official changelog 2.1.334; phase35 round488 |
+| Code Review：Add a repository 对话框不再允许重复选择已在清单中的同名（含大小写）仓库 | 集成 | /code-review 独立子代理评审（未见对话历史） | official changelog 2.1.334; phase35 round488 |
+| .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | 集成 | .worktreeinclude 工作tree复制文件清单 | official changelog 2.1.334; phase35 round488 |
+| /branch 在 --agent 下创建的分支恢复会话时不再丢失代理归属 | 依赖 | 会话分支 Branch / Fork | official changelog 2.1.334; phase35 round488 |
+| 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | 集成 | Shell 执行 Bash / PowerShell / Monitor | official changelog 2.1.334; phase35 round488 |
+| 面板菜单、对话框与通知统一称 session，不再混用 conversation / chat；New Conversation 命令同步更名 | 集成 | EndConversation 结束会话工具 | official changelog 2.1.334; phase35 round488 |
+| VS Code agent map 行显示代理名称与其任务，并展示各工作代理最新活动 | 集成 | VS Code agent map 子代理地图（N agents 页脚胶囊） | official changelog 2.1.334; phase35 round488 |
+| 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | 受边界约束 | 云端定时任务 Cloud Scheduled Tasks | official changelog 2.1.334; phase35 round488 |
+| Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | official changelog 2.1.334; phase35 round488 |
+| 归档云会话的工作进程不再跳过 SessionEnd Hook | 集成 | SessionStart / Setup | official changelog 2.1.334; phase35 round488 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6096** 个实例、**12484** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6106** 个实例、**12494** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -344,6 +344,7 @@
 | env_sdk_user_email | `CLAUDE_CODE_USER_EMAIL`：SDK 调用方同步提供账号邮箱 | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、组织 UUID 同组，供 SDK 调用方同步提供账号邮箱，消除早期遥测事件缺账号元数据的竞态。邮箱属 PII：不作为去重键、不记录取值、不建模为凭证。 |
 | env_sdk_organization_uuid | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。 |
 | entry_2_1_334_fix_agent_sdk_libc_mismatch_cwd_nonexist | cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK 在工作目录不存在时报错归咎为 libc 不匹配的问题；记录 SDK 启动目录错误诊断边界。 |
+| entry_2_1_334_fix_agent_team_teammate_lead_approval | Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | official-public-changelog-entry | 2.1.334 changelog Fixed：agent team 队友状态在同回合先前工具调用被先应答时，不再误显示等待 Lead 批准；只记录团队批准状态显示边界，不建模内部调度队列。 |
 
 ## 模型 Client SDK
 
@@ -2963,6 +2964,7 @@
 | env_byte_watchdog_bedrock | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | configuration-documentation | 官方环境变量文档：置 1 在 Amazon Bedrock vnd.amazon.eventstream 响应上启用字节级流式空闲看门狗，并启用首字节空闲超时；未设置时非直连 Anthropic API 的提供商默认启用。边界：流式超时保护，不改变模型或重试次数。 |
 | doc_pr_steward_comment_instruction | Per-PR @claude comment instruction steers PR Steward work on one pull request | official-public-documentation-entry | 官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。 |
 | doc_pr_steward_personal_settings_scope_options | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
+| entry_2_1_334_fix_worktreeinclude_non_ascii_file_names | .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | official-public-changelog-entry | 2.1.334 changelog Fixed：worktree 复制清单 .worktreeinclude 此前跳过非 ASCII 文件名；现按名称正常纳入。只记录清单匹配边界，不扩展 worktree 环境变量或忽略规则。 |
 
 ## 安全与许可边界
 
@@ -3856,6 +3858,7 @@
 | entry_2_1_334_fix_remote_control_stop_button_reappear | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：Claude 正在回复时在 claude.ai/code 按下 Stop，会话内已无运行任务后 Stop 按钮不再自行回来。记录遥控通道会话控制按钮状态修复；远端进程生命周期与按钮渲染内部实现不收录。 |
 | entry_2_1_334_removed_legacy_slack_app_unconnected_workspace_answers | 未连接 Claude Tag 的工作区中旧版 Claude Slack 应用残留应答移除，多数用户改为收到提示 | official-public-changelog-entry | 2.1.334 changelog Removed：移除旧版 Claude in Slack 应用在未连接 Claude Tag 工作区（含 Pro/Max 账户）中的剩余应答；多数用户现在收到提示而非应答。 |
 | entry_2_1_334_improved_slack_expired_connection_private_reply_link | Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | official-public-changelog-entry | 2.1.334 changelog Improved：Slack 中 “Your Claude connection expired” 消息下，链接过期后点 Reconnect Claude account 现在也可收到带新链接的私有回复。 |
+| entry_2_1_334_fix_tag_custom_connector_disconnected_state_label | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：自定义连接器管理页在连接器被移除后正确标注未连接状态；记录连接器表面状态边界，不建模 OAuth 内部流程。 |
 
 ## HookEvent
 
@@ -4097,6 +4100,7 @@
 | entry_2_1_334_fix_hooks_matcher_event_without_hooks | /hooks：对插件钩子不接受 matcher 的事件，不再显示为空钩子列表 | official-public-changelog-entry | 2.1.334 changelog 修复：钩子命令视图按事件与 matcher 适配性展示；记录钩子注册边界。 |
 | entry_2_1_334_fix_cloud_session_worker_skips_sessionend_archived | 云会话：归档会话的工作进程不再跳过 SessionEnd 钩子事件 | official-public-changelog-entry | 2.1.334 changelog 修复：云端会话归档路径下 SessionEnd 钩子照常触发；记录钩子生命周期边界。 |
 | entry_2_1_334_fix_teammates_taskcompleted_hook_old_subject_description | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | official-public-changelog-entry | 2.1.334 changelog 修复：任务完成事件负载使用最新任务字段；记录钩子事件负载边界。 |
+| entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
 
 ## MemoryFile
 
@@ -4849,6 +4853,7 @@
 | entry_2_1_334_fix_resume_group_collapse_reopen_wrong_session | /resume：折叠并重开会话分组后，不再重命名或预览错误会话 | official-public-changelog-entry | 2.1.334 changelog 修复：会话分组折叠/展开状态下恢复目标选择修正；记录会话恢复视图边界。 |
 | entry_2_1_334_fix_background_session_status_undone_clear_cd | 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 | official-public-changelog-entry | 2.1.334 changelog 修复：后台会话状态与命令清理/目录切换的并发顺序边界修正；记录后台会话状态边界。 |
 | entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | official-public-changelog-entry | 2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。 |
+| entry_2_1_334_fix_branch_agent_subagent_lost_on_resume | /branch 在 --agent 下创建的分支恢复会话时不再丢失代理归属 | official-public-changelog-entry | 2.1.334 changelog Fixed：经 /branch 且 --agent 创建的分支在会话恢复时不再丢失其代理；只记录分支—代理归属持久化边界。 |
 
 ## Skill
 
@@ -5218,6 +5223,8 @@
 | entry_2_1_334_fix_full_width_space_wrap_cursor_offset | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | official-public-changelog-entry | 2.1.334 changelog 修复：全角空格起始的折行提示光标定位偏差；记录终端渲染边界，不收录内部宽度测量算法。 |
 | entry_2_1_334_fix_menu_stray_icons_agent_file_mcp_prefix | / 菜单：agent-*、file-*、mcp-resource-*、mcp-template-* 命名命令不再出现杂散图标与错位行 | official-public-changelog-entry | 2.1.334 changelog 修复：命令菜单图标与行布局按命令前缀归类显示；记录菜单展示边界。 |
 | entry_2_1_334_fix_macos_devtools_dialog_mod_git | macOS：未安装开发者工具的 Mac 上 Mod 运行 git 时不再弹出开发者工具安装对话框 | official-public-changelog-entry | 2.1.334 changelog 修复：Mod 触发 git 的系统工具弹窗边界修正；仅记录平台行为表现。 |
+| entry_2_1_334_changed_panel_terminology_session_not_conversation | 面板菜单、对话框与通知统一称 session，不再混用 conversation / chat；New Conversation 命令同步更名 | official-public-changelog-entry | 2.1.334 changelog Changed：VS Code 面板术语将 conversation、chat 统一为 session，New Conversation 命令随之更名；只记录表面文案命名边界。 |
+| entry_2_1_334_fix_agent_map_row_names_agent_and_task | VS Code agent map 行显示代理名称与其任务，并展示各工作代理最新活动 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：代理地图每行标注代理名称与任务，并展示各工作代理最新活动；记录子代理表面信息边界，不建模地图内部布局算法。 |
 
 ## Tool
 
@@ -5597,6 +5604,7 @@
 | entry_2_1_334_fix_notebook_edit_markdown_cell_reported_code | NotebookEdit：Markdown 单元格不再向钩子与 SDK 宿主报告为代码单元格 | official-public-changelog-entry | 2.1.334 changelog 修复：笔记本单元格类型传递修正；记录单元格编辑工具与宿主事件边界。 |
 | entry_2_1_334_fix_read_notebook_output_image_format | Read：笔记本输出图片字节与保存类型不符时，不再以错误格式发送 | official-public-changelog-entry | 2.1.334 changelog 修复：Read 工具读取笔记本输出图片的格式推断修正；记录工具输出边界。 |
 | entry_2_1_334_fix_ide_malformed_diagnostics_lost_turn | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：IDE 诊断消息容错解析修正；记录 IDE 扩展接入边界。 |
+| entry_2_1_334_fix_shell_alias_hash_typeset_every_bash | 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | official-public-changelog-entry | 2.1.334 changelog Fixed（issue #101498）：用户 shell 中名为 hash 或 typeset 的别名此前被注入每条 Bash 命令；现按命令隔离。记录 shell 别名隔离边界。 |
 
 ## 关系清单
 
@@ -18086,6 +18094,16 @@
 | class:Plugin | 归类为 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） |  |
 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | AGENTS.md 指令文件 |  |
 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
+| Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | 集成 | 子代理编排 | official changelog 2.1.334; phase35 round488 |
+| Code Review：Add a repository 对话框不再允许重复选择已在清单中的同名（含大小写）仓库 | 集成 | /code-review 独立子代理评审（未见对话历史） | official changelog 2.1.334; phase35 round488 |
+| .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | 集成 | .worktreeinclude 工作tree复制文件清单 | official changelog 2.1.334; phase35 round488 |
+| /branch 在 --agent 下创建的分支恢复会话时不再丢失代理归属 | 依赖 | 会话分支 Branch / Fork | official changelog 2.1.334; phase35 round488 |
+| 名为 hash 或 typeset 的 shell 别名不再在每条 Bash 命令中运行 | 集成 | Shell 执行 Bash / PowerShell / Monitor | official changelog 2.1.334; phase35 round488 |
+| 面板菜单、对话框与通知统一称 session，不再混用 conversation / chat；New Conversation 命令同步更名 | 集成 | EndConversation 结束会话工具 | official changelog 2.1.334; phase35 round488 |
+| VS Code agent map 行显示代理名称与其任务，并展示各工作代理最新活动 | 集成 | VS Code agent map 子代理地图（N agents 页脚胶囊） | official changelog 2.1.334; phase35 round488 |
+| 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | 受边界约束 | 云端定时任务 Cloud Scheduled Tasks | official changelog 2.1.334; phase35 round488 |
+| Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | official changelog 2.1.334; phase35 round488 |
+| 归档云会话的工作进程不再跳过 SessionEnd Hook | 集成 | SessionStart / Setup | official changelog 2.1.334; phase35 round488 |
 
 ## 边界规则
 
