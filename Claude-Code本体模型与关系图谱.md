@@ -6267,6 +6267,9 @@
 | entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | 代理 SDK | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
 | capability_qwen_structured_output | 能力项 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) | official-model-service-feature-documented | 结构化输出确保 Qwen 模型返回标准 JSON 字符串：JSON Object 模式仅保证合法 JSON，JSON Schema 模式通过 response_format 的 json_schema/strict 精确约束输出结构与类型；参数适用于 Chat Completions API，Responses API 使用对应等价设置。 |
 | capability_qwen_omni_voice_cloning | 能力项 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) | official-model-service-feature-documented | Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。 |
+| model_qwen3_asr_flash_hosted | 模型服务 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash 多语种自动语音识别模型：基于基座模型与海量文本、多模态及千万小时音频数据训练，可自动判断语种并在复杂音频环境下精确转录；filetrans 非实时调用模式并入本叶子；属商业托管 API 服务。 |
+| model_qwen3_asr_flash_realtime_hosted | 模型服务 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash-realtime，是千问3-ASR-Flash 的实时版：高精度、高智能、高鲁棒性的多语种实时语音识别，自动判断语种并在复杂音频环境下完成实时转录；属商业托管 API 服务。 |
+| model_qwen3_tts_flash_hosted | 模型服务 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19100,6 +19103,21 @@
 | Capability | 归类为 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
 | Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
+| class:ModelService | 归类为 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) |  |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) |  |
+| Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| class:ModelService | 归类为 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) |  |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) |  |
+| Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| class:ModelService | 归类为 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
+| Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
+| Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
