@@ -10,7 +10,7 @@
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 215 |
+| 警告 | 212 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -29,7 +29,6 @@
 | instance-field-missing | tool_glob: missing sources |
 | instance-field-missing | tool_grep: missing sources |
 | instance-field-missing | session_script_json: missing sources |
-| instance-field-missing | feat_mods: missing sources |
 | instance-field-missing | feat_you_should_know: missing sources |
 | instance-field-missing | feat_agent_spawn: missing sources |
 | instance-field-missing | feat_gateway_headers: missing sources |
@@ -114,8 +113,6 @@
 | instance-field-missing | cfg_model_picker_unsaved: missing sources |
 | instance-field-missing | feat_set_model_mid_session: missing sources |
 | instance-field-missing | feat_otel_resource_attributes: missing sources |
-| instance-field-missing | feat_plugin_configure: missing sources |
-| instance-field-missing | feat_plugin_install_config: missing sources |
 | instance-field-missing | feat_insights_auto_mode: missing sources |
 | instance-field-missing | feat_artifact_watch_limit: missing sources |
 | instance-field-missing | gateway_readiness_grace: missing sources |
@@ -221,4 +218,7 @@
 | instance-field-missing | fix_mcp_list_escape: missing sources |
 | instance-field-missing | mcp_env_connect_timeout_ms: missing sources |
 | instance-field-missing | mcp_env_server_connection_batch_size: missing sources |
+| instance-field-missing | mcp_env_remote_server_connection_batch_size: missing sources |
+| instance-field-missing | mcp_env_discovery_cache: missing sources |
+| instance-field-missing | mcp_env_discovery_cache_ttl_s: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。
