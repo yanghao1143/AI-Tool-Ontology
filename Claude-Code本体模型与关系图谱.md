@@ -5978,6 +5978,23 @@
 | model_qwen35_omni_flash_realtime_hosted | 模型服务 | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-flash-realtime 实时全模态模型，经 Realtime API（WebSocket）接入；输入文本、音频、图片、视频，支持 Function Calling 与联网搜索，不支持思考模式。快照 qwen3.5-omni-flash-realtime-2026-03-15 并入本叶子，不单列。属商业托管 API 服务。 |
 | model_qwen35_ocr_hosted | 模型服务 | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-ocr OCR 模型，输入图片、输出文本；面向文档解析、文本定位与关键信息提取，并强化身份证、驾驶证等真实业务卡证抽取。官方能力表不支持 Function Calling、联网搜索、结构化输出、前缀续写、上下文缓存、批量推理与模型调优。上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。属商业托管 API 服务。 |
 | model_qwen3_livetranslate_flash_hosted | 模型服务 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-livetranslate-flash 音视频文件翻译模型，支持 18 种语言互译；输入音频或视频，输出文本与 Base64 音频。经 OpenAI 兼容 Chat Completions 流式接口调用，translation_options 指定源语种与目标语种；模型为单轮翻译，不支持 system 角色全局设定。上下文长度 53,248 Token（最大输入 49,152、最大输出 4,096）；快照 qwen3-livetranslate-flash-2025-12-01 并入本叶子。属商业托管 API 服务。 |
+| entry_2_1_334_fix_context_compact_buffer_used_space_off | 交互形态 | /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 | official-public-changelog-entry | 2.1.334 changelog：/context 关闭自动压缩时不再将 compact buffer 绘制为已用空间；属上下文显示修正，不改变上下文上限。 |
+| entry_2_1_334_fix_lsp_gitignored_nonascii_windows_path | 工具 | LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 | official-public-changelog-entry | 2.1.334 changelog：LSP 工具排除 git-ignored 文件；非 ASCII 名称结果不再泄漏；Windows 服务器将驱动器冒号编码为 %3A 时路径修正。 |
+| entry_2_1_334_fix_worktreeinclude_nonascii_names | 能力项 | .worktreeinclude 不再跳过非 ASCII 名称文件 | official-public-changelog-entry | 2.1.334 changelog：修复 .worktreeinclude 跳过文件名含非 ASCII 字符的条目；记录 worktree 复制清单匹配边界。 |
+| entry_2_1_334_fix_grep_include_param_description | 工具 | Grep 工具描述不再命名不存在的 include 参数 | official-public-changelog-entry | 2.1.334 changelog：Grep 工具帮助描述移除不存在的 include 参数；记录工具参数描述与实际签名对齐边界。 |
+| entry_2_1_334_fix_bash_var_prefix_grep_no_match | 工具 | Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 | official-public-changelog-entry | 2.1.334 changelog：变量前置命令（grep/rg/diff/git diff）找不到匹配时不再误报失败；&& 之后除外。 |
+| entry_2_1_334_fix_glob_grep_dot_slash_brace_pattern | 工具 | Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 | official-public-changelog-entry | 2.1.334 changelog：以 ./ 开头的模式、以及花括号列表模式（如 *.{ts,tsx},*.js）不再漏匹配。 |
+| entry_2_1_334_fix_cwdchanged_watchpaths_hook_order | 钩子事件 | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | official-public-changelog-entry | 2.1.334 changelog：修复 HTTP Hook 的 watchPaths 被忽略；较早 cd 的慢 Hook 不再覆盖较晚 Hook 的路径集合。 |
+| entry_2_1_334_fix_team_message_invalid_id_cmux | 通信通道 | Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID | official-public-changelog-entry | 2.1.334 changelog：团队消息面板 ID 在 cmux 编排下正确解析，不再显示 [invalid id]。 |
+| entry_2_1_334_fix_notebook_output_image_format_mismatch | 工具 | Read 不再发送字节与保存类型不符的笔记本输出图片格式 | official-public-changelog-entry | 2.1.334 changelog：笔记本输出图片字节与保存类型不一致时不再按错误格式发送；记录 Notebook 读取输出边界。 |
+| entry_2_1_334_fix_auth_status_hebrew_arabic_folder | 能力项 | auth status 不再反转希伯来语与阿拉伯语文件夹名 | official-public-changelog-entry | 2.1.334 changelog：claude auth status 修正双向文字文件夹顺序，避免 VS Code 会话历史为空。 |
+| entry_2_1_334_fix_continue_no_message_load_failed | 会话 | claude -p --continue 在前序会话无法加载时不再无消息退出 | official-public-changelog-entry | 2.1.334 changelog：--continue 恢复失败时给出可诊断消息，不再静默无消息退出。 |
+| entry_2_1_334_fix_scheduled_cron_interval_over_limit | 能力项 | 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 | official-public-changelog-entry | 2.1.334 changelog：超过 59 分钟或 23 小时的 cron 步进不再按错误间隔展示。 |
+| entry_2_1_334_fix_dictation_language_norwegian | 能力项 | 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 | official-public-changelog-entry | 2.1.334 changelog：口述语言设置为挪威语变体时不再错误回退英语。 |
+| entry_2_1_334_fix_desktop_mcp_server_duplicate_name | 协议规范 | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | official-public-changelog-entry | 2.1.334 changelog：Desktop 导入的 MCP 服务器名称去重，不重复注册同名服务器。 |
+| entry_2_1_334_fix_webfetch_capital_content_type_host | 工具 | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | official-public-changelog-entry | 2.1.334 changelog：Content-Type 大小写不影响页面转换；主机有多个地址且无法连接时不再报“无输出命令失败”。 |
+| entry_2_1_334_fix_stream_json_null_uuid | 能力项 | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | official-public-changelog-entry | 2.1.334 changelog：null uuid 用户消息不再报错，等价于未携带 uuid。 |
+| entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections | 模型服务 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | official-public-changelog-entry | 2.1.334 changelog：profile picker 过滤 [services …] 等非 profile 配置段落。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18161,6 +18178,40 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 暴露接入面 | DashScope OpenAI-Compatible Chat Completions Endpoint | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| Surface | 归类为 | /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 |  |
+| /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 | 集成 | /context shorter fullscreen output and single-unit legend | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 |  |
+| LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 | 集成 | LSP 语言服务器工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | .worktreeinclude 不再跳过非 ASCII 名称文件 |  |
+| .worktreeinclude 不再跳过非 ASCII 名称文件 | 集成 | .worktreeinclude 工作tree复制文件清单 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Grep 工具描述不再命名不存在的 include 参数 |  |
+| Grep 工具描述不再命名不存在的 include 参数 | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 |  |
+| Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 |  |
+| Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 | 集成 | Glob 文件模式匹配工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 |  |
+| CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | 集成 | CwdChanged 工作目录变更事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Channel | 归类为 | Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID |  |
+| Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID | 集成 | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Read 不再发送字节与保存类型不符的笔记本输出图片格式 |  |
+| Read 不再发送字节与保存类型不符的笔记本输出图片格式 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | auth status 不再反转希伯来语与阿拉伯语文件夹名 |  |
+| auth status 不再反转希伯来语与阿拉伯语文件夹名 | 集成 | claude auth status 认证状态 JSON 查询 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | claude -p --continue 在前序会话无法加载时不再无消息退出 |  |
+| claude -p --continue 在前序会话无法加载时不再无消息退出 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 |  |
+| 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 | 集成 | CronCreate 五字段 cron 表达式语法参考 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 |  |
+| 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 | 集成 | 语音口述输入 Tap-mode Voice Dictation | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Protocol | 归类为 | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 |  |
+| 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | 集成 | MCP Server 注册作用域（local/project/user）与配置文件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 |  |
+| WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 |  |
+| stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | 集成 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| ModelService | 归类为 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 |  |
+| Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

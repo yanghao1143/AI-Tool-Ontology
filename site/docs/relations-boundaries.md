@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5935** 个实例、**12178** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5952** 个实例、**12212** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -468,6 +468,7 @@
 | doc_mcp_websocket_install_option | MCP remote WebSocket server installation option (Option 4) | official-public-documentation-entry | Official MCP documentation: WebSocket servers hold a persistent bidirectional connection suited to remote MCP servers that push events unprompted; HTTP is preferred for request-only servers because HTTP supports OAuth and the claude mcp add --transport flag, while WebSocket supports neither. Entry records the transport-selection boundary and excludes server credentials. |
 | doc_mcp_connector_session_reach | How claude.ai connectors reach Claude Code by session type | official-public-documentation-entry | Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync. |
 | entry_2_1_332_mcp_protocol_response_metadata_cache_fields | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
+| entry_2_1_334_fix_desktop_mcp_server_duplicate_name | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | official-public-changelog-entry | 2.1.334 changelog：Desktop 导入的 MCP 服务器名称去重，不重复注册同名服务器。 |
 
 ## 协议 SDK 实现
 
@@ -2911,6 +2912,11 @@
 | entry_2_1_334_changed_cloud_run_rename_run_only | 重命名云端定时任务运行记录仅改名该次运行，不再连带修改任务本体 | official-public-changelog-entry | 2.1.334 changelog Changed：云端定时任务某次运行（cloud run）被重命名时，只改名该次运行记录；此前可能同时改动定时任务本体。 |
 | entry_2_1_334_improved_gateway_logs_postgres_upstream | Claude apps 网关日志：Postgres/上游宕机时减少警告；客户端先断开时不记日志；被拒请求审计行带模型信息 | official-public-changelog-entry | 2.1.334 changelog Improved：网关在 Postgres 或上游不可达时减少警告，客户端在回复开始前断开则不产生日志；部分被拒请求审计行记录模型。属可观测性输出调整，不改变路由、鉴权或数据留存策略。 |
 | entry_2_1_334_improved_managed_mcp_placeholder_warn | 启动时告警：托管 MCP 服务器配置中含 ${...} 占位符会被 Claude Code 原样发送 | official-public-changelog-entry | 2.1.334 changelog Improved：网关启动时对托管 MCP 服务器配置里的 ${...} 占位符发出告警，该占位符会被 Claude Code 原样发出；提示属配置审计，不自动解析或替换占位符。 |
+| entry_2_1_334_fix_worktreeinclude_nonascii_names | .worktreeinclude 不再跳过非 ASCII 名称文件 | official-public-changelog-entry | 2.1.334 changelog：修复 .worktreeinclude 跳过文件名含非 ASCII 字符的条目；记录 worktree 复制清单匹配边界。 |
+| entry_2_1_334_fix_auth_status_hebrew_arabic_folder | auth status 不再反转希伯来语与阿拉伯语文件夹名 | official-public-changelog-entry | 2.1.334 changelog：claude auth status 修正双向文字文件夹顺序，避免 VS Code 会话历史为空。 |
+| entry_2_1_334_fix_scheduled_cron_interval_over_limit | 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 | official-public-changelog-entry | 2.1.334 changelog：超过 59 分钟或 23 小时的 cron 步进不再按错误间隔展示。 |
+| entry_2_1_334_fix_dictation_language_norwegian | 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 | official-public-changelog-entry | 2.1.334 changelog：口述语言设置为挪威语变体时不再错误回退英语。 |
+| entry_2_1_334_fix_stream_json_null_uuid | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | official-public-changelog-entry | 2.1.334 changelog：null uuid 用户消息不再报错，等价于未携带 uuid。 |
 
 ## 安全与许可边界
 
@@ -3560,6 +3566,7 @@
 | model_qwen35_omni_flash_realtime_hosted | Qwen3.5-Omni-Flash-Realtime Hosted Real-Time Omnimodal Model (Model Studio, qwen3.5-omni-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-omni-flash-realtime 实时全模态模型，经 Realtime API（WebSocket）接入；输入文本、音频、图片、视频，支持 Function Calling 与联网搜索，不支持思考模式。快照 qwen3.5-omni-flash-realtime-2026-03-15 并入本叶子，不单列。属商业托管 API 服务。 |
 | model_qwen35_ocr_hosted | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-ocr OCR 模型，输入图片、输出文本；面向文档解析、文本定位与关键信息提取，并强化身份证、驾驶证等真实业务卡证抽取。官方能力表不支持 Function Calling、联网搜索、结构化输出、前缀续写、上下文缓存、批量推理与模型调优。上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。属商业托管 API 服务。 |
 | model_qwen3_livetranslate_flash_hosted | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-livetranslate-flash 音视频文件翻译模型，支持 18 种语言互译；输入音频或视频，输出文本与 Base64 音频。经 OpenAI 兼容 Chat Completions 流式接口调用，translation_options 指定源语种与目标语种；模型为单轮翻译，不支持 system 角色全局设定。上下文长度 53,248 Token（最大输入 49,152、最大输出 4,096）；快照 qwen3-livetranslate-flash-2025-12-01 并入本叶子。属商业托管 API 服务。 |
+| entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | official-public-changelog-entry | 2.1.334 changelog：profile picker 过滤 [services …] 等非 profile 配置段落。 |
 
 ## 仓库/分发制品
 
@@ -3782,6 +3789,7 @@
 | entry_2_1_334_tag_copy_settings_share_access_bundles | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：Slack workspace 与频道页 Tag admin 菜单提供 Copy settings to…，把附在该处的访问包共享到其他 workspace 与频道。属访问包跨频道分发动作；共享范围、审批与成员权限遵循官方 Tag 管理文档，本节点不建模私有包内容或权限推断。 |
 | entry_2_1_334_changed_remote_control_archive_asks_first | Remote Control：归档运行中的已连接会话先询问；提示说明会话可能继续在本机运行 | official-public-changelog-entry | 2.1.334 changelog Changed：从菜单归档一个运行中的已连接会话前先请求确认，询问文案说明该会话可能仍在用户电脑上继续运行；归档为会话状态操作，不结束远端进程。 |
 | entry_2_1_334_changed_tag_personal_connectors_tab | Claude Tag admin：Personal connectors 由带 Edit 对话框的一行改为 Claude 访问下的独立标签页 | official-public-changelog-entry | 2.1.334 changelog Changed：Claude Tag 管理设置中的 Personal connectors 从单行加编辑对话框，改为 Claude 访问下的独立标签页；仅管理表面布局调整，不改变连接器授权范围。 |
+| entry_2_1_334_fix_team_message_invalid_id_cmux | Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID | official-public-changelog-entry | 2.1.334 changelog：团队消息面板 ID 在 cmux 编排下正确解析，不再显示 [invalid id]。 |
 
 ## HookEvent
 
@@ -4018,6 +4026,7 @@
 | entry_2_1_334_fix_attachment_hook_resume_after_plugin_update | 插件更新后恢复会话时，prompt.attachment Hook 不再被跳过重新询问 | official-public-changelog-entry | 2.1.334 changelog：修复插件更新后恢复会话时 prompt.attachment Hook 未再次被询问的问题；Hook 在恢复流程中重新触发。 |
 | entry_2_1_334_fix_precompact_block_reason_omitted | Agent SDK PreCompact 回调 Hook 阻止压缩时，被省略的原因不再缺失 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK PreCompact 回调 Hook 阻止压缩时阻止原因被遗漏的问题；记录压缩 Hook 回调信息边界。 |
 | entry_2_1_334_changed_posttooluse_rewrite_error_shape | 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | official-public-changelog-entry | 2.1.334 changelog [Changed]：托管 PostToolUse Hook 调整为——当工具无法使用改写（rewrite）时，Claude 收到说明该情况的错误；同时返回工具自身的输出形状以保留改写结构。属 Hook 工具结果改写失败时的错误与输出边界；不记录内部 Hook 实现、未公开算法或绕过审批流程。 |
+| entry_2_1_334_fix_cwdchanged_watchpaths_hook_order | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | official-public-changelog-entry | 2.1.334 changelog：修复 HTTP Hook 的 watchPaths 被忽略；较早 cd 的慢 Hook 不再覆盖较晚 Hook 的路径集合。 |
 
 ## MemoryFile
 
@@ -4743,6 +4752,7 @@
 | entry_2_1_334_cloud_session_rewind_confirmation_dialog | 云会话 Rewind 执行前确认（无 Undo，含 Don't show again 选项） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云端会话在执行 Rewind 前弹出确认；云会话没有 Undo，确认弹窗提供 Don't show again 选项。属会话操作前的确认交互边界；只记录确认动作与不可撤销语义，不扩展本地检查点追踪、diff 或历史还原规则。 |
 | entry_2_1_334_changed_open_file_attaches_after_reload | 打开文件路径随下一条消息附带：VS Code 启动/重载后即生效，claudeCode.attachOpenFile 可关闭 | official-public-changelog-entry | 2.1.334 changelog Changed：VS Code 启动或重载后，当前打开文件的路径即在用户下一条消息附带，不再仅在窗口内点击后附带；claudeCode.attachOpenFile 设置可关闭；属会话上下文组装行为。 |
 | entry_2_1_334_changed_cloud_session_random_branch_name | 仓库新云会话不再等待描述性分支名；无就绪名称时使用随机词分支名 | official-public-changelog-entry | 2.1.334 changelog Changed：基于仓库新建的云会话启动时不再等待描述性分支名；若暂无就绪名称，分支使用随机词命名。属会话/分支命名行为，不改变隔离或权限边界。 |
+| entry_2_1_334_fix_continue_no_message_load_failed | claude -p --continue 在前序会话无法加载时不再无消息退出 | official-public-changelog-entry | 2.1.334 changelog：--continue 恢复失败时给出可诊断消息，不再静默无消息退出。 |
 
 ## Skill
 
@@ -5080,6 +5090,7 @@
 | entry_2_1_334_changed_usage_reset_display_language | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：用量（usage）重置时间在时间格式设置保持默认时，改为跟随 VS Code 的显示语言。属界面时间本地化显示边界；只记录显示语言跟随关系，不改变用量额度、重置周期或后台统计口径。 |
 | entry_2_1_334_changed_diff_beside_local_window_800px | Claude 独处本地窗口宽度 ≥800px 时 diff 在对话旁打开，不再遮挡请求 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Changed：当 Claude 单独处于自有本地窗口且宽度为 800px 或更宽时，diff 改为在对话旁边打开，不再遮挡请求。属 diff 布局窗口条件；只记录宽度阈值与并排布局，不扩展 diff 文件范围、合并冲突解决或其他编辑器行为。 |
 | entry_2_1_334_added_arm_desktop_window | Windows/Arm：/desktop 与 claude --desktop 在 Arm 计算机上新增 | official-public-changelog-entry | 2.1.334 changelog Added：Windows Arm 计算机新增 /desktop 命令与 claude --desktop 桌面入口；属桌面接入面能力，不代表 Arm Linux 构建或开放源码。 |
+| entry_2_1_334_fix_context_compact_buffer_used_space_off | /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 | official-public-changelog-entry | 2.1.334 changelog：/context 关闭自动压缩时不再将 compact buffer 绘制为已用空间；属上下文显示修正，不改变上下文上限。 |
 
 ## Tool
 
@@ -5441,6 +5452,12 @@
 | entry_2_1_334_fix_lsp_annotation_comment_symbol_name | LSP 工具不再返回注释或注解所在行而非符号名称 | official-public-changelog-entry | 2.1.334 changelog：修复 LSP 工具给出注解/注释行而非符号名称的问题；记录语言服务器符号解析边界。 |
 | entry_2_1_334_fix_lsp_no_server_reload_uppercase_extension | 插件重载期间 LSP 不再误报文件无服务器；大写扩展名（如 .R）语言服务器不再把文档当纯文本 | official-public-changelog-entry | 2.1.334 changelog：修复插件重载时 LSP 工具误报文件无服务器，以及列出大写扩展名（如 .R）的语言服务器把文档作为纯文本处理的问题；记录语言服务器匹配边界。 |
 | entry_2_1_334_changed_grep_fewer_ignore_files | Grep 在部分会话中应用更少的忽略文件，可显示原先被隐藏的文件 | official-public-changelog-entry | 2.1.334 changelog [Changed]：Grep 调整忽略文件的应用范围，在部分会话中应用更少的忽略文件，从而显示原先被隐藏的文件。属文件搜索可见性行为变更；只记录忽略规则适用范围，不扩展 Glob 的 .gitignore 开关、搜索权限或文件读取边界。 |
+| entry_2_1_334_fix_lsp_gitignored_nonascii_windows_path | LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 | official-public-changelog-entry | 2.1.334 changelog：LSP 工具排除 git-ignored 文件；非 ASCII 名称结果不再泄漏；Windows 服务器将驱动器冒号编码为 %3A 时路径修正。 |
+| entry_2_1_334_fix_grep_include_param_description | Grep 工具描述不再命名不存在的 include 参数 | official-public-changelog-entry | 2.1.334 changelog：Grep 工具帮助描述移除不存在的 include 参数；记录工具参数描述与实际签名对齐边界。 |
+| entry_2_1_334_fix_bash_var_prefix_grep_no_match | Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 | official-public-changelog-entry | 2.1.334 changelog：变量前置命令（grep/rg/diff/git diff）找不到匹配时不再误报失败；&& 之后除外。 |
+| entry_2_1_334_fix_glob_grep_dot_slash_brace_pattern | Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 | official-public-changelog-entry | 2.1.334 changelog：以 ./ 开头的模式、以及花括号列表模式（如 *.{ts,tsx},*.js）不再漏匹配。 |
+| entry_2_1_334_fix_notebook_output_image_format_mismatch | Read 不再发送字节与保存类型不符的笔记本输出图片格式 | official-public-changelog-entry | 2.1.334 changelog：笔记本输出图片字节与保存类型不一致时不再按错误格式发送；记录 Notebook 读取输出边界。 |
+| entry_2_1_334_fix_webfetch_capital_content_type_host | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | official-public-changelog-entry | 2.1.334 changelog：Content-Type 大小写不影响页面转换；主机有多个地址且无法连接时不再报“无输出命令失败”。 |
 
 ## 关系清单
 
@@ -17624,6 +17641,40 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | 暴露接入面 | DashScope OpenAI-Compatible Chat Completions Endpoint | 托管模型经由百炼 DashScope MaaS 或兼容 Chat Completions 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| Surface | 归类为 | /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 |  |
+| /context 在自动压缩关闭时不再把压缩缓冲计为已用空间 | 集成 | /context shorter fullscreen output and single-unit legend | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 |  |
+| LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径 | 集成 | LSP 语言服务器工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | .worktreeinclude 不再跳过非 ASCII 名称文件 |  |
+| .worktreeinclude 不再跳过非 ASCII 名称文件 | 集成 | .worktreeinclude 工作tree复制文件清单 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Grep 工具描述不再命名不存在的 include 参数 |  |
+| Grep 工具描述不再命名不存在的 include 参数 | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 |  |
+| Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 |  |
+| Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配 | 集成 | Glob 文件模式匹配工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| HookEvent | 归类为 | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 |  |
+| CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | 集成 | CwdChanged 工作目录变更事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Channel | 归类为 | Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID |  |
+| Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID | 集成 | Agent Teams 分屏面板模式（tmux / iTerm2） | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | Read 不再发送字节与保存类型不符的笔记本输出图片格式 |  |
+| Read 不再发送字节与保存类型不符的笔记本输出图片格式 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | auth status 不再反转希伯来语与阿拉伯语文件夹名 |  |
+| auth status 不再反转希伯来语与阿拉伯语文件夹名 | 集成 | claude auth status 认证状态 JSON 查询 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Session | 归类为 | claude -p --continue 在前序会话无法加载时不再无消息退出 |  |
+| claude -p --continue 在前序会话无法加载时不再无消息退出 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 |  |
+| 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 | 集成 | CronCreate 五字段 cron 表达式语法参考 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 |  |
+| 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 | 集成 | 语音口述输入 Tap-mode Voice Dictation | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Protocol | 归类为 | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 |  |
+| 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | 集成 | MCP Server 注册作用域（local/project/user）与配置文件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 |  |
+| WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 |  |
+| stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | 集成 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| ModelService | 归类为 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 |  |
+| Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 

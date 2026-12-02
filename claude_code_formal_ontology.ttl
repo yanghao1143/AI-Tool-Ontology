@@ -362,13 +362,6 @@ cc:bp_unattended_precheck a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:bp_turn_budget .
 
-cc:bp_worktree_include a cc:Capability ;
-    rdfs:label ".worktreeinclude 工作tree复制文件清单" ;
-    rdfs:comment "仓库根目录 .worktreeinclude（语法同 .gitignore）列出需复制到每个新建 worktree 的 gitignore 文件，如 .env；仅适合小文件，目录复制改用 worktree.symlinkDirectories 设置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_enter_worktree .
-
 cc:built_in_gh_api_cloud_session a cc:Tool ;
     rdfs:label "云会话内置 `gh api`：镜像无 GitHub CLI 时可用；过滤文件名、jq 与错误中的控制字符不外泄到终端" ;
     rdfs:comment "官方 changelog：云会话镜像未安装 GitHub CLI 时提供内置 `gh api`；内置实现会过滤文件名、jq 过滤器与 GitHub 错误中的终端控制字符。" ;
@@ -1985,17 +1978,6 @@ cc:cmd_reload_skills a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_hook_session_start_reload_skills,
         cc:tool_plugin_skill ;
-    cc:source "https://code.claude.com/docs/en/commands.md" .
-
-cc:cmd_setup_bedrock_wizard a cc:ModelService ;
-    rdfs:label "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard" ;
-    rdfs:comment "Official commands documentation: /setup-bedrock configures Amazon Bedrock authentication, region and model pins through an interactive wizard. The command is hidden from the command menu until CLAUDE_CODE_USE_BEDROCK=1 is set and must be typed in full; first-time Bedrock users can also open the wizard from the login screen." ;
-    cc:attribute_configured_fields "['authentication', 'region', 'model pins']" ;
-    cc:attribute_provider "Amazon Bedrock" ;
-    cc:attribute_visibility_flag "CLAUDE_CODE_USE_BEDROCK=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:vendor_aws_bedrock ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
 
 cc:cmd_setup_vertex_wizard a cc:ModelService ;
@@ -10121,20 +10103,6 @@ cc:doc_scheduled_loop_detach_keeps_running a cc:Capability ;
     cc:rel_integrates_with cc:sched_loop,
         cc:tool_schedule_wakeup ;
     cc:source "https://code.claude.com/docs/en/scheduled-tasks#detach-without-stopping-a-loop" .
-
-cc:doc_scheduled_task_cron_expression_reference a cc:Capability ;
-    rdfs:label "CronCreate 五字段 cron 表达式语法参考" ;
-    rdfs:comment "CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。" ;
-    cc:attribute_area "session-scoped-scheduled-task-cron-syntax" ;
-    cc:attribute_fields "['minute', 'hour', 'day-of-month', 'month', 'day-of-week']" ;
-    cc:attribute_semantics "vixie-cron day-of-month/day-of-week either-match" ;
-    cc:attribute_unsupported_syntax "['L', 'W', '?', 'MON', 'JAN']" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "五字段 cron 语法由会话内 CronCreate 工具接受",
-        "会话内 /loop 轮询与定时任务共享 cron 调度语法口径" ;
-    cc:rel_integrates_with cc:sched_loop,
-        cc:tool_cron_create ;
-    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
 
 cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary a cc:Capability ;
     rdfs:label "Scheduled session loops support fixed interval, Claude-chosen interval, maintenance prompt, jitter and one-time reminder" ;
@@ -19987,17 +19955,6 @@ cc:entry_2_1_332_config_cycling_settings_narrow_layout_paging a cc:Surface ;
     cc:rel_integrates_with cc:set_config_menu ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:entry_2_1_332_context_command_fullscreen_compact_output a cc:Surface ;
-    rdfs:label "/context shorter fullscreen output and single-unit legend" ;
-    rdfs:comment "/context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits." ;
-    cc:attribute_provenance_timestamp "2026-11-28T11:37:54Z" ;
-    cc:attribute_topic "official changelog behavior boundary" ;
-    cc:attribute_version "2.1.332" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_cli ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:entry_2_1_332_context_fullscreen_shorter_output_legend_unit a cc:Capability ;
     rdfs:label "`/context` output shortened in fullscreen; legend names its unit once to avoid scrolling off a short window" ;
     rdfs:comment "2.1.332 improvement: `/context` renders shorter output in fullscreen mode and the legend states its unit once." ;
@@ -24534,6 +24491,39 @@ cc:entry_2_1_334_fix_attachment_hook_resume_after_plugin_update a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_session_start ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_auth_status_hebrew_arabic_folder a cc:Capability ;
+    rdfs:label "auth status 不再反转希伯来语与阿拉伯语文件夹名" ;
+    rdfs:comment "2.1.334 changelog：claude auth status 修正双向文字文件夹顺序，避免 VS Code 会话历史为空。" ;
+    cc:attribute_anchor "cli_cmd_auth_status" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:cli_cmd_auth_status ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_bash_var_prefix_grep_no_match a cc:Tool ;
+    rdfs:label "Bash 不再对变量前缀命令（如 LC_ALL=C grep）无匹配误报失败" ;
+    rdfs:comment "2.1.334 changelog：变量前置命令（grep/rg/diff/git diff）找不到匹配时不再误报失败；&& 之后除外。" ;
+    cc:attribute_anchor "tool_bash" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_bash ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections a cc:ModelService ;
+    rdfs:label "Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落" ;
+    rdfs:comment "2.1.334 changelog：profile picker 过滤 [services …] 等非 profile 配置段落。" ;
+    cc:attribute_anchor "cmd_setup_bedrock_wizard" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:cmd_setup_bedrock_wizard ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_branch_agent_lost_on_resume a cc:Session ;
     rdfs:label "在 --agent 下用 /branch 建立的分支恢复后不再丢失代理" ;
     rdfs:comment "2.1.334 changelog：修复 --agent 模式下 /branch 创建的分支在恢复后丢失代理的问题；记录分支与代理归属保持边界。" ;
@@ -24578,6 +24568,28 @@ cc:entry_2_1_334_fix_computer_use_permissions_panel_refresh a cc:Skill ;
     cc:rel_integrates_with cc:skill_reserved_computer_use_macos ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_context_compact_buffer_used_space_off a cc:Surface ;
+    rdfs:label "/context 在自动压缩关闭时不再把压缩缓冲计为已用空间" ;
+    rdfs:comment "2.1.334 changelog：/context 关闭自动压缩时不再将 compact buffer 绘制为已用空间；属上下文显示修正，不改变上下文上限。" ;
+    cc:attribute_anchor "entry_2_1_332_context_command_fullscreen_compact_output" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:entry_2_1_332_context_command_fullscreen_compact_output ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_continue_no_message_load_failed a cc:Session ;
+    rdfs:label "claude -p --continue 在前序会话无法加载时不再无消息退出" ;
+    rdfs:comment "2.1.334 changelog：--continue 恢复失败时给出可诊断消息，不再静默无消息退出。" ;
+    cc:attribute_anchor "session_resume" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_continue_restore_permission_mode_worktree a cc:Session ;
     rdfs:label "--continue 不再仅恢复只含斜杠命令会话的权限模式与工作树" ;
     rdfs:comment "2.1.334 changelog：修复 --continue 在会话仅包含斜杠命令时未恢复权限模式与工作树的问题；记录会话续接状态恢复边界。" ;
@@ -24587,6 +24599,17 @@ cc:entry_2_1_334_fix_continue_restore_permission_mode_worktree a cc:Session ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
     cc:rel_integrates_with cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_cwdchanged_watchpaths_hook_order a cc:HookEvent ;
+    rdfs:label "CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径" ;
+    rdfs:comment "2.1.334 changelog：修复 HTTP Hook 的 watchPaths 被忽略；较早 cd 的慢 Hook 不再覆盖较晚 Hook 的路径集合。" ;
+    cc:attribute_anchor "hook_cwd_changed" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:hook_cwd_changed ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_334_fix_design_sync_first_prompt_wait_10s a cc:IntegrationArtifact ;
@@ -24644,6 +24667,28 @@ cc:entry_2_1_334_fix_design_system_org_default_per_user a cc:Tool ;
     cc:rel_integrates_with cc:fix_artifact_org_design_system_missing ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_desktop_mcp_server_duplicate_name a cc:Protocol ;
+    rdfs:label "从 Claude Desktop 导入 MCP Server 不再产生同名重复条目" ;
+    rdfs:comment "2.1.334 changelog：Desktop 导入的 MCP 服务器名称去重，不重复注册同名服务器。" ;
+    cc:attribute_anchor "mcp_server_scope" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:mcp_server_scope ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_dictation_language_norwegian a cc:Capability ;
+    rdfs:label "语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语" ;
+    rdfs:comment "2.1.334 changelog：口述语言设置为挪威语变体时不再错误回退英语。" ;
+    cc:attribute_anchor "cap_voice_dictation" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:cap_voice_dictation ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_export_subagent_mod_assistant_message a cc:Session ;
     rdfs:label "mod 绘制助手消息时，子代理运行后 /export 不再永不结束" ;
     rdfs:comment "2.1.334 changelog：修复在 mod 绘制助手消息的情况下，子代理运行后 /export 导出永不结束的问题；记录会话导出流程边界。" ;
@@ -24664,6 +24709,28 @@ cc:entry_2_1_334_fix_git_sandbox_corporate_ca_trust a cc:Capability ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
     cc:rel_integrates_with cc:env_node_extra_ca_certs ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_glob_grep_dot_slash_brace_pattern a cc:Tool ;
+    rdfs:label "Glob 与 Grep 修正 ./ 开头模式与花括号列表模式匹配" ;
+    rdfs:comment "2.1.334 changelog：以 ./ 开头的模式、以及花括号列表模式（如 *.{ts,tsx},*.js）不再漏匹配。" ;
+    cc:attribute_anchor "tool_glob" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_glob ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_grep_include_param_description a cc:Tool ;
+    rdfs:label "Grep 工具描述不再命名不存在的 include 参数" ;
+    rdfs:comment "2.1.334 changelog：Grep 工具帮助描述移除不存在的 include 参数；记录工具参数描述与实际签名对齐边界。" ;
+    cc:attribute_anchor "tool_grep" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_grep ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_334_fix_ide_diagnostics_malformed_entry_turn a cc:Product ;
@@ -24716,6 +24783,17 @@ cc:entry_2_1_334_fix_lsp_annotation_comment_symbol_name a cc:Tool ;
     cc:attribute_anchor "tool_lsp" ;
     cc:attribute_changelog_version "2.1.334" ;
     cc:attribute_phase "10-minute cron round471" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_lsp ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_lsp_gitignored_nonascii_windows_path a cc:Tool ;
+    rdfs:label "LSP 工具不再返回 git 忽略的非 ASCII 文件名结果，并修正 Windows 驱动器冒号编码路径" ;
+    rdfs:comment "2.1.334 changelog：LSP 工具排除 git-ignored 文件；非 ASCII 名称结果不再泄漏；Windows 服务器将驱动器冒号编码为 %3A 时路径修正。" ;
+    cc:attribute_anchor "tool_lsp" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
     cc:rel_integrates_with cc:tool_lsp ;
@@ -24774,6 +24852,17 @@ cc:entry_2_1_334_fix_nested_braces_paths_expand_match a cc:Skill ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
     cc:rel_integrates_with cc:tool_propose_skills ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_notebook_output_image_format_mismatch a cc:Tool ;
+    rdfs:label "Read 不再发送字节与保存类型不符的笔记本输出图片格式" ;
+    rdfs:comment "2.1.334 changelog：笔记本输出图片字节与保存类型不一致时不再按错误格式发送；记录 Notebook 读取输出边界。" ;
+    cc:attribute_anchor "tool_notebook_edit" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_notebook_edit ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_334_fix_notebookedit_markdown_cell_code_cell a cc:Tool ;
@@ -24974,6 +25063,17 @@ cc:entry_2_1_334_fix_runner_call_hang_60s_timeout a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_scheduled_cron_interval_over_limit a cc:Capability ;
+    rdfs:label "定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔" ;
+    rdfs:comment "2.1.334 changelog：超过 59 分钟或 23 小时的 cron 步进不再按错误间隔展示。" ;
+    cc:attribute_anchor "doc_scheduled_task_cron_expression_reference" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:doc_scheduled_task_cron_expression_reference ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_sessionstart_hook_late_plugin_load a cc:HookEvent ;
     rdfs:label "插件加载晚于会话启动时，终端与会话后台运行中的 SessionStart Hook 不再被跳过；该事件的 mod 可收到两次" ;
     rdfs:comment "2.1.334 changelog：插件在会话开始后才完成加载时，其 SessionStart Hook 此前会在终端和后台会话被跳过；修复后插件 Hook 正常触发，挂在该事件上的 mod 可收到两次通知。" ;
@@ -25040,6 +25140,28 @@ cc:entry_2_1_334_fix_stop_ignored_cloud_refreshed_credentials a cc:Session ;
     cc:rel_integrates_with cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_stream_json_null_uuid a cc:Capability ;
+    rdfs:label "stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理" ;
+    rdfs:comment "2.1.334 changelog：null uuid 用户消息不再报错，等价于未携带 uuid。" ;
+    cc:attribute_anchor "feat_stream_json_startup_deferred_mcp_arrive_later" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:feat_stream_json_startup_deferred_mcp_arrive_later ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_team_message_invalid_id_cmux a cc:Channel ;
+    rdfs:label "Agent Teams 消息在 cmux 下不再以 [invalid id] 作为面板 ID" ;
+    rdfs:comment "2.1.334 changelog：团队消息面板 ID 在 cmux 编排下正确解析，不再显示 [invalid id]。" ;
+    cc:attribute_anchor "team_split_pane_mode" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:team_split_pane_mode ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_telemetry_collector_gateway_drop_exports a cc:Capability ;
     rdfs:label "Claude 应用网关中失效的遥测采集器或信号不再丢弃向其他采集器/信号的导出，也不再反复延迟模型请求" ;
     rdfs:comment "2.1.334 changelog：修复网关侧一个失效的遥测采集器或信号导致导出被丢弃到其他采集器与信号、并反复延迟模型请求的问题；记录遥测导出容错边界。" ;
@@ -25095,6 +25217,17 @@ cc:entry_2_1_334_fix_voice_dictation_space_last_words a cc:Capability ;
     cc:rel_integrates_with cc:cap_voice_dictation ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_webfetch_capital_content_type_host a cc:Tool ;
+    rdfs:label "WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确" ;
+    rdfs:comment "2.1.334 changelog：Content-Type 大小写不影响页面转换；主机有多个地址且无法连接时不再报“无输出命令失败”。" ;
+    cc:attribute_anchor "tool_web_fetch" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_fix_workflow_progress_saved_folder_worktree a cc:Tool ;
     rdfs:label "工作流运行中的进度在会话切换到其他文件夹或工作树后不再丢失" ;
     rdfs:comment "2.1.334 changelog：修复运行中工作流的进度在会话移动到其他文件夹或工作树后未被保存的问题；记录工作流状态持久化边界。" ;
@@ -25126,6 +25259,17 @@ cc:entry_2_1_334_fix_worktree_wrong_branch_head a cc:Tool ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
     cc:rel_integrates_with cc:tool_plan_worktree ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_fix_worktreeinclude_nonascii_names a cc:Capability ;
+    rdfs:label ".worktreeinclude 不再跳过非 ASCII 名称文件" ;
+    rdfs:comment "2.1.334 changelog：修复 .worktreeinclude 跳过文件名含非 ASCII 字符的条目；记录 worktree 复制清单匹配边界。" ;
+    cc:attribute_anchor "bp_worktree_include" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_phase "05-minute cron round478" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" ;
+    cc:rel_integrates_with cc:bp_worktree_include ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_334_gateway_config_check_flag a cc:Capability ;
@@ -34341,13 +34485,6 @@ cc:hook_adk_callback a cc:HookEvent ;
     cc:rel_integrates_with cc:agent_google_adk ;
     cc:source "https://adk.dev/callbacks/types-of-callbacks/" .
 
-cc:hook_cwd_changed a cc:HookEvent ;
-    rdfs:label "CwdChanged 工作目录变更事件" ;
-    rdfs:comment "工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理" ;
-    cc:licenseStatus "能力派生" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_lifecycle .
-
 cc:hook_directory_added a cc:HookEvent ;
     rdfs:label "DirectoryAdded 工作目录添加事件" ;
     rdfs:comment "会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配" ;
@@ -40556,6 +40693,13 @@ cc:bp_turn_budget a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
 
+cc:bp_worktree_include a cc:Capability ;
+    rdfs:label ".worktreeinclude 工作tree复制文件清单" ;
+    rdfs:comment "仓库根目录 .worktreeinclude（语法同 .gitignore）列出需复制到每个新建 worktree 的 gitignore 文件，如 .env；仅适合小文件，目录复制改用 worktree.symlinkDirectories 设置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_enter_worktree .
+
 cc:builtin_web_fetch_subagent_hook_scope a cc:HookEvent ;
     rdfs:label "内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效" ;
     rdfs:comment "官方 Hooks 文档：对于内置 web-fetch 子代理，SubagentStop 钩子只运行托管设置中的配置；其他设置来源如需拦截该代理，应改为在 PostToolUse 中匹配 WebFetch。" ;
@@ -41617,6 +41761,17 @@ cc:cmd_insights_usage_pattern_report a cc:Capability ;
     cc:rel_integrates_with cc:doc_costs_usage_command_organization_management ;
     cc:source "https://code.claude.com/docs/en/commands",
         "https://code.claude.com/docs/en/costs" .
+
+cc:cmd_setup_bedrock_wizard a cc:ModelService ;
+    rdfs:label "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard" ;
+    rdfs:comment "Official commands documentation: /setup-bedrock configures Amazon Bedrock authentication, region and model pins through an interactive wizard. The command is hidden from the command menu until CLAUDE_CODE_USE_BEDROCK=1 is set and must be typed in full; first-time Bedrock users can also open the wizard from the login screen." ;
+    cc:attribute_configured_fields "['authentication', 'region', 'model pins']" ;
+    cc:attribute_provider "Amazon Bedrock" ;
+    cc:attribute_visibility_flag "CLAUDE_CODE_USE_BEDROCK=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:vendor_aws_bedrock ;
+    cc:source "https://code.claude.com/docs/en/commands.md" .
 
 cc:cmd_skill_doctor a cc:Capability ;
     rdfs:label "`/skill-doctor`: skill context cost and usage-frequency diagnostics" ;
@@ -43997,6 +44152,20 @@ cc:doc_sandbox_jest_watchman_incompatibility_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/sandboxing.md" .
 
+cc:doc_scheduled_task_cron_expression_reference a cc:Capability ;
+    rdfs:label "CronCreate 五字段 cron 表达式语法参考" ;
+    rdfs:comment "CronCreate 接受标准五字段表达式：minute hour day-of-month month day-of-week；各字段支持通配符 *、单值、*/step 步进、范围与逗号列表；周日使用 0 或 7；不支持 L、W、? 以及 MON/JAN 名称别名。day-of-month 与 day-of-week 同时受约束时，任一字段匹配即视为日期匹配，遵循 vixie-cron 语义。边界：本条只记录公开调度语法与支持范围，不收录内部调度器算法、抖动实现或任务持久化细节。" ;
+    cc:attribute_area "session-scoped-scheduled-task-cron-syntax" ;
+    cc:attribute_fields "['minute', 'hour', 'day-of-month', 'month', 'day-of-week']" ;
+    cc:attribute_semantics "vixie-cron day-of-month/day-of-week either-match" ;
+    cc:attribute_unsupported_syntax "['L', 'W', '?', 'MON', 'JAN']" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "五字段 cron 语法由会话内 CronCreate 工具接受",
+        "会话内 /loop 轮询与定时任务共享 cron 调度语法口径" ;
+    cc:rel_integrates_with cc:sched_loop,
+        cc:tool_cron_create ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
+
 cc:doc_scheduled_task_loop_md_default_prompt a cc:Capability ;
     rdfs:label "loop.md customizes the bare /loop default maintenance prompt" ;
     rdfs:comment "A project loop.md file replaces the built-in /loop maintenance prompt for bare /loop; it supplies one default prompt and does not become a list of separate scheduled tasks, while an explicit command-line prompt overrides it." ;
@@ -46226,6 +46395,17 @@ cc:entry_2_1_332_computer_use_reserved_skill_name_mac a cc:Skill ;
     cc:rel_constrained_by cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_332_context_command_fullscreen_compact_output a cc:Surface ;
+    rdfs:label "/context shorter fullscreen output and single-unit legend" ;
+    rdfs:comment "/context produces shorter fullscreen output to reduce scrolling off a short window; the legend names its unit once; context display compaction, not a change to context limits." ;
+    cc:attribute_provenance_timestamp "2026-11-28T11:37:54Z" ;
+    cc:attribute_topic "official changelog behavior boundary" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_cli ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_332_desktop_ignores_gateway_sidecar_model_ids a cc:PermissionBoundary ;
     rdfs:label "Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address" ;
     rdfs:comment "Anthropic API 上的 Claude Desktop Code 标签页会忽略自定义设置中网关地址旁、不以 claude 开头的默认、侧请求、别名和子代理模型 ID。" ;
@@ -47282,17 +47462,6 @@ cc:feat_sonnet_5_5_model a cc:ModelService ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
-cc:feat_stream_json_startup_deferred_mcp_arrive_later a cc:Capability ;
-    rdfs:label "stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达" ;
-    rdfs:comment "使用 --input-format stream-json 的会话首轮不再等待仍在连接、且由工具搜索延迟加载的 MCP 服务器；其工具列表在后续回合到达。" ;
-    cc:attribute_area "cli-stream-json" ;
-    cc:attribute_deferred "mcp-tools" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mcp_always_load_false,
-        cc:session_script_json ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:feat_system_prompt_dynamic_boundary_global_cache a cc:Capability ;
     rdfs:label "含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 的 --system-prompt：分隔线上方文本全局缓存" ;
     rdfs:comment "--system-prompt 中包含 __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ 行时，该行上方文本按全局方式缓存；行为与 SDK 的数组形式一致。" ;
@@ -47901,6 +48070,13 @@ cc:glossary_worktree_isolation a cc:IntegrationArtifact ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_worktree_parallel_isolated_sessions ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
+
+cc:hook_cwd_changed a cc:HookEvent ;
+    rdfs:label "CwdChanged 工作目录变更事件" ;
+    rdfs:comment "工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理" ;
+    cc:licenseStatus "能力派生" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:hook_lifecycle .
 
 cc:hook_elicitation a cc:HookEvent ;
     rdfs:label "Elicitation MCP 用户输入请求事件" ;
@@ -53837,6 +54013,17 @@ cc:feat_runner_order_to_registered_metric a cc:CIIntegration ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:feat_stream_json_startup_deferred_mcp_arrive_later a cc:Capability ;
+    rdfs:label "stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达" ;
+    rdfs:comment "使用 --input-format stream-json 的会话首轮不再等待仍在连接、且由工具搜索延迟加载的 MCP 服务器；其工具列表在后续回合到达。" ;
+    cc:attribute_area "cli-stream-json" ;
+    cc:attribute_deferred "mcp-tools" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mcp_always_load_false,
+        cc:session_script_json ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_you_should_know a cc:Capability ;
     rdfs:label "You should know 内置监督侧代理" ;
     rdfs:comment "内置 Mod：侧代理后台观察，标记用户或主代理可能遗漏事项；首方会话开启遥测时经 /plugin enable 启用" ;
@@ -56708,14 +56895,6 @@ cc:mcp_plugin_naming a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle .
 
-cc:mcp_server_scope a cc:Protocol ;
-    rdfs:label "MCP Server 注册作用域（local/project/user）与配置文件" ;
-    rdfs:comment "mcp add 默认 local 配置（当前项目当前用户）；user 作用域一次注册供全部项目；项目级 .mcp.json 随仓库提交，首次见到需用户审批；审批选择可经 mcp reset-project-choices 重置" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_mcp_project_dir_server_environment,
-        cc:mcp_scope_project_file .
-
 cc:mcp_typescript_sdk a cc:SDKImplementation ;
     rdfs:label "MCP TypeScript SDK" ;
     rdfs:comment "构建 MCP Server / Client 的 TS 实现，支持 stdio 与 Streamable HTTP。" ;
@@ -57602,14 +57781,6 @@ cc:team_no_nested_teams_boundary a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:team_split_pane_mode a cc:Product ;
-    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
-    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
-    cc:attribute_topic "agent-teams-display" ;
-    cc:licenseStatus "official-public-document-entry" ;
-    cc:source "https://code.claude.com/docs/en/agent-teams" .
-
 cc:tool_bash_output_limits a cc:Capability ;
     rdfs:label "Bash/PowerShell 输出流式落盘与读回限额" ;
     rdfs:comment "命令输出流式写入工作文件，超 5 GB 被杀；成功结果内联约 30000 字符、失败约 10000 字符，超出后读回会话目录文件并截断；exit 1 仅特定 grep/find/diff/test/git 命令视为良性结果" ;
@@ -57716,13 +57887,6 @@ cc:cli_add_dir a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox .
-
-cc:cli_cmd_auth_status a cc:Capability ;
-    rdfs:label "claude auth status 认证状态 JSON 查询" ;
-    rdfs:comment "输出认证状态 JSON；--text 人类可读；已登录退出码 0，否则 1；authMethod 取值 none/claude.ai/oauth_token/api_key/api_key_helper/third_party" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_network .
 
 cc:cli_cmd_auto_mode_defaults a cc:Capability ;
     rdfs:label "claude auto-mode defaults 内置分类规则导出" ;
@@ -58175,6 +58339,14 @@ cc:mcp_scope_project_file a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mcp_cli_add .
 
+cc:mcp_server_scope a cc:Protocol ;
+    rdfs:label "MCP Server 注册作用域（local/project/user）与配置文件" ;
+    rdfs:comment "mcp add 默认 local 配置（当前项目当前用户）；user 作用域一次注册供全部项目；项目级 .mcp.json 随仓库提交，首次见到需用户审批；审批选择可经 mcp reset-project-choices 重置" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_mcp_project_dir_server_environment,
+        cc:mcp_scope_project_file .
+
 cc:mcp_transport_stdio a cc:Protocol ;
     rdfs:label "MCP stdio 本地进程传输" ;
     rdfs:comment "本地进程 Server，经 stdin/stdout 通信；适合需要直接系统访问或自定义脚本的工具；进程环境注入 CLAUDE_PROJECT_DIR 稳定项目根" ;
@@ -58564,6 +58736,14 @@ cc:skill_standard_open_standard a cc:Skill ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:team_split_pane_mode a cc:Product ;
+    rdfs:label "Agent Teams 分屏面板模式（tmux / iTerm2）" ;
+    rdfs:comment "队友可在独立分屏面板展示；分屏模式需要 tmux 或 iTerm2 CLI/Python API 环境，默认 in-process 模式不依赖分屏终端。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:46:06Z" ;
+    cc:attribute_topic "agent-teams-display" ;
+    cc:licenseStatus "official-public-document-entry" ;
+    cc:source "https://code.claude.com/docs/en/agent-teams" .
+
 cc:tool_edit a cc:Tool ;
     rdfs:label "Edit 定向编辑工具" ;
     rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
@@ -58706,6 +58886,13 @@ cc:cap_openai_handoffs a cc:Capability ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/handoffs/" .
+
+cc:cli_cmd_auth_status a cc:Capability ;
+    rdfs:label "claude auth status 认证状态 JSON 查询" ;
+    rdfs:comment "输出认证状态 JSON；--text 人类可读；已登录退出码 0，否则 1；authMethod 取值 none/claude.ai/oauth_token/api_key/api_key_helper/third_party" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_network .
 
 cc:client_sdk_dashscope_python a cc:ClientSDK ;
     rdfs:label "DashScope Python SDK (`dashscope`)" ;
@@ -59681,17 +59868,6 @@ cc:team_lead a cc:Capability ;
         cc:team_config_file ;
     cc:rel_serves_backend_for cc:doc_team_teammate_finish_wait_workflow .
 
-cc:tool_glob a cc:Tool ;
-    rdfs:label "Glob 文件模式匹配工具" ;
-    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
-        cc:doc_env_glob_hidden_dotfiles,
-        cc:doc_env_glob_timeout_seconds ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
-
 cc:tool_schedule_notify a cc:Capability ;
     rdfs:label "定时、通知与反馈工具" ;
     rdfs:comment "CronCreate/CronDelete/CronList 管理会话定时任务；PushNotification、SendUserFile、SendFeedback 处理通知、文件交付和反馈草稿。" ;
@@ -59987,6 +60163,17 @@ cc:team_task_list a cc:Capability ;
         cc:team_teammate,
         cc:tool_task_create .
 
+cc:tool_glob a cc:Tool ;
+    rdfs:label "Glob 文件模式匹配工具" ;
+    rdfs:comment "按模式查找文件；macOS/Linux/WSL 默认可能由 Bash 内 find 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:doc_env_file_read_max_output_tokens,
+        cc:doc_env_glob_hidden_dotfiles,
+        cc:doc_env_glob_timeout_seconds ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
+
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
@@ -60128,14 +60315,6 @@ cc:surface_jetbrains_plugin a cc:Surface ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/overview" .
 
-cc:tool_lsp a cc:Tool ;
-    rdfs:label "LSP 语言服务器工具" ;
-    rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
-        cc:tool_file_read .
-
 cc:tool_powershell a cc:Tool ;
     rdfs:label "PowerShell 原生命令工具" ;
     rdfs:comment "Windows 原生执行 PowerShell 命令；无 Git Bash 时自动启用；有 Git Bash 时按账号/变量开关；PreToolUse 经 tool_input.command 接收命令串，Hook 匹配须用 Bash|PowerShell 复合名" ;
@@ -60242,12 +60421,13 @@ cc:session_resume_state a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_resume .
 
-cc:tool_grep a cc:Tool ;
-    rdfs:label "Grep 文件内容搜索工具" ;
-    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
-    cc:licenseStatus "built-in-tool-optional-default" ;
+cc:tool_lsp a cc:Tool ;
+    rdfs:label "LSP 语言服务器工具" ;
+    rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
+    cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_codebase_understanding .
+    cc:rel_integrates_with cc:entry_2_1_332_bg_subagent_lsp_plugin_active,
+        cc:tool_file_read .
 
 cc:tool_web_search a cc:Tool ;
     rdfs:label "WebSearch 网络搜索工具" ;
@@ -60343,6 +60523,13 @@ cc:tool_enter_worktree a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_depends_on cc:cap_git_workflow ;
     cc:rel_integrates_with cc:tool_plan_worktree .
+
+cc:tool_grep a cc:Tool ;
+    rdfs:label "Grep 文件内容搜索工具" ;
+    rdfs:comment "按内容模式搜索文件；默认可选，常由 Bash grep 替代" ;
+    cc:licenseStatus "built-in-tool-optional-default" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_codebase_understanding .
 
 cc:api_model_studio_openai_responses a cc:APISurface ;
     rdfs:label "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)" ;
@@ -60619,25 +60806,10 @@ cc:session_branch a cc:Session ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:session_transcript .
 
-cc:tool_notebook_edit a cc:Tool ;
-    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
-    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
-    cc:licenseStatus "built-in-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_file_edit .
-
 cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
     cc:licenseStatus "capability-derived" .
-
-cc:cap_voice_dictation a cc:Capability ;
-    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
-    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_send_feedback ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:perm_plan a cc:PermissionMode ;
     rdfs:label "计划模式 Plan" ;
@@ -60661,6 +60833,13 @@ cc:tool_file_read a cc:Capability ;
     cc:licenseStatus "built-in-tool" ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:ctx_session_transcript .
+
+cc:tool_notebook_edit a cc:Tool ;
+    rdfs:label "NotebookEdit Jupyter 单元格编辑工具" ;
+    rdfs:comment "修改 Jupyter Notebook 单元格内容" ;
+    cc:licenseStatus "built-in-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_file_edit .
 
 cc:tool_shell a cc:Capability ;
     rdfs:label "Shell 执行 Bash / PowerShell / Monitor" ;
@@ -60691,6 +60870,14 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_openai_agents_sqlalchemy_session,
         cc:memctx_openai_responses_compaction_session,
         cc:skill_content_lifecycle_message_persists_permission_clears .
+
+cc:cap_voice_dictation a cc:Capability ;
+    rdfs:label "语音口述输入 Tap-mode Voice Dictation" ;
+    rdfs:comment "终端/IDE 语音口述输入；麦克风空闲超时、发送提示词停止、面板遮挡或音频中断时停止。官方 changelog 记录行为边界，不收录内部识别模型。" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_send_feedback ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:doc_cache_invalidate_compaction a cc:Capability ;
     rdfs:label "上下文压缩使缓存失效（Compacting the conversation）" ;
@@ -61326,17 +61513,6 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan .
 
-cc:tool_web_fetch a cc:Tool ;
-    rdfs:label "WebFetch 网页内容抓取工具" ;
-    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "",
-        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
-        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
-        cc:fix_sdk_priority_now_keeps_background_fetch .
-
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -61357,6 +61533,17 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message .
+
+cc:tool_web_fetch a cc:Tool ;
+    rdfs:label "WebFetch 网页内容抓取工具" ;
+    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "",
+        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
+        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
+        cc:fix_sdk_priority_now_keeps_background_fetch .
 
 cc:api_dashscope_native_http a cc:APISurface ;
     rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
@@ -61499,6 +61686,15 @@ cc:boundary_network a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
     cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
 
+cc:tool_mcp_resources a cc:Capability ;
+    rdfs:label "MCP 资源与工具调用" ;
+    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "",
+        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
+    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
+        cc:mcp_protocol .
+
 cc:tool_bash a cc:Tool ;
     rdfs:label "Bash Shell 命令执行工具" ;
     rdfs:comment "在环境中执行 shell 命令；内置一组只读命令免审批；权限规则与 Monitor 共用" ;
@@ -61513,15 +61709,6 @@ cc:tool_bash a cc:Tool ;
         cc:env_bash_maintain_project_working_dir,
         cc:tool_agent_message,
         cc:tool_monitor .
-
-cc:tool_mcp_resources a cc:Capability ;
-    rdfs:label "MCP 资源与工具调用" ;
-    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
-    cc:licenseStatus "mcp-integration-tool" ;
-    cc:note_integrates_with "",
-        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
-    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
-        cc:mcp_protocol .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -61731,6 +61918,7 @@ cc:Channel a owl:Class ;
         cc:entry_2_1_332_synthetic_midturn_relayed_message_flag,
         cc:entry_2_1_334_changed_remote_control_archive_asks_first,
         cc:entry_2_1_334_changed_tag_personal_connectors_tab,
+        cc:entry_2_1_334_fix_team_message_invalid_id_cmux,
         cc:entry_2_1_334_tag_connected_apps_slack_connection_section,
         cc:entry_2_1_334_tag_copy_settings_share_access_bundles,
         cc:entry_2_1_334_tag_slack_channel_read_only_repo_list,
@@ -62042,6 +62230,7 @@ cc:Protocol a owl:Class ;
         cc:entry_2_1_332_mcp_task_handle_id_1024,
         cc:entry_2_1_332_remote_control_session_id_restart,
         cc:entry_2_1_332_sse_mcp_event_stream_reconnect_hang,
+        cc:entry_2_1_334_fix_desktop_mcp_server_duplicate_name,
         cc:env_mcp_server_name,
         cc:env_mcp_server_url,
         cc:feat_gateway_idp_connect_by_hostname,
@@ -63078,6 +63267,7 @@ cc:Surface a owl:Class ;
         cc:entry_2_1_334_changed_grouped_session_limit_10000,
         cc:entry_2_1_334_changed_usage_reset_display_language,
         cc:entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom,
+        cc:entry_2_1_334_fix_context_compact_buffer_used_space_off,
         cc:entry_2_1_334_model_picker_search_box,
         cc:entry_2_1_334_self_hosted_status_environment_machine_names_ids_copy,
         cc:entry_kb_keyboard_over_ssh_kitty_foot_alacritty,
@@ -63204,6 +63394,7 @@ cc:ModelService a owl:Class ;
         cc:entry_2_1_332_unavailable_model_fallback_selection_rule,
         cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
+        cc:entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections,
         cc:env_anthropic_small_fast_model,
         cc:env_anthropic_small_fast_model_aws_region,
         cc:env_enable_gateway_model_discovery,
@@ -63503,6 +63694,7 @@ cc:HookEvent a owl:Class ;
         cc:entry_2_1_334_changed_posttooluse_rewrite_error_shape,
         cc:entry_2_1_334_fix_attachment_hook_resume_after_plugin_update,
         cc:entry_2_1_334_fix_compact_draft_notes_before_summary,
+        cc:entry_2_1_334_fix_cwdchanged_watchpaths_hook_order,
         cc:entry_2_1_334_fix_precompact_block_reason_omitted,
         cc:entry_2_1_334_fix_sessionstart_hook_late_plugin_load,
         cc:env_hook_effort_level,
@@ -64362,17 +64554,23 @@ cc:Tool a owl:Class ;
         cc:entry_2_1_332_workflow_subagents_stalled_restart_original_prompt_fix,
         cc:entry_2_1_334_changed_grep_fewer_ignore_files,
         cc:entry_2_1_334_fix_agents_row_suggested_reply_needs_input,
+        cc:entry_2_1_334_fix_bash_var_prefix_grep_no_match,
         cc:entry_2_1_334_fix_cd_claude_md_worktree_enter_leave,
         cc:entry_2_1_334_fix_design_system_org_default_per_user,
+        cc:entry_2_1_334_fix_glob_grep_dot_slash_brace_pattern,
+        cc:entry_2_1_334_fix_grep_include_param_description,
         cc:entry_2_1_334_fix_json_tool_output_expand_fullscreen,
         cc:entry_2_1_334_fix_lsp_annotation_comment_symbol_name,
+        cc:entry_2_1_334_fix_lsp_gitignored_nonascii_windows_path,
         cc:entry_2_1_334_fix_lsp_no_server_reload_uppercase_extension,
         cc:entry_2_1_334_fix_mention_agent_dash_name_match,
+        cc:entry_2_1_334_fix_notebook_output_image_format_mismatch,
         cc:entry_2_1_334_fix_notebookedit_markdown_cell_code_cell,
         cc:entry_2_1_334_fix_powershell_permission_prompt_encoded_text,
         cc:entry_2_1_334_fix_read_offset_zero_line_number,
         cc:entry_2_1_334_fix_skill_calls_resend_agent_list_mcp,
         cc:entry_2_1_334_fix_tool_input_not_object_session,
+        cc:entry_2_1_334_fix_webfetch_capital_content_type_host,
         cc:entry_2_1_334_fix_workflow_progress_saved_folder_worktree,
         cc:entry_2_1_334_fix_worktree_resume_unpushed_commit,
         cc:entry_2_1_334_fix_worktree_wrong_branch_head,
@@ -64821,6 +65019,7 @@ cc:Session a owl:Class ;
         cc:entry_2_1_334_changed_open_file_attaches_after_reload,
         cc:entry_2_1_334_cloud_session_rewind_confirmation_dialog,
         cc:entry_2_1_334_fix_branch_agent_lost_on_resume,
+        cc:entry_2_1_334_fix_continue_no_message_load_failed,
         cc:entry_2_1_334_fix_continue_restore_permission_mode_worktree,
         cc:entry_2_1_334_fix_export_subagent_mod_assistant_message,
         cc:entry_2_1_334_fix_output_token_limit_no_text_compaction,
@@ -66620,6 +66819,8 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_334_changed_mcp_dialog_reconnect_before_authenticate,
         cc:entry_2_1_334_changed_unlink_account_keeps_member_tasks,
         cc:entry_2_1_334_config_autocompact_window_row,
+        cc:entry_2_1_334_fix_auth_status_hebrew_arabic_folder,
+        cc:entry_2_1_334_fix_dictation_language_norwegian,
         cc:entry_2_1_334_fix_git_sandbox_corporate_ca_trust,
         cc:entry_2_1_334_fix_insights_session_tool_call_no_name,
         cc:entry_2_1_334_fix_mcp_zero_retry_delay_event_stream_cpu,
@@ -66627,10 +66828,13 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_334_fix_otlp_desktop_expired_signin_token,
         cc:entry_2_1_334_fix_plugin_options_list_option_string,
         cc:entry_2_1_334_fix_runner_call_hang_60s_timeout,
+        cc:entry_2_1_334_fix_scheduled_cron_interval_over_limit,
         cc:entry_2_1_334_fix_settings_watcher_file_replaced_missed_change,
         cc:entry_2_1_334_fix_skills_reload_folder_under_git,
+        cc:entry_2_1_334_fix_stream_json_null_uuid,
         cc:entry_2_1_334_fix_telemetry_collector_gateway_drop_exports,
         cc:entry_2_1_334_fix_voice_dictation_space_last_words,
+        cc:entry_2_1_334_fix_worktreeinclude_nonascii_names,
         cc:entry_2_1_334_gateway_config_check_flag,
         cc:entry_2_1_334_gateway_replayed_thinking_probe_env,
         cc:entry_2_1_334_improved_gateway_logs_postgres_upstream,
