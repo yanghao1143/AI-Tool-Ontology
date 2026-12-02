@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6218** 个实例、**12816** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6219** 个实例、**12819** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4941,6 +4941,7 @@
 | entry_2_1_334_fix_web_git_push_rejected_false_403 | 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话中 git 因远端分支已有更新提交而被拒绝推送时，此前偶发错误 HTTP 403；修复后拒绝状态如实呈现。记录推送拒绝状态展示边界，不改变 Git 鉴权或远端权限。 |
 | entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
 | entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact | 云会话 /compact 后不再丢失最后状态与一行摘要 | official-public-changelog-entry | 2.1.334 changelog：云会话在 /compact 之后此前会丢失最后状态与一行会话摘要；修复后压缩保留会话状态与摘要。记录会话压缩状态保留边界，不收录摘要生成内部模型或存储布局。 |
+| doc_desktop_saved_environment_selector | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official-public-docs-derived | Desktop environment selector entry saved for later sessions: records where Claude runs (Local, SSH, Cloud). Local and SSH saved environments also retain the folders Claude works in; per the current layout they appear alongside other saved local/SSH environments. Cloud tab uses Add environment; Local/SSH tabs fill the connection and remote folder form. Public documentation covers the entry and its scope; internal VM/container and orchestration implementation are not recorded. |
 
 ## Skill
 
@@ -18531,6 +18532,9 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| class:Session | 归类为 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official docs: https://code.claude.com/docs/en/desktop |
+| Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | 桌面应用 | official docs: https://code.claude.com/docs/en/desktop |
+| Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | official docs: https://code.claude.com/docs/en/desktop |
 
 ## 边界规则
 

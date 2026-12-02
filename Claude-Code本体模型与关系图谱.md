@@ -6261,6 +6261,7 @@
 | entry_2_1_334_fix_linked_tasks_deleted_revival | 工具 | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
 | entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 协议规范 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
 | model_tongyi_embedding_vision_plus_hosted | 模型服务 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 底座的视觉多模态表征模型 tongyi-embedding-vision-plus；兼容 Text / Image / Video 三种模态输入，面向以图搜图、以文搜图、以文搜视频、以视频搜视频等检索场景；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优。仅建模百炼托管商业 API 服务，不等同开源权重或开源许可证。 |
+| doc_desktop_saved_environment_selector | 会话 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official-public-docs-derived | Desktop environment selector entry saved for later sessions: records where Claude runs (Local, SSH, Cloud). Local and SSH saved environments also retain the folders Claude works in; per the current layout they appear alongside other saved local/SSH environments. Cloud tab uses Add environment; Local/SSH tabs fill the connection and remote folder form. Public documentation covers the entry and its scope; internal VM/container and orchestration implementation are not recorded. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19082,6 +19083,9 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| class:Session | 归类为 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official docs: https://code.claude.com/docs/en/desktop |
+| Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | 桌面应用 | official docs: https://code.claude.com/docs/en/desktop |
+| Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | official docs: https://code.claude.com/docs/en/desktop |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
