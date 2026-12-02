@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6186** 个实例、**12724** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6196** 个实例、**12748** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2990,6 +2990,12 @@
 | fix_gateway_postgres_upstream_log_warning | 网关日志降噪：Postgres 或上游不可用、客户端提前断开时减少告警噪音 | official-public-changelog-entry | 2.1.334 changelog：Claude apps 网关日志改进——Postgres 或上游宕机时减少警告；客户端在回复开始前断开时不产生告警；降低无关日志噪音。记录公开观测性行为边界，不推断内部队列或日志存储实现。 |
 | fix_workflow_progress_persisted_across_folder_worktree_move | 运行中工作流进度在会话切换到其他文件夹或 worktree 后仍被保存 | official-public-changelog-entry | 2.1.334 changelog：修复运行中工作流的进度在会话移动到另一个文件夹或 worktree 后未被保存的问题。记录跨目录/工作树的进度持久化边界；不推断内部状态存储格式。 |
 | fix_subagents_code_mode_stall_after_script_timeout | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 | official-public-changelog-entry | 2.1.334 changelog：修复 2.1.333 回归——Code Mode 中脚本运行超过 10 分钟后子代理报 “Agent stalled” 并丢失命令。记录 Code Mode 子代理长时运行边界；脚本工具与其他 Code Mode 行为沿用既有锚点。 |
+| cap_adk_event_loop | ADK Runtime Event Loop | official-documentation-capability | ADK Runtime 的事件驱动循环：开发者定义代理与工具等部件，Runtime 在 Runner 与执行逻辑之间按事件调度连接并运行，以协同完成代理应用任务。 |
+| cap_adk_custom_metrics | ADK Custom Metrics evaluation function | official-documentation-capability | ADK 自定义评估指标：一个 Python 评估函数，接收 EvalMetric 与 Invocation 列表，针对给定评估用例衡量代理表现并返回 EvaluationResult，用于扩展内置评估能力。 |
+| cap_adk_user_simulation | ADK User Simulation conversation scenario | official-documentation-capability | ADK 用户模拟：通过 ConversationScenario 指定用户在与代理对话中的目标，亦可指定用户 persona，驱动评估对话向前推进。 |
+| cap_adk_environment_simulation | ADK Environment Simulation tool-pipeline backend | official-documentation-capability | ADK 环境模拟：经 before_tool_callback 钩子或插件系统接入工具执行管道，位于代理与其工具之间提供稳定后端；无需修改代理代码即可模拟工具环境。 |
+| cap_adk_logging | ADK configurable diagnostic logging | official-documentation-capability | ADK 日志：面向应用开发者可配置的诊断日志，默认不过度冗长，提供运行期诊断信息。 |
+| cap_adk_metrics | ADK OpenTelemetry GenAI semantics metrics | official-documentation-capability | ADK 指标：在 OpenTelemetry GenAI 语义约定下采集代理生命周期、工作流步骤与工具执行等指标；实现轻量、标准化且与监控后端选择无关。 |
 
 ## 安全与许可边界
 
@@ -5683,6 +5689,10 @@
 | fix_lsp_symbol_annotation_comment_instead_of_name | LSP 工具修复：标注或注释行不再返回，改为返回符号名称 | official-public-changelog-entry | 2.1.334 changelog：LSP 工具此前在标注或注释行给出注释内容而非符号名；修复后返回正确的符号名称。记录语言服务器工具的解析修正边界，不涉及内部索引算法。 |
 | fix_agent_mention_name_agent_prefix_not_found | @提及代理名含 agent- 前缀时不再查找不到代理 | official-public-changelog-entry | 2.1.334 changelog：修复从菜单选取的 @提及在代理名称包含 “agent-” 前缀时找不到代理的问题。记录提及匹配规则边界；代理发现与列表行为沿用 ListAgents 工具锚点。 |
 | fix_mcp_desktop_import_duplicate_server_name | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 | official-public-changelog-entry | 2.1.334 changelog：修复导入 Claude Desktop 的 MCP 服务器配置时两台服务器被赋予相同名称的问题。记录 MCP 配置迁移的命名边界；协议字段与连接行为沿用 MCP 协议锚点。 |
+| tool_gemini_list_directory | Gemini CLI list_directory (ReadFolder) tool | official-documentation-builtin-tool | list_directory（显示名 ReadFolder）列出指定目录路径下的文件与子目录名称；可按 glob 模式忽略匹配条目；实现文件 ls.ts，参数为必填绝对路径与可选 ignore 数组。 |
+| tool_gemini_glob | Gemini CLI glob file-pattern matching tool | official-documentation-builtin-tool | glob 文件模式匹配工具，按文件路径通配模式筛选目标文件，配合目录列举与内容搜索使用。 |
+| tool_gemini_search_file_content | Gemini CLI search_file_content (SearchText) tool | official-documentation-builtin-tool | search_file_content（显示名 SearchText）在指定目录的文件内容中按正则表达式搜索，可用 glob 过滤文件，返回匹配行。 |
+| tool_gemini_replace | Gemini CLI replace (Edit) file-text tool | official-documentation-builtin-tool | replace（显示名 Edit）在文件内做定向文本替换：默认替换单次出现；指定 expected_replacements 时可替换多次；要求精确文本匹配。 |
 
 ## 关系清单
 
@@ -18412,6 +18422,30 @@
 | class:Tool | 归类为 | @提及代理名含 agent- 前缀时不再查找不到代理 |  |
 | class:Tool | 归类为 | 从 Claude Desktop 导入 MCP 服务器不再产生重名服务器 |  |
 | class:Capability | 归类为 | Code Mode 子代理脚本运行超过 10 分钟不再报 “Agent stalled” 并丢失命令 |  |
+| ADK Runtime Event Loop | 归类为 | ADK Runtime Event Loop | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Runtime Event Loop | ADK framework exposes this documented capability. |
+| ADK Custom Metrics evaluation function | 归类为 | ADK Custom Metrics evaluation function | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Custom Metrics evaluation function | ADK framework exposes this documented capability. |
+| ADK User Simulation conversation scenario | 归类为 | ADK User Simulation conversation scenario | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK User Simulation conversation scenario | ADK framework exposes this documented capability. |
+| ADK Environment Simulation tool-pipeline backend | 归类为 | ADK Environment Simulation tool-pipeline backend | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Environment Simulation tool-pipeline backend | ADK framework exposes this documented capability. |
+| ADK configurable diagnostic logging | 归类为 | ADK configurable diagnostic logging | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK configurable diagnostic logging | ADK framework exposes this documented capability. |
+| ADK OpenTelemetry GenAI semantics metrics | 归类为 | ADK OpenTelemetry GenAI semantics metrics | TBox class membership; official public ADK documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK OpenTelemetry GenAI semantics metrics | ADK framework exposes this documented capability. |
+| class:Tool | 归类为 | Gemini CLI list_directory (ReadFolder) tool |  |
+| Gemini CLI list_directory (ReadFolder) tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
+| Gemini CLI | 捆绑 | Gemini CLI list_directory (ReadFolder) tool | CLI 内置文件系统工具。 |
+| class:Tool | 归类为 | Gemini CLI glob file-pattern matching tool |  |
+| Gemini CLI glob file-pattern matching tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
+| Gemini CLI | 捆绑 | Gemini CLI glob file-pattern matching tool | CLI 内置文件系统工具。 |
+| class:Tool | 归类为 | Gemini CLI search_file_content (SearchText) tool |  |
+| Gemini CLI search_file_content (SearchText) tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
+| Gemini CLI | 捆绑 | Gemini CLI search_file_content (SearchText) tool | CLI 内置文件系统工具。 |
+| class:Tool | 归类为 | Gemini CLI replace (Edit) file-text tool |  |
+| Gemini CLI replace (Edit) file-text tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
+| Gemini CLI | 捆绑 | Gemini CLI replace (Edit) file-text tool | CLI 内置文件系统工具。 |
 
 ## 边界规则
 
