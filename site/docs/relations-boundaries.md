@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5987** 个实例、**12285** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5988** 个实例、**12288** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3726,6 +3726,7 @@
 | repo_openai_gabriel | openai/gabriel 官方定性测量到定量数据集工具库仓库 | apache-2.0-verify-repository-license | openai/gabriel（Generalized Attribute Based Ratings Information Extraction Library）把非结构化定性语料整理为可分析数据集，由 GPT 完成提示组织、批处理、重试、检查点与审计轨迹；对应 PyPI 包 openai-gabriel。仓库源码与许可证以官方仓库 LICENSE 为准，研究测量库与托管 API、模型服务条款分开记录。 |
 | repo_openai_realtime_console | openai/openai-realtime-console 官方 Realtime API + WebRTC 示例应用仓库 | mit-verify-repository-license | openai/openai-realtime-console 是官方示例应用，演示如何通过 WebRTC 使用 OpenAI Realtime API；仓库提供本地开发启动流程与示例接线，Realtime API 本身由既有 api_openai_realtime 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
 | repo_openai_community_plugins | openai/community-plugins 官方 Codex 插件 Git 公开市场仓库 | apache-2.0-verify-repository-license | openai/community-plugins 汇集可在安装前检视的 Codex 插件，每个插件附带清单、安装指引、测试与许可证或第三方声明；README 明确官方目录收录与仓库市场是两类渠道。仓库面向既有 Codex Agent 表面（product_openai_codex），不另立平行插件市场语义。 |
+| repo_openai_quickstart_node | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | mit-verify-repository-license | openai/openai-quickstart-node 是官方 Node.js SDK 入门示例集合，按 API 分目录组织，覆盖 Chat Completions、Assistants、Fine-tuning、Embeddings、Moderations、Batch 与 Images；仓库为示例源码与接线指引，Chat Completions 接入面由既有 api_openai_chat_completions 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
 
 ## Channel
 
@@ -17781,6 +17782,9 @@
 | 未运行云会话的文件链接可先启动会话再打开文件 | 集成 | 云会话持久化项目文件夹一天保留修复 | file link starts stopped session then opens file |
 | 管理员默认环境列表按托管/自托管分组展示 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin default environment grouped list |
 | 管理员详情中 runner ID 自动换行不再被截断 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin runner ID wrap, no truncation |
+| class:RepositoryArtifact | 归类为 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | documented_by | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | 官方源码仓库文档锚定对应 API 表面；仓库不承载模型权重或服务承诺 |
 
 ## 边界规则
 

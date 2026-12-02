@@ -6030,6 +6030,7 @@
 | fix_cloud_session_file_links_start_stopped_session | 会话 | 未运行云会话的文件链接可先启动会话再打开文件 | official-public-changelog-entry | 2.1.334：未处于运行状态的云会话中，聊天内文件链接与 Changes 面板的 Open file 此前不能打开文件；改进后可先启动会话再打开文件。 |
 | fix_cloud_session_default_environment_grouped_admin | 交互形态 | 管理员默认环境列表按托管/自托管分组展示 | official-public-changelog-entry | 2.1.334：自托管环境管理员设置中的默认环境列表改进：环境按 Anthropic-hosted 与 Self-hosted 标题分组展示。 |
 | fix_cloud_session_admin_runner_id_wrap | 能力项 | 管理员详情中 runner ID 自动换行不再被截断 | official-public-changelog-entry | 2.1.334：自托管环境管理员详情中，会话行可展开显示其 ID 与任一 runner；runner ID 此前被截断，改进后自动换行。 |
+| repo_openai_quickstart_node | 仓库与分发制品 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | mit-verify-repository-license | openai/openai-quickstart-node 是官方 Node.js SDK 入门示例集合，按 API 分目录组织，覆盖 Chat Completions、Assistants、Fine-tuning、Embeddings、Moderations、Batch 与 Images；仓库为示例源码与接线指引，Chat Completions 接入面由既有 api_openai_chat_completions 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18320,6 +18321,9 @@
 | 未运行云会话的文件链接可先启动会话再打开文件 | 集成 | 云会话持久化项目文件夹一天保留修复 | file link starts stopped session then opens file |
 | 管理员默认环境列表按托管/自托管分组展示 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin default environment grouped list |
 | 管理员详情中 runner ID 自动换行不再被截断 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin runner ID wrap, no truncation |
+| class:RepositoryArtifact | 归类为 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Chat Completions API（对话补全 REST 接入面） | 由公开文档说明 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | 官方源码仓库文档锚定对应 API 表面；仓库不承载模型权重或服务承诺 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
