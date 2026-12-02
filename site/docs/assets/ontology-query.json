@@ -89466,6 +89466,72 @@
         "ingestion_phase": "45-minute cron round485"
       },
       "permissions": "公开 changelog 概念建模；不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "mem_rules_file_character_budget_by_context_window",
+      "class": "MemoryFile",
+      "label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "memory-rules-file-character-budget",
+        "area": "project-rules",
+        "context_window_budget": {
+          "200K": "40,000 characters",
+          "1M_opus4_6_sonnet4_6": "200,000 characters",
+          "1M_later_models": "150,000 characters"
+        },
+        "check_command": "wc -m path/to/CLAUDE.md",
+        "ingestion_phase": "05-minute cron round487"
+      },
+      "permissions": "公开文档记录的字符容量档位；条目不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "mem_agents_md_excluded_local_override_variants",
+      "class": "MemoryFile",
+      "label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "agents-md-excluded-local-override-variants",
+        "excluded_files": [
+          "AGENTS.local.md",
+          "AGENTS.override.md"
+        ],
+        "excluded_directory": ".agents/",
+        "mutual_exclusion": "CLAUDE.local.md present blocks AGENTS.md; keep both via claude-md-and-agents-md project-instructions mode",
+        "ingestion_phase": "05-minute cron round487"
+      },
+      "permissions": "公开文档记录的文件加载边界；不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "plugin_agents_md_builtin",
+      "class": "Plugin",
+      "label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "builtin-agents-md-plugin",
+        "plugin_id": "cc-plugin-agents-md@builtin",
+        "legacy_plugin_id": "agents-md@builtin",
+        "legacy_since_version": "2.1.285",
+        "settings_key": "pluginConfigs[\"cc-plugin-agents-md@builtin\"].options.instructionFiles",
+        "ingestion_phase": "05-minute cron round487"
+      },
+      "permissions": "内置插件为公开文档可见的功能组件；来源可见不等于源码开放，内部实现、算法与未公开标识不予建模。"
     }
   ],
   "relations": [
@@ -201755,6 +201821,87 @@
       "target_id": "cli_flag_tmux_worktree",
       "target_label": "--tmux 工作树 tmux 会话标志",
       "channel_or_note": "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "mem_rules_file_character_budget_by_context_window",
+      "target_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_rules_file_character_budget_by_context_window",
+      "source_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_rules_directory",
+      "target_label": ".claude/rules/ 模块化规则文件目录",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_rules_file_character_budget_by_context_window",
+      "source_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_rules_user_level_preferences_file",
+      "target_label": "User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "mem_agents_md_excluded_local_override_variants",
+      "target_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_agents_md_excluded_local_override_variants",
+      "source_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_agents_md_excluded_local_override_variants",
+      "source_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_project_instructions_mode",
+      "target_label": "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "class:Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "plugin_agents_md_builtin",
+      "target_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_agents_md_builtin",
+      "source_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_agents_md_builtin",
+      "source_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_plugin_configs",
+      "target_label": "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -314044,6 +314191,87 @@
       "target_id": "cli_flag_tmux_worktree",
       "target_label": "--tmux 工作树 tmux 会话标志",
       "channel_or_note": "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "mem_rules_file_character_budget_by_context_window",
+      "target_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_rules_file_character_budget_by_context_window",
+      "source_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_rules_directory",
+      "target_label": ".claude/rules/ 模块化规则文件目录",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_rules_file_character_budget_by_context_window",
+      "source_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_rules_user_level_preferences_file",
+      "target_label": "User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "mem_agents_md_excluded_local_override_variants",
+      "target_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_agents_md_excluded_local_override_variants",
+      "source_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "mem_agents_md_excluded_local_override_variants",
+      "source_label": "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_project_instructions_mode",
+      "target_label": "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "class:Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "plugin_agents_md_builtin",
+      "target_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_agents_md_builtin",
+      "source_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_agents_md",
+      "target_label": "AGENTS.md 指令文件",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_agents_md_builtin",
+      "source_label": "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_plugin_configs",
+      "target_label": "`pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -321899,17 +322127,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6093,
-    "relations": 12475,
+    "instances": 6096,
+    "relations": 12484,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 12083,
+    "warnings": 12095,
     "duplicate_relations": 0,
     "derived_relations": 648,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 12083
+  "reasoner_warning_count": 12095
 }

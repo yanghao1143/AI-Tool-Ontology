@@ -30595,6 +30595,21 @@
     rdfs:comment "2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:mem_rules_file_character_budget_by_context_window a :MemoryFile ;
+    rdfs:label "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）" ;
+    rdfs:comment "官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_agents_md_excluded_local_override_variants a :MemoryFile ;
+    rdfs:label "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录" ;
+    rdfs:comment "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:plugin_agents_md_builtin a :Plugin ;
+    rdfs:label "内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前）" ;
+    rdfs:comment "官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -68019,3 +68034,30 @@
 
 :entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing :integrates_with :cli_flag_tmux_worktree ;
     :relationNote "官方 changelog 2.1.334 行为修复；关系挂既有锚点节点" .
+
+:class:MemoryFile :instance_of :mem_rules_file_character_budget_by_context_window ;
+    :relationNote "" .
+
+:mem_rules_file_character_budget_by_context_window :integrates_with :mem_rules_directory ;
+    :relationNote "" .
+
+:mem_rules_file_character_budget_by_context_window :integrates_with :doc_rules_user_level_preferences_file ;
+    :relationNote "" .
+
+:class:MemoryFile :instance_of :mem_agents_md_excluded_local_override_variants ;
+    :relationNote "" .
+
+:mem_agents_md_excluded_local_override_variants :integrates_with :mem_agents_md ;
+    :relationNote "" .
+
+:mem_agents_md_excluded_local_override_variants :integrates_with :mem_project_instructions_mode ;
+    :relationNote "" .
+
+:class:Plugin :instance_of :plugin_agents_md_builtin ;
+    :relationNote "" .
+
+:plugin_agents_md_builtin :integrates_with :mem_agents_md ;
+    :relationNote "" .
+
+:plugin_agents_md_builtin :integrates_with :setting_plugin_configs ;
+    :relationNote "" .

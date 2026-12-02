@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6093** 个实例、**12475** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6096** 个实例、**12484** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4167,6 +4167,8 @@
 | mem_antigravity_skills_discovery | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | official-documentation-memory | Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。 |
 | entry_2_1_334_review_md_folder_level_lookup | /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | official-public-changelog-entry | 2.1.334 changelog：新增文件夹级 REVIEW.md 支持；本地代码评审会遵循提交变更所在目录之上各级文件夹中的 REVIEW.md。属文件查找范围规则；评审分支来源、受保护文件与既有 REVIEW.md 包含排除边界仍按既有节点约束。 |
 | entry_2_1_334_fix_memory_config_dir_claude_md_naming | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | official-public-changelog-entry | 2.1.334 changelog 修复：自定义配置目录下记忆文件名命名跟随配置目录；记录记忆文件路径解析边界。 |
+| mem_rules_file_character_budget_by_context_window | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | official-public-docs-derived | 官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。 |
+| mem_agents_md_excluded_local_override_variants | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | official-public-docs-derived | 官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。 |
 
 ## PermissionMode
 
@@ -4419,6 +4421,7 @@
 | entry_2_1_334_fix_plugin_details_agents_named_by_file | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | official-public-changelog-entry | 2.1.334 changelog 修复：插件详情视图补齐 plugin.json 以文件方式声明的代理列表；记录插件清单暴露边界。 |
 | entry_2_1_334_fix_plugin_namesake_duplicate_load_marker | /plugin list：另一市场的同名插件失败不再把可用插件误标 couldn't load；已禁用收藏项不再被误列 | official-public-changelog-entry | 2.1.334 changelog 修复：插件市场同名条目冲突时加载状态标记修正；记录插件清单展示边界。 |
 | entry_2_1_334_fix_plugin_install_disk_space_limit_refusal | 插件安装：超过磁盘空间上限的插件安装被拒绝并报错，不再占用远超所需的磁盘空间 | official-public-changelog-entry | 2.1.334 changelog 修复：插件安装磁盘用量上限与拒绝提示；记录插件安装资源边界。 |
+| plugin_agents_md_builtin | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | official-public-docs-derived | 官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。 |
 
 ## Session
 
@@ -18074,6 +18077,15 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Next Official GitHub Repository | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | QwenLM/Qwen3-Next Official GitHub Repository | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | 集成 | --tmux 工作树 tmux 会话标志 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| class:MemoryFile | 归类为 | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） |  |
+| 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | 集成 | .claude/rules/ 模块化规则文件目录 |  |
+| 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | 集成 | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project |  |
+| class:MemoryFile | 归类为 | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 |  |
+| AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | 集成 | AGENTS.md 指令文件 |  |
+| AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） |  |
+| class:Plugin | 归类为 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） |  |
+| 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | AGENTS.md 指令文件 |  |
+| 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
 
 ## 边界规则
 

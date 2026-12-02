@@ -6136,6 +6136,9 @@
 | model_qwen3_next_open_weights | 模型服务 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | open-weight-model-verify-license-per-model-card | QwenLM 开放权重的 Qwen3-Next 超稀疏 MoE 模型系列：官方材料记录 80B 总参数、每步约 3B 激活，512 个专家（10 路由 + 1 共享）；开放权重经 Hugging Face 与 ModelScope 分发。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。与百炼托管 API 服务分开建模。 |
 | repo_qwen3_next_github | 仓库与分发制品 | QwenLM/Qwen3-Next Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3-Next 是 Qwen3-Next 开放权重模型系列的官方 GitHub 仓库，仓库内 LICENSE 为 Apache-2.0；链接 Hugging Face 与 ModelScope 权重分发渠道。仓库与百炼 / DashScope 商业 API 服务分开记录。 |
 | entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing | 会话 | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | official-public-changelog-entry | 2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。 |
+| mem_rules_file_character_budget_by_context_window | 记忆文件 | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | official-public-docs-derived | 官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。 |
+| mem_agents_md_excluded_local_override_variants | 记忆文件 | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | official-public-docs-derived | 官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。 |
+| plugin_agents_md_builtin | 插件 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | official-public-docs-derived | 官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18616,6 +18619,15 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Next Official GitHub Repository | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | QwenLM/Qwen3-Next Official GitHub Repository | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | 集成 | --tmux 工作树 tmux 会话标志 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| class:MemoryFile | 归类为 | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） |  |
+| 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | 集成 | .claude/rules/ 模块化规则文件目录 |  |
+| 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | 集成 | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project |  |
+| class:MemoryFile | 归类为 | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 |  |
+| AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | 集成 | AGENTS.md 指令文件 |  |
+| AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） |  |
+| class:Plugin | 归类为 | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） |  |
+| 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | AGENTS.md 指令文件 |  |
+| 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | 集成 | `pluginConfigs`: stored non-sensitive userConfig answers keyed by plugin ID |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
