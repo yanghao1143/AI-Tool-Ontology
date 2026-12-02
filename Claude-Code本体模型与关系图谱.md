@@ -6245,6 +6245,7 @@
 | mem_adk_memory_bank | 记忆上下文 | ADK Memory Bank persistent memory store | official-documentation-memory | ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。 |
 | perm_gemini_cli_enterprise_policy | 权限边界 | Gemini CLI centralized enterprise admin policy | organization-public-ecosystem-entry | 企业部署 Gemini CLI 的集中管理策略：系统级设置文件统一配置，coreTools 允许清单与 excludeTools 阻止清单限制工具访问，可强制工具目录、代理 MCP 服务器范围、网络代理与遥测审计。官方文档说明这些配置模式是受控管理实践，并非不可绕过的绝对安全边界。 |
 | integration_gemini_cli_mcp_tools | 集成制品 | Gemini CLI MCP server connector | official-public-docs-derived | Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。 |
+| model_qwen_image_edit_hosted | 模型服务 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-image-edit 图像编辑模型：支持多图输入与多图输出，可按指令精确修改图内文字、增删或移动物体、改变主体动作与迁移构图；仅记录官方公开的模态与编辑能力边界，不收录内部生成算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19021,6 +19022,10 @@
 | TBox 类 | 归类为 | Gemini CLI MCP server connector |  |
 | Gemini CLI | 集成 | Gemini CLI MCP server connector |  |
 | Gemini CLI MCP server connector | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen Image Generation Family on Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

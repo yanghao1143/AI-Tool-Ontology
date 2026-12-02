@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6202** 个实例、**12771** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6203** 个实例、**12775** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3686,6 +3686,7 @@
 | model_qwen3_rerank_hosted | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
 | model_qwen3_vl_rerank_hosted | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-rerank 多模态重排模型：理解文本、图片、视频信息，在初步检索结果上做跨模态二次排序，提升跨模态搜索、图搜与视频检索精准度并辅助图像聚类分组；属商业托管 API 服务，与开放权重仓库分开建模。 |
 | model_gte_rerank_v2_hosted | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 gte-rerank-v2 通义实验室多语言文本统一排序模型：给定 Query 与候选文档，按语义相关性从高到低排序，用于语义检索与 RAG 提升文本检索效果；属商业托管 API 服务，与开放权重仓库分开建模。 |
+| model_qwen_image_edit_hosted | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-image-edit 图像编辑模型：支持多图输入与多图输出，可按指令精确修改图内文字、增删或移动物体、改变主体动作与迁移构图；仅记录官方公开的模态与编辑能力边界，不收录内部生成算法。 |
 
 ## 仓库/分发制品
 
@@ -18472,6 +18473,10 @@
 | TBox 类 | 归类为 | Gemini CLI MCP server connector |  |
 | Gemini CLI | 集成 | Gemini CLI MCP server connector |  |
 | Gemini CLI MCP server connector | 经由协议连通 | Model Context Protocol (MCP) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen Image Generation Family on Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
+| Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 
 ## 边界规则
 
