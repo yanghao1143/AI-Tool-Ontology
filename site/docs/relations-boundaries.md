@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6176** 个实例、**12700** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6178** 个实例、**12708** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3671,6 +3671,8 @@
 | model_qvq_plus_hosted | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。 |
 | model_tongyi_text_embedding_v4_hosted | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 训练的多语言统一文本向量模型 V4；Text→Text，支持 64~2048 维自定义向量维度；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优；仅建模托管商业 API 服务，不等同开源权重或开源许可证。 |
 | model_qwen3_rerank_hosted | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
+| model_qwen3_vl_rerank_hosted | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-vl-rerank 多模态重排模型：理解文本、图片、视频信息，在初步检索结果上做跨模态二次排序，提升跨模态搜索、图搜与视频检索精准度并辅助图像聚类分组；属商业托管 API 服务，与开放权重仓库分开建模。 |
+| model_gte_rerank_v2_hosted | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | proprietary-cloud-model-service | Model Studio / DashScope 托管的 gte-rerank-v2 通义实验室多语言文本统一排序模型：给定 Query 与候选文档，按语义相关性从高到低排序，用于语义检索与 RAG 提升文本检索效果；属商业托管 API 服务，与开放权重仓库分开建模。 |
 
 ## 仓库/分发制品
 
@@ -18378,6 +18380,14 @@
 | Mods are on by default; `/plugin` dim active-mod count and names line such as `1 mod active · first-mod`; built-in mods are omitted from that line | 集成 | Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it | Default-on listing and selection comparison are both Mods overview concepts |
 | Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it | 集成 | What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed | Selection matrix references the documented mod reach categories |
 | Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory | 集成 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | userConfig sensitive storage and path variables sit with the manifest reference anchor |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） |  |
+| Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） |  |
+| GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
 
 ## 边界规则
 

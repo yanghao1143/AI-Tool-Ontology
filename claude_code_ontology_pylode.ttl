@@ -1901,7 +1901,8 @@ cc:cli_restricted a cc:PermissionMode ;
     rdfs:comment "共享机器评测 harness 驱动时使用：移除运行命令/代码的内置工具与 WebFetch（除非 --tools 单独命名）；文件工具限制在工作目录；仅加载托管与 --settings；拒绝 bypassPermissions 与云会话创建" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:cli_restricted_mode a cc:PermissionBoundary ;
     rdfs:label "--restricted 评测托管受限模式" ;
@@ -2007,7 +2008,8 @@ cc:code_mode_perm_review a cc:PermissionMode ;
     rdfs:comment "auto/bypass 模式下分类器审查整段代码；运行时计算出的值（如搜索得到的路径）不可见；PreToolUse hook 可匹配 REPL 并从 tool_input.code 读取 JS；ask 规则可要求逐段代码审批" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_auto .
+    cc:rel_constrained_by cc:perm_auto ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:code_review_max_findings_cli a cc:Capability ;
     rdfs:label "/code-review `--max-findings <n>|all`：覆盖常规发现条数上限；选择沿用至传入 `--max-findings default`" ;
@@ -2230,17 +2232,6 @@ cc:doc_action_uninstall_workflow_secret_app_removal_sequence a cc:SecurityBounda
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_action_organization_rollout_secret_scope ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
-
-cc:doc_admin_guard_allow_managed_mods_only a cc:PermissionBoundary ;
-    rdfs:label "`allowManagedModsOnly` guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks" ;
-    rdfs:comment "Official admin documentation: allowManagedModsOnly is an option on the built-in guard, set in managed settings under pluginConfigs keyed by cc-plugin-sec-default@builtin. When true, Claude Code refuses every other Mod including one installed by the user or named with --plugin-dir; only the organization's Mods and Mods built into Claude Code run their hooks. Users' settings hooks, status lines and /goal keep working. The option is ignored in user, project, local or --settings files and applies only where the guard loads." ;
-    cc:attribute_kept_user_features "['settings hooks', 'status lines', '/goal']" ;
-    cc:attribute_option "allowManagedModsOnly" ;
-    cc:attribute_scope "managed-settings pluginConfigs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_mod_other_mods_plugin_register_event ;
-    cc:source "https://code.claude.com/docs/en/admin.md" .
 
 cc:doc_admin_guard_allow_mods_override_deny a cc:PermissionBoundary ;
     rdfs:label "`allowModsToOverrideDenyRules` guard option: permit a user Mod's approval to pass a deny rule in the default guarded outcomes" ;
@@ -6154,6 +6145,17 @@ cc:doc_mobile_qr_entry_commands a cc:Surface ;
     cc:rel_integrates_with cc:mobile_app_surface ;
     cc:source "https://code.claude.com/docs/en/mobile" .
 
+cc:doc_mod_active_session_listing_default_on a cc:Plugin ;
+    rdfs:label "Mods are on by default; `/plugin` dim active-mod count and names line such as `1 mod active · first-mod`; built-in mods are omitted from that line" ;
+    rdfs:comment "Official plugins/mods overview: mods are on by default (terminal requires Claude Code v2.1.287 or later; Desktop works from v2.1.286). To see which mods a terminal session loaded, run `/plugin`; a dim line under the tabs gives the count and names, such as `1 mod active · first-mod`. The active-mods line omits built-in mods; built-in mods appear under Built-in on the Installed tab and cannot be updated or uninstalled. Turning a mod off can disable/uninstall its plugin, use `--safe-mode` for one session, or set `disableAllHooks: true` for every session; organization-managed mods keep running under managed settings." ;
+    cc:attribute_concept "mod-default-on-active-session-listing" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/overview" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Default-on listing and selection comparison are both Mods overview concepts" ;
+    cc:rel_integrates_with cc:doc_mod_selection_matrix_hook_skill_mcp_comparison ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/overview.md" .
+
 cc:doc_mod_api_agent_call a cc:Capability ;
     rdfs:label "Mods API `$.agent.call`：调用子代理方法（需 Claude Code v2.1.326+）" ;
     rdfs:comment "在 Mod 钩子里直接调用本会话子代理；版本边界 v2.1.326+；仅记录公开调用入口。 来源：官方 Mods reference 方法表；不收录内部实现。" ;
@@ -9444,6 +9446,17 @@ cc:doc_plugin_restore_set_as_aside_options a cc:Plugin ;
     cc:rel_depends_on cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
 
+cc:doc_plugin_review_before_install_inventory_workflow a cc:Plugin ;
+    rdfs:label "Review a plugin before install: marketplace source via `claude plugin marketplace list`, `/plugin` details pane Will-install component list, source files read, and `plugin details` component inventory" ;
+    rdfs:comment "Official plugins/security documentation: before installing a plugin, check the marketplace source with `claude plugin marketplace list` (GitHub repository or directory); in a session run `/plugin`, select the plugin, and read the details pane Will-install section listing commands, agents, skills, hooks, and MCP and LSP servers; open the homepage or GitHub entry and read hooks/hooks.json, .mcp.json and bin/; then run `claude --plugin-dir <dir> plugin details <name>` (or `claude plugin details <name>` after install) for the component inventory of skills, commands, agents, hooks with event, and MCP/LSP servers. The entry records the documented review workflow; component inventory contents and cache paths follow the public plugin reference." ;
+    cc:attribute_concept "plugin-review-before-install-inventory" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/security" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Review workflow and uninstall data-retention records are adjacent plugin trust lifecycle entries" ;
+    cc:rel_integrates_with cc:doc_plugin_uninstall_keep_data_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/security.md" .
+
 cc:doc_plugin_root_windows_git_bash_path_separator a cc:SecurityBoundary ;
     rdfs:label "Windows Git Bash plugin hooks receive `${CLAUDE_PLUGIN_ROOT}` with forward slashes; scripts needing backslashes must use exec form or PowerShell shell" ;
     rdfs:comment "官方插件排障文档：Windows 上经 Git Bash 运行的 shell-form Hook 收到的 `${CLAUDE_PLUGIN_ROOT}` 为 `C:/Users/...` 形式，而不是反斜杠路径；这样传递是为了避免 Bash 把反斜杠识别为转义。Bash 内建命令、MSYS 工具和原生 Windows 二进制均可接受斜杠形式；需要反斜杠的脚本应改为直接传 args 数组的 exec-form Hook，或使用 PowerShell shell 配置。条目记录跨 Windows/Git Bash 路径分隔符边界，不修改插件路径本身。" ;
@@ -9457,16 +9470,6 @@ cc:doc_plugin_root_windows_git_bash_path_separator a cc:SecurityBoundary ;
     cc:source "https://code.claude.com/docs/en/plugins/create.md",
         "https://code.claude.com/docs/en/plugins/troubleshooting.md" .
 
-cc:doc_plugin_uninstall_keep_data_boundary a cc:Plugin ;
-    rdfs:label "`claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies" ;
-    rdfs:comment "插件卸载命令：从指定作用域移除已安装插件；`--keep-data` 保留持久数据目录 ~/.claude/plugins/data/<id>/，`--prune` 清理无其他插件需要的自动安装依赖。卸载最后一个作用域的插件时会删除选项、密钥与数据目录；存在共用目录、安装记录读不回、settings_still_on 等情形时予以保留；`--json` 结果带 keptData 与 savedKept 字段。" ;
-    cc:attribute_concept "plugin uninstall data retention" ;
-    cc:attribute_source_page "plugins/cli-reference" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_plugin_install_scope_user_project_local ;
-    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
-
 cc:doc_plugin_unused_recently_threshold_local_machine_signal a cc:Capability ;
     rdfs:label "插件“近期未使用”阈值：14 天且 10 个会话未使用；用量信号只保留在本机" ;
     rdfs:comment "官方插件测量文档：已安装的市场插件至少 14 天且 10 个会话未使用后进入“Not used recently”分组；Claude Code 不把插件使用情况回报给作者，个人组织内可见的用量信号来自本机命令与本机遥测后端。" ;
@@ -9476,6 +9479,18 @@ cc:doc_plugin_unused_recently_threshold_local_machine_signal a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_cost_usage_measurement ;
     cc:source "https://code.claude.com/docs/en/measure.md" .
+
+cc:doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars a cc:Plugin ;
+    rdfs:label "Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory" ;
+    rdfs:comment "Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `\"sensitive\": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update." ;
+    cc:attribute_concept "plugin-userconfig-sensitive-storage-path-variables-data-dir" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/components" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "userConfig sensitive storage and path variables sit with the manifest reference anchor" ;
+    cc:rel_integrates_with cc:doc_plugin_manifest_userconfig_channels_env_root_variable ;
+    cc:source "https://code.claude.com/docs/en/plugins/components.md",
+        "https://code.claude.com/docs/en/plugins/manifest-reference.md" .
 
 cc:doc_plugin_workflow_namespaced_command a cc:Plugin ;
     rdfs:label "Plugin workflow namespaced command: `<plugin-name>:<workflow-name>`" ;
@@ -9613,6 +9628,17 @@ cc:doc_pr_steward_troubleshooting_start_conditions a cc:CodingAgent ;
     cc:note_integrates_with "PR Steward non-start skip conditions and troubleshooting comments" ;
     cc:rel_integrates_with cc:doc_steward_repository_start_option_modes ;
     cc:source "https://code.claude.com/docs/en/pr-steward-troubleshooting" .
+
+cc:doc_pr_steward_vs_autofix_steward_identity_usage_boundary a cc:PermissionBoundary ;
+    rdfs:label "PR Steward vs auto-fix and `/steward`: GitHub App identity bills the organization; auto-fix and `/steward` run in the user's own session as the user and count against personal usage" ;
+    rdfs:comment "Official pr-steward documentation: auto-fix and the `/steward` command also work on failing checks and review comments, but they run in the user's own sessions, act as the user, and count against the user's own usage. PR Steward acts as the Claude GitHub App and bills the organization. A requested auto-fix on a PR watched by PR Steward fails. The entry records this actor/usage-subject distinction; it does not model internal token accounting or App permission internals." ;
+    cc:attribute_concept "pr-steward-identity-vs-autofix-usage" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "pr-steward" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Steward App-hosted session boundary complements the actor/usage-subject distinction" ;
+    cc:rel_constrained_by cc:doc_pr_steward_session_environment_boundary ;
+    cc:source "https://code.claude.com/docs/en/pr-steward.md" .
 
 cc:doc_process_wrapper_covered_processes_excluded_windows_boundary a cc:SecurityBoundary ;
     rdfs:label "Process wrapper covers background service, agent-view, respawns, Remote Control and teammate panes; excluded processes and Windows unwrapped boundary" ;
@@ -12669,6 +12695,17 @@ cc:doc_skill_reference_vs_action a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_skill_shared_name_location_precedence_resolution a cc:Skill ;
+    rdfs:label "Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs" ;
+    rdfs:comment "Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name." ;
+    cc:attribute_concept "skill-shared-name-resolution-precedence" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "skills" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Shared-name resolution applies alongside synced claude.ai skill frontmatter behavior" ;
+    cc:rel_integrates_with cc:skill_synced_frontmatter_session_wide ;
+    cc:source "https://code.claude.com/docs/en/skills.md" .
 
 cc:doc_skill_visual_output_html_pattern a cc:Skill ;
     rdfs:label "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图" ;
@@ -30953,7 +30990,8 @@ cc:feat_idle_prompt_hook_background a cc:HookEvent ;
     rdfs:comment "修复：后台代理仍在运行时 idle_prompt 通知钩子不再误触发" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_subagents .
+    cc:rel_integrates_with cc:cap_subagents ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:feat_image_formats_preview_convert a cc:Capability ;
     rdfs:label "BMP, HEIC, HEIF, AVIF and TIFF pictures show a preview where Claude Code can convert them" ;
@@ -30978,7 +31016,8 @@ cc:feat_instructions_loaded_agent_fields a cc:HookEvent ;
     rdfs:comment "子代理文件访问加载规则或嵌套 CLAUDE.md 时，InstructionsLoaded 事件携带代理标识；文件访问加载的规则与嵌套指令同时上报 effort" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_claude_md .
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:feat_interrupted_hint_queue a cc:Capability ;
     rdfs:label "中断行提示：ctrl+enter 排队消息后的替代操作提示" ;
@@ -31197,7 +31236,8 @@ cc:feat_per_command_allowed_domains a cc:PermissionMode ;
     rdfs:comment "Bash/PowerShell/Monitor 在带沙箱的自动模式下可按命令配置允许域名；命令所需主机单独评审并仅对该命令开放，其他主机拒绝" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:feat_perm_stack_count a cc:Capability ;
     rdfs:label "堆叠权限请求计数提示（如 2 of 5）" ;
@@ -31223,7 +31263,8 @@ cc:feat_permission_read_ask_again a cc:PermissionMode ;
     rdfs:comment "自动模式提示中新增 Yes, but ask again next time：允许单次工作区外读取，后续同类读取仍需审批" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_manual .
+    cc:rel_constrained_by cc:perm_manual ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:feat_plugin_dir_error_path a cc:Capability ;
     rdfs:label "--plugin-dir 加载失败条目携带目录路径" ;
@@ -33053,7 +33094,8 @@ cc:fix_inline_script_sandbox a cc:PermissionMode ;
     rdfs:comment "修复沙箱自动放行对 python3 -c、node -e 等内联脚本仅因包含 = 而每次请求审批的问题" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_manual .
+    cc:rel_constrained_by cc:perm_manual ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:fix_installed_mods_upgrade_first_session_load a cc:Capability ;
     rdfs:label "升级后首个会话已安装 Mod 未加载修复" ;
@@ -36113,7 +36155,8 @@ cc:hook_directory_added a cc:HookEvent ;
     rdfs:comment "会话中途经 /add-dir 或 SDK register_repo_root 控制请求添加工作目录时触发；按 slash_command 或 register_repo_root 匹配" ;
     cc:licenseStatus "能力派生" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_lifecycle .
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_event_handler_type_support_matrix a cc:HookEvent ;
     rdfs:label "Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent）" ;
@@ -36132,14 +36175,16 @@ cc:hook_event_post_tool_batch a cc:HookEvent ;
     rdfs:comment "一批并行工具调用全部解析完成、下一次模型调用之前触发" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_skills_hooks_memory .
+    cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_event_user_prompt_expansion a cc:HookEvent ;
     rdfs:label "UserPromptExpansion 提示词展开事件" ;
     rdfs:comment "用户命令展开为提示词、到达模型之前触发；可阻止展开" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_skills_hooks_memory .
+    cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_exit_code_stdout_stderr a cc:HookEvent ;
     rdfs:label "Hook 退出码、stdout 与 stderr 决策通道" ;
@@ -36156,14 +36201,16 @@ cc:hook_file_changed a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_agents_md,
-        cc:tool_file_read .
+        cc:tool_file_read ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_matcher_regex a cc:HookEvent ;
     rdfs:label "matcher 字面匹配与正则路径规则" ;
     rdfs:comment "| 分隔多值为字面匹配；其余字符走 JS 正则未锚定；FileChanged/StopFailure 仅允许字母数字下划线与 |；整串匹配需 ^...$ 锚定" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_if_field .
+    cc:rel_integrates_with cc:hook_if_field ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_message_display a cc:HookEvent ;
     rdfs:label "MessageDisplay 消息展示事件" ;
@@ -36192,7 +36239,8 @@ cc:hook_permission_agent_type_exclusion a cc:HookEvent ;
     rdfs:comment "PermissionRequest 钩子中 agent 类型处理器不再运行（其回答无法允许或拒绝请求）；改为报错指向 command 或 http 钩子" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_pre_tool_use .
+    cc:rel_integrates_with cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_post_compact a cc:HookEvent ;
     rdfs:label "PostCompact 压缩后事件" ;
@@ -36225,7 +36273,8 @@ cc:hook_session_start_async a cc:HookEvent ;
     rdfs:comment "交互启动/resume/clear 时 SessionStart 在后台运行，用户可先输入；首条回复等待钩子完成；会话内 /resume 切换等待钩子结束；Esc 可收回提示不发送" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_start .
+    cc:rel_integrates_with cc:hook_session_start ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_setup_lifecycle_matcher a cc:HookEvent ;
     rdfs:label "Setup 生命周期事件与 init/maintenance 启动标志匹配" ;
@@ -37294,7 +37343,8 @@ cc:perm_end_conversation_exempt a cc:PermissionMode ;
     rdfs:comment "除 EndConversation 外裸工具名 Deny 会把工具从上下文整体移除；Deny 规则不能移除 EndConversation，Ask 规则也不会对它提示" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_bare_tool_removal .
+    cc:rel_integrates_with cc:perm_bare_tool_removal ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_gemini_trusted_folders a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI Trusted Folders policy" ;
@@ -37310,7 +37360,8 @@ cc:perm_mode_tool_table a cc:PermissionMode ;
     rdfs:comment "只读文件/Grep 在工作区与附加目录内免审批；Bash 除内置只读命令外需确认；文件修改需确认；WebFetch 除预批准文档域名外需确认；WebSearch 需确认" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_manual .
+    cc:rel_constrained_by cc:perm_manual ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_network_share_add_dir_mapping a cc:Capability ;
     rdfs:label "网络共享目录需先映射为本地路径：Windows 盘符或 macOS/Linux 挂载点" ;
@@ -37328,7 +37379,8 @@ cc:perm_pattern_depth a cc:PermissionMode ;
     rdfs:comment "裸文件名按 gitignore 语义任意深度匹配；单段目录模式在 Allow 下只匹配 cwd 锚定位置，Deny/Ask 下任意深度匹配；绝对路径与 **/ 形状在各规则类型下深度一致" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_wildcard_pattern .
+    cc:rel_integrates_with cc:perm_wildcard_pattern ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_protected_paths a cc:SecurityBoundary ;
     rdfs:label "受保护路径（.git / .claude 目录）写入限制" ;
@@ -37354,14 +37406,16 @@ cc:perm_rule_no_match_warning a cc:PermissionMode ;
     rdfs:comment "Deny/Ask 规则工具名匹配不到已知工具时启动告警以捕捉拼写错误；含 _ 或 * 的工具名以及已被移除的工具名豁免检查" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_cli_override .
+    cc:rel_integrates_with cc:settings_cli_override ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_specificity a cc:PermissionMode ;
     rdfs:label "规则特异性不改变求值顺序：deny > ask > allow" ;
     rdfs:comment "首个按顺序匹配的规则决定结果；宽 Deny 可覆盖窄 Allow，Allow 不能在 Deny 内开例外；Ask 与 Allow 之间同理" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_rule_deny .
+    cc:rel_constrained_by cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_specifier a cc:PermissionBoundary ;
     rdfs:label "Permission rule specifier: parenthesized per-call match argument" ;
@@ -37378,7 +37432,8 @@ cc:perm_trust_key_scope a cc:PermissionMode ;
     rdfs:comment "仓库内信任绑定 git 根（子模块除外）；worktree 用主检出根；仓库外绑定启动目录及其子目录；家目录启动仅当会话有效不落盘；后台会话启动前同样检查信任" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_workspace_trust .
+    cc:rel_integrates_with cc:perm_workspace_trust ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:permission_mode_plan_shift_tab_announcement a cc:PermissionMode ;
     rdfs:label "批准计划时播报新权限模式；Shift+Tab 切换同样播报" ;
@@ -38570,7 +38625,8 @@ cc:setting_available_models_match a cc:PermissionMode ;
     rdfs:comment "值为 exact 时 availableModels 条目仅允许所命名的模型版本；新版本在列入前保持阻断；2.1.283 新增" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:set_allowed_providers .
+    cc:rel_constrained_by cc:set_allowed_providers ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:setting_away_summary_enabled a cc:Session ;
     rdfs:label "awaySummaryEnabled shows a one-line session recap after returning from away" ;
@@ -38625,7 +38681,8 @@ cc:setting_block_writes_outside a cc:PermissionMode ;
     rdfs:comment "true 来自任一来源覆盖托管 false；v2.1.314 起" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:setting_ca_cert_path a cc:Capability ;
     rdfs:label "caCertPath CA 证书路径" ;
@@ -38818,7 +38875,8 @@ cc:setting_deny_instead_prompting a cc:PermissionMode ;
     rdfs:comment "true 来自用户设置或 --settings 覆盖托管 false；v2.1.319 起" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:setting_desktop_browser_external_navigation_disabled a cc:PermissionBoundary ;
     rdfs:label "disableBrowserExternalNavigation turns off external browsing in the desktop Browser pane" ;
@@ -40702,16 +40760,6 @@ cc:skill_synced_body_cloud_isolated_container a cc:Skill ;
     cc:rel_integrates_with cc:fix_claude_ai_synced_skills_signed_out_cleanup_period_days ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_synced_frontmatter_session_wide a cc:Skill ;
-    rdfs:label "claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程" ;
-    rdfs:comment "同步技能 frontmatter 规则适用于所有会话形态；其工具授权进入正常权限流程；组织开启 allowManagedPermissionRulesOnly 时受托管权限规则约束。" ;
-    cc:attribute_area "skills-doc" ;
-    cc:attribute_note "synced skill frontmatter applies session-wide" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "synced skill frontmatter applies session-wide" ;
-    cc:rel_integrates_with cc:fix_claude_ai_synced_skills_org_off_recoverable_trash ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_unused_cost_report_skill_doctor a cc:Capability ;
     rdfs:label "未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭" ;
     rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。" ;
@@ -41136,6 +41184,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:client_sdk_dashscope_python,
         cc:client_sdk_qwen_multimodal_mobile,
         cc:integration_dashscope_claude_code_config,
+        cc:model_gte_rerank_v2_hosted,
         cc:model_piccolo_decision_family,
         cc:model_qvq_max_hosted,
         cc:model_qvq_plus_hosted,
@@ -41179,6 +41228,7 @@ cc:vendor_alibaba a cc:Vendor ;
         cc:model_qwen3_vl_embedding_hosted,
         cc:model_qwen3_vl_flash_hosted,
         cc:model_qwen3_vl_plus_hosted,
+        cc:model_qwen3_vl_rerank_hosted,
         cc:model_qwen3guard,
         cc:model_qwen4_max,
         cc:model_qwen_agentworld_open_weights,
@@ -43517,6 +43567,17 @@ cc:doc_admin_github_account_owner_member_connection a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/admin-setup.md" .
 
+cc:doc_admin_guard_allow_managed_mods_only a cc:PermissionBoundary ;
+    rdfs:label "`allowManagedModsOnly` guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks" ;
+    rdfs:comment "Official admin documentation: allowManagedModsOnly is an option on the built-in guard, set in managed settings under pluginConfigs keyed by cc-plugin-sec-default@builtin. When true, Claude Code refuses every other Mod including one installed by the user or named with --plugin-dir; only the organization's Mods and Mods built into Claude Code run their hooks. Users' settings hooks, status lines and /goal keep working. The option is ignored in user, project, local or --settings files and applies only where the guard loads." ;
+    cc:attribute_kept_user_features "['settings hooks', 'status lines', '/goal']" ;
+    cc:attribute_option "allowManagedModsOnly" ;
+    cc:attribute_scope "managed-settings pluginConfigs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_mod_other_mods_plugin_register_event ;
+    cc:source "https://code.claude.com/docs/en/admin.md" .
+
 cc:doc_admin_guard_user_mod_hook_event_filter_boundary a cc:PermissionBoundary ;
     rdfs:label "Built-in guard filters user-Mod hooks on listed Mod events; organization-owned Mod keeps those hooks" ;
     rdfs:comment "Official Mods administration documentation: where the built-in sec-default@builtin guard loads, hooks registered by a user Mod on the listed guarded Mod events do not run; the plugin details and /plugin Errors tab name the filtered hooks. Only a Mod counted as the organization's own keeps those hooks, or the guard can be removed from prependPlugins. This records the public managed-policy boundary only; it does not model the guard's internal source." ;
@@ -45226,6 +45287,28 @@ cc:doc_mod_next_error_catch_handler a cc:Capability ;
         cc:mod_event_middleware_observe_rewrite_answer ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
+cc:doc_mod_reach_permission_secrets_session_boundary a cc:SecurityBoundary ;
+    rdfs:label "What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed" ;
+    rdfs:comment "Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately." ;
+    cc:attribute_concept "mod-reach-permission-secrets-session-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/overview" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "Built-in guard and allowManagedModsOnly limit what a user-installed mod can do" ;
+    cc:rel_constrained_by cc:doc_admin_guard_allow_managed_mods_only ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/overview.md" .
+
+cc:doc_mod_selection_matrix_hook_skill_mcp_comparison a cc:Capability ;
+    rdfs:label "Compare mods, settings hooks, skills and MCP servers: what each is, what it can change, interface drawing, what you write, and when to pick it" ;
+    rdfs:comment "Official plugins/mods overview comparison table: Mods are functions in a plugin that Claude Code calls in its own process and can change tool calls, prompts, commands, turns and what the interface draws, can draw in the interface, and are written in JavaScript or TypeScript; pick a mod for a pane, a band above the prompt, a custom command, or to rewrite an event. Settings hooks are a shell command, HTTP request or prompt run on a lifecycle event and decide whether a tool call or prompt proceeds, its arguments/result and added context, do not draw in the interface, and are a script plus a settings.json entry; pick one to block, allow or log an event with an existing script. Skills are a SKILL.md instruction file Claude reads, change what Claude knows and does, do not draw in the interface, and are Markdown; pick one when the same instructions are pasted repeatedly. MCP servers are an external process or service giving Claude tools, change which tools Claude has, do not draw in the interface, and are a server in any language; pick one when Claude needs to reach an external system. A plugin can hold all of them together." ;
+    cc:attribute_concept "mod-hook-skill-mcp-selection-matrix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "plugins/mods/overview" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Selection matrix references the documented mod reach categories" ;
+    cc:rel_integrates_with cc:doc_mod_reach_permission_secrets_session_boundary ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/overview.md" .
+
 cc:doc_mod_session_send_action a cc:Capability ;
     rdfs:label "Mod `$.session.send({ to, text })` delivers a message via the SendMessage delivery channel" ;
     rdfs:comment "Mod 可调用 `$.session.send({ to, text })` 向另一会话（`{ sessionId }`）、子代理或队友（`{ agentId }`）或来信回复地址发送纯文本；投递通道与 SendMessage 工具相同。消息入队即 resolve `{ isDelivered: true }`；未投递时 resolve `{ isDelivered: false, reason }`。" ;
@@ -45657,6 +45740,16 @@ cc:doc_plugin_relevance_managed_suggestions_enable_policy a cc:SecurityBoundary 
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/relevance.md" .
 
+cc:doc_plugin_uninstall_keep_data_boundary a cc:Plugin ;
+    rdfs:label "`claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies" ;
+    rdfs:comment "插件卸载命令：从指定作用域移除已安装插件；`--keep-data` 保留持久数据目录 ~/.claude/plugins/data/<id>/，`--prune` 清理无其他插件需要的自动安装依赖。卸载最后一个作用域的插件时会删除选项、密钥与数据目录；存在共用目录、安装记录读不回、settings_still_on 等情形时予以保留；`--json` 结果带 keptData 与 savedKept 字段。" ;
+    cc:attribute_concept "plugin uninstall data retention" ;
+    cc:attribute_source_page "plugins/cli-reference" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_plugin_install_scope_user_project_local ;
+    cc:source "https://code.claude.com/docs/en/plugins/cli-reference" .
+
 cc:doc_plugin_unused_recently_usage_signal_boundary a cc:Capability ;
     rdfs:label "Unused-plugin evidence appears in /plugin, /skill-doctor, /doctor and /usage; a standalone installation sends no usage signal back to the plugin author" ;
     rdfs:comment "Official measure-plugin documentation: local user-facing evidence of unused plugins appears in the /plugin panel, /skill-doctor, /doctor, and /usage. Claude Code does not report a standalone installed plugin's usage back to its author; organization-wide fleet usage comes from configured OpenTelemetry events or the Enterprise Analytics API." ;
@@ -45692,21 +45785,6 @@ cc:doc_pr_steward_repo_skill_instructions a cc:Skill ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:doc_pr_steward_agent ;
     cc:source "https://code.claude.com/docs/en/pr-steward-pull-requests" .
-
-cc:doc_pr_steward_session_environment_boundary a cc:SecurityBoundary ;
-    rdfs:label "PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示" ;
-    rdfs:comment "官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。" ;
-    cc:attribute_comment_and_review_sources "PR author, repository write-access users and bots; a direct session read may also see comments from other people." ;
-    cc:attribute_hosting "Anthropic-hosted cloud session; GitHub Enterprise Server uses the organization-created app; self-hosted Steward is documented separately." ;
-    cc:attribute_instruction_files "Read from the default branch." ;
-    cc:attribute_permission_prompt "Session starts in auto mode and a permission request is denied." ;
-    cc:attribute_token_placement "GitHub App token stays outside the session sandbox; the Anthropic service adds it to the session's gh and git requests." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf.",
-        "Session environment isolation sits alongside the no-approval/no-merge Steward boundary." ;
-    cc:rel_integrates_with cc:doc_pr_steward_refused_github_app_requests,
-        cc:doc_pr_steward_security_boundary ;
-    cc:source "https://code.claude.com/docs/en/pr-steward-security" .
 
 cc:doc_project_coordinator_model_separate a cc:ModelService ;
     rdfs:label "Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings" ;
@@ -49196,7 +49274,8 @@ cc:feat_desktop_policy_blocks a cc:PermissionMode ;
     rdfs:comment "Claude apps gateway Desktop 策略块支持的较新策略键：工作区外读阻断、禁用 bypassPermissions 模式。" ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_plan .
+    cc:rel_constrained_by cc:perm_plan ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:feat_easel_builtin_mod a cc:Plugin ;
     rdfs:label "Easel: built-in Mod that draws charts on request and under MCP metrics results" ;
@@ -49952,33 +50031,38 @@ cc:hook_cwd_changed a cc:HookEvent ;
     rdfs:comment "工作目录变化（如执行 cd）时触发；无 matcher 支持，每次发生都触发；可配合 direnv 等做环境反应式管理" ;
     cc:licenseStatus "能力派生" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_lifecycle .
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_elicitation a cc:HookEvent ;
     rdfs:label "Elicitation MCP 用户输入请求事件" ;
     rdfs:comment "MCP Server 在工具调用期间请求用户输入时触发；按 MCP 服务器名匹配" ;
     cc:licenseStatus "能力派生" ;
     cc:note_connects_via "" ;
-    cc:rel_connects_via cc:tool_mcp_resources .
+    cc:rel_connects_via cc:tool_mcp_resources ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_elicitation_result a cc:HookEvent ;
     rdfs:label "ElicitationResult MCP 输入结果事件" ;
     rdfs:comment "用户响应 MCP elicitation 之后、响应发回服务器之前触发；按 MCP 服务器名匹配" ;
     cc:licenseStatus "能力派生" ;
     cc:note_connects_via "" ;
-    cc:rel_connects_via cc:tool_mcp_resources .
+    cc:rel_connects_via cc:tool_mcp_resources ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_event_post_tool_use_failure a cc:HookEvent ;
     rdfs:label "PostToolUseFailure 工具失败事件" ;
     rdfs:comment "工具调用执行失败后触发；与成功后的 PostToolUse 并列。" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cap_skills_hooks_memory .
+    cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_if_field a cc:HookEvent ;
     rdfs:label "Hook 处理器 if 字段按权限规则语法过滤工具参数" ;
     rdfs:comment "工具事件可在单个处理器上设 if，用权限规则语法同时匹配工具名与参数，如 Bash(git *)、Edit(*.ts)" ;
-    cc:licenseStatus "configuration-documentation" .
+    cc:licenseStatus "configuration-documentation" ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_instructions_loaded a cc:HookEvent ;
     rdfs:label "InstructionsLoaded 指令文件加载事件" ;
@@ -49987,7 +50071,8 @@ cc:hook_instructions_loaded a cc:HookEvent ;
     cc:note_connects_via "" ;
     cc:note_integrates_with "" ;
     cc:rel_connects_via cc:mem_claude_md ;
-    cc:rel_integrates_with cc:hook_lifecycle .
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_post_model_switch a cc:HookEvent ;
     rdfs:label "PostModelSwitch 模型切换后事件" ;
@@ -50016,7 +50101,8 @@ cc:hook_pretooluse_serialize_block a cc:HookEvent ;
     rdfs:comment "钩子匹配失败或工具输入无法序列化为 JSON 时，PreToolUse 与 PermissionRequest 不再被跳过；调用被阻塞" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_pre_tool_use .
+    cc:rel_integrates_with cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_stop_failure a cc:HookEvent ;
     rdfs:label "StopFailure 停止失败事件" ;
@@ -50053,21 +50139,24 @@ cc:hook_user_prompt a cc:HookEvent ;
     rdfs:comment "提示提交后、模型处理前触发；命令展开前可阻断扩展" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_lifecycle .
+    cc:rel_integrates_with cc:hook_lifecycle ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_user_prompt_submit a cc:HookEvent ;
     rdfs:label "UserPromptSubmit 提示词提交事件" ;
     rdfs:comment "提示词提交后、Claude 处理前触发；Claude Code 自主启动的回合同样触发；无 matcher 支持，每次发生都触发" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:ctx_session_transcript .
+    cc:rel_integrates_with cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_worktree_remove a cc:HookEvent ;
     rdfs:label "WorktreeRemove 工作树移除事件" ;
     rdfs:comment "移除由 WorktreeCreate 钩子创建的 worktree 时触发" ;
     cc:licenseStatus "能力派生" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_exit_worktree .
+    cc:rel_integrates_with cc:tool_exit_worktree ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:improve_permission_prompt_oldest_first a cc:PermissionMode ;
     rdfs:label "等待中的权限提示按最早优先展示，倒计时提示仍置顶" ;
@@ -51376,7 +51465,8 @@ cc:perm_default a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:note_integrates_with "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:doc_perm_startup_selection_order .
+    cc:rel_integrates_with cc:doc_perm_startup_selection_order ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_dont_ask a cc:PermissionMode ;
     rdfs:label "dontAsk 自动拒绝待审批调用模式" ;
@@ -51407,7 +51497,8 @@ cc:perm_plan_hook_approval a cc:PermissionMode ;
     rdfs:comment "plan 模式下除 ExitPlanMode 外，PreToolUse 的 allow 对文件编辑等非只读调用无效；updatedInput 仍生效；Mod 的 tool.check 同样只能阻断不能放行" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_plan .
+    cc:rel_constrained_by cc:perm_plan ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_syntax a cc:PermissionBoundary ;
     rdfs:label "Permission rule syntax: Tool or Tool(specifier) rule format" ;
@@ -53165,7 +53256,8 @@ cc:setting_block_reads_outside a cc:PermissionMode ;
     rdfs:comment "true 来自任一来源覆盖托管 false；v2.1.257 起" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:setting_cross_session_inbound a cc:Capability ;
     rdfs:label "crossSessionInbound 跨会话入站接收档位" ;
@@ -53492,6 +53584,16 @@ cc:skill_model_override a cc:Skill ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:model_service_claude .
+
+cc:skill_synced_frontmatter_session_wide a cc:Skill ;
+    rdfs:label "claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程" ;
+    rdfs:comment "同步技能 frontmatter 规则适用于所有会话形态；其工具授权进入正常权限流程；组织开启 allowManagedPermissionRulesOnly 时受托管权限规则约束。" ;
+    cc:attribute_area "skills-doc" ;
+    cc:attribute_note "synced skill frontmatter applies session-wide" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "synced skill frontmatter applies session-wide" ;
+    cc:rel_integrates_with cc:fix_claude_ai_synced_skills_org_off_recoverable_trash ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_user_invocable a cc:Skill ;
     rdfs:label "技能 frontmatter: user-invocable 菜单可见性" ;
@@ -55238,6 +55340,21 @@ cc:doc_plugin_theme_and_output_style_components a cc:PluginSkill ;
     cc:rel_bundles cc:doc_plugin_component_supported_component_type_set ;
     cc:source "https://code.claude.com/docs/en/components" .
 
+cc:doc_pr_steward_session_environment_boundary a cc:SecurityBoundary ;
+    rdfs:label "PR Steward 托管会话环境隔离：App token 在沙箱外、云端自动模式拒绝权限提示" ;
+    rdfs:comment "官方 PR Steward security 文档：Anthropic 托管 PR Steward 运行在云端会话；GitHub Enterprise Server 上使用组织自建应用，自托管环境另行说明。GitHub App 令牌保留在会话沙箱之外，会话内 gh 与 git 请求经 Anthropic 服务附加令牌后发出。会话以 auto mode 启动，遇到权限请求直接拒绝；收到的评论与评审来自 PR 作者、仓库写权限用户和机器人，会话直接读取时也可能看到其他人留言；指令文件从默认分支读取。本条目只记录公开环境隔离边界，不收录令牌内容、内部调用签名或仓库私密数据。" ;
+    cc:attribute_comment_and_review_sources "PR author, repository write-access users and bots; a direct session read may also see comments from other people." ;
+    cc:attribute_hosting "Anthropic-hosted cloud session; GitHub Enterprise Server uses the organization-created app; self-hosted Steward is documented separately." ;
+    cc:attribute_instruction_files "Read from the default branch." ;
+    cc:attribute_permission_prompt "Session starts in auto mode and a permission request is denied." ;
+    cc:attribute_token_placement "GitHub App token stays outside the session sandbox; the Anthropic service adds it to the session's gh and git requests." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Hosted session boundary applies to the GitHub App requests the service refuses on Steward's behalf.",
+        "Session environment isolation sits alongside the no-approval/no-merge Steward boundary." ;
+    cc:rel_integrates_with cc:doc_pr_steward_refused_github_app_requests,
+        cc:doc_pr_steward_security_boundary ;
+    cc:source "https://code.claude.com/docs/en/pr-steward-security" .
+
 cc:doc_project_when_to_use a cc:Product ;
     rdfs:label "Projects: when a standing project coordinator fits ongoing multi-thread work" ;
     rdfs:comment "Projects documentation defines the use case for a persistent project that coordinates ongoing work across threads; standalone sessions, workflows and other tools remain separate when they fit better." ;
@@ -56245,14 +56362,16 @@ cc:hook_cadence_session a cc:HookEvent ;
     rdfs:comment "Hook 事件按触发节奏分组；每会话级在会话开始或结束时触发一次" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_start .
+    cc:rel_integrates_with cc:hook_session_start ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_cadence_toolcall a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每次工具调用级（PreToolUse / PostToolUse）" ;
     rdfs:comment "工具调用级事件在代理循环内每个工具调用前后触发；EndConversation 调用跳过两者" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_pre_skill_shell .
+    cc:rel_integrates_with cc:hook_pre_skill_shell ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_cadence_turn a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每回合级（UserPromptSubmit / Stop / StopFailure）" ;
@@ -56261,7 +56380,8 @@ cc:hook_cadence_turn a cc:HookEvent ;
     cc:note_integrates_with "",
         "official-doc" ;
     cc:rel_integrates_with cc:env_hook_effort_level,
-        cc:hook_session_end .
+        cc:hook_session_end ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_decision_output_format_compat a cc:HookEvent ;
     rdfs:label "PreToolUse 旧版 decision/reason 字段与 hookSpecificOutput 决策格式兼容" ;
@@ -56286,14 +56406,16 @@ cc:hook_exit2_block_matrix a cc:HookEvent ;
     rdfs:comment "PreToolUse/UserPromptSubmit/Stop/SubagentStop/TaskCreated 等可阻断；PostToolUse/Notification/SessionEnd 等已发生或不可阻止，退出码仅回显 stderr；PermissionDenied 用 JSON retry 控制重试" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_matcher_field a cc:HookEvent ;
     rdfs:label "Hook matcher 按事件类型匹配不同字段" ;
     rdfs:comment "工具事件匹配 tool_name；SessionStart 匹配启动方式；Notification 匹配通知类型；ConfigChange 匹配配置来源；无 matcher 支持的事件忽略该字段" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_session_start .
+    cc:rel_integrates_with cc:hook_session_start ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_matcher_group a cc:Capability ;
     rdfs:label "Hook matcher 匹配组过滤层" ;
@@ -56341,7 +56463,8 @@ cc:hook_subagent_stop_input a cc:HookEvent ;
     rdfs:comment "子代理停止钩子除公共输入外接收 stop_hook_active、agent_id、agent_type、agent_transcript_path（嵌套 subagents/ 目录）与 last_assistant_message；主会话 transcript_path 与子代理 transcript 分离" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_subagent_stop .
+    cc:rel_integrates_with cc:hook_subagent_stop ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_task_completed a cc:HookEvent ;
     rdfs:label "TaskCompleted 任务完成事件" ;
@@ -57374,21 +57497,24 @@ cc:perm_approval_save_scope a cc:PermissionMode ;
     rdfs:comment "Bash 命令与 WebFetch 域名等永久审批写入仓库根 .claude/settings.local.json，worktree 解析到主检出；文件修改审批只持续到会话结束，不落盘" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_rule_allow .
+    cc:rel_integrates_with cc:perm_rule_allow ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_bare_tool_removal a cc:PermissionMode ;
     rdfs:label "裸工具名 Deny：整工具移出上下文" ;
     rdfs:comment "裸工具名如 Bash 的 Deny 规则把工具从模型上下文整体移除；会话中途加入则下一工具调用即不可用；作用域规则 Bash(rm *) 保留工具仅拦截匹配调用；EndConversation 例外不能被移除" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_rule_deny .
+    cc:rel_constrained_by cc:perm_rule_deny ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_hook_block_overrides a cc:PermissionMode ;
     rdfs:label "阻塞型 Hook 优先于 Allow 规则" ;
     rdfs:comment "PreToolUse Hook 退出码 2 在权限规则求值前阻止工具调用；即使存在 allow 规则，阻塞 Hook 仍生效；可配合 Bash allow 清单与 Hook 拒绝特定命令" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:hook_pre_tool_use .
+    cc:rel_integrates_with cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_hook_mod_rule_precedence a cc:Capability ;
     rdfs:label "权限规则、Hook 与 Mod 审批优先级" ;
@@ -58180,7 +58306,8 @@ cc:set_allowed_providers a cc:PermissionMode ;
     rdfs:comment "托管设置键，限制机器可使用的 API 提供商：Anthropic API、自定义端点、Bedrock、Mantle、Vertex AI、Foundry、Claude Platform on AWS、Cloud gateway。" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:perm_plan .
+    cc:rel_constrained_by cc:perm_plan ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:set_key_theme a cc:Capability ;
     rdfs:label "theme 界面颜色主题键" ;
@@ -58209,7 +58336,8 @@ cc:setting_chrome_mcp_allow a cc:PermissionMode ;
     rdfs:comment "托管设置：允许 claude --chrome 与独占 managed-mcp.json 并存；Chrome 被阻断时错误信息命名该设置；2.1.282 新增" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:feat_desktop_policy_blocks .
+    cc:rel_constrained_by cc:feat_desktop_policy_blocks ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:setting_cowork_sandbox_policy a cc:Capability ;
     rdfs:label "Cowork 桌面会话策略读取与 requireCoworkFullVmSandbox" ;
@@ -59079,14 +59207,6 @@ cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_manifest ;
     cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
-cc:doc_plugin_manifest_userconfig_channels_env_root_variable a cc:IntegrationArtifact ;
-    rdfs:label "Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT" ;
-    rdfs:comment "插件清单参考记录组件路径形式与规则、用户配置、频道条目、环境变量与插件根目录变量；具体必填类型以清单字段表为准。" ;
-    cc:attribute_documentation_status "official public documentation" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/manifest-reference.md" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/plugins/manifest-reference.md" .
-
 cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
     rdfs:label "PR Steward 不批准、不合并 PR 的权限边界" ;
     rdfs:comment "PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。" ;
@@ -59488,7 +59608,8 @@ cc:hook_pre_skill_shell a cc:HookEvent ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_workflow,
-        cc:tool_plugin_skill .
+        cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:install_linux_pkg_manager a cc:RepositoryArtifact ;
     rdfs:label "Linux 包管理器安装渠道（apt / dnf / apk 签名仓库）" ;
@@ -59519,6 +59640,19 @@ cc:mcp_typescript_sdk a cc:SDKImplementation ;
     cc:note_implements "" ;
     cc:rel_implements cc:mcp_protocol ;
     cc:source "https://www.npmjs.com/package/@modelcontextprotocol/sdk" .
+
+cc:model_gte_rerank_v2_hosted a cc:ModelService ;
+    rdfs:label "GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2）" ;
+    rdfs:comment "Model Studio / DashScope 托管的 gte-rerank-v2 通义实验室多语言文本统一排序模型：给定 Query 与候选文档，按语义相关性从高到低排序，用于语义检索与 RAG 提升文本检索效果；属商业托管 API 服务，与开放权重仓库分开建模。" ;
+    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
+    cc:attribute_modality "text rerank" ;
+    cc:attribute_model_id "gte-rerank-v2" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http ;
+    cc:source "https://help.aliyun.com/zh/model-studio/getting-started/models",
+        "https://help.aliyun.com/zh/model-studio/gte-rerank-v2" .
 
 cc:model_openai_gpt5_series a cc:ModelService ;
     rdfs:label "OpenAI GPT-5 Model Series" ;
@@ -59816,6 +59950,19 @@ cc:model_qwen3_vl_plus_hosted a cc:ModelService ;
         cc:api_model_studio_openai_responses ;
     cc:source "https://help.aliyun.com/zh/model-studio/qwen3-vl-plus",
         "https://help.aliyun.com/zh/model-studio/text-generation-model/" .
+
+cc:model_qwen3_vl_rerank_hosted a cc:ModelService ;
+    rdfs:label "Qwen3-VL-Rerank 托管多模态重排序模型（Model Studio / DashScope，qwen3-vl-rerank）" ;
+    rdfs:comment "Model Studio / DashScope 托管的 qwen3-vl-rerank 多模态重排模型：理解文本、图片、视频信息，在初步检索结果上做跨模态二次排序，提升跨模态搜索、图搜与视频检索精准度并辅助图像聚类分组；属商业托管 API 服务，与开放权重仓库分开建模。" ;
+    cc:attribute_deployment "DashScope / Model Studio hosted API" ;
+    cc:attribute_modality "multimodal rerank" ;
+    cc:attribute_model_id "qwen3-vl-rerank" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_exposes_surface "" ;
+    cc:rel_exposes_surface cc:api_dashscope_native_http ;
+    cc:source "https://help.aliyun.com/zh/model-studio/getting-started/models",
+        "https://help.aliyun.com/zh/model-studio/qwen3-vl-rerank" .
 
 cc:model_qwen_audio_30_asr_flash_hosted a cc:ModelService ;
     rdfs:label "Qwen-Audio-3.0-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen-audio-3.0-asr-flash)" ;
@@ -60120,7 +60267,8 @@ cc:perm_bypass a cc:PermissionMode ;
     rdfs:comment "跳过权限审批；由启动标志或 permissions.defaultMode 配置；恢复路径受规则约束" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_symlink_path_matching a cc:PermissionMode ;
     rdfs:label "符号链接请求路径与解析目标匹配规则" ;
@@ -60860,6 +61008,14 @@ cc:doc_permission_rule_input_parameter_match a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:perm_mcp_rule_pattern ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:doc_plugin_manifest_userconfig_channels_env_root_variable a cc:IntegrationArtifact ;
+    rdfs:label "Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT" ;
+    rdfs:comment "插件清单参考记录组件路径形式与规则、用户配置、频道条目、环境变量与插件根目录变量；具体必填类型以清单字段表为准。" ;
+    cc:attribute_documentation_status "official public documentation" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/plugins/manifest-reference.md" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/plugins/manifest-reference.md" .
+
 cc:doc_remote_trusted_devices a cc:SecurityBoundary ;
     rdfs:label "Remote Control Trusted Devices 受信设备登记边界" ;
     rdfs:comment "Remote Control 的 Trusted Devices 机制管理已登记设备；团队或组织可启用该策略，成员可见范围与设备登记管理按官方文档边界执行。" ;
@@ -61053,7 +61209,8 @@ cc:hook_event_permission_denied a cc:HookEvent ;
     rdfs:comment "auto 模式拒绝工具调用时触发；hookSpecificOutput.retry=true 告知模型可重试被拒调用；分类器无裁决时 retry 被忽略" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_subagent_stop a cc:HookEvent ;
     rdfs:label "SubagentStop 子代理停止事件" ;
@@ -61075,7 +61232,8 @@ cc:hook_worktree_create a cc:HookEvent ;
     rdfs:comment "经 --worktree、isolation: worktree 或后台会话创建 git worktree 时触发；替代默认 git 行为" ;
     cc:licenseStatus "能力派生" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_enter_worktree .
+    cc:rel_integrates_with cc:tool_enter_worktree ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:managed_agents a cc:Product ;
     rdfs:label "Managed Agents 托管代理" ;
@@ -61174,11 +61332,13 @@ cc:model_qwen_embedding_family a cc:ModelService ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
     cc:note_integrates_with "",
         "Model Studio / DashScope hosted official documentation, round453" ;
-    cc:rel_integrates_with cc:model_qwen37_text_embedding_flash_hosted,
+    cc:rel_integrates_with cc:model_gte_rerank_v2_hosted,
+        cc:model_qwen37_text_embedding_flash_hosted,
         cc:model_qwen37_text_embedding_hosted,
         cc:model_qwen37_text_rerank_hosted,
         cc:model_qwen3_rerank_hosted,
         cc:model_qwen3_vl_embedding_hosted,
+        cc:model_qwen3_vl_rerank_hosted,
         cc:model_tongyi_text_embedding_v4_hosted ;
     cc:source "https://help.aliyun.com/zh/model-studio/models",
         "https://www.alibabacloud.com/help/en/model-studio/embedding" .
@@ -61201,7 +61361,8 @@ cc:perm_mcp_rule_pattern a cc:PermissionMode ;
     rdfs:comment "整服务器 mcp__<server>__*；单工具 mcp__<server>__<tool>；特殊字符转下划线；插件服务器用插件作用域形式；服务器名含 __ 或结尾 _ 时用通配符整名" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol .
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_eval_order a cc:Capability ;
     rdfs:label "权限规则求值顺序：deny → ask → allow" ;
@@ -61831,7 +61992,8 @@ cc:perm_workspace_trust a cc:PermissionMode ;
     rdfs:comment "项目 .claude/settings.json 的 allow 规则与 additionalDirectories 须先接受工作区信任；deny/ask 不受信任影响；仓库内信任按 git 根键定，worktree 用主检出根；非交互 -p 与 SDK 会话不弹对话框" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:product_openai_agents_sdk a cc:AgentSDK ;
     rdfs:label "OpenAI Agents SDK" ;
@@ -62198,19 +62360,22 @@ cc:hook_event_permission_request a cc:HookEvent ;
     rdfs:comment "工具调用需要权限决策时触发" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_permission a cc:HookEvent ;
     rdfs:label "PermissionRequest / PermissionDenied" ;
     rdfs:comment "权限决策节点；PermissionDenied 可返回 retry:true 允许模型重试被拒工具" ;
-    cc:licenseStatus "capability-derived" .
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:hook_post_tool_use a cc:HookEvent ;
     rdfs:label "PostToolUse / PostToolUseFailure / PostToolBatch" ;
     rdfs:comment "工具成功/失败后运行；批量并行工具调用解析完成后触发 PostToolBatch" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_monitor .
+    cc:rel_integrates_with cc:tool_monitor ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:mem_rules_directory a cc:MemoryFile ;
     rdfs:label ".claude/rules/ 模块化规则文件目录" ;
@@ -62272,7 +62437,8 @@ cc:perm_rule_ask a cc:PermissionMode ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_mcp_connector_requires_user_interaction .
+        cc:doc_mcp_connector_requires_user_interaction ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:sa_explore a cc:Capability ;
     rdfs:label "Explore 只读探索子代理" ;
@@ -62504,7 +62670,8 @@ cc:perm_manual a cc:PermissionMode ;
     rdfs:comment "工作目录内工具调用按规则逐条提示审批；文件读取类工具对目录外路径仍提示" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:hook_pre_tool_use .
+    cc:rel_constrained_by cc:hook_pre_tool_use ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:session_script_json a cc:Session ;
     rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
@@ -62935,14 +63102,16 @@ cc:perm_auto a cc:PermissionMode ;
     rdfs:comment "分类器替代用户决定多数权限提示；PermissionDenied 可经 retry 标记允许重试" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:hook_permission .
+    cc:rel_constrained_by cc:hook_permission ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:perm_rule_allow a cc:PermissionMode ;
     rdfs:label "Allow 权限规则（免手动审批）" ;
     rdfs:comment "规则命中后指定工具无需手动审批即可使用；规则按 deny→ask→allow 顺序求值，allow 不能从 deny 中切出例外" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:sa_context a cc:Capability ;
     rdfs:label "子代理上下文：指令层级/Git 快照/预载技能/兄弟名册" ;
@@ -63066,7 +63235,8 @@ cc:model_qwen_series a cc:ModelService ;
         cc:api_model_studio_openai_responses,
         cc:proto_openai_chat_completions,
         cc:surface_qwen_openai_compat_endpoint ;
-    cc:rel_integrates_with cc:model_qvq_max_hosted,
+    cc:rel_integrates_with cc:model_gte_rerank_v2_hosted,
+        cc:model_qvq_max_hosted,
         cc:model_qvq_plus_hosted,
         cc:model_qwen35_122b_a10b_hosted,
         cc:model_qwen35_27b_hosted,
@@ -63104,6 +63274,7 @@ cc:model_qwen_series a cc:ModelService ;
         cc:model_qwen3_vl_embedding_hosted,
         cc:model_qwen3_vl_flash_hosted,
         cc:model_qwen3_vl_plus_hosted,
+        cc:model_qwen3_vl_rerank_hosted,
         cc:model_qwen4_max,
         cc:model_qwen_audio_30_asr_flash_hosted,
         cc:model_qwen_audio_30_realtime_plus_hosted,
@@ -63631,7 +63802,8 @@ cc:perm_rule_deny a cc:PermissionMode ;
     rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox .
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
@@ -63689,7 +63861,8 @@ cc:perm_plan a cc:PermissionMode ;
     cc:note_exposes "" ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:tool_plan_worktree ;
-    cc:rel_integrates_with cc:doc_perm_p_mode_read_plan_approval .
+    cc:rel_integrates_with cc:doc_perm_p_mode_read_plan_approval ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
@@ -64235,7 +64408,8 @@ cc:hook_session_start a cc:HookEvent ;
     cc:note_exposes "" ;
     cc:note_integrates_with "" ;
     cc:rel_exposes cc:entry_2_1_332_session_title ;
-    cc:rel_integrates_with cc:session_transcript .
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:tool_agent_message a cc:Capability ;
     rdfs:label "Agent / SendMessage / ListAgents" ;
@@ -64387,7 +64561,8 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_plan .
+    cc:rel_integrates_with cc:perm_plan ;
+    cc:source "https://code.claude.com/docs/en/permissions" .
 
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
@@ -64408,7 +64583,8 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     rdfs:comment "工具参数生成后、执行前；可 allow/deny/ask/defer，可修改工具输入与附加上下文" ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_agent_message .
+    cc:rel_integrates_with cc:tool_agent_message ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:tool_web_fetch a cc:Tool ;
     rdfs:label "WebFetch 网页内容抓取工具" ;
@@ -64657,6 +64833,15 @@ cc:session_compact a cc:Session ;
     cc:rel_connects_via cc:ctx_session_transcript ;
     cc:rel_exposes cc:doc_troubleshooting_autocompact_thrashing_recovery .
 
+cc:settings_managed a cc:Capability ;
+    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
+    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox ;
+    cc:rel_integrates_with cc:settings_precedence .
+
 cc:api_dashscope_native_http a cc:APISurface ;
     rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
     rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
@@ -64672,15 +64857,6 @@ cc:api_dashscope_native_http a cc:APISurface ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
         "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
         "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
-
-cc:settings_managed a cc:Capability ;
-    rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
-    rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox ;
-    cc:rel_integrates_with cc:settings_precedence .
 
 cc:plugin_marketplace a cc:Plugin ;
     rdfs:label "插件市场 marketplace.json 目录仓库" ;
@@ -65612,6 +65788,7 @@ cc:Skill a owl:Class ;
         cc:doc_security_threat_model_command,
         cc:doc_skill_distribution_scopes,
         cc:doc_skill_reference_vs_action,
+        cc:doc_skill_shared_name_location_precedence_resolution,
         cc:doc_skill_visual_output_html_pattern,
         cc:doc_team_competing_hypotheses,
         cc:doc_team_parallel_domain_review,
@@ -65734,6 +65911,7 @@ cc:Plugin a owl:Class ;
         cc:doc_large_codebase_on_demand_skills_plugins_central_conventions,
         cc:doc_marketplace_deprecated_claude_code_plugins,
         cc:doc_marketplace_manifest_entry_name_source_description,
+        cc:doc_mod_active_session_listing_default_on,
         cc:doc_mod_create_self_contained_component,
         cc:doc_plugin_bin_directory_path_sandbox_boundary,
         cc:doc_plugin_claude_security_scan,
@@ -65747,7 +65925,9 @@ cc:Plugin a owl:Class ;
         cc:doc_plugin_install_scope_user_project_local,
         cc:doc_plugin_monitor_background_shell_lifecycle,
         cc:doc_plugin_restore_set_as_aside_options,
+        cc:doc_plugin_review_before_install_inventory_workflow,
         cc:doc_plugin_uninstall_keep_data_boundary,
+        cc:doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars,
         cc:doc_plugin_workflow_namespaced_command,
         cc:doc_setting_append_plugins,
         cc:doc_setting_enabled_plugins,
@@ -66667,6 +66847,7 @@ cc:ModelService a owl:Class ;
         cc:model_gemini_transcribe,
         cc:model_gemini_tts,
         cc:model_glm_series,
+        cc:model_gte_rerank_v2_hosted,
         cc:model_hunyuan_series,
         cc:model_kimi_series,
         cc:model_lyria_35,
@@ -66735,6 +66916,7 @@ cc:ModelService a owl:Class ;
         cc:model_qwen3_vl_embedding_hosted,
         cc:model_qwen3_vl_flash_hosted,
         cc:model_qwen3_vl_plus_hosted,
+        cc:model_qwen3_vl_rerank_hosted,
         cc:model_qwen3guard,
         cc:model_qwen4_max,
         cc:model_qwen_agentworld_open_weights,
@@ -67180,6 +67362,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_plugin_org_preinstall_require_seed_ci_restrict_install_policy,
         cc:doc_powershell_bash_deny_shared_off,
         cc:doc_powershell_profile_and_windows_sandbox_limit,
+        cc:doc_pr_steward_vs_autofix_steward_identity_usage_boundary,
         cc:doc_project_github_access,
         cc:doc_project_mcp_config_root_mcp_servers_key_boundary,
         cc:doc_rc_enable_for_all_sessions,
@@ -68359,6 +68542,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_mod_interrupt_background_work_fate_table,
         cc:doc_mod_interrupt_queue_drop_boundary,
         cc:doc_mod_network_policy_fetch_and_process_gap,
+        cc:doc_mod_reach_permission_secrets_session_boundary,
         cc:doc_mod_refused_call_result_shapes_per_method,
         cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
         cc:doc_monitor_websocket_host_deny_boundary,
@@ -69272,6 +69456,7 @@ cc:Capability a owl:Class ;
         cc:doc_mod_pane_keyboard_focus_hotkey,
         cc:doc_mod_register_on_hook_registration,
         cc:doc_mod_register_options_userconfig,
+        cc:doc_mod_selection_matrix_hook_skill_mcp_comparison,
         cc:doc_mod_session_send_action,
         cc:doc_mod_site_above_prompt,
         cc:doc_mod_site_above_prompt_list,
