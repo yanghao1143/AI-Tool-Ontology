@@ -6124,6 +6124,10 @@
 | env_use_mantle | 能力项 | CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | configuration-documentation | 官方环境变量文档：选择 Amazon Bedrock Mantle 端点作为模型提供商通道。边界：提供商端点选择，不改变 Bedrock IAM 策略或模型别名解析规则。 |
 | env_use_vertex | 能力项 | CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Google Cloud Agent Platform（formerly Vertex AI）作为模型提供商通道。边界：提供商通道选择，不等同 GCP 项目、IAM 角色或区域配置。 |
 | env_byte_watchdog_bedrock | 能力项 | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | configuration-documentation | 官方环境变量文档：置 1 在 Amazon Bedrock vnd.amazon.eventstream 响应上启用字节级流式空闲看门狗，并启用首字节空闲超时；未设置时非直连 Anthropic API 的提供商默认启用。边界：流式超时保护，不改变模型或重试次数。 |
+| doc_pr_steward_pr_labels_and_progress_comments | 编程代理 | PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits | official-public-documentation-entry | 官方 PR Steward pull-request 文档：Steward 在被 watch 的 PR 上添加 claude-pr-steward-watching 标签（watch 期间）与 claude-pr-steward-is-working 标签（工作期间）；首次启动时发布 Claude PR Steward 评论，每项工作前后发布进度评论；推送修复后由 Claude <noreply@anthropic.com> 提交，并在进度评论中注明可回退的提交。边界：活动标签与评论不等于获批合并。 |
+| doc_pr_steward_comment_instruction | 能力项 | Per-PR @claude comment instruction steers PR Steward work on one pull request | official-public-documentation-entry | 官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。 |
+| doc_pr_steward_personal_settings_scope_options | 能力项 | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
+| doc_pr_steward_instruction_precedence | 技能 | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | official-public-documentation-entry | 官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18572,6 +18576,11 @@
 | CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle endpoint provider selection |
 | CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | Google Cloud Agent Platform provider selection |
 | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | 依赖 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | Bedrock eventstream byte-level streaming watchdog toggle |
+| PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 活动标签与进度评论挂载到 Steward 代理节点 |
+| Per-PR @claude comment instruction steers PR Steward work on one pull request | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 评论指令挂载到 Steward 代理节点 |
+| PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | 集成 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off | 个人设置选项与仓库启动模式节点对齐 |
+| PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 委派 | PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior | 指令优先级指向仓库 SKILL.md 指令节点 |
+| PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 指令优先级层级挂载到 Steward 代理节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

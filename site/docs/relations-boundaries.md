@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6081** 个实例、**12443** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6085** 个实例、**12448** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2961,6 +2961,8 @@
 | env_use_mantle | CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | configuration-documentation | 官方环境变量文档：选择 Amazon Bedrock Mantle 端点作为模型提供商通道。边界：提供商端点选择，不改变 Bedrock IAM 策略或模型别名解析规则。 |
 | env_use_vertex | CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Google Cloud Agent Platform（formerly Vertex AI）作为模型提供商通道。边界：提供商通道选择，不等同 GCP 项目、IAM 角色或区域配置。 |
 | env_byte_watchdog_bedrock | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | configuration-documentation | 官方环境变量文档：置 1 在 Amazon Bedrock vnd.amazon.eventstream 响应上启用字节级流式空闲看门狗，并启用首字节空闲超时；未设置时非直连 Anthropic API 的提供商默认启用。边界：流式超时保护，不改变模型或重试次数。 |
+| doc_pr_steward_comment_instruction | Per-PR @claude comment instruction steers PR Steward work on one pull request | official-public-documentation-entry | 官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。 |
+| doc_pr_steward_personal_settings_scope_options | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
 
 ## 安全与许可边界
 
@@ -4972,6 +4974,7 @@
 | skill_antigravity_paper_finder | Antigravity Paper Finder（开放获取论文与补充材料检索级联技能） | official-documentation-capability | Paper Finder 是 Antigravity Scientific Literature 插件中的检索技能，以程序化检索级联（retrieval cascade）跨开放仓库高效获取开放获取的 PDF、XML、图表与补充材料，为 Dataset Curator、Citation Checker 及其他文献工作流提供所需上下文；检索过程尊重各仓库速率限制。 |
 | entry_2_1_334_fix_computer_use_permissions_panel_refresh | Computer Use 权限面板随逐项授权实时更新，命名终端，并为辅助功能打开一个窗口 | official-public-changelog-entry | 2.1.334 changelog：修复 Computer Use 权限面板此前不随授权更新的问题；面板现在逐项授权时刷新、命名终端，并打开一个辅助功能窗口。记录权限授予界面行为边界。 |
 | entry_2_1_334_fix_nested_braces_paths_expand_match | 规则或技能 paths 中的嵌套花括号（如 src/{a,b/{c,d}}/*.ts）不再错误展开导致部分文件不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复规则或技能 paths 内嵌套花括号模式展开错误、导致部分命名文件无法匹配的问题；记录路径模式匹配边界。 |
+| doc_pr_steward_instruction_precedence | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | official-public-documentation-entry | 官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。 |
 
 ## Surface
 
@@ -18032,6 +18035,11 @@
 | CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle endpoint provider selection |
 | CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | Google Cloud Agent Platform provider selection |
 | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | 依赖 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | Bedrock eventstream byte-level streaming watchdog toggle |
+| PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 活动标签与进度评论挂载到 Steward 代理节点 |
+| Per-PR @claude comment instruction steers PR Steward work on one pull request | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 评论指令挂载到 Steward 代理节点 |
+| PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | 集成 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off | 个人设置选项与仓库启动模式节点对齐 |
+| PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 委派 | PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior | 指令优先级指向仓库 SKILL.md 指令节点 |
+| PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 指令优先级层级挂载到 Steward 代理节点 |
 
 ## 边界规则
 

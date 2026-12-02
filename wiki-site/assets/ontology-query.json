@@ -89196,6 +89196,75 @@
         "origin": "official-docs",
         "area": "stream-watchdog"
       }
+    },
+    {
+      "id": "doc_pr_steward_pr_labels_and_progress_comments",
+      "class": "CodingAgent",
+      "label": "PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "概念与边界以官方公开文档为准；标签与进度评论是代理在 PR 上的公开活动记录，不代表审批权限、评审权或合并保护豁免。",
+      "summary": "官方 PR Steward pull-request 文档：Steward 在被 watch 的 PR 上添加 claude-pr-steward-watching 标签（watch 期间）与 claude-pr-steward-is-working 标签（工作期间）；首次启动时发布 Claude PR Steward 评论，每项工作前后发布进度评论；推送修复后由 Claude <noreply@anthropic.com> 提交，并在进度评论中注明可回退的提交。边界：活动标签与评论不等于获批合并。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward-pull-requests"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "activity_labels": [
+          "claude-pr-steward-watching",
+          "claude-pr-steward-is-working"
+        ]
+      }
+    },
+    {
+      "id": "doc_pr_steward_comment_instruction",
+      "class": "Capability",
+      "label": "Per-PR @claude comment instruction steers PR Steward work on one pull request",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "评论指令仅作用于当前 PR；写权限要求、仓库跳过条件与代理审批边界不变；评论指令不能授予评审或合并权限。",
+      "summary": "官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward-pull-requests"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "trigger_prefix": "@claude",
+        "scope": "per-pull-request"
+      }
+    },
+    {
+      "id": "doc_pr_steward_personal_settings_scope_options",
+      "class": "Capability",
+      "label": "PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "个人设置只控制本人 PR 上 Steward 是否启动；不改变仓库 Manual/On/Off 开关、写权限要求或代理不审批不合并的安全边界。",
+      "summary": "官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward-pull-requests"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "options": [
+          "Off",
+          "Only when tagged",
+          "Act on its own",
+          "Customize"
+        ]
+      }
+    },
+    {
+      "id": "doc_pr_steward_instruction_precedence",
+      "class": "Skill",
+      "label": "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "指令材料用于指导代理行为；仓库技能文件与个人设置不能替代人工评审、审批或合并保护；优先级记录限于公开文档描述的作用域层次。",
+      "summary": "官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。",
+      "sources": [
+        "https://code.claude.com/docs/en/pr-steward-pull-requests"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "instruction_path": ".claude/skills/steward/SKILL.md"
+      }
     }
   ],
   "relations": [
@@ -201197,6 +201266,51 @@
       "target_id": "env_enable_byte_watchdog",
       "target_label": "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）",
       "channel_or_note": "Bedrock eventstream byte-level streaming watchdog toggle"
+    },
+    {
+      "source_id": "doc_pr_steward_pr_labels_and_progress_comments",
+      "source_label": "PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "活动标签与进度评论挂载到 Steward 代理节点"
+    },
+    {
+      "source_id": "doc_pr_steward_comment_instruction",
+      "source_label": "Per-PR @claude comment instruction steers PR Steward work on one pull request",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "评论指令挂载到 Steward 代理节点"
+    },
+    {
+      "source_id": "doc_pr_steward_personal_settings_scope_options",
+      "source_label": "PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_steward_repository_start_option_modes",
+      "target_label": "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off",
+      "channel_or_note": "个人设置选项与仓库启动模式节点对齐"
+    },
+    {
+      "source_id": "doc_pr_steward_instruction_precedence",
+      "source_label": "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "doc_pr_steward_repo_skill_instructions",
+      "target_label": "PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior",
+      "channel_or_note": "指令优先级指向仓库 SKILL.md 指令节点"
+    },
+    {
+      "source_id": "doc_pr_steward_instruction_precedence",
+      "source_label": "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "指令优先级层级挂载到 Steward 代理节点"
     }
   ],
   "instance_relations": [
@@ -313198,6 +313312,51 @@
       "target_id": "env_enable_byte_watchdog",
       "target_label": "`CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体）",
       "channel_or_note": "Bedrock eventstream byte-level streaming watchdog toggle"
+    },
+    {
+      "source_id": "doc_pr_steward_pr_labels_and_progress_comments",
+      "source_label": "PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "活动标签与进度评论挂载到 Steward 代理节点"
+    },
+    {
+      "source_id": "doc_pr_steward_comment_instruction",
+      "source_label": "Per-PR @claude comment instruction steers PR Steward work on one pull request",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "评论指令挂载到 Steward 代理节点"
+    },
+    {
+      "source_id": "doc_pr_steward_personal_settings_scope_options",
+      "source_label": "PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_steward_repository_start_option_modes",
+      "target_label": "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off",
+      "channel_or_note": "个人设置选项与仓库启动模式节点对齐"
+    },
+    {
+      "source_id": "doc_pr_steward_instruction_precedence",
+      "source_label": "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "doc_pr_steward_repo_skill_instructions",
+      "target_label": "PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior",
+      "channel_or_note": "指令优先级指向仓库 SKILL.md 指令节点"
+    },
+    {
+      "source_id": "doc_pr_steward_instruction_precedence",
+      "source_label": "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_pr_steward_agent",
+      "target_label": "PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）",
+      "channel_or_note": "指令优先级层级挂载到 Steward 代理节点"
     }
   ],
   "derived_relations": [
@@ -321029,17 +321188,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6081,
-    "relations": 12443,
+    "instances": 6085,
+    "relations": 12448,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 12041,
+    "warnings": 12050,
     "duplicate_relations": 0,
     "derived_relations": 646,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 12041
+  "reasoner_warning_count": 12050
 }

@@ -30535,6 +30535,26 @@
     rdfs:comment "官方环境变量文档：置 1 在 Amazon Bedrock vnd.amazon.eventstream 响应上启用字节级流式空闲看门狗，并启用首字节空闲超时；未设置时非直连 Anthropic API 的提供商默认启用。边界：流式超时保护，不改变模型或重试次数。" ;
     :licenseStatus "configuration-documentation" .
 
+:doc_pr_steward_pr_labels_and_progress_comments a :CodingAgent ;
+    rdfs:label "PR Steward PR labels and progress comments: watching label, working label, start comment and progress commits" ;
+    rdfs:comment "官方 PR Steward pull-request 文档：Steward 在被 watch 的 PR 上添加 claude-pr-steward-watching 标签（watch 期间）与 claude-pr-steward-is-working 标签（工作期间）；首次启动时发布 Claude PR Steward 评论，每项工作前后发布进度评论；推送修复后由 Claude <noreply@anthropic.com> 提交，并在进度评论中注明可回退的提交。边界：活动标签与评论不等于获批合并。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_pr_steward_comment_instruction a :Capability ;
+    rdfs:label "Per-PR @claude comment instruction steers PR Steward work on one pull request" ;
+    rdfs:comment "官方 PR Steward pull-request 文档：在本人打开的 PR 上以 @claude 开头的评论可给出单次指令（例如只修复 lint 失败、仍在处理测试）；该指令只针对这一条 PR，与个人设置页选项、仓库 SKILL.md 指令分属不同作用域。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_pr_steward_personal_settings_scope_options a :Capability ;
+    rdfs:label "PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests" ;
+    rdfs:comment "官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_pr_steward_instruction_precedence a :Skill ;
+    rdfs:label "PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions" ;
+    rdfs:comment "官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -67863,3 +67883,18 @@
 
 :env_byte_watchdog_bedrock :depends_on :env_enable_byte_watchdog ;
     :relationNote "Bedrock eventstream byte-level streaming watchdog toggle" .
+
+:doc_pr_steward_pr_labels_and_progress_comments :integrates_with :doc_pr_steward_agent ;
+    :relationNote "活动标签与进度评论挂载到 Steward 代理节点" .
+
+:doc_pr_steward_comment_instruction :integrates_with :doc_pr_steward_agent ;
+    :relationNote "评论指令挂载到 Steward 代理节点" .
+
+:doc_pr_steward_personal_settings_scope_options :integrates_with :doc_steward_repository_start_option_modes ;
+    :relationNote "个人设置选项与仓库启动模式节点对齐" .
+
+:doc_pr_steward_instruction_precedence :delegates_to :doc_pr_steward_repo_skill_instructions ;
+    :relationNote "指令优先级指向仓库 SKILL.md 指令节点" .
+
+:doc_pr_steward_instruction_precedence :integrates_with :doc_pr_steward_agent ;
+    :relationNote "指令优先级层级挂载到 Steward 代理节点" .
