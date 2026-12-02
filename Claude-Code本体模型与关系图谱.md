@@ -18992,6 +18992,16 @@
 | class:Tool | 归类为 | Gemini CLI replace (Edit) file-text tool |  |
 | Gemini CLI replace (Edit) file-text tool | 集成 | Gemini CLI local core service (packages/core) | 工具由本地核心服务 packages/core 管理与执行。 |
 | Gemini CLI | 捆绑 | Gemini CLI replace (Edit) file-text tool | CLI 内置文件系统工具。 |
+| Qwen3.7-Text-Embedding Hosted Text Vector Model (Model Studio, qwen3.7-text-embedding) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen3.7-Text-Embedding-Flash Hosted Fast Text Vector Model (Model Studio, qwen3.7-text-embedding-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen3-VL-Embedding Hosted Multimodal Vector Model (Model Studio, qwen3-vl-embedding) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen3.7-Text-Rerank Hosted Text Reranking Model (Model Studio, qwen3.7-text-rerank) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen-Audio-3.1-Captioner Hosted Audio Tagging Model (Model Studio, qwen-audio-3.1-captioner) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen-MT-Plus Hosted Translation Model (Model Studio, qwen-mt-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen-MT-Flash Hosted Translation Model (Model Studio, qwen-mt-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
