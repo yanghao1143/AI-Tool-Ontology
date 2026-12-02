@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6145** 个实例、**12612** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6147** 个实例、**12618** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2969,6 +2969,8 @@
 | doc_scheduled_task_minimum_interval_scheduler_boundary | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
 | doc_self_hosted_post_session_uncommitted_work_retention | post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。 |
 | doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | official-public-documentation-entry | 官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。 |
+| env_is_demo | IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | configuration-documentation | 官方 env-vars 文档：IS_DEMO 设为任意非空值（如 1）即启用演示模式，从头部与 /status 输出中隐藏邮箱和组织名并跳过 onboarding；与多数开关变量不同，设为 0 或 false 仍启用演示模式，需取消设置该变量才能关闭；适用于会话录屏或直播场景。只记录公开行为边界，不收录内部演示标记实现。 |
+| env_task_max_output_length_removed | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | configuration-documentation | 官方 env-vars 文档：TASK_MAX_OUTPUT_LENGTH 随 TaskOutput 工具一并在 v2.1.277 移除，现为 no-op；此前用于限制 TaskOutput 保留的后台任务输出最大字符数；后台任务输出改由 Read 读取输出文件。只记录已移除变量的历史边界，不建模旧工具内部缓冲。 |
 
 ## 安全与许可边界
 
@@ -18260,6 +18262,12 @@
 | beta 升级：direct_prompt 迁移至 prompt 字段 | 集成 | anthropics/claude-code-action |  |
 | Action 凭证保护最佳实践：禁止提交 API 密钥 | 集成 | anthropics/claude-code-action |  |
 | Action 项目标准：仓库根 CLAUDE.md 规范 | 集成 | anthropics/claude-code-action |  |
+| 能力项 | 归类为 | IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） |  |
+| IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | 集成 | 环境变量与设置键配对覆盖 |  |
+| IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | 集成 | VS Code Status 状态对话框（/status） |  |
+| IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding） | 集成 | ShareOnboardingGuide 入职指南分享工具 |  |
+| 能力项 | 归类为 | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） |  |
+| TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | 集成 | TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件 |  |
 
 ## 边界规则
 
