@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6024** 个实例、**12354** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6056** 个实例、**12418** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2935,6 +2935,7 @@
 | entry_2_1_334_improved_mcp_results_pictures_first | MCP 结果中一两张图片优先显示在长文本之前 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观 MCP 结果中，一两张图片现在优先显示，而不是排在长文本之后。 |
 | entry_2_1_334_improved_background_work_show_output_link_monitor | 后台工作 Show output 链接打开实时输出并可 Stop，行内命名命令，监控事件显示捕获行 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观后台工作提供 Show output 链接打开实时输出与 Stop；行内命名命令，监控事件显示所捕获的行。 |
 | entry_2_1_334_improved_scheduled_task_status_last_run_failed | 定时任务列表可显示上次运行失败、未运行或等待输入，历史可说明失败原因 | official-public-changelog-entry | 2.1.334 changelog Improved：定时任务状态中，列表可说明云端任务上次运行失败、未运行或等待输入；History 可说明某次运行失败原因。 |
+| entry_2_1_334_fix_task_list_checkbox_heading_quote_block | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 | official-public-changelog-entry | 2.1.334 changelog 修复：Markdown 任务复选框在前置块元素后的渲染修正；记录列表渲染边界。 |
 
 ## 安全与许可边界
 
@@ -4060,6 +4061,9 @@
 | entry_2_1_334_changed_posttooluse_rewrite_error_shape | 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | official-public-changelog-entry | 2.1.334 changelog [Changed]：托管 PostToolUse Hook 调整为——当工具无法使用改写（rewrite）时，Claude 收到说明该情况的错误；同时返回工具自身的输出形状以保留改写结构。属 Hook 工具结果改写失败时的错误与输出边界；不记录内部 Hook 实现、未公开算法或绕过审批流程。 |
 | entry_2_1_334_fix_cwdchanged_watchpaths_hook_order | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | official-public-changelog-entry | 2.1.334 changelog：修复 HTTP Hook 的 watchPaths 被忽略；较早 cd 的慢 Hook 不再覆盖较晚 Hook 的路径集合。 |
 | fix_cloud_worker_skips_sessionend_when_archived | 云会话归档后 worker 跳过 SessionEnd 钩子 | official-public-changelog-entry | 2.1.334：云会话被归档后，其 worker 在退出时跳过 SessionEnd 钩子；属归档会话生命周期边界，不改变普通会话的 SessionEnd 触发语义。 |
+| entry_2_1_334_fix_hooks_matcher_event_without_hooks | /hooks：对插件钩子不接受 matcher 的事件，不再显示为空钩子列表 | official-public-changelog-entry | 2.1.334 changelog 修复：钩子命令视图按事件与 matcher 适配性展示；记录钩子注册边界。 |
+| entry_2_1_334_fix_cloud_session_worker_skips_sessionend_archived | 云会话：归档会话的工作进程不再跳过 SessionEnd 钩子事件 | official-public-changelog-entry | 2.1.334 changelog 修复：云端会话归档路径下 SessionEnd 钩子照常触发；记录钩子生命周期边界。 |
+| entry_2_1_334_fix_teammates_taskcompleted_hook_old_subject_description | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | official-public-changelog-entry | 2.1.334 changelog 修复：任务完成事件负载使用最新任务字段；记录钩子事件负载边界。 |
 
 ## MemoryFile
 
@@ -4129,6 +4133,7 @@
 | doc_desktop_scheduled_task_prompt_file | 桌面定时任务本地提示文件 scheduled-tasks/<task-name>/SKILL.md | official-public-docs-derived | 本地任务提示存放在 ~/.claude/scheduled-tasks/<task-name>/ 目录（设置 CLAUDE_CONFIG_DIR 时位于其下）；SKILL.md 使用 YAML frontmatter 记录 name 与 description，正文为任务提示，改动在下一次运行生效。调度计划、文件夹与启用状态不在该文件内保存。 |
 | mem_antigravity_skills_discovery | Antigravity Agent Skills 目录发现作用域（工作区 / 全局 / 插件，~/.agents/skills 优先规则） | official-documentation-memory | Antigravity App、CLI 与 IDE 从三组位置发现 Agent Skills：工作区 <workspace-root>/.agents/skills/<skill-folder>/（项目专属，随版本控制共享，并向上读取父目录直至仓库根的 .agents/skills）；全局 ~/.gemini/config/skills/<skill-folder>/（跨所有工作区）；插件目录 ~/.gemini/config/plugins/<plugin-folder>/skills/。CLI 另加载 ~/.gemini/antigravity-cli/skills/ 与 ~/.gemini/skills/（App 不读取）。v1.5.16 起发现用户全局技能目录 ~/.agents/skills；同名技能与 ~/.gemini 下技能冲突时 ~/.gemini 优先。技能为含必需 SKILL.md 的目录包（指令、最佳实践、可选脚本与资源），CLI 会把技能自动转换为 TUI 斜杠命令。 |
 | entry_2_1_334_review_md_folder_level_lookup | /code-review 文件夹级 REVIEW.md：变更上级目录中的 REVIEW.md 也被本地评审遵循 | official-public-changelog-entry | 2.1.334 changelog：新增文件夹级 REVIEW.md 支持；本地代码评审会遵循提交变更所在目录之上各级文件夹中的 REVIEW.md。属文件查找范围规则；评审分支来源、受保护文件与既有 REVIEW.md 包含排除边界仍按既有节点约束。 |
+| entry_2_1_334_fix_memory_config_dir_claude_md_naming | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | official-public-changelog-entry | 2.1.334 changelog 修复：自定义配置目录下记忆文件名命名跟随配置目录；记录记忆文件路径解析边界。 |
 
 ## PermissionMode
 
@@ -4378,6 +4383,9 @@
 | entry_2_1_334_fix_user_config_key_option_default | 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 | official-public-changelog-entry | 2.1.334 changelog：修复插件技能和代理中 ${user_config.KEY} 未使用选项声明默认值的问题；记录插件配置变量默认值边界。 |
 | fix_plugin_install_disk_space_refused | 插件安装超磁盘上限拒绝并报错 | official-public-changelog-entry | 2.1.334：部分插件安装占用远超所需磁盘空间；超过上限后插件安装被拒绝并报错，避免无界磁盘占用。 |
 | entry_2_1_334_fix_plugin_folder_marketplace_npm_bun_message | 市场仓库文件夹形式的插件更新时，明确提示 npm/bun 依赖包无法安装 | official-public-changelog-entry | 2.1.334 changelog Fixed：插件作为市场仓库的文件夹存在时，claude plugin update 现在会提示其 npm 或 bun 依赖包无法安装。 |
+| entry_2_1_334_fix_plugin_details_agents_named_by_file | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | official-public-changelog-entry | 2.1.334 changelog 修复：插件详情视图补齐 plugin.json 以文件方式声明的代理列表；记录插件清单暴露边界。 |
+| entry_2_1_334_fix_plugin_namesake_duplicate_load_marker | /plugin list：另一市场的同名插件失败不再把可用插件误标 couldn't load；已禁用收藏项不再被误列 | official-public-changelog-entry | 2.1.334 changelog 修复：插件市场同名条目冲突时加载状态标记修正；记录插件清单展示边界。 |
+| entry_2_1_334_fix_plugin_install_disk_space_limit_refusal | 插件安装：超过磁盘空间上限的插件安装被拒绝并报错，不再占用远超所需的磁盘空间 | official-public-changelog-entry | 2.1.334 changelog 修复：插件安装磁盘用量上限与拒绝提示；记录插件安装资源边界。 |
 
 ## Session
 
@@ -4797,6 +4805,13 @@
 | fix_cloud_session_changes_pane_names_repository | 多仓库云会话 Changes 面板标注仓库并可切换 | official-public-changelog-entry | 2.1.334：含多个仓库的云会话，Changes 面板此前不区分仓库；改进后面板标注仓库并可切换，diff 评论通常指明所属仓库。 |
 | fix_cloud_session_file_links_start_stopped_session | 未运行云会话的文件链接可先启动会话再打开文件 | official-public-changelog-entry | 2.1.334：未处于运行状态的云会话中，聊天内文件链接与 Changes 面板的 Open file 此前不能打开文件；改进后可先启动会话再打开文件。 |
 | entry_2_1_334_changed_cloud_scheduled_task_default_claude_code_task | 无仓库的云端定时任务默认成为 Claude Code 任务，而非 Chat 任务 | official-public-changelog-entry | 2.1.334 changelog Changed：在 claude.ai/code 上手动创建、不带仓库的云端定时任务，多数现在是在此打开的 Claude Code 任务，而不是 Chat 任务。 |
+| entry_2_1_334_fix_stats_dst_midnight_today_missing | /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 | official-public-changelog-entry | 2.1.334 changelog 修复：统计视图日期边界与时区显示修正；记录会话统计聚合边界。 |
+| entry_2_1_334_fix_remote_env_save_failure_reported_success | /remote-env：设置保存失败时不再报告成功 | official-public-changelog-entry | 2.1.334 changelog 修复：远程环境设置写回状态如实反馈；记录远程环境配置边界。 |
+| entry_2_1_334_fix_deeply_nested_json_transcript_freeze | 转录本：打开含深度嵌套 JSON 工具输出的会话记录时不再冻结 | official-public-changelog-entry | 2.1.334 changelog 修复：会话转录本大型嵌套对象转写与打开稳定性修正；记录 transcript 数据边界。 |
+| entry_2_1_334_fix_teleport_autofixpr_cloud_agent_login_refresh_loop | /teleport、/autofix-pr 与云代理：登录刷新后不再立刻要求重新登录 | official-public-changelog-entry | 2.1.334 changelog 修复：命令跳转与云端代理会话认证状态刷新衔接修正；记录认证会话边界，不收录令牌机制。 |
+| entry_2_1_334_fix_attachment_lost_midturn_container_move | 附件：云会话回合中途迁移到新容器时，消息所附非图片文件不再丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：云端会话容器迁移路径下附件保持边界；记录会话附件生命周期，不收录容器内部存储。 |
+| entry_2_1_334_fix_resume_group_collapse_reopen_wrong_session | /resume：折叠并重开会话分组后，不再重命名或预览错误会话 | official-public-changelog-entry | 2.1.334 changelog 修复：会话分组折叠/展开状态下恢复目标选择修正；记录会话恢复视图边界。 |
+| entry_2_1_334_fix_background_session_status_undone_clear_cd | 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 | official-public-changelog-entry | 2.1.334 changelog 修复：后台会话状态与命令清理/目录切换的并发顺序边界修正；记录后台会话状态边界。 |
 
 ## Skill
 
@@ -5160,6 +5175,11 @@
 | entry_2_1_334_improved_lists_older_models_more_models_fold | 旧模型折叠到 More models 之下；未连接的 claude.ai 连接器折到一行 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观列表中，旧模型折叠在 “More models” 之下；从未连接的 claude.ai 连接器折到一行，矮宽面板与问题显示更多行。 |
 | entry_2_1_334_improved_mode_menu_permission_mode_descriptions | 模式菜单补充 Manual、Edit automatically 与 Auto 的描述 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观模式菜单给出 Manual、Edit automatically、Auto 的描述说明。 |
 | entry_2_1_334_improved_allowed_domains_box_grow | 云环境设置允许域名框自动增高显示更多列表，而非几行后滚动 | official-public-changelog-entry | 2.1.334 changelog Improved：云环境设置中的 Allowed domains 框增高以显示更多列表内容，不再几行后滚动。 |
+| entry_2_1_334_fix_vim_placeholder_content_drop | Vim 模式：p/x/s/r/~ 与文本对象、Visual 模式编辑不再破坏图片或粘贴文本占位符而丢失内容 | official-public-changelog-entry | 2.1.334 changelog 修复：Vim 键位与可视化编辑不再拆分图片/粘贴文本占位符；占位符承载内容保留边界，不收录内部缓冲结构。 |
+| entry_2_1_334_fix_vim_keys_behavior_mismatch | Vim 模式：b/db/dF/ci"/; 等键位行为对齐 Vim 标准（跳过空行、跨行连接、转义引号处理等） | official-public-changelog-entry | 2.1.334 changelog 修复：Vim 导航与修改键位行为修正为与 Vim 惯例一致；仅记录官方键位行为差异，不推断键映射实现。 |
+| entry_2_1_334_fix_full_width_space_wrap_cursor_offset | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | official-public-changelog-entry | 2.1.334 changelog 修复：全角空格起始的折行提示光标定位偏差；记录终端渲染边界，不收录内部宽度测量算法。 |
+| entry_2_1_334_fix_menu_stray_icons_agent_file_mcp_prefix | / 菜单：agent-*、file-*、mcp-resource-*、mcp-template-* 命名命令不再出现杂散图标与错位行 | official-public-changelog-entry | 2.1.334 changelog 修复：命令菜单图标与行布局按命令前缀归类显示；记录菜单展示边界。 |
+| entry_2_1_334_fix_macos_devtools_dialog_mod_git | macOS：未安装开发者工具的 Mac 上 Mod 运行 git 时不再弹出开发者工具安装对话框 | official-public-changelog-entry | 2.1.334 changelog 修复：Mod 触发 git 的系统工具弹窗边界修正；仅记录平台行为表现。 |
 
 ## Tool
 
@@ -5528,6 +5548,17 @@
 | entry_2_1_334_fix_notebook_output_image_format_mismatch | Read 不再发送字节与保存类型不符的笔记本输出图片格式 | official-public-changelog-entry | 2.1.334 changelog：笔记本输出图片字节与保存类型不一致时不再按错误格式发送；记录 Notebook 读取输出边界。 |
 | entry_2_1_334_fix_webfetch_capital_content_type_host | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | official-public-changelog-entry | 2.1.334 changelog：Content-Type 大小写不影响页面转换；主机有多个地址且无法连接时不再报“无输出命令失败”。 |
 | entry_2_1_334_fix_edit_curly_quote_escape | Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | official-public-changelog-entry | 2.1.334 changelog：修复 Edit 在被替换文本以 \u2019 风格转义给出时，把 Unicode 弯引号写进代码的问题。记录定向编辑工具的字符处理边界；不收录编辑器内部字符串解析或补丁算法。 |
+| entry_2_1_334_fix_mcp_zero_retry_cpu_memory | MCP：服务器请求零重试延迟并反复关闭事件流时，不再导致 CPU 升高与每次连接后内存持续增长 | official-public-changelog-entry | 2.1.334 changelog 修复：MCP 外部工具服务器以零重试延迟持续关闭事件流时，避免客户端高 CPU 占用与连接内内存增长；记录接入行为边界，不推断内部连接池或重连算法。 |
+| entry_2_1_334_fix_mcp_form_date_accept_validation | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | official-public-changelog-entry | 2.1.334 changelog 修复：MCP 工具表单日期字段校验与提交按钮状态修正；记录表单交互边界，不推断校验库实现。 |
+| entry_2_1_334_fix_grep_description_include_param_nonexistent | Grep 工具：描述中不再出现不存在的 include 参数 | official-public-changelog-entry | 2.1.334 changelog 修复：Grep 工具描述参数名与实际参数对齐；仅修正公开描述，不推断工具内部参数解析。 |
+| entry_2_1_334_fix_lsp_non_ascii_ignored_windows_drive_colon | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | official-public-changelog-entry | 2.1.334 changelog 修复：LSP 文件过滤与 Windows 路径编码边界修正；记录路径展示规则，不收录语言服务器内部协议细节。 |
+| entry_2_1_334_fix_command_output_color_loss | 命令输出：部分 256 色/真彩色及下划线颜色不再丢失；冒号写法颜色在最后一行不再失效 | official-public-changelog-entry | 2.1.334 changelog 修复：Shell 命令输出 ANSI 颜色与样式转写保留边界修正。 |
+| entry_2_1_334_fix_path_suggestions_stale_older_text | 路径建议：提示输入与 /add-dir 对话框不再基于更早的文本给出建议结果 | official-public-changelog-entry | 2.1.334 changelog 修复：路径补全建议跟随当前输入文本刷新；记录自动补全交互边界。 |
+| entry_2_1_334_fix_bash_prefix_variable_no_match_false_fail | Bash：命令前设置变量（如 LC_ALL=C grep）无匹配时不再误报失败（后台命令除外） | official-public-changelog-entry | 2.1.334 changelog 修复：带前置环境变量赋值的 Shell 命令退出状态判定修正；记录命令执行边界。 |
+| entry_2_1_334_fix_lsp_uppercase_extension_server | LSP：插件重载期间不再误报文件无服务器；大写扩展名（如大写后缀）注册的语言服务器可正确匹配 | official-public-changelog-entry | 2.1.334 changelog 修复：LSP 服务器按扩展名匹配与重载时机修正；记录语言服务器发现边界。 |
+| entry_2_1_334_fix_notebook_edit_markdown_cell_reported_code | NotebookEdit：Markdown 单元格不再向钩子与 SDK 宿主报告为代码单元格 | official-public-changelog-entry | 2.1.334 changelog 修复：笔记本单元格类型传递修正；记录单元格编辑工具与宿主事件边界。 |
+| entry_2_1_334_fix_read_notebook_output_image_format | Read：笔记本输出图片字节与保存类型不符时，不再以错误格式发送 | official-public-changelog-entry | 2.1.334 changelog 修复：Read 工具读取笔记本输出图片的格式推断修正；记录工具输出边界。 |
+| entry_2_1_334_fix_ide_malformed_diagnostics_lost_turn | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：IDE 诊断消息容错解析修正；记录 IDE 扩展接入边界。 |
 
 ## 关系清单
 
@@ -17887,6 +17918,70 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| Tool | 归类为 | MCP：服务器请求零重试延迟并反复关闭事件流时，不再导致 CPU 升高与每次连接后内存持续增长 |  |
+| MCP：服务器请求零重试延迟并反复关闭事件流时，不再导致 CPU 升高与每次连接后内存持续增长 | 集成 | MCP 外部工具与上下文接入 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Surface | 归类为 | Vim 模式：p/x/s/r/~ 与文本对象、Visual 模式编辑不再破坏图片或粘贴文本占位符而丢失内容 |  |
+| Vim 模式：p/x/s/r/~ 与文本对象、Visual 模式编辑不再破坏图片或粘贴文本占位符而丢失内容 | 集成 | editorMode 输入键绑定模式 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Surface | 归类为 | Vim 模式：b/db/dF/ci"/; 等键位行为对齐 Vim 标准（跳过空行、跨行连接、转义引号处理等） |  |
+| Vim 模式：b/db/dF/ci"/; 等键位行为对齐 Vim 标准（跳过空行、跨行连接、转义引号处理等） | 集成 | editorMode 输入键绑定模式 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Surface | 归类为 | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 |  |
+| 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | 集成 | editorMode 输入键绑定模式 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 |  |
+| MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | 集成 | MCP 外部工具与上下文接入 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Plugin | 归类为 | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 |  |
+| 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| MemoryFile | 归类为 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md |  |
+| 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Capability | 归类为 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 |  |
+| 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | Grep 工具：描述中不再出现不存在的 include 参数 |  |
+| Grep 工具：描述中不再出现不存在的 include 参数 | 集成 | Grep 文件内容搜索工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 |  |
+| LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | 集成 | LSP 语言服务器工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 |  |
+| /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 | 集成 | 恢复仍在运行的后台会话边界 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | 命令输出：部分 256 色/真彩色及下划线颜色不再丢失；冒号写法颜色在最后一行不再失效 |  |
+| 命令输出：部分 256 色/真彩色及下划线颜色不再丢失；冒号写法颜色在最后一行不再失效 | 集成 | Bash Shell 命令执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Plugin | 归类为 | /plugin list：另一市场的同名插件失败不再把可用插件误标 couldn't load；已禁用收藏项不再被误列 |  |
+| /plugin list：另一市场的同名插件失败不再把可用插件误标 couldn't load；已禁用收藏项不再被误列 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| HookEvent | 归类为 | /hooks：对插件钩子不接受 matcher 的事件，不再显示为空钩子列表 |  |
+| /hooks：对插件钩子不接受 matcher 的事件，不再显示为空钩子列表 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Surface | 归类为 | / 菜单：agent-*、file-*、mcp-resource-*、mcp-template-* 命名命令不再出现杂散图标与错位行 |  |
+| / 菜单：agent-*、file-*、mcp-resource-*、mcp-template-* 命名命令不再出现杂散图标与错位行 | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | /remote-env：设置保存失败时不再报告成功 |  |
+| /remote-env：设置保存失败时不再报告成功 | 集成 | Background session 后台会话 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | 路径建议：提示输入与 /add-dir 对话框不再基于更早的文本给出建议结果 |  |
+| 路径建议：提示输入与 /add-dir 对话框不再基于更早的文本给出建议结果 | 集成 | Bash Shell 命令执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | Bash：命令前设置变量（如 LC_ALL=C grep）无匹配时不再误报失败（后台命令除外） |  |
+| Bash：命令前设置变量（如 LC_ALL=C grep）无匹配时不再误报失败（后台命令除外） | 集成 | Bash Shell 命令执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | LSP：插件重载期间不再误报文件无服务器；大写扩展名（如大写后缀）注册的语言服务器可正确匹配 |  |
+| LSP：插件重载期间不再误报文件无服务器；大写扩展名（如大写后缀）注册的语言服务器可正确匹配 | 集成 | LSP 语言服务器工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | 转录本：打开含深度嵌套 JSON 工具输出的会话记录时不再冻结 |  |
+| 转录本：打开含深度嵌套 JSON 工具输出的会话记录时不再冻结 | 集成 | 恢复仍在运行的后台会话边界 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | /teleport、/autofix-pr 与云代理：登录刷新后不再立刻要求重新登录 |  |
+| /teleport、/autofix-pr 与云代理：登录刷新后不再立刻要求重新登录 | 集成 | Background session 后台会话 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| HookEvent | 归类为 | 云会话：归档会话的工作进程不再跳过 SessionEnd 钩子事件 |  |
+| 云会话：归档会话的工作进程不再跳过 SessionEnd 钩子事件 | 集成 | TaskCompleted 任务完成事件 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | 附件：云会话回合中途迁移到新容器时，消息所附非图片文件不再丢失 |  |
+| 附件：云会话回合中途迁移到新容器时，消息所附非图片文件不再丢失 | 集成 | Background session 后台会话 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Plugin | 归类为 | 插件安装：超过磁盘空间上限的插件安装被拒绝并报错，不再占用远超所需的磁盘空间 |  |
+| 插件安装：超过磁盘空间上限的插件安装被拒绝并报错，不再占用远超所需的磁盘空间 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Surface | 归类为 | macOS：未安装开发者工具的 Mac 上 Mod 运行 git 时不再弹出开发者工具安装对话框 |  |
+| macOS：未安装开发者工具的 Mac 上 Mod 运行 git 时不再弹出开发者工具安装对话框 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | NotebookEdit：Markdown 单元格不再向钩子与 SDK 宿主报告为代码单元格 |  |
+| NotebookEdit：Markdown 单元格不再向钩子与 SDK 宿主报告为代码单元格 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | Read：笔记本输出图片字节与保存类型不符时，不再以错误格式发送 |  |
+| Read：笔记本输出图片字节与保存类型不符时，不再以错误格式发送 | 集成 | Read 文件读取工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | /resume：折叠并重开会话分组后，不再重命名或预览错误会话 |  |
+| /resume：折叠并重开会话分组后，不再重命名或预览错误会话 | 集成 | 恢复仍在运行的后台会话边界 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Session | 归类为 | 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 |  |
+| 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 | 集成 | Background session 后台会话 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| HookEvent | 归类为 | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 |  |
+| 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | 集成 | TaskCompleted 任务完成事件 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| PermissionBoundary | 归类为 | 权限：Cd(...) deny 规则不再误报 matches no known tool 警告 |  |
+| 权限：Cd(...) deny 规则不再误报 matches no known tool 警告 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| Tool | 归类为 | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 |  |
+| IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 
 ## 边界规则
 
