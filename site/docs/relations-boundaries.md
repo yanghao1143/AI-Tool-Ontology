@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6219** 个实例、**12819** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6222** 个实例、**12822** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -345,6 +345,7 @@
 | env_sdk_organization_uuid | `CLAUDE_CODE_ORGANIZATION_UUID`：SDK 调用方同步提供组织 UUID | official-public-changelog-entry | 2.1.333 changelog：与账号 UUID、用户邮箱同组，供 SDK 调用方同步提供组织 UUID，消除早期遥测事件缺账号元数据的竞态。条目只记录公开提供方式，不记录组织标识取值。 |
 | entry_2_1_334_fix_agent_sdk_libc_mismatch_cwd_nonexist | cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK 在工作目录不存在时报错归咎为 libc 不匹配的问题；记录 SDK 启动目录错误诊断边界。 |
 | entry_2_1_334_fix_agent_team_teammate_lead_approval | Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | official-public-changelog-entry | 2.1.334 changelog Fixed：agent team 队友状态在同回合先前工具调用被先应答时，不再误显示等待 Lead 批准；只记录团队批准状态显示边界，不建模内部调度队列。 |
+| entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
 
 ## 模型 Client SDK
 
@@ -5321,6 +5322,7 @@
 | entry_2_1_334_fix_web_env_row_settings_button_screen_reader | 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：环境菜单中云环境一行上的设置按钮此前对屏幕阅读器隐藏；修复后可见。记录无障碍表面边界，不收录界面控件内部布局。 |
 | entry_2_1_334_fix_web_notifications_prompt_waits_typing | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
 | entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
+| entry_2_1_334_fix_menu_prefix_command_stray_icon_row | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
 
 ## Tool
 
@@ -5711,6 +5713,7 @@
 | tool_adk_vertex_agent_search | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
 | entry_2_1_334_fix_edit_notebookedit_utf16le_odd_byte_refusal | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | official-public-changelog-entry | 2.1.334 changelog（#105747）：Edit 此前会静默丢弃奇数字节计数 UTF-16LE 文件的最后一个字节；修复后 Edit 与 NotebookEdit 直接拒绝此类文件。记录工具侧编码守卫边界，不收录编码转换内部实现。 |
 | entry_2_1_334_fix_linked_tasks_deleted_revival | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
+| entry_2_1_334_fix_grep_description_unknown_include_param | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
 
 ## 关系清单
 
@@ -18535,6 +18538,9 @@
 | class:Session | 归类为 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official docs: https://code.claude.com/docs/en/desktop |
 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | 桌面应用 | official docs: https://code.claude.com/docs/en/desktop |
 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | official docs: https://code.claude.com/docs/en/desktop |
+| Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | 集成 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | 集成 | Claude Agent SDK (TypeScript) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 

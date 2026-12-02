@@ -6262,6 +6262,9 @@
 | entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 协议规范 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
 | model_tongyi_embedding_vision_plus_hosted | 模型服务 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 底座的视觉多模态表征模型 tongyi-embedding-vision-plus；兼容 Text / Image / Video 三种模态输入，面向以图搜图、以文搜图、以文搜视频、以视频搜视频等检索场景；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优。仅建模百炼托管商业 API 服务，不等同开源权重或开源许可证。 |
 | doc_desktop_saved_environment_selector | 会话 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official-public-docs-derived | Desktop environment selector entry saved for later sessions: records where Claude runs (Local, SSH, Cloud). Local and SSH saved environments also retain the folders Claude works in; per the current layout they appear alongside other saved local/SSH environments. Cloud tab uses Add environment; Local/SSH tabs fill the connection and remote folder form. Public documentation covers the entry and its scope; internal VM/container and orchestration implementation are not recorded. |
+| entry_2_1_334_fix_grep_description_unknown_include_param | 工具 | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
+| entry_2_1_334_fix_menu_prefix_command_stray_icon_row | 交互形态 | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
+| entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | 代理 SDK | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19086,6 +19089,9 @@
 | class:Session | 归类为 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official docs: https://code.claude.com/docs/en/desktop |
 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | 桌面应用 | official docs: https://code.claude.com/docs/en/desktop |
 | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | 集成 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | official docs: https://code.claude.com/docs/en/desktop |
+| Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | 集成 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | 集成 | Claude Agent SDK (TypeScript) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
