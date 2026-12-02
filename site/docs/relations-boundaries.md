@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6106** 个实例、**12494** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6115** 个实例、**12541** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3630,6 +3630,15 @@
 | model_qwen_max_hosted | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-max 千问 2.5 系列千亿级超大规模语言模型，支持中英文等多语言输入并滚动更新；固定版本使用历史快照。功能等同于快照 qwen-max-2025-01-25。输入输出均为文本；上下文长度 32,768 Token（最大输入 30,720、最大输出 8,192）。国内区域支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理；国际区域 Function Calling 与联网搜索不支持。属商业托管 API 服务。 |
 | model_qwen3_omni_flash_hosted | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-omni-flash 全模态模型，基于 Thinker–Talker MoE 架构，支持文本、图像、音频、视频理解与语音生成；输入模态 Text / Image / Video / Audio，输出 Text / Audio，上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。国内区域支持 Function Calling，国际区域不支持；不支持结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
 | model_qwen3_next_open_weights | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | open-weight-model-verify-license-per-model-card | QwenLM 开放权重的 Qwen3-Next 超稀疏 MoE 模型系列：官方材料记录 80B 总参数、每步约 3B 激活，512 个专家（10 路由 + 1 共享）；开放权重经 Hugging Face 与 ModelScope 分发。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。与百炼托管 API 服务分开建模。 |
+| model_qwen35_397b_a17b_hosted | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 397B-A17B 原生视觉语言模型（调用 ID qwen3.5-397b-a17b）：混合架构融合线性注意力与稀疏 MoE；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen35_122b_a10b_hosted | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 122B-A10B 原生视觉语言模型（调用 ID qwen3.5-122b-a10b）：综合表现仅次于 397B-A17B，文本能力优于 Qwen3-235B-2507，视觉能力优于 Qwen3-VL-235B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen35_27b_hosted | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.5-27b）：融合线性注意力，响应速度快，综合能力接近 122B-A10B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存与批量推理不支持，部分区域支持模型调优。本条只建模云端托管商业服务。 |
+| model_qwen35_35b_a3b_hosted | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.5 系列 35B-A3B 原生视觉语言 MoE 模型（调用 ID qwen3.5-35b-a3b）：混合架构融合线性注意力与稀疏 MoE，综合表现接近 27B；输入文本/图像/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持思考模式、Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen36_27b_hosted | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.6-27b）：相较 3.5-27B 重点提升 Agentic coding、STEM 与推理能力，视觉侧增强空间智能、物体定位检测、视频理解、文档 OCR 与视觉 Agent；输入图像/文本/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持 Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen36_35b_a3b_hosted | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.6 系列 35B-A3B 原生视觉语言 MoE 模型（调用 ID qwen3.6-35b-a3b）：相较 3.5-35B-A3B 提升 agentic coding、数学与代码推理、空间智能、物体定位与目标检测；输入图像/文本/视频，输出文本；上下文 262,144 Token，最大输出 65,536。支持 Function Calling、结构化输出、联网搜索与前缀续写；上下文缓存、批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen_flash_hosted | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3 系列 Flash 模型（调用 ID qwen-flash）：思考与非思考模式在对话中可切换，复杂推理、指令遵循与文本理解能力增强；上下文 1,000,000 Token，最大输入 997,952、最大输出 32,768；按上下文长度阶梯计费。当前版本功能等同于快照 qwen-flash-2025-07-28。本条只建模云端托管商业服务。 |
+| model_qwen3_vl_plus_hosted | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3 系列视觉理解模型（调用 ID qwen3-vl-plus）：融合思考与非思考模式，视觉智能体能力对标 OS World 等公开测试集，在视觉 coding、空间感知、多模态思考与超长视频理解方向升级；输入文本/图像/视频，输出文本。部分区域支持 Function Calling；支持结构化输出、前缀续写与上下文缓存；联网搜索、模型调优不支持，批量推理可用性随区域不同。本条只建模云端托管商业服务。 |
+| model_qwen_vl_ocr_hosted | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen-VL-OCR 稳定版 OCR 模型（调用 ID qwen-vl-ocr，快照 qwen-vl-ocr-2025-11-20）：基于 Qwen3-VL 架构，支持文档解析、文字定位（高精识别）、信息抽取、表格解析、公式识别、通用与多语言文字识别及图像旋转矫正；max_tokens 默认 4096，调高至 4097–8192 需商务申请。早期快照 qwen-vl-ocr-2024-10-28 不推荐使用。本条只建模云端托管商业服务。 |
 
 ## 仓库/分发制品
 
@@ -18104,6 +18113,53 @@
 | 云会话环境变量值遇到未加引号的 #（如 COLOR=#fff）不再在保存时被静默截断 | 受边界约束 | 云端定时任务 Cloud Scheduled Tasks | official changelog 2.1.334; phase35 round488 |
 | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | official changelog 2.1.334; phase35 round488 |
 | 归档云会话的工作进程不再跳过 SessionEnd Hook | 集成 | SessionStart / Setup | official changelog 2.1.334; phase35 round488 |
+| TBox class ModelService | 归类为 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) |  |
+| Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-397B-A17B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-397b-a17b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) |  |
+| Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-122B-A10B Hosted Vision-Language Model (Model Studio / DashScope, qwen3.5-122b-a10b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) |  |
+| Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.5-27b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) |  |
+| Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.5-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.5-35b-a3b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) |  |
+| Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.6-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.6-27b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) |  |
+| Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3.6-35B-A3B Hosted MoE Vision-Language Model (Model Studio / DashScope, qwen3.6-35b-a3b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) |  |
+| Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen-Flash Hosted Qwen3-Series Hybrid-Thinking Model (Model Studio / DashScope, qwen-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen3-VL-Plus Hosted Vision Understanding Model (Model Studio / DashScope, qwen3-vl-plus) |  |
+| TBox class ModelService | 归类为 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
+| Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| Qwen-VL Multimodal Model Family | 集成 | Qwen-VL-OCR Hosted OCR Model (Model Studio / DashScope, qwen-vl-ocr) |  |
 
 ## 边界规则
 
