@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6015** 个实例、**12315** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6024** 个实例、**12354** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3586,6 +3586,15 @@
 | model_qwen35_ocr_hosted | Qwen3.5-OCR Hosted Document OCR Model (Model Studio, qwen3.5-ocr) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3.5-ocr OCR 模型，输入图片、输出文本；面向文档解析、文本定位与关键信息提取，并强化身份证、驾驶证等真实业务卡证抽取。官方能力表不支持 Function Calling、联网搜索、结构化输出、前缀续写、上下文缓存、批量推理与模型调优。上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。属商业托管 API 服务。 |
 | model_qwen3_livetranslate_flash_hosted | Qwen3-LiveTranslate-Flash Hosted Audio/Video File Translation Model (Model Studio, qwen3-livetranslate-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-livetranslate-flash 音视频文件翻译模型，支持 18 种语言互译；输入音频或视频，输出文本与 Base64 音频。经 OpenAI 兼容 Chat Completions 流式接口调用，translation_options 指定源语种与目标语种；模型为单轮翻译，不支持 system 角色全局设定。上下文长度 53,248 Token（最大输入 49,152、最大输出 4,096）；快照 qwen3-livetranslate-flash-2025-12-01 并入本叶子。属商业托管 API 服务。 |
 | entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | official-public-changelog-entry | 2.1.334 changelog：profile picker 过滤 [services …] 等非 profile 配置段落。 |
+| model_qwen_long_hosted | Qwen-Long Hosted Ultra-Long-Context Text Model (Model Studio, qwen-long) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-long 超长上下文语言模型，面向超长文档对话场景；输入输出均为文本，支持最长 10,000,000 Token 上下文（HTTP 直连请求支持 1M Token，超长内容建议经文件方式提交），可解析 TXT、DOCX、PDF、XLSX、EPUB、MOBI、MD、CSV 及 BMP、PNG、JPG/JPEG、GIF 与 PDF 扫描件。官方能力表不支持 Function Calling、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；结构化输出仅支持 JSON Object 模式。属商业托管 API 服务。 |
+| model_qwen_doc_turbo_hosted | Qwen-Doc-Turbo Hosted Document Processing Model (Model Studio, qwen-doc-turbo) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-doc-turbo 文档处理模型，面向文档信息抽取、打标分类、内容审核与摘要总结；输入输出均为文本。官方能力表不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优；上下文长度 262,144 Token（最大输入 253,952、最大输出 8,192），支持上下文缓存。属商业托管 API 服务。 |
+| model_qwen3_coder_flash_hosted | Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-coder-flash 代码生成模型，基于 Qwen3，继承 Qwen3-Coder-Plus 的 coding agent 能力，支持多轮工具交互，重点优化仓库级别理解能力并提升工具调用稳定性。功能等同于快照 qwen3-coder-flash-2025-07-28；输入输出均为文本，上下文长度 1,000,000 Token（最大输入 997,952、最大输出 65,536）。国内区域支持 Function Calling 与思考模式；国际 / 全球区域 Function Calling 不支持、支持前缀续写。属商业托管 API 服务。 |
+| model_qwen_plus_character_hosted | Qwen-Plus-Character Hosted Role-Play Model (Model Studio, qwen-plus-character) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-plus-character 千问角色扮演模型，动态更新版本，面向拟人化角色扮演，优化限定人设指令遵循、话题推进、倾听共情等能力，支持个性化角色深度还原。输入输出均为文本；官方能力表不支持 Function Calling，支持思考模式、结构化输出、联网搜索（区域差异）与上下文缓存。上下文长度按区域为 32,768 或 131,072 Token。属商业托管 API 服务。 |
+| model_qwen_plus_character_ja_hosted | Qwen-Plus-Character-JA Hosted Japanese Role-Play Model (Model Studio, qwen-plus-character-ja) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-plus-character-ja 日文场景角色扮演模型，面向日语拟人化角色扮演；在日语本地化知识理解与表达、角色拟人化、剧情演进与聪明度方面优化，具备人设指令遵循、话题推进、倾听共情能力。输入输出均为文本，上下文长度 8,192 Token（最大输入 8,192、最大输出 4,096）；官方能力表不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
+| model_qwen_flash_character_hosted | Qwen-Flash-Character Hosted Multilingual Role-Play Model (Model Studio, qwen-flash-character) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-flash-character 多语言角色扮演模型，动态更新版本，面向拟人化角色扮演，优化限定人设指令遵循、话题推进、倾听共情与个性化角色还原。输入输出均为文本；官方能力表不支持 Function Calling，支持思考模式、结构化输出、联网搜索（区域差异）与上下文缓存。上下文长度按区域为 8,192 或 32,768 Token；快照 qwen-flash-character-2026-02-26 并入本叶子。属商业托管 API 服务。 |
+| model_qwen_mt_uni_hosted | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-mt-uni 全模态翻译模型，通过统一格式识别、智能路由、内容抽取、跨模态翻译与原格式重构链路，对图片、文本、音频及各类文档实现一体化高保真翻译。输入与输出均覆盖 Text / Document / Image / Audio；单文件上限 100 MB、文档上限 200 页、音频时长 3 秒至 60 分钟。官方能力表不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
+| model_qwen_plus_hosted | Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-plus Qwen3 系列 Plus 模型，融合思考与非思考模式并可在对话中切换；推理能力显著超过 QwQ、通用能力显著超过 Qwen2.5-Plus。功能等同于快照 qwen-plus-2025-12-01。输入输出均为文本；国内区域支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理；国际 / 全球区域 Function Calling 与联网搜索不支持。属商业托管 API 服务。 |
+| model_qwen_max_hosted | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-max 千问 2.5 系列千亿级超大规模语言模型，支持中英文等多语言输入并滚动更新；固定版本使用历史快照。功能等同于快照 qwen-max-2025-01-25。输入输出均为文本；上下文长度 32,768 Token（最大输入 30,720、最大输出 8,192）。国内区域支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存与批量推理；国际区域 Function Calling 与联网搜索不支持。属商业托管 API 服务。 |
 
 ## 仓库/分发制品
 
@@ -17839,6 +17848,45 @@
 | 后台工作 Show output 链接打开实时输出并可 Stop，行内命名命令，监控事件显示捕获行 | 集成 | 子代理编排 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；后台/子代理工作锚点 |
 | 定时任务列表可显示上次运行失败、未运行或等待输入，历史可说明失败原因 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务状态锚点 |
 | 云环境设置允许域名框自动增高显示更多列表，而非几行后滚动 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；环境设置界面锚点 |
+| class:ModelService | 归类为 | Qwen-Long Hosted Ultra-Long-Context Text Model (Model Studio, qwen-long) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Long Hosted Ultra-Long-Context Text Model (Model Studio, qwen-long) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Long Hosted Ultra-Long-Context Text Model (Model Studio, qwen-long) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Long Hosted Ultra-Long-Context Text Model (Model Studio, qwen-long) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Doc-Turbo Hosted Document Processing Model (Model Studio, qwen-doc-turbo) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Doc-Turbo Hosted Document Processing Model (Model Studio, qwen-doc-turbo) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Doc-Turbo Hosted Document Processing Model (Model Studio, qwen-doc-turbo) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Doc-Turbo Hosted Document Processing Model (Model Studio, qwen-doc-turbo) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | 依赖 | Qwen3-Coder Open-Weight Code Model Series (QwenLM) | 托管代码模型叶子与对应开放权重系列锚点关联；依赖关系不表示同许可证或同服务条款 |
+| Qwen3-Coder-Flash Hosted Coding Agent Model (Model Studio, qwen3-coder-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Plus-Character Hosted Role-Play Model (Model Studio, qwen-plus-character) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Plus-Character Hosted Role-Play Model (Model Studio, qwen-plus-character) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Plus-Character Hosted Role-Play Model (Model Studio, qwen-plus-character) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Plus-Character Hosted Role-Play Model (Model Studio, qwen-plus-character) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Plus-Character-JA Hosted Japanese Role-Play Model (Model Studio, qwen-plus-character-ja) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Plus-Character-JA Hosted Japanese Role-Play Model (Model Studio, qwen-plus-character-ja) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Plus-Character-JA Hosted Japanese Role-Play Model (Model Studio, qwen-plus-character-ja) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Plus-Character-JA Hosted Japanese Role-Play Model (Model Studio, qwen-plus-character-ja) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Flash-Character Hosted Multilingual Role-Play Model (Model Studio, qwen-flash-character) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Flash-Character Hosted Multilingual Role-Play Model (Model Studio, qwen-flash-character) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Flash-Character Hosted Multilingual Role-Play Model (Model Studio, qwen-flash-character) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Flash-Character Hosted Multilingual Role-Play Model (Model Studio, qwen-flash-character) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-MT-Image Hosted Image Translation Model (Model Studio, qwen-mt-image-2.0 / qwen-mt-image) | 集成 | Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-MT-Uni Hosted Omnimodal Translation Model (Model Studio, qwen-mt-uni) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| Qwen-Plus Hosted Qwen3-Series Balanced Model (Model Studio, qwen-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | TBox 标准类归属：模型服务归入既有 ModelService 类，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 阿里云 Model Studio / DashScope 托管模型由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen-Max Hosted Large Language Model (Model Studio, qwen-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 或兼容接口接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
 
 ## 边界规则
 
