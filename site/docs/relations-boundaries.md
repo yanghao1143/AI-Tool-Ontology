@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6247** 个实例、**12883** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6255** 个实例、**12907** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -18620,6 +18620,30 @@
 | TBox 类 | 归类为 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | 捆绑 | ADK python 源码仓库 | BigQuery 分析插件模块随 ADK Python 源码仓库发布 |
+| TBox 类 | 归类为 | ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore |  |
+| ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore | 捆绑 | ADK java 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets |  |
+| ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Developer Knowledge MCP tool: search official Google developer documentation |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Developer Knowledge MCP tool: search official Google developer documentation |  |
+| ADK Google Developer Knowledge MCP tool: search official Google developer documentation | 经由协议连通 | Model Context Protocol (MCP) | 开发者知识检索经 MCP 协议接入 ADK 代理 |
+| TBox 类 | 归类为 | ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output |  |
+| ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset |  |
+| ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub |  |
+| ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner |  |
+| ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
+| ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
 
 ## 边界规则
 

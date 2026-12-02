@@ -6290,6 +6290,14 @@
 | integration_adk_temporal_plugin | 集成制品 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay | mit-verify-repository-license | Temporal 是通用持久化执行平台；ADK Temporal 插件把 ADK 代理包装为 Temporal Workflow，代理的 LLM 调用与工具执行作为 Temporal Activity 运行，失败后按重试策略自动恢复，无需手动会话续接。支持人工审批挂起后从断点恢复、面向小时级/天级或常驻代理的阻塞等待、可观察性与确定性工作流回放排障。插件与 Runner 注册后跨代理、工具与 LLM 调用生效。 |
 | repo_temporal_temporal | 仓库与分发制品 | temporalio/temporal 官方持久化执行引擎源码仓库 | mit-verify-repository-license | temporalio/temporal 是 Temporal 开源核心持久化执行引擎仓库，提供工作流与 Activity 编排、自动重试、定时器、信号/更新、一致状态、任务路由与可观察性；ADK 集成插件对接该持久化执行能力。 |
 | integration_adk_bigquery_agent_analytics | 集成制品 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | official-open-source-repository-verify-apache-2-0 | BigQuery Agent Analytics 插件基于 ADK Plugin 架构与 BigQuery Storage Write API，把代理运行关键事件写入 BigQuery 表，支持调试、实时监控与离线性能评估。提供自动表结构升级、工具来源追踪（LOCAL、MCP、SUB_AGENT、A2A、TRANSFER_AGENT 等）、人工介入事件追踪与自动生成扁平查询视图；多代理工作流的代理转移、状态检查点、事件压缩与长时工具追踪在受支持运行时内覆盖。 |
+| integration_adk_firestore_session_service | 集成制品 | ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore | official-public-docs-derived | ADK Firestore Session Service integrates Google Cloud Firestore as the durable backend for agent session state, retaining multi-turn conversation history across sessions so long-running support agents, personalized assistants and multimodal workflows keep context without losing prior turns. |
+| integration_adk_google_apps_toolsets | 集成制品 | ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets | official-public-docs-derived | The Google Apps toolsets expose ADK agents to Google Calendar, Gmail, Google Docs, Sheets, Slides and YouTube. ADK generates each toolset from the API's Google API Discovery document; every API method becomes one callable tool, and the toolset handles OAuth 2.0 authentication. The shared GoogleApiToolset base can also connect an agent to any other Google API publishing a discovery document. |
+| integration_adk_google_developer_knowledge | 集成制品 | ADK Google Developer Knowledge MCP tool: search official Google developer documentation | official-public-docs-derived | The Google Developer Knowledge MCP server exposes programmatic access to Google's public developer documentation. Connected to an ADK agent, it retrieves authoritative implementation guidance, code examples and debugging context so agent-generated answers are grounded in official documentation. |
+| integration_adk_model_armor | 集成制品 | ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output | official-public-docs-derived | The Model Armor plugin wraps the Google Cloud Model Armor service inside ADK model callbacks. ModelArmorPlugin inspects user input before the model sees it and model output before or during delivery, applying server-side policy templates that detect prompt injection and jailbreak attempts, harmful content and sensitive data; matched content is replaced by a safe message. |
+| integration_adk_gcs | 集成制品 | ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset | official-public-docs-derived | The GCSToolset and GCSAdminToolset let ADK agents interact with Google Cloud Storage to manage buckets and read and write objects, covering object upload/download/listing/metadata/delete, bucket listing/creation/configuration/versioning and uniform bucket-level access, and dynamic use of stored objects in agent workflows. |
+| integration_adk_pubsub | 集成制品 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub | official-public-docs-derived | The PubSubToolset lets ADK agents interact with Google Cloud Pub/Sub to publish messages, pull subscriptions and acknowledge messages. Before use the agent's principal must have the required IAM permissions on the Pub/Sub topic and subscription. |
+| integration_adk_spanner | 集成制品 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner | official-public-docs-derived | The SpannerToolset lets ADK agents explore Cloud Spanner database schemas, run SQL queries and perform vector similarity search against Spanner data. Available tools list table names, table indexes and related schema metadata before query execution. |
+| integration_adk_bigtable | 集成制品 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | official-public-docs-derived | The BigtableToolset provides ADK agents with Bigtable inspection and querying tools: list instances and instance metadata, list clusters and cluster metadata, list tables and table metadata, and run execute_sql against Bigtable tables to fetch query results. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19178,6 +19186,30 @@
 | TBox 类 | 归类为 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | 捆绑 | ADK python 源码仓库 | BigQuery 分析插件模块随 ADK Python 源码仓库发布 |
+| TBox 类 | 归类为 | ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore |  |
+| ADK Firestore Session Service: persistent multi-turn agent session state on Cloud Firestore | 捆绑 | ADK java 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets |  |
+| ADK Google Apps toolsets: Calendar, Gmail, Docs, Sheets, Slides and YouTube API-derived toolsets | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Developer Knowledge MCP tool: search official Google developer documentation |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Developer Knowledge MCP tool: search official Google developer documentation |  |
+| ADK Google Developer Knowledge MCP tool: search official Google developer documentation | 经由协议连通 | Model Context Protocol (MCP) | 开发者知识检索经 MCP 协议接入 ADK 代理 |
+| TBox 类 | 归类为 | ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output |  |
+| ADK Model Armor plugin: prompt injection, jailbreak, harmful content and sensitive-data screening on input and output | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset |  |
+| ADK Cloud Storage toolsets: bucket and object management with GCSToolset and GCSAdminToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub |  |
+| ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner |  |
+| ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
+| ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
