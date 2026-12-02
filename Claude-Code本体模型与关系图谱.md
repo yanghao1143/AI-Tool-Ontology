@@ -6099,6 +6099,31 @@
 | entry_2_1_334_fix_teammates_taskcompleted_hook_old_subject_description | 钩子事件 | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | official-public-changelog-entry | 2.1.334 changelog 修复：任务完成事件负载使用最新任务字段；记录钩子事件负载边界。 |
 | entry_2_1_334_fix_cd_deny_rule_no_known_tool_warning | 权限边界 | 权限：Cd(...) deny 规则不再误报 matches no known tool 警告 | official-public-changelog-entry | 2.1.334 changelog 修复：目录变更拒绝规则的工具匹配校验修正；记录权限规则解析边界。 |
 | entry_2_1_334_fix_ide_malformed_diagnostics_lost_turn | 工具 | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：IDE 诊断消息容错解析修正；记录 IDE 扩展接入边界。 |
+| env_ax_screen_reader | 能力项 | CLAUDE_AX_SCREEN_READER 屏幕阅读器友好输出开关 | configuration-documentation | 官方环境变量文档：置 1 渲染无装饰边框与动画的扁平屏幕阅读器文本；置 0 强制关闭屏幕阅读器模式，覆盖其他来源。边界：只控制输出形态，不改变模型、权限或会话内容。 |
+| env_attribution_project | 能力项 | CLAUDE_CODE_ATTRIBUTION_PROJECT 用量归属 claude.ai Project 标识 | configuration-documentation | 官方环境变量文档：在启动环境中命名用量上报所属 claude.ai Project（UUID 或 ID）；优先级高于 attributionProject 设置。边界：仅归属标识，不等同计费组或组织策略。 |
+| env_auto_connect_ide | 能力项 | CLAUDE_CODE_AUTO_CONNECT_IDE IDE 自动连接覆盖开关 | configuration-documentation | 官方环境变量文档：覆盖默认的 IDE 自动连接行为；默认在 IDE 内启动时自动连接。边界：连接行为覆盖，不替代 IDE 扩展安装或认证。 |
+| env_auto_mode_server | 能力项 | CLAUDE_CODE_AUTO_MODE_SERVER 服务端 auto mode 复核请求开关 | configuration-documentation | 官方环境变量文档：控制 Claude Code 是否请求服务端复核 auto mode 动作（server-side classifier）。边界：只控制服务端复核请求，不改变本地权限规则或分类器模型选择。 |
+| env_debug_logs_dir | 能力项 | CLAUDE_CODE_DEBUG_LOGS_DIR 调试日志文件路径覆盖 | configuration-documentation | 官方环境变量文档：覆盖调试日志文件路径；名为目录实为文件路径，需另行通过 --debug 启用调试模式。边界：仅日志落点，不改变日志级别或采集范围。 |
+| env_disable_fast_mode | 能力项 | CLAUDE_CODE_DISABLE_FAST_MODE 关闭 Fast Mode 开关 | configuration-documentation | 官方环境变量文档：置 1 关闭 fast mode。边界：只停用快速模式，不影响模型选择、思考强度或其他会话能力。 |
+| env_disable_feedback_survey | 能力项 | CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY 会话质量问卷关闭开关 | configuration-documentation | 官方环境变量文档：置 1 关闭 “How is Claude doing?” 会话质量问卷；DISABLE_TELEMETRY、DO_NOT_TRACK 等同时会禁用问卷。边界：仅问卷展示，遥测事件采集另受其他变量控制。 |
+| env_disable_git_instructions | 能力项 | CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS 内置 Git 工作流指令与状态快照移除开关 | configuration-documentation | 官方环境变量文档：置 1 从 Claude 上下文中移除内置提交/PR 工作流指令与 git 状态快照；适用于使用自有 Git 工作流指令的场景。边界：只裁剪上下文注入，不改动仓库文件或权限规则。 |
+| env_enable_away_summary | 能力项 | CLAUDE_CODE_ENABLE_AWAY_SUMMARY 会话回顾（recap）可用性覆盖开关 | configuration-documentation | 官方环境变量文档：覆盖会话回顾可用性；置 0 强制关闭 recap，不受其他来源影响。边界：仅回顾摘要开关，不改变压缩策略或历史保留。 |
+| env_enable_prompt_suggestion | 能力项 | CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION 提示建议（灰色预测）关闭开关 | configuration-documentation | 官方环境变量文档：置 false 关闭提示输入框中的灰色预测建议；优先级高于 promptSuggestion 设置。边界：仅输入建议展示，不影响补全、命令或技能调用。 |
+| env_forward_subagent_text | 能力项 | CLAUDE_CODE_FORWARD_SUBAGENT_TEXT stream-json 子代理文本与思考块转发开关 | configuration-documentation | 官方环境变量文档：置 1 在 claude -p --output-format stream-json 输出中转发子代理文本与思考块。边界：只控制非交互输出转发，不改变子代理模型、上下文隔离或任务跟踪。 |
+| env_ide_skip_auto_install | 能力项 | CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL 禁止 /ide 自动安装 IDE 扩展开关 | configuration-documentation | 官方环境变量文档：置 1 阻止 /ide 安装 IDE 扩展，等价于 autoInstallIdeExtension 对应设置。边界：仅安装行为开关，不影响已装扩展的连接。 |
+| env_messaging_socket | 能力项 | CLAUDE_CODE_MESSAGING_SOCKET 会话收件箱套接字（系统内部设置） | configuration-documentation | 官方环境变量文档：由 Claude Code 自身设置、不由用户配置；绑定 inbox socket 的会话中承载套接字标识。边界：内部运行时标识，不是用户可调配置项；不记录密钥或令牌值。 |
+| env_messaging_token | 能力项 | CLAUDE_CODE_MESSAGING_TOKEN 会话入站消息令牌（系统内部设置） | configuration-documentation | 官方环境变量文档：由 Claude Code 自身设置、不由用户配置；与收件箱 socket 配合约束会话入站消息控制。边界：内部会话凭证标识，条目只记用途与边界，不收录令牌常量或取值。 |
+| env_no_flicker | 能力项 | CLAUDE_CODE_NO_FLICKER 全屏渲染（防闪烁）开关 | configuration-documentation | 官方环境变量文档：置 1 启用 fullscreen rendering 研究预览，减少闪烁并在长会话中保持内存稳定；对话保留在终端原生 scrollback。边界：渲染模式开关，不改变会话内容或工具行为。 |
+| env_retry_watchdog | 能力项 | CLAUDE_CODE_RETRY_WATCHDOG 无人值守会话容量错误重试看门狗开关 | configuration-documentation | 官方环境变量文档：置 1 用于无人值守会话；在 CLAUDE_CODE_MAX_RETRIES 之外继续重试 429/529 容量错误；限额与用量耗尽条件终止重试。边界：只约束重试策略，不改变模型、限额判定或 Fast Mode 回退。 |
+| env_sync_plugin_install | 能力项 | CLAUDE_CODE_SYNC_PLUGIN_INSTALL 非交互模式插件安装等待开关 | configuration-documentation | 官方环境变量文档：置 1 在非交互模式（-p）下等待插件安装完成后再执行首个查询；未设置时插件安装异步进行。边界：仅安装时序，不改变插件范围、依赖解析或信任策略。 |
+| env_user_dialog_timeout_ms | 能力项 | CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS 对话框超时毫秒上限 | configuration-documentation | 官方环境变量文档：dialogExpiry 覆盖的对话框截止时间（毫秒）；覆盖对应设置值。边界：仅对话框等待时长，不改变权限审批规则或提示内容。 |
+| env_use_anthropic_aws | 能力项 | CLAUDE_CODE_USE_ANTHROPIC_AWS 启用 Claude Platform on AWS 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Claude Platform on AWS 作为模型提供商通道。边界：提供商通道选择，不等同 AWS 凭证配置、SLA 或开源许可证。 |
+| env_use_anthropic_google_cloud | 能力项 | CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD 启用 Google Cloud Anthropic Managed 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Claude Models on Google Cloud（Anthropic managed）作为模型提供商通道。边界：提供商通道选择，不等同 GCP 项目配置或服务条款。 |
+| env_use_bedrock | 能力项 | CLAUDE_CODE_USE_BEDROCK 启用 Amazon Bedrock 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Amazon Bedrock 作为模型提供商通道。边界：提供商通道选择；宿主托管平台设置时会忽略提供商选择与端点覆盖。 |
+| env_use_foundry | 能力项 | CLAUDE_CODE_USE_FOUNDRY 启用 Microsoft Foundry 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Microsoft Foundry 作为模型提供商通道。边界：提供商通道选择，不等同 Entra ID 配置、Azure 计费或开源许可。 |
+| env_use_mantle | 能力项 | CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | configuration-documentation | 官方环境变量文档：选择 Amazon Bedrock Mantle 端点作为模型提供商通道。边界：提供商端点选择，不改变 Bedrock IAM 策略或模型别名解析规则。 |
+| env_use_vertex | 能力项 | CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | configuration-documentation | 官方环境变量文档：选择 Google Cloud Agent Platform（formerly Vertex AI）作为模型提供商通道。边界：提供商通道选择，不等同 GCP 项目、IAM 角色或区域配置。 |
+| env_byte_watchdog_bedrock | 能力项 | CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | configuration-documentation | 官方环境变量文档：置 1 在 Amazon Bedrock vnd.amazon.eventstream 响应上启用字节级流式空闲看门狗，并启用首字节空闲超时；未设置时非直连 Anthropic API 的提供商默认启用。边界：流式超时保护，不改变模型或重试次数。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18522,6 +18547,31 @@
 | 权限：Cd(...) deny 规则不再误报 matches no known tool 警告 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Tool | 归类为 | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 |  |
 | IDE：IDE 回复含畸形条目时，整回合诊断信息不再全部丢失 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
+| CLAUDE_AX_SCREEN_READER 屏幕阅读器友好输出开关 | 集成 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | screen-reader friendly output flag |
+| CLAUDE_CODE_ATTRIBUTION_PROJECT 用量归属 claude.ai Project 标识 | 依赖 | attributionProjectPolicy: organization default Project for usage reports | project attribution identifier for usage reports |
+| CLAUDE_CODE_AUTO_CONNECT_IDE IDE 自动连接覆盖开关 | 集成 | CLAUDE_CODE_IDE_HOST_OVERRIDE | IDE auto-connection override |
+| CLAUDE_CODE_AUTO_MODE_SERVER 服务端 auto mode 复核请求开关 | 集成 | Auto mode 服务端分类器资格：网关透传 beta 头与 safeguards、保留 safeguard_results；不可用时关闭服务端分类器请求 | server-side auto mode classifier request toggle |
+| CLAUDE_CODE_DEBUG_LOGS_DIR 调试日志文件路径覆盖 | 依赖 | CLAUDE_CODE_DEBUG_LOG_LEVEL 调试日志级别环境变量 | debug log file path override |
+| CLAUDE_CODE_DISABLE_FAST_MODE 关闭 Fast Mode 开关 | 集成 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | fast mode disable switch |
+| CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY 会话质量问卷关闭开关 | 依赖 | feedbackSurveyRate controls session quality survey appearance probability | session quality survey disable switch |
+| CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS 内置 Git 工作流指令与状态快照移除开关 | 集成 | settings attribution:false 隐藏提交与 PR 署名 | built-in git context instructions removal |
+| CLAUDE_CODE_ENABLE_AWAY_SUMMARY 会话回顾（recap）可用性覆盖开关 | 依赖 | CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS：空闲压缩触发上下文阈值 | session recap availability override |
+| CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION 提示建议（灰色预测）关闭开关 | 集成 | Prompt suggestion filtering keeps mixed-script and single-word Japanese, Chinese and Korean text; meta or evaluative text is dropped as for English | input prompt suggestion toggle |
+| CLAUDE_CODE_FORWARD_SUBAGENT_TEXT stream-json 子代理文本与思考块转发开关 | 依赖 | --forward-subagent-text 子代理文本与思考块转发 | stream-json subagent text/thinking forwarding |
+| CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL 禁止 /ide 自动安装 IDE 扩展开关 | 集成 | CLAUDE_CODE_IDE_HOST_OVERRIDE | block /ide extension auto install |
+| CLAUDE_CODE_MESSAGING_SOCKET 会话收件箱套接字（系统内部设置） | 集成 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | internal inbox socket identifier (system-set) |
+| CLAUDE_CODE_MESSAGING_TOKEN 会话入站消息令牌（系统内部设置） | 受边界约束 | `/list-agents` (`/peers`): list messageable subagents, teammates and sessions | internal inbound message token (system-set, value not recorded) |
+| CLAUDE_CODE_NO_FLICKER 全屏渲染（防闪烁）开关 | 集成 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | fullscreen anti-flicker rendering preview |
+| CLAUDE_CODE_RETRY_WATCHDOG 无人值守会话容量错误重试看门狗开关 | 依赖 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | unattended capacity-error retry watchdog master switch |
+| CLAUDE_CODE_SYNC_PLUGIN_INSTALL 非交互模式插件安装等待开关 | 集成 | plugin install --config 安装期配置捆绑 MCP 服务器 | non-interactive plugin install wait switch |
+| CLAUDE_CODE_USER_DIALOG_TIMEOUT_MS 对话框超时毫秒上限 | 依赖 | CLAUDE_CODE_CONFIG_LOCK_WAIT_MS | dialog expiry deadline in milliseconds |
+| CLAUDE_CODE_USE_ANTHROPIC_AWS 启用 Claude Platform on AWS 提供商开关 | 依赖 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls | Claude Platform on AWS provider selection |
+| CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD 启用 Google Cloud Anthropic Managed 提供商开关 | 依赖 | Claude Models on Google Cloud（Anthropic managed）：经 Google Cloud 项目访问的托管 Claude API，ADC/服务账号、roles/claude.user、workspace ID 与 Marketplace 计费 | Google Cloud Anthropic managed provider selection |
+| CLAUDE_CODE_USE_BEDROCK 启用 Amazon Bedrock 提供商开关 | 依赖 | Amazon Web Services · Bedrock / Nova | Amazon Bedrock provider selection |
+| CLAUDE_CODE_USE_FOUNDRY 启用 Microsoft Foundry 提供商开关 | 依赖 | Microsoft Foundry: Azure-native deployment with Microsoft Entra ID, Azure Cost Management, RBAC and Azure Monitor | Microsoft Foundry provider selection |
+| CLAUDE_CODE_USE_MANTLE 启用 Bedrock Mantle 端点提供商开关 | 依赖 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | Bedrock Mantle endpoint provider selection |
+| CLAUDE_CODE_USE_VERTEX 启用 Google Cloud Agent Platform 提供商开关 | 依赖 | Google Cloud Agent Platform (formerly Vertex AI): GCP-native deployment with GCP credentials, GCP Billing and Cloud Audit Logs | Google Cloud Agent Platform provider selection |
+| CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK Bedrock 字节级流式空闲看门狗开关 | 依赖 | `CLAUDE_ENABLE_BYTE_WATCHDOG`：字节级流式看门狗开关（含 Bedrock 变体） | Bedrock eventstream byte-level streaming watchdog toggle |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
