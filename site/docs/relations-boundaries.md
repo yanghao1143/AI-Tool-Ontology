@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6158** 个实例、**12660** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6161** 个实例、**12666** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5037,6 +5037,9 @@
 | entry_2_1_334_fix_computer_use_permissions_panel_refresh | Computer Use 权限面板随逐项授权实时更新，命名终端，并为辅助功能打开一个窗口 | official-public-changelog-entry | 2.1.334 changelog：修复 Computer Use 权限面板此前不随授权更新的问题；面板现在逐项授权时刷新、命名终端，并打开一个辅助功能窗口。记录权限授予界面行为边界。 |
 | entry_2_1_334_fix_nested_braces_paths_expand_match | 规则或技能 paths 中的嵌套花括号（如 src/{a,b/{c,d}}/*.ts）不再错误展开导致部分文件不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复规则或技能 paths 内嵌套花括号模式展开错误、导致部分命名文件无法匹配的问题；记录路径模式匹配边界。 |
 | doc_pr_steward_instruction_precedence | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | official-public-documentation-entry | 官方 PR Steward pull-request 文档：Steward 指令按作用域分层——单条 PR 的 @claude 评论指令、claude.ai 个人设置选项、仓库内 .claude/skills/steward/SKILL.md 保存的供所有人 PR 使用的指令；文档说明可按 PR、按本人所有 PR、按整个仓库三个层级下发配置，仓库 SKILL.md 节点已单独建模，本条只记录层级与作用域关系，不另立等价业务边。 |
+| skill_builtin_security_review_command | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | official-public-docs-derived | 内置命令 /security-review 与 /init 同属可经 Skill 工具调用的内置命令，用于对 Claude 产出做安全评审；MCP 服务器来源技能不授予 allowed-tools。仅记录公开调用边界，不建模评审内部规则或判定算法。 |
+| skill_bundled_workflow_authoring | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | official-public-docs-derived | 捆绑技能（bundled skill）/workflow-authoring；仅在动态工作流（dynamic workflows）启用时可用；其余捆绑技能在普通会话默认可用，整体可由 disableBundledSkills 关闭。 |
+| skill_bundled_summarize_changes | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | official-public-docs-derived | 捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。 |
 
 ## Surface
 
@@ -18321,6 +18324,12 @@
 | class:Capability | 归类为 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 |  |
 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | Workflow agent schema: self-contradiction checked before start; validation retries before failure |  |
+| 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | 集成 | End-of-turn security review sends working-tree diff to separate background model reviewer | 官方 slash-commands 文档挂载 |
+| 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | 集成 | Workflow 动态工作流工具 | 官方 slash-commands 文档挂载 |
+| 捆绑技能 /summarize-changes（基于工作树的变更摘要） | 集成 | 动态工作流：逐文件评审并汇总去重排名 | 官方 slash-commands 文档挂载 |
+| class:Skill | 归类为 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） |  |
+| class:Skill | 归类为 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） |  |
+| class:Skill | 归类为 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） |  |
 
 ## 边界规则
 

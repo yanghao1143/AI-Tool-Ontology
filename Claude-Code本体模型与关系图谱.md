@@ -6201,6 +6201,9 @@
 | env_http_proxy | 通信通道 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | configuration-documentation | HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。 |
 | env_no_proxy | 通信通道 | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
 | env_max_structured_output_retries | 能力项 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | configuration-documentation | 模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。 |
+| skill_builtin_security_review_command | 技能 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | official-public-docs-derived | 内置命令 /security-review 与 /init 同属可经 Skill 工具调用的内置命令，用于对 Claude 产出做安全评审；MCP 服务器来源技能不授予 allowed-tools。仅记录公开调用边界，不建模评审内部规则或判定算法。 |
+| skill_bundled_workflow_authoring | 技能 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | official-public-docs-derived | 捆绑技能（bundled skill）/workflow-authoring；仅在动态工作流（dynamic workflows）启用时可用；其余捆绑技能在普通会话默认可用，整体可由 disableBundledSkills 关闭。 |
+| skill_bundled_summarize_changes | 技能 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | official-public-docs-derived | 捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18866,6 +18869,12 @@
 | class:Capability | 归类为 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 |  |
 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | doc_workflow_structured_schema_contradiction_and_retries |  |
+| 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | 集成 | End-of-turn security review sends working-tree diff to separate background model reviewer | 官方 slash-commands 文档挂载 |
+| 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | 集成 | Workflow 动态工作流工具 | 官方 slash-commands 文档挂载 |
+| 捆绑技能 /summarize-changes（基于工作树的变更摘要） | 集成 | 动态工作流：逐文件评审并汇总去重排名 | 官方 slash-commands 文档挂载 |
+| class:Skill | 归类为 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） |  |
+| class:Skill | 归类为 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） |  |
+| class:Skill | 归类为 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
