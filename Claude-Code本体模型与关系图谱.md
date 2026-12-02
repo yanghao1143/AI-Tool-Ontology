@@ -6300,6 +6300,13 @@
 | integration_adk_bigtable | 集成制品 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | official-public-docs-derived | The BigtableToolset provides ADK agents with Bigtable inspection and querying tools: list instances and instance metadata, list clusters and cluster metadata, list tables and table metadata, and run execute_sql against Bigtable tables to fetch query results. |
 | model_qwen25_math_open_weights | 模型服务 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
 | repo_qwen25_math_github | 仓库与分发制品 | QwenLM/Qwen2.5-Math Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Math 官方 GitHub 仓库，承载数学模型系列推理代码、脚本与使用示例；仓库连接对应开放权重模型锚点，不代表百炼托管 API 服务。 |
+| integration_adk_bigquery_tools | 集成制品 | ADK BigQuery toolset: dataset/table/job metadata inspection, execute_sql and AI forecast over BigQuery | official-public-docs-derived | The BigQuery toolset gives ADK agents BigQuery integration tools: list dataset ids, fetch dataset and table metadata, list table ids, inspect job metadata (slot usage, configuration, statistics, status), run execute_sql to fetch query results, and run AI.FORECAST time-series forecasting. It is distinct from the BigQuery Agent Analytics plugin. |
+| integration_adk_cloud_trace | 集成制品 | ADK Google Cloud Trace integration: distributed tracing of model calls, tool executions and agent steps in production | official-public-docs-derived | Cloud Trace is the distributed tracing component of Google Cloud Observability. For ADK agents it captures how each request flows through model calls, tool executions and agent steps, so latency, errors and bottlenecks can be pinpointed in production; the ADK web UI Trace view inspects agent behavior during local development. |
+| integration_adk_enterprise_web_search | 集成制品 | ADK Enterprise Web Search tool: policy-compliant public web grounding for enterprise workloads | official-public-docs-derived | The Google Cloud Enterprise Web Search tool grounds ADK agents with information from the web while maintaining enterprise compliance and source control, ensuring grounding data aligns with organizational security and compliance policies. It retrieves compliant public web data and is distinct from Agent Search, which queries indexed private data stores. |
+| integration_adk_environment_toolset | 集成制品 | ADK Environment Toolset: local or remote compute environment for file operations and shell command execution | official-public-docs-derived | The EnvironmentToolset class lets ADK agents interact with a compute environment to perform file operations and execute shell commands, persisting files across multiple agent requests. It is a general framework for configuring and using local or remote execution environments; ADK provides a LocalEnvironment implementation. The Kotlin implementation is experimental. |
+| integration_adk_eventarc | 集成制品 | ADK Eventarc toolset: asynchronous structured CloudEvent publishing to Eventarc Message Buses with schema validation | official-public-docs-derived | The EventarcToolset lets agents interact with Google Cloud Eventarc to asynchronously publish structured CloudEvents to Eventarc Message Buses. It provides built-in connection pooling and caching across invocations and supports both general-purpose event publishing and domain-specific, schema-enforced event tools. |
+| integration_adk_knowledge_engine | 集成制品 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | official-public-docs-derived | The vertex_ai_rag_retrieval tool allows the agent to perform private data retrieval using Knowledge Engine. A RAG corpus must be prepared beforehand; the tool has a single-tool-per-agent limitation within an agent instance. |
+| integration_adk_parameter_manager | 集成制品 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | official-public-docs-derived | The Google Cloud Parameter Manager integration provides a standard interface for ADK agents to connect with the Parameter Manager service and retrieve rendered parameter values at runtime. It can serve as the single source of truth for agent instructions and tool configurations, supporting dynamic instruction updates published instantly to agents. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19218,6 +19225,27 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Math Official GitHub Repository |  |
 | QwenLM/Qwen2.5-Math Official GitHub Repository | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| TBox 类 | 归类为 | ADK BigQuery toolset: dataset/table/job metadata inspection, execute_sql and AI forecast over BigQuery |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK BigQuery toolset: dataset/table/job metadata inspection, execute_sql and AI forecast over BigQuery |  |
+| ADK BigQuery toolset: dataset/table/job metadata inspection, execute_sql and AI forecast over BigQuery | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Cloud Trace integration: distributed tracing of model calls, tool executions and agent steps in production |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Trace integration: distributed tracing of model calls, tool executions and agent steps in production |  |
+| ADK Google Cloud Trace integration: distributed tracing of model calls, tool executions and agent steps in production | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Enterprise Web Search tool: policy-compliant public web grounding for enterprise workloads |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Enterprise Web Search tool: policy-compliant public web grounding for enterprise workloads |  |
+| ADK Enterprise Web Search tool: policy-compliant public web grounding for enterprise workloads | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Environment Toolset: local or remote compute environment for file operations and shell command execution |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Environment Toolset: local or remote compute environment for file operations and shell command execution |  |
+| ADK Environment Toolset: local or remote compute environment for file operations and shell command execution | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Eventarc toolset: asynchronous structured CloudEvent publishing to Eventarc Message Buses with schema validation |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Eventarc toolset: asynchronous structured CloudEvent publishing to Eventarc Message Buses with schema validation |  |
+| ADK Eventarc toolset: asynchronous structured CloudEvent publishing to Eventarc Message Buses with schema validation | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus |  |
+| ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
+| ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
