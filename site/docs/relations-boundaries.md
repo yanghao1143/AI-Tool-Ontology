@@ -2411,7 +2411,7 @@
 | env_disable_compact | DISABLE_COMPACT 关闭全部压缩开关 | official-doc-derived | 官方 env-vars：置 1 关闭全部压缩，含 /compact 命令与 rewind 菜单的 summarize 选项。边界：关闭的是压缩行为，不删除既有会话记录。 |
 | env_disable_cost_warnings | DISABLE_COST_WARNINGS 关闭费用警告开关 | official-doc-derived | 官方 env-vars：置 1 关闭费用警告消息。 |
 | env_disable_extra_usage_command | DISABLE_EXTRA_USAGE_COMMAND 隐藏 /usage-credits 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /usage-credits 命令（超出速率限制后购买额外用量的入口）。 |
-| env_disable_growthbook | DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称） | official-doc-derived | 官方 env-vars：置 1 关闭 feature-flag 拉取（v2.1.124+）；已被 CLAUDE_CODE_DISABLE_FEATURE_FLAGS（v2.1.319+）取代；旧名在 v2.1.318 及更早机器上仍可读。 |
+| env_disable_growthbook | DISABLE_GROWTHBOOK 关闭 GrowthBook feature-flag 拉取（legacy 名称） | official-doc-derived | 官方 env-vars：置 1 关闭 feature-flag 拉取（v2.1.124+）；已被 CLAUDE_CODE_DISABLE_FEATURE_FLAGS（v2.1.319+）取代；旧名在 v2.1.318 及更早机器上仍可读。 DISABLE_BUG_COMMAND 为同一项旧名兼容别名（旧版 /feedback 命令关闭开关），当前文档仅作兼容识别。 |
 | env_disable_installation_checks | DISABLE_INSTALLATION_CHECKS 关闭安装警告检查 | official-doc-derived | 官方 env-vars：置 1 关闭安装警告；仅在手动管理安装位置时使用，可能掩盖标准安装问题。 |
 | env_disable_install_github_app_command | DISABLE_INSTALL_GITHUB_APP_COMMAND 隐藏 /install-github-app 命令 | official-doc-derived | 官方 env-vars：置 1 隐藏 /install-github-app 命令；第三方提供商（Bedrock、Agent Platform、Foundry）下本就隐藏。 |
 | env_disable_interleaved_thinking | DISABLE_INTERLEAVED_THINKING 关闭 interleaved-thinking beta 头 | official-doc-derived | 官方 env-vars：置 1 不发送 interleaved-thinking beta 头；用于不支持 interleaved thinking 的 LLM 网关或提供商。 |
