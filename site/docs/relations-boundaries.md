@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5969** 个实例、**12248** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5969** 个实例、**12249** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -17726,6 +17726,7 @@
 | VS Code：命令菜单提供 Turn off new look 关闭新外观 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 | Surface | 归类为 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity managed agent model | Antigravity 平台托管代理底座，官方模型页与 Antigravity 文档锚定 |
 
 ## 边界规则
 
