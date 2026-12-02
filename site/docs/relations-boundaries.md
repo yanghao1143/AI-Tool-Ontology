@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6241** 个实例、**12870** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6243** 个实例、**12874** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3861,6 +3861,7 @@
 | repo_openai_cua_sample_app | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | mit-verify-repository-license | openai/openai-cua-sample-app 汇集两个 Computer Use 示例代理：JavaScript 经 Playwright 控制浏览器，Python 经 PyAutoGUI 通过截图、鼠标输入与键盘动作控制桌面；两者均使用 Responses API 与同一控制台和实验室示例，借助标准库演示代理循环模式，OpenAI 产品运行时另有自身的运行环境与附加控制。Computer Use 工具接入面由既有 tool_openai_computer_use 节点承载。 |
 | repo_openai_imagegen_demo | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | mit-verify-repository-license | openai/openai-imagegen-demo 是基于 Next.js 的 PhotoBooth 示例：采集或上传人像后，通过 OpenAI Images API 的编辑模式选择 GPT Image 2.6 与 2.5 Sunburst、Flare 以及 GPT Image 2 生成多种图像风格；仓库提供模型选择、复杂度选择与风格预设等示例接线。托管图像生成工具接入面由既有 tool_openai_image_generation 节点承载。 |
 | repo_openai_math | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | apache-2.0-verify-repository-license | openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。 |
+| repo_restate_restate | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
 
 ## Channel
 
@@ -18604,6 +18605,10 @@
 | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 经由协议连通 | AGENTS.md 指令文件 | legacy AGENTS.md workaround cleanup |
 | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md vs CLAUDE.md behavioral difference |
 | /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | same project-instruction selection setting |
+| class:class:IntegrationArtifact | 归类为 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery |  |
+| class:class:RepositoryArtifact | 归类为 | restatedev/restate 官方持久化执行引擎源码仓库 |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复 |
+| ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
 
 ## 边界规则
 
