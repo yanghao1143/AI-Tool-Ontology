@@ -6211,6 +6211,7 @@
 | cap_adk_sequential_agent | 能力项 | ADK SequentialAgent（顺序模板工作流代理） | official-documentation-capability | SequentialAgent 是 ADK 模板工作流代理，按给定列表顺序依次执行子代理；用于需要严格固定执行顺序的流水线。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/sequential-agents/ |
 | cap_adk_parallel_agent | 能力项 | ADK ParallelAgent（并行模板工作流代理） | official-documentation-capability | ParallelAgent 是 ADK 模板工作流代理，并发执行多个子代理；适用于彼此独立、可并行完成的任务，可缩短整体流水线耗时。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/ |
 | cap_adk_loop_agent | 能力项 | ADK LoopAgent（循环模板工作流代理） | official-documentation-capability | LoopAgent 是 ADK 模板工作流代理，按指定迭代次数或直到终止条件满足为止循环执行子代理；用于重复性步骤的流水线编排。官方文档：https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/ |
+| repo_openai_math | 仓库与分发制品 | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | apache-2.0-verify-repository-license | openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18900,6 +18901,8 @@
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK ParallelAgent（并行模板工作流代理） |  |
 | class:Capability | 归类为 | ADK LoopAgent（循环模板工作流代理） |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK LoopAgent（循环模板工作流代理） |  |
+| OpenAI | 提供 | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | 历史 vendor→repo 边，留待统一 reasoner 清理，本轮不单条改写方向 |
+| RepositoryArtifact | 归类为 | openai/math 官方数学手稿与 Lean 证明研究数据仓库 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
