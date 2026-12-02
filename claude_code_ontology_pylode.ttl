@@ -382,6 +382,22 @@ cc:bundled_code_review_skill_no_disk_md a cc:Skill ;
     cc:rel_integrates_with cc:glossary_bundled_skills ;
     cc:source "https://code.claude.com/docs/en/code-review-local" .
 
+cc:cap_adk_graph_data_handling a cc:Capability ;
+    rdfs:label "ADK Graph data handling（图节点间数据传递与处理）" ;
+    rdfs:comment "Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_adk_graph_workflow ;
+    cc:source "https://google.github.io/adk-docs/graphs/data-handling/" .
+
+cc:cap_adk_graph_routes a cc:Capability ;
+    rdfs:label "ADK Graph routes（图路由条件分支）" ;
+    rdfs:comment "Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_adk_graph_workflow ;
+    cc:source "https://google.github.io/adk-docs/graphs/routes/" .
+
 cc:cap_agent_panel_escape_deselects_row a cc:Capability ;
     rdfs:label "Esc 在代理面板取消选中行而非中断运行回合" ;
     rdfs:comment "Esc deselects the selected agent-panel row instead of interrupting the running turn." ;
@@ -14050,15 +14066,6 @@ cc:doc_workflow_research_topic_parallel_sources a cc:Capability ;
     rdfs:label "动态工作流：跨公开来源并行调研同一主题" ;
     rdfs:comment "官方 workflows 示例：并行读取公开文档与最近 changelog，再比较不同来源对同一议题（如限流策略）的处理方式。" ;
     cc:attribute_workflow_pattern "parallel-source-research" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:tool_workflow ;
-    cc:source "https://code.claude.com/docs/en/workflows" .
-
-cc:doc_workflow_review_changed_files_one_summary a cc:Capability ;
-    rdfs:label "动态工作流：逐文件评审并汇总去重排名" ;
-    rdfs:comment "官方 workflows 示例：每个文件一名评审代理，再把全部发现交给一名代理排序、去重并写成统一总结。" ;
-    cc:attribute_workflow_pattern "per-file-review-single-summary" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:tool_workflow ;
@@ -37660,20 +37667,6 @@ cc:repo_adk_java a cc:RepositoryArtifact ;
         "https://raw.githubusercontent.com/google/adk-java/main/LICENSE",
         "https://raw.githubusercontent.com/google/adk-java/main/README.md" .
 
-cc:repo_adk_js a cc:RepositoryArtifact ;
-    rdfs:label "ADK js 源码仓库" ;
-    rdfs:comment "google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。" ;
-    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
-    cc:note_documented_by "" ;
-    cc:note_implements "" ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:rel_implements cc:sdk_impl_adk_typescript ;
-    cc:source "http://google.github.io/adk-docs/contributing-guide/",
-        "https://github.com/google/adk-js",
-        "https://google.github.io/adk-docs/",
-        "https://raw.githubusercontent.com/google/adk-js/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-js/main/README.md" .
-
 cc:repo_adk_kotlin a cc:RepositoryArtifact ;
     rdfs:label "ADK Kotlin source repository" ;
     rdfs:comment "google/adk-kotlin 是 ADK Kotlin 实现的官方源码仓库，承载 LlmAgent、工具、会话编排等 Kotlin/JVM 代理开发抽象；许可证与构件版本以仓库和官方发布为准。" ;
@@ -40450,6 +40443,36 @@ cc:skill_background_flag a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sa_fork_mode .
 
+cc:skill_builtin_security_review_command a cc:Skill ;
+    rdfs:label "内置命令 /security-review（经 Skill 工具调用的安全评审命令）" ;
+    rdfs:comment "内置命令 /security-review 与 /init 同属可经 Skill 工具调用的内置命令，用于对 Claude 产出做安全评审；MCP 服务器来源技能不授予 allowed-tools。仅记录公开调用边界，不建模评审内部规则或判定算法。" ;
+    cc:attribute_area "slash-commands" ;
+    cc:attribute_doc_key "security-review" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 slash-commands 文档挂载" ;
+    cc:rel_integrates_with cc:doc_security_review_end_turn_background_diff_review ;
+    cc:source "https://code.claude.com/docs/en/slash-commands" .
+
+cc:skill_bundled_summarize_changes a cc:Skill ;
+    rdfs:label "捆绑技能 /summarize-changes（基于工作树的变更摘要）" ;
+    rdfs:comment "捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。" ;
+    cc:attribute_area "changes-summary" ;
+    cc:attribute_doc_key "summarize-changes" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 slash-commands 文档挂载" ;
+    cc:rel_integrates_with cc:doc_workflow_review_changed_files_one_summary ;
+    cc:source "https://code.claude.com/docs/en/slash-commands" .
+
+cc:skill_bundled_workflow_authoring a cc:Skill ;
+    rdfs:label "捆绑技能 /workflow-authoring（仅动态工作流启用时可用）" ;
+    rdfs:comment "捆绑技能（bundled skill）/workflow-authoring；仅在动态工作流（dynamic workflows）启用时可用；其余捆绑技能在普通会话默认可用，整体可由 disableBundledSkills 关闭。" ;
+    cc:attribute_area "workflows" ;
+    cc:attribute_doc_key "workflow-authoring" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 slash-commands 文档挂载" ;
+    cc:rel_integrates_with cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/slash-commands" .
+
 cc:skill_clash_prefixed_name a cc:Skill ;
     rdfs:label "同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级" ;
     rdfs:comment "附加目录技能文件夹名与 enterprise/personal/project 或更早附加目录技能冲突时，菜单与调用以前缀形式展示；同名技能由来源层级决定 /name 实际运行哪一个。" ;
@@ -42014,9 +42037,12 @@ cc:agent_adk_workflow_agents a cc:AgentSDK ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
     cc:note_depends_on "" ;
+    cc:note_documented_by "" ;
     cc:note_integrates_with "" ;
     cc:rel_depends_on cc:agent_google_adk ;
-    cc:rel_integrates_with cc:agent_adk_runner ;
+    cc:rel_documented_by cc:repo_adk_js ;
+    cc:rel_integrates_with cc:agent_adk_runner,
+        cc:cap_adk_graph_workflow ;
     cc:source "https://google.github.io/adk-docs/" .
 
 cc:agent_gemini_deep_research a cc:ModelService ;
@@ -42424,6 +42450,8 @@ cc:cap_adk_dynamic_workflow a cc:Capability ;
     cc:attribute_framework "ADK" ;
     cc:attribute_pattern "dynamic-workflow" ;
     cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_adk_graph_workflow ;
     cc:source "https://adk.dev/graphs/dynamic/" .
 
 cc:cap_adk_evaluation_criteria a cc:Capability ;
@@ -47752,6 +47780,15 @@ cc:doc_workflow_pr_session_resume_by_pr a cc:Skill ;
     cc:rel_integrates_with cc:wf_pr_summary_review ;
     cc:source "https://code.claude.com/docs/en/common-workflows" .
 
+cc:doc_workflow_review_changed_files_one_summary a cc:Capability ;
+    rdfs:label "动态工作流：逐文件评审并汇总去重排名" ;
+    rdfs:comment "官方 workflows 示例：每个文件一名评审代理，再把全部发现交给一名代理排序、去重并写成统一总结。" ;
+    cc:attribute_workflow_pattern "per-file-review-single-summary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:tool_workflow ;
+    cc:source "https://code.claude.com/docs/en/workflows" .
+
 cc:doc_workflow_scheduled_task_option_selection a cc:Channel ;
     rdfs:label "Scheduled Claude workflows: cloud routine, desktop local task and GitHub Actions CI option boundary" ;
     rdfs:comment "Official common-workflows documentation selects a scheduler by where the task should run: cloud scheduled tasks are Anthropic-managed and can run even when the computer is off, triggered by schedule, API call or GitHub event and configured at claude.ai/code/routines; desktop scheduled tasks run on the user's machine through the desktop app for local files, tools or uncommitted changes; GitHub Actions run in the repository CI pipeline for repo-event-driven work. This entry records option placement and boundary only." ;
@@ -51619,6 +51656,20 @@ cc:remove_browser_link_ultrareview a cc:Capability ;
     cc:attribute_changelog_version "2.1.332" ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:repo_adk_js a cc:RepositoryArtifact ;
+    rdfs:label "ADK js 源码仓库" ;
+    rdfs:comment "google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "" ;
+    cc:note_implements "" ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:rel_implements cc:sdk_impl_adk_typescript ;
+    cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-js",
+        "https://google.github.io/adk-docs/",
+        "https://raw.githubusercontent.com/google/adk-js/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-js/main/README.md" .
 
 cc:repo_adk_web_github a cc:RepositoryArtifact ;
     rdfs:label "google/adk-web official GitHub repository" ;
@@ -57922,16 +57973,6 @@ cc:sdk_impl_adk_python a cc:SDKImplementation ;
     cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
     cc:source "https://google.github.io/adk-docs/" .
 
-cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
-    rdfs:label "ADK TypeScript SDK (`@google/adk`)" ;
-    rdfs:comment "ADK TypeScript 实现通过 `npm install @google/adk` 安装，提供 LlmAgent 与工具、会话编排等代理开发能力，与 Python/Go/Java 实现共享同一套 ADK 抽象。" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_language "TypeScript" ;
-    cc:attribute_package "@google/adk" ;
-    cc:attribute_region "international" ;
-    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
-    cc:source "https://google.github.io/adk-docs/" .
-
 cc:sdk_impl_agentscope_go a cc:SDKImplementation ;
     rdfs:label "AgentScope Go SDK (`agentscope-go/v2`)" ;
     rdfs:comment "AgentScope Go 是官方 Go 语言实现，通过 `github.com/agentscope-ai/agentscope-go/v2` 模块引入；以 Go 接口、上下文与通道承载代理、工具、权限和多代理工作流抽象，可嵌入服务或命令行程序。" ;
@@ -60219,6 +60260,16 @@ cc:sdk_external_tools_mcp a cc:AgentSDK ;
     cc:rel_integrates_with cc:doc_env_claude_agent_sdk_mcp_no_prefix,
         cc:doc_sdk_custom_tool_annotation_and_access_policy .
 
+cc:sdk_impl_adk_typescript a cc:SDKImplementation ;
+    rdfs:label "ADK TypeScript SDK (`@google/adk`)" ;
+    rdfs:comment "ADK TypeScript 实现通过 `npm install @google/adk` 安装，提供 LlmAgent 与工具、会话编排等代理开发能力，与 Python/Go/Java 实现共享同一套 ADK 抽象。" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language "TypeScript" ;
+    cc:attribute_package "@google/adk" ;
+    cc:attribute_region "international" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:sdk_openai_chatkit_python a cc:ClientSDK ;
     rdfs:label "OpenAI ChatKit Python 后端 SDK（`openai-chatkit`）" ;
     rdfs:comment "OpenAI ChatKit Python 后端 SDK 用于高级自托管 ChatKit 集成，在服务端承载会话存储、访问控制、工具接入与后端功能；官方 pyproject 包名为 openai-chatkit，并依赖 OpenAI Python 客户端与 OpenAI Agents SDK。" ;
@@ -60504,6 +60555,14 @@ cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai",
         "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" .
+
+cc:cap_adk_graph_workflow a cc:Capability ;
+    rdfs:label "ADK Graph Workflow（图式代理工作流编排）" ;
+    rdfs:comment "ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/" ;
+    cc:licenseStatus "official-documentation-capability" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sdk_impl_adk_typescript ;
+    cc:source "https://google.github.io/adk-docs/graphs/" .
 
 cc:cap_openai_sessions a cc:Session ;
     rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
@@ -60808,14 +60867,6 @@ cc:doc_sdk_tool_search_deferral_optimization_limit a cc:Capability ;
     cc:note_depends_on "" ;
     cc:rel_depends_on cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/tool-search.md" .
-
-cc:doc_security_review_end_turn_background_diff_review a cc:Capability ;
-    rdfs:label "End-of-turn security review sends working-tree diff to separate background model reviewer" ;
-    rdfs:comment "After a turn, the plugin computes the git diff of working-tree changes from edit tools, Bash commands, and subagents, then sends it to a separate focused security reviewer in the background. The reply is not delayed; if issues are found, Claude is re-prompted with findings as a follow-up. Coverage caps at 30 changed files per turn and three consecutive findings rounds." ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_security_review_plugin_three_review_points ;
-    cc:source "https://code.claude.com/docs/en/security-guidance" .
 
 cc:doc_security_review_plugin_three_review_points a cc:PluginSkill ;
     rdfs:label "Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points" ;
@@ -61567,6 +61618,14 @@ cc:doc_sdk_permissions_page a cc:PermissionBoundary ;
     cc:attribute_page "permissions.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
+
+cc:doc_security_review_end_turn_background_diff_review a cc:Capability ;
+    rdfs:label "End-of-turn security review sends working-tree diff to separate background model reviewer" ;
+    rdfs:comment "After a turn, the plugin computes the git diff of working-tree changes from edit tools, Bash commands, and subagents, then sends it to a separate focused security reviewer in the background. The reply is not delayed; if issues are found, Claude is re-prompted with findings as a follow-up. Coverage caps at 30 changed files per turn and three consecutive findings rounds." ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_security_review_plugin_three_review_points ;
+    cc:source "https://code.claude.com/docs/en/security-guidance" .
 
 cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
     rdfs:label "自托管 Runner checkout 生命周期钩子" ;
@@ -64442,15 +64501,6 @@ cc:surface_terminal a cc:Surface ;
         cc:doc_troubleshooting_terminal_table_row_display_cap ;
     cc:rel_integrates_with cc:doc_tui_fullscreen_alternate_screen_renderer .
 
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_delegates_to cc:cap_subagents ;
-    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
-
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
@@ -64468,6 +64518,15 @@ cc:tool_mcp_resources a cc:Capability ;
         "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
     cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
         cc:mcp_protocol .
+
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_delegates_to cc:cap_subagents ;
+    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen .
 
 cc:session_transcript a cc:Session ;
     rdfs:label "本地 transcript 会话记录" ;
@@ -65537,6 +65596,9 @@ cc:Skill a owl:Class ;
         cc:skill_arg_indexed,
         cc:skill_argument_hint,
         cc:skill_background_flag,
+        cc:skill_builtin_security_review_command,
+        cc:skill_bundled_summarize_changes,
+        cc:skill_bundled_workflow_authoring,
         cc:skill_clash_prefixed_name,
         cc:skill_claude_api,
         cc:skill_command_legacy,
@@ -68559,6 +68621,9 @@ cc:Capability a owl:Class ;
         cc:cap_adk_deployment_targets,
         cc:cap_adk_dynamic_workflow,
         cc:cap_adk_evaluation_criteria,
+        cc:cap_adk_graph_data_handling,
+        cc:cap_adk_graph_routes,
+        cc:cap_adk_graph_workflow,
         cc:cap_adk_human_input,
         cc:cap_adk_live_voice_agents,
         cc:cap_adk_live_voice_architectures,

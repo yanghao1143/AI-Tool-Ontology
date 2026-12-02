@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6161** 个实例、**12666** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6164** 个实例、**12672** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2978,6 +2978,9 @@
 | env_mcp_connection_nonblocking | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | configuration-documentation | 控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。 |
 | env_do_not_track | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | configuration-documentation | 置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。 |
 | env_max_structured_output_retries | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | configuration-documentation | 模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。 |
+| cap_adk_graph_workflow | ADK Graph Workflow（图式代理工作流编排） | official-documentation-capability | ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/ |
+| cap_adk_graph_routes | ADK Graph routes（图路由条件分支） | official-documentation-capability | Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/ |
+| cap_adk_graph_data_handling | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
 
 ## 安全与许可边界
 
@@ -18330,6 +18333,12 @@
 | class:Skill | 归类为 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） |  |
 | class:Skill | 归类为 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） |  |
 | class:Skill | 归类为 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK dynamic programmatic workflow | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph routes（图路由条件分支） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph data handling（图节点间数据传递与处理） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph Workflow（图式代理工作流编排） | 集成 | ADK TypeScript SDK (`@google/adk`) |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | documented_by | ADK js 源码仓库 |  |
 
 ## 边界规则
 
