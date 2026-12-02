@@ -6298,6 +6298,8 @@
 | integration_adk_pubsub | 集成制品 | ADK Pub/Sub toolset: publish, pull and acknowledge messages from Google Cloud Pub/Sub | official-public-docs-derived | The PubSubToolset lets ADK agents interact with Google Cloud Pub/Sub to publish messages, pull subscriptions and acknowledge messages. Before use the agent's principal must have the required IAM permissions on the Pub/Sub topic and subscription. |
 | integration_adk_spanner | 集成制品 | ADK Spanner toolset: schema exploration, SQL queries and vector similarity search on Cloud Spanner | official-public-docs-derived | The SpannerToolset lets ADK agents explore Cloud Spanner database schemas, run SQL queries and perform vector similarity search against Spanner data. Available tools list table names, table indexes and related schema metadata before query execution. |
 | integration_adk_bigtable | 集成制品 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | official-public-docs-derived | The BigtableToolset provides ADK agents with Bigtable inspection and querying tools: list instances and instance metadata, list clusters and cluster metadata, list tables and table metadata, and run execute_sql against Bigtable tables to fetch query results. |
+| model_qwen25_math_open_weights | 模型服务 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
+| repo_qwen25_math_github | 仓库与分发制品 | QwenLM/Qwen2.5-Math Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Math 官方 GitHub 仓库，承载数学模型系列推理代码、脚本与使用示例；仓库连接对应开放权重模型锚点，不代表百炼托管 API 服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19210,6 +19212,12 @@
 | TBox 类 | 归类为 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| 模型服务 | 归类为 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| 仓库与分发制品 | 归类为 | QwenLM/Qwen2.5-Math Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Math Official GitHub Repository |  |
+| QwenLM/Qwen2.5-Math Official GitHub Repository | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
