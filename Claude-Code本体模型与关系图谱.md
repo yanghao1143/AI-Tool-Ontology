@@ -6176,6 +6176,14 @@
 | doc_scheduled_task_minimum_interval_scheduler_boundary | 能力项 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
 | entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 交互形态 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
 | entry_2_1_334_self_hosted_admin_token_revocation_notice | 权限边界 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：在管理员设置撤销自托管会话或 runner 的访问令牌后，界面明确提示该令牌已被撤销。属令牌撤销操作的反馈边界；只记录公开反馈消息语义与操作对象（会话 / runner 令牌），不建模令牌声明结构以外的内部机制。 |
+| repo_openai_mcpfs | 仓库与分发制品 | openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库 | apache-2.0-verify-repository-license | openai/mcpfs 用 Rust/Cargo 工作区把一个或多个 MCP 服务器暴露为只读文件系统：本地经 Linux FUSE 挂载，或经 vhost-user virtio-fs 提供给 Linux 虚拟机客人；资源、技能文件可用普通 Unix 工具打开，挂载的工具以带命名选项或 JSON 输入的 shell 命令运行。仓库属开发者演示制品，MCP 协议接入面由既有 mcp_protocol 节点承载，不承载模型权重或托管服务承诺。 |
+| repo_openai_cua_sample_app | 仓库与分发制品 | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | mit-verify-repository-license | openai/openai-cua-sample-app 汇集两个 Computer Use 示例代理：JavaScript 经 Playwright 控制浏览器，Python 经 PyAutoGUI 通过截图、鼠标输入与键盘动作控制桌面；两者均使用 Responses API 与同一控制台和实验室示例，借助标准库演示代理循环模式，OpenAI 产品运行时另有自身的运行环境与附加控制。Computer Use 工具接入面由既有 tool_openai_computer_use 节点承载。 |
+| repo_openai_imagegen_demo | 仓库与分发制品 | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | mit-verify-repository-license | openai/openai-imagegen-demo 是基于 Next.js 的 PhotoBooth 示例：采集或上传人像后，通过 OpenAI Images API 的编辑模式选择 GPT Image 2.6 与 2.5 Sunburst、Flare 以及 GPT Image 2 生成多种图像风格；仓库提供模型选择、复杂度选择与风格预设等示例接线。托管图像生成工具接入面由既有 tool_openai_image_generation 节点承载。 |
+| model_qwen38_27b_hosted | 模型服务 | Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.8-27b）：相较 3.6-27B 重点提升文本与视觉模态下的编程和办公场景能力，可更可靠地端到端完成复杂任务；输入图像/文本/视频，输出文本；上下文 1,000,000 Token，最大输出 131,072，最大思维链 262,144。支持 Function Calling、结构化输出、联网搜索与前缀续写、上下文缓存；批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_qwen38_2_4t_a95b_hosted | 模型服务 | Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 Qwen3.8 旗舰稀疏 MoE 模型（调用 ID qwen3.8-2.4t-a95b，2026 年 8 月发布）：总参数 2.4 万亿，每步激活约 950 亿，配合混合注意力机制；输入文本，输出文本；上下文 1,000,000 Token，最大输出 131,072，最大思维链 131,072。支持 Function Calling、结构化输出、联网搜索与前缀续写、上下文缓存；批量推理与模型调优不支持。本条只建模云端托管商业服务。 |
+| model_tongyi_intent_detect_v3_hosted | 模型服务 | Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义意图识别模型（调用 ID tongyi-intent-detect-v3）：在一次输出中联合预测指令 API 的意图（intent）与槽位参数（slots），结果为标准 JSON 格式；输入文本，输出文本；上下文 8,192 Token，最大输入 8,192、最大输出 4,096。不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。本条只建模云端托管商业服务。 |
+| model_tongyi_xiaomi_analysis_flash_hosted | 模型服务 | Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Flash 模型（调用 ID tongyi-xiaomi-analysis-flash）：面向对话信息抽取、场景分类等日常分析需求，支持自定义分析标准，适用于低时延的离线与在线分析任务；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持 Function Calling 与上下文缓存；不支持结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
+| model_tongyi_xiaomi_analysis_pro_hosted | 模型服务 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Pro 模型（调用 ID tongyi-xiaomi-analysis-pro）：面向具备复杂业务逻辑的复杂质检规则等高阶分析需求，支持更细粒度的自定义分析标准，具备更强的多轮上下文建模、深层语义理解与推理能力；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持上下文缓存；不支持 Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18748,6 +18756,34 @@
 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | 关联 runner 健康/指标部署面 |
 | class:PermissionBoundary | 归类为 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 归类到既有 PermissionBoundary 标准类 |
 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 集成 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 挂会话令牌校验边界锚点 |
+| class:RepositoryArtifact | 归类为 | openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库 | 集成 | Model Context Protocol (MCP) | 仓库构建于 MCP 协议之上；仓库权限与数据边界以官方 MCP 与平台文档为准，不宣称协议官方认证 |
+| class:RepositoryArtifact | 归类为 | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| OpenAI Computer Use Tool（计算机操作代理工具） | 由公开文档说明 | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | 官方源码仓库文档锚定对应工具接入面；仓库不承载模型权重或服务承诺 |
+| class:RepositoryArtifact | 归类为 | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
+| Agents SDK · Image Generation Tool（托管图像生成工具） | 由公开文档说明 | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | 官方源码仓库文档锚定对应工具接入面；仓库不承载模型权重或服务承诺 |
+| TBox class ModelService | 归类为 | Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) |  |
+| Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) |  |
+| Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) |  |
+| Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) |  |
+| Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| TBox class ModelService | 归类为 | Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) |  |
+| Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| TBox class ModelService | 归类为 | Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) |  |
+| Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| TBox class ModelService | 归类为 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
+| Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
