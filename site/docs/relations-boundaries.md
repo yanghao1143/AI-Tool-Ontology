@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6085** 个实例、**12448** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6085** 个实例、**12451** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -18040,6 +18040,9 @@
 | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | 集成 | PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off | 个人设置选项与仓库启动模式节点对齐 |
 | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 委派 | PR Steward repository instructions at .claude/skills/steward/SKILL.md for repo-specific behavior | 指令优先级指向仓库 SKILL.md 指令节点 |
 | PR Steward instruction precedence: per-PR comment, personal settings, repository SKILL.md instructions | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | 指令优先级层级挂载到 Steward 代理节点 |
+| openai/openai-agents-python 官方代码仓库 | 实现 | OpenAI Agents SDK | Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系 |
+| openai/openai-guardrails-python 官方 Guardrails Python 仓库 | 实现 | OpenAI Guardrails Python 客户端库（`openai-guardrails`） | openai-guardrails-python 源码仓库实现 Guardrails Python 客户端 SDK |
+| openai/openai-guardrails-js 官方 Guardrails TypeScript 仓库 | 实现 | OpenAI Guardrails TypeScript 客户端库（`@openai/guardrails`） | openai-guardrails-js 源码仓库实现 Guardrails TypeScript/JavaScript 客户端 SDK |
 
 ## 边界规则
 
