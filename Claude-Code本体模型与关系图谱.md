@@ -6192,6 +6192,7 @@
 | env_task_max_output_length_removed | 能力项 | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | configuration-documentation | 官方 env-vars 文档：TASK_MAX_OUTPUT_LENGTH 随 TaskOutput 工具一并在 v2.1.277 移除，现为 no-op；此前用于限制 TaskOutput 保留的后台任务输出最大字符数；后台任务输出改由 Read 读取输出文件。只记录已移除变量的历史边界，不建模旧工具内部缓冲。 |
 | feat_vscode_chat_editor_fontsize_setting | 能力项 | chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | configuration-documentation | 官方 changelog 2.1.334：chat.editor.fontSize 是 VS Code 用户 settings.json 中的编辑器字号配置项；修复前新外观会忽略取值 12 与 14。只记录公开设置键与行为边界，不建模编辑器内部渲染布局。 |
 | entry_2_1_334_fix_session_count_metric_excludes_background_helper | 能力项 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | configuration-documentation | 官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。 |
+| metric_orchestrator_pool_pending_sessions | 流水线集成 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18820,6 +18821,8 @@
 | Capability | 归类为 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | phase15 round493; official changelog 2.1.334; 归类边 |
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | phase15 round493; official changelog 2.1.334; Team/Enterprise 用量指标面板 |
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器 |
+| Runner /healthz 与 /metrics 健康和指标端点 | 提供能力 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | self-hosted reference metrics series |
+| claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | 集成 | self-hosted runner orchestrator metric claude_code_self_hosted_orchestrator_sessions_given_up_total | orchestrator metric series group |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

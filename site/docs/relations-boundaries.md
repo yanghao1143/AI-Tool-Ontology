@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6149** 个实例、**12623** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6150** 个实例、**12625** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -617,6 +617,7 @@
 | ci_openai_codex_action | openai/codex-action GitHub Actions 流水线集成 | apache-2.0-verify-repository-license | OpenAI 官方 Codex GitHub Action：在 GitHub Actions 工作流中安装 Codex CLI，并配置通往 Responses API 的安全代理；提供权限配置、模型、推理强度与 runner 安全策略输入。OpenAI API 密钥必须由工作流通过 Actions secret 提供，节点不记录密钥值。 |
 | entry_2_1_334_self_hosted_runner_too_old_model_admin_warning | 自托管环境管理详情：对过旧 runner 与模型兼容性的警告（点名模型与最低 Claude Code 版本） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境管理详情页在部分 runner 对某模型过旧时给出警告，警告点名模型与最低 Claude Code 版本。属自托管部署兼容性提示；只记录公开警告条目与版本比较语义，不推断 runner 内部版本上报机制或模型路由实现。 |
 | entry_2_1_334_improved_code_review_repo_org_review_level_table | Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：Code Review 设置中的 Repositories 表展示通过 GitHub 组织评审的仓库评审等级，并可展开到自行添加的仓库。 |
+| metric_orchestrator_pool_pending_sessions | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
 
 ## 核心能力
 
@@ -18275,6 +18276,8 @@
 | Capability | 归类为 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | phase15 round493; official changelog 2.1.334; 归类边 |
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | phase15 round493; official changelog 2.1.334; Team/Enterprise 用量指标面板 |
 | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器 |
+| Runner /healthz 与 /metrics 健康和指标端点 | 暴露能力 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | self-hosted reference metrics series |
+| claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | 集成 | self-hosted runner orchestrator metric claude_code_self_hosted_orchestrator_sessions_given_up_total | orchestrator metric series group |
 
 ## 边界规则
 

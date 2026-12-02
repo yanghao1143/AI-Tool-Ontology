@@ -90680,6 +90680,23 @@
         "metric": "claude_code.session.count",
         "boundary": "metric accounting only; internal process topology excluded"
       }
+    },
+    {
+      "id": "metric_orchestrator_pool_pending_sessions",
+      "class": "CIIntegration",
+      "label": "claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列）",
+      "license_status": "official-public-document",
+      "summary": "官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "self-hosted-orchestrator-metric",
+        "series": "claude_code_self_hosted_orchestrator_pool_pending_sessions",
+        "scaling": "queue-depth HPA/KEDA",
+        "ingestion_phase": "35-minute cron round495"
+      }
     }
   ],
   "relations": [
@@ -204301,6 +204318,24 @@
       "target_id": "doc_otel_signal_exporters",
       "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
       "channel_or_note": "phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器"
+    },
+    {
+      "source_id": "doc_self_hosted_runner_health_metrics",
+      "source_label": "Runner /healthz 与 /metrics 健康和指标端点",
+      "relation": "exposes",
+      "relation_label": "暴露指标序列",
+      "target_id": "metric_orchestrator_pool_pending_sessions",
+      "target_label": "claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列）",
+      "channel_or_note": "self-hosted reference metrics series"
+    },
+    {
+      "source_id": "metric_orchestrator_pool_pending_sessions",
+      "source_label": "claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列）",
+      "relation": "integrates_with",
+      "relation_label": "配套编排器指标锚点",
+      "target_id": "entry_2_1_328_runner_orchestrator_sessions_given_up_total_metric",
+      "target_label": "self-hosted runner orchestrator metric claude_code_self_hosted_orchestrator_sessions_given_up_total",
+      "channel_or_note": "orchestrator metric series group"
     }
   ],
   "boundaries": [
