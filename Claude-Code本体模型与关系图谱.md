@@ -6287,6 +6287,9 @@
 | integration_adk_restate_plugin | 集成制品 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | bsl-1.1-business-source-verify-repository-license | Restate 是持久化执行引擎；ADK Restate 插件把代理的全部 LLM 调用与工具执行写入执行日志，崩溃后从最近日志步骤自动重试恢复，并支持人工审批挂起/恢复、持久会话状态、可观察性与任务控制，以及并行多代理编排与不可变部署版本管理。插件经 Runner 注册，跨代理、工具与 LLM 调用全局生效。 |
 | repo_restate_restate | 仓库与分发制品 | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
 | product_qwen_work | 产品形态 | QwenWork（千问办公）AI 办公助手产品 | proprietary-cloud-product-service | 千问办公（QwenWork，qwenwork.cn）是阿里巴巴通义千问面向专业办公场景的官方 AI 办公助手，提供网页端及 macOS、Windows、HarmonyOS、Linux 客户端；能力覆盖文档、表格、演示与网页生成交付、数据分析、企业协作、多模态理解与技能市场。该产品为闭源商业服务形态，与开源权重模型、DashScope/Model Studio API 托管服务及开源编程代理分开建模；其底层模型调用、账号与服务条款、计费边界以官方商业服务为准，不等同于开源许可证。 |
+| integration_adk_temporal_plugin | 集成制品 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay | mit-verify-repository-license | Temporal 是通用持久化执行平台；ADK Temporal 插件把 ADK 代理包装为 Temporal Workflow，代理的 LLM 调用与工具执行作为 Temporal Activity 运行，失败后按重试策略自动恢复，无需手动会话续接。支持人工审批挂起后从断点恢复、面向小时级/天级或常驻代理的阻塞等待、可观察性与确定性工作流回放排障。插件与 Runner 注册后跨代理、工具与 LLM 调用生效。 |
+| repo_temporal_temporal | 仓库与分发制品 | temporalio/temporal 官方持久化执行引擎源码仓库 | mit-verify-repository-license | temporalio/temporal 是 Temporal 开源核心持久化执行引擎仓库，提供工作流与 Activity 编排、自动重试、定时器、信号/更新、一致状态、任务路由与可观察性；ADK 集成插件对接该持久化执行能力。 |
+| integration_adk_bigquery_agent_analytics | 集成制品 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | official-open-source-repository-verify-apache-2-0 | BigQuery Agent Analytics 插件基于 ADK Plugin 架构与 BigQuery Storage Write API，把代理运行关键事件写入 BigQuery 表，支持调试、实时监控与离线性能评估。提供自动表结构升级、工具来源追踪（LOCAL、MCP、SUB_AGENT、A2A、TRANSFER_AGENT 等）、人工介入事件追踪与自动生成扁平查询视图；多代理工作流的代理转移、状态检查点、事件压缩与长时工具追踪在受支持运行时内覆盖。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19168,6 +19171,13 @@
 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
 | 产品形态 | 归类为 | QwenWork（千问办公）AI 办公助手产品 |  |
 | Alibaba Cloud (阿里巴巴) | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
+| TBox 类 | 归类为 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
+| ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay | 捆绑 | temporalio/temporal 官方持久化执行引擎源码仓库 | Temporal 插件对接的持久化执行引擎源码仓库 |
+| TBox 类 | 归类为 | temporalio/temporal 官方持久化执行引擎源码仓库 |  |
+| TBox 类 | 归类为 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
+| ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | 捆绑 | ADK python 源码仓库 | BigQuery 分析插件模块随 ADK Python 源码仓库发布 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

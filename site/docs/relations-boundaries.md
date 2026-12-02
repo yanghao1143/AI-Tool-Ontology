@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6244** 个实例、**12876** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6247** 个实例、**12883** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3863,6 +3863,7 @@
 | repo_openai_imagegen_demo | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | mit-verify-repository-license | openai/openai-imagegen-demo 是基于 Next.js 的 PhotoBooth 示例：采集或上传人像后，通过 OpenAI Images API 的编辑模式选择 GPT Image 2.6 与 2.5 Sunburst、Flare 以及 GPT Image 2 生成多种图像风格；仓库提供模型选择、复杂度选择与风格预设等示例接线。托管图像生成工具接入面由既有 tool_openai_image_generation 节点承载。 |
 | repo_openai_math | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | apache-2.0-verify-repository-license | openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。 |
 | repo_restate_restate | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
+| repo_temporal_temporal | temporalio/temporal 官方持久化执行引擎源码仓库 | mit-verify-repository-license | temporalio/temporal 是 Temporal 开源核心持久化执行引擎仓库，提供工作流与 Activity 编排、自动重试、定时器、信号/更新、一致状态、任务路由与可观察性；ADK 集成插件对接该持久化执行能力。 |
 
 ## Channel
 
@@ -18612,6 +18613,13 @@
 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
 | 产品形态 | 归类为 | QwenWork（千问办公）AI 办公助手产品 |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
+| TBox 类 | 归类为 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
+| ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay | 捆绑 | temporalio/temporal 官方持久化执行引擎源码仓库 | Temporal 插件对接的持久化执行引擎源码仓库 |
+| TBox 类 | 归类为 | temporalio/temporal 官方持久化执行引擎源码仓库 |  |
+| TBox 类 | 归类为 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery |  |
+| ADK BigQuery Agent Analytics plugin: operational-event logging, tool provenance and HITL tracing to BigQuery | 捆绑 | ADK python 源码仓库 | BigQuery 分析插件模块随 ADK Python 源码仓库发布 |
 
 ## 边界规则
 
