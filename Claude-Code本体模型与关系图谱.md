@@ -18734,6 +18734,8 @@
 | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | 集成 | Web 浏览器形态 | Web 通知提示时机锚点 |
 | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | PR 创建选项时机锚点 |
 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
+| class:RepositoryArtifact | 归类为 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 Apache-2.0 许可证与服务端 Admin API、计费与认证边界分开记录 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
