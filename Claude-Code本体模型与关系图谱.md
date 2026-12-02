@@ -6031,6 +6031,33 @@
 | fix_cloud_session_default_environment_grouped_admin | 交互形态 | 管理员默认环境列表按托管/自托管分组展示 | official-public-changelog-entry | 2.1.334：自托管环境管理员设置中的默认环境列表改进：环境按 Anthropic-hosted 与 Self-hosted 标题分组展示。 |
 | fix_cloud_session_admin_runner_id_wrap | 能力项 | 管理员详情中 runner ID 自动换行不再被截断 | official-public-changelog-entry | 2.1.334：自托管环境管理员详情中，会话行可展开显示其 ID 与任一 runner；runner ID 此前被截断，改进后自动换行。 |
 | repo_openai_quickstart_node | 仓库与分发制品 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | mit-verify-repository-license | openai/openai-quickstart-node 是官方 Node.js SDK 入门示例集合，按 API 分目录组织，覆盖 Chat Completions、Assistants、Fine-tuning、Embeddings、Moderations、Batch 与 Images；仓库为示例源码与接线指引，Chat Completions 接入面由既有 api_openai_chat_completions 节点承载。源码 MIT LICENSE 以官方仓库为准。 |
+| entry_2_1_334_fix_mtls_stale_cert_after_http400 | 安全与许可边界 | mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件 | official-public-changelog-entry | 2.1.334 changelog Fixed：修复 mTLS 会话在一次临时 HTTP 400 证书错误后误切换到磁盘上过期/不可用证书文件的问题；边界为客户端证书选择，不收录证书内部结构。 |
+| entry_2_1_334_fix_thinking_off_unsupported_model_resend | 能力项 | 模型不接受关闭 thinking 时，请求先去除该设置重发而不是失败 | official-public-changelog-entry | 2.1.334 changelog Fixed：对不支持关闭 thinking 的模型，Claude Code 不再因 thinking 关闭参数失败；先去掉该设置重发，模型可在这些请求上继续思考。 |
+| entry_2_1_334_fix_plugin_folder_marketplace_npm_bun_message | 插件 | 市场仓库文件夹形式的插件更新时，明确提示 npm/bun 依赖包无法安装 | official-public-changelog-entry | 2.1.334 changelog Fixed：插件作为市场仓库的文件夹存在时，claude plugin update 现在会提示其 npm 或 bun 依赖包无法安装。 |
+| entry_2_1_334_changed_panel_session_conversation_rename | 交互形态 | 面板菜单、对话框与通知统一称“会话”，New Conversation 命令改名 New Session | official-public-changelog-entry | 2.1.334 changelog Changed：面板把菜单、对话框和通知中的 “conversation/chat” 改为 “session”，“New Conversation” 命令改为 “New Session”；仅记录命名统一，不改内部会话模型。 |
+| entry_2_1_334_changed_cloud_scheduled_task_default_claude_code_task | 会话 | 无仓库的云端定时任务默认成为 Claude Code 任务，而非 Chat 任务 | official-public-changelog-entry | 2.1.334 changelog Changed：在 claude.ai/code 上手动创建、不带仓库的云端定时任务，多数现在是在此打开的 Claude Code 任务，而不是 Chat 任务。 |
+| entry_2_1_334_removed_legacy_slack_app_unconnected_workspace_answers | 通信通道 | 未连接 Claude Tag 的工作区中旧版 Claude Slack 应用残留应答移除，多数用户改为收到提示 | official-public-changelog-entry | 2.1.334 changelog Removed：移除旧版 Claude in Slack 应用在未连接 Claude Tag 工作区（含 Pro/Max 账户）中的剩余应答；多数用户现在收到提示而非应答。 |
+| entry_2_1_334_improved_code_review_repo_org_review_level_table | 流水线集成 | Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：Code Review 设置中的 Repositories 表展示通过 GitHub 组织评审的仓库评审等级，并可展开到自行添加的仓库。 |
+| entry_2_1_334_improved_cloud_session_addable_ghes_repositories | 能力项 | 云会话可添加的仓库列表在账号连接后可包含 GitHub Enterprise Server 仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：向 Claude 询问可添加哪些仓库时，账号连接之后列表可包含 GitHub Enterprise Server 仓库。 |
+| entry_2_1_334_improved_slack_expired_connection_private_reply_link | 通信通道 | Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | official-public-changelog-entry | 2.1.334 changelog Improved：Slack 中 “Your Claude connection expired” 消息下，链接过期后点 Reconnect Claude account 现在也可收到带新链接的私有回复。 |
+| entry_2_1_334_improved_tag_plugin_skill_org_library_search | 能力项 | Tag 管理员可在 Slack 频道/工作区添加插件与技能时搜索组织其余库 | official-public-changelog-entry | 2.1.334 changelog Improved：在管理设置中向 Slack 频道或工作区添加插件和技能时，Owner 及部分管理员现在可搜索组织其余库。 |
+| entry_2_1_334_improved_bedrock_inference_profile_arn_model_menu | 交互形态 | Bedrock 模型菜单中应用推理配置 ARN 显示为模型家族或短 ID，完整 ARN 放 tooltip | official-public-changelog-entry | 2.1.334 changelog Improved：Bedrock 新外观模型菜单上，application inference profile ARNs 显示为模型家族或短 ID，完整 ARN 在 tooltip 中。 |
+| entry_2_1_334_improved_remote_window_long_session_load_speed | 能力项 | 远程窗口（SSH/WSL/容器）无 mods 时，长会话加载速度改善 | official-public-changelog-entry | 2.1.334 changelog Improved：Pro/Max 套餐、未安装 mods 的远程窗口（SSH、WSL、容器）中，长会话完成加载的速度改善。 |
+| entry_2_1_334_improved_admin_runner_id_wrap | 交互形态 | 自托管管理员详情中 runner ID 自动换行不再被截断 | official-public-changelog-entry | 2.1.334 changelog Improved：自托管环境管理员详情里，runner ID 现在换行显示而不再被截断。 |
+| entry_2_1_334_improved_admin_default_environment_grouping | 交互形态 | 管理员设置默认环境列表按 Anthropic 托管与自托管分组展示 | official-public-changelog-entry | 2.1.334 changelog Improved：管理员设置中的 Default environment 列表按 Anthropic-hosted 与 Self-hosted 标题分组。 |
+| entry_2_1_334_improved_cloud_changes_pane_repository_switch | 能力项 | 多云仓库会话的 Changes 面板标注仓库并可切换，diff 评论通常指明所属仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：含多个仓库的云会话中，Changes 面板标注仓库并可切换；diff 评论现在通常告知 Claude 所属仓库。 |
+| entry_2_1_334_improved_scheduled_task_dialog_templates_trigger_layout | 交互形态 | 定时任务对话框模板通常预填，仓库位置移到 Trigger 下方而非 Advanced 设置 | official-public-changelog-entry | 2.1.334 changelog Improved：Scheduled tasks 页模板打开对话框时通常预填；仓库通常位于 Trigger 下方，不在 Advanced 设置中。 |
+| entry_2_1_334_improved_scheduled_task_connector_status_label | 能力项 | 定时任务页标注需要连接或已被移除的连接器 | official-public-changelog-entry | 2.1.334 changelog Improved：多数云端运行链接回其任务；任务页标注需要连接或已被移除的连接器。 |
+| entry_2_1_334_improved_non_running_session_file_open_then_start | 能力项 | 未运行云会话的聊天文件链接与 Changes 面板 Open file 可先启动会话再打开文件 | official-public-changelog-entry | 2.1.334 changelog Improved：打开未运行云会话中的文件时，聊天内文件链接与 Changes 面板 Open file 现在可先启动会话，再打开文件。 |
+| entry_2_1_334_added_history_needs_input_label_session_history | 交互形态 | 会话历史按钮圆点与 Needs input 标签标记离开后等待输入的会话 | official-public-changelog-entry | 2.1.334 changelog Added：切换离开后仍在等待你的会话，历史中在 Session history 按钮上显示圆点并标注 “Needs input”。 |
+| entry_2_1_334_added_vscode_writing_file_edit_command_row | 交互形态 | 新外观一行显示 Claude 仍在写文件、编辑或执行命令 | official-public-changelog-entry | 2.1.334 changelog Added：新外观中增加一行，显示 Claude 仍在写文件、编辑或运行命令。 |
+| entry_2_1_334_improved_mcp_results_pictures_first | 能力项 | MCP 结果中一两张图片优先显示在长文本之前 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观 MCP 结果中，一两张图片现在优先显示，而不是排在长文本之后。 |
+| entry_2_1_334_improved_tool_rows_json_records_tables | 交互形态 | 工具行 JSON 记录列表显示为表格，计划显示标题 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观工具行中，记录的 JSON 列表显示为表格，计划显示标题；Chrome 步骤单行、git diff 换行展示变更行。 |
+| entry_2_1_334_improved_lists_older_models_more_models_fold | 交互形态 | 旧模型折叠到 More models 之下；未连接的 claude.ai 连接器折到一行 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观列表中，旧模型折叠在 “More models” 之下；从未连接的 claude.ai 连接器折到一行，矮宽面板与问题显示更多行。 |
+| entry_2_1_334_improved_mode_menu_permission_mode_descriptions | 交互形态 | 模式菜单补充 Manual、Edit automatically 与 Auto 的描述 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观模式菜单给出 Manual、Edit automatically、Auto 的描述说明。 |
+| entry_2_1_334_improved_background_work_show_output_link_monitor | 能力项 | 后台工作 Show output 链接打开实时输出并可 Stop，行内命名命令，监控事件显示捕获行 | official-public-changelog-entry | 2.1.334 changelog Improved：新外观后台工作提供 Show output 链接打开实时输出与 Stop；行内命名命令，监控事件显示所捕获的行。 |
+| entry_2_1_334_improved_scheduled_task_status_last_run_failed | 能力项 | 定时任务列表可显示上次运行失败、未运行或等待输入，历史可说明失败原因 | official-public-changelog-entry | 2.1.334 changelog Improved：定时任务状态中，列表可说明云端任务上次运行失败、未运行或等待输入；History 可说明某次运行失败原因。 |
+| entry_2_1_334_improved_allowed_domains_box_grow | 交互形态 | 云环境设置允许域名框自动增高显示更多列表，而非几行后滚动 | official-public-changelog-entry | 2.1.334 changelog Improved：云环境设置中的 Allowed domains 框增高以显示更多列表内容，不再几行后滚动。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18324,6 +18351,33 @@
 | class:RepositoryArtifact | 归类为 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
 | OpenAI Chat Completions API（对话补全 REST 接入面） | 由公开文档说明 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | 官方源码仓库文档锚定对应 API 表面；仓库不承载模型权重或服务承诺 |
+| mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件 | 集成 | Agent SDK / mTLS 客户端证书与私钥加载边界 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；既有 mTLS 证书加载边界锚点 |
+| 模型不接受关闭 thinking 时，请求先去除该设置重发而不是失败 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；第三方模型能力兼容边界锚点 |
+| 市场仓库文件夹形式的插件更新时，明确提示 npm/bun 依赖包无法安装 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；插件列表工具锚点 |
+| 面板菜单、对话框与通知统一称“会话”，New Conversation 命令改名 New Session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；IDE/Web 界面形态锚点 |
+| 无仓库的云端定时任务默认成为 Claude Code 任务，而非 Chat 任务 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务锚点 |
+| 未连接 Claude Tag 的工作区中旧版 Claude Slack 应用残留应答移除，多数用户改为收到提示 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack 频道锚点 |
+| Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | 集成 | Code Review 评审深度等级（Quick / Standard / Deep） | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；评审等级锚点 |
+| 云会话可添加的仓库列表在账号连接后可包含 GitHub Enterprise Server 仓库 | 集成 | GitHub Enterprise Server 支持矩阵 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；GHES 支持矩阵锚点 |
+| Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack 频道锚点 |
+| Tag 管理员可在 Slack 频道/工作区添加插件与技能时搜索组织其余库 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack/Tag 频道锚点 |
+| Bedrock 模型菜单中应用推理配置 ARN 显示为模型家族或短 ID，完整 ARN 放 tooltip | 集成 | 网关 Bedrock assume_role 跨账号 IAM 角色 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Bedrock 网关角色锚点 |
+| 远程窗口（SSH/WSL/容器）无 mods 时，长会话加载速度改善 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；IDE/远程界面形态锚点 |
+| 自托管管理员详情中 runner ID 自动换行不再被截断 | 集成 | Remote Control 跨设备会话遥控 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；自托管/远程管理锚点 |
+| 管理员设置默认环境列表按 Anthropic 托管与自托管分组展示 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；管理界面形态锚点 |
+| 多云仓库会话的 Changes 面板标注仓库并可切换，diff 评论通常指明所属仓库 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端会话锚点 |
+| 定时任务对话框模板通常预填，仓库位置移到 Trigger 下方而非 Advanced 设置 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务锚点 |
+| 定时任务页标注需要连接或已被移除的连接器 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务锚点 |
+| 未运行云会话的聊天文件链接与 Changes 面板 Open file 可先启动会话再打开文件 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端会话锚点 |
+| 会话历史按钮圆点与 Needs input 标签标记离开后等待输入的会话 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；会话历史界面锚点 |
+| 新外观一行显示 Claude 仍在写文件、编辑或执行命令 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；VS Code 界面锚点 |
+| MCP 结果中一两张图片优先显示在长文本之前 | 集成 | MCP 外部工具与上下文接入 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；MCP 工具接入锚点 |
+| 工具行 JSON 记录列表显示为表格，计划显示标题 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；VS Code 工具行界面锚点 |
+| 旧模型折叠到 More models 之下；未连接的 claude.ai 连接器折到一行 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；VS Code 列表界面锚点 |
+| 模式菜单补充 Manual、Edit automatically 与 Auto 的描述 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；权限模式菜单界面锚点 |
+| 后台工作 Show output 链接打开实时输出并可 Stop，行内命名命令，监控事件显示捕获行 | 集成 | 子代理编排 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；后台/子代理工作锚点 |
+| 定时任务列表可显示上次运行失败、未运行或等待输入，历史可说明失败原因 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务状态锚点 |
+| 云环境设置允许域名框自动增高显示更多列表，而非几行后滚动 | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；环境设置界面锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
