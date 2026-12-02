@@ -6207,6 +6207,8 @@
 | cap_adk_graph_workflow | 能力项 | ADK Graph Workflow（图式代理工作流编排） | official-documentation-capability | ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/ |
 | cap_adk_graph_routes | 能力项 | ADK Graph routes（图路由条件分支） | official-documentation-capability | Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/ |
 | cap_adk_graph_data_handling | 能力项 | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
+| model_tongyi_text_embedding_v4_hosted | 模型服务 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 训练的多语言统一文本向量模型 V4；Text→Text，支持 64~2048 维自定义向量维度；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优；仅建模托管商业 API 服务，不等同开源权重或开源许可证。 |
+| model_qwen3_rerank_hosted | 模型服务 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18884,6 +18886,12 @@
 | ADK Graph data handling（图节点间数据传递与处理） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
 | ADK Graph Workflow（图式代理工作流编排） | 集成 | ADK TypeScript SDK (`@google/adk`) |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 由公开文档说明 | ADK js 源码仓库 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

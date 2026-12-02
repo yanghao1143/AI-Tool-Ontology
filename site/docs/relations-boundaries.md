@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6164** 个实例、**12672** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6166** 个实例、**12678** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3663,6 +3663,8 @@
 | model_tongyi_xiaomi_analysis_pro_hosted | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Pro 模型（调用 ID tongyi-xiaomi-analysis-pro）：面向具备复杂业务逻辑的复杂质检规则等高阶分析需求，支持更细粒度的自定义分析标准，具备更强的多轮上下文建模、深层语义理解与推理能力；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持上下文缓存；不支持 Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
 | model_qvq_max_hosted | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Max 视觉推理模型（调用 ID qvq-max）：输入文本/图像/视频，输出文本与思维链；面向数学、编程、视觉分析、创作与通用视觉任务。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。版本等同快照 qvq-max-2025-03-25。仅建模云端商业服务，未发布开放权重。 |
 | model_qvq_plus_hosted | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。 |
+| model_tongyi_text_embedding_v4_hosted | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 训练的多语言统一文本向量模型 V4；Text→Text，支持 64~2048 维自定义向量维度；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优；仅建模托管商业 API 服务，不等同开源权重或开源许可证。 |
+| model_qwen3_rerank_hosted | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
 
 ## 仓库/分发制品
 
@@ -3693,14 +3695,14 @@
 | repo_qwen_github | QwenLM/Qwen3 GitHub Repository | open-source-repository-verify-license-per-model-card | Qwen 官方 GitHub 组织下的 Qwen3 模型与相关开源项目仓库，承载开源权重发布、示例与工具链；API 托管调用走 Model Studio/DashScope，二者边界分开。 |
 | repo_openai_codex | openai/codex 官方代码仓库 | apache-2.0-open-source-cli-repository-verify-license | openai/codex 是 Codex CLI 及其 IDE 扩展、桌面形态的官方开源仓库；CLI 在本地终端读取仓库、规划改动、编辑文件并在沙箱内运行命令，提供会话恢复、图像输入、子代理、网页搜索、云端交接、MCP、代码评审、技能/插件与非交互 exec 模式。 |
 | repo_qwen_agent_github | QwenLM/Qwen-Agent 官方仓库 | open-source-agent-framework-repository-verify-license | QwenLM/Qwen-Agent 是 Qwen-Agent 框架的官方开源仓库；框架提供 LLM、Prompt、Assistant、工具等原子与高层组件，封装工具调用模板与解析，内置 RAG、代码解释器、GUI 与 MCP 可选依赖，并可连接 DashScope 或自管 OpenAI 兼容模型服务。 |
-| repo_openai_agents_python | openai/openai-agents-python 官方代码仓库 | open-source-sdk-repository-verify-license | openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。 |
+| repo_openai_agents_python | openai/openai-agents-python 官方代码仓库 | mit-verify-repository-license | openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。 |
 | repo_qwen_code_github | QwenLM/qwen-code Official GitHub Repository | open-source-cli-agent-project-repository-verify-license | QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。 |
 | repo_qwen3_coder_github | QwenLM/Qwen3-Coder Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen3-Coder 承载 Qwen3-Coder 代码模型系列的官方开源仓库，包含模型发布材料、示例与相关工具链；仓库制品不等同于 DashScope 商业 API 服务。 |
-| repo_openai_agents_js | openai/openai-agents-js 官方代码仓库 | open-source-sdk-repository | OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。 |
+| repo_openai_agents_js | openai/openai-agents-js 官方代码仓库 | mit-verify-repository-license | OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。 |
 | repo_gemini_cli_github | google-gemini/gemini-cli official GitHub repository | official-open-source-repository-verify-license | Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。 |
 | repo_openai_python | openai/openai-python 官方 Python SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Python API 库源码仓库，对应 PyPI 包 `openai`；提供同步与异步客户端、类型化请求/响应模型，访问 OpenAI REST API（Responses、Chat Completions、Embeddings、Realtime 等接入面）。仓库许可证为 Apache 2.0。 |
 | repo_openai_node | openai/openai-node 官方 Node / TypeScript SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Node.js / TypeScript / JavaScript API 库源码仓库，对应 npm 包 `openai`；支持 Node LTS、Deno、Bun 与 Edge Runtime，覆盖 Responses、Chat Completions、Embeddings、Realtime 等 REST 接入面。仓库许可证为 Apache 2.0。 |
-| repo_openai_cookbook | openai/openai-cookbook 官方示例代码与指南仓库 | open-source-example-guides-repository-verify-license | OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。 |
+| repo_openai_cookbook | openai/openai-cookbook 官方示例代码与指南仓库 | mit-verify-repository-license | OpenAI 官方 Cookbook 仓库，维护配合 OpenAI API 使用的示例代码与任务指南，覆盖 Responses API、函数/工具调用、Embeddings 检索、Realtime 语音、Agents SDK、Web Search 与 File Search 等主题；在线版本发布于 cookbook.openai.com。 |
 | repo_qwen_huggingface | Qwen Official Hugging Face Model Hub Organization | official-model-weights-hosting-channel | Qwen 团队在 Hugging Face 的官方组织主页，托管 Qwen3、Qwen3-Coder 及多模态系列开放权重模型；与 ModelScope、Kaggle 并列作为权重分发渠道，正式模型家族与仓库关系在本体中分开建模。 |
 | repo_openai_go | openai/openai-go 官方 Go SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Go API 库源码仓库，承载 `openai-go` 模块的类型化客户端与 REST 接入面封装。 |
 | repo_openai_java | openai/openai-java 官方 Java SDK 仓库 | apache-2.0-verify-repository-license | OpenAI 官方 Java SDK 源码仓库，承载 `com.openai:openai-java` 的类型化请求/响应与客户端实现。 |
@@ -18339,6 +18341,12 @@
 | ADK Graph data handling（图节点间数据传递与处理） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
 | ADK Graph Workflow（图式代理工作流编排） | 集成 | ADK TypeScript SDK (`@google/adk`) |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | documented_by | ADK js 源码仓库 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 
 ## 边界规则
 
