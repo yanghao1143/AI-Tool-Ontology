@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6207** 个实例、**12781** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6207** 个实例、**12784** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -18486,6 +18486,9 @@
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | Gateway CLI integrates with the optional HTTP tuning configuration section. |
 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | 受边界约束 | Claude Approvals PR 检查与审批策略评估 | Fork/outside-contributor maintainer vouch boundary applies to the Claude Approvals check. |
 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | 集成 | Claude Approvals PR 检查与审批策略评估 | Second GitHub App requirement applies to the Claude Approvals check on bot-opened pull requests. |
+| class:Capability | 归类为 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks |  |
+| class:PermissionBoundary | 归类为 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA |  |
+| class:CIIntegration | 归类为 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts |  |
 
 ## 边界规则
 

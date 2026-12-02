@@ -19036,6 +19036,9 @@
 | claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | Gateway CLI integrates with the optional HTTP tuning configuration section. |
 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | 受边界约束 | Claude Approvals PR 检查与审批策略评估 | Fork/outside-contributor maintainer vouch boundary applies to the Claude Approvals check. |
 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | 集成 | Claude Approvals PR 检查与审批策略评估 | Second GitHub App requirement applies to the Claude Approvals check on bot-opened pull requests. |
+| class:Capability | 归类为 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks |  |
+| class:PermissionBoundary | 归类为 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA |  |
+| class:CIIntegration | 归类为 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
