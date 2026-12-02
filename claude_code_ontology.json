@@ -90518,6 +90518,74 @@
         "fine_tuning_supported": false,
         "open_weights": false
       }
+    },
+    {
+      "id": "doc_self_hosted_command_lifecycle_hook",
+      "class": "HookEvent",
+      "label": "自托管 Runner command 生命周期钩子（替换内置子进程启动）",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec \"$CLAUDE_RUNNER_CLAUDE_BIN\" \"$@\" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "self-hosted runner command lifecycle hook",
+        "component": "self-hosted-runner",
+        "ingestion_phase": "45-minute cron round487"
+      },
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "doc_self_hosted_lifecycle_hook_git_config_hardening",
+      "class": "SecurityBoundary",
+      "label": "生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置",
+      "license_status": "official-doc-derived",
+      "summary": "官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "lifecycle hook git configuration hardening boundary",
+        "component": "self-hosted-runner",
+        "ingestion_phase": "45-minute cron round487"
+      },
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "doc_self_hosted_post_session_uncommitted_work_retention",
+      "class": "Capability",
+      "label": "post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "post-session hook uncommitted work retention",
+        "component": "self-hosted-runner",
+        "ingestion_phase": "45-minute cron round487"
+      },
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。"
+    },
+    {
+      "id": "doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene",
+      "class": "Capability",
+      "label": "按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。",
+      "sources": [
+        "https://code.claude.com/docs/en/self-hosted-environments-configuration"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "topic": "on-demand orchestrator replica claim and secret hygiene",
+        "component": "self-hosted-runner orchestrator",
+        "ingestion_phase": "45-minute cron round487"
+      },
+      "permissions": "公开文档概念建模；不代表源码开放、官方认证或兼容保证。"
     }
   ],
   "relations": [
@@ -203887,6 +203955,114 @@
       "target_id": "api_dashscope_native_http",
       "target_label": "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)",
       "channel_or_note": ""
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "class:HookEvent",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_self_hosted_command_lifecycle_hook",
+      "target_label": "自托管 Runner command 生命周期钩子（替换内置子进程启动）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_self_hosted_command_lifecycle_hook",
+      "source_label": "自托管 Runner command 生命周期钩子（替换内置子进程启动）",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Runner-side command hook belongs to the self-hosted runner process."
+    },
+    {
+      "source_id": "doc_self_hosted_command_lifecycle_hook",
+      "source_label": "自托管 Runner command 生命周期钩子（替换内置子进程启动）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_post_session_lifecycle_hook",
+      "target_label": "自托管 Runner post-session 生命周期钩子",
+      "channel_or_note": "Peer runner lifecycle hook mounted beside the existing post-session hook node."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_self_hosted_lifecycle_hook_git_config_hardening",
+      "target_label": "生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_self_hosted_lifecycle_hook_git_config_hardening",
+      "source_label": "生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_checkout_lifecycle_hook",
+      "target_label": "自托管 Runner checkout 生命周期钩子",
+      "channel_or_note": "Git config hardening applies to the checkout hook's git execution."
+    },
+    {
+      "source_id": "doc_self_hosted_lifecycle_hook_git_config_hardening",
+      "source_label": "生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_self_hosted_post_session_lifecycle_hook",
+      "target_label": "自托管 Runner post-session 生命周期钩子",
+      "channel_or_note": "Git config hardening applies to the post-session hook's git execution."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_self_hosted_post_session_uncommitted_work_retention",
+      "target_label": "post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_self_hosted_post_session_uncommitted_work_retention",
+      "source_label": "post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_self_hosted_post_session_lifecycle_hook",
+      "target_label": "自托管 Runner post-session 生命周期钩子",
+      "channel_or_note": "Retention window and timeout semantics attached to the existing post-session hook node."
+    },
+    {
+      "source_id": "doc_self_hosted_post_session_uncommitted_work_retention",
+      "source_label": "post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Retention behavior is enforced by the self-hosted runner process."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene",
+      "target_label": "按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene",
+      "source_label": "按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_orchestrator_spawn_hook_concurrency_timeout",
+      "target_label": "On-demand runner orchestrator spawn-runner hook concurrency and process timeout",
+      "channel_or_note": "Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node."
+    },
+    {
+      "source_id": "doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene",
+      "source_label": "按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机",
+      "relation": "delegates_to",
+      "relation_label": "委派",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Orchestrator runs as a subcommand of the self-hosted runner CLI."
     }
   ],
   "boundaries": [

@@ -6184,6 +6184,10 @@
 | model_tongyi_intent_detect_v3_hosted | 模型服务 | Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义意图识别模型（调用 ID tongyi-intent-detect-v3）：在一次输出中联合预测指令 API 的意图（intent）与槽位参数（slots），结果为标准 JSON 格式；输入文本，输出文本；上下文 8,192 Token，最大输入 8,192、最大输出 4,096。不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。本条只建模云端托管商业服务。 |
 | model_tongyi_xiaomi_analysis_flash_hosted | 模型服务 | Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Flash 模型（调用 ID tongyi-xiaomi-analysis-flash）：面向对话信息抽取、场景分类等日常分析需求，支持自定义分析标准，适用于低时延的离线与在线分析任务；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持 Function Calling 与上下文缓存；不支持结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
 | model_tongyi_xiaomi_analysis_pro_hosted | 模型服务 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | proprietary-cloud-model-service | Model Studio / DashScope 托管的通义对话分析 Pro 模型（调用 ID tongyi-xiaomi-analysis-pro）：面向具备复杂业务逻辑的复杂质检规则等高阶分析需求，支持更细粒度的自定义分析标准，具备更强的多轮上下文建模、深层语义理解与推理能力；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持上下文缓存；不支持 Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。 |
+| doc_self_hosted_command_lifecycle_hook | 钩子事件 | 自托管 Runner command 生命周期钩子（替换内置子进程启动） | official-public-documentation-entry | 官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。 |
+| doc_self_hosted_lifecycle_hook_git_config_hardening | 安全与许可边界 | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | official-doc-derived | 官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。 |
+| doc_self_hosted_post_session_uncommitted_work_retention | 能力项 | post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。 |
+| doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene | 能力项 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | official-public-documentation-entry | 官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18784,6 +18788,18 @@
 | TBox class ModelService | 归类为 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| class:HookEvent | 归类为 | 自托管 Runner command 生命周期钩子（替换内置子进程启动） |  |
+| 自托管 Runner command 生命周期钩子（替换内置子进程启动） | 委派 | claude self-hosted-runner 自托管环境注册进程 | Runner-side command hook belongs to the self-hosted runner process. |
+| 自托管 Runner command 生命周期钩子（替换内置子进程启动） | 集成 | 自托管 Runner post-session 生命周期钩子 | Peer runner lifecycle hook mounted beside the existing post-session hook node. |
+| class:SecurityBoundary | 归类为 | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 |  |
+| 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | 受边界约束 | 自托管 Runner checkout 生命周期钩子 | Git config hardening applies to the checkout hook's git execution. |
+| 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | 受边界约束 | 自托管 Runner post-session 生命周期钩子 | Git config hardening applies to the post-session hook's git execution. |
+| class:Capability | 归类为 | post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 |  |
+| post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | 集成 | 自托管 Runner post-session 生命周期钩子 | Retention window and timeout semantics attached to the existing post-session hook node. |
+| post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Retention behavior is enforced by the self-hosted runner process. |
+| class:Capability | 归类为 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 |  |
+| 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 集成 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout | Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node. |
+| 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Orchestrator runs as a subcommand of the self-hosted runner CLI. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

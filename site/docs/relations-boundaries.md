@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6141** 个实例、**12595** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6145** 个实例、**12607** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2967,6 +2967,8 @@
 | entry_2_1_334_fix_worktreeinclude_non_ascii_file_names | .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | official-public-changelog-entry | 2.1.334 changelog Fixed：worktree 复制清单 .worktreeinclude 此前跳过非 ASCII 文件名；现按名称正常纳入。只记录清单匹配边界，不扩展 worktree 环境变量或忽略规则。 |
 | entry_2_1_334_fix_self_hosted_paused_browser_session_resume | 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：浏览器中保持打开的暂停自托管会话此前点击或在消息框输入后不恢复；修复后可恢复，Rewind 到该状态亦保留。记录自托管会话浏览器续接边界，不收录会话进程或容器内部结构。 |
 | doc_scheduled_task_minimum_interval_scheduler_boundary | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
+| doc_self_hosted_post_session_uncommitted_work_retention | post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | official-public-documentation-entry | 官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。 |
+| doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | official-public-documentation-entry | 官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。 |
 
 ## 安全与许可边界
 
@@ -3397,6 +3399,7 @@
 | doc_self_hosted_cloud_metadata_endpoint_block_boundary | 自托管会话：容器内屏蔽云实例元数据端点（IMDSv2 hop limit / Workload Identity concealment / 169.254.169.254 拒绝） | official-public-document-boundary | 官方自托管部署加固文档：子网级 egress 策略不拦截链路本地元数据流量，须在容器网络命名空间内直接屏蔽云元数据端点；做法含 IMDSv2 hop limit 设为 1、GKE Workload Identity 元数据隐藏、对 169.254.169.254 的显式拒绝。屏蔽同时覆盖 wrapper 脚本与生命周期钩子（共享同一容器）；会话令牌换票应对自有令牌服务或文件式 Web 身份（IRSA）。记录网络身份隔离边界，不收录各云厂商元数据响应格式或凭证算法。 |
 | doc_self_hosted_ephemeral_per_session_container_isolation | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | official-public-document-boundary | 官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。 |
 | doc_self_hosted_host_iam_least_privilege_identity_boundary | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | official-public-document-boundary | 官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。 |
+| doc_self_hosted_lifecycle_hook_git_config_hardening | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | official-doc-derived | 官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。 |
 
 ## 模型与托管服务
 
@@ -4121,6 +4124,7 @@
 | entry_2_1_334_fix_cloud_session_worker_skips_sessionend_archived | 云会话：归档会话的工作进程不再跳过 SessionEnd 钩子事件 | official-public-changelog-entry | 2.1.334 changelog 修复：云端会话归档路径下 SessionEnd 钩子照常触发；记录钩子生命周期边界。 |
 | entry_2_1_334_fix_teammates_taskcompleted_hook_old_subject_description | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | official-public-changelog-entry | 2.1.334 changelog 修复：任务完成事件负载使用最新任务字段；记录钩子事件负载边界。 |
 | entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
+| doc_self_hosted_command_lifecycle_hook | 自托管 Runner command 生命周期钩子（替换内置子进程启动） | official-public-documentation-entry | 官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。 |
 
 ## MemoryFile
 
@@ -18239,6 +18243,18 @@
 | TBox class ModelService | 归类为 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) |  |
 | Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| class:HookEvent | 归类为 | 自托管 Runner command 生命周期钩子（替换内置子进程启动） |  |
+| 自托管 Runner command 生命周期钩子（替换内置子进程启动） | 委派 | claude self-hosted-runner 自托管环境注册进程 | Runner-side command hook belongs to the self-hosted runner process. |
+| 自托管 Runner command 生命周期钩子（替换内置子进程启动） | 集成 | 自托管 Runner post-session 生命周期钩子 | Peer runner lifecycle hook mounted beside the existing post-session hook node. |
+| class:SecurityBoundary | 归类为 | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 |  |
+| 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | 受边界约束 | 自托管 Runner checkout 生命周期钩子 | Git config hardening applies to the checkout hook's git execution. |
+| 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | 受边界约束 | 自托管 Runner post-session 生命周期钩子 | Git config hardening applies to the post-session hook's git execution. |
+| class:Capability | 归类为 | post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 |  |
+| post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | 集成 | 自托管 Runner post-session 生命周期钩子 | Retention window and timeout semantics attached to the existing post-session hook node. |
+| post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Retention behavior is enforced by the self-hosted runner process. |
+| class:Capability | 归类为 | 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 |  |
+| 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 集成 | On-demand runner orchestrator spawn-runner hook concurrency and process timeout | Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node. |
+| 按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机 | 委派 | claude self-hosted-runner 自托管环境注册进程 | Orchestrator runs as a subcommand of the self-hosted runner CLI. |
 
 ## 边界规则
 

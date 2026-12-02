@@ -8822,15 +8822,6 @@ cc:doc_orchestrator_expected_spawn_lease_and_prewarm a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
 
-cc:doc_orchestrator_spawn_hook_concurrency_timeout a cc:HookEvent ;
-    rdfs:label "On-demand runner orchestrator spawn-runner hook concurrency and process timeout" ;
-    rdfs:comment "Orchestrator spawn-runner hooks run with a configurable maximum parallel count; the hook process tree terminates after the configured timeout. Default concurrency is 4 and default timeout is 60 seconds; timeout plus the five-second kill grace must remain below expected-spawn seconds." ;
-    cc:attribute_flags "['--hook-concurrency', '--hook-timeout']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_self_hosted_checkout_lifecycle_hook ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
-
 cc:doc_orchestrator_spawn_metadata_label_policy a cc:Capability ;
     rdfs:label "Orchestrator --hook-label passes session metadata to spawn-runner hook as allowed labels" ;
     rdfs:comment "A --hook-label entry forwards a session's metadata label to the hook as CLAUDE_RUNNER_META_<LABEL>; listed values are allowlisted, such as size=small,large or cpus=1..64. A spawn request carrying another value blocks the session from spawning; fixed-fleet runners ignore labels." ;
@@ -11628,6 +11619,20 @@ cc:doc_self_hosted_cloud_metadata_endpoint_block_boundary a cc:SecurityBoundary 
     cc:rel_integrates_with cc:selfhost_environment_group ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy.md" .
 
+cc:doc_self_hosted_command_lifecycle_hook a cc:HookEvent ;
+    rdfs:label "自托管 Runner command 生命周期钩子（替换内置子进程启动）" ;
+    rdfs:comment "官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec \"$CLAUDE_RUNNER_CLAUDE_BIN\" \"$@\" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。" ;
+    cc:attribute_component "self-hosted-runner" ;
+    cc:attribute_ingestion_phase "45-minute cron round487" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "self-hosted runner command lifecycle hook" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "Runner-side command hook belongs to the self-hosted runner process." ;
+    cc:note_integrates_with "Peer runner lifecycle hook mounted beside the existing post-session hook node." ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:rel_integrates_with cc:doc_self_hosted_post_session_lifecycle_hook ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:doc_self_hosted_confine_repo_settings_guard_modes a cc:SecurityBoundary ;
     rdfs:label "Self-hosted runner --confine-repo-settings guard: warn, enforce, off modes" ;
     rdfs:comment "Guard detects repository committed settings that try to grant workspace read/write outside the session, set environment variables, or override operator sandbox/hook posture such as sandbox.enabled: false or disableAllHooks. warn logs and starts the session; enforce refuses the session; off disables the scan." ;
@@ -11697,6 +11702,20 @@ cc:doc_self_hosted_host_iam_least_privilege_identity_boundary a cc:SecurityBound
     cc:rel_integrates_with cc:selfhost_environment_group ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-deploy.md" .
 
+cc:doc_self_hosted_lifecycle_hook_git_config_hardening a cc:SecurityBoundary ;
+    rdfs:label "生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置" ;
+    rdfs:comment "官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。" ;
+    cc:attribute_component "self-hosted-runner" ;
+    cc:attribute_ingestion_phase "45-minute cron round487" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "lifecycle hook git configuration hardening boundary" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "Git config hardening applies to the checkout hook's git execution.",
+        "Git config hardening applies to the post-session hook's git execution." ;
+    cc:rel_constrained_by cc:doc_self_hosted_checkout_lifecycle_hook,
+        cc:doc_self_hosted_post_session_lifecycle_hook ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:doc_self_hosted_mcp_first_turn_wait a cc:Capability ;
     rdfs:label "自托管会话首轮等待 MCP Server 就绪配置" ;
     rdfs:comment "官方自托管配置文档：会话可配置在首个回合前等待 MCP 服务器完成连接；与默认不阻塞 alwaysLoad:false 服务器的云会话行为分开建模。" ;
@@ -11707,14 +11726,32 @@ cc:doc_self_hosted_mcp_first_turn_wait a cc:Capability ;
     cc:rel_integrates_with cc:feat_cloud_session_first_turn_mcp ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
 
-cc:doc_self_hosted_post_session_lifecycle_hook a cc:HookEvent ;
-    rdfs:label "自托管 Runner post-session 生命周期钩子" ;
-    rdfs:comment "官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。" ;
+cc:doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene a cc:Capability ;
+    rdfs:label "按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机" ;
+    rdfs:comment "官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。" ;
+    cc:attribute_component "self-hosted-runner orchestrator" ;
+    cc:attribute_ingestion_phase "45-minute cron round487" ;
     cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_self_hosted_post_session_lifecycle_hook" ;
+    cc:attribute_topic "on-demand orchestrator replica claim and secret hygiene" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_delegates_to "" ;
+    cc:note_delegates_to "Orchestrator runs as a subcommand of the self-hosted runner CLI." ;
+    cc:note_integrates_with "Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node." ;
     cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:rel_integrates_with cc:doc_orchestrator_spawn_hook_concurrency_timeout ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:doc_self_hosted_post_session_uncommitted_work_retention a cc:Capability ;
+    rdfs:label "post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算" ;
+    rdfs:comment "官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。" ;
+    cc:attribute_component "self-hosted-runner" ;
+    cc:attribute_ingestion_phase "45-minute cron round487" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "post-session hook uncommitted work retention" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "Retention behavior is enforced by the self-hosted runner process." ;
+    cc:note_integrates_with "Retention window and timeout semantics attached to the existing post-session hook node." ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:rel_integrates_with cc:doc_self_hosted_post_session_lifecycle_hook ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
 
 cc:doc_self_hosted_runner_idle_release_policy a cc:Capability ;
@@ -45206,6 +45243,15 @@ cc:doc_non_utf8_edit_write_encoding_guard a cc:SecurityBoundary ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/tools-reference.md" .
 
+cc:doc_orchestrator_spawn_hook_concurrency_timeout a cc:HookEvent ;
+    rdfs:label "On-demand runner orchestrator spawn-runner hook concurrency and process timeout" ;
+    rdfs:comment "Orchestrator spawn-runner hooks run with a configurable maximum parallel count; the hook process tree terminates after the configured timeout. Default concurrency is 4 and default timeout is 60 seconds; timeout plus the five-second kill grace must remain below expected-spawn seconds." ;
+    cc:attribute_flags "['--hook-concurrency', '--hook-timeout']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_self_hosted_checkout_lifecycle_hook ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
 cc:doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo a cc:Capability ;
     rdfs:label "OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity" ;
     rdfs:comment "官方监控文档：指标与事件可按开关决定是否包含 session ID、应用版本、账户 UUID/账户 ID、入口点、资源属性标签与 VCS 仓库身份属性。自定义键会成为每条指标序列标签；高基数值会增加指标后端存储成本；OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false 可只在资源块发送自定义属性，不放入数据点标签。" ;
@@ -58939,6 +58985,16 @@ cc:doc_self_hosted_environments_quickstart a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-quickstart.md" .
 
+cc:doc_self_hosted_post_session_lifecycle_hook a cc:HookEvent ;
+    rdfs:label "自托管 Runner post-session 生命周期钩子" ;
+    rdfs:comment "官方自托管配置文档：post-session 钩子在会话结束后运行，用于收尾、状态推送或清理；Runner 为该钩子提供独立超时预算，钩子与会话进程隔离。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_post_session_lifecycle_hook" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
 cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
     rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
     rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
@@ -60577,16 +60633,6 @@ cc:doc_security_review_plugin_three_review_points a cc:PluginSkill ;
     cc:rel_integrates_with cc:bp_code_review_subagent ;
     cc:source "https://code.claude.com/docs/en/security-guidance" .
 
-cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
-    rdfs:label "自托管 Runner checkout 生命周期钩子" ;
-    rdfs:comment "官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_self_hosted_checkout_lifecycle_hook" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_delegates_to "" ;
-    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
-
 cc:doc_setting_enabled_plugins a cc:Plugin ;
     rdfs:label "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans" ;
     rdfs:comment "Official settings-reference: enabledPlugins turns individual plugins on or off, keyed by plugin-name@marketplace-name. A plugin with no entry at any scope follows its manifest defaultEnabled value; the /plugin or claude plugin enable command writes this key when a user changes the setting." ;
@@ -61324,6 +61370,16 @@ cc:doc_sdk_permissions_page a cc:PermissionBoundary ;
     cc:attribute_page "permissions.md" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/permissions.md" .
+
+cc:doc_self_hosted_checkout_lifecycle_hook a cc:HookEvent ;
+    rdfs:label "自托管 Runner checkout 生命周期钩子" ;
+    rdfs:comment "官方自托管配置文档：checkout 钩子在会话取得仓库检出时运行，可处理检出目录、Git 凭证与失败状态；钩子失败会影响会话启动流程。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_checkout_lifecycle_hook" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_delegates_to "" ;
+    cc:rel_delegates_to cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
 
 cc:doc_ship_enterprise_fork_pr_opening_boundary a cc:CIIntegration ;
     rdfs:label "/ship does not open GitHub Enterprise or fork pull requests; fork checkout needs the target-repository remote for a watch" ;
@@ -64562,19 +64618,6 @@ cc:tool_artifact a cc:Tool ;
         cc:fix_compacted_cloud_session_artifact_update_refused,
         cc:tool_schedule_notify .
 
-cc:cli_cmd_self_hosted_runner a cc:Capability ;
-    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
-    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
-    cc:note_constrained_by "" ;
-    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
-    cc:rel_connects_via cc:selfhost_environment_group ;
-    cc:rel_constrained_by cc:boundary_permission_sandbox,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token .
-
 cc:plugin_bundle a cc:Plugin ;
     rdfs:label "插件打包单元" ;
     rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
@@ -64603,6 +64646,19 @@ cc:surface_vscode a cc:Surface ;
         cc:entry_2_1_281_vscode_python_extension_60s_startup_fallback,
         cc:entry_2_1_281_vscode_session_list_arrow_keys_archive,
         cc:entry_2_1_281_vscode_slash_commands_skill_source_tokens_state .
+
+cc:cli_cmd_self_hosted_runner a cc:Capability ;
+    rdfs:label "claude self-hosted-runner 自托管环境注册进程" ;
+    rdfs:comment "注册本机或容器到自托管环境并托管云会话；setup 引导操作、doctor 诊断部署、orchestrator 派生下按需 runner" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_connects_via "Runner 注册并轮询所属 Environment 分组" ;
+    cc:note_constrained_by "" ;
+    cc:rel_bundles cc:doc_self_hosted_e2e_stop_capture_hook ;
+    cc:rel_connects_via cc:selfhost_environment_group ;
+    cc:rel_constrained_by cc:boundary_permission_sandbox,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token .
 
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
@@ -65995,6 +66051,7 @@ cc:HookEvent a owl:Class ;
         cc:doc_sdk_hook_event_input_shared_fields,
         cc:doc_sdk_hooks_page,
         cc:doc_self_hosted_checkout_lifecycle_hook,
+        cc:doc_self_hosted_command_lifecycle_hook,
         cc:doc_self_hosted_e2e_stop_capture_hook,
         cc:doc_self_hosted_post_session_lifecycle_hook,
         cc:doc_subagent_frontmatter_and_settings_hooks,
@@ -68040,6 +68097,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_self_hosted_dedicated_test_environment_admin_token,
         cc:doc_self_hosted_ephemeral_per_session_container_isolation,
         cc:doc_self_hosted_host_iam_least_privilege_identity_boundary,
+        cc:doc_self_hosted_lifecycle_hook_git_config_hardening,
         cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
         cc:doc_self_hosted_session_token_claims_reference,
         cc:doc_self_hosted_session_token_decode_token_session_wrapper,
@@ -68986,6 +69044,8 @@ cc:Capability a owl:Class ;
         cc:doc_security_review_per_edit_pattern_no_model_call,
         cc:doc_self_hosted_environments_quickstart,
         cc:doc_self_hosted_mcp_first_turn_wait,
+        cc:doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene,
+        cc:doc_self_hosted_post_session_uncommitted_work_retention,
         cc:doc_self_hosted_runner_idle_release_policy,
         cc:doc_self_hosted_runner_managed_git_ssl_cainfo,
         cc:doc_self_hosted_runner_managed_git_ssl_no_verify,

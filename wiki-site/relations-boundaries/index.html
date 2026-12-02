@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6133</strong> 个实例、<strong>12567</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6145</strong> 个实例、<strong>12607</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18724,6 +18724,18 @@
 <td>official-public-docs-derived</td>
 <td>官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_post_session_uncommitted_work_retention</td>
+<td>post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：post-session 钩子是保存未提交跟踪改动的最后机会；--capacity 大于 1 时 Runner 在钩子返回后立即删除每会话工作树，--capacity 1 时复用的规范克隆会在下一会话启动时被硬重置。钩子退出状态不影响会话结果（失败仅记录并忽略）；Runner 等待 --post-session-hook-timeout-sec，默认 60 秒，Runner 排空停机时同样等待。边界：记录保留窗口与超时语义，不建模工作树内部清理流程。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_on_demand_orchestrator_replica_secret_hygiene</td>
+<td>按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：按需 Runner 编排器是独立的无状态子命令，轮询 Anthropic 获取会话生成请求；每个请求由服务端精确认领给一个副本，所有副本共享同一 --expected-spawn-seconds 值。凭证卫生：环境密钥只保存在编排器主机，该主机从不运行用户代码；每个被生成的 Runner 收到一次性工单，仅注册一个 Runner 后即过期。边界：只记录供给拓扑与凭证范围；不收录工单 JWT 内部结构、云任务定义或密钥值。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -21287,6 +21299,12 @@
 <td>official-public-document-boundary</td>
 <td>官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。</td>
 </tr>
+<tr>
+<td>doc_self_hosted_lifecycle_hook_git_config_hardening</td>
+<td>生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置</td>
+<td>official-doc-derived</td>
+<td>官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -22734,6 +22752,36 @@
 <td>proprietary-cloud-model-service</td>
 <td>Model Studio / DashScope 托管的 Qwen-VL-OCR 稳定版 OCR 模型（调用 ID qwen-vl-ocr，快照 qwen-vl-ocr-2025-11-20）：基于 Qwen3-VL 架构，支持文档解析、文字定位（高精识别）、信息抽取、表格解析、公式识别、通用与多语言文字识别及图像旋转矫正；max_tokens 默认 4096，调高至 4097–8192 需商务申请。早期快照 qwen-vl-ocr-2024-10-28 不推荐使用。本条只建模云端托管商业服务。</td>
 </tr>
+<tr>
+<td>model_qwen38_27b_hosted</td>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td>proprietary-cloud-model-service</td>
+<td>Model Studio / DashScope 托管的 Qwen3.8 系列 27B 原生视觉语言 Dense 模型（调用 ID qwen3.8-27b）：相较 3.6-27B 重点提升文本与视觉模态下的编程和办公场景能力，可更可靠地端到端完成复杂任务；输入图像/文本/视频，输出文本；上下文 1,000,000 Token，最大输出 131,072，最大思维链 262,144。支持 Function Calling、结构化输出、联网搜索与前缀续写、上下文缓存；批量推理与模型调优不支持。本条只建模云端托管商业服务。</td>
+</tr>
+<tr>
+<td>model_qwen38_2_4t_a95b_hosted</td>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td>proprietary-cloud-model-service</td>
+<td>Model Studio / DashScope 托管的 Qwen3.8 旗舰稀疏 MoE 模型（调用 ID qwen3.8-2.4t-a95b，2026 年 8 月发布）：总参数 2.4 万亿，每步激活约 950 亿，配合混合注意力机制；输入文本，输出文本；上下文 1,000,000 Token，最大输出 131,072，最大思维链 131,072。支持 Function Calling、结构化输出、联网搜索与前缀续写、上下文缓存；批量推理与模型调优不支持。本条只建模云端托管商业服务。</td>
+</tr>
+<tr>
+<td>model_tongyi_intent_detect_v3_hosted</td>
+<td>Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3)</td>
+<td>proprietary-cloud-model-service</td>
+<td>Model Studio / DashScope 托管的通义意图识别模型（调用 ID tongyi-intent-detect-v3）：在一次输出中联合预测指令 API 的意图（intent）与槽位参数（slots），结果为标准 JSON 格式；输入文本，输出文本；上下文 8,192 Token，最大输入 8,192、最大输出 4,096。不支持模型体验、Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。本条只建模云端托管商业服务。</td>
+</tr>
+<tr>
+<td>model_tongyi_xiaomi_analysis_flash_hosted</td>
+<td>Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash)</td>
+<td>proprietary-cloud-model-service</td>
+<td>Model Studio / DashScope 托管的通义对话分析 Flash 模型（调用 ID tongyi-xiaomi-analysis-flash）：面向对话信息抽取、场景分类等日常分析需求，支持自定义分析标准，适用于低时延的离线与在线分析任务；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持 Function Calling 与上下文缓存；不支持结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。</td>
+</tr>
+<tr>
+<td>model_tongyi_xiaomi_analysis_pro_hosted</td>
+<td>Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro)</td>
+<td>proprietary-cloud-model-service</td>
+<td>Model Studio / DashScope 托管的通义对话分析 Pro 模型（调用 ID tongyi-xiaomi-analysis-pro）：面向具备复杂业务逻辑的复杂质检规则等高阶分析需求，支持更细粒度的自定义分析标准，具备更强的多轮上下文建模、深层语义理解与推理能力；输入文本，输出文本；上下文 32,768 Token，最大输入 28,672、最大输出 4,096。支持上下文缓存；不支持 Function Calling、结构化输出、联网搜索、前缀续写、批量推理与模型调优。本条只建模云端托管商业服务。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_7">仓库/分发制品<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
@@ -23640,6 +23688,24 @@
 <td>QwenLM/Qwen3-Next Official GitHub Repository</td>
 <td>open-weight-apache-2.0</td>
 <td>QwenLM/Qwen3-Next 是 Qwen3-Next 开放权重模型系列的官方 GitHub 仓库，仓库内 LICENSE 为 Apache-2.0；链接 Hugging Face 与 ModelScope 权重分发渠道。仓库与百炼 / DashScope 商业 API 服务分开记录。</td>
+</tr>
+<tr>
+<td>repo_openai_mcpfs</td>
+<td>openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库</td>
+<td>apache-2.0-verify-repository-license</td>
+<td>openai/mcpfs 用 Rust/Cargo 工作区把一个或多个 MCP 服务器暴露为只读文件系统：本地经 Linux FUSE 挂载，或经 vhost-user virtio-fs 提供给 Linux 虚拟机客人；资源、技能文件可用普通 Unix 工具打开，挂载的工具以带命名选项或 JSON 输入的 shell 命令运行。仓库属开发者演示制品，MCP 协议接入面由既有 mcp_protocol 节点承载，不承载模型权重或托管服务承诺。</td>
+</tr>
+<tr>
+<td>repo_openai_cua_sample_app</td>
+<td>openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库</td>
+<td>mit-verify-repository-license</td>
+<td>openai/openai-cua-sample-app 汇集两个 Computer Use 示例代理：JavaScript 经 Playwright 控制浏览器，Python 经 PyAutoGUI 通过截图、鼠标输入与键盘动作控制桌面；两者均使用 Responses API 与同一控制台和实验室示例，借助标准库演示代理循环模式，OpenAI 产品运行时另有自身的运行环境与附加控制。Computer Use 工具接入面由既有 tool_openai_computer_use 节点承载。</td>
+</tr>
+<tr>
+<td>repo_openai_imagegen_demo</td>
+<td>openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库</td>
+<td>mit-verify-repository-license</td>
+<td>openai/openai-imagegen-demo 是基于 Next.js 的 PhotoBooth 示例：采集或上传人像后，通过 OpenAI Images API 的编辑模式选择 GPT Image 2.6 与 2.5 Sunburst、Flare 以及 GPT Image 2 生成多种图像风格；仓库提供模型选择、复杂度选择与风格预设等示例接线。托管图像生成工具接入面由既有 tool_openai_image_generation 节点承载。</td>
 </tr>
 </tbody>
 </table>
@@ -25514,6 +25580,12 @@
 <td>归档云会话的工作进程不再跳过 SessionEnd Hook</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。</td>
+</tr>
+<tr>
+<td>doc_self_hosted_command_lifecycle_hook</td>
+<td>自托管 Runner command 生命周期钩子（替换内置子进程启动）</td>
+<td>official-public-documentation-entry</td>
+<td>官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。</td>
 </tr>
 </tbody>
 </table>
@@ -109918,6 +109990,246 @@
 <td>集成</td>
 <td>Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry</td>
 <td>挂会话令牌校验边界锚点</td>
+</tr>
+<tr>
+<td>class:RepositoryArtifact</td>
+<td>归类为</td>
+<td>openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库</td>
+<td>TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库</td>
+<td>OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录</td>
+</tr>
+<tr>
+<td>openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库</td>
+<td>集成</td>
+<td>Model Context Protocol (MCP)</td>
+<td>仓库构建于 MCP 协议之上；仓库权限与数据边界以官方 MCP 与平台文档为准，不宣称协议官方认证</td>
+</tr>
+<tr>
+<td>class:RepositoryArtifact</td>
+<td>归类为</td>
+<td>openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库</td>
+<td>TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库</td>
+<td>OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录</td>
+</tr>
+<tr>
+<td>OpenAI Computer Use Tool（计算机操作代理工具）</td>
+<td>documented_by</td>
+<td>openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库</td>
+<td>官方源码仓库文档锚定对应工具接入面；仓库不承载模型权重或服务承诺</td>
+</tr>
+<tr>
+<td>class:RepositoryArtifact</td>
+<td>归类为</td>
+<td>openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库</td>
+<td>TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库</td>
+<td>OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录</td>
+</tr>
+<tr>
+<td>Agents SDK · Image Generation Tool（托管图像生成工具）</td>
+<td>documented_by</td>
+<td>openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库</td>
+<td>官方源码仓库文档锚定对应工具接入面；仓库不承载模型权重或服务承诺</td>
+</tr>
+<tr>
+<td>TBox class ModelService</td>
+<td>归类为</td>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td>暴露接入面</td>
+<td>DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>集成</td>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3.8-27B Hosted Dense Vision-Language Model (Model Studio / DashScope, qwen3.8-27b)</td>
+<td>暴露接入面</td>
+<td>Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox class ModelService</td>
+<td>归类为</td>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td>暴露接入面</td>
+<td>DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>集成</td>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td></td>
+</tr>
+<tr>
+<td>Qwen3.8-2.4T-A95B Hosted Flagship MoE Model (Model Studio / DashScope, qwen3.8-2.4t-a95b)</td>
+<td>暴露接入面</td>
+<td>Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox class ModelService</td>
+<td>归类为</td>
+<td>Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3)</td>
+<td></td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3)</td>
+<td></td>
+</tr>
+<tr>
+<td>Tongyi Intent Detect v3 Hosted NLU Model (Model Studio / DashScope, tongyi-intent-detect-v3)</td>
+<td>暴露接入面</td>
+<td>DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox class ModelService</td>
+<td>归类为</td>
+<td>Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash)</td>
+<td></td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash)</td>
+<td></td>
+</tr>
+<tr>
+<td>Tongyi Conversation Analysis Flash Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-flash)</td>
+<td>暴露接入面</td>
+<td>DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox class ModelService</td>
+<td>归类为</td>
+<td>Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro)</td>
+<td></td>
+</tr>
+<tr>
+<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>提供</td>
+<td>Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro)</td>
+<td></td>
+</tr>
+<tr>
+<td>Tongyi Conversation Analysis Pro Hosted NLU Model (Model Studio / DashScope, tongyi-xiaomi-analysis-pro)</td>
+<td>暴露接入面</td>
+<td>DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)</td>
+<td></td>
+</tr>
+<tr>
+<td>class:HookEvent</td>
+<td>归类为</td>
+<td>自托管 Runner command 生命周期钩子（替换内置子进程启动）</td>
+<td></td>
+</tr>
+<tr>
+<td>自托管 Runner command 生命周期钩子（替换内置子进程启动）</td>
+<td>委派</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Runner-side command hook belongs to the self-hosted runner process.</td>
+</tr>
+<tr>
+<td>自托管 Runner command 生命周期钩子（替换内置子进程启动）</td>
+<td>集成</td>
+<td>自托管 Runner post-session 生命周期钩子</td>
+<td>Peer runner lifecycle hook mounted beside the existing post-session hook node.</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置</td>
+<td></td>
+</tr>
+<tr>
+<td>生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置</td>
+<td>受边界约束</td>
+<td>自托管 Runner checkout 生命周期钩子</td>
+<td>Git config hardening applies to the checkout hook's git execution.</td>
+</tr>
+<tr>
+<td>生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置</td>
+<td>受边界约束</td>
+<td>自托管 Runner post-session 生命周期钩子</td>
+<td>Git config hardening applies to the post-session hook's git execution.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算</td>
+<td></td>
+</tr>
+<tr>
+<td>post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算</td>
+<td>集成</td>
+<td>自托管 Runner post-session 生命周期钩子</td>
+<td>Retention window and timeout semantics attached to the existing post-session hook node.</td>
+</tr>
+<tr>
+<td>post-session 钩子：会话结束时未提交改动的唯一保留窗口与超时预算</td>
+<td>委派</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Retention behavior is enforced by the self-hosted runner process.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机</td>
+<td></td>
+</tr>
+<tr>
+<td>按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机</td>
+<td>集成</td>
+<td>On-demand runner orchestrator spawn-runner hook concurrency and process timeout</td>
+<td>Replica claim and secret hygiene attached to the existing orchestrator spawn-runner hook node.</td>
+</tr>
+<tr>
+<td>按需 Runner 编排器：无状态多副本认领与环境密钥只驻留编排器主机</td>
+<td>委派</td>
+<td>claude self-hosted-runner 自托管环境注册进程</td>
+<td>Orchestrator runs as a subcommand of the self-hosted runner CLI.</td>
 </tr>
 </tbody>
 </table>
