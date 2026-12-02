@@ -6174,6 +6174,8 @@
 | entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | 会话 | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
 | entry_2_1_334_fix_remote_control_default_branch_compare_main | 通信通道 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
 | doc_scheduled_task_minimum_interval_scheduler_boundary | 能力项 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
+| entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 交互形态 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
+| entry_2_1_334_self_hosted_admin_token_revocation_notice | 权限边界 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：在管理员设置撤销自托管会话或 runner 的访问令牌后，界面明确提示该令牌已被撤销。属令牌撤销操作的反馈边界；只记录公开反馈消息语义与操作对象（会话 / runner 令牌），不建模令牌声明结构以外的内部机制。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18741,6 +18743,11 @@
 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_desktop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_loop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
 | Capability | 归类为 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | TBox 标准类 Capability |
+| class:Surface | 归类为 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 归类到既有 Surface 标准类 |
+| 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 挂自托管环境快速开始锚点 |
+| 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | 关联 runner 健康/指标部署面 |
+| class:PermissionBoundary | 归类为 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 归类到既有 PermissionBoundary 标准类 |
+| 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 集成 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 挂会话令牌校验边界锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

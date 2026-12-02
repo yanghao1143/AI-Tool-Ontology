@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6131** 个实例、**12562** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6133** 个实例、**12567** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5250,6 +5250,7 @@
 | entry_2_1_334_fix_self_hosted_crash_start_card_accurate | 自托管崩溃与启动失败：卡片如实说明 Claude Code 已停止及原因，不再误报 API 或登录错误 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境部分崩溃与启动失败此前显示为 API 或登录错误；卡片现说明 Claude Code 已停止及原因。记录自托管故障展示边界，不收录服务进程内部诊断。 |
 | entry_2_1_334_fix_web_env_row_settings_button_screen_reader | 云环境行设置按钮：此前对屏幕阅读器隐藏，现已可见 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：环境菜单中云环境一行上的设置按钮此前对屏幕阅读器隐藏；修复后可见。记录无障碍表面边界，不收录界面控件内部布局。 |
 | entry_2_1_334_fix_web_notifications_prompt_waits_typing | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
+| entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
 
 ## Tool
 
@@ -18197,6 +18198,11 @@
 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | CLI 会话内 /loop 轮询 | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
 | Capability | 归类为 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | TBox 标准类 Capability |
+| class:Surface | 归类为 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 归类到既有 Surface 标准类 |
+| 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 挂自托管环境快速开始锚点 |
+| 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | 关联 runner 健康/指标部署面 |
+| class:PermissionBoundary | 归类为 | 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 归类到既有 PermissionBoundary 标准类 |
+| 自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销 | 集成 | Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry | 挂会话令牌校验边界锚点 |
 
 ## 边界规则
 

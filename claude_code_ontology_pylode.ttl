@@ -10064,6 +10064,19 @@ cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary a
     cc:rel_exposes cc:env_loop_keepalive ;
     cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
 
+cc:doc_scheduled_task_minimum_interval_scheduler_boundary a cc:Capability ;
+    rdfs:label "三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟" ;
+    rdfs:comment "官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。" ;
+    cc:attribute_anchors "['sched_cloud', 'sched_desktop', 'sched_loop']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_scope "scheduler minimum interval floor" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点" ;
+    cc:rel_integrates_with cc:sched_cloud,
+        cc:sched_desktop,
+        cc:sched_loop ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks.md" .
+
 cc:doc_scratchpad_platform_path a cc:IntegrationArtifact ;
     rdfs:label "暂存目录平台路径（Scratchpad platform paths）" ;
     rdfs:comment "scratchpad 在 macOS、Linux 与 Windows 下使用各自临时目录约定；路径形态由平台 TMPDIR/系统临时目录规则决定。" ;
@@ -26403,6 +26416,34 @@ cc:entry_2_1_334_scheduled_task_api_token_regen_delete_confirmation a cc:Capabil
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "定时任务 API trigger 外部调用锚点；15-minute cron round472；official changelog 2.1.334" ;
     cc:rel_integrates_with cc:doc_routine_api_trigger ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner a cc:Surface ;
+    rdfs:label "自托管管理员详情会话行展开：显示会话 ID 与所属 runner" ;
+    rdfs:comment "2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。" ;
+    cc:attribute_anchor "doc_self_hosted_environments_quickstart" ;
+    cc:attribute_concept "admin_session_row_expansion" ;
+    cc:attribute_ingestion_phase "30-minute cron round490" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:attribute_surface "self-hosted admin details" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "关联 runner 健康/指标部署面",
+        "挂自托管环境快速开始锚点" ;
+    cc:rel_integrates_with cc:doc_self_hosted_environments_quickstart,
+        cc:doc_self_hosted_runner_health_metrics ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_334_self_hosted_admin_token_revocation_notice a cc:PermissionBoundary ;
+    rdfs:label "自托管管理员设置撤销会话或 runner 令牌后提示令牌已撤销" ;
+    rdfs:comment "2.1.334 changelog Improved [Claude Code on the web]：在管理员设置撤销自托管会话或 runner 的访问令牌后，界面明确提示该令牌已被撤销。属令牌撤销操作的反馈边界；只记录公开反馈消息语义与操作对象（会话 / runner 令牌），不建模令牌声明结构以外的内部机制。" ;
+    cc:attribute_anchor "doc_self_hosted_session_token_verification_audience_role_expiry" ;
+    cc:attribute_concept "admin_token_revocation_notice" ;
+    cc:attribute_ingestion_phase "30-minute cron round490" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:attribute_surface "self-hosted admin settings" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "挂会话令牌校验边界锚点" ;
+    cc:rel_integrates_with cc:doc_self_hosted_session_token_verification_audience_role_expiry ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_334_self_hosted_runner_too_old_model_admin_warning a cc:CIIntegration ;
@@ -55226,32 +55267,6 @@ cc:doc_self_hosted_derived_credentials_session_scope_boundary a cc:PermissionBou
     cc:rel_constrained_by cc:doc_managed_settings_owner_access_control ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity" .
 
-cc:doc_self_hosted_environments_quickstart a cc:Capability ;
-    rdfs:label "Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute" ;
-    rdfs:comment "Official self-hosted quickstart: a self-hosted environment runs Claude Code cloud sessions on organization-operated infrastructure, executed by deployed runner processes. The quickstart stands up the smallest working setup: one runner on a single host serving one test session. Host and network prerequisites: Linux or macOS host/container (Windows is not supported as a runner host; use a Linux container), outbound HTTPS to api.anthropic.com, claude.ai, download hosts and the git host; Claude Code v2.1.224 or later (runner serving Claude Tag sessions needs v2.1.229 or later and python3 on PATH); Git 2.24 or newer. The environment key/secret is shown once and expires 365 days after creation; the runner starts with --environment-secret-file and --base-dir (default /workspace), logs Registered: runner_id=<id> then polls for work, and the environment status moves from No runners deployed to Healthy. The guided claude self-hosted-runner setup writes ./runner-setup/CHEAT-SHEET.md; a runner holding a revoked secret fails its next authenticated poll and exits. The entry records documented prerequisites, flags and lifecycle signals only; secrets and control-plane protocol internals are not modeled." ;
-    cc:attribute_concept "self-hosted-quickstart" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "self-hosted-environments-quickstart" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-quickstart.md" .
-
-cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
-    rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
-    rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:cli_cmd_self_hosted_runner,
-        cc:feat_runner_order_to_first_session_metric,
-        cc:feat_runner_order_to_registered_metric ;
-    cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
-        cc:doc_self_hosted_podmonitor_manifest ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
-
 cc:doc_self_hosted_session_access_token_jwt_identity_boundary a cc:SecurityBoundary ;
     rdfs:label "Self-hosted session JWT identifies session/environment/creator; does not identify presenting process" ;
     rdfs:comment "Official self-hosted identity documentation: CLAUDE_CODE_SESSION_ACCESS_TOKEN is an Anthropic-signed JWT proving a specific session and environment and its creator identity. It does not prove which runner-host process presents it; derived service credentials must be scoped to one coding session rather than the full creator permission set." ;
@@ -55261,17 +55276,6 @@ cc:doc_self_hosted_session_access_token_jwt_identity_boundary a cc:SecurityBound
     cc:licenseStatus "official-doc-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
-    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
-
-cc:doc_self_hosted_session_token_verification_audience_role_expiry a cc:SecurityBoundary ;
-    rdfs:label "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry" ;
-    rdfs:comment "Official verification checklist: reject non-sk-ant-cc- prefixes, verify ES256 signature with published JWKS, require issuer ccr, audience containing the environment ccpool ID, ccr:role session_worker, and unexpired exp. Other self-hosted environment tokens carry different roles and must not be accepted as session tokens." ;
-    cc:attribute_checks "['prefix', 'signature', 'issuer', 'audience', 'role', 'expiry']" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "self-hosted-identity" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_self_hosted_session_access_token_jwt_identity_boundary ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
 cc:doc_session_delete_data a cc:Session ;
@@ -58745,6 +58749,43 @@ cc:doc_sdk_user_message_object a cc:AgentSDK ;
     cc:attribute_topic "agent-sdk-message" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md" .
+
+cc:doc_self_hosted_environments_quickstart a cc:Capability ;
+    rdfs:label "Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute" ;
+    rdfs:comment "Official self-hosted quickstart: a self-hosted environment runs Claude Code cloud sessions on organization-operated infrastructure, executed by deployed runner processes. The quickstart stands up the smallest working setup: one runner on a single host serving one test session. Host and network prerequisites: Linux or macOS host/container (Windows is not supported as a runner host; use a Linux container), outbound HTTPS to api.anthropic.com, claude.ai, download hosts and the git host; Claude Code v2.1.224 or later (runner serving Claude Tag sessions needs v2.1.229 or later and python3 on PATH); Git 2.24 or newer. The environment key/secret is shown once and expires 365 days after creation; the runner starts with --environment-secret-file and --base-dir (default /workspace), logs Registered: runner_id=<id> then polls for work, and the environment status moves from No runners deployed to Healthy. The guided claude self-hosted-runner setup writes ./runner-setup/CHEAT-SHEET.md; a runner holding a revoked secret fails its next authenticated poll and exits. The entry records documented prerequisites, flags and lifecycle signals only; secrets and control-plane protocol internals are not modeled." ;
+    cc:attribute_concept "self-hosted-quickstart" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "self-hosted-environments-quickstart" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-quickstart.md" .
+
+cc:doc_self_hosted_runner_health_metrics a cc:IntegrationArtifact ;
+    rdfs:label "Runner /healthz 与 /metrics 健康和指标端点" ;
+    rdfs:comment "官方参考文档：Runner 与编排器在 health-port（默认 8080）提供健康检查与 Prometheus 指标；端口设为 0 可关闭。只记录公开端点职责，不推断内部指标实现。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_self_hosted_runner_health_metrics" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:cli_cmd_self_hosted_runner,
+        cc:feat_runner_order_to_first_session_metric,
+        cc:feat_runner_order_to_registered_metric ;
+    cc:rel_integrates_with cc:doc_self_hosted_alert_rules_missing_runner_and_queue,
+        cc:doc_self_hosted_podmonitor_manifest ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-reference" .
+
+cc:doc_self_hosted_session_token_verification_audience_role_expiry a cc:SecurityBoundary ;
+    rdfs:label "Session token verification checks prefix, ES256 signature, issuer, audience, session_worker role and expiry" ;
+    rdfs:comment "Official verification checklist: reject non-sk-ant-cc- prefixes, verify ES256 signature with published JWKS, require issuer ccr, audience containing the environment ccpool ID, ccr:role session_worker, and unexpired exp. Other self-hosted environment tokens carry different roles and must not be accepted as session tokens." ;
+    cc:attribute_checks "['prefix', 'signature', 'issuer', 'audience', 'role', 'expiry']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "self-hosted-identity" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_self_hosted_session_access_token_jwt_identity_boundary ;
+    cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
 cc:doc_session_resume_running_background a cc:Session ;
     rdfs:label "恢复仍在运行的后台会话边界" ;
@@ -62362,15 +62403,6 @@ cc:sa_context a cc:Capability ;
         cc:mem_subagent_memory,
         cc:sibling_roster .
 
-cc:sched_desktop a cc:Capability ;
-    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
-    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:tool_update_scheduled_task ;
-    cc:rel_integrates_with cc:sched_loop .
-
 cc:sdk_cost_usage_track a cc:AgentSDK ;
     rdfs:label "SDK 成本与用量追踪" ;
     rdfs:comment "SDK 提供 token 用量与成本跟踪接口；对应 Track cost and usage 章节" ;
@@ -62571,6 +62603,15 @@ cc:provider_mantle a cc:ModelService ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
+cc:sched_desktop a cc:Capability ;
+    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
+    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:tool_update_scheduled_task ;
+    cc:rel_integrates_with cc:sched_loop .
+
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
     rdfs:comment "应用可实时接收代理消息流；对应 SDK Input/Output 章节的 stream responses" ;
@@ -62650,14 +62691,6 @@ cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
     cc:attribute_topic "Todo lifecycle and progress observation" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
-
-cc:sched_loop a cc:Capability ;
-    rdfs:label "CLI 会话内 /loop 轮询" ;
-    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
-        cc:fix_loop_self_paced_status_updates_visible_text .
 
 cc:session_resume_state a cc:Session ;
     rdfs:label "恢复状态还原：历史/中断工具/模型/后台任务" ;
@@ -62759,6 +62792,14 @@ cc:mcp_transport_http_sse_ws a cc:Protocol ;
     cc:licenseStatus "open-standard-license-transition" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
+
+cc:sched_loop a cc:Capability ;
+    rdfs:label "CLI 会话内 /loop 轮询" ;
+    rdfs:comment "在单个 CLI 会话内重复提示词做快速轮询；区别于云端与桌面定时任务" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_scheduled_task_loop_md_default_prompt,
+        cc:fix_loop_self_paced_status_updates_visible_text .
 
 cc:settings_project_local a cc:Capability ;
     rdfs:label "项目本地设置 .claude/settings.local.json" ;
@@ -63086,17 +63127,6 @@ cc:perm_plan a cc:PermissionMode ;
     cc:rel_exposes cc:tool_plan_worktree ;
     cc:rel_integrates_with cc:doc_perm_p_mode_read_plan_approval .
 
-cc:sched_cloud a cc:Capability ;
-    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
-    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
-        cc:doc_routine_schedule_trigger,
-        cc:env_disable_session_scoped_cron .
-
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
     rdfs:comment "个人偏好、主题、编辑器模式、默认模型与个人权限规则；在本机所有项目生效" ;
@@ -63179,6 +63209,17 @@ cc:mcp_connection_status a cc:Protocol ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
+
+cc:sched_cloud a cc:Capability ;
+    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
+    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
+        cc:doc_routine_schedule_trigger,
+        cc:env_disable_session_scoped_cron .
 
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
@@ -65611,6 +65652,7 @@ cc:Surface a owl:Class ;
         cc:entry_2_1_334_improved_scheduled_task_dialog_templates_trigger_layout,
         cc:entry_2_1_334_improved_tool_rows_json_records_tables,
         cc:entry_2_1_334_model_picker_search_box,
+        cc:entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner,
         cc:entry_2_1_334_self_hosted_status_environment_machine_names_ids_copy,
         cc:entry_2_1_334_vscode_allow_more_shift_enter_keyboard,
         cc:entry_2_1_334_vscode_changed_lines_header_review_command,
@@ -66682,6 +66724,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_334_fix_shell_alias_hash_typeset_bash,
         cc:entry_2_1_334_fix_tag_spend_limit_comma_parsing,
         cc:entry_2_1_334_fix_tag_spend_limit_unsaved_blocked_channels,
+        cc:entry_2_1_334_self_hosted_admin_token_revocation_notice,
         cc:entry_2_1_334_web_git_providers_owner_allowlist,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
@@ -68722,6 +68765,7 @@ cc:Capability a owl:Class ;
         cc:doc_scheduled_task_cron_expression_reference,
         cc:doc_scheduled_task_loop_fixed_interval_maintenance_jitter_reminder_boundary,
         cc:doc_scheduled_task_loop_md_default_prompt,
+        cc:doc_scheduled_task_minimum_interval_scheduler_boundary,
         cc:doc_screen_reader_mode_flat_text_output,
         cc:doc_screen_reader_numbered_prompt_menus,
         cc:doc_screen_reader_review_cursor_follow_toggle,
