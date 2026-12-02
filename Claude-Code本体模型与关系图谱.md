@@ -6209,6 +6209,7 @@
 | cap_adk_graph_data_handling | 能力项 | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
 | model_tongyi_text_embedding_v4_hosted | 模型服务 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 训练的多语言统一文本向量模型 V4；Text→Text，支持 64~2048 维自定义向量维度；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优；仅建模托管商业 API 服务，不等同开源权重或开源许可证。 |
 | model_qwen3_rerank_hosted | 模型服务 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | proprietary-cloud-model-service | 基于 Qwen LLM 底座训练的文本排序模型，对 Query 与候选 Docs 做相关性排序；支持 100+ 语种与长文本输入，上下文 30,000；不支持 Function Calling、结构化输出、联网搜索、缓存与调优；效果对齐开源 Qwen3-Rerank 系列；仅建模托管商业 API 服务。 |
+| entry_2_1_334_gateway_managed_mcp_unresolved_placeholder_warning | 能力项 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | official-public-changelog-entry | 2.1.334 changelog [Improved]：Claude 应用网关在启动时告警——当托管 MCP 服务器配置持有未解析的 ${...} 占位符时，Claude Code 会按原样把占位符发出；该节点只记录公开启动诊断与配置边界，不收录内部占位符解析算法或服务器实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18892,6 +18893,10 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 托管 MCP 配置锚点；占位符告警作用于托管服务器清单。 |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关服务锚点；告警在网关启动阶段触发。 |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | Model Context Protocol (MCP) | MCP 协议锚点；占位符随 MCP 服务器配置外发。 |
+| class:Capability | 归类为 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6166** 个实例、**12678** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6167** 个实例、**12682** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2981,6 +2981,7 @@
 | cap_adk_graph_workflow | ADK Graph Workflow（图式代理工作流编排） | official-documentation-capability | ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/ |
 | cap_adk_graph_routes | ADK Graph routes（图路由条件分支） | official-documentation-capability | Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/ |
 | cap_adk_graph_data_handling | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
+| entry_2_1_334_gateway_managed_mcp_unresolved_placeholder_warning | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | official-public-changelog-entry | 2.1.334 changelog [Improved]：Claude 应用网关在启动时告警——当托管 MCP 服务器配置持有未解析的 ${...} 占位符时，Claude Code 会按原样把占位符发出；该节点只记录公开启动诊断与配置边界，不收录内部占位符解析算法或服务器实现。 |
 
 ## 安全与许可边界
 
@@ -18347,6 +18348,10 @@
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
 | Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） |  |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | 托管 MCP 配置锚点；占位符告警作用于托管服务器清单。 |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | claude gateway 自托管 Claude apps 网关服务 | 网关服务锚点；告警在网关启动阶段触发。 |
+| 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 | 集成 | Model Context Protocol (MCP) | MCP 协议锚点；占位符随 MCP 服务器配置外发。 |
+| class:Capability | 归类为 | 网关启动告警：托管 MCP 服务器配置中未解析的 ${...} 占位符将按原样发送 |  |
 
 ## 边界规则
 
