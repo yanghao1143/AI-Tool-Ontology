@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6168** 个实例、**12684** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6169** 个实例、**12686** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3826,6 +3826,7 @@
 | repo_openai_mcpfs | openai/mcpfs 官方 MCP 服务器只读文件系统桥接仓库 | apache-2.0-verify-repository-license | openai/mcpfs 用 Rust/Cargo 工作区把一个或多个 MCP 服务器暴露为只读文件系统：本地经 Linux FUSE 挂载，或经 vhost-user virtio-fs 提供给 Linux 虚拟机客人；资源、技能文件可用普通 Unix 工具打开，挂载的工具以带命名选项或 JSON 输入的 shell 命令运行。仓库属开发者演示制品，MCP 协议接入面由既有 mcp_protocol 节点承载，不承载模型权重或托管服务承诺。 |
 | repo_openai_cua_sample_app | openai/openai-cua-sample-app 官方 Computer Use 示例应用仓库 | mit-verify-repository-license | openai/openai-cua-sample-app 汇集两个 Computer Use 示例代理：JavaScript 经 Playwright 控制浏览器，Python 经 PyAutoGUI 通过截图、鼠标输入与键盘动作控制桌面；两者均使用 Responses API 与同一控制台和实验室示例，借助标准库演示代理循环模式，OpenAI 产品运行时另有自身的运行环境与附加控制。Computer Use 工具接入面由既有 tool_openai_computer_use 节点承载。 |
 | repo_openai_imagegen_demo | openai/openai-imagegen-demo 官方图像生成 PhotoBooth 示例仓库 | mit-verify-repository-license | openai/openai-imagegen-demo 是基于 Next.js 的 PhotoBooth 示例：采集或上传人像后，通过 OpenAI Images API 的编辑模式选择 GPT Image 2.6 与 2.5 Sunburst、Flare 以及 GPT Image 2 生成多种图像风格；仓库提供模型选择、复杂度选择与风格预设等示例接线。托管图像生成工具接入面由既有 tool_openai_image_generation 节点承载。 |
+| repo_openai_math | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | apache-2.0-verify-repository-license | openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。 |
 
 ## Channel
 
@@ -18355,6 +18356,8 @@
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK ParallelAgent（并行模板工作流代理） |  |
 | class:Capability | 归类为 | ADK LoopAgent（循环模板工作流代理） |  |
 | ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK LoopAgent（循环模板工作流代理） |  |
+| OpenAI | 提供 | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | 历史 vendor→repo 边，留待统一 reasoner 清理，本轮不单条改写方向 |
+| RepositoryArtifact | 归类为 | openai/math 官方数学手稿与 Lean 证明研究数据仓库 |  |
 
 ## 边界规则
 
