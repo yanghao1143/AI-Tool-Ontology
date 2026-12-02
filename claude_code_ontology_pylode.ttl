@@ -25580,6 +25580,19 @@ cc:entry_2_1_334_fix_self_hosted_paused_browser_session_resume a cc:Capability ;
     cc:rel_integrates_with cc:fix_cloud_session_admin_runner_id_wrap ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_session_count_metric_excludes_background_helper a cc:Capability ;
+    rdfs:label "claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析" ;
+    rdfs:comment "官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。" ;
+    cc:attribute_boundary "metric accounting only; internal process topology excluded" ;
+    cc:attribute_metric "claude_code.session.count" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "phase15 round493; official changelog 2.1.334; OpenTelemetry 信号导出器",
+        "phase15 round493; official changelog 2.1.334; Team/Enterprise 用量指标面板" ;
+    cc:rel_integrates_with cc:doc_analytics_team_enterprise_dashboard,
+        cc:doc_otel_signal_exporters ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/observability" .
+
 cc:entry_2_1_334_fix_sessionstart_hook_late_plugin_load a cc:HookEvent ;
     rdfs:label "插件加载晚于会话启动时，终端与会话后台运行中的 SessionStart Hook 不再被跳过；该事件的 mod 可收到两次" ;
     rdfs:comment "2.1.334 changelog：插件在会话开始后才完成加载时，其 SessionStart Hook 此前会在终端和后台会话被跳过；修复后插件 Hook 正常触发，挂在该事件上的 mod 可收到两次通知。" ;
@@ -31524,6 +31537,17 @@ cc:feat_usage_credits_org_off a cc:Capability ;
     cc:rel_exposes cc:improvement_usage_limit_wait_countdown_single_block ;
     cc:rel_integrates_with cc:fix_upgrade_suggestion_highest_max_plan_usage_credits,
         cc:model_service_claude .
+
+cc:feat_vscode_chat_editor_fontsize_setting a cc:Capability ;
+    rdfs:label "chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略）" ;
+    rdfs:comment "官方 changelog 2.1.334：chat.editor.fontSize 是 VS Code 用户 settings.json 中的编辑器字号配置项；修复前新外观会忽略取值 12 与 14。只记录公开设置键与行为边界，不建模编辑器内部渲染布局。" ;
+    cc:attribute_scope "VS Code user settings.json" ;
+    cc:attribute_setting_key "chat.editor.fontSize" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "phase15 round493; official changelog 2.1.334; VS Code 扩展宿主" ;
+    cc:rel_integrates_with cc:claude_code_ide_extensions ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings" .
 
 cc:feat_vscode_chrome_dialog a cc:Surface ;
     rdfs:label "VS Code Claude in Chrome 对话框（/chrome）" ;
@@ -42184,6 +42208,8 @@ cc:boundary_antigravity_local_execution_policy a cc:SecurityBoundary ;
     cc:attribute_framework "Antigravity" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://antigravity.google/docs/home/",
+        "https://antigravity.google/docs/permissions/",
+        "https://antigravity.google/docs/sandbox/",
         "https://antigravity.google/docs/sdk/overview/" .
 
 cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
@@ -42571,7 +42597,8 @@ cc:cap_antigravity_remote_agent a cc:Capability ;
     cc:attribute_surface "CLI" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://antigravity.google/blog/remote-control-for-antigravity",
-        "https://antigravity.google/docs/changelog/" .
+        "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/remote-agents/" .
 
 cc:cap_antigravity_shared_harness a cc:Capability ;
     rdfs:label "Antigravity CLI 与 Antigravity 2.0 共享核心代理引擎、配置同步与会话导出" ;
@@ -42612,7 +42639,8 @@ cc:cap_antigravity_teamwork a cc:Capability ;
     cc:attribute_pattern "multi-agent-workflow" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://antigravity.google/blog/teamwork-when-ai-becomes-a-research-partner",
-        "https://antigravity.google/docs/changelog/" .
+        "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/teamwork/" .
 
 cc:cap_antigravity_voice_mode a cc:Capability ;
     rdfs:label "Antigravity `/voice` 语音听写输入能力" ;
@@ -42622,7 +42650,8 @@ cc:cap_antigravity_voice_mode a cc:Capability ;
     cc:attribute_surface "CLI" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://antigravity.google/blog/antigravity-voice-mode",
-        "https://antigravity.google/docs/changelog/" .
+        "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/voice-mode/" .
 
 cc:cap_gemini_cli_authentication_methods a cc:Capability ;
     rdfs:label "Gemini CLI Google authentication entry methods" ;
@@ -50143,7 +50172,9 @@ cc:integration_antigravity_mcp_tools a cc:IntegrationArtifact ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_connects_via "MCP 连接器经由 Model Context Protocol 与外部服务器通信。" ;
     cc:rel_connects_via cc:mcp_protocol ;
-    cc:source "https://antigravity.google/docs/sdk/overview/" .
+    cc:source "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/mcp/",
+        "https://antigravity.google/docs/sdk/overview/" .
 
 cc:internal_prompt_builder a cc:Capability ;
     rdfs:label "系统提示词分段构建与缓存分界（社区逆向观察）" ;
@@ -57296,7 +57327,9 @@ cc:product_antigravity a cc:Product ;
         cc:surface_antigravity_cli,
         cc:surface_antigravity_ide ;
     cc:rel_implements cc:sdk_impl_antigravity ;
-    cc:source "https://antigravity.google/docs/home?app=antigravity" .
+    cc:source "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/home?app=antigravity",
+        "https://antigravity.google/docs/overview/" .
 
 cc:product_model_studio a cc:Product ;
     rdfs:label "Alibaba Cloud Model Studio (Bailian) Managed Platform" ;
@@ -60243,7 +60276,8 @@ cc:surface_antigravity_app a cc:Surface ;
     cc:attribute_region "international" ;
     cc:attribute_surface "desktop-app" ;
     cc:licenseStatus "official-product-surface-entry" ;
-    cc:source "https://antigravity.google/docs/getting-started",
+    cc:source "https://antigravity.google/docs/changelog/",
+        "https://antigravity.google/docs/getting-started",
         "https://antigravity.google/docs/home/" .
 
 cc:surface_jetbrains a cc:Surface ;
@@ -61269,16 +61303,6 @@ cc:client_sdk_dashscope_python a cc:ClientSDK ;
         cc:client_sdk_dashscope_nodejs ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope" .
 
-cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
-    rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
-    rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
-    cc:attribute_audience "Team and Enterprise" ;
-    cc:attribute_topic "usage-analytics" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
-    cc:source "https://code.claude.com/docs/en/analytics.md" .
-
 cc:doc_cross_session_inbox_socket a cc:IntegrationArtifact ;
     rdfs:label "Cross-session inbox socket: per-session Unix socket/named pipe, status variable and own-child verification boundary" ;
     rdfs:comment "Official messaging docs: a messaging-enabled session binds an inbox socket on macOS/Linux/WSL2 (Unix domain socket) or native Windows (named pipe). The socket path appears in /status Peer address and is exported as CLAUDE_CODE_MESSAGING_SOCKET; CLAUDE_CODE_MESSAGING_TOKEN authenticates connections where the platform requires it. Sandboxed Bash access to the socket follows sandbox Unix-socket settings." ;
@@ -61789,6 +61813,16 @@ cc:doc_agent_view_shell_dispatch a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/agent-view" .
+
+cc:doc_analytics_team_enterprise_dashboard a cc:Capability ;
+    rdfs:label "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export" ;
+    rdfs:comment "The claude.ai/analytics/claude-code dashboard for Team and Enterprise is viewed by admins and owners. It includes usage metrics, contribution metrics with GitHub integration, a usage leaderboard, and CSV data export for custom reporting." ;
+    cc:attribute_audience "Team and Enterprise" ;
+    cc:attribute_topic "usage-analytics" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_analytics_attribution_excluded_generated_files ;
+    cc:source "https://code.claude.com/docs/en/analytics.md" .
 
 cc:doc_managed_settings_owner_access_control a cc:PermissionBoundary ;
     rdfs:label "Only Primary Owner and Owner roles manage server-managed settings; changes apply organization-wide" ;
@@ -63328,16 +63362,6 @@ cc:doc_mcp_oauth_preconfigured_client a cc:Capability ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_otel_signal_exporters a cc:Capability ;
-    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
-    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
-    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
-    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
-    cc:source "https://code.claude.com/docs/en/observability.md" .
-
 cc:perm_rule_deny a cc:PermissionMode ;
     rdfs:label "Deny 权限规则（阻止调用）" ;
     rdfs:comment "命中规则阻止工具调用；裸工具名会把工具从模型上下文中移除，作用域规则保留工具但拦截匹配调用；EndConversation 不可被 deny 移除" ;
@@ -63356,6 +63380,16 @@ cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
     rdfs:comment "支持分支、提交信息、Issue/PR 协作和流水线集成。" ;
     cc:licenseStatus "capability-derived" .
+
+cc:doc_otel_signal_exporters a cc:Capability ;
+    rdfs:label "OpenTelemetry metrics, log events and traces: independent exporter switches and signals" ;
+    rdfs:comment "Official Agent SDK observability docs: the CLI exports three independent OTel signals. Metrics cover token/cost/session/LOC/tool-decision counters; log events record prompts, API requests/errors, and tool results; traces record interaction, model request, tool and hook spans. Each signal has its own exporter switch; traces also require CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1." ;
+    cc:attribute_exporters "{'metrics': 'OTEL_METRICS_EXPORTER', 'logs': 'OTEL_LOGS_EXPORTER', 'traces': 'OTEL_TRACES_EXPORTER'}" ;
+    cc:attribute_trace_beta_flag "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_otel_trace_link_enduser_and_export_control ;
+    cc:source "https://code.claude.com/docs/en/observability.md" .
 
 cc:glossary_cloud_session a cc:Session ;
     rdfs:label "Cloud session: session kept running on cloud infrastructure after the laptop closes" ;
@@ -63941,6 +63975,22 @@ cc:tool_task a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_todo_lifecycle_and_progress_watch,
         cc:tool_agent_message .
 
+cc:hook_session_start a cc:HookEvent ;
+    rdfs:label "SessionStart / Setup" ;
+    rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:entry_2_1_332_session_title ;
+    cc:rel_integrates_with cc:session_transcript .
+
+cc:tool_agent_message a cc:Capability ;
+    rdfs:label "Agent / SendMessage / ListAgents" ;
+    rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
+    cc:licenseStatus "built-in-agent-tool" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:cap_subagents .
+
 cc:claude_code_ide_extensions a cc:Product ;
     rdfs:label "Claude Code IDE / Desktop / Web Surfaces" ;
     rdfs:comment "同一 Claude Code 引擎在 IDE、桌面应用、Web 和移动端呈现的交互界面。" ;
@@ -63959,22 +64009,6 @@ cc:claude_code_ide_extensions a cc:Product ;
         cc:entry_2_1_332_vscode_split_copy_answered_diff_notification ;
     cc:source "https://code.claude.com",
         "https://code.claude.com/docs/en" .
-
-cc:hook_session_start a cc:HookEvent ;
-    rdfs:label "SessionStart / Setup" ;
-    rdfs:comment "会话开始或恢复时触发；Setup 对应 --init-only/--init/--maintenance 的一次性准备" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:entry_2_1_332_session_title ;
-    cc:rel_integrates_with cc:session_transcript .
-
-cc:tool_agent_message a cc:Capability ;
-    rdfs:label "Agent / SendMessage / ListAgents" ;
-    rdfs:comment "生成子代理或队友；跨代理/跨会话发消息；列出可通信代理。" ;
-    cc:licenseStatus "built-in-agent-tool" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:cap_subagents .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
@@ -69584,6 +69618,7 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_334_fix_runner_call_hang_60s_timeout,
         cc:entry_2_1_334_fix_scheduled_cron_interval_over_limit,
         cc:entry_2_1_334_fix_self_hosted_paused_browser_session_resume,
+        cc:entry_2_1_334_fix_session_count_metric_excludes_background_helper,
         cc:entry_2_1_334_fix_settings_watcher_file_replaced_missed_change,
         cc:entry_2_1_334_fix_skills_reload_folder_under_git,
         cc:entry_2_1_334_fix_stream_json_null_uuid,
@@ -70096,6 +70131,7 @@ cc:Capability a owl:Class ;
         cc:feat_teammate_expand,
         cc:feat_third_party_provider,
         cc:feat_usage_credits_org_off,
+        cc:feat_vscode_chat_editor_fontsize_setting,
         cc:feat_vscode_context_usage_threshold_setting,
         cc:feat_vscode_escape_stops_claude_setting,
         cc:feat_vscode_lock_editor_groups,
