@@ -28575,6 +28575,17 @@ cc:env_ide_skip_valid_check a cc:Capability ;
     cc:rel_integrates_with cc:env_nonstreaming_timeout_retries ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_is_demo a cc:Capability ;
+    rdfs:label "IS_DEMO：演示模式开关（隐藏头部邮箱与组织名、跳过 onboarding）" ;
+    rdfs:comment "官方 env-vars 文档：IS_DEMO 设为任意非空值（如 1）即启用演示模式，从头部与 /status 输出中隐藏邮箱和组织名并跳过 onboarding；与多数开关变量不同，设为 0 或 false 仍启用演示模式，需取消设置该变量才能关闭；适用于会话录屏或直播场景。只记录公开行为边界，不收录内部演示标记实现。" ;
+    cc:attribute_concept "IS_DEMO demo-mode environment variable: hides email and organization name from header and /status, skips onboarding; 0/false still enables demo mode; unset to disable" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_vscode_status_dialog,
+        cc:settings_env_var_pair,
+        cc:tool_share_onboarding ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_max_output_tokens a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_OUTPUT_TOKENS 网关模型输出 token 上限覆盖" ;
     rdfs:comment "官方 changelog：在模型输出 token 更少的网关之后，将该变量设为对应输出上限，避免 max_tokens 报错。边界：只覆盖输出上限，不改变上下文窗口输入额度。" ;
@@ -29997,6 +30008,15 @@ cc:env_syntax_highlight a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "terminal rendering toggle" ;
     cc:rel_integrates_with cc:surface_terminal ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
+cc:env_task_max_output_length_removed a cc:Capability ;
+    rdfs:label "TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op）" ;
+    rdfs:comment "官方 env-vars 文档：TASK_MAX_OUTPUT_LENGTH 随 TaskOutput 工具一并在 v2.1.277 移除，现为 no-op；此前用于限制 TaskOutput 保留的后台任务输出最大字符数；后台任务输出改由 Read 读取输出文件。只记录已移除变量的历史边界，不建模旧工具内部缓冲。" ;
+    cc:attribute_concept "TASK_MAX_OUTPUT_LENGTH removed in v2.1.277, now a no-op alongside the TaskOutput tool; background task output is read from file with Read" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_task_output_removed ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
 cc:env_tier_picker_model_capabilities a cc:Capability ;
@@ -40948,14 +40968,6 @@ cc:tool_search_plugins a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:tool_share_onboarding a cc:Tool ;
-    rdfs:label "ShareOnboardingGuide 入职指南分享工具" ;
-    rdfs:comment "上传 ONBOARDING.md 返回共享链接；Team/Enterprise 订阅可用，由 /team-onboarding 调用" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:team_lead,
-        cc:tool_plugin_skill .
-
 cc:tool_suggest_plugin a cc:Tool ;
     rdfs:label "SuggestPluginInstall 插件建议卡片工具" ;
     rdfs:comment "展示可添加的建议插件卡片；与 ListPlugins 同会话可用" ;
@@ -49201,13 +49213,6 @@ cc:feat_task_tool_availability a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task_create .
 
-cc:feat_vscode_status_dialog a cc:Surface ;
-    rdfs:label "VS Code Status 状态对话框（/status）" ;
-    rdfs:comment "VS Code 面板：/status 打开，展示会话版本、账户、模型与服务器详情" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:claude_code_ide_extensions .
-
 cc:fix_approved_edit_device_dev_null_symlink_ide_diff a cc:Capability ;
     rdfs:label "目标为设备的已批准 Edit 经 IDE diff 不再被丢弃" ;
     rdfs:comment "Edit 目标是设备（如软链到 /dev/null 的文件）且批准来自 IDE diff 视图或改动编辑时，已批准编辑不再被丢弃。" ;
@@ -53744,12 +53749,13 @@ cc:tool_search_skills a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_plugin_skill .
 
-cc:tool_task_output_removed a cc:Tool ;
-    rdfs:label "TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件" ;
-    rdfs:comment "TaskOutput 在 v2.1.277 移除；后台任务输出改由 Read 工具读取输出文件；保留条目记录工具退役边界，避免引用已删除接口" ;
+cc:tool_share_onboarding a cc:Tool ;
+    rdfs:label "ShareOnboardingGuide 入职指南分享工具" ;
+    rdfs:comment "上传 ONBOARDING.md 返回共享链接；Team/Enterprise 订阅可用，由 /team-onboarding 调用" ;
     cc:licenseStatus "capability-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:tool_read .
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:team_lead,
+        cc:tool_plugin_skill .
 
 cc:tool_todo_write a cc:Tool ;
     rdfs:label "TodoWrite 会话待办清单工具" ;
@@ -55886,6 +55892,13 @@ cc:feat_vscode_agent_map a cc:Surface ;
     cc:rel_exposes cc:surface_desktop ;
     cc:rel_integrates_with cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_vscode_status_dialog a cc:Surface ;
+    rdfs:label "VS Code Status 状态对话框（/status）" ;
+    rdfs:comment "VS Code 面板：/status 打开，展示会话版本、账户、模型与服务器详情" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:claude_code_ide_extensions .
 
 cc:feat_you_should_know a cc:Capability ;
     rdfs:label "You should know 内置监督侧代理" ;
@@ -58217,6 +58230,13 @@ cc:tool_task_availability a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_task_create,
         cc:tool_todo_write .
+
+cc:tool_task_output_removed a cc:Tool ;
+    rdfs:label "TaskOutput 已移除（v2.1.277），后台输出改用 Read 读取输出文件" ;
+    rdfs:comment "TaskOutput 在 v2.1.277 移除；后台任务输出改由 Read 工具读取输出文件；保留条目记录工具退役边界，避免引用已删除接口" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:tool_read .
 
 cc:tool_task_stop a cc:Tool ;
     rdfs:label "TaskStop 后台任务停止工具" ;
@@ -62207,13 +62227,6 @@ cc:setting_max_mcp_desc_len a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_protocol .
 
-cc:settings_env_var_pair a cc:Capability ;
-    rdfs:label "环境变量与设置键配对覆盖" ;
-    rdfs:comment "环境变量不属于设置层级栈；某行为同时有 shell 变量与设置键时按配对关系决定先后（如 ANTHROPIC_MODEL 覆盖文件 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置时生效）" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_precedence .
-
 cc:settings_project_shared a cc:Capability ;
     rdfs:label "共享项目设置 .claude/settings.json" ;
     rdfs:comment "团队权限、hooks、插件与项目所需环境变量；仓库中提交供队友使用" ;
@@ -62411,6 +62424,13 @@ cc:sdk_cap_subagents a cc:AgentSDK ;
         cc:doc_sdk_subagent_parallel_execution,
         cc:doc_sdk_subagent_tool_restrictions,
         cc:doc_sdk_subagents_page .
+
+cc:settings_env_var_pair a cc:Capability ;
+    rdfs:label "环境变量与设置键配对覆盖" ;
+    rdfs:comment "环境变量不属于设置层级栈；某行为同时有 shell 变量与设置键时按配对关系决定先后（如 ANTHROPIC_MODEL 覆盖文件 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置时生效）" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_precedence .
 
 cc:team_lead a cc:Capability ;
     rdfs:label "Team lead 团队主会话（协调者）" ;
@@ -69773,6 +69793,7 @@ cc:Capability a owl:Class ;
         cc:env_ide_skip_auto_install,
         cc:env_ide_skip_valid_check,
         cc:env_idle_compact_min_tokens,
+        cc:env_is_demo,
         cc:env_loop_keepalive,
         cc:env_max_agentic_turns,
         cc:env_max_output_tokens,
@@ -69897,6 +69918,7 @@ cc:Capability a owl:Class ;
         cc:env_sync_skills_wait_timeout_ms,
         cc:env_syntax_highlight,
         cc:env_task_list_shared_session_id,
+        cc:env_task_max_output_length_removed,
         cc:env_tier_picker_model_capabilities,
         cc:env_tier_picker_model_description,
         cc:env_tier_picker_model_name,
