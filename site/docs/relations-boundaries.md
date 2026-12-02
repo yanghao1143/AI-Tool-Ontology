@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6210** 个实例、**12791** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6217** 个实例、**12811** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -471,6 +471,7 @@
 | entry_2_1_332_mcp_protocol_response_metadata_cache_fields | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
 | entry_2_1_334_fix_desktop_mcp_server_duplicate_name | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | official-public-changelog-entry | 2.1.334 changelog：Desktop 导入的 MCP 服务器名称去重，不重复注册同名服务器。 |
 | fix_cloud_session_connector_removed_label | 定时任务页面标注需连接或已移除的连接器 | official-public-changelog-entry | 2.1.334：云端定时任务改进：任务页面标注需要连接的连接器，或标注已被移除的连接器；属连接器状态展示边界。 |
+| entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
 
 ## 协议 SDK 实现
 
@@ -4171,6 +4172,7 @@
 | entry_2_1_334_fix_teammates_taskcompleted_hook_old_subject_description | 队友与 TaskCompleted 钩子：同一更新改动任务主题或描述时，不再收到旧的主题/描述 | official-public-changelog-entry | 2.1.334 changelog 修复：任务完成事件负载使用最新任务字段；记录钩子事件负载边界。 |
 | entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
 | doc_self_hosted_command_lifecycle_hook | 自托管 Runner command 生命周期钩子（替换内置子进程启动） | official-public-documentation-entry | 官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。 |
+| entry_2_1_334_fix_mod_session_compact_hook_sessionstart_spinner | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | official-public-changelog-entry | 2.1.334 changelog（#106462）：当 Mod 的 session.compact Hook 替换了自动压缩流程后，“Running SessionStart hooks…” 加载转圈此前会一直停留到回合结束；修复后 Hook 生命周期状态显示正常。记录公开 Hook 事件与状态显示边界，不收录内部调度队列。 |
 
 ## MemoryFile
 
@@ -4243,6 +4245,7 @@
 | entry_2_1_334_fix_memory_config_dir_claude_md_naming | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | official-public-changelog-entry | 2.1.334 changelog 修复：自定义配置目录下记忆文件名命名跟随配置目录；记录记忆文件路径解析边界。 |
 | mem_rules_file_character_budget_by_context_window | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | official-public-docs-derived | 官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。 |
 | mem_agents_md_excluded_local_override_variants | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | official-public-docs-derived | 官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。 |
+| entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | official-public-changelog-entry | 2.1.334 changelog（#80890）：规则、技能、命令、代理与输出样式文件此前在 Windows 换行（CRLF）下会忽略头部（paths、name）字段；修复后头部解析正确。记录指令文件头部解析边界，不收录文件解析内部算法。 |
 
 ## PermissionMode
 
@@ -4936,6 +4939,7 @@
 | entry_2_1_334_fix_web_pr_watch_second_update_empty | 监听 PR 的云会话：评审者留内联评论后常收到一条无新内容的第二次更新 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：监听 GitHub PR 的云会话在评审者留下内联评论后，常收到一条无新内容的第二次更新；记录 PR 轮询重复更新边界，不收录 Webhook 或事件分发内部实现。 |
 | entry_2_1_334_fix_web_git_push_rejected_false_403 | 云会话 git 推送被远端新提交拒绝时不再误报 HTTP 403 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：云会话中 git 因远端分支已有更新提交而被拒绝推送时，此前偶发错误 HTTP 403；修复后拒绝状态如实呈现。记录推送拒绝状态展示边界，不改变 Git 鉴权或远端权限。 |
 | entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
+| entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact | 云会话 /compact 后不再丢失最后状态与一行摘要 | official-public-changelog-entry | 2.1.334 changelog：云会话在 /compact 之后此前会丢失最后状态与一行会话摘要；修复后压缩保留会话状态与摘要。记录会话压缩状态保留边界，不收录摘要生成内部模型或存储布局。 |
 
 ## Skill
 
@@ -5703,6 +5707,8 @@
 | tool_gemini_search_file_content | Gemini CLI search_file_content (SearchText) tool | official-documentation-builtin-tool | search_file_content（显示名 SearchText）在指定目录的文件内容中按正则表达式搜索，可用 glob 过滤文件，返回匹配行。 |
 | tool_gemini_replace | Gemini CLI replace (Edit) file-text tool | official-documentation-builtin-tool | replace（显示名 Edit）在文件内做定向文本替换：默认替换单次出现；指定 expected_replacements 时可替换多次；要求精确文本匹配。 |
 | tool_adk_vertex_agent_search | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
+| entry_2_1_334_fix_edit_notebookedit_utf16le_odd_byte_refusal | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | official-public-changelog-entry | 2.1.334 changelog（#105747）：Edit 此前会静默丢弃奇数字节计数 UTF-16LE 文件的最后一个字节；修复后 Edit 与 NotebookEdit 直接拒绝此类文件。记录工具侧编码守卫边界，不收录编码转换内部实现。 |
+| entry_2_1_334_fix_linked_tasks_deleted_revival | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
 
 ## 关系清单
 
@@ -18499,6 +18505,26 @@
 | SecurityBoundary | 归类为 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 |  |
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 受边界约束 | Connector: claude.ai-account MCP server shown beside locally configured servers | 扫描范围依附于 claude.ai 账号连接器定义 |
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 连接器技能扫描策略与直接 MCP 服务器技能开关边界配对 |
+| MemoryFile | 归类为 | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 |  |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | .claude/rules/ 模块化规则文件目录 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | Output style: session-wide role, tone and response format | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Tool | 归类为 | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 |  |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | Edit 定向编辑工具 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 2.1.334 changelog 修复条目挂载既有锚点 |
+| HookEvent | 归类为 | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 |  |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | 上下文压缩 Compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| CodingAgent | 归类为 | 队友运行长命令或 MCP 调用时视图不再空白 |  |
+| 队友运行长命令或 MCP 调用时视图不再空白 | 集成 | Teammate 独立队友会话 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Session | 归类为 | 云会话 /compact 后不再丢失最后状态与一行摘要 |  |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | 上下文压缩 Compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | SessionSummaryEntry session metadata with sessionId, mtime and data | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Tool | 归类为 | 批量删除关联任务后已删除任务不再复活 |  |
+| 批量删除关联任务后已删除任务不再复活 | 集成 | Task 任务清单工具组 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Protocol | 归类为 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 |  |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | Model Context Protocol (MCP) | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | 子代理把大型读取隔离在主会话上下文之外 | 2.1.334 changelog 修复条目挂载既有锚点 |
 
 ## 边界规则
 

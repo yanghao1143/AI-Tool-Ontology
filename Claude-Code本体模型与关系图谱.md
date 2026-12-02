@@ -6253,6 +6253,14 @@
 | tool_adk_vertex_agent_search | 工具 | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
 | cap_antigravity_local_model_runtime | 能力项 | Antigravity SDK local on-device and local-server model runtime | official-documentation-capability | Antigravity SDK 本地模型运行时：LiteRTAgentConfig 经本地回环服务器与 .litertlm 检查点在设备端运行 LiteRT 本地模型（GPU/NPU 后端）；LocalOpenAIAgentConfig 连接暴露 OpenAI 兼容 API 的外部本地服务器（如 Ollama、LM Studio、vLLM），并可调用 lightweight() 应用面向本地模型的工具与提示优化。 |
 | doc_mcp_connector_skill_security_scan_boundary | 安全与许可边界 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
+| entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header | 记忆文件 | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | official-public-changelog-entry | 2.1.334 changelog（#80890）：规则、技能、命令、代理与输出样式文件此前在 Windows 换行（CRLF）下会忽略头部（paths、name）字段；修复后头部解析正确。记录指令文件头部解析边界，不收录文件解析内部算法。 |
+| entry_2_1_334_fix_edit_notebookedit_utf16le_odd_byte_refusal | 工具 | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | official-public-changelog-entry | 2.1.334 changelog（#105747）：Edit 此前会静默丢弃奇数字节计数 UTF-16LE 文件的最后一个字节；修复后 Edit 与 NotebookEdit 直接拒绝此类文件。记录工具侧编码守卫边界，不收录编码转换内部实现。 |
+| entry_2_1_334_fix_mod_session_compact_hook_sessionstart_spinner | 钩子事件 | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | official-public-changelog-entry | 2.1.334 changelog（#106462）：当 Mod 的 session.compact Hook 替换了自动压缩流程后，“Running SessionStart hooks…” 加载转圈此前会一直停留到回合结束；修复后 Hook 生命周期状态显示正常。记录公开 Hook 事件与状态显示边界，不收录内部调度队列。 |
+| entry_2_1_334_fix_teammate_view_blank_long_command_mcp_call | 编程代理 | 队友运行长命令或 MCP 调用时视图不再空白 | official-public-changelog-entry | 2.1.334 changelog：队友（teammate）在执行长命令或 MCP 调用期间，其视图此前会变为空白；修复后视图持续渲染。记录多代理队友视图显示边界，不建模内部渲染或调度队列。 |
+| entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact | 会话 | 云会话 /compact 后不再丢失最后状态与一行摘要 | official-public-changelog-entry | 2.1.334 changelog：云会话在 /compact 之后此前会丢失最后状态与一行会话摘要；修复后压缩保留会话状态与摘要。记录会话压缩状态保留边界，不收录摘要生成内部模型或存储布局。 |
+| entry_2_1_334_fix_linked_tasks_deleted_revival | 工具 | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
+| entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 协议规范 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
+| model_tongyi_embedding_vision_plus_hosted | 模型服务 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | proprietary-cloud-model-service | 通义实验室基于 Qwen3 底座的视觉多模态表征模型 tongyi-embedding-vision-plus；兼容 Text / Image / Video 三种模态输入，面向以图搜图、以文搜图、以文搜视频、以视频搜视频等检索场景；不支持 Function Calling、结构化输出、联网搜索、上下文缓存与模型调优。仅建模百炼托管商业 API 服务，不等同开源权重或开源许可证。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19049,6 +19057,31 @@
 | SecurityBoundary | 归类为 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 |  |
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 受边界约束 | Connector: claude.ai-account MCP server shown beside locally configured servers | 扫描范围依附于 claude.ai 账号连接器定义 |
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 连接器技能扫描策略与直接 MCP 服务器技能开关边界配对 |
+| MemoryFile | 归类为 | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 |  |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | mem_rules_directory | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | doc_output_style_role_tone_format | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Tool | 归类为 | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 |  |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | tool_edit | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | tool_notebook_edit | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | doc_non_utf8_edit_write_encoding_guard | 2.1.334 changelog 修复条目挂载既有锚点 |
+| HookEvent | 归类为 | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 |  |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | doc_mod_event_session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| CodingAgent | 归类为 | 队友运行长命令或 MCP 调用时视图不再空白 |  |
+| 队友运行长命令或 MCP 调用时视图不再空白 | 集成 | team_teammate | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Session | 归类为 | 云会话 /compact 后不再丢失最后状态与一行摘要 |  |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | doc_sdk_session_summary_entry | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Tool | 归类为 | 批量删除关联任务后已删除任务不再复活 |  |
+| 批量删除关联任务后已删除任务不再复活 | 集成 | tool_task | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Protocol | 归类为 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 |  |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | mcp_protocol | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | doc_context_window_subagent_isolates_large_reads | 2.1.334 changelog 修复条目挂载既有锚点 |
+| class:ModelService | 归类为 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
+| Qwen Embedding & Rerank Model Family (DashScope / Model Studio) | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
+| 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
