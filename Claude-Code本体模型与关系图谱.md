@@ -5995,6 +5995,13 @@
 | entry_2_1_334_fix_webfetch_capital_content_type_host | 工具 | WebFetch 不再因大写 Content-Type 跳过转换，多地址主机不可连接时报错明确 | official-public-changelog-entry | 2.1.334 changelog：Content-Type 大小写不影响页面转换；主机有多个地址且无法连接时不再报“无输出命令失败”。 |
 | entry_2_1_334_fix_stream_json_null_uuid | 能力项 | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | official-public-changelog-entry | 2.1.334 changelog：null uuid 用户消息不再报错，等价于未携带 uuid。 |
 | entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections | 模型服务 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | official-public-changelog-entry | 2.1.334 changelog：profile picker 过滤 [services …] 等非 profile 配置段落。 |
+| entry_2_1_334_fix_web_sched_task_back_notfound | 交互形态 | Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：在定时任务自身页面删除任务后，浏览器 Back 不再落到 not-found 页面。仅记录 Web 导航行为修复；任务创建、频率与生命周期遵循官方云端定时任务文档，不推断前端路由内部实现。 |
+| entry_2_1_334_fix_web_sched_task_back_unsaved_confirm | 交互形态 | Web 定时任务对话框：浏览器 Back 丢弃未保存改动前先询问（Claude Code 任务） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：定时任务对话框中浏览器 Back 不再直接丢弃未保存改动；对 Claude Code 任务先弹出确认。记录导航离开前的未保存改动确认边界，不建模对话框内部状态存储。 |
+| entry_2_1_334_fix_web_cloud_session_idle_no_stop_remote_message | 会话 | 云会话收到其他设备消息后不再误显空闲且缺 Stop 按钮；离开期间不再被误标已读 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：打开中的云会话在收到来自另一台设备的消息后，不再显示为空闲且缺少 Stop 按钮；离开期间也不再被标记为已读。记录云端会话状态显示修复；会话消息队列与已读判定内部实现不收录。 |
+| entry_2_1_334_fix_remote_control_stop_button_reappear | 通信通道 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：Claude 正在回复时在 claude.ai/code 按下 Stop，会话内已无运行任务后 Stop 按钮不再自行回来。记录遥控通道会话控制按钮状态修复；远端进程生命周期与按钮渲染内部实现不收录。 |
+| entry_2_1_334_fix_edit_curly_quote_escape | 工具 | Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | official-public-changelog-entry | 2.1.334 changelog：修复 Edit 在被替换文本以 \u2019 风格转义给出时，把 Unicode 弯引号写进代码的问题。记录定向编辑工具的字符处理边界；不收录编辑器内部字符串解析或补丁算法。 |
+| entry_2_1_334_fix_tag_spend_limit_comma_parsing | 权限边界 | Claude Tag 限额框：千分位逗号不再被丢弃导致数值误合并；非法输入报错且不可保存 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：花费限额页面的限额输入框不再丢弃键入的逗号（例如 62,50 不再变成 6250）；非法数值现在显示错误且无法保存。记录限额录入校验边界；额度计算与组织计费遵循既有花费限额策略节点。 |
+| entry_2_1_334_fix_tag_spend_limit_unsaved_blocked_channels | 权限边界 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag]：离开花费限额页面时，若组织级或默认限额有未保存改动则先询问；长按 Backspace 清空文本时保留已保存的 Blocked channel 频道模式。记录设置页未保存改动与屏蔽频道留存边界，不建模表单内部状态。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18212,6 +18219,22 @@
 | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | 集成 | stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | ModelService | 归类为 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 |  |
 | Bedrock 设置向导 profile 选择器不再列出 ~/.aws/config 非 profile 段落 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Surface | 归类为 | Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面 | 集成 | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | Web 定时任务对话框界面锚点 |
+| Surface | 归类为 | Web 定时任务对话框：浏览器 Back 丢弃未保存改动前先询问（Claude Code 任务） | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Web 定时任务对话框：浏览器 Back 丢弃未保存改动前先询问（Claude Code 任务） | 集成 | New scheduled task 频率菜单新增 One-time 与 Custom（单次或 cron 计划） | Web 定时任务对话框界面锚点 |
+| Session | 归类为 | 云会话收到其他设备消息后不再误显空闲且缺 Stop 按钮；离开期间不再被误标已读 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| 云会话收到其他设备消息后不再误显空闲且缺 Stop 按钮；离开期间不再被误标已读 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 云会话概念锚点 |
+| Channel | 归类为 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 通道锚点 |
+| Tool | 归类为 | Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | 集成 | Edit 定向编辑工具 | Edit 定向编辑工具锚点 |
+| PermissionBoundary | 归类为 | Claude Tag 限额框：千分位逗号不再被丢弃导致数值误合并；非法输入报错且不可保存 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Claude Tag 限额框：千分位逗号不再被丢弃导致数值误合并；非法输入报错且不可保存 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Claude Tag Slack 通道锚点 |
+| Claude Tag 限额框：千分位逗号不再被丢弃导致数值误合并；非法输入报错且不可保存 | 受边界约束 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 花费限额审批策略边界 |
+| PermissionBoundary | 归类为 | Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 官方 changelog 2.1.334 行为修复；TBox 既有标准类 |
+| Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Claude Tag Slack 通道锚点 |
+| Claude Tag 花费限额页：未保存的组织级/默认限额离开前先询问；Backspace 清空时保留已保存的屏蔽频道 | 受边界约束 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | 花费限额审批策略边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
