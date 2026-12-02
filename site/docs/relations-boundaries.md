@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6229** 个实例、**12850** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6230** 个实例、**12851** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5330,6 +5330,7 @@
 | entry_2_1_334_fix_web_notifications_prompt_waits_typing | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
 | entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
 | entry_2_1_334_fix_menu_prefix_command_stray_icon_row | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
+| entry_2_1_334_windows_image_paste_speed | Windows：图片粘贴（image paste）速度改进 | official-public-changelog-entry | 2.1.334 changelog：Windows 环境下改进图片粘贴（image paste）的响应速度；条目仅记录官方界面性能改进概念与平台边界，不推断内部粘贴缓冲、压缩或上传实现。 |
 
 ## Tool
 
@@ -18576,6 +18577,7 @@
 | TBox 类 | 归类为 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK agent/tool exposed as MCP server (to_mcp_server) |  |
 | ADK agent/tool exposed as MCP server (to_mcp_server) | 集成 | ADK MCP external data, resource and tool connector | Server-side exposure direction paired with the existing ADK MCP client connector anchor. |
+| Windows：图片粘贴（image paste）速度改进 | 集成 | 图片拖放/粘贴/路径三种附加方式细节 | changelog 2.1.334; image paste performance improvement anchored to documented image input workflow |
 
 ## 边界规则
 
