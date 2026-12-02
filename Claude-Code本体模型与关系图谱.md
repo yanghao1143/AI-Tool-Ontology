@@ -6284,6 +6284,8 @@
 | mem_agents_md_workaround_cleanup | 记忆文件 | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | official-doc-derived | 官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。 |
 | mem_agents_md_hook_add_dir_difference | 记忆文件 | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | official-doc-derived | 官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。 |
 | mem_init_migrate_other_tool_rules | 记忆文件 | /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | official-doc-derived | 官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。 |
+| integration_adk_restate_plugin | 集成制品 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | fsl-1.1-alv2-fair-source-verify-repository-license | Restate 是持久化执行引擎；ADK Restate 插件把代理的全部 LLM 调用与工具执行写入执行日志，崩溃后从最近日志步骤自动重试恢复，并支持人工审批挂起/恢复、持久会话状态、可观察性与任务控制，以及并行多代理编排与不可变部署版本管理。插件经 Runner 注册，跨代理、工具与 LLM 调用全局生效。 |
+| repo_restate_restate | 仓库与分发制品 | restatedev/restate 官方持久化执行引擎源码仓库 | fsl-1.1-alv2-fair-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19159,6 +19161,10 @@
 | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | 经由协议连通 | AGENTS.md 指令文件 | legacy AGENTS.md workaround cleanup |
 | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | 经由协议连通 | AGENTS.md 指令文件 | AGENTS.md vs CLAUDE.md behavioral difference |
 | /config Project instructions 加载文件选择（claude-md-or-agents-md / claude-md-and-agents-md / managed-only） | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | same project-instruction selection setting |
+| class:class:IntegrationArtifact | 归类为 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery |  |
+| class:class:RepositoryArtifact | 归类为 | restatedev/restate 官方持久化执行引擎源码仓库 |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复 |
+| ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
