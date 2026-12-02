@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6255** 个实例、**12907** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6257** 个实例、**12913** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3704,6 +3704,7 @@
 | model_qwen3_asr_flash_hosted | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash 多语种自动语音识别模型：基于基座模型与海量文本、多模态及千万小时音频数据训练，可自动判断语种并在复杂音频环境下精确转录；filetrans 非实时调用模式并入本叶子；属商业托管 API 服务。 |
 | model_qwen3_asr_flash_realtime_hosted | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash-realtime，是千问3-ASR-Flash 的实时版：高精度、高智能、高鲁棒性的多语种实时语音识别，自动判断语种并在复杂音频环境下完成实时转录；属商业托管 API 服务。 |
 | model_qwen3_tts_flash_hosted | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
+| model_qwen25_math_open_weights | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
 
 ## 仓库/分发制品
 
@@ -3864,6 +3865,7 @@
 | repo_openai_math | openai/math 官方数学手稿与 Lean 证明研究数据仓库 | apache-2.0-verify-repository-license | openai/math 收录由未具名内部 OpenAI 模型产出的数学手稿及配套证明制品：目录含 730 篇手稿、归入 375 个家族，按数学学科分类；preprints 目录存放 PDF、源文件与引用构建说明，lean 目录提供 Lean 库与形式化目录，约 42% 顶层结果已形式化。仓库属研究数据制品，不承载模型权重、托管服务或产品承诺。 |
 | repo_restate_restate | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
 | repo_temporal_temporal | temporalio/temporal 官方持久化执行引擎源码仓库 | mit-verify-repository-license | temporalio/temporal 是 Temporal 开源核心持久化执行引擎仓库，提供工作流与 Activity 编排、自动重试、定时器、信号/更新、一致状态、任务路由与可观察性；ADK 集成插件对接该持久化执行能力。 |
+| repo_qwen25_math_github | QwenLM/Qwen2.5-Math Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Math 官方 GitHub 仓库，承载数学模型系列推理代码、脚本与使用示例；仓库连接对应开放权重模型锚点，不代表百炼托管 API 服务。 |
 
 ## Channel
 
@@ -18644,6 +18646,12 @@
 | TBox 类 | 归类为 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset |  |
 | ADK Bigtable toolset: instance/cluster/table inspection and execute_sql querying in BigtableToolset | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| 模型服务 | 归类为 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| 仓库与分发制品 | 归类为 | QwenLM/Qwen2.5-Math Official GitHub Repository |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen2.5-Math Official GitHub Repository |  |
+| QwenLM/Qwen2.5-Math Official GitHub Repository | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) |  |
 
 ## 边界规则
 
