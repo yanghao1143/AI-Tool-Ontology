@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**5969** 个实例、**12249** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**5987** 个实例、**12285** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -469,6 +469,7 @@
 | doc_mcp_connector_session_reach | How claude.ai connectors reach Claude Code by session type | official-public-documentation-entry | Official MCP documentation: which settings govern a claude.ai connector depends on where the session runs; only some session kinds fetch connectors from claude.ai themselves. The entry records session-type reach and control boundary alongside the existing connector glossary and organization ask-rule boundary; it does not infer per-user provisioning or internal account sync. |
 | entry_2_1_332_mcp_protocol_response_metadata_cache_fields | MCP 2026-07-28 response metadata resultType, ttlMs, cacheScope omission fix | official-documentation-changelog-entry | Official changelog fix: an MCP server negotiating protocol revision 2026-07-28 that omits resultType, ttlMs or cacheScope no longer shows no tools or fails every tool call. The entry records client-side compatibility metadata; these fields alone do not establish server implementation or internal cache policy. |
 | entry_2_1_334_fix_desktop_mcp_server_duplicate_name | 从 Claude Desktop 导入 MCP Server 不再产生同名重复条目 | official-public-changelog-entry | 2.1.334 changelog：Desktop 导入的 MCP 服务器名称去重，不重复注册同名服务器。 |
+| fix_cloud_session_connector_removed_label | 定时任务页面标注需连接或已移除的连接器 | official-public-changelog-entry | 2.1.334：云端定时任务改进：任务页面标注需要连接的连接器，或标注已被移除的连接器；属连接器状态展示边界。 |
 
 ## 协议 SDK 实现
 
@@ -2917,6 +2918,12 @@
 | entry_2_1_334_fix_scheduled_cron_interval_over_limit | 定时任务 cron 步进超 59 分 / 23 小时不再列出错误运行间隔 | official-public-changelog-entry | 2.1.334 changelog：超过 59 分钟或 23 小时的 cron 步进不再按错误间隔展示。 |
 | entry_2_1_334_fix_dictation_language_norwegian | 语音口述在挪威语 Bokmål/Nynorsk 下不再回退英语 | official-public-changelog-entry | 2.1.334 changelog：口述语言设置为挪威语变体时不再错误回退英语。 |
 | entry_2_1_334_fix_stream_json_null_uuid | stream-json 输入中 uuid 为 null 的用户消息按无 uuid 处理 | official-public-changelog-entry | 2.1.334 changelog：null uuid 用户消息不再报错，等价于未携带 uuid。 |
+| fix_skills_resend_list_over_4096 | 技能数超 4,096 不再每次恢复重发技能列表 | official-public-changelog-entry | 2.1.334：会话持有超过 4,096 个技能时，此前每次恢复都重发技能列表并丢失提示缓存；修复后避免重复重发。 |
+| fix_macos_dev_tools_dialog_mod_git | macOS Mod 运行 git 不再触发开发者工具安装弹窗 | official-public-changelog-entry | 2.1.334：Mod 在未安装 Xcode 命令行工具的 Mac 上运行 git 时，此前会弹出开发者工具安装对话框；修复后不再弹出。 |
+| fix_remote_control_send_now_keeps_subagents | Remote Control 立即发送不再终止后台子代理 | official-public-changelog-entry | 2.1.334：claude remote-control 启动的会话中，对等待消息按 Send now 此前会结束后台子代理；修复后子代理保持运行。 |
+| fix_cloud_scheduled_task_github_token_renewed_on_expiry | 云端定时任务 GitHub 令牌过期前续期并复核 | official-public-changelog-entry | 2.1.334：定时任务在计划运行时若保存的 GitHub 令牌刚过期，此前会跳过本次运行；修复后令牌被续期并再次检查。 |
+| fix_cloud_session_gh_api_paginate_list | 云会话 gh api --paginate 列表分页不再中断 | official-public-changelog-entry | 2.1.334：云会话中 gh api --paginate 在仓库列表（如 issues）首页之后此前会失败；修复后分页继续。 |
+| fix_cloud_session_admin_runner_id_wrap | 管理员详情中 runner ID 自动换行不再被截断 | official-public-changelog-entry | 2.1.334：自托管环境管理员详情中，会话行可展开显示其 ID 与任一 runner；runner ID 此前被截断，改进后自动换行。 |
 
 ## 安全与许可边界
 
@@ -4028,6 +4035,7 @@
 | entry_2_1_334_fix_precompact_block_reason_omitted | Agent SDK PreCompact 回调 Hook 阻止压缩时，被省略的原因不再缺失 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK PreCompact 回调 Hook 阻止压缩时阻止原因被遗漏的问题；记录压缩 Hook 回调信息边界。 |
 | entry_2_1_334_changed_posttooluse_rewrite_error_shape | 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | official-public-changelog-entry | 2.1.334 changelog [Changed]：托管 PostToolUse Hook 调整为——当工具无法使用改写（rewrite）时，Claude 收到说明该情况的错误；同时返回工具自身的输出形状以保留改写结构。属 Hook 工具结果改写失败时的错误与输出边界；不记录内部 Hook 实现、未公开算法或绕过审批流程。 |
 | entry_2_1_334_fix_cwdchanged_watchpaths_hook_order | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | official-public-changelog-entry | 2.1.334 changelog：修复 HTTP Hook 的 watchPaths 被忽略；较早 cd 的慢 Hook 不再覆盖较晚 Hook 的路径集合。 |
+| fix_cloud_worker_skips_sessionend_when_archived | 云会话归档后 worker 跳过 SessionEnd 钩子 | official-public-changelog-entry | 2.1.334：云会话被归档后，其 worker 在退出时跳过 SessionEnd 钩子；属归档会话生命周期边界，不改变普通会话的 SessionEnd 触发语义。 |
 
 ## MemoryFile
 
@@ -4344,6 +4352,7 @@
 | entry_2_1_334_fix_plugin_tag_git_path_space | 仓库路径含空格时，claude plugin tag 输出的 git 命令不再失败 | official-public-changelog-entry | 2.1.334 changelog：修复 plugin tag 在仓库路径含空格时打印的 git 命令失败的问题；记录插件标签命令路径处理边界。 |
 | entry_2_1_334_fix_plugin_details_agents_by_file | claude plugin details 不再遗漏 plugin.json 按文件命名的代理 | official-public-changelog-entry | 2.1.334 changelog：修复 plugin details 未列出 plugin.json 以文件方式命名的代理的问题；记录插件清单代理发现边界。 |
 | entry_2_1_334_fix_user_config_key_option_default | 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 | official-public-changelog-entry | 2.1.334 changelog：修复插件技能和代理中 ${user_config.KEY} 未使用选项声明默认值的问题；记录插件配置变量默认值边界。 |
+| fix_plugin_install_disk_space_refused | 插件安装超磁盘上限拒绝并报错 | official-public-changelog-entry | 2.1.334：部分插件安装占用远超所需磁盘空间；超过上限后插件安装被拒绝并报错，避免无界磁盘占用。 |
 
 ## Session
 
@@ -4755,6 +4764,13 @@
 | entry_2_1_334_changed_cloud_session_random_branch_name | 仓库新云会话不再等待描述性分支名；无就绪名称时使用随机词分支名 | official-public-changelog-entry | 2.1.334 changelog Changed：基于仓库新建的云会话启动时不再等待描述性分支名；若暂无就绪名称，分支使用随机词命名。属会话/分支命名行为，不改变隔离或权限边界。 |
 | entry_2_1_334_fix_continue_no_message_load_failed | claude -p --continue 在前序会话无法加载时不再无消息退出 | official-public-changelog-entry | 2.1.334 changelog：--continue 恢复失败时给出可诊断消息，不再静默无消息退出。 |
 | entry_2_1_334_fix_web_cloud_session_idle_no_stop_remote_message | 云会话收到其他设备消息后不再误显空闲且缺 Stop 按钮；离开期间不再被误标已读 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：打开中的云会话在收到来自另一台设备的消息后，不再显示为空闲且缺少 Stop 按钮；离开期间也不再被标记为已读。记录云端会话状态显示修复；会话消息队列与已读判定内部实现不收录。 |
+| fix_cloud_session_attachments_missing_mid_container_move | 云会话换容器中途附件（非图片）丢失修复 | official-public-changelog-entry | 2.1.334：云会话在回合中途迁移到新容器时，随消息附带的非图片文件此前会丢失；修复后附件保留。边界：仅记录会话迁移时附件保留行为，不披露容器内部实现。 |
+| fix_cloud_session_branch_default_after_deleted_branch | 上次所选分支已删除时新云会话回退默认分支 | official-public-changelog-entry | 2.1.334：部分新云会话因上次所选分支已在 GitHub 删除而启动失败；修复后从仓库默认分支启动。 |
+| fix_cloud_session_archived_background_tasks_confirm | 归档仍在运行后台任务的云会话前先询问 | official-public-changelog-entry | 2.1.334：归档云会话此前有时直接停止其后台任务；修复后后台任务仍在运行时归档通常先询问确认。 |
+| fix_cloud_session_attach_file_stays_on_upload_failure | 附件上传失败时消息与文件留在输入框可重试 | official-public-changelog-entry | 2.1.334：云会话消息附带文件上传失败时，此前消息会不带附件直接发出；修复后消息与文件留在输入框以便重试。 |
+| fix_cloud_session_free_linked_shared_session_readable | 免费账号打开他人链接共享会话通常可读取 | official-public-changelog-entry | 2.1.334：免费账号在 Web 上打开他人通过链接共享的会话此前被导向套餐页；修复后通常可直接读取该会话。 |
+| fix_cloud_session_changes_pane_names_repository | 多仓库云会话 Changes 面板标注仓库并可切换 | official-public-changelog-entry | 2.1.334：含多个仓库的云会话，Changes 面板此前不区分仓库；改进后面板标注仓库并可切换，diff 评论通常指明所属仓库。 |
+| fix_cloud_session_file_links_start_stopped_session | 未运行云会话的文件链接可先启动会话再打开文件 | official-public-changelog-entry | 2.1.334：未处于运行状态的云会话中，聊天内文件链接与 Changes 面板的 Open file 此前不能打开文件；改进后可先启动会话再打开文件。 |
 
 ## Skill
 
@@ -5105,6 +5121,8 @@
 | entry_2_1_334_web_scheduled_task_round_info_box | Web 定时任务：每轮任务开始处显示带时间与提示词的信息框 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added（界面亦覆盖 Web 定时任务）：每个定时任务轮次开始处有信息框，展示该轮时间与提示词。记录轮次信息展示界面；任务调度、提示词文件读取与轮次历史存储不收录。 |
 | entry_2_1_334_vscode_new_look_toggle_command | VS Code：命令菜单提供 Turn off new look 关闭新外观 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：new look 的命令菜单提供 Turn off new look 条目，可切回旧外观。记录外观切换命令入口；主题资源加载与旧界面回退内部实现不收录。 |
 | entry_2_1_334_vscode_allow_more_shift_enter_keyboard | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | official-public-changelog-entry | 2.1.334 changelog [VSCode] Added：权限提示需要点击 allow-more 应答时，可用 Ctrl+Shift+Enter（macOS 为 Cmd+Shift+Enter）；被忽略按键的提示更早送达 VoiceOver。记录键盘应答与无障碍通知边界；权限判定规则遵循既有权限节点。 |
+| fix_web_scheduled_task_blank_github_filter_blocked | 定时任务 GitHub 触发条件为空过滤器时保存被阻止 | official-public-changelog-entry | 2.1.334：云端定时任务带 GitHub 触发条件保存时，若过滤器条件为空此前会丢失刚添加的触发器；修复后保存停在空条件处并提示。 |
+| fix_cloud_session_default_environment_grouped_admin | 管理员默认环境列表按托管/自托管分组展示 | official-public-changelog-entry | 2.1.334：自托管环境管理员设置中的默认环境列表改进：环境按 Anthropic-hosted 与 Self-hosted 标题分组展示。 |
 
 ## Tool
 
@@ -17727,6 +17745,42 @@
 | Surface | 归类为 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 官方 changelog 2.1.334 界面条目；TBox 既有标准类 |
 | VS Code：权限提示的 allow-more 应答支持 Ctrl/Cmd+Shift+Enter，忽略键提示更早送达 VoiceOver | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity managed agent model | Antigravity 平台托管代理底座，官方模型页与 Antigravity 文档锚定 |
+| HookEvent | 归类为 | 云会话归档后 worker 跳过 SessionEnd 钩子 |  |
+| Session | 归类为 | 云会话换容器中途附件（非图片）丢失修复 |  |
+| Capability | 归类为 | 技能数超 4,096 不再每次恢复重发技能列表 |  |
+| Plugin | 归类为 | 插件安装超磁盘上限拒绝并报错 |  |
+| Capability | 归类为 | macOS Mod 运行 git 不再触发开发者工具安装弹窗 |  |
+| Capability | 归类为 | Remote Control 立即发送不再终止后台子代理 |  |
+| Capability | 归类为 | 云端定时任务 GitHub 令牌过期前续期并复核 |  |
+| Session | 归类为 | 上次所选分支已删除时新云会话回退默认分支 |  |
+| Session | 归类为 | 归档仍在运行后台任务的云会话前先询问 |  |
+| Surface | 归类为 | 定时任务 GitHub 触发条件为空过滤器时保存被阻止 |  |
+| Session | 归类为 | 附件上传失败时消息与文件留在输入框可重试 |  |
+| Capability | 归类为 | 云会话 gh api --paginate 列表分页不再中断 |  |
+| Session | 归类为 | 免费账号打开他人链接共享会话通常可读取 |  |
+| Protocol | 归类为 | 定时任务页面标注需连接或已移除的连接器 |  |
+| Session | 归类为 | 多仓库云会话 Changes 面板标注仓库并可切换 |  |
+| Session | 归类为 | 未运行云会话的文件链接可先启动会话再打开文件 |  |
+| Surface | 归类为 | 管理员默认环境列表按托管/自托管分组展示 |  |
+| Capability | 归类为 | 管理员详情中 runner ID 自动换行不再被截断 |  |
+| 云会话归档后 worker 跳过 SessionEnd 钩子 | 集成 | SessionEnd 会话结束事件 | SessionEnd hook, archived cloud worker |
+| 云会话换容器中途附件（非图片）丢失修复 | 集成 | 云端/遥控会话附件超过 16 个时不再只送达首批 | attachment retention across container move |
+| 技能数超 4,096 不再每次恢复重发技能列表 | 集成 | ListSkills 技能列表工具 | skill list resend, prompt cache |
+| 插件安装超磁盘上限拒绝并报错 | 集成 | 插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包 | plugin install disk limit |
+| macOS Mod 运行 git 不再触发开发者工具安装弹窗 | 集成 | 远程会话文件流式传输与失败重试 | macOS mod git dev-tools dialog |
+| Remote Control 立即发送不再终止后台子代理 | 集成 | Remote Control 跨设备会话遥控 | Remote Control Send now, background subagents |
+| 云端定时任务 GitHub 令牌过期前续期并复核 | 集成 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | cloud scheduled task GitHub token renewal |
+| 上次所选分支已删除时新云会话回退默认分支 | 集成 | 云会话持久化项目文件夹一天保留修复 | deleted branch fallback to default branch |
+| 归档仍在运行后台任务的云会话前先询问 | 集成 | 云会话持久化项目文件夹一天保留修复 | archive confirm while background tasks run |
+| 定时任务 GitHub 触发条件为空过滤器时保存被阻止 | 集成 | Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面 | blank GitHub filter blocks save |
+| 附件上传失败时消息与文件留在输入框可重试 | 集成 | 云端/遥控会话附件超过 16 个时不再只送达首批 | attachment retained on upload failure |
+| 云会话 gh api --paginate 列表分页不再中断 | 集成 | 云会话持久化项目文件夹一天保留修复 | gh api pagination in cloud session |
+| 免费账号打开他人链接共享会话通常可读取 | 集成 | 云会话持久化项目文件夹一天保留修复 | free account shared link session read |
+| 定时任务页面标注需连接或已移除的连接器 | 集成 | 定时任务使用的已连接 claude.ai 连接器 | connector needs-connecting / removed label |
+| 多仓库云会话 Changes 面板标注仓库并可切换 | 集成 | 云会话持久化项目文件夹一天保留修复 | Changes pane repository naming and switch |
+| 未运行云会话的文件链接可先启动会话再打开文件 | 集成 | 云会话持久化项目文件夹一天保留修复 | file link starts stopped session then opens file |
+| 管理员默认环境列表按托管/自托管分组展示 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin default environment grouped list |
+| 管理员详情中 runner ID 自动换行不再被截断 | 集成 | claude self-hosted-runner 自托管环境注册进程 | admin runner ID wrap, no truncation |
 
 ## 边界规则
 

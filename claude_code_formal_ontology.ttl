@@ -9911,16 +9911,6 @@ cc:doc_routine_cli_schedule_command_creation a cc:CIIntegration ;
     cc:rel_exposes cc:doc_routine_schedule_trigger ;
     cc:source "https://code.claude.com/docs/en/routines.md" .
 
-cc:doc_routine_connected_connectors a cc:Protocol ;
-    rdfs:label "定时任务使用的已连接 claude.ai 连接器" ;
-    rdfs:comment "任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。" ;
-    cc:attribute_connector_scope "connected claude.ai integrations" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_routine_api_trigger,
-        cc:doc_routine_github_trigger ;
-    cc:source "https://code.claude.com/docs/en/routines" .
-
 cc:doc_routine_github_pull_request_events a cc:CIIntegration ;
     rdfs:label "定时任务 GitHub 触发器：Pull request 事件类别与 PR 过滤字段" ;
     rdfs:comment "官方 routines 文档：GitHub 触发器可在 Pull request、Release、Issue 事件类别内选择具体动作（如 pull_request.opened）或响应类别全部动作；PR 过滤字段包括作者、标题、正文、基础分支、头部分支、标签与是否草稿，所有过滤条件须同时匹配任务才触发。事件选择与过滤条件区别于 schedule 周期触发与 API 调用触发。" ;
@@ -25285,19 +25275,6 @@ cc:entry_2_1_334_fix_web_cloud_session_idle_no_stop_remote_message a cc:Session 
     cc:rel_integrates_with cc:glossary_cloud_session ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:entry_2_1_334_fix_web_sched_task_back_notfound a cc:Surface ;
-    rdfs:label "Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面" ;
-    rdfs:comment "2.1.334 changelog [Claude Code on the web]：在定时任务自身页面删除任务后，浏览器 Back 不再落到 not-found 页面。仅记录 Web 导航行为修复；任务创建、频率与生命周期遵循官方云端定时任务文档，不推断前端路由内部实现。" ;
-    cc:attribute_anchor "entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom" ;
-    cc:attribute_changelog_version "2.1.334" ;
-    cc:attribute_ingestion_phase "15-minute cron round479" ;
-    cc:attribute_origin "changelog-2.1.334" ;
-    cc:attribute_surface "web scheduled task page" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "Web 定时任务对话框界面锚点" ;
-    cc:rel_integrates_with cc:entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:entry_2_1_334_fix_web_sched_task_back_unsaved_confirm a cc:Surface ;
     rdfs:label "Web 定时任务对话框：浏览器 Back 丢弃未保存改动前先询问（Claude Code 任务）" ;
     rdfs:comment "2.1.334 changelog [Claude Code on the web]：定时任务对话框中浏览器 Back 不再直接丢弃未保存改动；对 Claude Code 任务先弹出确认。记录导航离开前的未保存改动确认边界，不建模对话框内部状态存储。" ;
@@ -30036,17 +30013,6 @@ cc:feat_remote_credential_recovery a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:chan_remote_control .
 
-cc:feat_remote_file_streaming_transfer a cc:Capability ;
-    rdfs:label "远程会话文件流式传输与失败重试" ;
-    rdfs:comment "远程会话发送大文件时从磁盘流式读取而非整体载入内存；超过服务端限额的文件被拒绝并标明限额。超时、网络错误或 502/503/504 的上传失败重试一次。" ;
-    cc:attribute_retry_on "['timeout', 'network error', '502', '503', '504']" ;
-    cc:attribute_streaming "disk-to-network" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:fix_remote_control_file_retry,
-        cc:tool_send_user_file ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:feat_report_findings_category a cc:Capability ;
     rdfs:label "ReportFindings 发现条目分类 slug（correctness / test-coverage）" ;
     rdfs:comment "评审发现可携带可选 category slug（如 correctness、test-coverage），在渲染列表中显示于文件位置旁" ;
@@ -31056,6 +31022,106 @@ cc:fix_cloud_remote_env_only_newest_20 a cc:Capability ;
     cc:rel_integrates_with cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_cloud_scheduled_task_github_token_renewed_on_expiry a cc:Capability ;
+    rdfs:label "云端定时任务 GitHub 令牌过期前续期并复核" ;
+    rdfs:comment "2.1.334：定时任务在计划运行时若保存的 GitHub 令牌刚过期，此前会跳过本次运行；修复后令牌被续期并再次检查。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "云端定时任务 GitHub 令牌过期前续期并复核" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "cloud scheduled task GitHub token renewal" ;
+    cc:rel_integrates_with cc:feat_cloud_scheduled_task_rename ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_admin_runner_id_wrap a cc:Capability ;
+    rdfs:label "管理员详情中 runner ID 自动换行不再被截断" ;
+    rdfs:comment "2.1.334：自托管环境管理员详情中，会话行可展开显示其 ID 与任一 runner；runner ID 此前被截断，改进后自动换行。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "管理员详情中 runner ID 自动换行不再被截断" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "admin runner ID wrap, no truncation" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_archived_background_tasks_confirm a cc:Session ;
+    rdfs:label "归档仍在运行后台任务的云会话前先询问" ;
+    rdfs:comment "2.1.334：归档云会话此前有时直接停止其后台任务；修复后后台任务仍在运行时归档通常先询问确认。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "归档仍在运行后台任务的云会话前先询问" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "archive confirm while background tasks run" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_attach_file_stays_on_upload_failure a cc:Session ;
+    rdfs:label "附件上传失败时消息与文件留在输入框可重试" ;
+    rdfs:comment "2.1.334：云会话消息附带文件上传失败时，此前消息会不带附件直接发出；修复后消息与文件留在输入框以便重试。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "附件上传失败时消息与文件留在输入框可重试" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "attachment retained on upload failure" ;
+    cc:rel_integrates_with cc:fix_remote_attachments_16_file_limit ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_attachments_missing_mid_container_move a cc:Session ;
+    rdfs:label "云会话换容器中途附件（非图片）丢失修复" ;
+    rdfs:comment "2.1.334：云会话在回合中途迁移到新容器时，随消息附带的非图片文件此前会丢失；修复后附件保留。边界：仅记录会话迁移时附件保留行为，不披露容器内部实现。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "云会话换容器中途附件（非图片）丢失修复" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "attachment retention across container move" ;
+    cc:rel_integrates_with cc:fix_remote_attachments_16_file_limit ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_branch_default_after_deleted_branch a cc:Session ;
+    rdfs:label "上次所选分支已删除时新云会话回退默认分支" ;
+    rdfs:comment "2.1.334：部分新云会话因上次所选分支已在 GitHub 删除而启动失败；修复后从仓库默认分支启动。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "上次所选分支已删除时新云会话回退默认分支" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "deleted branch fallback to default branch" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_changes_pane_names_repository a cc:Session ;
+    rdfs:label "多仓库云会话 Changes 面板标注仓库并可切换" ;
+    rdfs:comment "2.1.334：含多个仓库的云会话，Changes 面板此前不区分仓库；改进后面板标注仓库并可切换，diff 评论通常指明所属仓库。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "多仓库云会话 Changes 面板标注仓库并可切换" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Changes pane repository naming and switch" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_connector_removed_label a cc:Protocol ;
+    rdfs:label "定时任务页面标注需连接或已移除的连接器" ;
+    rdfs:comment "2.1.334：云端定时任务改进：任务页面标注需要连接的连接器，或标注已被移除的连接器；属连接器状态展示边界。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "定时任务页面标注需连接或已移除的连接器" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "connector needs-connecting / removed label" ;
+    cc:rel_integrates_with cc:doc_routine_connected_connectors ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_default_environment_grouped_admin a cc:Surface ;
+    rdfs:label "管理员默认环境列表按托管/自托管分组展示" ;
+    rdfs:comment "2.1.334：自托管环境管理员设置中的默认环境列表改进：环境按 Anthropic-hosted 与 Self-hosted 标题分组展示。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "管理员默认环境列表按托管/自托管分组展示" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "admin default environment grouped list" ;
+    cc:rel_integrates_with cc:cli_cmd_self_hosted_runner ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_file_links_start_stopped_session a cc:Session ;
+    rdfs:label "未运行云会话的文件链接可先启动会话再打开文件" ;
+    rdfs:comment "2.1.334：未处于运行状态的云会话中，聊天内文件链接与 Changes 面板的 Open file 此前不能打开文件；改进后可先启动会话再打开文件。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "未运行云会话的文件链接可先启动会话再打开文件" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "file link starts stopped session then opens file" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_cloud_session_first_reply_stream_late a cc:Surface ;
     rdfs:label "云会话首条回复流式延迟修复" ;
     rdfs:comment "云会话首条回复开头文字有时延迟出现；修复后按 Claude 写作过程流式到达。" ;
@@ -31074,14 +31140,24 @@ cc:fix_cloud_session_first_turn_sdk_mcp_tools_connecting a cc:Capability ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:fix_cloud_session_persisted_folder_one_day a cc:Session ;
-    rdfs:label "云会话持久化项目文件夹一天保留修复" ;
-    rdfs:comment "Web 云会话运行约六小时后，保存到持久会话文件夹的文件不再静默丢失；保存内容可保留至一天。" ;
-    cc:attribute_affected_surface "cloud web session" ;
-    cc:attribute_persistence_window "up to one day" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:project_directory_layout ;
+cc:fix_cloud_session_free_linked_shared_session_readable a cc:Session ;
+    rdfs:label "免费账号打开他人链接共享会话通常可读取" ;
+    rdfs:comment "2.1.334：免费账号在 Web 上打开他人通过链接共享的会话此前被导向套餐页；修复后通常可直接读取该会话。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "免费账号打开他人链接共享会话通常可读取" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "free account shared link session read" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_session_gh_api_paginate_list a cc:Capability ;
+    rdfs:label "云会话 gh api --paginate 列表分页不再中断" ;
+    rdfs:comment "2.1.334：云会话中 gh api --paginate 在仓库列表（如 issues）首页之后此前会失败；修复后分页继续。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "云会话 gh api --paginate 列表分页不再中断" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "gh api pagination in cloud session" ;
+    cc:rel_integrates_with cc:fix_cloud_session_persisted_folder_one_day ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_cloud_session_refused_model_reply a cc:Session ;
@@ -31091,6 +31167,16 @@ cc:fix_cloud_session_refused_model_reply a cc:Session ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_set_model_mid_session ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_cloud_worker_skips_sessionend_when_archived a cc:HookEvent ;
+    rdfs:label "云会话归档后 worker 跳过 SessionEnd 钩子" ;
+    rdfs:comment "2.1.334：云会话被归档后，其 worker 在退出时跳过 SessionEnd 钩子；属归档会话生命周期边界，不改变普通会话的 SessionEnd 触发语义。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "云会话归档后 worker 跳过 SessionEnd 钩子" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "SessionEnd hook, archived cloud worker" ;
+    cc:rel_integrates_with cc:hook_session_end ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_code_mode_subagent_ten_minute_script_stall a cc:CodingAgent ;
@@ -31809,6 +31895,16 @@ cc:fix_lsp_dynamic_capability_timeout a cc:Tool ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_lsp ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_macos_dev_tools_dialog_mod_git a cc:Capability ;
+    rdfs:label "macOS Mod 运行 git 不再触发开发者工具安装弹窗" ;
+    rdfs:comment "2.1.334：Mod 在未安装 Xcode 命令行工具的 Mac 上运行 git 时，此前会弹出开发者工具安装对话框；修复后不再弹出。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "macOS Mod 运行 git 不再触发开发者工具安装弹窗" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "macOS mod git dev-tools dialog" ;
+    cc:rel_integrates_with cc:feat_remote_file_streaming_transfer ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_macos_drag_symlink_second_path_read a cc:PermissionBoundary ;
@@ -32827,6 +32923,16 @@ cc:fix_plugin_eval_git_minimum_version a cc:Plugin ;
     cc:rel_depends_on cc:install_native_script ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_plugin_install_disk_space_refused a cc:Plugin ;
+    rdfs:label "插件安装超磁盘上限拒绝并报错" ;
+    rdfs:comment "2.1.334：部分插件安装占用远超所需磁盘空间；超过上限后插件安装被拒绝并报错，避免无界磁盘占用。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "插件安装超磁盘上限拒绝并报错" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "plugin install disk limit" ;
+    cc:rel_integrates_with cc:plugin_install_registry_only ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_plugin_install_github_https_fallback a cc:Plugin ;
     rdfs:label "无 SSH Key 机器 GitHub 源插件安装 HTTPS 回退修复" ;
     rdfs:comment "无 GitHub SSH Key 的 macOS/Linux 机器上，GitHub 源插件安装不再失败；克隆回退 HTTPS 并打印提示。" ;
@@ -33325,15 +33431,6 @@ cc:fix_read_partial_view_token_notice a cc:Tool ;
     cc:rel_integrates_with cc:tool_read ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:fix_remote_attachments_16_file_limit a cc:Tool ;
-    rdfs:label "云端/遥控会话附件超过 16 个时不再只送达首批" ;
-    rdfs:comment "changelog 修复：Claude apps 消息附带 17 至 20 个文件时，此前只送达前 16 个；修复后附件数量上限行为与消息送达口径一致。边界：描述公开文件送达修复，不记录附件上传协议或内部分片实现。" ;
-    cc:attribute_area "remote-attachment-delivery" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_send_user_file ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:fix_remote_control_chrome_flag_help_default a cc:Capability ;
     rdfs:label "Remote Control chrome 标志帮助说明与默认值修复" ;
     rdfs:comment "remote-control --help 修正 --[no-]chrome 默认说明；派生会话默认关闭 Claude in Chrome，除非显式传 --chrome。" ;
@@ -33404,6 +33501,16 @@ cc:fix_remote_control_queued_message_resume a cc:Channel ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:chan_remote_control,
         cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_remote_control_send_now_keeps_subagents a cc:Capability ;
+    rdfs:label "Remote Control 立即发送不再终止后台子代理" ;
+    rdfs:comment "2.1.334：claude remote-control 启动的会话中，对等待消息按 Send now 此前会结束后台子代理；修复后子代理保持运行。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "Remote Control 立即发送不再终止后台子代理" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Remote Control Send now, background subagents" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_remote_control_usage_limit_reset_report a cc:Capability ;
@@ -33827,6 +33934,16 @@ cc:fix_skill_namespace_rules_claude_ai_anthropic_skills a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_constrained_by cc:settings_managed ;
     cc:rel_integrates_with cc:tool_skill_exec ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_skills_resend_list_over_4096 a cc:Capability ;
+    rdfs:label "技能数超 4,096 不再每次恢复重发技能列表" ;
+    rdfs:comment "2.1.334：会话持有超过 4,096 个技能时，此前每次恢复都重发技能列表并丢失提示缓存；修复后避免重复重发。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "技能数超 4,096 不再每次恢复重发技能列表" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "skill list resend, prompt cache" ;
+    cc:rel_integrates_with cc:tool_list_skills ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_skip_auth_custom_authorization_header a cc:SecurityBoundary ;
@@ -34422,6 +34539,16 @@ cc:fix_web_fetch_dotless_hostname_refusal_explained_curl a cc:Tool ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "无点主机名 WebFetch 边界" ;
     cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_web_scheduled_task_blank_github_filter_blocked a cc:Surface ;
+    rdfs:label "定时任务 GitHub 触发条件为空过滤器时保存被阻止" ;
+    rdfs:comment "2.1.334：云端定时任务带 GitHub 触发条件保存时，若过滤器条件为空此前会丢失刚添加的触发器；修复后保存停在空条件处并提示。" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_topic "定时任务 GitHub 触发条件为空过滤器时保存被阻止" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "blank GitHub filter blocks save" ;
+    cc:rel_integrates_with cc:entry_2_1_334_fix_web_sched_task_back_notfound ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_web_search_empty_duplicate_domain_list a cc:PermissionBoundary ;
@@ -44312,6 +44439,16 @@ cc:doc_rc_trusted_device_per_client_credential a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_remote_trusted_devices ;
     cc:source "https://code.claude.com/docs/en/remote-control" .
 
+cc:doc_routine_connected_connectors a cc:Protocol ;
+    rdfs:label "定时任务使用的已连接 claude.ai 连接器" ;
+    rdfs:comment "任务运行时可调用纳入配置的已连接 MCP/连接器，从外部服务读取或写入数据；本地 CLI 添加的 MCP 服务器与账号连接器需区分。" ;
+    cc:attribute_connector_scope "connected claude.ai integrations" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_routine_api_trigger,
+        cc:doc_routine_github_trigger ;
+    cc:source "https://code.claude.com/docs/en/routines" .
+
 cc:doc_routine_personal_account_not_shared_boundary a cc:SecurityBoundary ;
     rdfs:label "定时任务归属个人 claude.ai 账号，不与队友共享" ;
     rdfs:comment "官方文档：定时任务属于个人 claude.ai 账号，不与队友共享；运行计入账号用量与限额。通过已连接 GitHub 身份或连接器执行的动作归属该账号，提交和 PR 携带该 GitHub 用户，Slack、Linear 等连接器消息使用其关联账户。" ;
@@ -47117,6 +47254,19 @@ cc:entry_2_1_333_compaction_attachments_not_reattached a cc:MemoryContext ;
     cc:rel_integrates_with cc:doc_context_window_compaction_survivors ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_fix_web_sched_task_back_notfound a cc:Surface ;
+    rdfs:label "Web 定时任务：从任务页删除任务后浏览器 Back 不再打开 404 页面" ;
+    rdfs:comment "2.1.334 changelog [Claude Code on the web]：在定时任务自身页面删除任务后，浏览器 Back 不再落到 not-found 页面。仅记录 Web 导航行为修复；任务创建、频率与生命周期遵循官方云端定时任务文档，不推断前端路由内部实现。" ;
+    cc:attribute_anchor "entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_ingestion_phase "15-minute cron round479" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:attribute_surface "web scheduled task page" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Web 定时任务对话框界面锚点" ;
+    cc:rel_integrates_with cc:entry_2_1_334_cloud_scheduled_task_frequency_one_time_custom ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_tag_connected_apps_slack_connection_section a cc:Channel ;
     rdfs:label "Claude Tag admin 顶部 Connected apps 区（显示 Slack 连接与管理按钮）" ;
     rdfs:comment "2.1.334 changelog [Claude Tag]：Tag admin 设置顶部新增 Connected apps 区，展示当前 Slack 连接并提供管理按钮。属管理界面的连接状态分区；只记录可见的连接入口与管理动作，不推断 OAuth 交换、会话令牌存储或连接器内部实现。" ;
@@ -47637,6 +47787,17 @@ cc:feat_plugin_install_accept_command_hash a cc:Plugin ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "The accepted hash corresponds to the command printed by the prior plugin install --json run." ;
     cc:rel_integrates_with cc:feat_plugin_install_json_status_fields ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_remote_file_streaming_transfer a cc:Capability ;
+    rdfs:label "远程会话文件流式传输与失败重试" ;
+    rdfs:comment "远程会话发送大文件时从磁盘流式读取而非整体载入内存；超过服务端限额的文件被拒绝并标明限额。超时、网络错误或 502/503/504 的上传失败重试一次。" ;
+    cc:attribute_retry_on "['timeout', 'network error', '502', '503', '504']" ;
+    cc:attribute_streaming "disk-to-network" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:fix_remote_control_file_retry,
+        cc:tool_send_user_file ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:feat_runner_order_to_first_session_metric a cc:CIIntegration ;
@@ -54111,15 +54272,6 @@ cc:feat_autocompact_model a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact .
 
-cc:feat_cloud_scheduled_task_rename a cc:Capability ;
-    rdfs:label "定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用" ;
-    rdfs:comment "`/schedule`、权限提示与 `/loop` 的云端邀请改称“cloud scheduled task”；`/routines` 命令保持兼容。" ;
-    cc:attribute_origin "official-changelog" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:sched_cloud ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:feat_commit_attribution_off a cc:Capability ;
     rdfs:label "settings attribution:false 隐藏提交与 PR 署名" ;
     rdfs:comment "settings.json 中 attribution 置 false 隐藏所有提交和 PR 署名；旧版 CLI 会跳过含该对象的设置文件，跨版本共享文件时保留对象形式" ;
@@ -54265,6 +54417,15 @@ cc:fix_plugin_marketplace_ssh_git_ssh_command a cc:Capability ;
     cc:attribute_anchor "plugin_marketplace" ;
     cc:attribute_changelog_version "2.1.332" ;
     cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_remote_attachments_16_file_limit a cc:Tool ;
+    rdfs:label "云端/遥控会话附件超过 16 个时不再只送达首批" ;
+    rdfs:comment "changelog 修复：Claude apps 消息附带 17 至 20 个文件时，此前只送达前 16 个；修复后附件数量上限行为与消息送达口径一致。边界：描述公开文件送达修复，不记录附件上传协议或内部分片实现。" ;
+    cc:attribute_area "remote-attachment-delivery" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_send_user_file ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_screen_reader_permissions_announcements a cc:Capability ;
@@ -56977,6 +57138,15 @@ cc:env_enable_stream_watchdog a cc:Capability ;
     cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:feat_cloud_scheduled_task_rename a cc:Capability ;
+    rdfs:label "定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用" ;
+    rdfs:comment "`/schedule`、权限提示与 `/loop` 的云端邀请改称“cloud scheduled task”；`/routines` 命令保持兼容。" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:sched_cloud ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:feat_otel_assistant_response_event a cc:Capability ;
     rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
     rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
@@ -57579,13 +57749,6 @@ cc:perm_symlink_path_matching a cc:PermissionMode ;
     cc:rel_integrates_with cc:tool_file_edit,
         cc:tool_file_read ;
     cc:source "https://code.claude.com/docs/en/permissions" .
-
-cc:plugin_install_registry_only a cc:Plugin ;
-    rdfs:label "插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包" ;
-    rdfs:comment "2.1.287 起插件安装拒绝 npm 来源中的 git 仓库或本地文件夹；插件依赖只从 registry 包安装" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:plugin_install_scope .
 
 cc:plugin_install_scope a cc:Capability ;
     rdfs:label "插件安装作用域：用户 / 项目 / 本地" ;
@@ -58675,6 +58838,13 @@ cc:perm_rule_eval_order a cc:Capability ;
     cc:rel_integrates_with cc:perm_rule_allow,
         cc:perm_rule_deny .
 
+cc:plugin_install_registry_only a cc:Plugin ;
+    rdfs:label "插件安装来源限制：拒绝 git/文件夹 npm 源，依赖仅取 registry 包" ;
+    rdfs:comment "2.1.287 起插件安装拒绝 npm 来源中的 git 仓库或本地文件夹；插件依赖只从 registry 包安装" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:plugin_install_scope .
+
 cc:plugin_load_layers a cc:Capability ;
     rdfs:label "插件加载三层：设置清单 / 磁盘缓存 / 会话加载" ;
     rdfs:comment "设置记录已添加市场与启用插件；~/.claude/plugins/ 存放拉取安装内容；会话启动时加载或经重载生效；各层有优先级规则" ;
@@ -58956,13 +59126,6 @@ cc:team_split_pane_mode a cc:Product ;
     cc:attribute_topic "agent-teams-display" ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
-
-cc:tool_list_skills a cc:Tool ;
-    rdfs:label "ListSkills 技能列表工具" ;
-    rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
-    cc:licenseStatus "extension-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_plugin_skill .
 
 cc:tool_mcp_wait a cc:Tool ;
     rdfs:label "WaitForMcpServers 等待 MCP 服务" ;
@@ -59477,6 +59640,13 @@ cc:tool_list_plugins a cc:Tool ;
         cc:improvement_slash_command_word_prefix_suggestion_many_skills,
         cc:tool_plugin_skill .
 
+cc:tool_list_skills a cc:Tool ;
+    rdfs:label "ListSkills 技能列表工具" ;
+    rdfs:comment "列出账号启用的技能；可用会话与 ListPlugins 相同" ;
+    cc:licenseStatus "extension-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill .
+
 cc:tool_power_shell a cc:Tool ;
     rdfs:label "PowerShell 原生命令执行工具" ;
     rdfs:comment "按平台原生执行 PowerShell 命令；可用性受操作系统限制" ;
@@ -59620,6 +59790,16 @@ cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mcp_transport_stdio .
 
+cc:fix_cloud_session_persisted_folder_one_day a cc:Session ;
+    rdfs:label "云会话持久化项目文件夹一天保留修复" ;
+    rdfs:comment "Web 云会话运行约六小时后，保存到持久会话文件夹的文件不再静默丢失；保存内容可保留至一天。" ;
+    cc:attribute_affected_surface "cloud web session" ;
+    cc:attribute_persistence_window "up to one day" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:project_directory_layout ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:hook_event_permission_request a cc:HookEvent ;
     rdfs:label "PermissionRequest 权限请求事件" ;
     rdfs:comment "工具调用需要权限决策时触发" ;
@@ -59631,17 +59811,6 @@ cc:hook_permission a cc:HookEvent ;
     rdfs:label "PermissionRequest / PermissionDenied" ;
     rdfs:comment "权限决策节点；PermissionDenied 可返回 retry:true 允许模型重试被拒工具" ;
     cc:licenseStatus "capability-derived" .
-
-cc:hook_session_end a cc:HookEvent ;
-    rdfs:label "SessionEnd 会话结束事件" ;
-    rdfs:comment "会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。" ;
-    cc:attribute_ingestion_phase "45-minute cron increment" ;
-    cc:attribute_repaired_from "missing required display/source fields" ;
-    cc:attribute_source_kind "official-doc" ;
-    cc:licenseStatus "official-public-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_transcript ;
-    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:mod_event_middleware_observe_rewrite_answer a cc:HookEvent ;
     rdfs:label "Mod event handler: observe unchanged, rewrite event copy, or answer in place via next middleware chain" ;
@@ -59909,6 +60078,17 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:hook_session_end a cc:HookEvent ;
+    rdfs:label "SessionEnd 会话结束事件" ;
+    rdfs:comment "会话结束时触发的每会话级 Hook；可衔接 transcript 归档与结束原因分类；不属于可阻断已发生动作的事件。" ;
+    cc:attribute_ingestion_phase "45-minute cron increment" ;
+    cc:attribute_repaired_from "missing required display/source fields" ;
+    cc:attribute_source_kind "official-doc" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/hooks" .
 
 cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
@@ -62398,6 +62578,14 @@ cc:claude_code_cli a cc:Product ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
 
+cc:session_resume a cc:Session ;
+    rdfs:label "会话恢复 Resume/Continue" ;
+    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json .
+
 cc:Protocol a owl:Class ;
     rdfs:label "协议规范" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -62464,6 +62652,7 @@ cc:Protocol a owl:Class ;
         cc:feat_gateway_idp_connect_by_hostname,
         cc:feat_gateway_oidc_groups_jsonpath,
         cc:feat_mcp_protocol_elicit_20260728,
+        cc:fix_cloud_session_connector_removed_label,
         cc:fix_mcp_add_config_write_failure_not_reported_success,
         cc:fix_mcp_auth_reminder_discovery_cache,
         cc:fix_mcp_dropped_handshake_tools_gap,
@@ -62491,14 +62680,6 @@ cc:Protocol a owl:Class ;
         cc:proto_a2a,
         cc:proto_openai_realtime_transport,
         cc:protocol_acp .
-
-cc:session_resume a cc:Session ;
-    rdfs:label "会话恢复 Resume/Continue" ;
-    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
-        cc:session_script_json .
 
 cc:model_service_claude a cc:ModelService ;
     rdfs:label "Claude Model / Managed Model Channel" ;
@@ -63121,6 +63302,7 @@ cc:Plugin a owl:Class ;
         cc:fix_plugin_dir_configure_options_missing,
         cc:fix_plugin_dir_no_git_own_version_enclosing_repository,
         cc:fix_plugin_eval_git_minimum_version,
+        cc:fix_plugin_install_disk_space_refused,
         cc:fix_plugin_install_github_https_fallback,
         cc:fix_plugin_install_id_collision_refused,
         cc:fix_plugin_local_marketplace_reload,
@@ -63519,6 +63701,7 @@ cc:Surface a owl:Class ;
         cc:feat_vscode_sandbox_dialog,
         cc:feat_vscode_status_dialog,
         cc:fix_capability_query_stray_text_startup,
+        cc:fix_cloud_session_default_environment_grouped_admin,
         cc:fix_cloud_session_first_reply_stream_late,
         cc:fix_collapsed_row_click_not_expanding_fullscreen,
         cc:fix_fullscreen_row_blank_resize,
@@ -63532,6 +63715,7 @@ cc:Surface a owl:Class ;
         cc:fix_vscode_chat_banner_menu_movement_and_tool_call_count,
         cc:fix_vscode_microphone_tooltip_webfetch_rows_contrast_thinking_row,
         cc:fix_vscode_new_conversation_view_scope,
+        cc:fix_web_scheduled_task_blank_github_filter_blocked,
         cc:fix_windows_piped_raw_mode_exit,
         cc:improve_thinking_spinner_45_seconds_deep_in_thought,
         cc:mobile_app_surface,
@@ -63943,6 +64127,7 @@ cc:HookEvent a owl:Class ;
         cc:feat_21329_stop_hooks_monitor_classification,
         cc:feat_idle_prompt_hook_background,
         cc:feat_instructions_loaded_agent_fields,
+        cc:fix_cloud_worker_skips_sessionend_when_archived,
         cc:fix_elicitation_block_decision_declined,
         cc:fix_hook_asyncrewake_missing_file_once,
         cc:fix_hook_summary_internal_callback_count,
@@ -65314,6 +65499,13 @@ cc:Session a owl:Class ;
         cc:fix_cloud_compaction_restart_history_loss,
         cc:fix_cloud_large_history_container_wake,
         cc:fix_cloud_large_history_transcript_container_stop_wake,
+        cc:fix_cloud_session_archived_background_tasks_confirm,
+        cc:fix_cloud_session_attach_file_stays_on_upload_failure,
+        cc:fix_cloud_session_attachments_missing_mid_container_move,
+        cc:fix_cloud_session_branch_default_after_deleted_branch,
+        cc:fix_cloud_session_changes_pane_names_repository,
+        cc:fix_cloud_session_file_links_start_stopped_session,
+        cc:fix_cloud_session_free_linked_shared_session_readable,
         cc:fix_cloud_session_persisted_folder_one_day,
         cc:fix_cloud_session_refused_model_reply,
         cc:fix_code_mode_resume_last_reply_after_script_stop,
@@ -67582,7 +67774,10 @@ cc:Capability a owl:Class ;
         cc:fix_cloud_credentials_expiry_refresh,
         cc:fix_cloud_remote_env_only_newest_20,
         cc:fix_cloud_remote_env_only_newest_20_environments,
+        cc:fix_cloud_scheduled_task_github_token_renewed_on_expiry,
+        cc:fix_cloud_session_admin_runner_id_wrap,
         cc:fix_cloud_session_first_turn_sdk_mcp_tools_connecting,
+        cc:fix_cloud_session_gh_api_paginate_list,
         cc:fix_code_mode_background_command_empty_output_notice,
         cc:fix_compacted_cloud_session_artifact_update_refused,
         cc:fix_compaction_repeated_failure_prompt_too_long,
@@ -67622,6 +67817,7 @@ cc:Capability a owl:Class ;
         cc:fix_long_session_freeze_outside_fullscreen,
         cc:fix_loop_self_paced_status_updates_visible_text,
         cc:fix_loop_visible_status_updates,
+        cc:fix_macos_dev_tools_dialog_mod_git,
         cc:fix_macos_keychain_readable_not_save_signout_repeat,
         cc:fix_managed_settings_unreadable_warn_without_policy,
         cc:fix_marketplace_remove_uninstalled_plugins_listed,
@@ -67689,6 +67885,7 @@ cc:Capability a owl:Class ;
         cc:fix_remote_control_mac_idle_sleep_mid_turn,
         cc:fix_remote_control_message_read_on_start_queued_resume,
         cc:fix_remote_control_off_explanation_missing_list,
+        cc:fix_remote_control_send_now_keeps_subagents,
         cc:fix_remote_control_usage_limit_reset_report,
         cc:fix_remote_large_file_stream_disk_size_limit_named,
         cc:fix_remote_session_image_scale_timeout,
@@ -67706,6 +67903,7 @@ cc:Capability a owl:Class ;
         cc:fix_self_hosted_runner_401_token_refresh_retry,
         cc:fix_settings_local_hold_back_git_trace2_output,
         cc:fix_skill_namespace_rules_claude_ai_anthropic_skills,
+        cc:fix_skills_resend_list_over_4096,
         cc:fix_ssh_passphrase_new_host_worktree_teleport_fail_fast,
         cc:fix_stats_local_timezone_day_boundary,
         cc:fix_status_apikeyhelper_failure_shown,
