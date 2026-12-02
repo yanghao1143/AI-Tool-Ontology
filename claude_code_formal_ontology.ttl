@@ -43615,6 +43615,14 @@ cc:capability_qwen_agent_planning_memory a cc:Capability ;
     cc:source "https://github.com/QwenLM/Qwen-Agent",
         "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html" .
 
+cc:capability_qwen_omni_voice_cloning a cc:Capability ;
+    rdfs:label "Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni)" ;
+    rdfs:comment "Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。" ;
+    cc:attribute_mechanism "reference-audio replica voice; reusable in realtime and non-realtime Omni multimodal calls" ;
+    cc:attribute_region "china" ;
+    cc:licenseStatus "official-model-service-feature-documented" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/qwen-omni-voice-cloning-user-guide" .
+
 cc:cfg_fast_mode a cc:Capability ;
     rdfs:label "fastMode 快速模式开关设置键" ;
     rdfs:comment "true 在可用会话开启 fast mode；Fable 5.2 还需会话内 /fast；false 保持关闭；CLAUDE_CODE_DISABLE_FAST_MODE 可单会话关闭且此键无法重新打开" ;
@@ -55074,6 +55082,14 @@ cc:capability_qwen_function_calling a cc:Capability ;
     cc:source "https://docs.bailian.console.aliyun.com/en/model-studio/qwen-function-calling",
         "https://help.aliyun.com/zh/model-studio/qwen-function-calling" .
 
+cc:capability_qwen_structured_output a cc:Capability ;
+    rdfs:label "Qwen Structured Output JSON Schema Capability (Model Studio / DashScope)" ;
+    rdfs:comment "结构化输出确保 Qwen 模型返回标准 JSON 字符串：JSON Object 模式仅保证合法 JSON，JSON Schema 模式通过 response_format 的 json_schema/strict 精确约束输出结构与类型；参数适用于 Chat Completions API，Responses API 使用对应等价设置。" ;
+    cc:attribute_mechanism "response_format json_object / json_schema strict; Chat Completions and Responses API surfaces" ;
+    cc:attribute_region "china" ;
+    cc:licenseStatus "official-model-service-feature-documented" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/qwen-structured-output" .
+
 cc:chan_allowlist a cc:Capability ;
     rdfs:label "频道插件白名单与托管开关（channelsEnabled / allowedChannelPlugins）" ;
     rdfs:comment "channelsEnabled 为总开关；allowedChannelPlugins 可替换官方白名单，限定插件与 marketplace；Team/Enterprise 需 Owner 启用" ;
@@ -62452,7 +62468,8 @@ cc:agent_sdk_qwen_agent a cc:AgentSDK ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_depends_on cc:model_qwen_series ;
     cc:rel_integrates_with cc:capability_qwen_agent_planning_memory,
-        cc:capability_qwen_function_calling ;
+        cc:capability_qwen_function_calling,
+        cc:capability_qwen_structured_output ;
     cc:source "https://qwen.readthedocs.io/en/latest/framework/qwen_agent.html",
         "https://qwenlm.github.io/blog/qwen3/" .
 
@@ -63216,9 +63233,13 @@ cc:model_qwen_omni_family a cc:ModelService ;
     cc:attribute_capabilities "['multimodal understanding', 'multimodal generation', 'realtime audio-video conversation']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_integrates_with "叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系",
+    cc:note_exposes_surface "" ;
+    cc:note_integrates_with "",
+        "叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系",
         "托管模型叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系" ;
-    cc:rel_integrates_with cc:model_qwen35_omni_flash_hosted,
+    cc:rel_exposes_surface cc:api_qwen_audio_realtime_websocket ;
+    cc:rel_integrates_with cc:capability_qwen_omni_voice_cloning,
+        cc:model_qwen35_omni_flash_hosted,
         cc:model_qwen35_omni_flash_realtime_hosted,
         cc:model_qwen35_omni_plus_hosted,
         cc:model_qwen35_omni_plus_realtime_hosted,
@@ -63768,18 +63789,6 @@ cc:api_gemini_interactions a cc:APISurface ;
     cc:source "https://ai.google.dev/gemini-api/docs/interactions-overview?hl=zh-cn",
         "https://docs.cloud.google.cn/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide?hl=zh-cn" .
 
-cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
-    rdfs:label "Qwen-Audio Realtime WebSocket API (DashScope / Model Studio)" ;
-    rdfs:comment "Qwen-Audio Realtime API 基于 WebSocket 收发 JSON 事件，支持音频输入、文本输入、语音活动检测（server_vad / smart_turn / push-to-talk）与流式音频、文本输出；覆盖 ASR 流式转写、实时语音对话及工具调用事件。" ;
-    cc:attribute_region_boundary "China Beijing and Singapore workspace-specific domains documented by Alibaba Cloud" ;
-    cc:attribute_transport "WebSocket (wss)" ;
-    cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_integrates_with "Realtime Node.js SDK drives the Qwen-Audio Realtime WebSocket session and events" ;
-    cc:rel_integrates_with cc:client_sdk_dashscope_nodejs ;
-    cc:source "https://help.aliyun.com/zh/model-studio/qwen-audio-live",
-        "https://www.alibabacloud.com/help/en/model-studio/audio-realtime-websocket-access",
-        "https://www.alibabacloud.com/help/en/model-studio/fun-audiochat-realtime-websocket-api" .
-
 cc:checkpoint_rewind_actions a cc:Session ;
     rdfs:label "/rewind 菜单操作：还原代码/对话/单向/总结" ;
     rdfs:comment "还原代码与对话、仅还原对话、仅还原代码、从此点向前总结、总结到此点、取消；代码还原选项仅在该检查点追踪到文件改动时出现" ;
@@ -64013,6 +64022,18 @@ cc:tool_glob a cc:Tool ;
         cc:doc_env_glob_timeout_seconds ;
     cc:rel_integrates_with cc:cap_codebase_understanding .
 
+cc:api_qwen_audio_realtime_websocket a cc:APISurface ;
+    rdfs:label "Qwen-Audio Realtime WebSocket API (DashScope / Model Studio)" ;
+    rdfs:comment "Qwen-Audio Realtime API 基于 WebSocket 收发 JSON 事件，支持音频输入、文本输入、语音活动检测（server_vad / smart_turn / push-to-talk）与流式音频、文本输出；覆盖 ASR 流式转写、实时语音对话及工具调用事件。" ;
+    cc:attribute_region_boundary "China Beijing and Singapore workspace-specific domains documented by Alibaba Cloud" ;
+    cc:attribute_transport "WebSocket (wss)" ;
+    cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_integrates_with "Realtime Node.js SDK drives the Qwen-Audio Realtime WebSocket session and events" ;
+    cc:rel_integrates_with cc:client_sdk_dashscope_nodejs ;
+    cc:source "https://help.aliyun.com/zh/model-studio/qwen-audio-live",
+        "https://www.alibabacloud.com/help/en/model-studio/audio-realtime-websocket-access",
+        "https://www.alibabacloud.com/help/en/model-studio/fun-audiochat-realtime-websocket-api" .
+
 cc:cap_codebase_understanding a cc:Capability ;
     rdfs:label "代码库理解与搜索" ;
     rdfs:comment "通过代理式搜索理解项目结构、依赖和跨文件关系。" ;
@@ -64053,7 +64074,8 @@ cc:model_qwen_series a cc:ModelService ;
     cc:attribute_open_weights_status "model-specific-open-source-and-commercial-editions-must-be-verified-per-source" ;
     cc:attribute_region "China" ;
     cc:licenseStatus "mixed-open-or-commercial-model-service-verify-source" ;
-    cc:note_exposes "Qwen Model Service 暴露 Function Calling 工具调用能力" ;
+    cc:note_exposes "",
+        "Qwen Model Service 暴露 Function Calling 工具调用能力" ;
     cc:note_exposes_surface "",
         "Qwen 服务经 DashScope OpenAI 兼容 Chat Completions 面接入",
         "Qwen/DashScope 提供 OpenAI 兼容 SDK 或对话接入方式。" ;
@@ -64075,7 +64097,8 @@ cc:model_qwen_series a cc:ModelService ;
         "托管模型接入 DashScope / Model Studio Qwen 模型服务通道。",
         "语音模型家族接入百炼模型服务体系" ;
     cc:note_serves_backend_for "Qwen 模型服务作为 Qwen Code CLI 的后端模型" ;
-    cc:rel_exposes cc:capability_qwen_function_calling ;
+    cc:rel_exposes cc:capability_qwen_function_calling,
+        cc:capability_qwen_structured_output ;
     cc:rel_exposes_surface cc:api_dashscope_native_http,
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_openai_responses,
@@ -69987,6 +70010,8 @@ cc:Capability a owl:Class ;
         cc:capability_qwen3_hybrid_thinking,
         cc:capability_qwen_agent_planning_memory,
         cc:capability_qwen_function_calling,
+        cc:capability_qwen_omni_voice_cloning,
+        cc:capability_qwen_structured_output,
         cc:cfg_config_menu_save_targets,
         cc:cfg_enforce_avail,
         cc:cfg_fast_mode,

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6222** 个实例、**12822** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6224** 个实例、**12828** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3005,6 +3005,8 @@
 | env_max_thinking_tokens | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | configuration-documentation | 官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。 |
 | doc_gateway_http_tuning_blocks | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | official-public-docs-derived | Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration. |
 | cap_antigravity_local_model_runtime | Antigravity SDK local on-device and local-server model runtime | official-documentation-capability | Antigravity SDK 本地模型运行时：LiteRTAgentConfig 经本地回环服务器与 .litertlm 检查点在设备端运行 LiteRT 本地模型（GPU/NPU 后端）；LocalOpenAIAgentConfig 连接暴露 OpenAI 兼容 API 的外部本地服务器（如 Ollama、LM Studio、vLLM），并可调用 lightweight() 应用面向本地模型的工具与提示优化。 |
+| capability_qwen_structured_output | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) | official-model-service-feature-documented | 结构化输出确保 Qwen 模型返回标准 JSON 字符串：JSON Object 模式仅保证合法 JSON，JSON Schema 模式通过 response_format 的 json_schema/strict 精确约束输出结构与类型；参数适用于 Chat Completions API，Responses API 使用对应等价设置。 |
+| capability_qwen_omni_voice_cloning | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) | official-model-service-feature-documented | Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。 |
 
 ## 安全与许可边界
 
@@ -18541,6 +18543,12 @@
 | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | 集成 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | 集成 | Claude Agent SDK (TypeScript) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Qwen Model Service on DashScope / Model Studio | 暴露能力 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Qwen-Agent Framework | 集成 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Capability | 归类为 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
 
 ## 边界规则
 
