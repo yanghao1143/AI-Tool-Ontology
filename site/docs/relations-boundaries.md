@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6243** 个实例、**12874** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6244** 个实例、**12876** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -79,6 +79,7 @@
 | entry_2_1_334_fix_remote_control_toggle_config_signin_failure | Remote Control 在 /config 关闭且显示登录失败时不再自行重新打开 | official-public-changelog-entry | 2.1.334 changelog：修复 Remote Control 在 /config 中被关闭、同时显示登录失败时会自行重新开启的问题；记录远程开关状态保持边界。 |
 | entry_2_1_334_fix_remote_runner_message_two_parts_exit | Remote Control 与自托管 runner 会话在宿主消息分两部分到达时不再退出 | official-public-changelog-entry | 2.1.334 changelog：修复远程控制与自托管 runner 会话在宿主发来的消息分两段到达时退出的问题；记录会话消息分片容错边界。 |
 | entry_2_1_334_fix_ide_diagnostics_malformed_entry_turn | IDE 回复含畸形条目时，整轮 IDE 诊断不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复 IDE 回复包含畸形条目时整轮诊断丢失的问题；记录 IDE 诊断容错边界。 |
+| product_qwen_work | QwenWork（千问办公）AI 办公助手产品 | proprietary-cloud-product-service | 千问办公（QwenWork，qwenwork.cn）是阿里巴巴通义千问面向专业办公场景的官方 AI 办公助手，提供网页端及 macOS、Windows、HarmonyOS、Linux 客户端；能力覆盖文档、表格、演示与网页生成交付、数据分析、企业协作、多模态理解与技能市场。该产品为闭源商业服务形态，与开源权重模型、DashScope/Model Studio API 托管服务及开源编程代理分开建模；其底层模型调用、账号与服务条款、计费边界以官方商业服务为准，不等同于开源许可证。 |
 
 ## 代理 SDK
 
@@ -18609,6 +18610,8 @@
 | class:class:RepositoryArtifact | 归类为 | restatedev/restate 官方持久化执行引擎源码仓库 |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复 |
 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
+| 产品形态 | 归类为 | QwenWork（千问办公）AI 办公助手产品 |  |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
 
 ## 边界规则
 

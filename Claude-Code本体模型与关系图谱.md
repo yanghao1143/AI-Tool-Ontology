@@ -6286,6 +6286,7 @@
 | mem_init_migrate_other_tool_rules | 记忆文件 | /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | official-doc-derived | 官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。 |
 | integration_adk_restate_plugin | 集成制品 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | bsl-1.1-business-source-verify-repository-license | Restate 是持久化执行引擎；ADK Restate 插件把代理的全部 LLM 调用与工具执行写入执行日志，崩溃后从最近日志步骤自动重试恢复，并支持人工审批挂起/恢复、持久会话状态、可观察性与任务控制，以及并行多代理编排与不可变部署版本管理。插件经 Runner 注册，跨代理、工具与 LLM 调用全局生效。 |
 | repo_restate_restate | 仓库与分发制品 | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
+| product_qwen_work | 产品形态 | QwenWork（千问办公）AI 办公助手产品 | proprietary-cloud-product-service | 千问办公（QwenWork，qwenwork.cn）是阿里巴巴通义千问面向专业办公场景的官方 AI 办公助手，提供网页端及 macOS、Windows、HarmonyOS、Linux 客户端；能力覆盖文档、表格、演示与网页生成交付、数据分析、企业协作、多模态理解与技能市场。该产品为闭源商业服务形态，与开源权重模型、DashScope/Model Studio API 托管服务及开源编程代理分开建模；其底层模型调用、账号与服务条款、计费边界以官方商业服务为准，不等同于开源许可证。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19165,6 +19166,8 @@
 | class:class:RepositoryArtifact | 归类为 | restatedev/restate 官方持久化执行引擎源码仓库 |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复 |
 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
+| 产品形态 | 归类为 | QwenWork（千问办公）AI 办公助手产品 |  |
+| Alibaba Cloud (阿里巴巴) | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
