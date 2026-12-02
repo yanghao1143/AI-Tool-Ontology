@@ -6204,6 +6204,9 @@
 | skill_builtin_security_review_command | 技能 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | official-public-docs-derived | 内置命令 /security-review 与 /init 同属可经 Skill 工具调用的内置命令，用于对 Claude 产出做安全评审；MCP 服务器来源技能不授予 allowed-tools。仅记录公开调用边界，不建模评审内部规则或判定算法。 |
 | skill_bundled_workflow_authoring | 技能 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | official-public-docs-derived | 捆绑技能（bundled skill）/workflow-authoring；仅在动态工作流（dynamic workflows）启用时可用；其余捆绑技能在普通会话默认可用，整体可由 disableBundledSkills 关闭。 |
 | skill_bundled_summarize_changes | 技能 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | official-public-docs-derived | 捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。 |
+| cap_adk_graph_workflow | 能力项 | ADK Graph Workflow（图式代理工作流编排） | official-documentation-capability | ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/ |
+| cap_adk_graph_routes | 能力项 | ADK Graph routes（图路由条件分支） | official-documentation-capability | Graph 路由边按条件在代理节点之间选择分支路径，构成图工作流的控制流；属于 ADK Graph Workflow 的路由子能力。官方文档：https://google.github.io/adk-docs/graphs/routes/ |
+| cap_adk_graph_data_handling | 能力项 | ADK Graph data handling（图节点间数据传递与处理） | official-documentation-capability | Graph data handling 定义图工作流各节点之间的状态与数据传递处理方式；与图路由配合衔接代理节点输入输出。官方文档：https://google.github.io/adk-docs/graphs/data-handling/ |
 
 ## 3. 关系表：组件如何连通
 
@@ -18875,6 +18878,12 @@
 | class:Skill | 归类为 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） |  |
 | class:Skill | 归类为 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） |  |
 | class:Skill | 归类为 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK dynamic programmatic workflow | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph routes（图路由条件分支） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph data handling（图节点间数据传递与处理） | 集成 | ADK Graph Workflow（图式代理工作流编排） |  |
+| ADK Graph Workflow（图式代理工作流编排） | 集成 | ADK TypeScript SDK (`@google/adk`) |  |
+| ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排） | 由公开文档说明 | ADK js 源码仓库 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
