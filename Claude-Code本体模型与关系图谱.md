@@ -6239,6 +6239,12 @@
 | tool_gemini_glob | 工具 | Gemini CLI glob file-pattern matching tool | official-documentation-builtin-tool | glob 文件模式匹配工具，按文件路径通配模式筛选目标文件，配合目录列举与内容搜索使用。 |
 | tool_gemini_search_file_content | 工具 | Gemini CLI search_file_content (SearchText) tool | official-documentation-builtin-tool | search_file_content（显示名 SearchText）在指定目录的文件内容中按正则表达式搜索，可用 glob 过滤文件，返回匹配行。 |
 | tool_gemini_replace | 工具 | Gemini CLI replace (Edit) file-text tool | official-documentation-builtin-tool | replace（显示名 Edit）在文件内做定向文本替换：默认替换单次出现；指定 expected_replacements 时可替换多次；要求精确文本匹配。 |
+| cap_adk_live_agent_tools | 能力项 | ADK live agent tool execution modes | official-documentation-capability | ADK Live 代理的工具执行模式：自动工具执行、保持代理响应的非阻塞工具、流式工具以及视频流式工具；工具执行上下文在 Live 运行时内传递。 |
+| cap_adk_live_graph_workflow | 能力项 | ADK graph workflow for live agents | official-documentation-capability | 面向 Live 代理的图式工作流：在图中运行多个代理，读取单一事件流，并在对话中途完成代理交接；区别于固定模板的 Sequential/Parallel/Loop 工作流代理。 |
+| cap_adk_agent_optimization | 能力项 | ADK agent optimization job (adk optimize) | official-documentation-capability | ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。 |
+| mem_adk_memory_bank | 记忆上下文 | ADK Memory Bank persistent memory store | official-documentation-memory | ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。 |
+| perm_gemini_cli_enterprise_policy | 权限边界 | Gemini CLI centralized enterprise admin policy | organization-public-ecosystem-entry | 企业部署 Gemini CLI 的集中管理策略：系统级设置文件统一配置，coreTools 允许清单与 excludeTools 阻止清单限制工具访问，可强制工具目录、代理 MCP 服务器范围、网络代理与遥测审计。官方文档说明这些配置模式是受控管理实践，并非不可绕过的绝对安全边界。 |
+| integration_gemini_cli_mcp_tools | 集成制品 | Gemini CLI MCP server connector | official-public-docs-derived | Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19002,6 +19008,19 @@
 | Qwen-MT-Lite Hosted Low-Latency Translation Model (Model Studio, qwen-mt-lite) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 | 通义 text-embedding-v4 托管文本向量模型（Model Studio / DashScope，text-embedding-v4） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
 | Qwen3-Rerank 托管文本重排序模型（Model Studio / DashScope，qwen3-rerank） | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| TBox 类 | 归类为 | ADK live agent tool execution modes |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK live agent tool execution modes |  |
+| TBox 类 | 归类为 | ADK graph workflow for live agents |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK graph workflow for live agents |  |
+| TBox 类 | 归类为 | ADK agent optimization job (adk optimize) |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK agent optimization job (adk optimize) |  |
+| TBox 类 | 归类为 | ADK Memory Bank persistent memory store |  |
+| ADK Memory Bank persistent memory store | 依赖 | ADK MemoryService long-term knowledge context |  |
+| TBox 类 | 归类为 | Gemini CLI centralized enterprise admin policy |  |
+| Gemini CLI centralized enterprise admin policy | 受边界约束 | Gemini CLI |  |
+| TBox 类 | 归类为 | Gemini CLI MCP server connector |  |
+| Gemini CLI | 集成 | Gemini CLI MCP server connector |  |
+| Gemini CLI MCP server connector | 经由协议连通 | Model Context Protocol (MCP) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
