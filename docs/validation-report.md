@@ -10,7 +10,7 @@
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 679 |
+| 警告 | 675 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -47,8 +47,6 @@
 | instance-field-missing | surface_desktop: missing sources |
 | instance-field-missing | surface_web: missing sources |
 | instance-field-missing | session_transcript: missing sources |
-| instance-field-missing | session_resume: missing sources |
-| instance-field-missing | session_branch: missing sources |
 | instance-field-missing | session_compact: missing sources |
 | instance-field-missing | session_clear: missing sources |
 | instance-field-missing | perm_manual: missing sources |
@@ -127,7 +125,6 @@
 | instance-field-missing | settings_project_local: missing sources |
 | instance-field-missing | settings_managed: missing sources |
 | instance-field-missing | settings_precedence: missing sources |
-| instance-field-missing | session_picker: missing sources |
 | instance-field-missing | session_naming: missing sources |
 | instance-field-missing | session_checkpoint: missing sources |
 | instance-field-missing | session_script_export: missing sources |
@@ -140,7 +137,6 @@
 | instance-field-missing | hook_elicitation: missing sources |
 | instance-field-missing | hook_elicitation_result: missing sources |
 | instance-field-missing | session_script_json: missing sources |
-| instance-field-missing | session_export: missing sources |
 | instance-field-missing | mem_memory_md_index: missing sources |
 | instance-field-missing | mem_frontmatter_timestamp: missing sources |
 | instance-field-missing | mem_subagent_memory: missing sources |
@@ -221,4 +217,8 @@
 | instance-field-missing | tool_cron_delete: missing sources |
 | instance-field-missing | tool_cron_list: missing sources |
 | instance-field-missing | tool_remote_trigger: missing sources |
+| instance-field-missing | perm_default: missing sources |
+| instance-field-missing | cfg_user_settings: missing sources |
+| instance-field-missing | cfg_project_shared: missing sources |
+| instance-field-missing | cfg_project_local: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。
