@@ -6270,6 +6270,7 @@
 | model_qwen3_asr_flash_hosted | 模型服务 | Qwen3-ASR-Flash Hosted Speech Recognition Model (Model Studio, qwen3-asr-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash 多语种自动语音识别模型：基于基座模型与海量文本、多模态及千万小时音频数据训练，可自动判断语种并在复杂音频环境下精确转录；filetrans 非实时调用模式并入本叶子；属商业托管 API 服务。 |
 | model_qwen3_asr_flash_realtime_hosted | 模型服务 | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash-realtime，是千问3-ASR-Flash 的实时版：高精度、高智能、高鲁棒性的多语种实时语音识别，自动判断语种并在复杂音频环境下完成实时转录；属商业托管 API 服务。 |
 | model_qwen3_tts_flash_hosted | 模型服务 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
+| cap_adk_agent_config | 能力项 | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19118,6 +19119,10 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 集成 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) |  |
 | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) |  |
+| TBox 类 | 归类为 | ADK Agent Config code-free YAML agent definition |  |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK Agent Config code-free YAML agent definition |  |
+| ADK Agent Config code-free YAML agent definition | 集成 | ADK Python SDK (`google-adk`) |  |
+| ADK Agent Config code-free YAML agent definition | 集成 | ADK Java SDK (`com.google.adk:google-adk`) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
