@@ -6265,6 +6265,8 @@
 | entry_2_1_334_fix_grep_description_unknown_include_param | 工具 | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
 | entry_2_1_334_fix_menu_prefix_command_stray_icon_row | 交互形态 | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
 | entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | 代理 SDK | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
+| capability_qwen_structured_output | 能力项 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) | official-model-service-feature-documented | 结构化输出确保 Qwen 模型返回标准 JSON 字符串：JSON Object 模式仅保证合法 JSON，JSON Schema 模式通过 response_format 的 json_schema/strict 精确约束输出结构与类型；参数适用于 Chat Completions API，Responses API 使用对应等价设置。 |
+| capability_qwen_omni_voice_cloning | 能力项 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) | official-model-service-feature-documented | Omni 声音复刻基于参考音频创建复刻音色，供 Qwen-Omni 非实时与 Qwen-Omni-Realtime 实时全模态调用使用；文档覆盖参考音频要求、完整调用示例、配额与计费，复刻接口区别于语音合成 TTS 模型的声音复刻能力。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19092,6 +19094,12 @@
 | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | 集成 | Grep 文件内容搜索工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | 集成 | 技能或插件命令很多时，斜杠命令按词前缀匹配提升建议响应 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | 集成 | Claude Agent SDK (TypeScript) | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Capability | 归类为 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Qwen Model Service on DashScope / Model Studio | 提供能力 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Qwen-Agent Framework | 集成 | Qwen Structured Output JSON Schema Capability (Model Studio / DashScope) |  |
+| Capability | 归类为 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen Omni Voice Cloning Capability (Reference-Audio Replica Voice, Realtime/Non-Realtime Omni) |  |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
