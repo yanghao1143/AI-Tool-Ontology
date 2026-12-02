@@ -6072,10 +6072,8 @@
 | entry_2_1_334_fix_vim_keys_behavior_mismatch | 交互形态 | Vim 模式：b/db/dF/ci"/; 等键位行为对齐 Vim 标准（跳过空行、跨行连接、转义引号处理等） | official-public-changelog-entry | 2.1.334 changelog 修复：Vim 导航与修改键位行为修正为与 Vim 惯例一致；仅记录官方键位行为差异，不推断键映射实现。 |
 | entry_2_1_334_fix_full_width_space_wrap_cursor_offset | 交互形态 | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | official-public-changelog-entry | 2.1.334 changelog 修复：全角空格起始的折行提示光标定位偏差；记录终端渲染边界，不收录内部宽度测量算法。 |
 | entry_2_1_334_fix_mcp_form_date_accept_validation | 工具 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | official-public-changelog-entry | 2.1.334 changelog 修复：MCP 工具表单日期字段校验与提交按钮状态修正；记录表单交互边界，不推断校验库实现。 |
-| entry_2_1_334_fix_plugin_details_agents_named_by_file | 插件 | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | official-public-changelog-entry | 2.1.334 changelog 修复：插件详情视图补齐 plugin.json 以文件方式声明的代理列表；记录插件清单暴露边界。 |
 | entry_2_1_334_fix_memory_config_dir_claude_md_naming | 记忆文件 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | official-public-changelog-entry | 2.1.334 changelog 修复：自定义配置目录下记忆文件名命名跟随配置目录；记录记忆文件路径解析边界。 |
 | entry_2_1_334_fix_task_list_checkbox_heading_quote_block | 能力项 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 | official-public-changelog-entry | 2.1.334 changelog 修复：Markdown 任务复选框在前置块元素后的渲染修正；记录列表渲染边界。 |
-| entry_2_1_334_fix_grep_description_include_param_nonexistent | 工具 | Grep 工具：描述中不再出现不存在的 include 参数 | official-public-changelog-entry | 2.1.334 changelog 修复：Grep 工具描述参数名与实际参数对齐；仅修正公开描述，不推断工具内部参数解析。 |
 | entry_2_1_334_fix_lsp_non_ascii_ignored_windows_drive_colon | 工具 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | official-public-changelog-entry | 2.1.334 changelog 修复：LSP 文件过滤与 Windows 路径编码边界修正；记录路径展示规则，不收录语言服务器内部协议细节。 |
 | entry_2_1_334_fix_stats_dst_midnight_today_missing | 会话 | /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 | official-public-changelog-entry | 2.1.334 changelog 修复：统计视图日期边界与时区显示修正；记录会话统计聚合边界。 |
 | entry_2_1_334_fix_command_output_color_loss | 工具 | 命令输出：部分 256 色/真彩色及下划线颜色不再丢失；冒号写法颜色在最后一行不再失效 | official-public-changelog-entry | 2.1.334 changelog 修复：Shell 命令输出 ANSI 颜色与样式转写保留边界修正。 |
@@ -18579,14 +18577,10 @@
 | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | 集成 | editorMode 输入键绑定模式 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Tool | 归类为 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 |  |
 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | 集成 | MCP 外部工具与上下文接入 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
-| Plugin | 归类为 | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 |  |
-| 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | MemoryFile | 归类为 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md |  |
 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Capability | 归类为 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 |  |
 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
-| Tool | 归类为 | Grep 工具：描述中不再出现不存在的 include 参数 |  |
-| Grep 工具：描述中不再出现不存在的 include 参数 | 集成 | Grep 文件内容搜索工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Tool | 归类为 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 |  |
 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | 集成 | LSP 语言服务器工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Session | 归类为 | /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 |  |

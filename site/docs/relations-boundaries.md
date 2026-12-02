@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6167** 个实例、**12682** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6165** 个实例、**12678** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4465,7 +4465,6 @@
 | entry_2_1_334_fix_user_config_key_option_default | 插件技能与代理中的 ${user_config.KEY} 不再忽略选项声明的默认值 | official-public-changelog-entry | 2.1.334 changelog：修复插件技能和代理中 ${user_config.KEY} 未使用选项声明默认值的问题；记录插件配置变量默认值边界。 |
 | fix_plugin_install_disk_space_refused | 插件安装超磁盘上限拒绝并报错 | official-public-changelog-entry | 2.1.334：部分插件安装占用远超所需磁盘空间；超过上限后插件安装被拒绝并报错，避免无界磁盘占用。 |
 | entry_2_1_334_fix_plugin_folder_marketplace_npm_bun_message | 市场仓库文件夹形式的插件更新时，明确提示 npm/bun 依赖包无法安装 | official-public-changelog-entry | 2.1.334 changelog Fixed：插件作为市场仓库的文件夹存在时，claude plugin update 现在会提示其 npm 或 bun 依赖包无法安装。 |
-| entry_2_1_334_fix_plugin_details_agents_named_by_file | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | official-public-changelog-entry | 2.1.334 changelog 修复：插件详情视图补齐 plugin.json 以文件方式声明的代理列表；记录插件清单暴露边界。 |
 | entry_2_1_334_fix_plugin_namesake_duplicate_load_marker | /plugin list：另一市场的同名插件失败不再把可用插件误标 couldn't load；已禁用收藏项不再被误列 | official-public-changelog-entry | 2.1.334 changelog 修复：插件市场同名条目冲突时加载状态标记修正；记录插件清单展示边界。 |
 | entry_2_1_334_fix_plugin_install_disk_space_limit_refusal | 插件安装：超过磁盘空间上限的插件安装被拒绝并报错，不再占用远超所需的磁盘空间 | official-public-changelog-entry | 2.1.334 changelog 修复：插件安装磁盘用量上限与拒绝提示；记录插件安装资源边界。 |
 | plugin_agents_md_builtin | 内置插件 cc-plugin-agents-md@builtin（读取 AGENTS.md；旧 ID agents-md@builtin，v2.1.285 前） | official-public-docs-derived | 官方 settings-reference / memory 文档：读取 AGENTS.md 的内置插件，配置写在 pluginConfigs 下的 `cc-plugin-agents-md@builtin` 键（options.instructionFiles 控制 Project instructions 是否读取 AGENTS.md 文件）。v2.1.285 之前插件 ID 为 agents-md@builtin；后续版本在两个 ID 条目下均可读取。条目记录公开插件身份与配置挂载点，不收录插件内部源码、指令解析算法或未公开标识。 |
@@ -5655,7 +5654,6 @@
 | entry_2_1_334_fix_edit_curly_quote_escape | Edit：被替换文本含 \u2019 风格转义时不再把弯引号写进代码 | official-public-changelog-entry | 2.1.334 changelog：修复 Edit 在被替换文本以 \u2019 风格转义给出时，把 Unicode 弯引号写进代码的问题。记录定向编辑工具的字符处理边界；不收录编辑器内部字符串解析或补丁算法。 |
 | entry_2_1_334_fix_mcp_zero_retry_cpu_memory | MCP：服务器请求零重试延迟并反复关闭事件流时，不再导致 CPU 升高与每次连接后内存持续增长 | official-public-changelog-entry | 2.1.334 changelog 修复：MCP 外部工具服务器以零重试延迟持续关闭事件流时，避免客户端高 CPU 占用与连接内内存增长；记录接入行为边界，不推断内部连接池或重连算法。 |
 | entry_2_1_334_fix_mcp_form_date_accept_validation | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | official-public-changelog-entry | 2.1.334 changelog 修复：MCP 工具表单日期字段校验与提交按钮状态修正；记录表单交互边界，不推断校验库实现。 |
-| entry_2_1_334_fix_grep_description_include_param_nonexistent | Grep 工具：描述中不再出现不存在的 include 参数 | official-public-changelog-entry | 2.1.334 changelog 修复：Grep 工具描述参数名与实际参数对齐；仅修正公开描述，不推断工具内部参数解析。 |
 | entry_2_1_334_fix_lsp_non_ascii_ignored_windows_drive_colon | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | official-public-changelog-entry | 2.1.334 changelog 修复：LSP 文件过滤与 Windows 路径编码边界修正；记录路径展示规则，不收录语言服务器内部协议细节。 |
 | entry_2_1_334_fix_command_output_color_loss | 命令输出：部分 256 色/真彩色及下划线颜色不再丢失；冒号写法颜色在最后一行不再失效 | official-public-changelog-entry | 2.1.334 changelog 修复：Shell 命令输出 ANSI 颜色与样式转写保留边界修正。 |
 | entry_2_1_334_fix_path_suggestions_stale_older_text | 路径建议：提示输入与 /add-dir 对话框不再基于更早的文本给出建议结果 | official-public-changelog-entry | 2.1.334 changelog 修复：路径补全建议跟随当前输入文本刷新；记录自动补全交互边界。 |
@@ -18034,14 +18032,10 @@
 | 输入行：以全角空格开头的换行提示行，光标不再偏移一个字符 | 集成 | editorMode 输入键绑定模式 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Tool | 归类为 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 |  |
 | MCP 表单：合法选择后不再阻塞 Accept；粘贴日期（如 tomorrow）与已输入日期不再被旧值替换或误标无效 | 集成 | MCP 外部工具与上下文接入 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
-| Plugin | 归类为 | 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 |  |
-| 插件详情：列出 plugin.json 按文件命名的代理（agents）条目 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | MemoryFile | 归类为 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md |  |
 | 记忆：CLAUDE_CONFIG_DIR 指向其他位置时，/memory 不再误命名 ~/.claude/CLAUDE.md | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Capability | 归类为 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 |  |
 | 任务列表：标题、引用、列表或代码块起始的列表项不再缺少复选框 | 集成 | Skill 技能执行工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
-| Tool | 归类为 | Grep 工具：描述中不再出现不存在的 include 参数 |  |
-| Grep 工具：描述中不再出现不存在的 include 参数 | 集成 | Grep 文件内容搜索工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Tool | 归类为 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 |  |
 | LSP：不再返回 git 忽略的非 ASCII 文件名结果；修正 Windows 下盘符冒号编码导致的错误路径 | 集成 | LSP 语言服务器工具 | 2.1.334 changelog fix；行为修复挂到既有功能/工具/会话锚点 |
 | Session | 归类为 | /stats：夏令时跳过午夜的日期不再漏掉当天；滚动切换日期范围后不再无模型显示 |  |
