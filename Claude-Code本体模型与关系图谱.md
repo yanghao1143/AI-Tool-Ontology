@@ -6252,6 +6252,7 @@
 | doc_approvals_claude_bot_second_github_app | 流水线集成 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
 | tool_adk_vertex_agent_search | 工具 | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
 | cap_antigravity_local_model_runtime | 能力项 | Antigravity SDK local on-device and local-server model runtime | official-documentation-capability | Antigravity SDK 本地模型运行时：LiteRTAgentConfig 经本地回环服务器与 .litertlm 检查点在设备端运行 LiteRT 本地模型（GPU/NPU 后端）；LocalOpenAIAgentConfig 连接暴露 OpenAI 兼容 API 的外部本地服务器（如 Ollama、LM Studio、vLLM），并可调用 lightweight() 应用面向本地模型的工具与提示优化。 |
+| doc_mcp_connector_skill_security_scan_boundary | 安全与许可边界 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19045,6 +19046,9 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
 | TBox 类 | 归类为 | Antigravity SDK local on-device and local-server model runtime |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity SDK local on-device and local-server model runtime |  |
+| SecurityBoundary | 归类为 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 |  |
+| 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 受边界约束 | Connector: claude.ai-account MCP server shown beside locally configured servers | 扫描范围依附于 claude.ai 账号连接器定义 |
+| 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 连接器技能扫描策略与直接 MCP 服务器技能开关边界配对 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -5773,6 +5773,19 @@ cc:doc_mcp_connector_session_reach a cc:Protocol ;
     cc:rel_integrates_with cc:glossary_account_connector ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
+cc:doc_mcp_connector_skill_security_scan_boundary a cc:SecurityBoundary ;
+    rdfs:label "连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围" ;
+    rdfs:comment "官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。" ;
+    cc:attribute_area "mcp-security" ;
+    cc:attribute_concept "connector skill server-side security scan scope and trust boundary" ;
+    cc:attribute_policy_location "Organization settings > Plugins & skills > Policy" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "扫描范围依附于 claude.ai 账号连接器定义" ;
+    cc:note_integrates_with "连接器技能扫描策略与直接 MCP 服务器技能开关边界配对" ;
+    cc:rel_constrained_by cc:glossary_account_connector ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_mcp_declared_elicitation_form_url_modes a cc:Capability ;
     rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
     rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
@@ -12157,18 +12170,6 @@ cc:doc_setting_disable_agent_view a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:doc_agent_view_default_open ;
     cc:rel_integrates_with cc:env_disable_agent_view_sessions ;
     cc:source "https://code.claude.com/docs/en/settings-reference.md" .
-
-cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
-    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
-    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
-    cc:attribute_minimum_version "2.1.331" ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "disableDirectMcpSkills" ;
-    cc:attribute_type "Boolean" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:skill_mcp_server_publish ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_setting_disable_remote_control a cc:PermissionBoundary ;
     rdfs:label "disableRemoteControl refuses remote-control CLI, flag, auto-start and session toggle" ;
@@ -47728,6 +47729,18 @@ cc:doc_setting_api_key_helper_command a cc:SecurityBoundary ;
     cc:rel_depends_on cc:set_allowed_providers ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
+    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
+    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
+    cc:attribute_minimum_version "2.1.331" ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "disableDirectMcpSkills" ;
+    cc:attribute_type "Boolean" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:doc_setting_output_style_key a cc:Capability ;
     rdfs:label "outputStyle setting selects a built-in or custom output style by name" ;
     rdfs:comment "Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary." ;
@@ -50397,16 +50410,6 @@ cc:git_for_windows a cc:IntegrationArtifact ;
     cc:attribute_platform "Windows native" ;
     cc:licenseStatus "external-dependency-install-status" ;
     cc:source "https://code.claude.com/docs/en" .
-
-cc:glossary_account_connector a cc:Protocol ;
-    rdfs:label "Connector: claude.ai-account MCP server shown beside locally configured servers" ;
-    rdfs:comment "Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls." ;
-    cc:attribute_area "glossary-account-connector" ;
-    cc:attribute_server_kind "MCP server" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:setting_disable_connectors ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:glossary_agentic_harness a cc:Capability ;
     rdfs:label "Agentic harness: tools, context management and execution environment around the model" ;
@@ -56899,6 +56902,16 @@ cc:fork_worktree a cc:IntegrationArtifact ;
     cc:attribute_scope "file edits" ;
     cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:glossary_account_connector a cc:Protocol ;
+    rdfs:label "Connector: claude.ai-account MCP server shown beside locally configured servers" ;
+    rdfs:comment "Official glossary: a connector is an MCP server added to the claude.ai account rather than configured in Claude Code; after account sign-in it appears in /mcp alongside local servers. Organizations can provision connectors and apply per-tool controls." ;
+    cc:attribute_area "glossary-account-connector" ;
+    cc:attribute_server_kind "MCP server" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:setting_disable_connectors ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:hook_cadence_session a cc:HookEvent ;
     rdfs:label "Hook 事件节奏：每会话级（SessionStart / SessionEnd）" ;
@@ -69324,6 +69337,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_marketplace_host_size_timeout_redirect_security_boundary,
         cc:doc_marketplace_reserved_names_and_spelling_boundary,
         cc:doc_marketplace_untrusted_source_archive_digest,
+        cc:doc_mcp_connector_skill_security_scan_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_mcp_remove_server_local_oauth_boundary,
         cc:doc_mod_hooks_worker_crash_unload_boundary,

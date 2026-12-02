@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6209** 个实例、**12788** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6210** 个实例、**12791** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3435,6 +3435,7 @@
 | doc_self_hosted_host_iam_least_privilege_identity_boundary | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | official-public-document-boundary | 官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。 |
 | doc_self_hosted_lifecycle_hook_git_config_hardening | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | official-doc-derived | 官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。 |
 | doc_mod_reach_permission_secrets_session_boundary | What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed | official-public-docs-derived | Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately. |
+| doc_mcp_connector_skill_security_scan_boundary | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
 
 ## 模型与托管服务
 
@@ -18495,6 +18496,9 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
 | TBox 类 | 归类为 | Antigravity SDK local on-device and local-server model runtime |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity SDK local on-device and local-server model runtime |  |
+| SecurityBoundary | 归类为 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 |  |
+| 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 受边界约束 | Connector: claude.ai-account MCP server shown beside locally configured servers | 扫描范围依附于 claude.ai 账号连接器定义 |
+| 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 连接器技能扫描策略与直接 MCP 服务器技能开关边界配对 |
 
 ## 边界规则
 
