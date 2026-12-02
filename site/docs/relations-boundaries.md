@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6092** 个实例、**12474** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6093** 个实例、**12475** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4845,6 +4845,7 @@
 | entry_2_1_334_fix_attachment_lost_midturn_container_move | 附件：云会话回合中途迁移到新容器时，消息所附非图片文件不再丢失 | official-public-changelog-entry | 2.1.334 changelog 修复：云端会话容器迁移路径下附件保持边界；记录会话附件生命周期，不收录容器内部存储。 |
 | entry_2_1_334_fix_resume_group_collapse_reopen_wrong_session | /resume：折叠并重开会话分组后，不再重命名或预览错误会话 | official-public-changelog-entry | 2.1.334 changelog 修复：会话分组折叠/展开状态下恢复目标选择修正；记录会话恢复视图边界。 |
 | entry_2_1_334_fix_background_session_status_undone_clear_cd | 后台会话：同一时刻的 /clear 或 /cd 操作不再撤销后台会话状态 | official-public-changelog-entry | 2.1.334 changelog 修复：后台会话状态与命令清理/目录切换的并发顺序边界修正；记录后台会话状态边界。 |
+| entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | official-public-changelog-entry | 2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。 |
 
 ## Skill
 
@@ -18072,6 +18073,7 @@
 | class:RepositoryArtifact | 归类为 | QwenLM/Qwen3-Next Official GitHub Repository | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Next Official GitHub Repository | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
 | QwenLM/Qwen3-Next Official GitHub Repository | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | 集成 | --tmux 工作树 tmux 会话标志 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 

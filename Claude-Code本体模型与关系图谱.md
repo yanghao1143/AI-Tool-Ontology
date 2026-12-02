@@ -6132,6 +6132,10 @@
 | doc_self_hosted_ephemeral_per_session_container_isolation | 安全与许可边界 | 自托管 Runner：每会话临时容器隔离（--capacity 1、默认 --drain-grace-sec 0，退出即销毁，跨所有者不复用文件系统） | official-public-document-boundary | 官方自托管部署加固文档：每个 Runner 进程运行于退出即销毁的全新容器或 VM，--capacity 1 配合默认 --drain-grace-sec 0 使一个容器只服务一个会话；更高容量或正排空宽限会让同一容器服务同一锁定所有者的多个会话。除刻意预热检出场景外，Runner 重启间不复用文件系统，且绝不跨所有者复用。Runner 停止会话时不会向 shell 命令退出后仍驻留的守护进程发信号，销毁容器/VM 即结束该进程。记录容器生命周期隔离边界；不建模调度器并发、镜像分层或预热检出内部实现。 |
 | doc_self_hosted_host_iam_least_privilege_identity_boundary | 安全与许可边界 | 自托管 Runner 主机 IAM：最小权限计算身份；会话经 wrapper 获取自有凭证，不继承主机身份 | official-public-document-boundary | 官方自托管部署加固文档：挂载到 Runner 主机的计算身份（如实例配置文件或节点服务账号）只授予 Runner 本身所需权限；会话应通过 wrapper 脚本取得自己的凭证，而不是继承主机身份。记录主机身份与会话凭证之间的权限隔离边界；不收录云 IAM 策略语法、角色信任关系或令牌交换内部实现。 |
 | doc_self_hosted_host_github_credential_session_readable_boundary | 权限边界 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | official-public-document-boundary | 官方自托管部署加固文档：会话可读的任何 GitHub 凭证都会按其授予范围被 Claude 使用；Runner 主机自身的宽范围 GitHub 凭证必须置于会话不可读之处，含个人访问令牌、gh auth login 保存的账号令牌、Runner 环境变量中的 GH_TOKEN。启用 Anthropic 托管 Git 时此类凭证会使 Claude 直连 GitHub 而非走托管 Git；未启用时检出凭证可按镜像内 Git 配置小节收紧范围存放。记录主机凭证与会话可读文件之间的权限边界；不收录凭证轮换流程或 Git 认证内部协议。 |
+| model_qwen3_omni_flash_hosted | 模型服务 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-omni-flash 全模态模型，基于 Thinker–Talker MoE 架构，支持文本、图像、音频、视频理解与语音生成；输入模态 Text / Image / Video / Audio，输出 Text / Audio，上下文长度 65,536 Token（最大输入 49,152、最大输出 16,384）。国内区域支持 Function Calling，国际区域不支持；不支持结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优。属商业托管 API 服务。 |
+| model_qwen3_next_open_weights | 模型服务 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | open-weight-model-verify-license-per-model-card | QwenLM 开放权重的 Qwen3-Next 超稀疏 MoE 模型系列：官方材料记录 80B 总参数、每步约 3B 激活，512 个专家（10 路由 + 1 共享）；开放权重经 Hugging Face 与 ModelScope 分发。本体只记录公开模型定位、参数结构与分发边界，不收录未公开训练数据或内部实现细节。与百炼托管 API 服务分开建模。 |
+| repo_qwen3_next_github | 仓库与分发制品 | QwenLM/Qwen3-Next Official GitHub Repository | open-weight-apache-2.0 | QwenLM/Qwen3-Next 是 Qwen3-Next 开放权重模型系列的官方 GitHub 仓库，仓库内 LICENSE 为 Apache-2.0；链接 Hugging Face 与 ModelScope 权重分发渠道。仓库与百炼 / DashScope 商业 API 服务分开记录。 |
+| entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing | 会话 | --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | official-public-changelog-entry | 2.1.334 changelog 修复（anthropics/claude-code#111498）：CLI 参数解析对 `--tmux`、`--worktree` 在 `--` 分隔符之后、或作为另一个标志取值传入的情形不再误判为独立标志；记录 CLI 参数词法边界，不建模解析器内部语法树、命令行打包或 shell 展开。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18600,6 +18604,18 @@
 | PermissionBoundary | 归类为 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 官方部署文档边界条目；TBox 既有标准类 |
 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 集成 | Self-hosted Environment: named runner group routed sessions | 自托管环境组锚点 |
 | 自托管 Runner 主机 GitHub 凭证：不得进入会话可读范围（PAT、gh auth login 令牌、环境 GH_TOKEN） | 受边界约束 | Derived self-hosted credentials are scoped to one coding session, lifetime and audit trail | 会话派生凭证单会话范围授权约束 |
+| class:ModelService | 归类为 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen Omni Multimodal Model Family (Text / Image / Audio / Video) | 集成 | Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| Qwen3-Omni-Flash Hosted Omnimodal Model (Model Studio, qwen3-omni-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 托管模型经由百炼 DashScope MaaS 接入面调用；接入面的 Key、工作空间与区域配置以官方文档为准 |
+| class:ModelService | 归类为 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| Qwen3 Open-Weight Model Series | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| class:RepositoryArtifact | 归类为 | QwenLM/Qwen3-Next Official GitHub Repository | TBox 标准类归属：模型服务归入既有 ModelService，仓库归入既有 RepositoryArtifact，未另立平行类 |
+| Alibaba Cloud Model Studio · Qwen | 提供 | QwenLM/Qwen3-Next Official GitHub Repository | 阿里云 Model Studio / DashScope 托管模型与开放权重仓库由 vendor_alibaba 提供；托管 API、Key、配额与计费边界与开源权重许可证分开记录 |
+| QwenLM/Qwen3-Next Official GitHub Repository | 集成 | Qwen3-Next Open-Weight Ultra-Sparse MoE Model Series | 叶子并入既有 Qwen 模型系列 / 家族层级；不代表模型间存在权重继承或同许可证关系 |
+| --tmux / --worktree 解析修复：`--` 之后或作为其他标志值传入时不再被误读为独立标志 | 集成 | --tmux 工作树 tmux 会话标志 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
