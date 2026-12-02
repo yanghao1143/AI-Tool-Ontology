@@ -6247,6 +6247,9 @@
 | integration_gemini_cli_mcp_tools | 集成制品 | Gemini CLI MCP server connector | official-public-docs-derived | Gemini CLI 侧的 MCP 连接器：发现层列出 MCP 工具、描述与参数 schema，执行层调用具体工具；支持 stdio 与 SSE 等传输机制，远程 MCP 服务器可使用 OAuth 鉴权。 |
 | model_qwen_image_edit_hosted | 模型服务 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen-image-edit 图像编辑模型：支持多图输入与多图输出，可按指令精确修改图内文字、增删或移动物体、改变主体动作与迁移构图；仅记录官方公开的模态与编辑能力边界，不收录内部生成算法。 |
 | env_max_thinking_tokens | 能力项 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | configuration-documentation | 官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。 |
+| doc_gateway_http_tuning_blocks | 能力项 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | official-public-docs-derived | Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration. |
+| doc_approvals_fork_maintainer_vouch_boundary | 权限边界 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | official-public-document | On a pull request from a fork or from a person without write access, Approvals can wait for a maintainer with write access. Until that maintainer vouches for a commit, no classifier answer counts, Code Review included; the check title can read "No classifier result counts on this commit". To vouch, a write-access account in observe mode reads the change and comments @claude approvals rerun followed by the latest commit's full SHA as the comment's only text. |
+| doc_approvals_claude_bot_second_github_app | 流水线集成 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19030,6 +19033,9 @@
 | class:Capability | 归类为 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 |  |
 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | env-vars: fixed thinking budget token count anchor |
 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | 环境变量与设置键配对覆盖 | env-vars pairing anchor |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | Gateway CLI integrates with the optional HTTP tuning configuration section. |
+| Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | 受边界约束 | Claude Approvals PR 检查与审批策略评估 | Fork/outside-contributor maintainer vouch boundary applies to the Claude Approvals check. |
+| Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | 集成 | Claude Approvals PR 检查与审批策略评估 | Second GitHub App requirement applies to the Claude Approvals check on bot-opened pull requests. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

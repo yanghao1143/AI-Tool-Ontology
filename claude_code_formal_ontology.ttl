@@ -2537,6 +2537,26 @@ cc:doc_approvals_classifier_outputs_and_definition_dir a cc:CIIntegration ;
     cc:rel_depends_on cc:approvals_custom_classifier ;
     cc:source "https://code.claude.com/docs/en/approvals-classifiers" .
 
+cc:doc_approvals_claude_bot_second_github_app a cc:CIIntegration ;
+    rdfs:label "Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts" ;
+    rdfs:comment "Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title \"Passed; no approval from Claude\". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request." ;
+    cc:attribute_section "claude-bot-second-app" ;
+    cc:attribute_topic "approvals" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_integrates_with "Second GitHub App requirement applies to the Claude Approvals check on bot-opened pull requests." ;
+    cc:rel_integrates_with cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/approvals-pull-requests.md" .
+
+cc:doc_approvals_fork_maintainer_vouch_boundary a cc:PermissionBoundary ;
+    rdfs:label "Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA" ;
+    rdfs:comment "On a pull request from a fork or from a person without write access, Approvals can wait for a maintainer with write access. Until that maintainer vouches for a commit, no classifier answer counts, Code Review included; the check title can read \"No classifier result counts on this commit\". To vouch, a write-access account in observe mode reads the change and comments @claude approvals rerun followed by the latest commit's full SHA as the comment's only text." ;
+    cc:attribute_section "fork-outside-contributors" ;
+    cc:attribute_topic "approvals" ;
+    cc:licenseStatus "official-public-document" ;
+    cc:note_constrained_by "Fork/outside-contributor maintainer vouch boundary applies to the Claude Approvals check." ;
+    cc:rel_constrained_by cc:doc_claude_approvals_check ;
+    cc:source "https://code.claude.com/docs/en/approvals-pull-requests.md" .
+
 cc:doc_approvals_github_status_check_source_boundary a cc:CIIntegration ;
     rdfs:label "Approvals GitHub required status-check source: select the Claude app that reported the approval check" ;
     rdfs:comment "Official Approvals setup documentation: for the default branch and each configured branch, branch protection requires status checks to pass and adds Claude Approvals. The approval check's source is the Claude app that reported it. This entry records the documented status-check source configuration boundary; it does not infer repository review permissions, merge rules, or internal check implementation." ;
@@ -28665,6 +28685,19 @@ cc:env_max_subagent_spawn_depth a cc:Capability ;
     cc:rel_integrates_with cc:tool_subagent_handback ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_max_thinking_tokens a cc:Capability ;
+    rdfs:label "MAX_THINKING_TOKENS：扩展思考固定 token 预算" ;
+    rdfs:comment "官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。" ;
+    cc:attribute_area "cli-environment-configuration" ;
+    cc:attribute_concept "fixed extended-thinking token budget environment variable" ;
+    cc:attribute_env_variable "MAX_THINKING_TOKENS" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "env-vars pairing anchor",
+        "env-vars: fixed thinking budget token count anchor" ;
+    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget,
+        cc:settings_env_var_pair ;
+    cc:source "https://code.claude.com/docs/en/env-vars" .
+
 cc:env_max_web_searches_per_session a cc:Capability ;
     rdfs:label "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION 每会话 WebSearch 调用次数上限" ;
     rdfs:comment "官方 changelog：会话级 WebSearch 工具调用次数上限（默认 200，可用该变量调整），用于阻止失控的搜索循环。边界：只约束搜索调用次数，不限制 WebFetch 抓取。" ;
@@ -44931,6 +44964,14 @@ cc:doc_footer_badge_link_constraints a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_gateway_http_tuning_blocks a cc:Capability ;
+    rdfs:label "Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks" ;
+    rdfs:comment "Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration." ;
+    cc:attribute_section "http-tuning" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
+
 cc:doc_gateway_models_catalog_upstream_mapping a cc:Capability ;
     rdfs:label "网关 `models` 管理员模型目录与上游模型 ID 映射" ;
     rdfs:comment "可选 `models` 块是管理员维护的模型目录，服务于 `/v1/models`，并按上游翻译模型 ID；非美国 Bedrock 区域、Bedrock provisioned-throughput ARN 与 Microsoft Foundry 部署场景需要该目录。`auto_include_builtin_models: false` 时只暴露目录下列出的模型。每个 `upstream_model` 键必须匹配已配置上游的名称；匹配不到上游的键会导致网关启动失败，未使用的提供商行应省略。" ;
@@ -45718,14 +45759,6 @@ cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log a cc:SecurityBoundary ;
     cc:attribute_source_page "https://code.claude.com/docs/en/plugins/mods/troubleshoot.md" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/troubleshoot.md" .
-
-cc:doc_model_adaptive_reasoning_fixed_thinking_budget a cc:Capability ;
-    rdfs:label "Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode" ;
-    rdfs:comment "Adaptive reasoning makes thinking optional on each step, reserving deeper thinking for steps that benefit from it. Prompt or CLAUDE.md guidance can adjust frequency, while fixed thinking budgets remain a separate budget boundary rather than the adaptive behavior itself." ;
-    cc:attribute_scope "reasoning mode configuration boundary" ;
-    cc:attribute_topic "model-config" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:source "https://code.claude.com/docs/en/model-config.md" .
 
 cc:doc_model_effort_subagents_teammates_inheritance a cc:Capability ;
     rdfs:label "Subagent and teammate effort level follows explicit setting, otherwise the main conversation model level" ;
@@ -55685,6 +55718,14 @@ cc:doc_mod_tool_check_readonly_flag a cc:Capability ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md" .
 
+cc:doc_model_adaptive_reasoning_fixed_thinking_budget a cc:Capability ;
+    rdfs:label "Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode" ;
+    rdfs:comment "Adaptive reasoning makes thinking optional on each step, reserving deeper thinking for steps that benefit from it. Prompt or CLAUDE.md guidance can adjust frequency, while fixed thinking budgets remain a separate budget boundary rather than the adaptive behavior itself." ;
+    cc:attribute_scope "reasoning mode configuration boundary" ;
+    cc:attribute_topic "model-config" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/model-config.md" .
+
 cc:doc_network_proxy_exclusion_socks_basicauth_boundary a cc:SecurityBoundary ;
     rdfs:label "代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界" ;
     rdfs:comment "官方网络配置：NO_PROXY 以空格或逗号分隔主机条目，`*` 表示所有请求绕过代理；Claude Code 不支持 SOCKS 代理。代理要求基本认证时可把用户名和密码放入代理 URL，但官方警告不要在脚本中硬编码密码，应改用环境变量或安全凭证存储。边界：只记录配置口径与凭证保护要求，不提供密码、密钥或绕过认证的步骤。" ;
@@ -63338,19 +63379,6 @@ cc:bp_code_review_subagent a cc:Capability ;
     cc:rel_delegates_to cc:sa_general ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:doc_claude_approvals_check a cc:CIIntegration ;
-    rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
-    rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_topic "doc_claude_approvals_check" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_approvals_builtin_protected_file_list ;
-    cc:rel_integrates_with cc:ci_code_review_service,
-        cc:doc_approvals_strictest_verdict_selection ;
-    cc:source "https://code.claude.com/docs/en/approvals.md" .
-
 cc:doc_deployment_aws_bedrock_platform a cc:ModelService ;
     rdfs:label "Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls" ;
     rdfs:comment "Official deployment comparison row: the AWS-native deployment runs on Amazon Bedrock / Claude Platform on AWS and can be billed through AWS. Public authentication uses an API key or AWS credentials; cost tracking uses AWS Cost Explorer. The recorded enterprise controls are IAM policies, CloudTrail, IAM policies and CloudTrail IAM roles. This entry keeps AWS provider management separate from the model-service channel and does not claim AWS-native audit details beyond the documented comparison row." ;
@@ -63803,6 +63831,19 @@ cc:ci_gitlab_pipeline a cc:CIIntegration ;
     rdfs:comment "GitLab Pipeline 中委派 CLI 代理完成审查、Issue 分流与定时维护；与 GitHub Action 为并列 CI 通道" ;
     cc:licenseStatus "proprietary-all-rights-reserved" ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
+
+cc:doc_claude_approvals_check a cc:CIIntegration ;
+    rdfs:label "Claude Approvals PR 检查与审批策略评估" ;
+    rdfs:comment "Claude Approvals 在 GitHub PR 上增加检查，读取默认分支策略、匹配适用路径规则并统计审批；观察模式只展示策略判断，要阻塞合并还须在 GitHub 将该检查设为必需检查。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_topic "doc_claude_approvals_check" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_approvals_builtin_protected_file_list ;
+    cc:rel_integrates_with cc:ci_code_review_service,
+        cc:doc_approvals_strictest_verdict_selection ;
+    cc:source "https://code.claude.com/docs/en/approvals.md" .
 
 cc:hook_handler_types a cc:Capability ;
     rdfs:label "Hook 处理器类型：命令 / HTTP 端点 / MCP 工具 / 提示 / 代理" ;
@@ -64331,14 +64372,6 @@ cc:set_model_settings a cc:Capability ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
-cc:settings_env_var_pair a cc:Capability ;
-    rdfs:label "环境变量与设置键配对覆盖" ;
-    rdfs:comment "环境变量不属于设置层级栈；某行为同时有 shell 变量与设置键时按配对关系决定先后（如 ANTHROPIC_MODEL 覆盖文件 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置时生效）" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_precedence ;
-    cc:source "https://code.claude.com/docs/en/settings" .
-
 cc:tool_lsp a cc:Tool ;
     rdfs:label "LSP 语言服务器工具" ;
     rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
@@ -64467,6 +64500,14 @@ cc:sa_general a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/subagents" .
+
+cc:settings_env_var_pair a cc:Capability ;
+    rdfs:label "环境变量与设置键配对覆盖" ;
+    rdfs:comment "环境变量不属于设置层级栈；某行为同时有 shell 变量与设置键时按配对关系决定先后（如 ANTHROPIC_MODEL 覆盖文件 model 键，ANTHROPIC_DEFAULT_MODEL 仅在文件未设置时生效）" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_precedence ;
+    cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:cap_git_workflow a cc:Capability ;
     rdfs:label "Git 分支、提交与 PR 协作" ;
@@ -65110,12 +65151,14 @@ cc:cli_cmd_gateway a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:note_integrates_with "",
+        "Gateway CLI integrates with the optional HTTP tuning configuration section.",
         "Gateway spend-limit documentation concept mounted on the self-hosted Claude apps gateway.",
         "Optional gateway admin block mounts Admin API key and group-JWT authentication boundary.",
         "Optional sign-in notice section mounted on the self-hosted Claude apps gateway.",
         "Optional spend-limit enforcement failure-behavior section mounted on the self-hosted Claude apps gateway." ;
     cc:rel_connects_via cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
+    cc:rel_integrates_with cc:doc_gateway_http_tuning_blocks,
+        cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
         cc:doc_gateway_optional_enforcement_fail_open_closed,
         cc:doc_gateway_optional_login_notice_config,
         cc:doc_gateway_optional_managed_settings_policy,
@@ -66249,6 +66292,7 @@ cc:CIIntegration a owl:Class ;
         cc:doc_approvals_change_risk_custom_classifier,
         cc:doc_approvals_check_title_status_classes,
         cc:doc_approvals_classifier_outputs_and_definition_dir,
+        cc:doc_approvals_claude_bot_second_github_app,
         cc:doc_approvals_diff_same_intent_answer,
         cc:doc_approvals_earlier_approval_reuse_after_push,
         cc:doc_approvals_finding_severity_classifier_input,
@@ -67954,6 +67998,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_agent_view_fork_unforkable_launch_flag_boundary,
         cc:doc_approvals_author_seat_exclusion_rule,
         cc:doc_approvals_disable_scope_boundary,
+        cc:doc_approvals_fork_maintainer_vouch_boundary,
         cc:doc_approvals_github_rules_interaction,
         cc:doc_approvals_people_list_bot_machine_user_boundary,
         cc:doc_approvals_policy_merge_access_and_owner_disable_boundary,
@@ -69954,6 +69999,7 @@ cc:Capability a owl:Class ;
         cc:doc_feature_setup_overtime_additive_context_layering,
         cc:doc_fork_vs_subagent_cache_and_isolation,
         cc:doc_gateway_admin_pooled_budget_order,
+        cc:doc_gateway_http_tuning_blocks,
         cc:doc_gateway_models_catalog_upstream_mapping,
         cc:doc_gateway_optional_login_notice_config,
         cc:doc_gateway_optional_managed_settings_policy,
@@ -71029,6 +71075,7 @@ cc:Capability a owl:Class ;
         cc:env_max_retries,
         cc:env_max_structured_output_retries,
         cc:env_max_subagent_spawn_depth,
+        cc:env_max_thinking_tokens,
         cc:env_max_web_searches_per_session,
         cc:env_mcp_allowlist_environment,
         cc:env_mcp_auto_background_ms,

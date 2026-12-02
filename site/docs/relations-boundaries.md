@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6203** 个实例、**12775** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6207** 个实例、**12781** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -618,6 +618,7 @@
 | entry_2_1_334_self_hosted_runner_too_old_model_admin_warning | 自托管环境管理详情：对过旧 runner 与模型兼容性的警告（点名模型与最低 Claude Code 版本） | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：自托管环境管理详情页在部分 runner 对某模型过旧时给出警告，警告点名模型与最低 Claude Code 版本。属自托管部署兼容性提示；只记录公开警告条目与版本比较语义，不推断 runner 内部版本上报机制或模型路由实现。 |
 | entry_2_1_334_improved_code_review_repo_org_review_level_table | Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：Code Review 设置中的 Repositories 表展示通过 GitHub 组织评审的仓库评审等级，并可展开到自行添加的仓库。 |
 | metric_orchestrator_pool_pending_sessions | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
+| doc_approvals_claude_bot_second_github_app | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
 
 ## 核心能力
 
@@ -2999,6 +3000,8 @@
 | cap_adk_live_agent_tools | ADK live agent tool execution modes | official-documentation-capability | ADK Live 代理的工具执行模式：自动工具执行、保持代理响应的非阻塞工具、流式工具以及视频流式工具；工具执行上下文在 Live 运行时内传递。 |
 | cap_adk_live_graph_workflow | ADK graph workflow for live agents | official-documentation-capability | 面向 Live 代理的图式工作流：在图中运行多个代理，读取单一事件流，并在对话中途完成代理交接；区别于固定模板的 Sequential/Parallel/Loop 工作流代理。 |
 | cap_adk_agent_optimization | ADK agent optimization job (adk optimize) | official-documentation-capability | ADK 代理优化任务：基于示例数据集与采样器配置运行优化作业，由采样器结果驱动提示词或根代理优化器（如 SimplePromptOptimizer、GEPA 系列）改进代理；属于评估驱动的优化能力，不收录内部算法细节。 |
+| env_max_thinking_tokens | MAX_THINKING_TOKENS：扩展思考固定 token 预算 | configuration-documentation | 官方 env-vars：MAX_THINKING_TOKENS 为 extended thinking 设定固定 token 预算；Claude Code 将其封顶为请求最大输出 token 数减一，且不低于 1,024。固定预算是独立于自适应推理的配置边界；与 CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING 同属思考预算配置组，不收录内部推理采样或未公开模型代号。 |
+| doc_gateway_http_tuning_blocks | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | official-public-docs-derived | Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration. |
 
 ## 安全与许可边界
 
@@ -18477,6 +18480,12 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
 | Qwen Image Generation Family on Model Studio | 集成 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) |  |
 | Qwen-Image-Edit Hosted Image Editing Model (Model Studio, qwen-image-edit) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | DashScope 原生 HTTP 接入面；托管商业 API 服务，与开源权重许可证分开建模。 |
+| class:Capability | 归类为 | MAX_THINKING_TOKENS：扩展思考固定 token 预算 |  |
+| MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | Adaptive reasoning chooses thinking per step; fixed thinking budgets are a separate configuration mode | env-vars: fixed thinking budget token count anchor |
+| MAX_THINKING_TOKENS：扩展思考固定 token 预算 | 集成 | 环境变量与设置键配对覆盖 | env-vars pairing anchor |
+| claude gateway 自托管 Claude apps 网关服务 | 集成 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | Gateway CLI integrates with the optional HTTP tuning configuration section. |
+| Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | 受边界约束 | Claude Approvals PR 检查与审批策略评估 | Fork/outside-contributor maintainer vouch boundary applies to the Claude Approvals check. |
+| Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | 集成 | Claude Approvals PR 检查与审批策略评估 | Second GitHub App requirement applies to the Claude Approvals check on bot-opened pull requests. |
 
 ## 边界规则
 
