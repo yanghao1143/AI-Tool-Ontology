@@ -6250,6 +6250,8 @@
 | doc_gateway_http_tuning_blocks | 能力项 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks | official-public-docs-derived | Official gateway configuration: the optional http-tuning section groups four top-level blocks — access_control for IP allow/deny, limits for request size caps, timeouts for upstream time-to-first-byte, and rate_limits for per-IP sign-in limits. Defaults suit most deployments; these blocks tune the HTTP surface only and do not change model routing, pricing, OIDC or session configuration. |
 | doc_approvals_fork_maintainer_vouch_boundary | 权限边界 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA | official-public-document | On a pull request from a fork or from a person without write access, Approvals can wait for a maintainer with write access. Until that maintainer vouches for a commit, no classifier answer counts, Code Review included; the check title can read "No classifier result counts on this commit". To vouch, a write-access account in observe mode reads the change and comments @claude approvals rerun followed by the latest commit's full SHA as the comment's only text. |
 | doc_approvals_claude_bot_second_github_app | 流水线集成 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
+| tool_adk_vertex_agent_search | 工具 | ADK Vertex AI Agent Search enterprise data-store grounding tool | official-documentation-capability | ADK 内置 VertexAiSearchTool：代理在已配置的私有企业数据仓库（内部文档、制度、知识库）上检索并带归因接地；配置时必须提供 data store ID（项目/区域/集合路径），单代理内只能单独使用该工具。区别于面向公网检索的 Google Search 接地工具。 |
+| cap_antigravity_local_model_runtime | 能力项 | Antigravity SDK local on-device and local-server model runtime | official-documentation-capability | Antigravity SDK 本地模型运行时：LiteRTAgentConfig 经本地回环服务器与 .litertlm 检查点在设备端运行 LiteRT 本地模型（GPU/NPU 后端）；LocalOpenAIAgentConfig 连接暴露 OpenAI 兼容 API 的外部本地服务器（如 Ollama、LM Studio、vLLM），并可调用 lightweight() 应用面向本地模型的工具与提示优化。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19039,6 +19041,10 @@
 | class:Capability | 归类为 | Gateway HTTP tuning: access_control, limits, timeouts and rate_limits optional top-level blocks |  |
 | class:PermissionBoundary | 归类为 | Approvals fork/outside-contributor PR: maintainer vouch before classifier answers count; @claude approvals rerun with commit SHA |  |
 | class:CIIntegration | 归类为 | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts |  |
+| TBox 类 | 归类为 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Vertex AI Agent Search enterprise data-store grounding tool |  |
+| TBox 类 | 归类为 | Antigravity SDK local on-device and local-server model runtime |  |
+| Google Antigravity (App / CLI / IDE / SDK) | 提供能力 | Antigravity SDK local on-device and local-server model runtime |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
