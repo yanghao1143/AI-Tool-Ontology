@@ -90745,6 +90745,84 @@
         "open_weights": false,
         "family": "QVQ visual reasoning"
       }
+    },
+    {
+      "id": "env_mcp_timeout",
+      "class": "Capability",
+      "label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "license_status": "configuration-documentation",
+      "summary": "MCP 服务器启动等待上限，毫秒；超时阈值用于启动阶段批量连接等待，与 MCP 工具执行空闲超时分开；仅记录公开配置语义，不收录内部连接队列实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "MCP_TIMEOUT"
+      }
+    },
+    {
+      "id": "env_mcp_connection_nonblocking",
+      "class": "Capability",
+      "label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "license_status": "configuration-documentation",
+      "summary": "控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "MCP_CONNECTION_NONBLOCKING"
+      }
+    },
+    {
+      "id": "env_do_not_track",
+      "class": "Capability",
+      "label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "license_status": "configuration-documentation",
+      "summary": "置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "DO_NOT_TRACK"
+      }
+    },
+    {
+      "id": "env_http_proxy",
+      "class": "Channel",
+      "label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "license_status": "configuration-documentation",
+      "summary": "HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "HTTP_PROXY"
+      }
+    },
+    {
+      "id": "env_no_proxy",
+      "class": "Channel",
+      "label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "license_status": "configuration-documentation",
+      "summary": "无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "NO_PROXY"
+      }
+    },
+    {
+      "id": "env_max_structured_output_retries",
+      "class": "Capability",
+      "label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "license_status": "configuration-documentation",
+      "summary": "模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。",
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "env_variable": "MAX_STRUCTURED_OUTPUT_RETRIES"
+      }
     }
   ],
   "relations": [
@@ -204492,6 +204570,213 @@
       "target_id": "api_model_studio_openai_responses",
       "target_label": "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)",
       "channel_or_note": "模型同时经 OpenAI Responses 兼容端点调用。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_mcp_timeout",
+      "target_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_cc_mcp_startup_wait_ms",
+      "target_label": "env_cc_mcp_startup_wait_ms",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "mcp_protocol",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_mcp_connection_nonblocking",
+      "target_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_cc_mcp_startup_wait_ms",
+      "target_label": "env_cc_mcp_startup_wait_ms",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "mcp_protocol",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_do_not_track",
+      "target_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_remote_control_unavailable_when_telemetry_off",
+      "target_label": "entry_2_1_332_remote_control_unavailable_when_telemetry_off",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_otel_telemetry_enable_and_exporter_selection",
+      "target_label": "doc_otel_telemetry_enable_and_exporter_selection",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_http_proxy",
+      "target_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "doc_network_https_proxy_variable",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "target_label": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_no_proxy",
+      "target_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "target_label": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "doc_network_https_proxy_variable",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_max_structured_output_retries",
+      "target_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_structured_output_retries",
+      "source_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_max_structured_output_retries",
+      "source_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_workflow_structured_schema_contradiction_and_retries",
+      "target_label": "doc_workflow_structured_schema_contradiction_and_retries",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -318239,6 +318524,213 @@
       "target_id": "api_model_studio_openai_responses",
       "target_label": "Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)",
       "channel_or_note": "模型同时经 OpenAI Responses 兼容端点调用。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_mcp_timeout",
+      "target_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_cc_mcp_startup_wait_ms",
+      "target_label": "env_cc_mcp_startup_wait_ms",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_timeout",
+      "source_label": "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "mcp_protocol",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_mcp_connection_nonblocking",
+      "target_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_cc_mcp_startup_wait_ms",
+      "target_label": "env_cc_mcp_startup_wait_ms",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_mcp_connection_nonblocking",
+      "source_label": "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "mcp_protocol",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_do_not_track",
+      "target_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_remote_control_unavailable_when_telemetry_off",
+      "target_label": "entry_2_1_332_remote_control_unavailable_when_telemetry_off",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_do_not_track",
+      "source_label": "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_otel_telemetry_enable_and_exporter_selection",
+      "target_label": "doc_otel_telemetry_enable_and_exporter_selection",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_http_proxy",
+      "target_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "doc_network_https_proxy_variable",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_http_proxy",
+      "source_label": "HTTP_PROXY：标准出站 HTTP 代理服务器配置",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "target_label": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "class:Channel",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_no_proxy",
+      "target_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "target_label": "doc_network_proxy_exclusion_socks_basicauth_boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_no_proxy",
+      "source_label": "NO_PROXY：直连域名与 IP 清单，绕过代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_network_https_proxy_variable",
+      "target_label": "doc_network_https_proxy_variable",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "env_max_structured_output_retries",
+      "target_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "env_max_structured_output_retries",
+      "source_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_env_var_pair",
+      "target_label": "环境变量与设置键配对覆盖",
+      "channel_or_note": "官方 env-vars 文档配置旋钮"
+    },
+    {
+      "source_id": "env_max_structured_output_retries",
+      "source_label": "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_workflow_structured_schema_contradiction_and_retries",
+      "target_label": "doc_workflow_structured_schema_contradiction_and_retries",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -326286,17 +326778,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6152,
-    "relations": 12637,
+    "instances": 6158,
+    "relations": 12660,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 12271,
+    "warnings": 12304,
     "duplicate_relations": 0,
     "derived_relations": 664,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 12271
+  "reasoner_warning_count": 12304
 }

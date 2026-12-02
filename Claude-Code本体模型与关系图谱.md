@@ -6195,6 +6195,12 @@
 | metric_orchestrator_pool_pending_sessions | 流水线集成 | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
 | model_qvq_max_hosted | 模型服务 | QVQ-Max Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-max) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Max 视觉推理模型（调用 ID qvq-max）：输入文本/图像/视频，输出文本与思维链；面向数学、编程、视觉分析、创作与通用视觉任务。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。版本等同快照 qvq-max-2025-03-25。仅建模云端商业服务，未发布开放权重。 |
 | model_qvq_plus_hosted | 模型服务 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。 |
+| env_mcp_timeout | 能力项 | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | configuration-documentation | MCP 服务器启动等待上限，毫秒；超时阈值用于启动阶段批量连接等待，与 MCP 工具执行空闲超时分开；仅记录公开配置语义，不收录内部连接队列实现。 |
+| env_mcp_connection_nonblocking | 能力项 | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | configuration-documentation | 控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。 |
+| env_do_not_track | 能力项 | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | configuration-documentation | 置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。 |
+| env_http_proxy | 通信通道 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | configuration-documentation | HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。 |
+| env_no_proxy | 通信通道 | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
+| env_max_structured_output_retries | 能力项 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | configuration-documentation | 模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18837,6 +18843,29 @@
 | Qwen-VL Multimodal Model Family | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
+| class:Capability | 归类为 | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | env_cc_mcp_startup_wait_ms |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | mcp_protocol |  |
+| class:Capability | 归类为 | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | env_cc_mcp_startup_wait_ms |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | mcp_protocol |  |
+| class:Capability | 归类为 | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | entry_2_1_332_remote_control_unavailable_when_telemetry_off |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | doc_otel_telemetry_enable_and_exporter_selection |  |
+| class:Channel | 归类为 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | doc_network_https_proxy_variable |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | doc_network_proxy_exclusion_socks_basicauth_boundary |  |
+| class:Channel | 归类为 | NO_PROXY：直连域名与 IP 清单，绕过代理 |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | doc_network_proxy_exclusion_socks_basicauth_boundary |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | doc_network_https_proxy_variable |  |
+| class:Capability | 归类为 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 |  |
+| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | doc_workflow_structured_schema_contradiction_and_retries |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

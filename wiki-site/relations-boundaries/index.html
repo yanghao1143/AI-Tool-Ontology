@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6152</strong> 个实例、<strong>12637</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6158</strong> 个实例、<strong>12660</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -18766,6 +18766,30 @@
 <td>configuration-documentation</td>
 <td>官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。</td>
 </tr>
+<tr>
+<td>env_mcp_timeout</td>
+<td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
+<td>configuration-documentation</td>
+<td>MCP 服务器启动等待上限，毫秒；超时阈值用于启动阶段批量连接等待，与 MCP 工具执行空闲超时分开；仅记录公开配置语义，不收录内部连接队列实现。</td>
+</tr>
+<tr>
+<td>env_mcp_connection_nonblocking</td>
+<td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
+<td>configuration-documentation</td>
+<td>控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。</td>
+</tr>
+<tr>
+<td>env_do_not_track</td>
+<td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
+<td>configuration-documentation</td>
+<td>置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。</td>
+</tr>
+<tr>
+<td>env_max_structured_output_retries</td>
+<td>MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数</td>
+<td>configuration-documentation</td>
+<td>模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -24187,6 +24211,18 @@
 <td>Remote Control：默认分支非 main 的会话不再误与 main 比较</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。</td>
+</tr>
+<tr>
+<td>env_http_proxy</td>
+<td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
+<td>configuration-documentation</td>
+<td>HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。</td>
+</tr>
+<tr>
+<td>env_no_proxy</td>
+<td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
+<td>configuration-documentation</td>
+<td>无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。</td>
 </tr>
 </tbody>
 </table>
@@ -110452,6 +110488,144 @@
 <td>暴露接入面</td>
 <td>Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)</td>
 <td>模型同时经 OpenAI Responses 兼容端点调用。</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
+<td></td>
+</tr>
+<tr>
+<td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td></td>
+</tr>
+<tr>
+<td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
+<td>集成</td>
+<td>Model Context Protocol (MCP)</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
+<td></td>
+</tr>
+<tr>
+<td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
+<td>集成</td>
+<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td></td>
+</tr>
+<tr>
+<td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
+<td>集成</td>
+<td>Model Context Protocol (MCP)</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
+<td></td>
+</tr>
+<tr>
+<td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
+<td>集成</td>
+<td>关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复</td>
+<td></td>
+</tr>
+<tr>
+<td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
+<td>集成</td>
+<td>Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Channel</td>
+<td>归类为</td>
+<td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
+<td></td>
+</tr>
+<tr>
+<td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
+<td>集成</td>
+<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td></td>
+</tr>
+<tr>
+<td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
+<td>集成</td>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Channel</td>
+<td>归类为</td>
+<td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
+<td></td>
+</tr>
+<tr>
+<td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
+<td>集成</td>
+<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td></td>
+</tr>
+<tr>
+<td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
+<td>集成</td>
+<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td></td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数</td>
+<td></td>
+</tr>
+<tr>
+<td>MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数</td>
+<td>集成</td>
+<td>环境变量与设置键配对覆盖</td>
+<td>官方 env-vars 文档配置旋钮</td>
+</tr>
+<tr>
+<td>MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数</td>
+<td>集成</td>
+<td>Workflow agent schema: self-contradiction checked before start; validation retries before failure</td>
+<td></td>
 </tr>
 </tbody>
 </table>

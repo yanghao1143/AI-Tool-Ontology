@@ -30890,6 +30890,36 @@
     rdfs:comment "Model Studio / DashScope 托管的 QVQ-Plus 视觉推理增强模型（调用 ID qvq-plus）：输入文本/图像/视频，输出文本与思维链；在数学、编程、视觉分析、创作与通用任务上表现增强。不支持 Function Calling、结构化输出、联网搜索、前缀续写、上下文缓存、批量推理与模型调优；上下文 131,072 Token（最大输入 106,496，最大输出 8,192）。仅建模云端商业服务，未发布开放权重。" ;
     :licenseStatus "proprietary-cloud-model-service" .
 
+:env_mcp_timeout a :Capability ;
+    rdfs:label "MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）" ;
+    rdfs:comment "MCP 服务器启动等待上限，毫秒；超时阈值用于启动阶段批量连接等待，与 MCP 工具执行空闲超时分开；仅记录公开配置语义，不收录内部连接队列实现。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_mcp_connection_nonblocking a :Capability ;
+    rdfs:label "MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询" ;
+    rdfs:comment "控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_do_not_track a :Capability ;
+    rdfs:label "DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效" ;
+    rdfs:comment "置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_http_proxy a :Channel ;
+    rdfs:label "HTTP_PROXY：标准出站 HTTP 代理服务器配置" ;
+    rdfs:comment "HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_no_proxy a :Channel ;
+    rdfs:label "NO_PROXY：直连域名与 IP 清单，绕过代理" ;
+    rdfs:comment "无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。" ;
+    :licenseStatus "configuration-documentation" .
+
+:env_max_structured_output_retries a :Capability ;
+    rdfs:label "MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数" ;
+    rdfs:comment "模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。" ;
+    :licenseStatus "configuration-documentation" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -68800,3 +68830,72 @@
 
 :model_qvq_plus_hosted :exposes_surface :api_model_studio_openai_responses ;
     :relationNote "模型同时经 OpenAI Responses 兼容端点调用。" .
+
+:class:Capability :instance_of :env_mcp_timeout ;
+    :relationNote "" .
+
+:env_mcp_timeout :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_mcp_timeout :integrates_with :env_cc_mcp_startup_wait_ms ;
+    :relationNote "" .
+
+:env_mcp_timeout :integrates_with :mcp_protocol ;
+    :relationNote "" .
+
+:class:Capability :instance_of :env_mcp_connection_nonblocking ;
+    :relationNote "" .
+
+:env_mcp_connection_nonblocking :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_mcp_connection_nonblocking :integrates_with :env_cc_mcp_startup_wait_ms ;
+    :relationNote "" .
+
+:env_mcp_connection_nonblocking :integrates_with :mcp_protocol ;
+    :relationNote "" .
+
+:class:Capability :instance_of :env_do_not_track ;
+    :relationNote "" .
+
+:env_do_not_track :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_do_not_track :integrates_with :entry_2_1_332_remote_control_unavailable_when_telemetry_off ;
+    :relationNote "" .
+
+:env_do_not_track :integrates_with :doc_otel_telemetry_enable_and_exporter_selection ;
+    :relationNote "" .
+
+:class:Channel :instance_of :env_http_proxy ;
+    :relationNote "" .
+
+:env_http_proxy :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_http_proxy :integrates_with :doc_network_https_proxy_variable ;
+    :relationNote "" .
+
+:env_http_proxy :integrates_with :doc_network_proxy_exclusion_socks_basicauth_boundary ;
+    :relationNote "" .
+
+:class:Channel :instance_of :env_no_proxy ;
+    :relationNote "" .
+
+:env_no_proxy :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_no_proxy :integrates_with :doc_network_proxy_exclusion_socks_basicauth_boundary ;
+    :relationNote "" .
+
+:env_no_proxy :integrates_with :doc_network_https_proxy_variable ;
+    :relationNote "" .
+
+:class:Capability :instance_of :env_max_structured_output_retries ;
+    :relationNote "" .
+
+:env_max_structured_output_retries :integrates_with :settings_env_var_pair ;
+    :relationNote "官方 env-vars 文档配置旋钮" .
+
+:env_max_structured_output_retries :integrates_with :doc_workflow_structured_schema_contradiction_and_retries ;
+    :relationNote "" .

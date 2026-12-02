@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6152** 个实例、**12637** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6158** 个实例、**12660** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2974,6 +2974,10 @@
 | env_task_max_output_length_removed | TASK_MAX_OUTPUT_LENGTH：v2.1.277 已移除的后台任务输出长度旧变量（现为 no-op） | configuration-documentation | 官方 env-vars 文档：TASK_MAX_OUTPUT_LENGTH 随 TaskOutput 工具一并在 v2.1.277 移除，现为 no-op；此前用于限制 TaskOutput 保留的后台任务输出最大字符数；后台任务输出改由 Read 读取输出文件。只记录已移除变量的历史边界，不建模旧工具内部缓冲。 |
 | feat_vscode_chat_editor_fontsize_setting | chat.editor.fontSize：VS Code 用户 settings.json 编辑器字号设置（12 / 14 在新外观下此前被忽略） | configuration-documentation | 官方 changelog 2.1.334：chat.editor.fontSize 是 VS Code 用户 settings.json 中的编辑器字号配置项；修复前新外观会忽略取值 12 与 14。只记录公开设置键与行为边界，不建模编辑器内部渲染布局。 |
 | entry_2_1_334_fix_session_count_metric_excludes_background_helper | claude_code.session.count 指标：后台辅助进程不再计入会话数与管理员用量分析 | configuration-documentation | 官方 changelog 2.1.334：claude_code.session.count 为会话计数指标；修复前扩展后台辅助进程被计入会话数并出现在管理员用量分析中，修复后仅真实会话计入。只记录公开指标口径与归属边界，不收录内部进程拓扑或遥测报文结构。 |
+| env_mcp_timeout | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | configuration-documentation | MCP 服务器启动等待上限，毫秒；超时阈值用于启动阶段批量连接等待，与 MCP 工具执行空闲超时分开；仅记录公开配置语义，不收录内部连接队列实现。 |
+| env_mcp_connection_nonblocking | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | configuration-documentation | 控制启动阶段是否阻塞等待 MCP 服务器连接；非阻塞模式下首次查询不等待连接批次完成；边界为 MCP 客户端启动配置，不建模服务器握手内部状态机。 |
+| env_do_not_track | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | configuration-documentation | 置 1 退出遥测；与 DISABLE_TELEMETRY 同效，覆盖功能遥测与反馈相关采集；只记录公开 opt-out 边界，不收录上报字段内部枚举。 |
+| env_max_structured_output_retries | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | configuration-documentation | 模型响应未通过结构化输出 schema 校验时允许的重试尝试次数；与结构化输出 schema 验证流程衔接；不收录校验器内部规则或重试退避算法。 |
 
 ## 安全与许可边界
 
@@ -3889,6 +3893,8 @@
 | entry_2_1_334_improved_slack_expired_connection_private_reply_link | Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | official-public-changelog-entry | 2.1.334 changelog Improved：Slack 中 “Your Claude connection expired” 消息下，链接过期后点 Reconnect Claude account 现在也可收到带新链接的私有回复。 |
 | entry_2_1_334_fix_tag_custom_connector_disconnected_state_label | Claude Tag admin 自定义连接器页面在未连接时显示“此连接器已不再连接”状态 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：自定义连接器管理页在连接器被移除后正确标注未连接状态；记录连接器表面状态边界，不建模 OAuth 内部流程。 |
 | entry_2_1_334_fix_remote_control_default_branch_compare_main | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
+| env_http_proxy | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | configuration-documentation | HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。 |
+| env_no_proxy | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
 
 ## HookEvent
 
@@ -18292,6 +18298,29 @@
 | Qwen-VL Multimodal Model Family | 集成 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | QVQ 作为 Qwen 视觉理解家族下的视觉推理叶子模型。 |
 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
+| class:Capability | 归类为 | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | Model Context Protocol (MCP) |  |
+| class:Capability | 归类为 | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | Model Context Protocol (MCP) |  |
+| class:Capability | 归类为 | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected |  |
+| class:Channel | 归类为 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 |  |
+| class:Channel | 归类为 | NO_PROXY：直连域名与 IP 清单，绕过代理 |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
+| class:Capability | 归类为 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 |  |
+| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
+| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | Workflow agent schema: self-contradiction checked before start; validation retries before failure |  |
 
 ## 边界规则
 
