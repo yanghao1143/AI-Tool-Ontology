@@ -6173,6 +6173,7 @@
 | entry_2_1_334_fix_web_notifications_prompt_waits_typing | 交互形态 | Enable notifications 提示：等待输入结束再弹出，不再打断会话输入 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：Enable notifications 提示此前在会话输入时弹出、可能丢失文字；修复后等待输入结束再提示。记录通知提示时机边界，不收录通知权限内部流程。 |
 | entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | 会话 | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
 | entry_2_1_334_fix_remote_control_default_branch_compare_main | 通信通道 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
+| doc_scheduled_task_minimum_interval_scheduler_boundary | 能力项 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18736,6 +18737,10 @@
 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
 | class:RepositoryArtifact | 归类为 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 Apache-2.0 许可证与服务端 Admin API、计费与认证边界分开记录 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_cloud | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_desktop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_loop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| Capability | 归类为 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | TBox 标准类 Capability |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

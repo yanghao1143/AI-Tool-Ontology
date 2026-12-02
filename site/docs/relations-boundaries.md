@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6130** 个实例、**12558** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6131** 个实例、**12562** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2966,6 +2966,7 @@
 | doc_pr_steward_personal_settings_scope_options | PR Steward personal settings: Off, Only when tagged, Act on its own, Customize options for the user's pull requests | official-public-documentation-entry | 官方 PR Steward pull-request 文档：claude.ai 设置页 Code 下的 PR Steward 个人选项分为 Off（仅标签或 @claude steward 手动触发）、Only when tagged（标签或评论触发）、Act on its own（在符合条件的 PR 上自行启动）、Customize（跟随各仓库自身设置）；设置在 Steward 启动时读取，变更作用于后续启动。 |
 | entry_2_1_334_fix_worktreeinclude_non_ascii_file_names | .worktreeinclude 不再跳过文件名含非 ASCII 字符的条目 | official-public-changelog-entry | 2.1.334 changelog Fixed：worktree 复制清单 .worktreeinclude 此前跳过非 ASCII 文件名；现按名称正常纳入。只记录清单匹配边界，不扩展 worktree 环境变量或忽略规则。 |
 | entry_2_1_334_fix_self_hosted_paused_browser_session_resume | 自托管暂停会话：浏览器中点击或输入消息框可恢复，Rewind 回到此处同样保留 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：浏览器中保持打开的暂停自托管会话此前点击或在消息框输入后不恢复；修复后可恢复，Rewind 到该状态亦保留。记录自托管会话浏览器续接边界，不收录会话进程或容器内部结构。 |
+| doc_scheduled_task_minimum_interval_scheduler_boundary | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | official-public-docs-derived | 官方 scheduled-tasks 文档比较表的最小间隔行：云端定时任务最早间隔 1 小时；桌面本地任务表单拒绝快于每小时一次，Claude 自行设定时可到 1 分钟；会话内 /loop 最小间隔 1 分钟。条目只记录公开调度粒度下限与适用调度器，不收录调度器内部队列、作业持久化或时间片实现。 |
 
 ## 安全与许可边界
 
@@ -18192,6 +18193,10 @@
 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
 | class:RepositoryArtifact | 归类为 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 Apache-2.0 许可证与服务端 Admin API、计费与认证边界分开记录 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | CLI 会话内 /loop 轮询 | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| Capability | 归类为 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | TBox 标准类 Capability |
 
 ## 边界规则
 
