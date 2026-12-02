@@ -10,7 +10,7 @@
 | TBox 类 | 32 |
 | TBox 关系 | 14 |
 | 错误 | 0 |
-| 警告 | 675 |
+| 警告 | 609 |
 | 重复关系 | 0 |
 
 ## 错误
@@ -49,17 +49,6 @@
 | instance-field-missing | session_transcript: missing sources |
 | instance-field-missing | session_compact: missing sources |
 | instance-field-missing | session_clear: missing sources |
-| instance-field-missing | perm_manual: missing sources |
-| instance-field-missing | perm_auto: missing sources |
-| instance-field-missing | perm_plan: missing sources |
-| instance-field-missing | perm_bypass: missing sources |
-| instance-field-missing | hook_session_start: missing sources |
-| instance-field-missing | hook_user_prompt: missing sources |
-| instance-field-missing | hook_pre_tool_use: missing sources |
-| instance-field-missing | hook_post_tool_use: missing sources |
-| instance-field-missing | hook_permission: missing sources |
-| instance-field-missing | hook_file_changed: missing sources |
-| instance-field-missing | hook_pre_skill_shell: missing sources |
 | instance-field-missing | skill_workflow: missing sources |
 | instance-field-missing | plugin_bundle: missing sources |
 | instance-field-missing | mem_agents_md: missing sources |
@@ -129,13 +118,6 @@
 | instance-field-missing | session_checkpoint: missing sources |
 | instance-field-missing | session_script_export: missing sources |
 | instance-field-missing | session_transcript_storage: missing sources |
-| instance-field-missing | hook_instructions_loaded: missing sources |
-| instance-field-missing | hook_cwd_changed: missing sources |
-| instance-field-missing | hook_directory_added: missing sources |
-| instance-field-missing | hook_worktree_create: missing sources |
-| instance-field-missing | hook_worktree_remove: missing sources |
-| instance-field-missing | hook_elicitation: missing sources |
-| instance-field-missing | hook_elicitation_result: missing sources |
 | instance-field-missing | session_script_json: missing sources |
 | instance-field-missing | mem_memory_md_index: missing sources |
 | instance-field-missing | mem_frontmatter_timestamp: missing sources |
@@ -170,9 +152,6 @@
 | instance-field-missing | internal_classifier: missing sources |
 | instance-field-missing | community_reimpl: missing sources |
 | instance-field-missing | closed_attestation: missing sources |
-| instance-field-missing | perm_rule_allow: missing sources |
-| instance-field-missing | perm_rule_ask: missing sources |
-| instance-field-missing | perm_rule_deny: missing sources |
 | instance-field-missing | perm_rule_eval_order: missing sources |
 | instance-field-missing | perm_param_match: missing sources |
 | instance-field-missing | perm_wildcard_pattern: missing sources |
@@ -217,8 +196,29 @@
 | instance-field-missing | tool_cron_delete: missing sources |
 | instance-field-missing | tool_cron_list: missing sources |
 | instance-field-missing | tool_remote_trigger: missing sources |
-| instance-field-missing | perm_default: missing sources |
 | instance-field-missing | cfg_user_settings: missing sources |
 | instance-field-missing | cfg_project_shared: missing sources |
 | instance-field-missing | cfg_project_local: missing sources |
+| instance-field-missing | cfg_precedence_stack: missing sources |
+| instance-field-missing | cfg_list_merge: missing sources |
+| instance-field-missing | set_config_menu: missing sources |
+| instance-field-missing | set_fallback_model: missing sources |
+| instance-field-missing | set_model_picker: missing sources |
+| instance-field-missing | set_model_settings: missing sources |
+| instance-field-missing | set_managed_restrictive: missing sources |
+| instance-field-missing | set_env_pairing: missing sources |
+| instance-field-missing | mcp_transport_stdio: missing sources |
+| instance-field-missing | mcp_transport_http_sse_ws: missing sources |
+| instance-field-missing | mcp_cli_add: missing sources |
+| instance-field-missing | mcp_roots_list: missing sources |
+| instance-field-missing | mcp_server_shutdown: missing sources |
+| instance-field-missing | mcp_plugin_naming: missing sources |
+| instance-field-missing | mcp_code_as_server: missing sources |
+| instance-field-missing | cli_add_dir: missing sources |
+| instance-field-missing | cli_advisor: missing sources |
+| instance-field-missing | cli_safe_mode: missing sources |
+| instance-field-missing | cli_teammate_mode: missing sources |
+| instance-field-missing | cli_system_prompt_flags: missing sources |
+| instance-field-missing | cli_tools_allowlist: missing sources |
+| instance-field-missing | cli_session_persistence: missing sources |
 仅展示前 200 条；完整明细见 `validation_report.json`。
