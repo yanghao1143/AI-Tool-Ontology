@@ -6489,6 +6489,7 @@
 | entry_2_1_334_fix_panel_consumer_terms_unanswered_not_crash | 交互形态 | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：未应答的 Consumer Terms（消费者条款）此前被面板显示为崩溃；修复后面板提示需要做什么以及如何应答。记录条款同意提示的信任/许可边界；不收录条款文本、同意状态存储或合规流程内部实现。 |
 | entry_2_1_334_improved_command_rows_traceback_powershell_inline_script | 交互形态 | VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令行中，git status 的变更文件、Python traceback 的出错行、PowerShell 列表里的文件名以及内联脚本之后的命令保持在视野内。记录 VS Code 命令行界面滚动可见性边界；不建模终端渲染内部状态或输出截断算法。 |
 | entry_2_1_334_improved_command_answers_review_row_file_link_skill_doctor | 交互形态 | VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令应答中，/code-review 发现项各占一行并附文件链接，纯确认读取为备注，/skill-doctor 各列保持对齐。记录 VS Code 评审结果行与命令应答排版边界；不建模评审结果分级或技能成本计算。 |
+| entry_2_1_334_fix_vscode_permission_yes_click_mouse_moved | 交互形态 | VS Code：权限请求 Yes 按钮在鼠标移动前忽略点击（new look 修复） | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：新外观（new look）权限请求的 Yes 按钮此前在鼠标尚未移动时忽略点击；修复后点击可正常命中。记录 VS Code 权限提示界面的交互修复与 surface 挂载；不建模审批判定算法、快捷键映射或内部事件流。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19764,6 +19765,7 @@
 | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
 | VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 | VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| VS Code：权限请求 Yes 按钮在鼠标移动前忽略点击（new look 修复） | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 权限请求 Yes 按钮点击修复 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
