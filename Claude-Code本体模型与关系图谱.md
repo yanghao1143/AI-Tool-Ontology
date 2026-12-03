@@ -6453,6 +6453,14 @@
 | entry_2_1_334_fix_signin_page_unavailable_hang | 能力项 | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
 | entry_2_1_334_fix_ask_user_question_full_width_digits_option | 工具 | AskUserQuestion 全角数字选项选择修复 | official-public-changelog-entry | 2.1.334 changelog：带预览的选择题中，全角数字此前无法选中对应选项；修复后数字选项选择正常。属既有 AskUserQuestion 工具交互输入口径细化，不改变问题数量、选项范围或审批权限。 |
 | integration_adk_data_agents | 集成制品 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | official-public-docs-derived | DataAgentToolset connects ADK agents to AI-powered data agents behind the Conversational Analytics API, analyzing BigQuery, Looker and Looker Studio data in natural language. Default read-only tools: list_accessible_data_agents, get_data_agent_info, ask_data_agent; when enable_data_agent_modification=True it adds create_data_agent, update_data_agent, delete_data_agent waiting on the long-running operation. Python v1.23.0 per official ADK docs; credentials via DataAgentCredentialsConfig. |
+| entry_2_1_334_fix_resume_skill_list_over_4096_cache | 技能 | 会话技能数超过 4,096 时恢复会话不再重复下发技能列表、丢失提示缓存 | official-public-changelog-entry | 2.1.334 changelog：修复会话中技能数量超过 4,096 个时，每次恢复会话都会重复发送技能列表并导致提示缓存丢失；记录技能清单下发与缓存边界，不推断内部缓存实现。 |
+| entry_2_1_334_fix_sessionend_hook_skipped_archived_cloud_worker | 钩子事件 | 云端会话归档后，工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog：修复云端会话被归档时，其后台工作进程跳过 SessionEnd 钩子事件的问题；记录会话生命周期钩子触发边界，不推断进程调度或归档内部状态。 |
+| entry_2_1_334_fix_ide_autoconnect_missing_ps_linux | 交互形态 | Linux 主机未安装 ps 时 /ide 自动连接仍可定位编辑器 | official-public-changelog-entry | 2.1.334 changelog：修复在未安装 ps 的 Linux 主机上，/ide 命令与自动连接无法找到编辑器的问题；记录 IDE 表面探测边界，不推断进程枚举内部实现。 |
+| entry_2_1_334_fix_command_output_color_escape_loss | 工具 | 命令输出中的 256 色/真彩与下划线颜色不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复命令输出中部分 256 色、真彩色及带下划线颜色丢失，以及冒号写法颜色在末行丢失的问题；记录终端渲染输出边界，不推断配色常量。 |
+| entry_2_1_334_fix_desktop_import_mcp_server_duplicate_name | 插件 | 从 Claude Desktop 导入 MCP 服务器时不再出现重名 | official-public-changelog-entry | 2.1.334 changelog：修复从 Claude Desktop 导入 MCP 服务器时给两个服务器分配相同名称的问题；记录 MCP 配置导入命名边界，不推断桌面端配置解析结构。 |
+| entry_2_1_334_fix_webfetch_capitalized_content_type_conversion | 工具 | WebFetch 可转换内容类型为大写写法的页面 | official-public-changelog-entry | 2.1.334 changelog：修复 WebFetch 不转换内容类型以大写字母书写的页面，并在无法连接时不再误报“Command failed with no output”；记录抓取内容协商边界，不推断网络重试算法。 |
+| entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 工具 | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
+| entry_2_1_334_fix_marketplace_plugin_refused_reupdate_other_project | 插件 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | official-public-changelog-entry | 2.1.334 changelog：修复来自 claude.ai 托管市场的插件在另一个已启用它的项目中拒绝更新或再次下载的问题；记录插件分发与启用范围边界，不推断市场凭证或包内部结构。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19662,6 +19670,14 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | 捆绑 | ADK python 源码仓库 |  |
 | Google AI / Gemini | 提供 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| 会话技能数超过 4,096 时恢复会话不再重复下发技能列表、丢失提示缓存 | 集成 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 云端会话归档后，工作进程不再跳过 SessionEnd Hook | 集成 | SessionEnd 会话结束事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Linux 主机未安装 ps 时 /ide 自动连接仍可定位编辑器 | 集成 | autoConnectIde connects to a running IDE from an external terminal | 官方 changelog 2.1.334 行为修复；关系挂既有 IDE 自动连接锚点节点 |
+| 命令输出中的 256 色/真彩与下划线颜色不再丢失 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 从 Claude Desktop 导入 MCP 服务器时不再出现重名 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| WebFetch 可转换内容类型为大写写法的页面 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 所读文件在磁盘变更后，代码片段行号不再错位 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

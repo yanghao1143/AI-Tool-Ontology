@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6410** 个实例、**13204** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6418** 个实例、**13212** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4246,6 +4246,7 @@
 | entry_2_1_335_session_stop_source_via | session.stop mod 事件新增 source 与 via，说明 Stop 由谁发出、如何到达 | official-public-changelog-entry | 2.1.335 changelog：session.stop mod 事件补充 source 与 via 字段，标识是谁发送了 Stop 以及通过何种方式到达。字段描述事件来源与通道；不包含内部进程标识常量或未公开算法。 |
 | entry_2_1_335_interrupt_hook_event | Interrupt 钩子事件：回合被中断时触发，并说明是人、其他会话还是系统停止 | official-public-changelog-entry | 2.1.335 changelog：新增 Interrupt 钩子事件，在一个回合被中断时触发，并标明停止方为人、其他会话或系统。事件类型归入钩子事件体系；中断来源分类为公开事件语义，不记录内部调度实现。 |
 | entry_2_1_335_read_pdf_page_image_hook_timing | Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | official-public-docs | 2.1.335：Read 的 PDF 页面图像应在工具调用及其等待的 PostToolUse 钩子运行期间由钩子与脚本读取，之后不再读取。属既有 PostToolUse 钩子事件与 Read 工具之间的时序边界细化。 |
+| entry_2_1_334_fix_sessionend_hook_skipped_archived_cloud_worker | 云端会话归档后，工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog：修复云端会话被归档时，其后台工作进程跳过 SessionEnd 钩子事件的问题；记录会话生命周期钩子触发边界，不推断进程调度或归档内部状态。 |
 
 ## MemoryFile
 
@@ -4590,6 +4591,8 @@
 | fix_335_plugin_redraw_clicks_ignored_slowdown | 高频重绘插件：按钮点击不再被忽略，长会话不再逐步变慢 | official-public-changelog-entry | 2.1.335 Fixed：频繁重绘的插件此前存在按钮点击被忽略、长会话随时间逐步变慢的问题；本条目记录该插件界面重绘性能修正。 |
 | fix_335_manage_plugins_mcp_server_name_marketplace_mismatch | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | official-public-changelog-entry | 2.1.335 Fixed：插件自身名称与其市场所列名称不同时，Manage plugins 此前把运行中的 MCP 服务器显示为未加载；本条目记录该插件管理状态显示修正。 |
 | fix_335_managed_settings_approval_dialog_plugin_only_enable | 组织仅启用插件时托管设置审批对话框不再弹出 | official-public-changelog-entry | 2.1.335 Changed：当组织仅启用一个插件时，托管设置审批对话框停止显示。属既有插件托管开关与审批提示行为的修正细化。 |
+| entry_2_1_334_fix_desktop_import_mcp_server_duplicate_name | 从 Claude Desktop 导入 MCP 服务器时不再出现重名 | official-public-changelog-entry | 2.1.334 changelog：修复从 Claude Desktop 导入 MCP 服务器时给两个服务器分配相同名称的问题；记录 MCP 配置导入命名边界，不推断桌面端配置解析结构。 |
+| entry_2_1_334_fix_marketplace_plugin_refused_reupdate_other_project | 托管市场插件在其他已启用项目中可正常更新/再次下载 | official-public-changelog-entry | 2.1.334 changelog：修复来自 claude.ai 托管市场的插件在另一个已启用它的项目中拒绝更新或再次下载的问题；记录插件分发与启用范围边界，不推断市场凭证或包内部结构。 |
 
 ## Session
 
@@ -5189,6 +5192,7 @@
 | entry_2_1_335_prompt_audit_broad_rules_delegate_improvement | 改进 /claude-api prompt-audit | official-public-changelog-entry | 改进 /claude-api prompt-audit：标记宽泛的 ask-first 规则、始终委派指令与“把早先答复视为已完成”的行，并保留模型需要的提前停止指引。 |
 | entry_2_1_335_claude_api_skill_error_codes_stream_errors | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
 | fix_335_managed_agents_onboard_bug_hunter_20_agent_cap | /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | official-public-changelog-entry | 2.1.335 Fixed：managed-agents-onboard 的 Bug hunter 模板改为最多同时运行 20 个代理，对齐 Claude Console；属既有 /claude-api 技能模板并发细化。 |
+| entry_2_1_334_fix_resume_skill_list_over_4096_cache | 会话技能数超过 4,096 时恢复会话不再重复下发技能列表、丢失提示缓存 | official-public-changelog-entry | 2.1.334 changelog：修复会话中技能数量超过 4,096 个时，每次恢复会话都会重复发送技能列表并导致提示缓存丢失；记录技能清单下发与缓存边界，不推断内部缓存实现。 |
 
 ## Surface
 
@@ -5448,6 +5452,7 @@
 | fix_335_vscode_effort_label_narrow_panel_wrap | VS Code 新外观：窄面板下 Effort 标签不再在词内断行 | official-public-changelog-entry | 2.1.335 Fixed：窄面板中新外观的 Effort 标签此前在词内断行；本条目记录该标签排版修正。 |
 | fix_335_account_usage_dialog_vanishes_on_permission_request | 权限请求到达时 Account & usage 对话框不再消失 | official-public-changelog-entry | 2.1.335 Fixed：权限请求到达时 Account & usage 对话框此前消失；本条目记录该账户用量对话框交互修正。 |
 | fix_335_code_display_template_literal_inline_code_formatting | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | official-public-changelog-entry | 2.1.335 Fixed：修复代码显示两处渲染问题：部分 CSS 模板字面量中 `${` 前语法高亮把行断开；反引号前紧邻 `~` 时行内代码丢失格式或变成链接。属既有终端回复代码渲染的界面修正细化。 |
+| entry_2_1_334_fix_ide_autoconnect_missing_ps_linux | Linux 主机未安装 ps 时 /ide 自动连接仍可定位编辑器 | official-public-changelog-entry | 2.1.334 changelog：修复在未安装 ps 的 Linux 主机上，/ide 命令与自动连接无法找到编辑器的问题；记录 IDE 表面探测边界，不推断进程枚举内部实现。 |
 
 ## Tool
 
@@ -5854,6 +5859,9 @@
 | fix_335_worktree_exit_remove_files_commits_while_open | 退出 worktree 的 Remove 询问不再删除打开期间产生的文件或提交 | official-public-changelog-entry | 2.1.335 Fixed：worktree 退出问题中的 Remove 选项此前会删除工作树打开期间新建的文件或提交，即使界面未显示；本条目记录该 ExitWorktree 清理风险拒绝路径修正。 |
 | fix_335_design_sync_large_external_org_design_system | 可被组织外人员编辑的大型设计系统不再让 /design-sync 报“no design system”停止 | official-public-changelog-entry | 2.1.335 Fixed：/design-sync 此前在某个组织外人员可编辑的大型设计系统上以“no design system”停止；本条目记录该设计同步工具对外部协作设计系统的识别修正。 |
 | entry_2_1_334_fix_ask_user_question_full_width_digits_option | AskUserQuestion 全角数字选项选择修复 | official-public-changelog-entry | 2.1.334 changelog：带预览的选择题中，全角数字此前无法选中对应选项；修复后数字选项选择正常。属既有 AskUserQuestion 工具交互输入口径细化，不改变问题数量、选项范围或审批权限。 |
+| entry_2_1_334_fix_command_output_color_escape_loss | 命令输出中的 256 色/真彩与下划线颜色不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复命令输出中部分 256 色、真彩色及带下划线颜色丢失，以及冒号写法颜色在末行丢失的问题；记录终端渲染输出边界，不推断配色常量。 |
+| entry_2_1_334_fix_webfetch_capitalized_content_type_conversion | WebFetch 可转换内容类型为大写写法的页面 | official-public-changelog-entry | 2.1.334 changelog：修复 WebFetch 不转换内容类型以大写字母书写的页面，并在无法连接时不再误报“Command failed with no output”；记录抓取内容协商边界，不推断网络重试算法。 |
+| entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
 
 ## 关系清单
 
@@ -19063,6 +19071,14 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | 捆绑 | ADK python 源码仓库 |  |
 | Google AI / Gemini | 提供 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| 会话技能数超过 4,096 时恢复会话不再重复下发技能列表、丢失提示缓存 | 集成 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 云端会话归档后，工作进程不再跳过 SessionEnd Hook | 集成 | SessionEnd 会话结束事件 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Linux 主机未安装 ps 时 /ide 自动连接仍可定位编辑器 | 集成 | autoConnectIde connects to a running IDE from an external terminal | 官方 changelog 2.1.334 行为修复；关系挂既有 IDE 自动连接锚点节点 |
+| 命令输出中的 256 色/真彩与下划线颜色不再丢失 | 集成 | Bash Shell 命令执行工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 从 Claude Desktop 导入 MCP 服务器时不再出现重名 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| WebFetch 可转换内容类型为大写写法的页面 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 所读文件在磁盘变更后，代码片段行号不再错位 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 
