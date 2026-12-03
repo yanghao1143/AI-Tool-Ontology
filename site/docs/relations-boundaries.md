@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6437** 个实例、**13254** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6438** 个实例、**13256** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4005,6 +4005,7 @@
 | entry_2_1_334_tag_slack_working_home_tab_model_raw_id | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程首条消息被删除后，Slack 仍显示 Working… 与停止按钮；Home 标签页的模型菜单曾以原始模型 ID 列出部分模型。条目记录 Slack 线程状态指示与模型菜单展示边界，不收录内部模型路由或未发布模型代号。 |
 | entry_2_1_334_tag_env_default_setting_inherited_source | Claude Tag：频道/工作区环境设置继承来源在另设时显示 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：当频道或 Slack 工作区页面另设了环境设置时，此前会误标为组织默认；修复后页面显示该设置的继承来源。条目记录 Tag 管理频道设置继承与展示边界，不建模后台配置解析或权限推断。 |
 | entry_2_1_334_tag_access_bundle_create_when_attached | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：频道 Configure 页在另一访问包已附到频道时，此前未给频道管理员提供创建频道自有访问包的入口；修复后管理员可在该情形下创建频道访问包。条目记录访问包频道绑定与管理入口边界，不记录私有包内容、成员权限或包内部结构。 |
+| entry_2_1_334_tag_slack_thread_early_start_failure_notice | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：Claude 从频道在 Slack 线程启动任务，若在最初阶段即失败，线程此前有时保持静默；修复后 Claude 发布一条失败通知。条目记录线程早期失败的通知可达性边界，不建模 Runner 排队、重试策略或会话恢复算法，不收录未发布模型代号或内部调度结构。 |
 
 ## HookEvent
 
@@ -19134,6 +19135,8 @@
 | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round647 |
 | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round647 |
 | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | 集成 | MCP_TOOL_TIMEOUT 环境变量 | 2.1.334 changelog; 10-minute cron round647 |
+| Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 20-minute cron round653 |
+| Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 20-minute cron round653 |
 
 ## 边界规则
 

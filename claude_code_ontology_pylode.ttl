@@ -26795,6 +26795,20 @@ cc:entry_2_1_334_tag_slack_channel_read_only_repo_list a cc:Channel ;
         cc:entry_2_1_302_claude_tag_admin_four_tabs_bundles_connectors_skills_channels ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_334_tag_slack_thread_early_start_failure_notice a cc:Channel ;
+    rdfs:label "Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice）" ;
+    rdfs:comment "2.1.334 changelog [Claude Tag] Fixed：Claude 从频道在 Slack 线程启动任务，若在最初阶段即失败，线程此前有时保持静默；修复后 Claude 发布一条失败通知。条目记录线程早期失败的通知可达性边界，不建模 Runner 排队、重试策略或会话恢复算法，不收录未发布模型代号或内部调度结构。" ;
+    cc:attribute_anchor "feat_slack_thread_status" ;
+    cc:attribute_changelog_version "2.1.334" ;
+    cc:attribute_concept "fixed-bullet" ;
+    cc:attribute_ingestion_phase "20-minute cron round653" ;
+    cc:attribute_origin "changelog-2.1.334" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "2.1.334 changelog; 20-minute cron round653" ;
+    cc:rel_integrates_with cc:chan_claude_slack,
+        cc:feat_slack_thread_status ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_334_tag_slack_untagged_reply_next_runner a cc:Channel ;
     rdfs:label "Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner" ;
     rdfs:comment "2.1.334 changelog [Claude Tag] Fixed：线程中未打标记（untagged）的回复在所属会话因自托管 Runner 失败重启时，此前有时无法送达 Claude；修复后这些回复送达下一 Runner。条目记录 Slack 频道线程消息投递与 Runner 切换边界，不建模 Runner 内部排队或会话恢复算法。" ;
@@ -51560,13 +51574,6 @@ cc:feat_signin_link_full a cc:Capability ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:feat_slack_thread_status a cc:Capability ;
-    rdfs:label "Slack 线程原生状态指示与停止按钮" ;
-    rdfs:comment "Claude Tag 在 Slack 线程展示 Working 指示、停止按钮与线程标题；指示持续到 Claude 完成，停止按钮中断任务" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:chan_claude_slack .
-
 cc:feat_sonnet_5_5_model a cc:ModelService ;
     rdfs:label "Claude Sonnet 5.5（claude-sonnet-5-5）默认模型条目" ;
     rdfs:comment "2.1.285 起成为 Anthropic API 默认 Sonnet 模型；1M 上下文；模型权重未公开，属专有模型服务" ;
@@ -58951,6 +58958,13 @@ cc:feat_runner_order_to_registered_metric a cc:CIIntegration ;
     cc:attribute_topic "runner-order-to-registered-metric" ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:feat_slack_thread_status a cc:Capability ;
+    rdfs:label "Slack 线程原生状态指示与停止按钮" ;
+    rdfs:comment "Claude Tag 在 Slack 线程展示 Working 指示、停止按钮与线程标题；指示持续到 Claude 完成，停止按钮中断任务" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:chan_claude_slack .
 
 cc:feat_stream_json_startup_deferred_mcp_arrive_later a cc:Capability ;
     rdfs:label "stream-json 首轮不再等待尚未连接的延迟加载 MCP；工具在后续回合到达" ;
@@ -68043,18 +68057,6 @@ cc:agent_sdk_typescript a cc:AgentSDK ;
         cc:mcp_typescript_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
-cc:chan_claude_slack a cc:Channel ;
-    rdfs:label "Claude in Slack：频道/线程 @Claude 触发云会话" ;
-    rdfs:comment "在团队频道或线程中 @Claude 提及，由云端会话派生任务；与本地 Channels 推送、Remote Control、普通 MCP Server 场景区分" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "",
-        "changelog 2.1.281 entry; anchored to existing chan_claude_slack" ;
-    cc:rel_integrates_with cc:chan_channels,
-        cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char,
-        cc:entry_2_1_281_slack_file_scan_outage_retry,
-        cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix ;
-    cc:source "https://code.claude.com/docs/en/overview" .
-
 cc:ci_code_review_service a cc:CIIntegration ;
     rdfs:label "Code Review 托管自动 PR 评审服务（无需维护工作流文件）" ;
     rdfs:comment "在 Anthropic 基础设施上运行的自动代码评审；多代理并行查找候选问题，验证步骤过滤误报，按严重度排序后在 PR 行内评论并给出 check run。评审只读仓库、不推送提交；面向 Team/Enterprise 的 GitHub 仓库，与 GitHub Action 工作流、会话内 /code-review 和 Ultrareview 相互区分。" ;
@@ -68076,6 +68078,18 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:chan_claude_slack a cc:Channel ;
+    rdfs:label "Claude in Slack：频道/线程 @Claude 触发云会话" ;
+    rdfs:comment "在团队频道或线程中 @Claude 提及，由云端会话派生任务；与本地 Channels 推送、Remote Control、普通 MCP Server 场景区分" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "",
+        "changelog 2.1.281 entry; anchored to existing chan_claude_slack" ;
+    cc:rel_integrates_with cc:chan_channels,
+        cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char,
+        cc:entry_2_1_281_slack_file_scan_outage_retry,
+        cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix ;
+    cc:source "https://code.claude.com/docs/en/overview" .
 
 cc:mem_claude_md a cc:Capability ;
     rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
@@ -68675,6 +68689,7 @@ cc:Channel a owl:Class ;
         cc:entry_2_1_334_tag_copy_settings_share_access_bundles,
         cc:entry_2_1_334_tag_env_default_setting_inherited_source,
         cc:entry_2_1_334_tag_slack_channel_read_only_repo_list,
+        cc:entry_2_1_334_tag_slack_thread_early_start_failure_notice,
         cc:entry_2_1_334_tag_slack_untagged_reply_next_runner,
         cc:entry_2_1_334_tag_slack_working_home_tab_model_raw_id,
         cc:entry_2_1_335_altssh_runner_source_rewrite,
