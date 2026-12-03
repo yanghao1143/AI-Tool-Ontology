@@ -6414,6 +6414,28 @@
 | fix_335_computer_use_terminal_behind_app_after_turn | 权限边界 | 回合结束后 macOS computer use 不再把终端留在所用应用之后 | official-public-changelog-entry | 2.1.335 Fixed：若启动时终端在前台，macOS computer use 在回合结束后此前把终端留在所用应用之后；本条目记录该计算机使用表面前后台焦点修正。 |
 | fix_335_exit_idle_terminal_other_terminal_resumed_turns | 会话 | /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 | official-public-changelog-entry | 2.1.335 Fixed：空闲终端中的 /exit 此前在会话恢复时隐藏另一终端产生的回合；本条目记录该终端会话退出与多终端回合归属修正。 |
 | fix_335_exit_new_session_empty_conversation_continue | 会话 | 新会话 /exit 不再留下空对话供 --continue 打开 | official-public-changelog-entry | 2.1.335 Fixed：新会话中的 /exit 此前留下一段空对话供 --continue 打开；本条目记录该会话退出后空转录清理修正。 |
+| fix_335_vscode_settings_json_empty_save_interrupted_rename | 能力项 | VS Code：保存被中断且文件夹拒绝重命名时，settings.json 不再被留空（macOS/Windows） | official-public-changelog-entry | 2.1.335 Fixed：在拒绝重命名的文件夹中保存被中断时，~/.claude/settings.json 此前会被留空；本条目记录该设置持久化缺陷在 VS Code 表面的修正。 |
+| fix_335_plugin_install_update_unreachable_name_npm_missing | 插件 | 插件安装/更新：名称含 network 或 npm 标注不存在的包、Git 断连时不再报笼统的来源不可达错误 | official-public-changelog-entry | 2.1.335 Fixed：插件安装与更新对名称含 “network”、npm 标注不存在的包，以及 Git 丢失连接的情形，此前报来源不可达的笼统错误；本条目记录该插件市场安装诊断修正。 |
+| fix_335_vscode_emoji_swap_proposed_change_broken_char | 交互形态 | VS Code：交换 emoji 的单条提议变更不再残留损坏字符 | official-public-changelog-entry | 2.1.335 Fixed：拒绝单条提议变更、且该变更在两个 emoji 间互换时，此前会留下损坏字符；本条目记录该 VS Code 编辑提议渲染修正。 |
+| fix_335_vscode_loading_reload_webview_windows | 交互形态 | VS Code（Windows）：移动面板或工作中 Reload Webviews 后聊天不再卡约 7 秒 Loading | official-public-changelog-entry | 2.1.335 Fixed：Windows 上移动面板或在 Claude 工作期间重载 Webviews 后，聊天此前只显示 “Loading…” 约 7 秒；本条目记录该 VS Code 面板重载缺陷修正。 |
+| fix_335_plugin_redraw_clicks_ignored_slowdown | 插件 | 高频重绘插件：按钮点击不再被忽略，长会话不再逐步变慢 | official-public-changelog-entry | 2.1.335 Fixed：频繁重绘的插件此前存在按钮点击被忽略、长会话随时间逐步变慢的问题；本条目记录该插件界面重绘性能修正。 |
+| fix_335_vscode_permission_yes_click_ignored_new_look | 权限边界 | VS Code 新外观：权限提示的 Yes 点击在部分情形下不再被忽略 | official-public-changelog-entry | 2.1.335 Fixed：新外观下权限提示的 Yes 按钮点击在部分情形下此前被忽略；本条目记录该权限提示交互在 VS Code 表面的修正，权限审批边界不变。 |
+| fix_335_vscode_typing_lost_close_transcript_background_output | 交互形态 | VS Code 新外观：关闭代理转录或后台命令输出后不再丢失输入；计划卡片 Esc 提示修正 | official-public-changelog-entry | 2.1.335 Fixed：关闭代理转录或后台命令输出后输入此前会丢失；Escape 发送评论时计划卡片提示 “Esc to cancel” 亦一并修正；本条目记录该 VS Code 输入焦点缺陷修正。 |
+| fix_335_vscode_panel_nested_quotes_lists_crash | 交互形态 | VS Code：深层嵌套引用或列表的回复不再导致面板崩溃 | official-public-changelog-entry | 2.1.335 Fixed：包含极深层嵌套引用或列表的回复此前会导致面板崩溃；本条目记录该 VS Code 消息渲染缺陷修正。 |
+| fix_335_vscode_chat_stops_following_new_output | 交互形态 | VS Code：命令结束后聊天不再停止跟随新输出 | official-public-changelog-entry | 2.1.335 Fixed：命令结束后聊天有时不再跟随新输出；本条目记录该 VS Code 输出跟随缺陷修正。 |
+| fix_335_vscode_cloud_tab_multi_repo_archived_live | 交互形态 | VS Code Cloud 标签页：多仓库会话不再缺失；归档会话不再显示为在线 | official-public-changelog-entry | 2.1.335 Fixed：打开文件夹不是首个仓库时，含多个仓库的会话此前缺失；归档会话此前显示为在线，现归入 Archived sessions；本条目记录该云端会话列表显示修正。 |
+| fix_335_context_indicator_full_after_compact_window_return | 交互形态 | 上下文用量指示：会话从 400K 自动压缩窗口回到 1M 后不再显示已满 | official-public-changelog-entry | 2.1.335 Fixed：会话从 400K 自动压缩窗口回到 1M 上下文后，上下文用量指示此前显示已满；本条目记录该用量指示显示修正。 |
+| fix_335_new_session_starts_previous_permission_mode | 权限边界 | 新会话不再沿用另一标签页/窗口或 Claude 未运行期间选定的早前权限模式 | official-public-changelog-entry | 2.1.335 Fixed：在另一标签页或窗口选定模式、或 Claude 未运行期间，新会话此前会以早前权限模式启动；本条目记录该权限模式会话归属修正，权限分类与审批边界不变。 |
+| fix_335_vscode_voice_dictation_last_words_dropped | 交互形态 | VS Code：语音听写停止或按发送前的最后字词不再丢失 | official-public-changelog-entry | 2.1.335 Fixed：语音听写在停止或按下 Send 前说出的最后字词此前会丢失；本条目记录该听写输入缺陷修正。 |
+| fix_335_background_dev_servers_keep_running_windows | 会话 | Windows：聊天关闭或窗口重载后后台开发服务器等任务不再继续运行 | official-public-changelog-entry | 2.1.335 Fixed：Windows 上聊天关闭或回合间窗口重载后，开发服务器等后台任务此前仍继续运行；本条目记录该后台会话任务生命周期修正。 |
+| fix_335_vscode_browser_tabs_listed_above_files_atmention | 交互形态 | VS Code：输入 @t/@te 时浏览器标签页不再排在文件上方 | official-public-changelog-entry | 2.1.335 Fixed：消息框输入 @t 或 @te 时，浏览器标签页此前列在文件上方；本条目记录该 @ 提及排序修正。 |
+| fix_335_broken_settings_warning_banner_open_file_link | 能力项 | 损坏设置文件警告不再被用量/错误横幅取代，并新增 Open file 链接 | official-public-changelog-entry | 2.1.335 Fixed：损坏设置文件的警告此前被用量与错误横幅取代；现新增指向该文件的 Open file 链接；本条目记录该设置诊断提示修正。 |
+| fix_335_memory_dialog_instructions_row_claude_md_link | 记忆文件 | /memory 对话指向 CLAUDE.md：Memory 对话框新增 Instructions 行；上下文用量不再指向已移除的 /agents | official-public-changelog-entry | 2.1.335 Fixed：/memory 此前不能直达 CLAUDE.md 文件；Memory 对话框新增 Instructions 行，Context usage 不再指向已移除的 /agents；本条目记录该记忆文件入口与指令文件视图修正。 |
+| fix_335_vscode_garbled_cjk_first_word_model_mode_pick | 交互形态 | VS Code 新外观：选择模型或模式后首个韩/日/中文字词不再乱码 | official-public-changelog-entry | 2.1.335 Fixed：新外观下选择模型或模式后，每个新标签页或重载后首个韩、日、中文字词此前乱码；点击消息框即可在该处输入；本条目记录该本地化首词渲染修正。 |
+| fix_335_vscode_effort_label_narrow_panel_wrap | 交互形态 | VS Code 新外观：窄面板下 Effort 标签不再在词内断行 | official-public-changelog-entry | 2.1.335 Fixed：窄面板中新外观的 Effort 标签此前在词内断行；本条目记录该标签排版修正。 |
+| fix_335_manage_plugins_mcp_server_name_marketplace_mismatch | 插件 | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | official-public-changelog-entry | 2.1.335 Fixed：插件自身名称与其市场所列名称不同时，Manage plugins 此前把运行中的 MCP 服务器显示为未加载；本条目记录该插件管理状态显示修正。 |
+| fix_335_account_usage_dialog_vanishes_on_permission_request | 交互形态 | 权限请求到达时 Account & usage 对话框不再消失 | official-public-changelog-entry | 2.1.335 Fixed：权限请求到达时 Account & usage 对话框此前消失；本条目记录该账户用量对话框交互修正。 |
+| fix_335_windows_long_bash_commands_git_bash_truncation | 能力项 | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | official-public-changelog-entry | 2.1.335 Fixed：Windows 上到达 Git Bash 的长 Bash 命令此前被截断；现完整到达，或在 Pro/Max 套餐下带提示被拒绝；本条目记录该 Windows 命令分发修正。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19539,6 +19561,28 @@
 | /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; exit idle terminal other-terminal turns |
 | class:Session | 归类为 | 新会话 /exit 不再留下空对话供 --continue 打开 |  |
 | 新会话 /exit 不再留下空对话供 --continue 打开 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; exit new session empty conversation --continue |
+| VS Code：保存被中断且文件夹拒绝重命名时，settings.json 不再被留空（macOS/Windows） | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端设置持久化缺陷修正，非新能力 |
+| 插件安装/更新：名称含 network 或 npm 标注不存在的包、Git 断连时不再报笼统的来源不可达错误 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 Fixed 插件市场安装诊断修正 |
+| VS Code：交换 emoji 的单条提议变更不再残留损坏字符 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端编辑提议渲染缺陷修正 |
+| VS Code（Windows）：移动面板或工作中 Reload Webviews 后聊天不再卡约 7 秒 Loading | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端面板重载缺陷修正 |
+| 高频重绘插件：按钮点击不再被忽略，长会话不再逐步变慢 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 Fixed 插件界面重绘性能修正 |
+| VS Code 新外观：权限提示的 Yes 点击在部分情形下不再被忽略 | 受边界约束 | Managed settings non-editable deployment source boundary | 2.1.335 Fixed 权限提示交互修正；审批边界仍受托管部署来源约束 |
+| VS Code 新外观：关闭代理转录或后台命令输出后不再丢失输入；计划卡片 Esc 提示修正 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端输入焦点缺陷修正 |
+| VS Code：深层嵌套引用或列表的回复不再导致面板崩溃 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端消息渲染缺陷修正 |
+| VS Code：命令结束后聊天不再停止跟随新输出 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 客户端输出跟随缺陷修正 |
+| VS Code Cloud 标签页：多仓库会话不再缺失；归档会话不再显示为在线 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 云端会话列表显示修正 |
+| 上下文用量指示：会话从 400K 自动压缩窗口回到 1M 后不再显示已满 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 上下文用量指示显示修正 |
+| 新会话不再沿用另一标签页/窗口或 Claude 未运行期间选定的早前权限模式 | 受边界约束 | Managed settings non-editable deployment source boundary | 2.1.335 Fixed 权限模式会话归属修正；边界仍受托管部署来源约束 |
+| VS Code：语音听写停止或按发送前的最后字词不再丢失 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 听写输入缺陷修正 |
+| Windows：聊天关闭或窗口重载后后台开发服务器等任务不再继续运行 | 经由协议连通 | Background session 后台会话 | 2.1.335 Fixed 后台任务生命周期修正 |
+| VS Code：输入 @t/@te 时浏览器标签页不再排在文件上方 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed @ 提及排序缺陷修正 |
+| 损坏设置文件警告不再被用量/错误横幅取代，并新增 Open file 链接 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 设置诊断提示修正 |
+| /memory 对话指向 CLAUDE.md：Memory 对话框新增 Instructions 行；上下文用量不再指向已移除的 /agents | 集成 | /memory 命令列出用户与项目记忆文件并支持打开新建和切换自动记忆 | 2.1.335 Fixed 记忆文件入口视图修正 |
+| VS Code 新外观：选择模型或模式后首个韩/日/中文字词不再乱码 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 本地化首词渲染缺陷修正 |
+| VS Code 新外观：窄面板下 Effort 标签不再在词内断行 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 标签排版缺陷修正 |
+| Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 Fixed 插件管理状态显示修正 |
+| 权限请求到达时 Account & usage 对话框不再消失 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 账户用量对话框交互修正 |
+| Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed Windows 命令分发修正 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
