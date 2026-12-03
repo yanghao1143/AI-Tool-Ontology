@@ -6452,6 +6452,7 @@
 | integration_adk_virustotal | 集成制品 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | official-public-docs-derived | The VirusTotal MCP server connects ADK agents to VirusTotal intelligence through VTAI; agents retrieve existing reports for file hashes, URLs, domains and IP addresses including detections, analysis dates and report links, without uploading the file. VirusTotal is part of Google Cloud. Python support per official ADK integration documentation. |
 | entry_2_1_334_fix_signin_page_unavailable_hang | 能力项 | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
 | entry_2_1_334_fix_ask_user_question_full_width_digits_option | 工具 | AskUserQuestion 全角数字选项选择修复 | official-public-changelog-entry | 2.1.334 changelog：带预览的选择题中，全角数字此前无法选中对应选项；修复后数字选项选择正常。属既有 AskUserQuestion 工具交互输入口径细化，不改变问题数量、选项范围或审批权限。 |
+| integration_adk_data_agents | 集成制品 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | official-public-docs-derived | DataAgentToolset connects ADK agents to AI-powered data agents behind the Conversational Analytics API, analyzing BigQuery, Looker and Looker Studio data in natural language. Default read-only tools: list_accessible_data_agents, get_data_agent_info, ask_data_agent; when enable_data_agent_modification=True it adds create_data_agent, update_data_agent, delete_data_agent waiting on the long-running operation. Python v1.23.0 per official ADK docs; credentials via DataAgentCredentialsConfig. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19657,6 +19658,10 @@
 | 登录页面无法展示时登录流程不再永久挂起 | 集成 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Tool | 归类为 | AskUserQuestion 全角数字选项选择修复 |  |
 | AskUserQuestion 全角数字选项选择修复 | 集成 | AskUserQuestion 多选澄清提问工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 集成制品 | 归类为 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | 捆绑 | ADK python 源码仓库 |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
