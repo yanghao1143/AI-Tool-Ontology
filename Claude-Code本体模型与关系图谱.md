@@ -6360,6 +6360,18 @@
 | fix_335_design_sync_compacted_teammate_edit_overwrite | 工具 | 压缩会话恢复后 /design-sync 与制品更新不再覆盖队友较新的编辑 | official-public-changelog-entry | 2.1.335 Fixed：压缩后的会话恢复时，/design-sync 与制品更新不再覆盖队友更新的编辑。属既有设计同步与制品协作在多代理会话中的并发编辑修正。 |
 | fix_335_resumed_monitor_expired_background_shell_warning | 工具 | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | official-public-changelog-entry | 2.1.335 Fixed：恢复后的会话（含 VS Code）不再为已到期或自行结束的 Monitor 显示“Background shell command didn't finish”。属既有 Monitor 后台监控工具在会话恢复时的状态判定修正。 |
 | fix_335_mcp_oauth_short_lived_token_refresh_half_lifetime | 协议规范 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | official-public-changelog-entry | 2.1.335 Fixed：持有五分钟 OAuth 访问令牌的 MCP 服务器此前在每次请求前刷新令牌；短期令牌现在使用到半个生命周期。属既有 MCP OAuth 令牌生命周期边界的修正细化。 |
+| integration_adk_mcp_toolbox_databases | 集成制品 | ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases | official-public-docs-derived | MCP Toolbox for Databases is an open-source MCP server that connects ADK agents, IDEs and applications directly to enterprise databases, exposing ready-to-use generic tools for schema exploration, data inspection and query generation, plus a run-time framework for structured, secure custom NL2SQL tools. ADK loads Toolbox tools from a configured Toolbox MCP server; supported data sources include PostgreSQL-compatible databases, AlloyDB Admin, Spanner (GoogleSQL and PostgreSQL dialects), Cloud SQL for PostgreSQL/MySQL/SQL Server, Cloud SQL Admin, Firestore, Bigtable and Knowledge Catalog. |
+| repo_mcp_toolbox | 仓库与分发制品 | googleapis/mcp-toolbox open-source MCP server for databases source repository | apache-2.0-verify-repository-license | googleapis/mcp-toolbox (formerly genai-toolbox) is the open-source MCP Toolbox for Databases repository. It provides a ready-to-use MCP server with generic database tools and a custom-tools framework for production agents covering structured queries, semantic search and NL2SQL. ADK integrates with the server over MCP rather than embedding its database drivers directly. |
+| integration_adk_apigee_api_hub | 集成制品 | ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools | official-public-docs-derived | The Apigee API Hub toolset (ApiHubToolset) lets ADK agents turn any documented API registered in Apigee API Hub into a callable tool. The toolset fetches API specs from the API Hub API using a gcloud access token and required Apigee permissions; it is the Python ADK integration documented under the official ADK integrations catalog. |
+| repo_openai_sites | 仓库与分发制品 | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | mit-verify-repository-license | openai/sites 是 OpenAI 官方 JavaScript/TypeScript 工具仓库，为托管于 OpenAI 的 ChatGPT Sites 项目提供脚手架 CLI 与 Vite 打包插件；工作区包含 @openai/create-sites（项目创建 CLI）与 @openai/sites-vite-plugin（打包站点部署元数据与 Drizzle 迁移）。仓库许可证为 MIT；本节点仅记录源码制品，不宣称与托管站点服务条款、计费或数据边界等价。 |
+| fix_335_managed_agents_onboard_bug_hunter_20_agent_cap | 技能 | /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | official-public-changelog-entry | 2.1.335 Fixed：managed-agents-onboard 的 Bug hunter 模板改为最多同时运行 20 个代理，对齐 Claude Console；属既有 /claude-api 技能模板并发细化。 |
+| fix_335_computer_use_mcp_macos_ask_first_dialog | 权限边界 | /mcp 开启 macOS computer use 先弹带警告的确认对话框；已开启者不再询问 | official-public-changelog-entry | 2.1.335 Changed：macOS 上经 /mcp 启用 computer use 前先弹出带警告的确认对话框；已处于开启状态的用户不再被询问。属既有 computer-use 同意流程边界细化。 |
+| fix_335_vscode_remote_control_active_message_startup | 交互形态 | VS Code：Remote Control 激活消息不再在每次会话启动连接时重复显示 | official-public-changelog-entry | 2.1.335 Changed：VS Code 启动时会话连接不再重复弹出 Remote Control is active 消息；属既有远程控制表面通知行为细化。 |
+| fix_335_vscode_permission_prompt_partial_cjk_word_key_wait | 权限边界 | VS Code：等待未完成的日/中文字词时，最长 20 秒后权限提示重新接收按键 | official-public-changelog-entry | 2.1.335 Changed：等待尚未完成的日语或中文单词输入期间，权限提示在最长 20 秒等待结束后重新接管按键；属既有权限提示输入时序边界细化。 |
+| fix_335_vscode_new_look_setting_to_checkbox | 能力项 | VS Code：claudeCode.newLook 设置由开关改为复选框 | official-public-changelog-entry | 2.1.335 Changed：newLook 配置项在 VS Code 设置界面改为复选框控件；属既有外观设置控件形态细化，不改变开关语义。 |
+| fix_335_windows_git_bash_paths_failed_command_notice | 能力项 | Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | official-public-changelog-entry | 2.1.335 Improved：Windows（Pro 与 Max）下改进代理获知的 Git Bash 路径、失败命令说明与工作文件夹跟踪；属既有 Windows shell 路径环境能力细化。 |
+| fix_335_vscode_session_list_drop_group_view_details | 能力项 | VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | official-public-changelog-entry | 2.1.335 Improved：会话列表支持把会话拖放到分组任意位置（不再仅限分组标题）；View details 在该处直接打开 Account & usage，而非在聊天中打开。 |
+| fix_335_vscode_new_look_sessions_view_layout | 能力项 | VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | official-public-changelog-entry | 2.1.335 Improved：新外观会话视图把会话放在前面、用量限制置于底部；/ 菜单、右键菜单、会话历史与 Account and usage 更易阅读。属既有外观布局细化。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19383,6 +19395,24 @@
 | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | 集成 | Monitor 后台监控工具 | 2.1.335 changelog; monitor expiry state on resume |
 | class:Protocol | 归类为 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 |  |
 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | 经由协议连通 | Model Context Protocol (MCP) | 2.1.335 changelog; MCP OAuth short-lived token refresh cadence |
+| 集成制品 | 归类为 | ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases |  |
+| 仓库与分发制品 | 归类为 | googleapis/mcp-toolbox open-source MCP server for databases source repository |  |
+| 集成制品 | 归类为 | ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools |  |
+| ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases | 经由协议连通 | Model Context Protocol (MCP) |  |
+| ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases | 捆绑 | googleapis/mcp-toolbox open-source MCP server for databases source repository |  |
+| ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools | 捆绑 | ADK python 源码仓库 |  |
+| class:RepositoryArtifact | 归类为 | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | TBox 标准类归属：站点构建工具仓库归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 MIT 许可证与托管站点服务条款、计费边界分开记录 |
+| /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 技能模板并发上限细化 |
+| /mcp 开启 macOS computer use 先弹带警告的确认对话框；已开启者不再询问 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | computer-use 首次启用同意对话框 |
+| VS Code：Remote Control 激活消息不再在每次会话启动连接时重复显示 | 暴露接入面 | Remote Control 跨设备会话遥控 | 远程控制会话启动通知表面 |
+| VS Code：等待未完成的日/中文字词时，最长 20 秒后权限提示重新接收按键 | 受边界约束 | Managed settings non-editable deployment source boundary | 权限提示 CJK 字词等待超时 |
+| VS Code：claudeCode.newLook 设置由开关改为复选框 | 暴露接入面 | VS Code / Cursor 扩展 | 外观设置控件形态 |
+| Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | Windows Git Bash 路径与失败命令说明 |
+| VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | 暴露接入面 | VS Code / Cursor 扩展 | 会话列表分组拖放与详情入口 |
+| VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | 暴露接入面 | VS Code / Cursor 扩展 | 新外观会话视图布局 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6317** 个实例、**13018** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6329** 个实例、**13036** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3031,6 +3031,10 @@
 | fix_335_bedrock_small_fast_model_region_spelling | Bedrock/Mantle 主模型为小快模型别名时使用主 AWS 区域，而非小快模型区域变量 | official-public-changelog-entry | 2.1.335 Changed：当主模型在 Bedrock（Mantle）与 Claude Platform on AWS 上以另一种拼写对应小快模型时，请求使用主 AWS 区域，不再读取 ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION。属既有 AWS 区域路由配置的修正细化。 |
 | fix_335_vscode_plan_mode_reopen_after_reload | VS Code：计划模式会话在重载、重启或从历史恢复后仍保持计划模式 | official-public-changelog-entry | 2.1.335 Changed：VS Code 中置于计划模式的会话，在重载、重启或从会话历史恢复后重新打开时仍处于计划模式。属既有计划模式与会话恢复状态在 VS Code 表面的细化。 |
 | fix_335_vscode_mode_menu_accept_edits_rename | VS Code 模式菜单：“Edit automatically”更名为“Accept edits”，新外观仅列模式 | official-public-changelog-entry | 2.1.335 Changed：VS Code 模式菜单中“Edit automatically”更名为“Accept edits”（与 Desktop、终端一致）；新外观仅列出模式，Effort 与 Ultracode 归入模型与 / 菜单。属既有编辑接受权限模式在 VS Code 表面的标签细化。 |
+| fix_335_vscode_new_look_setting_to_checkbox | VS Code：claudeCode.newLook 设置由开关改为复选框 | official-public-changelog-entry | 2.1.335 Changed：newLook 配置项在 VS Code 设置界面改为复选框控件；属既有外观设置控件形态细化，不改变开关语义。 |
+| fix_335_windows_git_bash_paths_failed_command_notice | Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | official-public-changelog-entry | 2.1.335 Improved：Windows（Pro 与 Max）下改进代理获知的 Git Bash 路径、失败命令说明与工作文件夹跟踪；属既有 Windows shell 路径环境能力细化。 |
+| fix_335_vscode_session_list_drop_group_view_details | VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | official-public-changelog-entry | 2.1.335 Improved：会话列表支持把会话拖放到分组任意位置（不再仅限分组标题）；View details 在该处直接打开 Account & usage，而非在聊天中打开。 |
+| fix_335_vscode_new_look_sessions_view_layout | VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | official-public-changelog-entry | 2.1.335 Improved：新外观会话视图把会话放在前面、用量限制置于底部；/ 菜单、右键菜单、会话历史与 Account and usage 更易阅读。属既有外观布局细化。 |
 
 ## 安全与许可边界
 
@@ -3886,6 +3890,8 @@
 | repo_restate_restate | restatedev/restate 官方持久化执行引擎源码仓库 | bsl-1.1-business-source-verify-repository-license | restatedev/restate 是 Restate 持久化执行引擎的官方开源仓库，提供可靠执行、恰好一次通信、持久 Promise 与定时器、一致状态、用户代码挂起与恢复，以及内置可观察性与内省；ADK 集成插件由 ADK 官方文档描述。 |
 | repo_temporal_temporal | temporalio/temporal 官方持久化执行引擎源码仓库 | mit-verify-repository-license | temporalio/temporal 是 Temporal 开源核心持久化执行引擎仓库，提供工作流与 Activity 编排、自动重试、定时器、信号/更新、一致状态、任务路由与可观察性；ADK 集成插件对接该持久化执行能力。 |
 | repo_qwen25_math_github | QwenLM/Qwen2.5-Math Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Math 官方 GitHub 仓库，承载数学模型系列推理代码、脚本与使用示例；仓库连接对应开放权重模型锚点，不代表百炼托管 API 服务。 |
+| repo_mcp_toolbox | googleapis/mcp-toolbox open-source MCP server for databases source repository | apache-2.0-verify-repository-license | googleapis/mcp-toolbox (formerly genai-toolbox) is the open-source MCP Toolbox for Databases repository. It provides a ready-to-use MCP server with generic database tools and a custom-tools framework for production agents covering structured queries, semantic search and NL2SQL. ADK integrates with the server over MCP rather than embedding its database drivers directly. |
+| repo_openai_sites | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | mit-verify-repository-license | openai/sites 是 OpenAI 官方 JavaScript/TypeScript 工具仓库，为托管于 OpenAI 的 ChatGPT Sites 项目提供脚手架 CLI 与 Vite 打包插件；工作区包含 @openai/create-sites（项目创建 CLI）与 @openai/sites-vite-plugin（打包站点部署元数据与 Drizzle 迁移）。仓库许可证为 MIT；本节点仅记录源码制品，不宣称与托管站点服务条款、计费或数据边界等价。 |
 
 ## Channel
 
@@ -5137,6 +5143,7 @@
 | skill_claude_api_harness_audit | /claude-api harness-audit：审计为旧模型编写的代理脚手架代码并给出修复 diff | official-public-changelog-entry | 2.1.335 changelog 新增 `/claude-api harness-audit`：查找为旧模型编写的代理脚手架（agent harness）代码——循环上限、子代理、上下文管理、注入提醒、会话启动代码——并以 diff 形式提出修复建议。它是既有 claude-api 技能（skill_claude_api）下的审计子命令，与 prompt-audit 提示词审计并列；本条目只记录公开描述的审计对象与输出形式，不收录内部规则或评分算法。 |
 | entry_2_1_335_prompt_audit_broad_rules_delegate_improvement | 改进 /claude-api prompt-audit | official-public-changelog-entry | 改进 /claude-api prompt-audit：标记宽泛的 ask-first 规则、始终委派指令与“把早先答复视为已完成”的行，并保留模型需要的提前停止指引。 |
 | entry_2_1_335_claude_api_skill_error_codes_stream_errors | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
+| fix_335_managed_agents_onboard_bug_hunter_20_agent_cap | /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | official-public-changelog-entry | 2.1.335 Fixed：managed-agents-onboard 的 Bug hunter 模板改为最多同时运行 20 个代理，对齐 Claude Console；属既有 /claude-api 技能模板并发细化。 |
 
 ## Surface
 
@@ -5381,6 +5388,7 @@
 | entry_2_1_335_linux_desktop_command | Linux：/desktop 与 claude --desktop 在 Linux 桌面打开桌面形态 | official-public-changelog-entry | 2.1.335 changelog：Linux 桌面新增 /desktop 斜杠命令与 claude --desktop 标志，用于在 Linux 桌面打开桌面形态。命令只控制桌面界面入口；Linux 桌面支持范围以官方文档为准，不等同于全平台桌面能力。 |
 | entry_2_1_335_vscode_windows_shortcuts_alt_y | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | official-public-changelog-entry | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 Windows 占用 Ctrl+Esc 与 Ctrl+Shift+Esc。 |
 | entry_2_1_335_vscode_working_indicator_star_to_three_dots | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | official-public-changelog-entry | VS Code 工作指示符与进行中待办标记由星号改为三个点。 |
+| fix_335_vscode_remote_control_active_message_startup | VS Code：Remote Control 激活消息不再在每次会话启动连接时重复显示 | official-public-changelog-entry | 2.1.335 Changed：VS Code 启动时会话连接不再重复弹出 Remote Control is active 消息；属既有远程控制表面通知行为细化。 |
 
 ## Tool
 
@@ -18804,6 +18812,24 @@
 | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | 集成 | Monitor 后台监控工具 | 2.1.335 changelog; monitor expiry state on resume |
 | class:Protocol | 归类为 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 |  |
 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | 经由协议连通 | Model Context Protocol (MCP) | 2.1.335 changelog; MCP OAuth short-lived token refresh cadence |
+| 集成制品 | 归类为 | ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases |  |
+| 仓库与分发制品 | 归类为 | googleapis/mcp-toolbox open-source MCP server for databases source repository |  |
+| 集成制品 | 归类为 | ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools |  |
+| ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases | 经由协议连通 | Model Context Protocol (MCP) |  |
+| ADK MCP Toolbox for Databases: open-source MCP server connecting agents to enterprise databases | 捆绑 | googleapis/mcp-toolbox open-source MCP server for databases source repository |  |
+| ADK Apigee API Hub toolset: turn documented OpenAPI APIs in API Hub into callable agent tools | 捆绑 | ADK python 源码仓库 |  |
+| class:RepositoryArtifact | 归类为 | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | TBox 标准类归属：站点构建工具仓库归入既有 RepositoryArtifact 类，未另立平行类 |
+| OpenAI | 提供 | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 MIT 许可证与托管站点服务条款、计费边界分开记录 |
+| /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 技能模板并发上限细化 |
+| /mcp 开启 macOS computer use 先弹带警告的确认对话框；已开启者不再询问 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | computer-use 首次启用同意对话框 |
+| VS Code：Remote Control 激活消息不再在每次会话启动连接时重复显示 | 暴露接入面 | Remote Control 跨设备会话遥控 | 远程控制会话启动通知表面 |
+| VS Code：等待未完成的日/中文字词时，最长 20 秒后权限提示重新接收按键 | 受边界约束 | Managed settings non-editable deployment source boundary | 权限提示 CJK 字词等待超时 |
+| VS Code：claudeCode.newLook 设置由开关改为复选框 | 暴露接入面 | VS Code / Cursor 扩展 | 外观设置控件形态 |
+| Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | Windows Git Bash 路径与失败命令说明 |
+| VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | 暴露接入面 | VS Code / Cursor 扩展 | 会话列表分组拖放与详情入口 |
+| VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | 暴露接入面 | VS Code / Cursor 扩展 | 新外观会话视图布局 |
 
 ## 边界规则
 
