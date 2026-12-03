@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6397** 个实例、**13150** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6401** 个实例、**13166** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -19007,6 +19007,22 @@
 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 2.1.335 changelog; macOS sandbox background job resource limit |
 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; Remote Control session MCP form/link state |
 | 组织仅启用插件时托管设置审批对话框不再弹出 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; managed plugin approval dialog |
+| TBox 类 | 归类为 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| Google AI / Gemini | 提供 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| Google AI / Gemini | 提供 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| ADK GKE Code Executor tool: sandboxed code execution on GKE cluster | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| Google AI / Gemini | 提供 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables | 捆绑 | ADK python 源码仓库 |  |
 
 ## 边界规则
 
