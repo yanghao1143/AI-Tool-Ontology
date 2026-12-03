@@ -6328,6 +6328,14 @@
 | entry_2_1_335_vscode_switch_model_unavailable | 能力项 | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 新外观下，当回复因模型不可用而失败时，回复下方提供 Switch model 按钮。按钮是模型切换入口；模型可用性与套餐以官方状态为准，不构成模型兼容承诺。 |
 | entry_2_1_335_vscode_open_sessions_active_group | 能力项 | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | official-public-changelog-entry | 2.1.335 changelog：VS Code 设置 claudeCode.openSessionsInActiveGroup 控制会话列表中的会话在当前活动编辑器组打开，而不是新建编辑器组。该设置仅影响编辑器分组布局，不改变会话内容或权限。 |
 | entry_2_1_335_vscode_reload_window_error_page | 能力项 | VS Code：“Something went wrong”页面新增 Reload window 按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 错误页面“Something went wrong”新增 Reload window 按钮用于重载窗口。按钮是故障页面恢复入口；重载行为不修复底层错误，具体原因仍需查看日志与官方排障文档。 |
+| entry_2_1_335_computer_use_approval_expiry_window | 权限边界 | Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期 | official-public-docs | 2.1.335：computer use 审批在无操作空闲 2 小时后结束（剪贴板与系统快捷键为 30 分钟）；无论是否空闲，审批后 24 小时一律到期。属既有 computer-use 审批会话边界的时间维度细化。 |
+| entry_2_1_335_bitbucket_cloud_source_normalization | 通信通道 | Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | official-public-docs | 2.1.335：Claude Code 将 ssh.bitbucket.org 视为 Bitbucket Cloud；会话来源记为 bitbucket.org，--teleport 匹配这些会话，OpenTelemetry 仓库属性上报 bitbucket.org。属既有会话来源通道与 teleport 迁移体系的主机归一化细化。 |
+| entry_2_1_335_runner_git_ssh_rewrite_bitbucket_org | 能力项 | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | official-public-docs | 2.1.335：--git-ssh-rewrite ssh.bitbucket.org 现同时覆盖 bitbucket.org 来源；runner 密钥需能访问这些仓库，须先于用户 CLI 更新升级 runner。属既有 runner Git SSH 重写配置的主机范围细化。 |
+| entry_2_1_335_bedrock_mantle_subagent_summary_token_reduction | 能力项 | Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | official-public-docs | 2.1.335：Amazon Bedrock（Mantle）与 Claude Platform on AWS 终端会话中，子代理进度摘要改为由短笔记撰写，使用更少 token。属既有子代理摘要机制在托管平台上的 token 优化细化。 |
+| entry_2_1_335_read_pdf_page_image_hook_timing | 钩子事件 | Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | official-public-docs | 2.1.335：Read 的 PDF 页面图像应在工具调用及其等待的 PostToolUse 钩子运行期间由钩子与脚本读取，之后不再读取。属既有 PostToolUse 钩子事件与 Read 工具之间的时序边界细化。 |
+| entry_2_1_335_status_telemetry_row_collection_scope | 能力项 | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | official-public-docs | 2.1.335：/status 的 Telemetry 行改为说明会话配置向组织采集器发送哪些内容；界面无法判断数据是否实际送达。属既有 /status 遥测状态展示的口径细化。 |
+| entry_2_1_335_headless_first_start_plugin_deferred_load | 插件 | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | official-public-docs | 2.1.335：headless 首次启动（含 Agent SDK）期间拉取的插件可能在之后的启动或 SDK 重载时才加载。属既有插件加载生命周期在无头/SDK 启动路径上的时序细化。 |
+| entry_2_1_335_host_app_disconnected_tools_unavailable | 会话 | 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | official-public-docs | 2.1.335：当宿主应用断开连接时，Claude 被告知该应用的工具无法运行，于是继续推进而不是逐个重试每个工具。属既有会话在客户端断连状态下的工具可用性处理细化。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19295,6 +19303,14 @@
 | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 模型不可用失败切换入口 |
 | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 会话编辑器分组设置 |
 | VS Code：“Something went wrong”页面新增 Reload window 按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 故障页重载窗口入口 |
+| Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期 | 受边界约束 | computer-use 按会话审批应用边界 | 2.1.335 changelog; maps to existing parent anchor |
+| Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | 经由协议连通 | --teleport 会话迁移通道 | 2.1.335 changelog; maps to existing parent anchor |
+| 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 依赖 | runner Git SSH 重写配置 | 2.1.335 changelog; maps to existing parent anchor |
+| Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | 2.1.335 changelog; maps to existing parent anchor |
+| Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | 依赖 | PostToolUse 工具后钩子事件 | 2.1.335 changelog; maps to existing parent anchor |
+| /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | 依赖 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 2.1.335 changelog; maps to existing parent anchor |
+| 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
+| 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

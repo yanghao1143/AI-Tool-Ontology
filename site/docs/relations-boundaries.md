@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6285** 个实例、**12962** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6293** 个实例、**12970** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3019,6 +3019,9 @@
 | entry_2_1_335_vscode_switch_model_unavailable | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 新外观下，当回复因模型不可用而失败时，回复下方提供 Switch model 按钮。按钮是模型切换入口；模型可用性与套餐以官方状态为准，不构成模型兼容承诺。 |
 | entry_2_1_335_vscode_open_sessions_active_group | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | official-public-changelog-entry | 2.1.335 changelog：VS Code 设置 claudeCode.openSessionsInActiveGroup 控制会话列表中的会话在当前活动编辑器组打开，而不是新建编辑器组。该设置仅影响编辑器分组布局，不改变会话内容或权限。 |
 | entry_2_1_335_vscode_reload_window_error_page | VS Code：“Something went wrong”页面新增 Reload window 按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 错误页面“Something went wrong”新增 Reload window 按钮用于重载窗口。按钮是故障页面恢复入口；重载行为不修复底层错误，具体原因仍需查看日志与官方排障文档。 |
+| entry_2_1_335_runner_git_ssh_rewrite_bitbucket_org | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | official-public-docs | 2.1.335：--git-ssh-rewrite ssh.bitbucket.org 现同时覆盖 bitbucket.org 来源；runner 密钥需能访问这些仓库，须先于用户 CLI 更新升级 runner。属既有 runner Git SSH 重写配置的主机范围细化。 |
+| entry_2_1_335_bedrock_mantle_subagent_summary_token_reduction | Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | official-public-docs | 2.1.335：Amazon Bedrock（Mantle）与 Claude Platform on AWS 终端会话中，子代理进度摘要改为由短笔记撰写，使用更少 token。属既有子代理摘要机制在托管平台上的 token 优化细化。 |
+| entry_2_1_335_status_telemetry_row_collection_scope | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | official-public-docs | 2.1.335：/status 的 Telemetry 行改为说明会话配置向组织采集器发送哪些内容；界面无法判断数据是否实际送达。属既有 /status 遥测状态展示的口径细化。 |
 
 ## 安全与许可边界
 
@@ -3952,6 +3955,7 @@
 | entry_2_1_334_fix_remote_control_default_branch_compare_main | Remote Control：默认分支非 main 的会话不再误与 main 比较 | official-public-changelog-entry | 2.1.334 changelog [Remote Control]：默认分支非 main 的会话此前与 main 比较，可能列出会话未做的变更并提供错误的创建 PR；修复后按正确基准分支比较。记录分支比较基准边界，不收录远端 Git 内部流程。 |
 | env_http_proxy | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | configuration-documentation | HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。 |
 | env_no_proxy | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
+| entry_2_1_335_bitbucket_cloud_source_normalization | Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | official-public-docs | 2.1.335：Claude Code 将 ssh.bitbucket.org 视为 Bitbucket Cloud；会话来源记为 bitbucket.org，--teleport 匹配这些会话，OpenTelemetry 仓库属性上报 bitbucket.org。属既有会话来源通道与 teleport 迁移体系的主机归一化细化。 |
 
 ## HookEvent
 
@@ -4200,6 +4204,7 @@
 | entry_2_1_335_mod_session_start_on_registration | mods 可在 session.start 钩子内调用 on()，基于 fetch 或 MCP 调用注册钩子 | official-public-changelog-entry | 2.1.335 changelog：mods 支持在其 session.start 钩子内调用 on()，使钩子可依据一次 fetch 或 MCP 调用结果注册。该能力是 mod 事件注册时序扩展；注册结果仍受既有钩子权限与目录边界约束。 |
 | entry_2_1_335_session_stop_source_via | session.stop mod 事件新增 source 与 via，说明 Stop 由谁发出、如何到达 | official-public-changelog-entry | 2.1.335 changelog：session.stop mod 事件补充 source 与 via 字段，标识是谁发送了 Stop 以及通过何种方式到达。字段描述事件来源与通道；不包含内部进程标识常量或未公开算法。 |
 | entry_2_1_335_interrupt_hook_event | Interrupt 钩子事件：回合被中断时触发，并说明是人、其他会话还是系统停止 | official-public-changelog-entry | 2.1.335 changelog：新增 Interrupt 钩子事件，在一个回合被中断时触发，并标明停止方为人、其他会话或系统。事件类型归入钩子事件体系；中断来源分类为公开事件语义，不记录内部调度实现。 |
+| entry_2_1_335_read_pdf_page_image_hook_timing | Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | official-public-docs | 2.1.335：Read 的 PDF 页面图像应在工具调用及其等待的 PostToolUse 钩子运行期间由钩子与脚本读取，之后不再读取。属既有 PostToolUse 钩子事件与 Read 工具之间的时序边界细化。 |
 
 ## MemoryFile
 
@@ -4534,6 +4539,7 @@
 | doc_mod_active_session_listing_default_on | Mods are on by default; `/plugin` dim active-mod count and names line such as `1 mod active · first-mod`; built-in mods are omitted from that line | official-public-docs-derived | Official plugins/mods overview: mods are on by default (terminal requires Claude Code v2.1.287 or later; Desktop works from v2.1.286). To see which mods a terminal session loaded, run `/plugin`; a dim line under the tabs gives the count and names, such as `1 mod active · first-mod`. The active-mods line omits built-in mods; built-in mods appear under Built-in on the Installed tab and cannot be updated or uninstalled. Turning a mod off can disable/uninstall its plugin, use `--safe-mode` for one session, or set `disableAllHooks: true` for every session; organization-managed mods keep running under managed settings. |
 | doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars | Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory | official-public-docs-derived | Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `"sensitive": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update. |
 | entry_2_1_335_plugin_required_by_organization | claude plugin list --json 新增 requiredByOrganization，标注组织强制要求的插件 | official-public-changelog-entry | 2.1.335 changelog：claude plugin list --json 输出新增 requiredByOrganization 字段，标识组织层面要求安装的插件。字段是组织插件策略元数据；强制要求关系以组织管理策略为准，不代表插件源码开放或经过许可认证。 |
+| entry_2_1_335_headless_first_start_plugin_deferred_load | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | official-public-docs | 2.1.335：headless 首次启动（含 Agent SDK）期间拉取的插件可能在之后的启动或 SDK 重载时才加载。属既有插件加载生命周期在无头/SDK 启动路径上的时序细化。 |
 
 ## Session
 
@@ -4974,6 +4980,7 @@
 | entry_2_1_334_fix_web_create_pr_offered_after_merge_commits | PR 合并后推送的提交：部分云会话此前不再提供 Create PR，现已恢复 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web]：部分云会话在其 PR 合并后的提交推送后不再提供 Create PR；修复后恢复该选项。记录 PR 创建时机边界，不收录 Git 状态或远端评审内部实现。 |
 | entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact | 云会话 /compact 后不再丢失最后状态与一行摘要 | official-public-changelog-entry | 2.1.334 changelog：云会话在 /compact 之后此前会丢失最后状态与一行会话摘要；修复后压缩保留会话状态与摘要。记录会话压缩状态保留边界，不收录摘要生成内部模型或存储布局。 |
 | doc_desktop_saved_environment_selector | Saved environment: selector entry recording where Claude runs; local/SSH entry also holds the working folders | official-public-docs-derived | Desktop environment selector entry saved for later sessions: records where Claude runs (Local, SSH, Cloud). Local and SSH saved environments also retain the folders Claude works in; per the current layout they appear alongside other saved local/SSH environments. Cloud tab uses Add environment; Local/SSH tabs fill the connection and remote folder form. Public documentation covers the entry and its scope; internal VM/container and orchestration implementation are not recorded. |
+| entry_2_1_335_host_app_disconnected_tools_unavailable | 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | official-public-docs | 2.1.335：当宿主应用断开连接时，Claude 被告知该应用的工具无法运行，于是继续推进而不是逐个重试每个工具。属既有会话在客户端断连状态下的工具可用性处理细化。 |
 
 ## Skill
 
@@ -18719,6 +18726,14 @@
 | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 模型不可用失败切换入口 |
 | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 会话编辑器分组设置 |
 | VS Code：“Something went wrong”页面新增 Reload window 按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 故障页重载窗口入口 |
+| Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | 2.1.335 changelog; maps to existing parent anchor |
+| Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | 经由协议连通 | --teleport 会话迁移（云端/移动端拉回终端） | 2.1.335 changelog; maps to existing parent anchor |
+| 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 依赖 | --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | 2.1.335 changelog; maps to existing parent anchor |
+| Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | 2.1.335 changelog; maps to existing parent anchor |
+| Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | 依赖 | PostToolUse / PostToolUseFailure / PostToolBatch | 2.1.335 changelog; maps to existing parent anchor |
+| /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | 依赖 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 2.1.335 changelog; maps to existing parent anchor |
+| 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
+| 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
 
 ## 边界规则
 
