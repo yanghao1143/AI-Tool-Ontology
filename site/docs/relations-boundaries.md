@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6264** 个实例、**12934** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6265** 个实例、**12936** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5734,6 +5734,7 @@
 | entry_2_1_334_fix_linked_tasks_deleted_revival | 批量删除关联任务后已删除任务不再复活 | official-public-changelog-entry | 2.1.334 changelog：多个关联任务被同时删除时，已删除任务此前会重新出现；修复后任务列表删除状态保持一致。记录任务列表一致性边界，不收录内部任务存储布局。 |
 | entry_2_1_334_fix_grep_description_unknown_include_param | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
 | tool_adk_computer_use | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium | official-public-docs-derived | Computer Use Toolset lets an ADK agent operate a computer user interface such as browsers to complete tasks; it uses a specific Gemini model together with the Playwright testing tool to control a Chromium browser, interacting with web pages through screenshots, clicks, typing and navigation. Preview release; Playwright and Chromium dependencies must be installed. |
+| tool_adk_files_retrieval | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | official-public-docs-derived | The FilesRetrieval tool (module google.adk.tools.retrieval.files_retrieval, ADK Python only) indexes a local directory of text, Markdown and source files with a LlamaIndex VectorStoreIndex using a Gemini embedding model, then answers a single query string by retrieving relevant excerpts to ground the agent's response in project-specific context. The directory must exist at construction time and content is re-indexed when the agent module is imported; the tool ships under the google-adk[extensions] extra. It is distinct from the hosted Gemini API File Search grounding tool, which indexes files loaded into a hosted document store. |
 
 ## 关系清单
 
@@ -18673,6 +18674,8 @@
 | TBox 类 | 归类为 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
 
 ## 边界规则
 

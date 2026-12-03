@@ -6307,6 +6307,7 @@
 | integration_adk_eventarc | 集成制品 | ADK Eventarc toolset: asynchronous structured CloudEvent publishing to Eventarc Message Buses with schema validation | official-public-docs-derived | The EventarcToolset lets agents interact with Google Cloud Eventarc to asynchronously publish structured CloudEvents to Eventarc Message Buses. It provides built-in connection pooling and caching across invocations and supports both general-purpose event publishing and domain-specific, schema-enforced event tools. |
 | integration_adk_knowledge_engine | 集成制品 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | official-public-docs-derived | The vertex_ai_rag_retrieval tool allows the agent to perform private data retrieval using Knowledge Engine. A RAG corpus must be prepared beforehand; the tool has a single-tool-per-agent limitation within an agent instance. |
 | integration_adk_parameter_manager | 集成制品 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | official-public-docs-derived | The Google Cloud Parameter Manager integration provides a standard interface for ADK agents to connect with the Parameter Manager service and retrieve rendered parameter values at runtime. It can serve as the single source of truth for agent instructions and tool configurations, supporting dynamic instruction updates published instantly to agents. |
+| tool_adk_files_retrieval | 工具 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | official-public-docs-derived | The FilesRetrieval tool (module google.adk.tools.retrieval.files_retrieval, ADK Python only) indexes a local directory of text, Markdown and source files with a LlamaIndex VectorStoreIndex using a Gemini embedding model, then answers a single query string by retrieving relevant excerpts to ground the agent's response in project-specific context. The directory must exist at construction time and content is re-indexed when the agent module is imported; the tool ships under the google-adk[extensions] extra. It is distinct from the hosted Gemini API File Search grounding tool, which indexes files loaded into a hosted document store. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19246,6 +19247,8 @@
 | TBox 类 | 归类为 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth |  |
 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
