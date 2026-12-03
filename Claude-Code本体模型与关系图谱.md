@@ -6440,6 +6440,10 @@
 | fix_335_macos_sandbox_nice5_zsh_background_job_permission | 安全与许可边界 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
 | fix_335_remote_control_waiting_input_mcp_form_link_after_stop | 会话 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | official-public-changelog-entry | 2.1.335 Fixed：Remote Control 会话在 Stop 留下未关闭的 MCP 表单、或已接受 MCP 链接后，不再显示等待输入状态。属既有 Remote Control 会话状态与 MCP 交互的修正细化。 |
 | fix_335_managed_settings_approval_dialog_plugin_only_enable | 插件 | 组织仅启用插件时托管设置审批对话框不再弹出 | official-public-changelog-entry | 2.1.335 Changed：当组织仅启用一个插件时，托管设置审批对话框停止显示。属既有插件托管开关与审批提示行为的修正细化。 |
+| integration_adk_application_integration | 集成制品 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse | official-public-docs-derived | The Application Integration toolset links ADK agents to on-premise and SaaS enterprise applications through Integration Connectors; existing Application Integration process automations can be turned into agentic workflows, and federated search lets agents query multiple enterprise applications and data sources at once. Python support per official ADK integration documentation. |
+| integration_adk_agent_runtime_code_exec | 集成制品 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution | official-public-docs-derived | The Agent Runtime Code Execution tool runs AI-generated code in a secure, scalable sandboxed environment; it belongs to the Agent Runtime suite but does not require deploying the agent to Agent Runtime, and a Google Cloud Agent Runtime sandbox environment must be created before use with an ADK agent. Distinct from the built-in local ADK Code Execution tool. |
+| integration_adk_gke_code_executor | 集成制品 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster | official-public-docs-derived | The GKE Code Executor runs AI-generated code in a secure, scalable GKE environment. The recommended Sandbox mode uses the k8s-agent-sandbox client library to create and communicate with the Agent Sandbox in the GKE cluster; pre-warmed sandboxes shorten startup time versus Job mode. |
+| integration_adk_a2ui | 集成制品 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables | official-public-docs-derived | A2UI (Agent-to-UI) lets the agent generate real structured UI such as cards, forms, charts and tables. Payloads are transport-agnostic and work over A2A, MCP, REST or WebSockets; the agent describes what to show and the client decides how to render it. The ADK Python integration loads component catalogs via the A2uiSchemaManager and generates system prompts that teach the LLM to produce valid A2UI JSON. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19595,6 +19599,22 @@
 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 2.1.335 changelog; macOS sandbox background job resource limit |
 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; Remote Control session MCP form/link state |
 | 组织仅启用插件时托管设置审批对话框不再弹出 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; managed plugin approval dialog |
+| TBox 类 | 归类为 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse |  |
+| ADK Google Cloud Application Integration tool: enterprise app connectors and agentic workflow reuse | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| Google AI / Gemini | 提供 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution |  |
+| ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| Google AI / Gemini | 提供 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster |  |
+| ADK GKE Code Executor tool: sandboxed code execution on GKE cluster | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| Google AI / Gemini | 提供 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
+| ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables | 捆绑 | ADK python 源码仓库 |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
