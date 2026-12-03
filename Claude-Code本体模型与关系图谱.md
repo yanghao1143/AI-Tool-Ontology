@@ -6500,6 +6500,10 @@
 | entry_2_1_336_setting_allowed_admin_console_org_uuids | 权限边界 | 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | official-public-changelog-entry | 2.1.336 changelog：`allowedAdminConsoleOrgUUIDs` 在登录后应用 Anthropic Enterprise Admin Console 所管组织的设置；与 `forceLoginOrgUUID` 不同，它仍允许 API 密钥与令牌；边界：记录托管组织登录边界与设置适用条件，不收录组织内部目录、令牌校验实现或未公开管理接口。 |
 | entry_2_1_336_env_bash_default_background_timeout_ms | 能力项 | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | configuration-documentation | 2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。 |
 | entry_2_1_336_plugin_validate_bin_folder_strict | 能力项 | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | official-public-changelog-entry | 2.1.336 changelog：`claude plugin validate` 对插件 `bin/` 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；`--strict` 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。 |
+| entry_2_1_336_artifact_list_last_opened_time | 能力项 | Artifact 工具列表记录各制品最近一次打开时间，便于 Claude 查找近期打开的制品 | official-public-changelog-entry | 2.1.336 changelog：Artifact 工具列表新增每条制品最近一次打开时间，供 Claude 定位近期打开的制品；边界：只记录列表展示的公开时间字段，不建模制品数据库存储结构、索引算法或跨会话同步实现。 |
+| entry_2_1_336_dataviz_simulated_value_label_on_chart | 技能 | dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | official-public-changelog-entry | 2.1.336 changelog：bundled dataviz 技能更新，把由虚构数值绘制的图表在图面上标注为 simulated，并保持柱条末端标签只显示一个数字；边界：记录技能公开展示约定，不推断绘图内部渲染实现。 |
+| entry_2_1_336_bedrock_govcloud_fips_endpoint_fallback | 能力项 | 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | official-public-changelog-entry | 2.1.336 changelog：Anthropic Enterprise Admin Console 托管组织中，未配置 base URL 的 AWS GovCloud Bedrock 连接改用 FIPS 端点；边界：记录端点选择公开规则，不收录内部网络拓扑、证书链或加密实现。 |
+| entry_2_1_336_remote_control_answer_inprocess_teammate_permission_prompt | 能力项 | Remote Control 可代为回答进程内代理队友的权限提示 | official-public-changelog-entry | 2.1.336 changelog：Remote Control 支持回答来自进程内（in-process）代理队友的权限提示；边界：记录遥控通道与队友审批交互概念，不建模提示内部状态机、审批令牌或远程连接协议细节。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19786,6 +19790,10 @@
 | 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | 受边界约束 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | 组织登录固定 UUID 权限边界锚点；2.1.336 托管设置 |
 | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | 无人值守会话后台命令时限环境变量锚点 |
 | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | plugin validate 校验检查锚点；2.1.336 bin/ 规则 |
+| Artifact 工具列表记录各制品最近一次打开时间，便于 Claude 查找近期打开的制品 | 集成 | Artifact 制品发布工具 | 2.1.336 changelog; artifact_list_recent_open_timestamp |
+| dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | 集成 | /dataviz bundled chart and dashboard design skill | 2.1.336 changelog; dataviz_simulated_values_chart_label |
+| 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | 集成 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 2.1.336 changelog; govcloud_bedrock_fips_endpoint |
+| Remote Control 可代为回答进程内代理队友的权限提示 | 集成 | Remote Control 跨设备会话遥控 | 2.1.336 changelog; rc_teammate_permission_prompt_answer |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6457** 个实例、**13281** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6461** 个实例、**13285** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3065,6 +3065,9 @@
 | entry_2_1_336_env_watchdog_subagent_model_limit_wait | CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限 | configuration-documentation | 2.1.336 changelog：该环境变量让无人值守重试模式在部分用量/模型限额下结束子代理等待，而不是一直睡眠到限额重置；边界：只约束子代理限额等待时长，不改变重试次数、限额判定条件或主会话看门狗规则。 |
 | entry_2_1_336_env_bash_default_background_timeout_ms | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | configuration-documentation | 2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。 |
 | entry_2_1_336_plugin_validate_bin_folder_strict | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | official-public-changelog-entry | 2.1.336 changelog：`claude plugin validate` 对插件 `bin/` 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；`--strict` 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。 |
+| entry_2_1_336_artifact_list_last_opened_time | Artifact 工具列表记录各制品最近一次打开时间，便于 Claude 查找近期打开的制品 | official-public-changelog-entry | 2.1.336 changelog：Artifact 工具列表新增每条制品最近一次打开时间，供 Claude 定位近期打开的制品；边界：只记录列表展示的公开时间字段，不建模制品数据库存储结构、索引算法或跨会话同步实现。 |
+| entry_2_1_336_bedrock_govcloud_fips_endpoint_fallback | 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | official-public-changelog-entry | 2.1.336 changelog：Anthropic Enterprise Admin Console 托管组织中，未配置 base URL 的 AWS GovCloud Bedrock 连接改用 FIPS 端点；边界：记录端点选择公开规则，不收录内部网络拓扑、证书链或加密实现。 |
+| entry_2_1_336_remote_control_answer_inprocess_teammate_permission_prompt | Remote Control 可代为回答进程内代理队友的权限提示 | official-public-changelog-entry | 2.1.336 changelog：Remote Control 支持回答来自进程内（in-process）代理队友的权限提示；边界：记录遥控通道与队友审批交互概念，不建模提示内部状态机、审批令牌或远程连接协议细节。 |
 
 ## 安全与许可边界
 
@@ -5208,6 +5211,7 @@
 | entry_2_1_335_claude_api_skill_error_codes_stream_errors | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
 | fix_335_managed_agents_onboard_bug_hunter_20_agent_cap | /claude-api managed-agents-onboard Bug hunter 模板并发代理上限 20，对齐 Claude Console | official-public-changelog-entry | 2.1.335 Fixed：managed-agents-onboard 的 Bug hunter 模板改为最多同时运行 20 个代理，对齐 Claude Console；属既有 /claude-api 技能模板并发细化。 |
 | entry_2_1_334_fix_resume_skill_list_over_4096_cache | 会话技能数超过 4,096 时恢复会话不再重复下发技能列表、丢失提示缓存 | official-public-changelog-entry | 2.1.334 changelog：修复会话中技能数量超过 4,096 个时，每次恢复会话都会重复发送技能列表并导致提示缓存丢失；记录技能清单下发与缓存边界，不推断内部缓存实现。 |
+| entry_2_1_336_dataviz_simulated_value_label_on_chart | dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | official-public-changelog-entry | 2.1.336 changelog：bundled dataviz 技能更新，把由虚构数值绘制的图表在图面上标注为 simulated，并保持柱条末端标签只显示一个数字；边界：记录技能公开展示约定，不推断绘图内部渲染实现。 |
 
 ## Surface
 
@@ -19179,6 +19183,10 @@
 | 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | 受边界约束 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | 组织登录固定 UUID 权限边界锚点；2.1.336 托管设置 |
 | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | 无人值守会话后台命令时限环境变量锚点 |
 | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | plugin validate 校验检查锚点；2.1.336 bin/ 规则 |
+| Artifact 工具列表记录各制品最近一次打开时间，便于 Claude 查找近期打开的制品 | 集成 | Artifact 制品发布工具 | 2.1.336 changelog; artifact_list_recent_open_timestamp |
+| dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | 集成 | /dataviz bundled chart and dashboard design skill | 2.1.336 changelog; dataviz_simulated_values_chart_label |
+| 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | 集成 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 2.1.336 changelog; govcloud_bedrock_fips_endpoint |
+| Remote Control 可代为回答进程内代理队友的权限提示 | 集成 | Remote Control 跨设备会话遥控 | 2.1.336 changelog; rc_teammate_permission_prompt_answer |
 
 ## 边界规则
 
