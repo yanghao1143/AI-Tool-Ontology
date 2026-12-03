@@ -6490,6 +6490,10 @@
 | entry_2_1_334_improved_command_rows_traceback_powershell_inline_script | 交互形态 | VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令行中，git status 的变更文件、Python traceback 的出错行、PowerShell 列表里的文件名以及内联脚本之后的命令保持在视野内。记录 VS Code 命令行界面滚动可见性边界；不建模终端渲染内部状态或输出截断算法。 |
 | entry_2_1_334_improved_command_answers_review_row_file_link_skill_doctor | 交互形态 | VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令应答中，/code-review 发现项各占一行并附文件链接，纯确认读取为备注，/skill-doctor 各列保持对齐。记录 VS Code 评审结果行与命令应答排版边界；不建模评审结果分级或技能成本计算。 |
 | entry_2_1_334_fix_vscode_permission_yes_click_mouse_moved | 交互形态 | VS Code：权限请求 Yes 按钮在鼠标移动前忽略点击（new look 修复） | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：新外观（new look）权限请求的 Yes 按钮此前在鼠标尚未移动时忽略点击；修复后点击可正常命中。记录 VS Code 权限提示界面的交互修复与 surface 挂载；不建模审批判定算法、快捷键映射或内部事件流。 |
+| entry_2_1_334_web_admin_runner_model_minimum_version_warning | 能力项 | 自托管环境管理员详情：runner 版本低于模型要求时提示模型与最低 Claude Code 版本 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web] Added：自托管环境管理员详情中，当部分 runner 对某模型版本过旧时给出警告，注明模型名称与所需最低 Claude Code 版本；边界：只记录公开管理员提示概念，不建模 runner 内部版本校验算法。 |
+| entry_2_1_334_vscode_new_look_failure_reason_plain_message | 交互形态 | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：失败斜杠命令、编辑、读取与 MCP 调用、被阻断的工具调用及崩溃，新外观现在直白说明出错原因；从未运行的步骤也标注未执行。边界：仅记录表面失败反馈，不建模错误上报内部结构。 |
+| entry_2_1_334_vscode_working_line_elapsed_time_phase_label | 交互形态 | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观工作行展示已耗时间，并标明 Claude 正在思考、Claude Code 正在启动、Stop 钩子运行缓慢，或服务器过载/静默；边界：仅记录工作行表面状态反馈，不建模 spinner 内部计时实现。 |
+| entry_2_1_334_vscode_command_permission_card_reason_check | 权限边界 | VS Code 新外观：命令权限卡片说明为何无法校验或需要谨慎处理 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观下命令类权限卡片，多数会说明命令为何无法被校验或为何需要谨慎；边界：记录权限卡片表面提示与权限边界，不收录审批内部规则实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19766,6 +19770,10 @@
 | VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 | VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 | VS Code：权限请求 Yes 按钮在鼠标移动前忽略点击（new look 修复） | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 权限请求 Yes 按钮点击修复 |
+| 自托管环境管理员详情：runner 版本低于模型要求时提示模型与最低 Claude Code 版本 | 集成 | claude self-hosted-runner 自托管环境注册进程 | 自托管 runner 管理员详情版本警告锚点；2.1.334 changelog |
+| VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 失败反馈改进 |
+| VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 工作行改进 |
+| VS Code 新外观：命令权限卡片说明为何无法校验或需要谨慎处理 | 受边界约束 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 命令权限卡片受既有权限边界锚点约束；2.1.334 changelog |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
