@@ -6562,6 +6562,17 @@
 | entry_2_1_336_fix_skill_disable_model_invocation_refused_terminal | 技能 | Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | official-public-changelog-entry | 2.1.336 changelog fix: skills marked disable-model-invocation: true are no longer refused in the terminal when requested from a message sent while Claude is working. Boundary: skill model-invocation flag terminal behavior. |
 | entry_2_1_336_fix_plugin_hooks_dropped_after_reload_plugins | 插件 | Fixed a plugin hooks sometimes being dropped after /reload-plugins | official-public-changelog-entry | 2.1.336 changelog fix: plugin hooks are no longer occasionally dropped after the /reload-plugins command. Boundary: plugin hook registration across reload. |
 | entry_2_1_336_fix_approve_npm_install_sandbox_no_network | 权限边界 | Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access | official-public-changelog-entry | 2.1.336 changelog fix: Claude no longer frequently prompts to approve commands like npm install that cannot succeed because managed settings leave the sandbox without network access. Boundary: sandbox network permission and approval prompt policy. |
+| entry_2_1_336_fix_old_tool_results_retained_after_clear_compaction | 会话 | 旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复 | official-public-changelog-entry | 2.1.336 changelog fix: stale tool results no longer remain in memory after /clear or compaction outside fullscreen. Boundary: records session memory retention stability; does not model internal cache eviction algorithm. |
+| entry_2_1_336_fix_inprocess_teammate_permission_prompt_open_after_stop | 能力项 | 进程内队友停止后权限提示仍停留的修复 | official-public-changelog-entry | 2.1.336 changelog fix: a permission prompt from an in-process teammate stays open after the teammate is stopped. Boundary: teammate prompt lifecycle only; not internal teammate scheduling. |
+| entry_2_1_336_fix_attached_file_overwrite_edited_copy_remote_cloud | 权限边界 | 重复挂载文件覆盖已编辑副本的修复（Remote Control / 云会话） | official-public-changelog-entry | 2.1.336 changelog fix: re-attaching a file in Remote Control or a cloud session no longer overwrites a copy Claude had edited. Boundary: attachment overwrite boundary; not internal file diffing. |
+| entry_2_1_336_fix_windows_junction_desktop_session_memory_growth_loop | 会话 | Windows junction 临时目录导致桌面会话内存无限增长循环的修复 | official-public-changelog-entry | 2.1.336 changelog fix: Windows endless memory-growth loop in Claude Desktop Code sessions when %LOCALAPPDATA%\Temp\claude is a junction onto another volume. Boundary: Windows junction session stability; not internal heap layout. |
+| entry_2_1_336_fix_remote_control_btw_side_question_waits_turn | 能力项 | Remote Control /btw 附带问题需等待回合结束才有答复的修复 | official-public-changelog-entry | 2.1.336 changelog fix: /btw side questions from a connected app get an answer only after the turn finishes (e.g. after --resume or /clear). Boundary: side-question reply timing; not internal turn scheduler. |
+| entry_2_1_336_fix_managed_org_wrong_login_suggestion_voice_notice | 能力项 | 托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复 | official-public-changelog-entry | 2.1.336 changelog fix: errors, /voice, the prompt notice and claude agents no longer wrongly suggest /login in Enterprise Admin Console managed organizations. Boundary: sign-in suggestion correctness; not internal auth token flow. |
+| entry_2_1_336_fix_first_run_setup_reauth_after_organization_login | 会话 | 首次运行 setup 在组织登录后重复要求登录的修复 | official-public-changelog-entry | 2.1.336 changelog fix: first-run setup no longer asks to sign in again after `claude auth login` to an Enterprise Admin Console organization. Boundary: first-run auth session continuity; not internal credential storage. |
+| entry_2_1_336_fix_large_worktree_removal_freeze_windows_macos | 能力项 | 大型工作树移除在 Windows/macOS 上冻结的修复 | official-public-changelog-entry | 2.1.336 changelog fix: Claude Code no longer freezes while removing a large worktree on Windows, or one with a very large folder on macOS. Boundary: worktree removal stability; not internal git deletion implementation. |
+| entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 工具 | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
+| entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error | 会话 | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | official-public-changelog-entry | 2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains `#` now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation. |
+| entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 会话 | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19916,6 +19927,17 @@
 | Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | 集成 |  | changelog-2.1.336 |
 | Fixed a plugin hooks sometimes being dropped after /reload-plugins | 集成 |  | changelog-2.1.336 |
 | Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access | 集成 |  | changelog-2.1.336 |
+| 旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复 | 集成 | 上下文压缩 Compact | changelog-2.1.336 |
+| 进程内队友停止后权限提示仍停留的修复 | 集成 | Teammate 独立队友会话 | changelog-2.1.336 |
+| 重复挂载文件覆盖已编辑副本的修复（Remote Control / 云会话） | 受边界约束 | Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session | changelog-2.1.336 |
+| Windows junction 临时目录导致桌面会话内存无限增长循环的修复 | 集成 | Windows: fixed shell commands being refused in a folder that is a junction onto a volume with no drive letter | changelog-2.1.336 |
+| Remote Control /btw 附带问题需等待回合结束才有答复的修复 | 集成 | /btw 不入历史的快速问答 | changelog-2.1.336 |
+| 托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复 | 受边界约束 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in | changelog-2.1.336 |
+| 首次运行 setup 在组织登录后重复要求登录的修复 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | changelog-2.1.336 |
+| 大型工作树移除在 Windows/macOS 上冻结的修复 | 集成 | ExitWorktree 工作树清理与风险拒绝 | changelog-2.1.336 |
+| 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | 集成 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 | changelog-2.1.336 |
+| 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | changelog-2.1.336 |
+| 云会话重载后已回退消息又返回的修复 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | changelog-2.1.336 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

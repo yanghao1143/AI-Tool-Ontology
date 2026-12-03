@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6519** 个实例、**13349** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6530** 个实例、**13360** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3096,6 +3096,10 @@
 | entry_2_1_336_fix_computer_use_chrome_other_browser_prompt | Fixed computer use asking people to install Claude in Chrome for websites when Claude has another browser | official-public-changelog-entry | 2.1.336 changelog fix: computer use no longer prompts installing Claude in Chrome for websites when another browser is already in use. Boundary: computer-use browser guidance; screen-control boundary retained. |
 | entry_2_1_336_fix_fullscreen_second_click_mods_buttons_links | Fixed fullscreen mode sometimes needing a second click on buttons and on links that mods draw | official-public-changelog-entry | 2.1.336 changelog fix: fullscreen mode no longer sometimes requires a second click on mod-drawn buttons and links. Boundary: Mods API UI surface click handling in fullscreen. |
 | entry_2_1_336_fix_command_continues_background_after_stop_esc_send_now | Fixed a command continuing to run in the background after being reported as stopped when Stop or Esc came right after Send now | official-public-changelog-entry | 2.1.336 changelog fix: a command no longer continues in the background after being reported stopped when Stop or Esc arrives immediately after Send now. Boundary: command stop/background transition. |
+| entry_2_1_336_fix_inprocess_teammate_permission_prompt_open_after_stop | 进程内队友停止后权限提示仍停留的修复 | official-public-changelog-entry | 2.1.336 changelog fix: a permission prompt from an in-process teammate stays open after the teammate is stopped. Boundary: teammate prompt lifecycle only; not internal teammate scheduling. |
+| entry_2_1_336_fix_remote_control_btw_side_question_waits_turn | Remote Control /btw 附带问题需等待回合结束才有答复的修复 | official-public-changelog-entry | 2.1.336 changelog fix: /btw side questions from a connected app get an answer only after the turn finishes (e.g. after --resume or /clear). Boundary: side-question reply timing; not internal turn scheduler. |
+| entry_2_1_336_fix_managed_org_wrong_login_suggestion_voice_notice | 托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复 | official-public-changelog-entry | 2.1.336 changelog fix: errors, /voice, the prompt notice and claude agents no longer wrongly suggest /login in Enterprise Admin Console managed organizations. Boundary: sign-in suggestion correctness; not internal auth token flow. |
+| entry_2_1_336_fix_large_worktree_removal_freeze_windows_macos | 大型工作树移除在 Windows/macOS 上冻结的修复 | official-public-changelog-entry | 2.1.336 changelog fix: Claude Code no longer freezes while removing a large worktree on Windows, or one with a very large folder on macOS. Boundary: worktree removal stability; not internal git deletion implementation. |
 
 ## 安全与许可边界
 
@@ -5116,6 +5120,11 @@
 | entry_2_1_336_fix_claude_p_resume_continue_session_saved_name_nontext | Fixed claude -p --resume and --continue failing when the session saved name in its file is not text | official-public-changelog-entry | 2.1.336 changelog fix: claude -p --resume and --continue work again when the session name stored in its file is non-text. Boundary: headless session resume reading saved session metadata. |
 | entry_2_1_336_fix_finished_tool_call_rerun_permission_repeat_transcript_5mb | Fixed a finished tool call running again when its permission answer was repeated in a session whose transcript is over 5 MB | official-public-changelog-entry | 2.1.336 changelog fix: a completed tool call no longer re-runs when its permission answer is repeated in a session with a transcript larger than 5 MB. Boundary: permission-answer replay and tool-call idempotency on large transcripts. |
 | entry_2_1_336_fix_messages_wait_slow_network_drive_large_file | Fixed messages and tool results waiting several seconds when an edited file was on a slow or network drive, or large and changed outside Claude | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results no longer wait several seconds when an edited file sits on a slow/network drive or is large and changed externally. Boundary: file I/O latency around edited files. |
+| entry_2_1_336_fix_old_tool_results_retained_after_clear_compaction | 旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复 | official-public-changelog-entry | 2.1.336 changelog fix: stale tool results no longer remain in memory after /clear or compaction outside fullscreen. Boundary: records session memory retention stability; does not model internal cache eviction algorithm. |
+| entry_2_1_336_fix_windows_junction_desktop_session_memory_growth_loop | Windows junction 临时目录导致桌面会话内存无限增长循环的修复 | official-public-changelog-entry | 2.1.336 changelog fix: Windows endless memory-growth loop in Claude Desktop Code sessions when %LOCALAPPDATA%\Temp\claude is a junction onto another volume. Boundary: Windows junction session stability; not internal heap layout. |
+| entry_2_1_336_fix_first_run_setup_reauth_after_organization_login | 首次运行 setup 在组织登录后重复要求登录的修复 | official-public-changelog-entry | 2.1.336 changelog fix: first-run setup no longer asks to sign in again after `claude auth login` to an Enterprise Admin Console organization. Boundary: first-run auth session continuity; not internal credential storage. |
+| entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | official-public-changelog-entry | 2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains `#` now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation. |
+| entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
 
 ## Skill
 
@@ -5951,6 +5960,7 @@
 | entry_2_1_334_fix_webfetch_capitalized_content_type_conversion | WebFetch 可转换内容类型为大写写法的页面 | official-public-changelog-entry | 2.1.334 changelog：修复 WebFetch 不转换内容类型以大写字母书写的页面，并在无法连接时不再误报“Command failed with no output”；记录抓取内容协商边界，不推断网络重试算法。 |
 | entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
 | entry_2_1_336_fix_webfetch_proxy_safety_check_own_page_misreport_blocked | WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | official-public-changelog-entry | 2.1.336 changelog fix: WebFetch no longer reports a domain as blocked when a proxy answers the domain safety check with its own page. Boundary: records the safety-check client-side classification boundary only; does not model proxy routing, certificate validation, retry scheduling, or safety-check server implementation. |
+| entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
 
 ## 关系清单
 
@@ -19305,6 +19315,17 @@
 | Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | 集成 | /dataviz bundled chart and dashboard design skill | changelog-2.1.336 |
 | Fixed a plugin hooks sometimes being dropped after /reload-plugins | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | changelog-2.1.336 |
 | Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access | 集成 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | changelog-2.1.336 |
+| 旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复 | 集成 | 上下文压缩 Compact | changelog-2.1.336 |
+| 进程内队友停止后权限提示仍停留的修复 | 集成 | Teammate 独立队友会话 | changelog-2.1.336 |
+| 重复挂载文件覆盖已编辑副本的修复（Remote Control / 云会话） | 受边界约束 | Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session | changelog-2.1.336 |
+| Windows junction 临时目录导致桌面会话内存无限增长循环的修复 | 集成 | Windows: fixed shell commands being refused in a folder that is a junction onto a volume with no drive letter | changelog-2.1.336 |
+| Remote Control /btw 附带问题需等待回合结束才有答复的修复 | 集成 | /btw 不入历史的快速问答 | changelog-2.1.336 |
+| 托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复 | 受边界约束 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in | changelog-2.1.336 |
+| 首次运行 setup 在组织登录后重复要求登录的修复 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | changelog-2.1.336 |
+| 大型工作树移除在 Windows/macOS 上冻结的修复 | 集成 | ExitWorktree 工作树清理与风险拒绝 | changelog-2.1.336 |
+| 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | 集成 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 | changelog-2.1.336 |
+| 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | changelog-2.1.336 |
+| 云会话重载后已回退消息又返回的修复 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | changelog-2.1.336 |
 
 ## 边界规则
 

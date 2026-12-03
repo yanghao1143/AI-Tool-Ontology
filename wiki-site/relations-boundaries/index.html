@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6519</strong> 个实例、<strong>13349</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6530</strong> 个实例、<strong>13360</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -19498,6 +19498,30 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.336 changelog fix: a command no longer continues in the background after being reported stopped when Stop or Esc arrives immediately after Send now. Boundary: command stop/background transition.</td>
 </tr>
+<tr>
+<td>entry_2_1_336_fix_inprocess_teammate_permission_prompt_open_after_stop</td>
+<td>进程内队友停止后权限提示仍停留的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: a permission prompt from an in-process teammate stays open after the teammate is stopped. Boundary: teammate prompt lifecycle only; not internal teammate scheduling.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_remote_control_btw_side_question_waits_turn</td>
+<td>Remote Control /btw 附带问题需等待回合结束才有答复的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: /btw side questions from a connected app get an answer only after the turn finishes (e.g. after --resume or /clear). Boundary: side-question reply timing; not internal turn scheduler.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_managed_org_wrong_login_suggestion_voice_notice</td>
+<td>托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: errors, /voice, the prompt notice and claude agents no longer wrongly suggest /login in Enterprise Admin Console managed organizations. Boundary: sign-in suggestion correctness; not internal auth token flow.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_large_worktree_removal_freeze_windows_macos</td>
+<td>大型工作树移除在 Windows/macOS 上冻结的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: Claude Code no longer freezes while removing a large worktree on Windows, or one with a very large folder on macOS. Boundary: worktree removal stability; not internal git deletion implementation.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -31465,6 +31489,36 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.336 changelog fix: messages and tool results no longer wait several seconds when an edited file sits on a slow/network drive or is large and changed externally. Boundary: file I/O latency around edited files.</td>
 </tr>
+<tr>
+<td>entry_2_1_336_fix_old_tool_results_retained_after_clear_compaction</td>
+<td>旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: stale tool results no longer remain in memory after /clear or compaction outside fullscreen. Boundary: records session memory retention stability; does not model internal cache eviction algorithm.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_windows_junction_desktop_session_memory_growth_loop</td>
+<td>Windows junction 临时目录导致桌面会话内存无限增长循环的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: Windows endless memory-growth loop in Claude Desktop Code sessions when %LOCALAPPDATA%\Temp\claude is a junction onto another volume. Boundary: Windows junction session stability; not internal heap layout.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_first_run_setup_reauth_after_organization_login</td>
+<td>首次运行 setup 在组织登录后重复要求登录的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: first-run setup no longer asks to sign in again after <code>claude auth login</code> to an Enterprise Admin Console organization. Boundary: first-run auth session continuity; not internal credential storage.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error</td>
+<td>分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains <code>#</code> now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload</td>
+<td>云会话重载后已回退消息又返回的修复</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -36423,6 +36477,12 @@
 <td>WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.336 changelog fix: WebFetch no longer reports a domain as blocked when a proxy answers the domain safety check with its own page. Boundary: records the safety-check client-side classification boundary only; does not model proxy routing, certificate validation, retry scheduling, or safety-check server implementation.</td>
+</tr>
+<tr>
+<td>entry_2_1_336_fix_upload_rejected_message_tool_result_missing</td>
+<td>上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发）</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding.</td>
 </tr>
 </tbody>
 </table>
@@ -116529,6 +116589,72 @@
 <td>Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access</td>
 <td>集成</td>
 <td>Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复</td>
+<td>集成</td>
+<td>上下文压缩 Compact</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>进程内队友停止后权限提示仍停留的修复</td>
+<td>集成</td>
+<td>Teammate 独立队友会话</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>重复挂载文件覆盖已编辑副本的修复（Remote Control / 云会话）</td>
+<td>受边界约束</td>
+<td>Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>Windows junction 临时目录导致桌面会话内存无限增长循环的修复</td>
+<td>集成</td>
+<td>Windows: fixed shell commands being refused in a folder that is a junction onto a volume with no drive letter</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>Remote Control /btw 附带问题需等待回合结束才有答复的修复</td>
+<td>集成</td>
+<td>/btw 不入历史的快速问答</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>托管组织下误提示 /login（含 /voice 与提示旁通知、agents）的修复</td>
+<td>受边界约束</td>
+<td>enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>首次运行 setup 在组织登录后重复要求登录的修复</td>
+<td>集成</td>
+<td><code>/setup-bedrock</code>: interactive Amazon Bedrock authentication, region and model-pin wizard</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>大型工作树移除在 Windows/macOS 上冻结的修复</td>
+<td>集成</td>
+<td>ExitWorktree 工作树清理与风险拒绝</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发）</td>
+<td>集成</td>
+<td>云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复</td>
+<td>集成</td>
+<td>多仓库云会话 Changes 面板标注仓库并可切换</td>
+<td>changelog-2.1.336</td>
+</tr>
+<tr>
+<td>云会话重载后已回退消息又返回的修复</td>
+<td>集成</td>
+<td>/rewind 菜单操作：还原代码/对话/单向/总结</td>
 <td>changelog-2.1.336</td>
 </tr>
 </tbody>
