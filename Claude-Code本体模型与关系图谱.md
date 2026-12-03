@@ -6585,6 +6585,9 @@
 | entry_2_1_336_auto_mode_review_more_bash_powershell | 能力项 | auto mode 审查更多 Bash 与 PowerShell 命令 | official-public-changelog-entry | 2.1.336 changelog：auto mode 审查更多 Bash 与 PowerShell 命令。边界：记录自动模式命令审查范围扩展，不建模分类器模型或判定内部算法。 |
 | entry_2_1_336_model_picker_hides_retired_models | 能力项 | /model 模型选择排除退役模型，当前在用模型除外 | official-public-changelog-entry | 2.1.336 changelog：/model 模型选择列表排除退役模型，当前正在使用的模型除外。边界：记录模型选择过滤概念，不建模模型退役策略或提供商目录内部数据。 |
 | entry_2_1_336_windows_bash_fix_applies_team_enterprise_api | 能力项 | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | official-public-changelog-entry | 2.1.336 changelog：2.1.335 的长命令、路径提示与工作目录 Bash 修复在 Team、Enterprise 与 API key 场景同样生效。边界：记录修复适用账号范围，不建模 Bash 命令解析内部实现。 |
+| entry_2_1_336_desktop_terminal_clickable_filenames_links | 交互形态 | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | official-public-changelog-entry | 2.1.336 changelog：Claude Code Desktop 终端在 macOS/Linux 下把文件名渲染为可点击项，并提供带标签链接。边界：记录桌面终端表面的链接呈现能力，不记录内部渲染实现。 |
+| entry_2_1_336_web_outputs_show_earlier_files_older_files | 能力项 | Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | official-public-changelog-entry | 2.1.336 changelog：Claude Code on the web 的 Outputs 增加 Show earlier files 按钮，在长云会话与 Remote Control 会话中查找更早文件，已发布制品排在普通文件上方。边界：记录制品/输出检索表面能力，不记录内部存储或排序实现。 |
+| entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 流水线集成 | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19962,6 +19965,9 @@
 | auto mode 审查更多 Bash 与 PowerShell 命令 | 集成 | claude auto-mode defaults 内置分类规则导出 | changelog-2.1.336 |
 | /model 模型选择排除退役模型，当前在用模型除外 | 集成 | Retired Foundry models stop step-downs above them; pinned retired model warns | changelog-2.1.336 |
 | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | 集成 | Bash Shell 命令执行工具 | changelog-2.1.336 |
+| 桌面终端（macOS/Linux）可点击文件名与带标签链接 | 暴露接入面 | 桌面应用 | changelog-2.1.336 |
+| Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
+| 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | changelog-2.1.336 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
