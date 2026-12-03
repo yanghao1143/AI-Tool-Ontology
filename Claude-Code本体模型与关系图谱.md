@@ -6494,6 +6494,12 @@
 | entry_2_1_334_vscode_new_look_failure_reason_plain_message | 交互形态 | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：失败斜杠命令、编辑、读取与 MCP 调用、被阻断的工具调用及崩溃，新外观现在直白说明出错原因；从未运行的步骤也标注未执行。边界：仅记录表面失败反馈，不建模错误上报内部结构。 |
 | entry_2_1_334_vscode_working_line_elapsed_time_phase_label | 交互形态 | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观工作行展示已耗时间，并标明 Claude 正在思考、Claude Code 正在启动、Stop 钩子运行缓慢，或服务器过载/静默；边界：仅记录工作行表面状态反馈，不建模 spinner 内部计时实现。 |
 | entry_2_1_334_vscode_command_permission_card_reason_check | 权限边界 | VS Code 新外观：命令权限卡片说明为何无法校验或需要谨慎处理 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观下命令类权限卡片，多数会说明命令为何无法被校验或为何需要谨慎；边界：记录权限卡片表面提示与权限边界，不收录审批内部规则实现。 |
+| entry_2_1_336_mod_api_process_open | 能力项 | Mods API `$.process.open`：保持长生命周期子进程 | official-public-changelog-entry | 2.1.336 changelog [Added for mods]：`$.process.open` 用于持有一个长生命周期子进程，区别于 run/spawn 的一次性派生；边界：只记录 Mod 进程 API 公开方法概念，不建模子进程内部实现、管道协议或退出回收算法。 |
+| entry_2_1_336_mod_api_view_scrolled_back | 能力项 | Mods API `view.isScrolledBack`：全屏转录是否滚离底部 | official-public-changelog-entry | 2.1.336 changelog [Added for mods]：`view.isScrolledBack` 告知全屏转录视图是否已滚离对话底部；边界：仅记录视图滚动状态读取方法，不建模渲染缓冲或滚动条内部结构。 |
+| entry_2_1_336_env_watchdog_subagent_model_limit_wait | 能力项 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限 | configuration-documentation | 2.1.336 changelog：该环境变量让无人值守重试模式在部分用量/模型限额下结束子代理等待，而不是一直睡眠到限额重置；边界：只约束子代理限额等待时长，不改变重试次数、限额判定条件或主会话看门狗规则。 |
+| entry_2_1_336_setting_allowed_admin_console_org_uuids | 权限边界 | 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | official-public-changelog-entry | 2.1.336 changelog：`allowedAdminConsoleOrgUUIDs` 在登录后应用 Anthropic Enterprise Admin Console 所管组织的设置；与 `forceLoginOrgUUID` 不同，它仍允许 API 密钥与令牌；边界：记录托管组织登录边界与设置适用条件，不收录组织内部目录、令牌校验实现或未公开管理接口。 |
+| entry_2_1_336_env_bash_default_background_timeout_ms | 能力项 | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | configuration-documentation | 2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。 |
+| entry_2_1_336_plugin_validate_bin_folder_strict | 能力项 | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | official-public-changelog-entry | 2.1.336 changelog：`claude plugin validate` 对插件 `bin/` 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；`--strict` 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19774,6 +19780,12 @@
 | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 失败反馈改进 |
 | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 工作行改进 |
 | VS Code 新外观：命令权限卡片说明为何无法校验或需要谨慎处理 | 受边界约束 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 命令权限卡片受既有权限边界锚点约束；2.1.334 changelog |
+| Mods API `$.process.open`：保持长生命周期子进程 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | Mods API `$.process` 命名空间：run/spawn 参数、环境与后台进程 |
+| Mods API `view.isScrolledBack`：全屏转录是否滚离底部 | 集成 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | Mods API `$.ui.view`：查看指定代理会话转录，空参数切回主对话 |
+| CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限 | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | 重试看门狗等待上限环境变量锚点 |
+| 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | 受边界约束 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | 组织登录固定 UUID 权限边界锚点；2.1.336 托管设置 |
+| BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | 无人值守会话后台命令时限环境变量锚点 |
+| plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | plugin validate 校验检查锚点；2.1.336 bin/ 规则 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

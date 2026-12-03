@@ -7395,18 +7395,6 @@ cc:doc_mod_api_ui_toast a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_ui_status_toast_log_notify_surfaces ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
-cc:doc_mod_api_ui_view a cc:Capability ;
-    rdfs:label "Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated）" ;
-    rdfs:comment "官方 Mods 参考页：`$.ui.view({ agentId })` 显示某 agent 的会话转录，`$.ui.view({})` 切回主对话；调用可来自命令或按钮；定时器发起的调用 resolve 为 `{ deny: 'not person-initiated' }`。该方法自 Claude Code v2.1.300 起可用。仅记录公开方法与调用边界，不收录内部实现。" ;
-    cc:attribute_concept "mod_api_method" ;
-    cc:attribute_min_version "2.1.300" ;
-    cc:attribute_namespace "$.ui.view" ;
-    cc:attribute_origin "docs-plugins-mods-reference" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
-
 cc:doc_mod_api_vcs_detect a cc:Capability ;
     rdfs:label "Mods API `$.vcs.detect`：返回文件夹所在的版本控制工作副本，不属于任何副本时为 null" ;
     rdfs:comment "`$.vcs.detect({ path })` 返回工作副本及其 revision；每次调用经其余 hooks 重新询问（跳过调用方自身 hook）；相对 path 位于工作目录下；会话文件位于另一台机器时拒绝。实验性 may change。" ;
@@ -13363,16 +13351,6 @@ cc:doc_tool_background_command_lifecycle a cc:Session ;
     rdfs:comment "前台子代理启动的命令随该子代理结束；主会话或后台子代理启动的命令在最终响应后继续运行，直到退出、被停止或达到时限；非交互 -p 主会话在后台命令退出或超时前保持打开，后台子代理命令随运行退出停止。" ;
     cc:attribute_area "tool-shell-background" ;
     cc:attribute_doc_concept "background-command-lifecycle" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:bg_subagent ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
-
-cc:doc_tool_background_command_time_limit a cc:Capability ;
-    rdfs:label "无人值守会话后台命令时限与超时提升环境变量" ;
-    rdfs:comment "-p、SDK、CI 或云会话等无人值守会话后台 Bash/PowerShell 有时限：后台启动默认 30 分钟且上限 2 小时，前台转入后台从转入起 30 分钟；文本提示 -p 默认 10 分钟；BASH_DEFAULT_TIMEOUT_MS 与 BASH_MAX_TIMEOUT_MS 只提高不缩短限制。" ;
-    cc:attribute_area "tool-shell-background" ;
-    cc:attribute_doc_concept "background-time-limit" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:bg_subagent ;
@@ -27522,6 +27500,85 @@ cc:entry_2_1_335_vscode_working_indicator_star_to_three_dots a cc:Surface ;
     cc:rel_depends_on cc:setting_terminal_progress_bar_enabled ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_336_env_bash_default_background_timeout_ms a cc:Capability ;
+    rdfs:label "BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话）" ;
+    rdfs:comment "2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。" ;
+    cc:attribute_anchor "doc_tool_background_command_time_limit" ;
+    cc:attribute_concept "env_setting" ;
+    cc:attribute_env "BASH_DEFAULT_BACKGROUND_TIMEOUT_MS" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "无人值守会话后台命令时限环境变量锚点" ;
+    cc:rel_integrates_with cc:doc_tool_background_command_time_limit ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_env_watchdog_subagent_model_limit_wait a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限" ;
+    rdfs:comment "2.1.336 changelog：该环境变量让无人值守重试模式在部分用量/模型限额下结束子代理等待，而不是一直睡眠到限额重置；边界：只约束子代理限额等待时长，不改变重试次数、限额判定条件或主会话看门狗规则。" ;
+    cc:attribute_anchor "env_retry_watchdog_max_wait_ms" ;
+    cc:attribute_concept "env_setting" ;
+    cc:attribute_env "CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "重试看门狗等待上限环境变量锚点" ;
+    cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_mod_api_process_open a cc:Capability ;
+    rdfs:label "Mods API `$.process.open`：保持长生命周期子进程" ;
+    rdfs:comment "2.1.336 changelog [Added for mods]：`$.process.open` 用于持有一个长生命周期子进程，区别于 run/spawn 的一次性派生；边界：只记录 Mod 进程 API 公开方法概念，不建模子进程内部实现、管道协议或退出回收算法。" ;
+    cc:attribute_anchor "doc_mod_api_process_namespace" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_namespace "$.process.open" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Mods API `$.process` 命名空间：run/spawn 参数、环境与后台进程" ;
+    cc:rel_integrates_with cc:doc_mod_api_process_namespace ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:entry_2_1_336_mod_api_view_scrolled_back a cc:Capability ;
+    rdfs:label "Mods API `view.isScrolledBack`：全屏转录是否滚离底部" ;
+    rdfs:comment "2.1.336 changelog [Added for mods]：`view.isScrolledBack` 告知全屏转录视图是否已滚离对话底部；边界：仅记录视图滚动状态读取方法，不建模渲染缓冲或滚动条内部结构。" ;
+    cc:attribute_anchor "doc_mod_api_ui_view" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_namespace "$.ui.view.isScrolledBack" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Mods API `$.ui.view`：查看指定代理会话转录，空参数切回主对话" ;
+    cc:rel_integrates_with cc:doc_mod_api_ui_view ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:entry_2_1_336_plugin_validate_bin_folder_strict a cc:Capability ;
+    rdfs:label "plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败" ;
+    rdfs:comment "2.1.336 changelog：`claude plugin validate` 对插件 `bin/` 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；`--strict` 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。" ;
+    cc:attribute_anchor "feat_mcp_validate_checks" ;
+    cc:attribute_concept "plugin_validation_rule" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "plugin validate 校验检查锚点；2.1.336 bin/ 规则" ;
+    cc:rel_integrates_with cc:feat_mcp_validate_checks ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_setting_allowed_admin_console_org_uuids a cc:PermissionBoundary ;
+    rdfs:label "托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌" ;
+    rdfs:comment "2.1.336 changelog：`allowedAdminConsoleOrgUUIDs` 在登录后应用 Anthropic Enterprise Admin Console 所管组织的设置；与 `forceLoginOrgUUID` 不同，它仍允许 API 密钥与令牌；边界：记录托管组织登录边界与设置适用条件，不收录组织内部目录、令牌校验实现或未公开管理接口。" ;
+    cc:attribute_anchor "setting_force_login_org_uuid" ;
+    cc:attribute_concept "managed_setting" ;
+    cc:attribute_ingestion_phase "30-minute cron round668" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:attribute_setting "allowedAdminConsoleOrgUUIDs" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "组织登录固定 UUID 权限边界锚点；2.1.336 托管设置" ;
+    cc:rel_constrained_by cc:setting_force_login_org_uuid ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_artifact_watch_limit_10_up_from_5 a cc:PermissionBoundary ;
     rdfs:label "本地会话同时监视发布 Artifact 的上限由 5 提升到 10" ;
     rdfs:comment "本地会话可同时监视 10 个已发布 Artifact 的外部重新发布，此前上限为 5；超出上限的发布版本不触发新回合。" ;
@@ -41064,17 +41121,6 @@ cc:setting_force_login_gateway_url a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:cli_cmd_auth_login ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
-cc:setting_force_login_org_uuid a cc:PermissionBoundary ;
-    rdfs:label "forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID" ;
-    rdfs:comment "Pins claude.ai logins to the named organization; only managed settings enforce the organization binding, complementing the login method restriction." ;
-    cc:attribute_boundary_note "Organization login boundary; UUID value itself is not an ontology instance." ;
-    cc:attribute_channel "official settings reference" ;
-    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
-    cc:licenseStatus "public-documentation-setting-no-source-code" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:cli_cmd_auth_login ;
-    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
-
 cc:setting_force_remote_settings_refresh a cc:PermissionBoundary ;
     rdfs:label "forceRemoteSettingsRefresh: fail-closed startup block until server-managed settings are fetched" ;
     rdfs:comment "Official settings reference: forceRemoteSettingsRefresh blocks CLI startup until Claude Code has freshly fetched server-managed settings; if the fetch fails, Claude Code exits instead of continuing with cached or no settings. It belongs in environments that cannot accept even a brief window running without managed policy. When unset, startup does not block on the fetch except the developer sign-in startup wait of up to five seconds; Anthropic-required settings still block a start without them. The check applies only to sessions that fetch server-managed settings, and claude auth subcommands are exempt so expired credentials can be refreshed." ;
@@ -47395,6 +47441,18 @@ cc:doc_mod_api_ui_render a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
 
+cc:doc_mod_api_ui_view a cc:Capability ;
+    rdfs:label "Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated）" ;
+    rdfs:comment "官方 Mods 参考页：`$.ui.view({ agentId })` 显示某 agent 的会话转录，`$.ui.view({})` 切回主对话；调用可来自命令或按钮；定时器发起的调用 resolve 为 `{ deny: 'not person-initiated' }`。该方法自 Claude Code v2.1.300 起可用。仅记录公开方法与调用边界，不收录内部实现。" ;
+    cc:attribute_concept "mod_api_method" ;
+    cc:attribute_min_version "2.1.300" ;
+    cc:attribute_namespace "$.ui.view" ;
+    cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs reference; mounted to existing TBox group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
 cc:doc_mod_background_prompt_submit a cc:Capability ;
     rdfs:label "Mod background job $.prompt.submit starts a new idle session turn" ;
     rdfs:comment "后台任务发现需要 Claude 关注的事项时，可用 $.prompt.submit 提交文本；会话空闲后开启新回合；默认发送者句子标明 mod。" ;
@@ -49970,6 +50028,16 @@ cc:doc_terminal_tmux_passthrough_focus_events a cc:SecurityBoundary ;
     cc:attribute_topic "tmux-terminal-passthrough" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/terminal-config.md" .
+
+cc:doc_tool_background_command_time_limit a cc:Capability ;
+    rdfs:label "无人值守会话后台命令时限与超时提升环境变量" ;
+    rdfs:comment "-p、SDK、CI 或云会话等无人值守会话后台 Bash/PowerShell 有时限：后台启动默认 30 分钟且上限 2 小时，前台转入后台从转入起 30 分钟；文本提示 -p 默认 10 分钟；BASH_DEFAULT_TIMEOUT_MS 与 BASH_MAX_TIMEOUT_MS 只提高不缩短限制。" ;
+    cc:attribute_area "tool-shell-background" ;
+    cc:attribute_doc_concept "background-time-limit" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:bg_subagent ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:doc_tool_search_auto_threshold_context_ratio a cc:Capability ;
     rdfs:label "Tool search auto threshold: deferred-definition share of context window and auto:N override" ;
@@ -56007,6 +56075,17 @@ cc:setting_feedback_survey_rate a cc:Capability ;
     cc:rel_integrates_with cc:tool_send_feedback ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_force_login_org_uuid a cc:PermissionBoundary ;
+    rdfs:label "forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID" ;
+    rdfs:comment "Pins claude.ai logins to the named organization; only managed settings enforce the organization binding, complementing the login method restriction." ;
+    cc:attribute_boundary_note "Organization login boundary; UUID value itself is not an ontology instance." ;
+    cc:attribute_channel "official settings reference" ;
+    cc:attribute_scope "Claude Code settings.json / documented global config key" ;
+    cc:licenseStatus "public-documentation-setting-no-source-code" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:cli_cmd_auth_login ;
+    cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
+
 cc:setting_host_managed_settings a cc:Capability ;
     rdfs:label "宿主嵌入 managedSettings 策略选项（SDK 传入）" ;
     rdfs:comment "嵌入宿主应用经 SDK managedSettings 选项下发策略；与 claude.ai 控制台、MDM/managed-settings.json 同属托管设置来源层" ;
@@ -59037,13 +59116,6 @@ cc:feat_keybindings_effort a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_workflow .
-
-cc:feat_mcp_validate_checks a cc:Capability ;
-    rdfs:label "plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）" ;
-    rdfs:comment "2.1.281：claude plugin validate 报告 .mcp.json 中会被静默丢弃的条目、未声明的 ${user_config.*} 引用与不安全 URL" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol .
 
 cc:feat_otel_gen_ai_usage_model_operation_spans a cc:IntegrationArtifact ;
     rdfs:label "OTel gen_ai 用量、模型与操作命名事件" ;
@@ -62795,6 +62867,13 @@ cc:feat_gateway_bedrock_role a cc:ModelService ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
+cc:feat_mcp_validate_checks a cc:Capability ;
+    rdfs:label "plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）" ;
+    rdfs:comment "2.1.281：claude plugin validate 报告 .mcp.json 中会被静默丢弃的条目、未声明的 ${user_config.*} 引用与不安全 URL" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol .
+
 cc:feat_otel_assistant_response_event a cc:Capability ;
     rdfs:label "OpenTelemetry assistant_response 事件记录 SendUserMessage / Cowork 消息工具发出的文本" ;
     rdfs:comment "开启响应日志后，OTel `assistant_response` 事件记录经 SendUserMessage 或 Cowork 消息工具发出的文本。" ;
@@ -65823,18 +65902,6 @@ cc:entry_2_1_302_claude_tag_admin_four_tabs_bundles_connectors_skills_channels a
     cc:rel_exposes cc:chan_remote_control ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:env_retry_watchdog_max_wait_ms a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限" ;
-    rdfs:comment "官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。" ;
-    cc:attribute_area "retry-watchdog" ;
-    cc:attribute_changelog_version "2.1.329" ;
-    cc:attribute_env "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS" ;
-    cc:attribute_origin "official-changelog" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "watchdog wait ceiling for 429/529" ;
-    cc:rel_integrates_with cc:doc_error_retry_watchdog_unattended_capacity ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:feat_cloud_session_first_turn_mcp a cc:Capability ;
     rdfs:label "云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server" ;
     rdfs:comment "新会话首轮不再阻塞等待配置 alwaysLoad:false 的 stdio Server；该 Server 工具延迟到工具搜索阶段加载" ;
@@ -66055,19 +66122,6 @@ cc:doc_desktop_platform_installers a cc:Product ;
     cc:rel_depends_on cc:doc_desktop_linux_cowork_kvm_qemu_requirement ;
     cc:source "https://code.claude.com/docs/en/desktop" .
 
-cc:doc_mod_api_process_namespace a cc:Capability ;
-    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
-    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
-    cc:attribute_default_timeout_seconds "30" ;
-    cc:attribute_methods "['run', 'spawn']" ;
-    cc:attribute_namespace "$.process" ;
-    cc:attribute_shell "False" ;
-    cc:attribute_spawn_withhold_undoable "False" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_exposes "" ;
-    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
-    cc:source "https://code.claude.com/docs/en/api.md" .
-
 cc:doc_mod_api_state_namespace a cc:Capability ;
     rdfs:label "Mods API `$.state`：会话期反应式状态；读写值并由 ui.render 订阅自动重绘" ;
     rdfs:comment "官方 Mods 界面参考页：`$.state` 持有一次会话生命周期内的反应式状态；ui.render Hook 读取某值即订阅该值，写入后相关站点自动重绘，无需调用 `$.ui.invalidate`。模块重载后值仍保留（普通变量不保留）。仅记录公开命名空间与生命周期边界，不收录内部订阅引擎实现。" ;
@@ -66134,6 +66188,18 @@ cc:entry_2_1_332_cyber_verification_access_tier a cc:Surface ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:env_retry_watchdog_max_wait_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限" ;
+    rdfs:comment "官方 changelog 2.1.329：限制无人值守重试模式（CLAUDE_CODE_RETRY_WATCHDOG）为 429 与 529 容量错误等待的最长时间；避免看门狗在容量恢复前无限等待。边界：只约束等待时长，不改变重试次数、限额停止条件或 Fast Mode 回退规则。" ;
+    cc:attribute_area "retry-watchdog" ;
+    cc:attribute_changelog_version "2.1.329" ;
+    cc:attribute_env "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS" ;
+    cc:attribute_origin "official-changelog" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "watchdog wait ceiling for 429/529" ;
+    cc:rel_integrates_with cc:doc_error_retry_watchdog_unattended_capacity ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:hook_post_tool_use a cc:HookEvent ;
@@ -66291,6 +66357,19 @@ cc:doc_mcp_server_task_extension a cc:IntegrationArtifact ;
     cc:note_implements "" ;
     cc:rel_implements cc:mcp_scope_project_file ;
     cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mod_api_process_namespace a cc:Capability ;
+    rdfs:label "Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone" ;
+    rdfs:comment "Official Mods API documentation: $.process.run(['git', 'status']) starts a command and resolves when it exits; it takes an argument list and uses no shell, resolving to { exitCode, stdout, stderr } whatever the exit code, and rejects if the program cannot start or is still running at the default 30-second timeout. $.process.spawn streams a long-running command's output. A Mod can refuse a $.process.spawn call after the command has produced output or exited; nothing the command did is undone. The rejection ends with `$.process.spawn started, and a plugin withheld its result:` (command still running; stopped) or `$.process.spawn ran, and a plugin withheld its result:` (command had exited)." ;
+    cc:attribute_default_timeout_seconds "30" ;
+    cc:attribute_methods "['run', 'spawn']" ;
+    cc:attribute_namespace "$.process" ;
+    cc:attribute_shell "False" ;
+    cc:attribute_spawn_withhold_undoable "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_exposes "" ;
+    cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
+    cc:source "https://code.claude.com/docs/en/api.md" .
 
 cc:doc_mod_next_origin_plugin_tier a cc:Capability ;
     rdfs:label "Mod next.origin: { plugin, tier } event-source marker; engine/core marks Claude Code's own action" ;
@@ -71372,6 +71451,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_335_computer_use_approval_expiry_window,
         cc:entry_2_1_335_disable_windows_bash_split_setting,
         cc:entry_2_1_335_vscode_signout_failed_no_view_wrapper_notice,
+        cc:entry_2_1_336_setting_allowed_admin_console_org_uuids,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
         cc:env_cc_byoc_enable_datadog,
@@ -74084,6 +74164,11 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_335_vscode_prompt_cache_clock_expired_compaction,
         cc:entry_2_1_335_vscode_reload_window_error_page,
         cc:entry_2_1_335_vscode_switch_model_unavailable,
+        cc:entry_2_1_336_env_bash_default_background_timeout_ms,
+        cc:entry_2_1_336_env_watchdog_subagent_model_limit_wait,
+        cc:entry_2_1_336_mod_api_process_open,
+        cc:entry_2_1_336_mod_api_view_scrolled_back,
+        cc:entry_2_1_336_plugin_validate_bin_folder_strict,
         cc:entry_autofix_pr_gh_view_native_error,
         cc:entry_autofix_pr_webhook_missing_linked_account,
         cc:entry_bg_agent_reply_no_separate_recap,

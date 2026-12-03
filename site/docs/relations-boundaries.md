@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6451** 个实例、**13275** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6457** 个实例、**13281** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3060,6 +3060,11 @@
 | entry_2_1_334_code_mode_context_size_tool_calls_image_pdf_resent | Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | official-public-changelog-entry | 2.1.334 changelog Fixed：Code Mode 此前把脚本的工具调用计入上下文用量，导致过早压缩；同时在 API 拒绝图片或 PDF 后会再次发送该附件。条目记录上下文用量口径与附件重发边界，不建模压缩内部实现或附件缓存。 |
 | entry_2_1_334_tag_mcp_tool_timeout_hosted_env_ignore_fix | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：设置在云环境变量中的 MCP_TOOL_TIMEOUT 在此前几乎所有 Anthropic 托管会话中被忽略；修复后该超时变量在托管会话生效。条目挂接到既有 MCP 工具超时环境变量概念，记录环境变量在托管会话中的生效边界，不收录内部进程环境合并算法、密钥或未发布代号。 |
 | entry_2_1_334_web_admin_runner_model_minimum_version_warning | 自托管环境管理员详情：runner 版本低于模型要求时提示模型与最低 Claude Code 版本 | official-public-changelog-entry | 2.1.334 changelog [Claude Code on the web] Added：自托管环境管理员详情中，当部分 runner 对某模型版本过旧时给出警告，注明模型名称与所需最低 Claude Code 版本；边界：只记录公开管理员提示概念，不建模 runner 内部版本校验算法。 |
+| entry_2_1_336_mod_api_process_open | Mods API `$.process.open`：保持长生命周期子进程 | official-public-changelog-entry | 2.1.336 changelog [Added for mods]：`$.process.open` 用于持有一个长生命周期子进程，区别于 run/spawn 的一次性派生；边界：只记录 Mod 进程 API 公开方法概念，不建模子进程内部实现、管道协议或退出回收算法。 |
+| entry_2_1_336_mod_api_view_scrolled_back | Mods API `view.isScrolledBack`：全屏转录是否滚离底部 | official-public-changelog-entry | 2.1.336 changelog [Added for mods]：`view.isScrolledBack` 告知全屏转录视图是否已滚离对话底部；边界：仅记录视图滚动状态读取方法，不建模渲染缓冲或滚动条内部结构。 |
+| entry_2_1_336_env_watchdog_subagent_model_limit_wait | CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限 | configuration-documentation | 2.1.336 changelog：该环境变量让无人值守重试模式在部分用量/模型限额下结束子代理等待，而不是一直睡眠到限额重置；边界：只约束子代理限额等待时长，不改变重试次数、限额判定条件或主会话看门狗规则。 |
+| entry_2_1_336_env_bash_default_background_timeout_ms | BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | configuration-documentation | 2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。 |
+| entry_2_1_336_plugin_validate_bin_folder_strict | plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | official-public-changelog-entry | 2.1.336 changelog：`claude plugin validate` 对插件 `bin/` 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；`--strict` 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。 |
 
 ## 安全与许可边界
 
@@ -19168,6 +19173,12 @@
 | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 失败反馈改进 |
 | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点；2.1.334 changelog 工作行改进 |
 | VS Code 新外观：命令权限卡片说明为何无法校验或需要谨慎处理 | 受边界约束 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 命令权限卡片受既有权限边界锚点约束；2.1.334 changelog |
+| Mods API `$.process.open`：保持长生命周期子进程 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | Mods API `$.process` 命名空间：run/spawn 参数、环境与后台进程 |
+| Mods API `view.isScrolledBack`：全屏转录是否滚离底部 | 集成 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | Mods API `$.ui.view`：查看指定代理会话转录，空参数切回主对话 |
+| CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限 | 集成 | CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限 | 重试看门狗等待上限环境变量锚点 |
+| 托管设置 `allowedAdminConsoleOrgUUIDs`：登录后应用组织设置且仍允许 API 密钥与令牌 | 受边界约束 | forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID | 组织登录固定 UUID 权限边界锚点；2.1.336 托管设置 |
+| BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话） | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | 无人值守会话后台命令时限环境变量锚点 |
+| plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败 | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | plugin validate 校验检查锚点；2.1.336 bin/ 规则 |
 
 ## 边界规则
 

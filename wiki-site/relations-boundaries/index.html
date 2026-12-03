@@ -1057,7 +1057,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：<strong>26</strong> 个类、<strong>6451</strong> 个实例、<strong>13275</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：<strong>26</strong> 个类、<strong>6457</strong> 个实例、<strong>13281</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -19281,6 +19281,36 @@
 <td>自托管环境管理员详情：runner 版本低于模型要求时提示模型与最低 Claude Code 版本</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.334 changelog [Claude Code on the web] Added：自托管环境管理员详情中，当部分 runner 对某模型版本过旧时给出警告，注明模型名称与所需最低 Claude Code 版本；边界：只记录公开管理员提示概念，不建模 runner 内部版本校验算法。</td>
+</tr>
+<tr>
+<td>entry_2_1_336_mod_api_process_open</td>
+<td>Mods API <code>$.process.open</code>：保持长生命周期子进程</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog [Added for mods]：<code>$.process.open</code> 用于持有一个长生命周期子进程，区别于 run/spawn 的一次性派生；边界：只记录 Mod 进程 API 公开方法概念，不建模子进程内部实现、管道协议或退出回收算法。</td>
+</tr>
+<tr>
+<td>entry_2_1_336_mod_api_view_scrolled_back</td>
+<td>Mods API <code>view.isScrolledBack</code>：全屏转录是否滚离底部</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog [Added for mods]：<code>view.isScrolledBack</code> 告知全屏转录视图是否已滚离对话底部；边界：仅记录视图滚动状态读取方法，不建模渲染缓冲或滚动条内部结构。</td>
+</tr>
+<tr>
+<td>entry_2_1_336_env_watchdog_subagent_model_limit_wait</td>
+<td>CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限</td>
+<td>configuration-documentation</td>
+<td>2.1.336 changelog：该环境变量让无人值守重试模式在部分用量/模型限额下结束子代理等待，而不是一直睡眠到限额重置；边界：只约束子代理限额等待时长，不改变重试次数、限额判定条件或主会话看门狗规则。</td>
+</tr>
+<tr>
+<td>entry_2_1_336_env_bash_default_background_timeout_ms</td>
+<td>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话）</td>
+<td>configuration-documentation</td>
+<td>2.1.336 changelog：该环境变量调整 Agent SDK 与云会话中后台 shell 命令的默认时限；前台命令时限保持不变；边界：只记录后台命令默认超时配置概念，不建模 shell 进程调度、前台转后台计时或限额内部算法。</td>
+</tr>
+<tr>
+<td>entry_2_1_336_plugin_validate_bin_folder_strict</td>
+<td>plugin validate：<code>bin/</code> 文件夹插件警告，<code>--strict</code> 下校验失败</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.336 changelog：<code>claude plugin validate</code> 对插件 <code>bin/</code> 文件夹中的文件给出警告（claude.ai 拒绝此类插件）；<code>--strict</code> 模式下此类插件判定为失败；边界：记录插件校验规则表面结论，不收录插件打包内部结构或 claude.ai 服务端校验实现。</td>
 </tr>
 </tbody>
 </table>
@@ -115708,6 +115738,42 @@
 <td>受边界约束</td>
 <td>Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved</td>
 <td>命令权限卡片受既有权限边界锚点约束；2.1.334 changelog</td>
+</tr>
+<tr>
+<td>Mods API <code>$.process.open</code>：保持长生命周期子进程</td>
+<td>集成</td>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>Mods API <code>$.process</code> 命名空间：run/spawn 参数、环境与后台进程</td>
+</tr>
+<tr>
+<td>Mods API <code>view.isScrolledBack</code>：全屏转录是否滚离底部</td>
+<td>集成</td>
+<td>Mods API <code>$.ui.view</code>：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated）</td>
+<td>Mods API <code>$.ui.view</code>：查看指定代理会话转录，空参数切回主对话</td>
+</tr>
+<tr>
+<td>CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS 子代理模型限额等待上限</td>
+<td>集成</td>
+<td>CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS 看门狗等待 429/529 上限</td>
+<td>重试看门狗等待上限环境变量锚点</td>
+</tr>
+<tr>
+<td>托管设置 <code>allowedAdminConsoleOrgUUIDs</code>：登录后应用组织设置且仍允许 API 密钥与令牌</td>
+<td>受边界约束</td>
+<td>forceLoginOrgUUID 将 claude.ai 登录固定到组织 UUID</td>
+<td>组织登录固定 UUID 权限边界锚点；2.1.336 托管设置</td>
+</tr>
+<tr>
+<td>BASH_DEFAULT_BACKGROUND_TIMEOUT_MS 后台 shell 命令默认时限（Agent SDK 与云会话）</td>
+<td>集成</td>
+<td>无人值守会话后台命令时限与超时提升环境变量</td>
+<td>无人值守会话后台命令时限环境变量锚点</td>
+</tr>
+<tr>
+<td>plugin validate：<code>bin/</code> 文件夹插件警告，<code>--strict</code> 下校验失败</td>
+<td>集成</td>
+<td>plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL）</td>
+<td>plugin validate 校验检查锚点；2.1.336 bin/ 规则</td>
 </tr>
 </tbody>
 </table>
