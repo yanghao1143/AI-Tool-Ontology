@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6444** 个实例、**13268** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6446** 个实例、**13270** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5473,6 +5473,8 @@
 | entry_2_1_334_fix_vscode_usage_request_late_interrupt_typing | VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：当追加用量（more usage）请求被迟到应答时，此前会打断正在输入的内容；修复后迟到的用量应答不中断输入。记录 VS Code 用量额度交互与输入队列边界；不推断请求排队或上下文切换内部实现。 |
 | entry_2_1_334_fix_panel_weekly_limit_banner_sonnet_plan_label | 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：面板额度达限横幅在 Pro 与 Enterprise 方案上此前把周限额标注为“weekly Sonnet limit”；修复后方案对应的限额名称准确。记录限额横幅文案标签边界；不推断计费、方案配额或模型分配规则。 |
 | entry_2_1_334_fix_panel_consumer_terms_unanswered_not_crash | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：未应答的 Consumer Terms（消费者条款）此前被面板显示为崩溃；修复后面板提示需要做什么以及如何应答。记录条款同意提示的信任/许可边界；不收录条款文本、同意状态存储或合规流程内部实现。 |
+| entry_2_1_334_improved_command_rows_traceback_powershell_inline_script | VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令行中，git status 的变更文件、Python traceback 的出错行、PowerShell 列表里的文件名以及内联脚本之后的命令保持在视野内。记录 VS Code 命令行界面滚动可见性边界；不建模终端渲染内部状态或输出截断算法。 |
+| entry_2_1_334_improved_command_answers_review_row_file_link_skill_doctor | VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观命令应答中，/code-review 发现项各占一行并附文件链接，纯确认读取为备注，/skill-doctor 各列保持对齐。记录 VS Code 评审结果行与命令应答排版边界；不建模评审结果分级或技能成本计算。 |
 
 ## Tool
 
@@ -19155,6 +19157,8 @@
 | 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
 | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 受边界约束 | 许可证与商用条款边界 | 2.1.334 changelog 消费者条款未应答提示受既有许可证与商用条款边界约束，挂载到 VS Code 表面 |
 | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：命令行保持可见——git status 变更文件、Python traceback 出错行、PowerShell 列表文件名与内联脚本后的命令 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
+| VS Code：命令应答行——code-review 发现项每行带文件链接、纯确认显示为备注、/skill-doctor 列对齐 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展界面锚点 |
 
 ## 边界规则
 
