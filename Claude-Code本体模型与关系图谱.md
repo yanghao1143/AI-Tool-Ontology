@@ -6444,6 +6444,12 @@
 | integration_adk_agent_runtime_code_exec | 集成制品 | ADK Agent Runtime Code Execution tool: secure sandboxed AI-generated code execution | official-public-docs-derived | The Agent Runtime Code Execution tool runs AI-generated code in a secure, scalable sandboxed environment; it belongs to the Agent Runtime suite but does not require deploying the agent to Agent Runtime, and a Google Cloud Agent Runtime sandbox environment must be created before use with an ADK agent. Distinct from the built-in local ADK Code Execution tool. |
 | integration_adk_gke_code_executor | 集成制品 | ADK GKE Code Executor tool: sandboxed code execution on GKE cluster | official-public-docs-derived | The GKE Code Executor runs AI-generated code in a secure, scalable GKE environment. The recommended Sandbox mode uses the k8s-agent-sandbox client library to create and communicate with the Agent Sandbox in the GKE cluster; pre-warmed sandboxes shorten startup time versus Job mode. |
 | integration_adk_a2ui | 集成制品 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables | official-public-docs-derived | A2UI (Agent-to-UI) lets the agent generate real structured UI such as cards, forms, charts and tables. Payloads are transport-agnostic and work over A2A, MCP, REST or WebSockets; the agent describes what to show and the client decides how to render it. The ADK Python integration loads component catalogs via the A2uiSchemaManager and generates system prompts that teach the LLM to produce valid A2UI JSON. |
+| integration_adk_google_maps | 集成制品 | ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | official-public-docs-derived | The Google Maps grounding tool connects ADK agents to Google Maps geospatial data through Gemini models; location-aware questions retrieve factual place details, reviews, opening hours and directions without local tool code. Preview release; results must carry Google Maps attribution per service usage requirements. Supported in Python, TypeScript, Go, Java and Kotlin per official ADK integration documentation. |
+| integration_adk_api_registry | 集成制品 | ADK Google Cloud API Registry connector: project Cloud services exposed as MCP tools | official-public-docs-derived | The Google Cloud API Registry connector lets ADK agents access a wide range of Google Cloud services as Model Context Protocol (MCP) servers through the Google Cloud API Registry; configured against a Cloud project, it dynamically lists and enables MCP servers for the Cloud APIs enabled in that project. Preview release; Python support per official ADK integration documentation. |
+| integration_adk_express_mode | 集成制品 | ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key | official-public-docs-derived | Google Cloud Agent Platform express mode provides a no-cost access tier for prototyping and development without creating a full Google Cloud project; it exposes Agent Platform services such as Agent Runtime SessionService and MemoryBankService, signed up with a Google account and an API key from the Cloud Console. Preview release; Python and Java support per official ADK integration documentation. |
+| integration_adk_model_consult | 集成制品 | ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model | official-public-docs-derived | Model Consult lets an agent running on a fast, low-cost executor model call the tool to obtain guidance from a stronger advisor model on decisions it cannot resolve confidently, then continue with its own tools; on consultation failure or exhausted budget the agent keeps working with available information. Used for cost optimization, policy reconciliation and loop rescue. Python support per official ADK integration documentation. |
+| integration_adk_reflect_retry | 集成制品 | ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit | official-public-docs-derived | The Reflect and Retry plugin recovers ADK tool errors automatically: it intercepts failed tool calls, supplies structured reflection guidance to the model and retries up to a configurable limit; concurrency-safe with locking, failures tracked per invocation (default) or globally and per-tool, with custom error extraction. Python v1.16.0 and Go v0.5.0 support per official ADK integration documentation. |
+| integration_adk_virustotal | 集成制品 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | official-public-docs-derived | The VirusTotal MCP server connects ADK agents to VirusTotal intelligence through VTAI; agents retrieve existing reports for file hashes, URLs, domains and IP addresses including detections, analysis dates and report links, without uploading the file. VirusTotal is part of Google Cloud. Python support per official ADK integration documentation. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19615,6 +19621,36 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
 | Google AI / Gemini | 提供 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables |  |
 | ADK A2UI Agent-to-UI integration: agent-generated structured UI cards, forms, charts and tables | 捆绑 | ADK python 源码仓库 |  |
+| TBox 类 | 归类为 | ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding |  |
+| Google AI / Gemini | 提供 | ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding |  |
+| ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | 捆绑 | ADK js 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | 捆绑 | ADK go 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | 捆绑 | ADK java 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Google Maps grounding tool: place, review, hours and directions geospatial grounding | 捆绑 | ADK Kotlin source repository | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Cloud API Registry connector: project Cloud services exposed as MCP tools |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud API Registry connector: project Cloud services exposed as MCP tools |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud API Registry connector: project Cloud services exposed as MCP tools |  |
+| ADK Google Cloud API Registry connector: project Cloud services exposed as MCP tools | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key |  |
+| ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Google Cloud Agent Platform express mode: no-cost prototyping tier with API key | 捆绑 | ADK java 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model |  |
+| Google AI / Gemini | 提供 | ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model |  |
+| ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit |  |
+| Google AI / Gemini | 提供 | ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit |  |
+| ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit | 捆绑 | ADK go 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| TBox 类 | 归类为 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
+| Google AI / Gemini | 提供 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
+| ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
