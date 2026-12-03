@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6409** 个实例、**13200** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6410** 个实例、**13204** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -19059,6 +19059,10 @@
 | 登录页面无法展示时登录流程不再永久挂起 | 集成 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Tool | 归类为 | AskUserQuestion 全角数字选项选择修复 |  |
 | AskUserQuestion 全角数字选项选择修复 | 集成 | AskUserQuestion 多选澄清提问工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| 集成制品 | 归类为 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
+| ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools | 捆绑 | ADK python 源码仓库 |  |
+| Google AI / Gemini | 提供 | ADK Google Cloud Data Agents toolset: Conversational Analytics API data-agent read/modify tools |  |
 
 ## 边界规则
 
