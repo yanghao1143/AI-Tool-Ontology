@@ -6573,6 +6573,18 @@
 | entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 工具 | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
 | entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error | 会话 | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | official-public-changelog-entry | 2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains `#` now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation. |
 | entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 会话 | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
+| entry_2_1_336_managed_org_hooks_statusline_setting | 能力项 | 组织托管 hooks 与状态栏设置：Enterprise Admin Console 管理组织下 Claude Code 应用的托管 hooks 与状态栏配置 | official-public-changelog-entry | 2.1.336 changelog：Enterprise Admin Console 管理的组织下，Claude Code 应用组织托管的 hooks 与状态栏设置。边界：只记录托管配置概念，不建模 hook 脚本内部实现或组织策略下发传输细节。 |
+| entry_2_1_336_org_connection_base_url_support | 能力项 | 组织下 Bedrock/Mantle/Agent Platform/Foundry 连接支持 base URL 配置 | official-public-changelog-entry | 2.1.336 changelog：组织托管下 Amazon Bedrock、Mantle、Google Cloud Agent Platform 与 Microsoft Foundry 连接支持配置 base URL。边界：记录连接端点配置概念，不建模提供商鉴权内部流程。 |
+| entry_2_1_336_bedrock_proxy_idp_signin | 能力项 | Bedrock 代理 IdP 登录：Enterprise Admin Console 组织下 /login 后管理员完成身份提供方认证 | official-public-changelog-entry | 2.1.336 changelog：Enterprise Admin Console 组织下为 Amazon Bedrock 代理提供身份提供方（IdP）登录；运行 /login，管理员完成身份提供方认证。边界：记录登录通道概念，不收录令牌、会话密钥或认证实现。 |
+| entry_2_1_336_status_managed_org_rows | 能力项 | /status 托管组织行：展示所选 AWS profile 等组织托管状态信息 | official-public-changelog-entry | 2.1.336 changelog：/status 新增托管组织行，展示所选 AWS profile 等组织托管状态信息。边界：记录状态行展示概念，不建模状态采集内部算法。 |
+| entry_2_1_336_help_command_list_search | 能力项 | /help 命令列表搜索；搜索字段由框改为单行输入 | official-public-changelog-entry | 2.1.336 changelog：/help 命令列表支持搜索；搜索字段由独立框改为单行输入。边界：记录命令帮助检索概念，属终端表面能力。 |
+| entry_2_1_336_compact_giveup_notice_line | 能力项 | 自动压缩放弃时给出一行提示，告知压缩未能继续 | official-public-changelog-entry | 2.1.336 changelog：自动压缩无法继续放弃时，给出一行提示告知用户。边界：记录压缩放弃通知概念，不建模压缩调度或上下文裁剪内部算法。 |
+| entry_2_1_336_managed_no_inject_anthropic_base_url | 权限边界 | 托管 hooks、托管 MCP 与凭证助手不再被注入 ANTHROPIC_BASE_URL | official-public-changelog-entry | 2.1.336 changelog：托管 hooks、托管 MCP 服务器与凭证助手不再被注入 ANTHROPIC_BASE_URL。边界：记录组织托管配置与网关端点之间的隔离边界，不建模凭证助手内部逻辑。 |
+| entry_2_1_336_feedback_draft_less_often_low_cost_mistake | 能力项 | 对不产生成本的错误更少提示反馈草稿 | official-public-changelog-entry | 2.1.336 changelog：对不产生成本的错误，更少提示 Claude 草拟反馈草稿。边界：记录反馈草稿触发频率策略，不建模反馈队列或上报内部流程。 |
+| entry_2_1_336_add_dir_trust_prompt_no_excludes_dir | 权限边界 | --add-dir 信任提示选 No 时多数情况不带该目录启动会话 | official-public-changelog-entry | 2.1.336 changelog：启动 --add-dir 信任提示选择 No 时，多数情况下会话不带该附加目录启动。边界：记录附加目录信任拒绝的权限边界，不建模目录发现规则内部细节。 |
+| entry_2_1_336_auto_mode_review_more_bash_powershell | 能力项 | auto mode 审查更多 Bash 与 PowerShell 命令 | official-public-changelog-entry | 2.1.336 changelog：auto mode 审查更多 Bash 与 PowerShell 命令。边界：记录自动模式命令审查范围扩展，不建模分类器模型或判定内部算法。 |
+| entry_2_1_336_model_picker_hides_retired_models | 能力项 | /model 模型选择排除退役模型，当前在用模型除外 | official-public-changelog-entry | 2.1.336 changelog：/model 模型选择列表排除退役模型，当前正在使用的模型除外。边界：记录模型选择过滤概念，不建模模型退役策略或提供商目录内部数据。 |
+| entry_2_1_336_windows_bash_fix_applies_team_enterprise_api | 能力项 | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | official-public-changelog-entry | 2.1.336 changelog：2.1.335 的长命令、路径提示与工作目录 Bash 修复在 Team、Enterprise 与 API key 场景同样生效。边界：记录修复适用账号范围，不建模 Bash 命令解析内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19938,6 +19950,18 @@
 | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | 集成 | 云会话与 Remote Control 文件上传超时由 30 秒放宽到 35 秒 | changelog-2.1.336 |
 | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | 集成 | 多仓库云会话 Changes 面板标注仓库并可切换 | changelog-2.1.336 |
 | 云会话重载后已回退消息又返回的修复 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | changelog-2.1.336 |
+| 组织托管 hooks 与状态栏设置：Enterprise Admin Console 管理组织下 Claude Code 应用的托管 hooks 与状态栏配置 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | changelog-2.1.336 |
+| 组织下 Bedrock/Mantle/Agent Platform/Foundry 连接支持 base URL 配置 | 集成 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | changelog-2.1.336 |
+| Bedrock 代理 IdP 登录：Enterprise Admin Console 组织下 /login 后管理员完成身份提供方认证 | 集成 | Enterprise Admin Console 托管组织登录后应用组织设置 | changelog-2.1.336 |
+| /status 托管组织行：展示所选 AWS profile 等组织托管状态信息 | 集成 | claude auth status 认证状态 JSON 查询 | changelog-2.1.336 |
+| /help 命令列表搜索；搜索字段由框改为单行输入 | 集成 | 终端 CLI 形态 | changelog-2.1.336 |
+| 自动压缩放弃时给出一行提示，告知压缩未能继续 | 集成 | 上下文压缩 Compact | changelog-2.1.336 |
+| 托管 hooks、托管 MCP 与凭证助手不再被注入 ANTHROPIC_BASE_URL | 受边界约束 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | changelog-2.1.336 |
+| 对不产生成本的错误更少提示反馈草稿 | 集成 | SendFeedback 反馈草稿工具 | changelog-2.1.336 |
+| --add-dir 信任提示选 No 时多数情况不带该目录启动会话 | 受边界约束 | --add-dir 附加工作目录授权 | changelog-2.1.336 |
+| auto mode 审查更多 Bash 与 PowerShell 命令 | 集成 | claude auto-mode defaults 内置分类规则导出 | changelog-2.1.336 |
+| /model 模型选择排除退役模型，当前在用模型除外 | 集成 | Retired Foundry models stop step-downs above them; pinned retired model warns | changelog-2.1.336 |
+| 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | 集成 | Bash Shell 命令执行工具 | changelog-2.1.336 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
