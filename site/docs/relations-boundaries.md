@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6461** 个实例、**13285** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6465** 个实例、**13289** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3068,6 +3068,9 @@
 | entry_2_1_336_artifact_list_last_opened_time | Artifact 工具列表记录各制品最近一次打开时间，便于 Claude 查找近期打开的制品 | official-public-changelog-entry | 2.1.336 changelog：Artifact 工具列表新增每条制品最近一次打开时间，供 Claude 定位近期打开的制品；边界：只记录列表展示的公开时间字段，不建模制品数据库存储结构、索引算法或跨会话同步实现。 |
 | entry_2_1_336_bedrock_govcloud_fips_endpoint_fallback | 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | official-public-changelog-entry | 2.1.336 changelog：Anthropic Enterprise Admin Console 托管组织中，未配置 base URL 的 AWS GovCloud Bedrock 连接改用 FIPS 端点；边界：记录端点选择公开规则，不收录内部网络拓扑、证书链或加密实现。 |
 | entry_2_1_336_remote_control_answer_inprocess_teammate_permission_prompt | Remote Control 可代为回答进程内代理队友的权限提示 | official-public-changelog-entry | 2.1.336 changelog：Remote Control 支持回答来自进程内（in-process）代理队友的权限提示；边界：记录遥控通道与队友审批交互概念，不建模提示内部状态机、审批令牌或远程连接协议细节。 |
+| entry_2_1_336_env_webfetch_silence_ms | CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭） | official-public-changelog-entry | 2.1.336 changelog：WebFetch 在站点无数据 30 秒后放弃（旧版一分钟以上）；CLAUDE_CODE_WEBFETCH_SILENCE_MS 可覆盖该静默/超时上限，设 0 关闭超时机制。边界：只记录 WebFetch 超时配置概念，不建模页面抓取重试调度、缓存内部算法或代理安全检查实现。 |
+| entry_2_1_336_fix_managed_otel_metrics_temporality_ignored | 托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复 Enterprise Admin Console 组织设置指定遥测采集器时，托管设置中的 OpenTelemetry 指标 temporality（delta/cumulative）被忽略的问题。边界：记录公开 OTel 配置生效边界；不收录采集器部署、后端保留策略或导出凭证。 |
+| entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop | 桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复由 Claude 桌面应用启动的部分会话中 OTEL_RESOURCE_INCLUDE_HOST=0（排除主机名与 ID 资源属性）被忽略的问题。边界：记录公开 OTel 资源属性开关生效范围；主机标识值、采样策略与导出器内部实现不收录。 |
 
 ## 安全与许可边界
 
@@ -3765,6 +3768,7 @@
 | model_qwen3_tts_flash_hosted | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
 | model_qwen25_math_open_weights | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
 | fix_335_subagent_model_project_settings_desktop_code_tab | 项目设置中子代理模型在 Claude Desktop Code 标签页不再失效 | official-public-changelog-entry | 2.1.335 Fixed：项目设置中为 Haiku、Sonnet 或 Opus 子代理设定的模型此前在 Claude Desktop 的 Code 标签页不生效；本条目记录该子代理模型配置在桌面表面的继承修正。 |
+| entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify | /setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复 | official-public-changelog-entry | 2.1.336 changelog：修复 AWS_BEARER_TOKEN_BEDROCK 已设置但为空时，/setup-bedrock 无法校验 Bedrock profile 或密钥对的问题。边界：记录 Bedrock 认证向导校验行为修复；令牌值、凭证链内部结构与服务端鉴权实现不收录。 |
 
 ## 仓库/分发制品
 
@@ -19187,6 +19191,10 @@
 | dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | 集成 | /dataviz bundled chart and dashboard design skill | 2.1.336 changelog; dataviz_simulated_values_chart_label |
 | 无 base URL 的 AWS GovCloud Bedrock 连接在企业托管组织下回退到 FIPS 端点 | 集成 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | 2.1.336 changelog; govcloud_bedrock_fips_endpoint |
 | Remote Control 可代为回答进程内代理队友的权限提示 | 集成 | Remote Control 跨设备会话遥控 | 2.1.336 changelog; rc_teammate_permission_prompt_answer |
+| CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭） | 集成 | WebFetch 网页内容抓取工具 | 2.1.336 changelog; WebFetch 超时静默环境变量锚点 |
+| /setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 2.1.336 changelog; Bedrock 认证向导校验行为修复 |
+| 托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复 | 集成 | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | 2.1.336 changelog; 托管组织 OTel 指标 temporality 配置修复 |
+| 桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复 | 集成 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 2.1.336 changelog; 桌面启动会话 OTel 资源主机属性开关修复 |
 
 ## 边界规则
 

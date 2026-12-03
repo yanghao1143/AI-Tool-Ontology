@@ -97369,6 +97369,74 @@
         "anchor": "chan_remote_control",
         "ingestion_phase": "05-minute cron round679"
       }
+    },
+    {
+      "id": "entry_2_1_336_env_webfetch_silence_ms",
+      "class": "Capability",
+      "label": "CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.336 changelog：WebFetch 在站点无数据 30 秒后放弃（旧版一分钟以上）；CLAUDE_CODE_WEBFETCH_SILENCE_MS 可覆盖该静默/超时上限，设 0 关闭超时机制。边界：只记录 WebFetch 超时配置概念，不建模页面抓取重试调度、缓存内部算法或代理安全检查实现。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "changelog-2.1.336",
+        "concept": "env_setting",
+        "env": "CLAUDE_CODE_WEBFETCH_SILENCE_MS",
+        "anchor": "tool_web_fetch",
+        "ingestion_phase": "10-minute cron round670"
+      }
+    },
+    {
+      "id": "entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify",
+      "class": "ModelService",
+      "label": "/setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.336 changelog：修复 AWS_BEARER_TOKEN_BEDROCK 已设置但为空时，/setup-bedrock 无法校验 Bedrock profile 或密钥对的问题。边界：记录 Bedrock 认证向导校验行为修复；令牌值、凭证链内部结构与服务端鉴权实现不收录。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "changelog-2.1.336",
+        "concept": "provider_auth_fix",
+        "env": "AWS_BEARER_TOKEN_BEDROCK",
+        "anchor": "cmd_setup_bedrock_wizard",
+        "ingestion_phase": "10-minute cron round670"
+      }
+    },
+    {
+      "id": "entry_2_1_336_fix_managed_otel_metrics_temporality_ignored",
+      "class": "Capability",
+      "label": "托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.336 changelog：修复 Enterprise Admin Console 组织设置指定遥测采集器时，托管设置中的 OpenTelemetry 指标 temporality（delta/cumulative）被忽略的问题。边界：记录公开 OTel 配置生效边界；不收录采集器部署、后端保留策略或导出凭证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "changelog-2.1.336",
+        "concept": "otel_config_fix",
+        "setting": "metrics_temporality",
+        "anchor": "env_otel_metrics_temporality_preference",
+        "ingestion_phase": "10-minute cron round670"
+      }
+    },
+    {
+      "id": "entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop",
+      "class": "Capability",
+      "label": "桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.336 changelog：修复由 Claude 桌面应用启动的部分会话中 OTEL_RESOURCE_INCLUDE_HOST=0（排除主机名与 ID 资源属性）被忽略的问题。边界：记录公开 OTel 资源属性开关生效范围；主机标识值、采样策略与导出器内部实现不收录。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "changelog-2.1.336",
+        "concept": "otel_config_fix",
+        "env": "OTEL_RESOURCE_INCLUDE_HOST",
+        "anchor": "env_otel_resource_include_host",
+        "ingestion_phase": "10-minute cron round670"
+      }
     }
   ],
   "relations": [
@@ -216948,6 +217016,42 @@
       "target_id": "chan_remote_control",
       "target_label": "Remote Control 跨设备会话遥控",
       "channel_or_note": "2.1.336 changelog; rc_teammate_permission_prompt_answer"
+    },
+    {
+      "source_id": "entry_2_1_336_env_webfetch_silence_ms",
+      "source_label": "CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭）",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "tool_web_fetch",
+      "target_label": "WebFetch 网页内容抓取工具",
+      "channel_or_note": "2.1.336 changelog; WebFetch 超时静默环境变量锚点"
+    },
+    {
+      "source_id": "entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify",
+      "source_label": "/setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "cmd_setup_bedrock_wizard",
+      "target_label": "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard",
+      "channel_or_note": "2.1.336 changelog; Bedrock 认证向导校验行为修复"
+    },
+    {
+      "source_id": "entry_2_1_336_fix_managed_otel_metrics_temporality_ignored",
+      "source_label": "托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_otel_metrics_temporality_preference",
+      "target_label": "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative",
+      "channel_or_note": "2.1.336 changelog; 托管组织 OTel 指标 temporality 配置修复"
+    },
+    {
+      "source_id": "entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop",
+      "source_label": "桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复",
+      "relation": "integrates_with",
+      "relation_label": "集成于",
+      "target_id": "env_otel_resource_include_host",
+      "target_label": "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性",
+      "channel_or_note": "2.1.336 changelog; 桌面启动会话 OTel 资源主机属性开关修复"
     }
   ],
   "boundaries": [
