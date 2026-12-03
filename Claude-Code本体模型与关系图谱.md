@@ -6346,6 +6346,20 @@
 | entry_2_1_335_autocompact_thrashing_names_instruction_files | 能力项 | 改进 “Autocompact is thrashing” 错误 | official-public-changelog-entry | 改进 “Autocompact is thrashing” 错误：当 CLAUDE.md 等指令文件占用上下文多于其他内容时点名指出。 |
 | entry_2_1_335_usage_screen_reader_percentage_once | 能力项 | 改进 /usage 屏幕阅读器 | official-public-changelog-entry | 改进 /usage 屏幕阅读器：每项限额百分比只朗读一次而非两次。 |
 | entry_2_1_335_claude_api_skill_error_codes_stream_errors | 技能 | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
+| fix_335_mcp_local_server_org_allowlist_off | 权限边界 | 组织关闭本地 MCP 服务器时停止本地 MCP 进程（管理员允许名单除外） | official-public-changelog-entry | 2.1.335 Changed：组织在 Enterprise Admin Console 管理、且“Allow local MCP servers”关闭时，Claude Code 停止本地 MCP 服务器；管理员允许名单点名的服务器除外。属既有本地 MCP 进程与组织权限边界的细化，不记录进程内部实现。 |
+| fix_335_mcp_enable_disable_no_name_opens_screen | 能力项 | 无服务器名的 /mcp enable 与 /mcp disable 打开 MCP 界面；输入 all 批量切换 | official-public-changelog-entry | 2.1.335 Changed：终端中不带服务器名执行 /mcp enable 或 /mcp disable 时改为打开 MCP 界面；输入 all 可切换全部服务器。属既有 MCP 命令行操作面的交互细化。 |
+| fix_335_bedrock_small_fast_model_region_spelling | 能力项 | Bedrock/Mantle 主模型为小快模型别名时使用主 AWS 区域，而非小快模型区域变量 | official-public-changelog-entry | 2.1.335 Changed：当主模型在 Bedrock（Mantle）与 Claude Platform on AWS 上以另一种拼写对应小快模型时，请求使用主 AWS 区域，不再读取 ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION。属既有 AWS 区域路由配置的修正细化。 |
+| fix_335_vscode_plan_mode_reopen_after_reload | 能力项 | VS Code：计划模式会话在重载、重启或从历史恢复后仍保持计划模式 | official-public-changelog-entry | 2.1.335 Changed：VS Code 中置于计划模式的会话，在重载、重启或从会话历史恢复后重新打开时仍处于计划模式。属既有计划模式与会话恢复状态在 VS Code 表面的细化。 |
+| fix_335_vscode_mode_menu_accept_edits_rename | 能力项 | VS Code 模式菜单：“Edit automatically”更名为“Accept edits”，新外观仅列模式 | official-public-changelog-entry | 2.1.335 Changed：VS Code 模式菜单中“Edit automatically”更名为“Accept edits”（与 Desktop、终端一致）；新外观仅列出模式，Effort 与 Ultracode 归入模型与 / 菜单。属既有编辑接受权限模式在 VS Code 表面的标签细化。 |
+| fix_335_worktree_isolated_agents_commondir_failure | 工具 | 修复多个 worktree 隔离代理同时启动时偶发的“failed to read commondir” | official-public-changelog-entry | 2.1.335 Fixed：同时启动多个 worktree 隔离的代理时，偶发“failed to read commondir”启动失败；本条目记录该修复对应的既有 worktree 隔离启动路径，不记录 Git 内部目录结构。 |
+| fix_335_artifact_cross_org_owner_blame | 工具 | Artifact 工具无法读取跨组织共享制品数据时，不再错误归咎所有者组织 | official-public-changelog-entry | 2.1.335 Fixed：当 Claude 无法访问从另一组织共享的制品所存数据时，Artifact 工具不再把问题归咎于所有者组织。属既有 Artifact 制品工具跨组织访问边界的错误归因修正。 |
+| fix_335_artifact_builtin_styles_body_tag_dropped | 工具 | Artifact 发布后不再丢失页面内置样式或 body 标签上的编辑 | official-public-changelog-entry | 2.1.335 Fixed：Artifact 工具在恢复页面缺失源码后，下次发布不再丢弃对多数页面内置样式或 body 标签的编辑。属既有 Artifact 页面发布流程的源码保留修正。 |
+| fix_335_permission_prompt_reply_rerun_after_restart | 会话 | 停在权限提示的回复在云端/自托管 runner/Remote Control 会话重启后不再重复运行 | official-public-changelog-entry | 2.1.335 Fixed：停在权限提示处的回复，在云端、自托管 runner 或 Remote Control 会话重启后不再被重新执行。属既有会话中断恢复与权限提示状态的修正细化。 |
+| fix_335_resume_session_zero_width_characters | 会话 | 按名称恢复会话时可正确匹配含零宽字符（波斯语、印地语、表情符号）的会话名 | official-public-changelog-entry | 2.1.335 Fixed：claude --resume <name> 与 /resume <name> 此前找不到名称含零宽字符的会话（如波斯语、印地语单词及部分表情符号）；本条目记录该会话名匹配修正对应的既有会话恢复路径。 |
+| fix_335_retried_edited_message_reenter_cloud_context | 会话 | 重试或编辑后的消息在失败请求与重启后不再回到云端会话上下文 | official-public-changelog-entry | 2.1.335 Fixed：重试或编辑过的消息在一次失败请求并重启后，不再重新进入云端会话上下文。属既有云端会话上下文恢复流程的修正细化。 |
+| fix_335_design_sync_compacted_teammate_edit_overwrite | 工具 | 压缩会话恢复后 /design-sync 与制品更新不再覆盖队友较新的编辑 | official-public-changelog-entry | 2.1.335 Fixed：压缩后的会话恢复时，/design-sync 与制品更新不再覆盖队友更新的编辑。属既有设计同步与制品协作在多代理会话中的并发编辑修正。 |
+| fix_335_resumed_monitor_expired_background_shell_warning | 工具 | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | official-public-changelog-entry | 2.1.335 Fixed：恢复后的会话（含 VS Code）不再为已到期或自行结束的 Monitor 显示“Background shell command didn't finish”。属既有 Monitor 后台监控工具在会话恢复时的状态判定修正。 |
+| fix_335_mcp_oauth_short_lived_token_refresh_half_lifetime | 协议规范 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | official-public-changelog-entry | 2.1.335 Fixed：持有五分钟 OAuth 访问令牌的 MCP 服务器此前在每次请求前刷新令牌；短期令牌现在使用到半个生命周期。属既有 MCP OAuth 令牌生命周期边界的修正细化。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19341,6 +19355,34 @@
 | class:Capability | 归类为 | 改进 “Autocompact is thrashing” 错误 | TBox class; official changelog 2.1.335 entry |
 | class:Capability | 归类为 | 改进 /usage 屏幕阅读器 | TBox class; official changelog 2.1.335 entry |
 | class:Skill | 归类为 | 改进 /claude-api 技能 | TBox class; official changelog 2.1.335 entry |
+| class:PermissionBoundary | 归类为 | 组织关闭本地 MCP 服务器时停止本地 MCP 进程（管理员允许名单除外） |  |
+| 组织关闭本地 MCP 服务器时停止本地 MCP 进程（管理员允许名单除外） | 受边界约束 | Model Context Protocol (MCP) | 2.1.335 changelog; org-managed local MCP server lifecycle boundary |
+| class:Capability | 归类为 | 无服务器名的 /mcp enable 与 /mcp disable 打开 MCP 界面；输入 all 批量切换 |  |
+| 无服务器名的 /mcp enable 与 /mcp disable 打开 MCP 界面；输入 all 批量切换 | 集成 | Model Context Protocol (MCP) | 2.1.335 changelog; MCP terminal command surface |
+| class:Capability | 归类为 | Bedrock/Mantle 主模型为小快模型别名时使用主 AWS 区域，而非小快模型区域变量 |  |
+| Bedrock/Mantle 主模型为小快模型别名时使用主 AWS 区域，而非小快模型区域变量 | 依赖 | claude self-hosted-runner 自托管环境注册进程 | 2.1.335 changelog; AWS region routing for fast model alias |
+| class:Capability | 归类为 | VS Code：计划模式会话在重载、重启或从历史恢复后仍保持计划模式 |  |
+| VS Code：计划模式会话在重载、重启或从历史恢复后仍保持计划模式 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 changelog; plan mode persistence in VS Code |
+| class:Capability | 归类为 | VS Code 模式菜单：“Edit automatically”更名为“Accept edits”，新外观仅列模式 |  |
+| VS Code 模式菜单：“Edit automatically”更名为“Accept edits”，新外观仅列模式 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 changelog; mode menu label alignment |
+| class:Tool | 归类为 | 修复多个 worktree 隔离代理同时启动时偶发的“failed to read commondir” |  |
+| 修复多个 worktree 隔离代理同时启动时偶发的“failed to read commondir” | 集成 | ExitWorktree 退出 Worktree 工具 | 2.1.335 changelog; worktree-isolated agent startup fix |
+| class:Tool | 归类为 | Artifact 工具无法读取跨组织共享制品数据时，不再错误归咎所有者组织 |  |
+| Artifact 工具无法读取跨组织共享制品数据时，不再错误归咎所有者组织 | 集成 | Artifact 制品发布工具 | 2.1.335 changelog; cross-org artifact access attribution |
+| class:Tool | 归类为 | Artifact 发布后不再丢失页面内置样式或 body 标签上的编辑 |  |
+| Artifact 发布后不再丢失页面内置样式或 body 标签上的编辑 | 集成 | Artifact 制品发布工具 | 2.1.335 changelog; artifact publish source preservation |
+| class:Session | 归类为 | 停在权限提示的回复在云端/自托管 runner/Remote Control 会话重启后不再重复运行 |  |
+| 停在权限提示的回复在云端/自托管 runner/Remote Control 会话重启后不再重复运行 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; permission prompt resume state |
+| class:Session | 归类为 | 按名称恢复会话时可正确匹配含零宽字符（波斯语、印地语、表情符号）的会话名 |  |
+| 按名称恢复会话时可正确匹配含零宽字符（波斯语、印地语、表情符号）的会话名 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; session name matching with zero-width characters |
+| class:Session | 归类为 | 重试或编辑后的消息在失败请求与重启后不再回到云端会话上下文 |  |
+| 重试或编辑后的消息在失败请求与重启后不再回到云端会话上下文 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; cloud session context replay fix |
+| class:Tool | 归类为 | 压缩会话恢复后 /design-sync 与制品更新不再覆盖队友较新的编辑 |  |
+| 压缩会话恢复后 /design-sync 与制品更新不再覆盖队友较新的编辑 | 集成 | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | 2.1.335 changelog; design sync teammate edit race after compact |
+| class:Tool | 归类为 | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” |  |
+| 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | 集成 | Monitor 后台监控工具 | 2.1.335 changelog; monitor expiry state on resume |
+| class:Protocol | 归类为 | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 |  |
+| 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | 经由协议连通 | Model Context Protocol (MCP) | 2.1.335 changelog; MCP OAuth short-lived token refresh cadence |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
