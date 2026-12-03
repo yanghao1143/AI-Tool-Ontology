@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6407** 个实例、**13196** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6409** 个实例、**13200** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3054,6 +3054,7 @@
 | fix_335_vscode_settings_json_empty_save_interrupted_rename | VS Code：保存被中断且文件夹拒绝重命名时，settings.json 不再被留空（macOS/Windows） | official-public-changelog-entry | 2.1.335 Fixed：在拒绝重命名的文件夹中保存被中断时，~/.claude/settings.json 此前会被留空；本条目记录该设置持久化缺陷在 VS Code 表面的修正。 |
 | fix_335_broken_settings_warning_banner_open_file_link | 损坏设置文件警告不再被用量/错误横幅取代，并新增 Open file 链接 | official-public-changelog-entry | 2.1.335 Fixed：损坏设置文件的警告此前被用量与错误横幅取代；现新增指向该文件的 Open file 链接；本条目记录该设置诊断提示修正。 |
 | fix_335_windows_long_bash_commands_git_bash_truncation | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | official-public-changelog-entry | 2.1.335 Fixed：Windows 上到达 Git Bash 的长 Bash 命令此前被截断；现完整到达，或在 Pro/Max 套餐下带提示被拒绝；本条目记录该 Windows 命令分发修正。 |
+| entry_2_1_334_fix_signin_page_unavailable_hang | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
 
 ## 安全与许可边界
 
@@ -5852,6 +5853,7 @@
 | fix_335_dropped_image_apostrophe_filename_attached | 文件名含撇号的拖放图像不再只粘贴路径而应附加图像 | official-public-changelog-entry | 2.1.335 Fixed：在对拖放路径加引号的终端中，文件名含撇号的图像此前被丢弃、仅粘贴路径；本条目记录该文件/图像引用工具在撇号文件名上的附加修正。 |
 | fix_335_worktree_exit_remove_files_commits_while_open | 退出 worktree 的 Remove 询问不再删除打开期间产生的文件或提交 | official-public-changelog-entry | 2.1.335 Fixed：worktree 退出问题中的 Remove 选项此前会删除工作树打开期间新建的文件或提交，即使界面未显示；本条目记录该 ExitWorktree 清理风险拒绝路径修正。 |
 | fix_335_design_sync_large_external_org_design_system | 可被组织外人员编辑的大型设计系统不再让 /design-sync 报“no design system”停止 | official-public-changelog-entry | 2.1.335 Fixed：/design-sync 此前在某个组织外人员可编辑的大型设计系统上以“no design system”停止；本条目记录该设计同步工具对外部协作设计系统的识别修正。 |
+| entry_2_1_334_fix_ask_user_question_full_width_digits_option | AskUserQuestion 全角数字选项选择修复 | official-public-changelog-entry | 2.1.334 changelog：带预览的选择题中，全角数字此前无法选中对应选项；修复后数字选项选择正常。属既有 AskUserQuestion 工具交互输入口径细化，不改变问题数量、选项范围或审批权限。 |
 
 ## 关系清单
 
@@ -19053,6 +19055,10 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
 | Google AI / Gemini | 提供 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| Capability | 归类为 | 登录页面无法展示时登录流程不再永久挂起 |  |
+| 登录页面无法展示时登录流程不再永久挂起 | 集成 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | AskUserQuestion 全角数字选项选择修复 |  |
+| AskUserQuestion 全角数字选项选择修复 | 集成 | AskUserQuestion 多选澄清提问工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 边界规则
 

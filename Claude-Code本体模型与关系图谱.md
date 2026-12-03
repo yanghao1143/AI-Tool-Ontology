@@ -6450,6 +6450,8 @@
 | integration_adk_model_consult | 集成制品 | ADK Model Consult tool: escalate unresolved decisions from a fast executor model to a stronger advisor model | official-public-docs-derived | Model Consult lets an agent running on a fast, low-cost executor model call the tool to obtain guidance from a stronger advisor model on decisions it cannot resolve confidently, then continue with its own tools; on consultation failure or exhausted budget the agent keeps working with available information. Used for cost optimization, policy reconciliation and loop rescue. Python support per official ADK integration documentation. |
 | integration_adk_reflect_retry | 集成制品 | ADK Reflect and Retry plugin: intercept tool failures, reflect and retry up to a configured limit | official-public-docs-derived | The Reflect and Retry plugin recovers ADK tool errors automatically: it intercepts failed tool calls, supplies structured reflection guidance to the model and retries up to a configurable limit; concurrency-safe with locking, failures tracked per invocation (default) or globally and per-tool, with custom error extraction. Python v1.16.0 and Go v0.5.0 support per official ADK integration documentation. |
 | integration_adk_virustotal | 集成制品 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | official-public-docs-derived | The VirusTotal MCP server connects ADK agents to VirusTotal intelligence through VTAI; agents retrieve existing reports for file hashes, URLs, domains and IP addresses including detections, analysis dates and report links, without uploading the file. VirusTotal is part of Google Cloud. Python support per official ADK integration documentation. |
+| entry_2_1_334_fix_signin_page_unavailable_hang | 能力项 | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
+| entry_2_1_334_fix_ask_user_question_full_width_digits_option | 工具 | AskUserQuestion 全角数字选项选择修复 | official-public-changelog-entry | 2.1.334 changelog：带预览的选择题中，全角数字此前无法选中对应选项；修复后数字选项选择正常。属既有 AskUserQuestion 工具交互输入口径细化，不改变问题数量、选项范围或审批权限。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19651,6 +19653,10 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
 | Google AI / Gemini | 提供 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs |  |
 | ADK VirusTotal MCP tool: threat-intelligence reports for file hashes, URLs, domains and IPs | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
+| Capability | 归类为 | 登录页面无法展示时登录流程不再永久挂起 |  |
+| 登录页面无法展示时登录流程不再永久挂起 | 集成 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Tool | 归类为 | AskUserQuestion 全角数字选项选择修复 |  |
+| AskUserQuestion 全角数字选项选择修复 | 集成 | AskUserQuestion 多选澄清提问工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
