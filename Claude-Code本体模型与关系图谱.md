@@ -6336,6 +6336,16 @@
 | entry_2_1_335_status_telemetry_row_collection_scope | 能力项 | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | official-public-docs | 2.1.335：/status 的 Telemetry 行改为说明会话配置向组织采集器发送哪些内容；界面无法判断数据是否实际送达。属既有 /status 遥测状态展示的口径细化。 |
 | entry_2_1_335_headless_first_start_plugin_deferred_load | 插件 | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | official-public-docs | 2.1.335：headless 首次启动（含 Agent SDK）期间拉取的插件可能在之后的启动或 SDK 重载时才加载。属既有插件加载生命周期在无头/SDK 启动路径上的时序细化。 |
 | entry_2_1_335_host_app_disconnected_tools_unavailable | 会话 | 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | official-public-docs | 2.1.335：当宿主应用断开连接时，Claude 被告知该应用的工具无法运行，于是继续推进而不是逐个重试每个工具。属既有会话在客户端断连状态下的工具可用性处理细化。 |
+| entry_2_1_335_altssh_runner_source_rewrite | 通信通道 | Bitbucket altssh 主机来源 | official-public-changelog-entry | Bitbucket altssh 主机来源：--git-ssh-rewrite 同时覆盖 altssh.bitbucket.org 与 bitbucket.org 来源；runner 须先于用户 CLI 更新，否则经 https 克隆。 |
+| entry_2_1_335_vscode_env_file_edit_text_only | 能力项 | VS Code 新外观 | official-public-changelog-entry | VS Code 新外观：.env 等文件的编辑只显示 Claude 写入的文本，与旧外观一致。 |
+| entry_2_1_335_vscode_prompt_cache_clock_expired_compaction | 能力项 | VS Code 新外观提示缓存时钟 | official-public-changelog-entry | VS Code 新外观提示缓存时钟：仅在缓存可能已过期或压缩后显示，不再显示倒计时。 |
+| entry_2_1_335_vscode_signout_failed_no_view_wrapper_notice | 权限边界 | VS Code 登出 | official-public-changelog-entry | VS Code 登出：无 Claude 视图打开时登出失败显示错误并可能保持登录；进程包装器后提示登出运行位置。 |
+| entry_2_1_335_vscode_windows_shortcuts_alt_y | 交互形态 | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | official-public-changelog-entry | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 Windows 占用 Ctrl+Esc 与 Ctrl+Shift+Esc。 |
+| entry_2_1_335_vscode_working_indicator_star_to_three_dots | 交互形态 | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | official-public-changelog-entry | VS Code 工作指示符与进行中待办标记由星号改为三个点。 |
+| entry_2_1_335_prompt_audit_broad_rules_delegate_improvement | 技能 | 改进 /claude-api prompt-audit | official-public-changelog-entry | 改进 /claude-api prompt-audit：标记宽泛的 ask-first 规则、始终委派指令与“把早先答复视为已完成”的行，并保留模型需要的提前停止指引。 |
+| entry_2_1_335_autocompact_thrashing_names_instruction_files | 能力项 | 改进 “Autocompact is thrashing” 错误 | official-public-changelog-entry | 改进 “Autocompact is thrashing” 错误：当 CLAUDE.md 等指令文件占用上下文多于其他内容时点名指出。 |
+| entry_2_1_335_usage_screen_reader_percentage_once | 能力项 | 改进 /usage 屏幕阅读器 | official-public-changelog-entry | 改进 /usage 屏幕阅读器：每项限额百分比只朗读一次而非两次。 |
+| entry_2_1_335_claude_api_skill_error_codes_stream_errors | 技能 | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19311,6 +19321,16 @@
 | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | 依赖 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 2.1.335 changelog; maps to existing parent anchor |
 | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
 | 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
+| Bitbucket altssh 主机来源 | 依赖 | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 新外观 | 依赖 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 新外观提示缓存时钟 | 依赖 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 登出 | 受边界约束 | Process wrapper covers background service, agent-view, respawns, Remote Control and teammate panes; excluded processes and Windows unwrapped boundary | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | 依赖 | Agent view keyboard shortcuts for grouping, selection and session actions | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 工作指示符与进行中待办标记由星号改为三个点。 | 依赖 | terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /claude-api prompt-audit | 依赖 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 “Autocompact is thrashing” 错误 | 依赖 | 按模型保存自动压缩窗口 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /usage 屏幕阅读器 | 依赖 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /claude-api 技能 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog concept mounted on existing parent anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

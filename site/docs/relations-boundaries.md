@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6293** 个实例、**12970** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6303** 个实例、**12980** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3022,6 +3022,10 @@
 | entry_2_1_335_runner_git_ssh_rewrite_bitbucket_org | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | official-public-docs | 2.1.335：--git-ssh-rewrite ssh.bitbucket.org 现同时覆盖 bitbucket.org 来源；runner 密钥需能访问这些仓库，须先于用户 CLI 更新升级 runner。属既有 runner Git SSH 重写配置的主机范围细化。 |
 | entry_2_1_335_bedrock_mantle_subagent_summary_token_reduction | Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | official-public-docs | 2.1.335：Amazon Bedrock（Mantle）与 Claude Platform on AWS 终端会话中，子代理进度摘要改为由短笔记撰写，使用更少 token。属既有子代理摘要机制在托管平台上的 token 优化细化。 |
 | entry_2_1_335_status_telemetry_row_collection_scope | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | official-public-docs | 2.1.335：/status 的 Telemetry 行改为说明会话配置向组织采集器发送哪些内容；界面无法判断数据是否实际送达。属既有 /status 遥测状态展示的口径细化。 |
+| entry_2_1_335_vscode_env_file_edit_text_only | VS Code 新外观 | official-public-changelog-entry | VS Code 新外观：.env 等文件的编辑只显示 Claude 写入的文本，与旧外观一致。 |
+| entry_2_1_335_vscode_prompt_cache_clock_expired_compaction | VS Code 新外观提示缓存时钟 | official-public-changelog-entry | VS Code 新外观提示缓存时钟：仅在缓存可能已过期或压缩后显示，不再显示倒计时。 |
+| entry_2_1_335_autocompact_thrashing_names_instruction_files | 改进 “Autocompact is thrashing” 错误 | official-public-changelog-entry | 改进 “Autocompact is thrashing” 错误：当 CLAUDE.md 等指令文件占用上下文多于其他内容时点名指出。 |
+| entry_2_1_335_usage_screen_reader_percentage_once | 改进 /usage 屏幕阅读器 | official-public-changelog-entry | 改进 /usage 屏幕阅读器：每项限额百分比只朗读一次而非两次。 |
 
 ## 安全与许可边界
 
@@ -3956,6 +3960,7 @@
 | env_http_proxy | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | configuration-documentation | HTTP 代理服务器地址环境变量；与 HTTPS_PROXY、NO_PROXY 同属标准代理配置栈；只记录配置用途与排除清单衔接边界，不记录代理认证凭证取值。 |
 | env_no_proxy | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
 | entry_2_1_335_bitbucket_cloud_source_normalization | Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | official-public-docs | 2.1.335：Claude Code 将 ssh.bitbucket.org 视为 Bitbucket Cloud；会话来源记为 bitbucket.org，--teleport 匹配这些会话，OpenTelemetry 仓库属性上报 bitbucket.org。属既有会话来源通道与 teleport 迁移体系的主机归一化细化。 |
+| entry_2_1_335_altssh_runner_source_rewrite | Bitbucket altssh 主机来源 | official-public-changelog-entry | Bitbucket altssh 主机来源：--git-ssh-rewrite 同时覆盖 altssh.bitbucket.org 与 bitbucket.org 来源；runner 须先于用户 CLI 更新，否则经 https 克隆。 |
 
 ## HookEvent
 
@@ -5122,6 +5127,8 @@
 | skill_bundled_summarize_changes | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | official-public-docs-derived | 捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。 |
 | doc_skill_shared_name_location_precedence_resolution | Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs | official-public-docs-derived | Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name. |
 | skill_claude_api_harness_audit | /claude-api harness-audit：审计为旧模型编写的代理脚手架代码并给出修复 diff | official-public-changelog-entry | 2.1.335 changelog 新增 `/claude-api harness-audit`：查找为旧模型编写的代理脚手架（agent harness）代码——循环上限、子代理、上下文管理、注入提醒、会话启动代码——并以 diff 形式提出修复建议。它是既有 claude-api 技能（skill_claude_api）下的审计子命令，与 prompt-audit 提示词审计并列；本条目只记录公开描述的审计对象与输出形式，不收录内部规则或评分算法。 |
+| entry_2_1_335_prompt_audit_broad_rules_delegate_improvement | 改进 /claude-api prompt-audit | official-public-changelog-entry | 改进 /claude-api prompt-audit：标记宽泛的 ask-first 规则、始终委派指令与“把早先答复视为已完成”的行，并保留模型需要的提前停止指引。 |
+| entry_2_1_335_claude_api_skill_error_codes_stream_errors | 改进 /claude-api 技能 | official-public-changelog-entry | 改进 /claude-api 技能：补入 SDK 错误码与流错误、简化重试指引，并修正限流请求头名称与 C# 异常类。 |
 
 ## Surface
 
@@ -5364,6 +5371,8 @@
 | entry_2_1_334_fix_menu_prefix_command_stray_icon_row | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
 | entry_2_1_334_windows_image_paste_speed | Windows：图片粘贴（image paste）速度改进 | official-public-changelog-entry | 2.1.334 changelog：Windows 环境下改进图片粘贴（image paste）的响应速度；条目仅记录官方界面性能改进概念与平台边界，不推断内部粘贴缓冲、压缩或上传实现。 |
 | entry_2_1_335_linux_desktop_command | Linux：/desktop 与 claude --desktop 在 Linux 桌面打开桌面形态 | official-public-changelog-entry | 2.1.335 changelog：Linux 桌面新增 /desktop 斜杠命令与 claude --desktop 标志，用于在 Linux 桌面打开桌面形态。命令只控制桌面界面入口；Linux 桌面支持范围以官方文档为准，不等同于全平台桌面能力。 |
+| entry_2_1_335_vscode_windows_shortcuts_alt_y | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | official-public-changelog-entry | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 Windows 占用 Ctrl+Esc 与 Ctrl+Shift+Esc。 |
+| entry_2_1_335_vscode_working_indicator_star_to_three_dots | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | official-public-changelog-entry | VS Code 工作指示符与进行中待办标记由星号改为三个点。 |
 
 ## Tool
 
@@ -18734,6 +18743,16 @@
 | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | 依赖 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 2.1.335 changelog; maps to existing parent anchor |
 | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
 | 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
+| Bitbucket altssh 主机来源 | 依赖 | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 新外观 | 依赖 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 新外观提示缓存时钟 | 依赖 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 登出 | 受边界约束 | Process wrapper covers background service, agent-view, respawns, Remote Control and teammate panes; excluded processes and Windows unwrapped boundary | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | 依赖 | Agent view keyboard shortcuts for grouping, selection and session actions | 2.1.335 changelog concept mounted on existing parent anchor |
+| VS Code 工作指示符与进行中待办标记由星号改为三个点。 | 依赖 | terminalProgressBarEnabled 终端标签或任务栏忙碌进度指示开关 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /claude-api prompt-audit | 依赖 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 “Autocompact is thrashing” 错误 | 依赖 | 按模型保存自动压缩窗口 | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /usage 屏幕阅读器 | 依赖 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 2.1.335 changelog concept mounted on existing parent anchor |
+| 改进 /claude-api 技能 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog concept mounted on existing parent anchor |
 
 ## 边界规则
 
