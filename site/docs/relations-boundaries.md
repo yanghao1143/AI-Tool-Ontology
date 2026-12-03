@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6438** 个实例、**13256** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6444** 个实例、**13268** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5467,6 +5467,12 @@
 | entry_2_1_334_fix_markdown_table_border_wide_char_alignment | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
 | entry_2_1_334_fix_vscode_diff_tab_proposed_edit_editor_tab | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：修复提议编辑（proposed edit）的 diff 标签页打开后覆盖在聊天之上的编辑器标签页布局问题；记录 VS Code 界面挂载关系，不建模 diff 渲染内部状态或审批算法。 |
 | entry_2_1_334_vscode_chart_hidden_slow_computer_shift_select | VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：长会话在较慢电脑上打开时图表曾隐藏约一分钟；图表刚绘制后，Select All 之后的 Shift+点击或拖拽选区曾失效。条目记录 VS Code 图表渲染与选区交互边界，不建模图表内部绘制状态。 |
+| entry_2_1_334_fix_vscode_session_auto_title_rename_input | VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：重命名会话列表中的会话时，自动生成的标题此前会替换用户正在输入的名称；修复后重命名输入不被自动标题覆盖。记录 VS Code 会话列表重命名交互边界；不推断标题生成时机或文本合并算法。 |
+| entry_2_1_334_fix_vscode_paused_response_edit_prompt_retry_box | VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：暂停（paused）响应上的“Edit prompt and retry”操作此前会替换消息框中的文本；修复后重试编辑保留消息框内容。记录 VS Code 暂停响应重试交互边界；不收录响应暂停状态机内部实现。 |
+| entry_2_1_334_fix_vscode_pasted_content_tags_fork_rewind_prompt | VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：fork 或 rewind 会话后，原始 <pasted_content> 标签此前仍出现在提示中；修复后历史粘贴内容标签不在恢复提示里残留。记录会话分叉/回退提示组装边界；不推断粘贴内容序列化或提示历史裁剪算法。 |
+| entry_2_1_334_fix_vscode_usage_request_late_interrupt_typing | VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：当追加用量（more usage）请求被迟到应答时，此前会打断正在输入的内容；修复后迟到的用量应答不中断输入。记录 VS Code 用量额度交互与输入队列边界；不推断请求排队或上下文切换内部实现。 |
+| entry_2_1_334_fix_panel_weekly_limit_banner_sonnet_plan_label | 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：面板额度达限横幅在 Pro 与 Enterprise 方案上此前把周限额标注为“weekly Sonnet limit”；修复后方案对应的限额名称准确。记录限额横幅文案标签边界；不推断计费、方案配额或模型分配规则。 |
+| entry_2_1_334_fix_panel_consumer_terms_unanswered_not_crash | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：未应答的 Consumer Terms（消费者条款）此前被面板显示为崩溃；修复后面板提示需要做什么以及如何应答。记录条款同意提示的信任/许可边界；不收录条款文本、同意状态存储或合规流程内部实现。 |
 
 ## Tool
 
@@ -19137,6 +19143,18 @@
 | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | 集成 | MCP_TOOL_TIMEOUT 环境变量 | 2.1.334 changelog; 10-minute cron round647 |
 | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 20-minute cron round653 |
 | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 20-minute cron round653 |
+| VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | 集成 | 标题生成：后台小模型摘要首条提示 | 2.1.334 changelog VS Code 重命名交互挂载到既有会话标题锚点与 VS Code 表面 |
+| VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code 暂停响应重试面板挂载到既有 VS Code 表面 |
+| VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 2.1.334 changelog VS Code fork/rewind 提示残留挂载到既有回退操作锚点与 VS Code 表面 |
+| VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | 集成 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset | 2.1.334 changelog VS Code 用量请求交互挂载到既有用量额度锚点与 VS Code 表面 |
+| VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | 集成 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset | 2.1.334 changelog 面板限额横幅文案挂载到既有用量额度锚点与 VS Code 表面 |
+| 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 受边界约束 | 许可证与商用条款边界 | 2.1.334 changelog 消费者条款未应答提示受既有许可证与商用条款边界约束，挂载到 VS Code 表面 |
+| 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
 
 ## 边界规则
 

@@ -6481,6 +6481,12 @@
 | entry_2_1_334_tag_access_bundle_create_when_attached | 通信通道 | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：频道 Configure 页在另一访问包已附到频道时，此前未给频道管理员提供创建频道自有访问包的入口；修复后管理员可在该情形下创建频道访问包。条目记录访问包频道绑定与管理入口边界，不记录私有包内容、成员权限或包内部结构。 |
 | entry_2_1_334_tag_mcp_tool_timeout_hosted_env_ignore_fix | 能力项 | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：设置在云环境变量中的 MCP_TOOL_TIMEOUT 在此前几乎所有 Anthropic 托管会话中被忽略；修复后该超时变量在托管会话生效。条目挂接到既有 MCP 工具超时环境变量概念，记录环境变量在托管会话中的生效边界，不收录内部进程环境合并算法、密钥或未发布代号。 |
 | entry_2_1_334_tag_slack_thread_early_start_failure_notice | 通信通道 | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：Claude 从频道在 Slack 线程启动任务，若在最初阶段即失败，线程此前有时保持静默；修复后 Claude 发布一条失败通知。条目记录线程早期失败的通知可达性边界，不建模 Runner 排队、重试策略或会话恢复算法，不收录未发布模型代号或内部调度结构。 |
+| entry_2_1_334_fix_vscode_session_auto_title_rename_input | 交互形态 | VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：重命名会话列表中的会话时，自动生成的标题此前会替换用户正在输入的名称；修复后重命名输入不被自动标题覆盖。记录 VS Code 会话列表重命名交互边界；不推断标题生成时机或文本合并算法。 |
+| entry_2_1_334_fix_vscode_paused_response_edit_prompt_retry_box | 交互形态 | VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：暂停（paused）响应上的“Edit prompt and retry”操作此前会替换消息框中的文本；修复后重试编辑保留消息框内容。记录 VS Code 暂停响应重试交互边界；不收录响应暂停状态机内部实现。 |
+| entry_2_1_334_fix_vscode_pasted_content_tags_fork_rewind_prompt | 交互形态 | VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：fork 或 rewind 会话后，原始 <pasted_content> 标签此前仍出现在提示中；修复后历史粘贴内容标签不在恢复提示里残留。记录会话分叉/回退提示组装边界；不推断粘贴内容序列化或提示历史裁剪算法。 |
+| entry_2_1_334_fix_vscode_usage_request_late_interrupt_typing | 交互形态 | VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：当追加用量（more usage）请求被迟到应答时，此前会打断正在输入的内容；修复后迟到的用量应答不中断输入。记录 VS Code 用量额度交互与输入队列边界；不推断请求排队或上下文切换内部实现。 |
+| entry_2_1_334_fix_panel_weekly_limit_banner_sonnet_plan_label | 交互形态 | 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：面板额度达限横幅在 Pro 与 Enterprise 方案上此前把周限额标注为“weekly Sonnet limit”；修复后方案对应的限额名称准确。记录限额横幅文案标签边界；不推断计费、方案配额或模型分配规则。 |
+| entry_2_1_334_fix_panel_consumer_terms_unanswered_not_crash | 交互形态 | 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：未应答的 Consumer Terms（消费者条款）此前被面板显示为崩溃；修复后面板提示需要做什么以及如何应答。记录条款同意提示的信任/许可边界；不收录条款文本、同意状态存储或合规流程内部实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19742,6 +19748,18 @@
 | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | 集成 | MCP_TOOL_TIMEOUT 环境变量 | 2.1.334 changelog; 10-minute cron round647 |
 | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 20-minute cron round653 |
 | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 20-minute cron round653 |
+| VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | 集成 | 标题生成：后台小模型摘要首条提示 | 2.1.334 changelog VS Code 重命名交互挂载到既有会话标题锚点与 VS Code 表面 |
+| VS Code：会话自动标题不再覆盖会话列表中正在重命名输入的名称 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code 暂停响应重试面板挂载到既有 VS Code 表面 |
+| VS Code：暂停响应上的“Edit prompt and retry”不再替换消息框已有文本 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | 2.1.334 changelog VS Code fork/rewind 提示残留挂载到既有回退操作锚点与 VS Code 表面 |
+| VS Code：Fork 或 Rewind 会话后提示中不再残留原始 <pasted_content> 标签 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | 集成 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset | 2.1.334 changelog VS Code 用量请求交互挂载到既有用量额度锚点与 VS Code 表面 |
+| VS Code：用量请求迟到应答时不再打断用户正在输入的内容 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | 集成 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset | 2.1.334 changelog 面板限额横幅文案挂载到既有用量额度锚点与 VS Code 表面 |
+| 面板：Pro 与 Enterprise 上额度横幅不再把周限额称作“weekly Sonnet limit” | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
+| 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 受边界约束 | 许可证与商用条款边界 | 2.1.334 changelog 消费者条款未应答提示受既有许可证与商用条款边界约束，挂载到 VS Code 表面 |
+| 面板：未应答的 Consumer Terms 不再显示为崩溃，改为说明如何应答 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog VS Code panel facet exposed on existing VS Code surface |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
