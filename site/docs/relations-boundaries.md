@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6430** 个实例、**13243** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6434** 个实例、**13249** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3057,6 +3057,7 @@
 | entry_2_1_334_fix_signin_page_unavailable_hang | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
 | entry_2_1_334_added_mod_pane_full_placement_client_autofocus | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | official-public-changelog-entry | 2.1.334 changelog Added：Mods 新增 placement: "full" 渲染位与 Client autoFocus 行为；Mod 面板可在全屏模式填满终端直到按下 Esc，其 Client 从会话开始接管按键输入。记录 Mod 渲染位与焦点/按键归属边界；Mod 内部布局算法、按键解析实现不收录。 |
 | entry_2_1_334_added_modelpricing_cachewrite_and_longprompt_keys | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | official-public-changelog-entry | 2.1.334 changelog Added：托管 modelPricing 为缓存写入 5 分钟、1 小时档位及 Haiku 5.5 的 longPrompt 补充报价键；Claude apps gateway pricing.overrides 对应提供 cache_write_5m、cache_write_1h、long_prompt 键，旧报价键保持兼容。记录报价键命名与兼容边界；这些为用量计费估算键，不构成账单或供应商牌价，内部价格表实现不收录。 |
+| entry_2_1_334_code_mode_context_size_tool_calls_image_pdf_resent | Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | official-public-changelog-entry | 2.1.334 changelog Fixed：Code Mode 此前把脚本的工具调用计入上下文用量，导致过早压缩；同时在 API 拒绝图片或 PDF 后会再次发送该附件。条目记录上下文用量口径与附件重发边界，不建模压缩内部实现或附件缓存。 |
 
 ## 安全与许可边界
 
@@ -3999,6 +4000,8 @@
 | entry_2_1_335_altssh_runner_source_rewrite | Bitbucket altssh 主机来源 | official-public-changelog-entry | Bitbucket altssh 主机来源：--git-ssh-rewrite 同时覆盖 altssh.bitbucket.org 与 bitbucket.org 来源；runner 须先于用户 CLI 更新，否则经 https 克隆。 |
 | fix_335_runner_archived_session_post_session_hooks | 自托管 runner 服务归档或取走会话后，会后钩子通常完成或被中断 | official-public-changelog-entry | 2.1.335 Fixed：自托管 runner 此前在服务归档会话或从其手中取走会话后仍报告会话失败；会后钩子现在通常在那里完成或被中断。属既有 runner 会话生命周期与 Remote Control 通道的状态修正。 |
 | fix_335_chrome_windows_non_ascii_path_connect | Windows 上 Claude Code 路径含非 ASCII 字符时 Claude in Chrome 不再连接失败 | official-public-changelog-entry | 2.1.335 Fixed：Windows 上 Claude Code 安装路径含非 ASCII 字符时，Claude in Chrome 无法连接；本条目记录该浏览器通道在 Windows 路径编码上的连接修正。 |
+| entry_2_1_334_tag_slack_untagged_reply_next_runner | Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程中未打标记（untagged）的回复在所属会话因自托管 Runner 失败重启时，此前有时无法送达 Claude；修复后这些回复送达下一 Runner。条目记录 Slack 频道线程消息投递与 Runner 切换边界，不建模 Runner 内部排队或会话恢复算法。 |
+| entry_2_1_334_tag_slack_working_home_tab_model_raw_id | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程首条消息被删除后，Slack 仍显示 Working… 与停止按钮；Home 标签页的模型菜单曾以原始模型 ID 列出部分模型。条目记录 Slack 线程状态指示与模型菜单展示边界，不收录内部模型路由或未发布模型代号。 |
 
 ## HookEvent
 
@@ -5459,6 +5462,7 @@
 | entry_2_1_334_fix_head_tail_piped_test_linter_false_pass | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：失败的测试、构建、类型检查与 linter 结果若经 head、tail 等命令管道传递，此前在新外观界面被显示为通过；修复后命令结果状态按退出情况如实呈现。记录 VS Code 命令结果展示边界；不推断退出码解析或输出截断算法。 |
 | entry_2_1_334_fix_markdown_table_border_wide_char_alignment | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
 | entry_2_1_334_fix_vscode_diff_tab_proposed_edit_editor_tab | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：修复提议编辑（proposed edit）的 diff 标签页打开后覆盖在聊天之上的编辑器标签页布局问题；记录 VS Code 界面挂载关系，不建模 diff 渲染内部状态或审批算法。 |
+| entry_2_1_334_vscode_chart_hidden_slow_computer_shift_select | VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：长会话在较慢电脑上打开时图表曾隐藏约一分钟；图表刚绘制后，Select All 之后的 Shift+点击或拖拽选区曾失效。条目记录 VS Code 图表渲染与选区交互边界，不建模图表内部绘制状态。 |
 
 ## Tool
 
@@ -19116,6 +19120,12 @@
 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
 | Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
 | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为修复；关系挂既有 surface_vscode 锚点 |
+| Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 2.1.334 changelog; 10-minute cron round634 |
+| VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
 
 ## 边界规则
 

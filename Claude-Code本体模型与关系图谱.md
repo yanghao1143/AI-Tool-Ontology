@@ -6473,6 +6473,10 @@
 | integration_adk_unstructured_transform | 集成制品 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | official-public-docs-derived | The Unstructured Transform MCP tool for ADK supports RAG ingestion: it parses mixed document collections into clean, chunked, embedding-ready output for vector stores and retrieval pipelines, and lets document Q&A agents fetch and parse contracts, reports or papers on demand before answering grounded in the parsed content. Connected through the ADK MCP toolset layer; Python and JavaScript support per official ADK integration documentation. |
 | integration_adk_dapr_plugin | 集成制品 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | official-public-docs-derived | The Dapr plugin for ADK (Diagrid Agent package for Dapr, diagridio/python-ai) wraps the ADK agent so each LLM call and tool execution runs as a durable Dapr Workflow activity; the runner handles workflow registration, starts the Dapr workflow runtime and exposes an async interface. Python, JavaScript and Go support per official ADK integration documentation. |
 | entry_2_1_334_fix_vscode_diff_tab_proposed_edit_editor_tab | 交互形态 | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：修复提议编辑（proposed edit）的 diff 标签页打开后覆盖在聊天之上的编辑器标签页布局问题；记录 VS Code 界面挂载关系，不建模 diff 渲染内部状态或审批算法。 |
+| entry_2_1_334_code_mode_context_size_tool_calls_image_pdf_resent | 能力项 | Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | official-public-changelog-entry | 2.1.334 changelog Fixed：Code Mode 此前把脚本的工具调用计入上下文用量，导致过早压缩；同时在 API 拒绝图片或 PDF 后会再次发送该附件。条目记录上下文用量口径与附件重发边界，不建模压缩内部实现或附件缓存。 |
+| entry_2_1_334_vscode_chart_hidden_slow_computer_shift_select | 交互形态 | VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：长会话在较慢电脑上打开时图表曾隐藏约一分钟；图表刚绘制后，Select All 之后的 Shift+点击或拖拽选区曾失效。条目记录 VS Code 图表渲染与选区交互边界，不建模图表内部绘制状态。 |
+| entry_2_1_334_tag_slack_untagged_reply_next_runner | 通信通道 | Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程中未打标记（untagged）的回复在所属会话因自托管 Runner 失败重启时，此前有时无法送达 Claude；修复后这些回复送达下一 Runner。条目记录 Slack 频道线程消息投递与 Runner 切换边界，不建模 Runner 内部排队或会话恢复算法。 |
+| entry_2_1_334_tag_slack_working_home_tab_model_raw_id | 通信通道 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程首条消息被删除后，Slack 仍显示 Working… 与停止按钮；Home 标签页的模型菜单曾以原始模型 ID 列出部分模型。条目记录 Slack 线程状态指示与模型菜单展示边界，不收录内部模型路由或未发布模型代号。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19721,6 +19725,12 @@
 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
 | Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
 | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为修复；关系挂既有 surface_vscode 锚点 |
+| Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 2.1.334 changelog; 10-minute cron round634 |
+| VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude Tag 管理四类标签页 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
