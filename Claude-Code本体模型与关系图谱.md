@@ -6477,6 +6477,9 @@
 | entry_2_1_334_vscode_chart_hidden_slow_computer_shift_select | 交互形态 | VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：长会话在较慢电脑上打开时图表曾隐藏约一分钟；图表刚绘制后，Select All 之后的 Shift+点击或拖拽选区曾失效。条目记录 VS Code 图表渲染与选区交互边界，不建模图表内部绘制状态。 |
 | entry_2_1_334_tag_slack_untagged_reply_next_runner | 通信通道 | Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程中未打标记（untagged）的回复在所属会话因自托管 Runner 失败重启时，此前有时无法送达 Claude；修复后这些回复送达下一 Runner。条目记录 Slack 频道线程消息投递与 Runner 切换边界，不建模 Runner 内部排队或会话恢复算法。 |
 | entry_2_1_334_tag_slack_working_home_tab_model_raw_id | 通信通道 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：线程首条消息被删除后，Slack 仍显示 Working… 与停止按钮；Home 标签页的模型菜单曾以原始模型 ID 列出部分模型。条目记录 Slack 线程状态指示与模型菜单展示边界，不收录内部模型路由或未发布模型代号。 |
+| entry_2_1_334_tag_env_default_setting_inherited_source | 通信通道 | Claude Tag：频道/工作区环境设置继承来源在另设时显示 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：当频道或 Slack 工作区页面另设了环境设置时，此前会误标为组织默认；修复后页面显示该设置的继承来源。条目记录 Tag 管理频道设置继承与展示边界，不建模后台配置解析或权限推断。 |
+| entry_2_1_334_tag_access_bundle_create_when_attached | 通信通道 | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：频道 Configure 页在另一访问包已附到频道时，此前未给频道管理员提供创建频道自有访问包的入口；修复后管理员可在该情形下创建频道访问包。条目记录访问包频道绑定与管理入口边界，不记录私有包内容、成员权限或包内部结构。 |
+| entry_2_1_334_tag_mcp_tool_timeout_hosted_env_ignore_fix | 能力项 | Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：设置在云环境变量中的 MCP_TOOL_TIMEOUT 在此前几乎所有 Anthropic 托管会话中被忽略；修复后该超时变量在托管会话生效。条目挂接到既有 MCP 工具超时环境变量概念，记录环境变量在托管会话中的生效边界，不收录内部进程环境合并算法、密钥或未发布代号。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19731,6 +19734,11 @@
 | Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude Tag 管理四类标签页 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：频道/工作区环境设置继承来源在另设时显示 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round647 |
+| Claude Tag：频道/工作区环境设置继承来源在另设时显示 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round647 |
+| Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round647 |
+| Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round647 |
+| Claude Tag：托管会话中云环境 MCP_TOOL_TIMEOUT 变量被忽略的修复 | 集成 | MCP_TOOL_TIMEOUT 环境变量 | 2.1.334 changelog; 10-minute cron round647 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
