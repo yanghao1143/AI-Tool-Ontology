@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6329** 个实例、**13036** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6371** 个实例、**13120** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -475,6 +475,7 @@
 | fix_cloud_session_connector_removed_label | 定时任务页面标注需连接或已移除的连接器 | official-public-changelog-entry | 2.1.334：云端定时任务改进：任务页面标注需要连接的连接器，或标注已被移除的连接器；属连接器状态展示边界。 |
 | entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
 | fix_335_mcp_oauth_short_lived_token_refresh_half_lifetime | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | official-public-changelog-entry | 2.1.335 Fixed：持有五分钟 OAuth 访问令牌的 MCP 服务器此前在每次请求前刷新令牌；短期令牌现在使用到半个生命周期。属既有 MCP OAuth 令牌生命周期边界的修正细化。 |
+| fix_335_mcp_form_optional_text_field_accept | MCP 表单可选文本字段清空后再次填写，仍可被接受 | official-public-changelog-entry | 2.1.335 Fixed：MCP 表单在可选文本字段被填写又清空后，此前无法被接受；本条目记录该 MCP 交互表单字段校验的修正细化。 |
 
 ## 协议 SDK 实现
 
@@ -623,6 +624,7 @@
 | entry_2_1_334_improved_code_review_repo_org_review_level_table | Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | official-public-changelog-entry | 2.1.334 changelog Improved：Code Review 设置中的 Repositories 表展示通过 GitHub 组织评审的仓库评审等级，并可展开到自行添加的仓库。 |
 | metric_orchestrator_pool_pending_sessions | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
 | doc_approvals_claude_bot_second_github_app | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
+| fix_335_pull_request_gh_api_transcript_recognition | 用 gh api 打开或合并的 PR 不再在转录中不被识别 | official-public-changelog-entry | 2.1.335 Fixed：通过 gh api 打开或合并的 Pull Request 此前在会话转录中不被识别；本条目记录该内置 gh api 与 PR 事件识别路径的修正细化。 |
 
 ## 核心能力
 
@@ -3035,6 +3037,20 @@
 | fix_335_windows_git_bash_paths_failed_command_notice | Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | official-public-changelog-entry | 2.1.335 Improved：Windows（Pro 与 Max）下改进代理获知的 Git Bash 路径、失败命令说明与工作文件夹跟踪；属既有 Windows shell 路径环境能力细化。 |
 | fix_335_vscode_session_list_drop_group_view_details | VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | official-public-changelog-entry | 2.1.335 Improved：会话列表支持把会话拖放到分组任意位置（不再仅限分组标题）；View details 在该处直接打开 Account & usage，而非在聊天中打开。 |
 | fix_335_vscode_new_look_sessions_view_layout | VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | official-public-changelog-entry | 2.1.335 Improved：新外观会话视图把会话放在前面、用量限制置于底部；/ 菜单、右键菜单、会话历史与 Account and usage 更易阅读。属既有外观布局细化。 |
+| fix_335_chart_cell_parsing_numbers_units | 图表单元格解析修正：负数、倍数、极小指数与无表头首行不再误读 | official-public-changelog-entry | 2.1.335 Fixed：图表此前误读部分单元格：(7 绘成负数、$1.2bn 丢失倍数、1e-400 与畸形时长记为零、无表头表格首行丢失。属既有图表渲染单元格解析的修正细化。 |
+| fix_335_claude_stop_rm_no_output_after_service_death | 后台服务死亡后 claude stop 与 claude rm 不再无输出且无效果退出 | official-public-changelog-entry | 2.1.335 Fixed：后台服务停止后，claude stop 与 claude rm 有时无输出、无效果直接退出；本条目记录该后台会话停止命令路径在服务退出后的修正。 |
+| fix_335_insights_report_url_windows_spaces_path | /insights 报告 URL 在 Windows 或路径含空格时可正常打开 | official-public-changelog-entry | 2.1.335 Fixed：/insights 的报告 URL 此前在 Windows 或路径含空格时无法打开；本条目记录该 Insights 报告链接打开路径的修正细化。 |
+| fix_335_setup_vertex_windows_service_account_key_path | /setup-vertex 向导在 Windows 能找到以 ~\keys\key.json 给出的服务账号密钥 | official-public-changelog-entry | 2.1.335 Fixed：/setup-vertex 向导在 Windows 上找不到以 ~\keys\key.json 形式给出的服务账号密钥；本条目记录该 Vertex 接入向导在 Windows 路径解析上的修正。 |
+| fix_335_terminal_setup_trailing_comma_settings_json | /terminal-setup 不再拒绝更新带尾随逗号的 VS Code settings.json | official-public-changelog-entry | 2.1.335 Fixed：/terminal-setup 此前拒绝更新含尾随逗号的 VS Code settings.json；本条目记录该终端设置向导对宽松 JSON 解析的修正细化。 |
+| fix_335_keybindings_plan_no_editor_opened_report | 未安装编辑器时 /keybindings 与 /plan 不再误报文件已打开，Ctrl+G 不再无反应 | official-public-changelog-entry | 2.1.335 Fixed：未安装编辑器时，/keybindings 与 /plan 报告文件已打开，且 Ctrl+G 无动作；本条目记录该键位与计划命令在无编辑器环境下的报告修正。 |
+| fix_335_claude_json_io_error_default_settings_reset | 驱动器 I/O 错误或超时后 ~/.claude.json 不再被重置为默认设置 | official-public-changelog-entry | 2.1.335 Fixed：启动时驱动器返回 I/O 错误或超时，~/.claude.json 此前被替换为默认设置；本条目记录该用户全局状态文件在持久化失败时的保留修正。 |
+| fix_335_gateway_display_name_null_model_list | 网关某模型返回 display_name 为 null 时 /model 不再漏掉全部网关模型 | official-public-changelog-entry | 2.1.335 Fixed：网关为某个模型返回 "display_name": null 时，/model 此前不列出任何网关模型；本条目记录该模型列表在空显示名上的解析修正。 |
+| fix_335_config_show_tips_reduce_motion_save_status | /config 在“Show tips”或“Reduce motion”无法保存时会明确提示 | official-public-changelog-entry | 2.1.335 Fixed：/config 此前在“Show tips”或“Reduce motion”无法保存时未作说明；本条目记录该配置菜单保存失败反馈的修正细化。 |
+| fix_335_diff_blank_lines_suppress_blank_empty | git diff.suppressBlankEmpty 开启时 /diff 不再漏掉空行或显示错误行号 | official-public-changelog-entry | 2.1.335 Fixed：git 的 diff.suppressBlankEmpty 开启时，/diff 此前漏掉空行并显示错误行号；本条目记录该差异视图在空白行过滤配置下的修正。 |
+| fix_335_git_status_color_ui_terminal_codes | 会话起始 git status 在 git color.ui 设为 always 时不再带终端颜色码 | official-public-changelog-entry | 2.1.335 Fixed：git 的 color.ui 设为 always 时，Claude 会话开始看到的 git status 此前带终端颜色码；本条目记录该 Shell 环境输出清洗的修正细化。 |
+| fix_335_line_count_prefixed_double_dash_lines | 云端与 Remote Control 会话增删行数不再漏掉以 ++ 或 -- 开头的变更行 | official-public-changelog-entry | 2.1.335 Fixed：云端与 Remote Control 会话中，增删行数此前漏掉以 ++ 或 -- 开头的变更行；本条目记录该差异统计前缀行计数修正。 |
+| fix_335_context_deferred_tool_search_after_endpoint_refusal | API 端点拒绝工具搜索后 /context 不再把 MCP 工具列为 deferred | official-public-changelog-entry | 2.1.335 Fixed：API 端点拒绝工具搜索之后，/context 此前仍把 MCP 工具列为 deferred；本条目记录该上下文工具加载状态与工具搜索结果一致性修正。 |
+| fix_335_code_review_folder_scoped_review_md | 仅未变更文件夹含 REVIEW.md 时，/code-review 不再打印“REVIEW.md wasn't followed” | official-public-changelog-entry | 2.1.335 Fixed：在只有未被提交变更触碰的文件夹含 REVIEW.md 的仓库中，/code-review 此前打印“REVIEW.md wasn't followed”；本条目记录该代码评审指导文件作用域判定修正。 |
 
 ## 安全与许可边界
 
@@ -3468,6 +3484,7 @@
 | doc_self_hosted_lifecycle_hook_git_config_hardening | 生命周期钩子内 Git 配置加固：Runner 固定配置优先于会话可写 Git 配置 | official-doc-derived | 官方自托管配置文档：checkout 与 post-session 钩子内执行的 git，其 Runner 固定的 GIT_CONFIG_COUNT/KEY_n/VALUE_n 配置对优先级高于会话可写的 ~/.gitconfig 与检出目录 .git/config；默认 core.hooksPath=/dev/null、fsmonitor 为空、GIT_ALLOW_PROTOCOL=https:http:ssh。残留风险：会话可写配置仍可能声明凭证助手、过滤器驱动或远端改写，并以钩子权限运行；发给钩子 git 的凭证必须单用途、仅限本次推送。边界：只记录配置加固范围与权限风险，不收录凭证材料或内部 git 实现。 |
 | doc_mod_reach_permission_secrets_session_boundary | What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed | official-public-docs-derived | Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately. |
 | doc_mcp_connector_skill_security_scan_boundary | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
+| fix_335_sandboxed_git_certificate_blank_lines_extra_ca | macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱中的 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时此前对每个 HTTPS 主机都失败；本条目记录该沙箱 Git 证书信任边界的解析修正，不记录证书内容。 |
 
 ## 模型与托管服务
 
@@ -3729,6 +3746,7 @@
 | model_qwen3_asr_flash_realtime_hosted | Qwen3-ASR-Flash-Realtime Hosted Real-Time Speech Recognition Model (Model Studio, qwen3-asr-flash-realtime) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-asr-flash-realtime，是千问3-ASR-Flash 的实时版：高精度、高智能、高鲁棒性的多语种实时语音识别，自动判断语种并在复杂音频环境下完成实时转录；属商业托管 API 服务。 |
 | model_qwen3_tts_flash_hosted | Qwen3-TTS-Flash Hosted Offline Speech Synthesis Model (Model Studio, qwen3-tts-flash) | proprietary-cloud-model-service | Model Studio / DashScope 托管的 qwen3-tts-flash 离线语音合成大模型：提供 17 种高表现力拟人音色，低延迟、高稳定合成音频，支持多语言与方言及同一音色多语言输出；可依据文本自适应调节语气并处理复杂文本；qwen3-tts-flash-realtime 为其实时变体，接入面归入既有实时语音 surface 锚点，不另立平行叶子。 |
 | model_qwen25_math_open_weights | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
+| fix_335_subagent_model_project_settings_desktop_code_tab | 项目设置中子代理模型在 Claude Desktop Code 标签页不再失效 | official-public-changelog-entry | 2.1.335 Fixed：项目设置中为 Haiku、Sonnet 或 Opus 子代理设定的模型此前在 Claude Desktop 的 Code 标签页不生效；本条目记录该子代理模型配置在桌面表面的继承修正。 |
 
 ## 仓库/分发制品
 
@@ -3972,6 +3990,8 @@
 | env_no_proxy | NO_PROXY：直连域名与 IP 清单，绕过代理 | configuration-documentation | 无需经过代理即可直连的域名与 IP 列表；与 HTTP_PROXY / HTTPS_PROXY 配合；SOCKS 支持与代理 URL 基本认证凭证边界由既有安全边界节点承担。 |
 | entry_2_1_335_bitbucket_cloud_source_normalization | Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | official-public-docs | 2.1.335：Claude Code 将 ssh.bitbucket.org 视为 Bitbucket Cloud；会话来源记为 bitbucket.org，--teleport 匹配这些会话，OpenTelemetry 仓库属性上报 bitbucket.org。属既有会话来源通道与 teleport 迁移体系的主机归一化细化。 |
 | entry_2_1_335_altssh_runner_source_rewrite | Bitbucket altssh 主机来源 | official-public-changelog-entry | Bitbucket altssh 主机来源：--git-ssh-rewrite 同时覆盖 altssh.bitbucket.org 与 bitbucket.org 来源；runner 须先于用户 CLI 更新，否则经 https 克隆。 |
+| fix_335_runner_archived_session_post_session_hooks | 自托管 runner 服务归档或取走会话后，会后钩子通常完成或被中断 | official-public-changelog-entry | 2.1.335 Fixed：自托管 runner 此前在服务归档会话或从其手中取走会话后仍报告会话失败；会后钩子现在通常在那里完成或被中断。属既有 runner 会话生命周期与 Remote Control 通道的状态修正。 |
+| fix_335_chrome_windows_non_ascii_path_connect | Windows 上 Claude Code 路径含非 ASCII 字符时 Claude in Chrome 不再连接失败 | official-public-changelog-entry | 2.1.335 Fixed：Windows 上 Claude Code 安装路径含非 ASCII 字符时，Claude in Chrome 无法连接；本条目记录该浏览器通道在 Windows 路径编码上的连接修正。 |
 
 ## HookEvent
 
@@ -4299,6 +4319,7 @@
 | mem_agents_md_workaround_cleanup | 早期 AGENTS.md  workaround 清理：@AGENTS.md 导入与旧指令配置移除 | official-doc-derived | 官方 memory 文档：在原生支持 AGENTS.md 之前手动搭建的导入式 workaround 可按指导清理；CLAUDE.md 中的 @AGENTS.md 导入保留也不会造成重复读取，其它旧托管指令配置按各常见 setup 拆除。条目记录迁移边界，不推断内部加载顺序实现。 |
 | mem_agents_md_hook_add_dir_difference | AGENTS.md 与 CLAUDE.md 差异：InstructionsLoaded Hook 与附加目录加载行为 | official-doc-derived | 官方 memory 文档：经 Project instructions 设置读取的 AGENTS.md 不触发 InstructionsLoaded Hook（CLAUDE.md 经 Hook 或符号链接导入的 AGENTS.md 除外）；--add-dir 配合附加目录环境变量时，其目录下 CLAUDE.md 加载而 AGENTS.md 不随附加载。条目仅记录公开行为差异边界。 |
 | mem_init_migrate_other_tool_rules | /init 与 /import 迁移其他工具指令文件到 CLAUDE.md | official-doc-derived | 官方 memory 文档：/init 读取其他编码工具指令文件并把相关部分写入生成的 CLAUDE.md（Cursor .cursor/rules 与 .cursorrules、Copilot .github/copilot-instructions.md；CLAUDE_CODE_NEW_INIT=1 下另含 AGENTS.md、.devin/rules、.windsurf/rules/.windsurfrules、.clinerules）；/import 可把支持的代理配置并入 Claude Code。条目记录支持的来源与命令边界。 |
+| fix_335_import_claude_md_non_utf8_existing_file | /import 不再破坏未按 UTF-8 保存的既有 CLAUDE.md | official-public-changelog-entry | 2.1.335 Fixed：/import 此前会破坏一份未以 UTF-8 保存的既有 CLAUDE.md；本条目记录该指令记忆文件在编码导入上的修正边界，不记录文件内部字符细节。 |
 
 ## PermissionMode
 
@@ -4556,6 +4577,9 @@
 | doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars | Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory | official-public-docs-derived | Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `"sensitive": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update. |
 | entry_2_1_335_plugin_required_by_organization | claude plugin list --json 新增 requiredByOrganization，标注组织强制要求的插件 | official-public-changelog-entry | 2.1.335 changelog：claude plugin list --json 输出新增 requiredByOrganization 字段，标识组织层面要求安装的插件。字段是组织插件策略元数据；强制要求关系以组织管理策略为准，不代表插件源码开放或经过许可认证。 |
 | entry_2_1_335_headless_first_start_plugin_deferred_load | 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | official-public-docs | 2.1.335：headless 首次启动（含 Agent SDK）期间拉取的插件可能在之后的启动或 SDK 重载时才加载。属既有插件加载生命周期在无头/SDK 启动路径上的时序细化。 |
+| fix_335_plugin_managed_settings_on_off_state | 托管设置决定开关的插件，plugin list 与 VS Code Manage plugins 不再显示错误状态 | official-public-changelog-entry | 2.1.335 Fixed：由托管设置决定开或关的插件，claude plugin list 与 VS Code Manage plugins 此前显示错误的开启/关闭状态；本条目记录该插件状态与托管策略一致性修正。 |
+| fix_335_marketplace_add_claudeai_first_signin_delay | 插件 marketplace add --claudeai 首次登录后不再需启动两个会话才接受 | official-public-changelog-entry | 2.1.335 Fixed：claude plugin marketplace add --claudeai 首次登录后此前拒绝，直到启动过两个会话；本条目记录该插件市场登录与会话就绪修正。 |
+| fix_335_mods_toast_pane_docking_ctrl_x_ctrl_a | Mods：全屏外提示行被挤出、full 面板延迟停靠、ctrl+x ctrl+a 误报插件面板隐藏已修复 | official-public-changelog-entry | 2.1.335 Fixed：Mods 修复了三处界面问题：全屏外提示 toast 把警告挤出通知行、placement: "full" 面板长时间等待后才停靠、ctrl+x ctrl+a 在无面板时提示“plugin panel hidden”。属既有插件/Mod 表面界面行为修正。 |
 
 ## Session
 
@@ -5000,6 +5024,15 @@
 | fix_335_permission_prompt_reply_rerun_after_restart | 停在权限提示的回复在云端/自托管 runner/Remote Control 会话重启后不再重复运行 | official-public-changelog-entry | 2.1.335 Fixed：停在权限提示处的回复，在云端、自托管 runner 或 Remote Control 会话重启后不再被重新执行。属既有会话中断恢复与权限提示状态的修正细化。 |
 | fix_335_resume_session_zero_width_characters | 按名称恢复会话时可正确匹配含零宽字符（波斯语、印地语、表情符号）的会话名 | official-public-changelog-entry | 2.1.335 Fixed：claude --resume <name> 与 /resume <name> 此前找不到名称含零宽字符的会话（如波斯语、印地语单词及部分表情符号）；本条目记录该会话名匹配修正对应的既有会话恢复路径。 |
 | fix_335_retried_edited_message_reenter_cloud_context | 重试或编辑后的消息在失败请求与重启后不再回到云端会话上下文 | official-public-changelog-entry | 2.1.335 Fixed：重试或编辑过的消息在一次失败请求并重启后，不再重新进入云端会话上下文。属既有云端会话上下文恢复流程的修正细化。 |
+| fix_335_sigterm_running_command_missing_transcript | claude -p 被 SIGTERM 停止时，运行中命令结果不再缺失于会话转录 | official-public-changelog-entry | 2.1.335 Fixed：claude -p 收到 SIGTERM 停止时，运行中命令的结果此前会从会话转录缺失；本条目记录该批处理会话中断与命令结果落盘修正。 |
+| fix_335_ide_message_plugin_question_wait_backlog | IDE 扩展与桌面应用消息不再卡在等待插件未回答的问题或面板应答最长一分钟之后 | official-public-changelog-entry | 2.1.335 Fixed：IDE 扩展与桌面应用中的消息此前会落后插件未回答的问题或等待应答的面板最多一分钟；本条目记录该会话消息等待队列修正。 |
+| fix_335_rewind_stopped_context_fork_skill_queued_esc | /rewind 不再漏掉停止的上下文行：按 Esc 排队消息时的 fork skill 编辑归入此前提示 | official-public-changelog-entry | 2.1.335 Fixed：按 Esc 排队一条消息时，/rewind 此前漏掉停止上下文的一行 fork skill，导致其编辑被算到此前提示名下；本条目记录该 Rewind 分叉上下文行归属修正。 |
+| fix_335_cloud_remote_control_focus_view_wake_restart | 云端与 Remote Control 会话唤醒或重启后不再丢失焦点视图 | official-public-changelog-entry | 2.1.335 Fixed：云端与 Remote Control 会话在唤醒或重启时此前忘记焦点视图；本条目记录该会话视图焦点在跨表面恢复时的状态修正。 |
+| fix_335_background_command_left_in_conversation | /background 不再把自身命令留在后续后台会话继续使用的对话中 | official-public-changelog-entry | 2.1.335 Fixed：/background 此前把自己的命令留在对话里，供后台会话继续；本条目记录该后台会话命令剥离与转录边界修正。 |
+| fix_335_background_agent_task_lost_no_transcript_session | 无转录保存会话被唤醒时，后台代理不再丢失任务 | official-public-changelog-entry | 2.1.335 Fixed：在不保存转录的会话中被唤醒的后台代理此前会丢失任务；本条目记录该后台代理任务状态在无转录会话中的恢复修正。 |
+| fix_335_autocompact_prompt_over_history_search_menu | 一次性自动压缩提示不再覆盖在历史搜索或菜单之上 | official-public-changelog-entry | 2.1.335 Fixed：一次性自动压缩提示此前打开在历史搜索或菜单之上；本条目记录该压缩提示界面层级与上下文触发状态的修正细化。 |
+| fix_335_exit_idle_terminal_other_terminal_resumed_turns | /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 | official-public-changelog-entry | 2.1.335 Fixed：空闲终端中的 /exit 此前在会话恢复时隐藏另一终端产生的回合；本条目记录该终端会话退出与多终端回合归属修正。 |
+| fix_335_exit_new_session_empty_conversation_continue | 新会话 /exit 不再留下空对话供 --continue 打开 | official-public-changelog-entry | 2.1.335 Fixed：新会话中的 /exit 此前留下一段空对话供 --continue 打开；本条目记录该会话退出后空转录清理修正。 |
 
 ## Skill
 
@@ -5389,6 +5422,7 @@
 | entry_2_1_335_vscode_windows_shortcuts_alt_y | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | official-public-changelog-entry | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 Windows 占用 Ctrl+Esc 与 Ctrl+Shift+Esc。 |
 | entry_2_1_335_vscode_working_indicator_star_to_three_dots | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | official-public-changelog-entry | VS Code 工作指示符与进行中待办标记由星号改为三个点。 |
 | fix_335_vscode_remote_control_active_message_startup | VS Code：Remote Control 激活消息不再在每次会话启动连接时重复显示 | official-public-changelog-entry | 2.1.335 Changed：VS Code 启动时会话连接不再重复弹出 Remote Control is active 消息；属既有远程控制表面通知行为细化。 |
+| fix_335_mobile_apps_model_button_old_model | 移动端应用 /model 在云会话中不再保留旧模型按钮状态 | official-public-changelog-entry | 2.1.335 Fixed：Claude 移动端应用的模型按钮在云会话执行 /model 后仍保留旧模型；本条目记录该移动端模型选择表面的状态同步修正。 |
 
 ## Tool
 
@@ -5789,6 +5823,11 @@
 | fix_335_artifact_builtin_styles_body_tag_dropped | Artifact 发布后不再丢失页面内置样式或 body 标签上的编辑 | official-public-changelog-entry | 2.1.335 Fixed：Artifact 工具在恢复页面缺失源码后，下次发布不再丢弃对多数页面内置样式或 body 标签的编辑。属既有 Artifact 页面发布流程的源码保留修正。 |
 | fix_335_design_sync_compacted_teammate_edit_overwrite | 压缩会话恢复后 /design-sync 与制品更新不再覆盖队友较新的编辑 | official-public-changelog-entry | 2.1.335 Fixed：压缩后的会话恢复时，/design-sync 与制品更新不再覆盖队友更新的编辑。属既有设计同步与制品协作在多代理会话中的并发编辑修正。 |
 | fix_335_resumed_monitor_expired_background_shell_warning | 恢复会话不再为已到期或自行结束的 Monitor 报“后台 shell 命令未完成” | official-public-changelog-entry | 2.1.335 Fixed：恢复后的会话（含 VS Code）不再为已到期或自行结束的 Monitor 显示“Background shell command didn't finish”。属既有 Monitor 后台监控工具在会话恢复时的状态判定修正。 |
+| fix_335_taskupdate_dependency_missing_task | TaskUpdate 不再把不存在的另一任务报为已添加依赖 | official-public-changelog-entry | 2.1.335 Fixed：TaskUpdate 在目标任务不存在时，不再报告该依赖已被添加。属既有 TaskUpdate 任务状态工具的依赖判定修正，不记录任务内部数据结构。 |
+| fix_335_schedule_self_hosted_environment_listing | /schedule 不再漏掉组织自托管环境；可使用自托管环境时不再误建云端环境 | official-public-changelog-entry | 2.1.335 Fixed：/schedule 此前未列出组织的自托管环境，并在本可使用自托管环境时创建云端环境；本条目记录该定时任务环境选择修正对应的既有 ScheduleWakeup 工具路径。 |
+| fix_335_dropped_image_apostrophe_filename_attached | 文件名含撇号的拖放图像不再只粘贴路径而应附加图像 | official-public-changelog-entry | 2.1.335 Fixed：在对拖放路径加引号的终端中，文件名含撇号的图像此前被丢弃、仅粘贴路径；本条目记录该文件/图像引用工具在撇号文件名上的附加修正。 |
+| fix_335_worktree_exit_remove_files_commits_while_open | 退出 worktree 的 Remove 询问不再删除打开期间产生的文件或提交 | official-public-changelog-entry | 2.1.335 Fixed：worktree 退出问题中的 Remove 选项此前会删除工作树打开期间新建的文件或提交，即使界面未显示；本条目记录该 ExitWorktree 清理风险拒绝路径修正。 |
+| fix_335_design_sync_large_external_org_design_system | 可被组织外人员编辑的大型设计系统不再让 /design-sync 报“no design system”停止 | official-public-changelog-entry | 2.1.335 Fixed：/design-sync 此前在某个组织外人员可编辑的大型设计系统上以“no design system”停止；本条目记录该设计同步工具对外部协作设计系统的识别修正。 |
 
 ## 关系清单
 
@@ -18830,6 +18869,90 @@
 | Windows：向代理说明 Git Bash 路径、失败命令与工作目录跟踪（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | Windows Git Bash 路径与失败命令说明 |
 | VS Code：会话列表可拖到分组任意位置；查看详情在此打开账户与用量 | 暴露接入面 | VS Code / Cursor 扩展 | 会话列表分组拖放与详情入口 |
 | VS Code 新外观：会话视图置前、用量限制置底；菜单、右键、历史与账户用量可读性提升 | 暴露接入面 | VS Code / Cursor 扩展 | 新外观会话视图布局 |
+| class:Tool | 归类为 | TaskUpdate 不再把不存在的另一任务报为已添加依赖 |  |
+| TaskUpdate 不再把不存在的另一任务报为已添加依赖 | 集成 | TaskUpdate 任务状态更新工具 | 2.1.335 changelog; TaskUpdate missing-dependency fix |
+| class:PermissionBoundary | 归类为 | forceLoginOrgUUID 大写字母组织 ID 不再被托管设置拒绝 |  |
+| forceLoginOrgUUID 大写字母组织 ID 不再被托管设置拒绝 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 2.1.335 changelog; forceLoginOrgUUID case matching |
+| class:Surface | 归类为 | 移动端应用 /model 在云会话中不再保留旧模型按钮状态 |  |
+| 移动端应用 /model 在云会话中不再保留旧模型按钮状态 | 暴露接入面 | 移动端或 claude.ai 切换模型时保留上一模型已保存的 effort 级别 | 2.1.335 changelog; mobile app model button state |
+| class:Channel | 归类为 | 自托管 runner 服务归档或取走会话后，会后钩子通常完成或被中断 |  |
+| 自托管 runner 服务归档或取走会话后，会后钩子通常完成或被中断 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; runner archived session hook completion |
+| class:Tool | 归类为 | /schedule 不再漏掉组织自托管环境；可使用自托管环境时不再误建云端环境 |  |
+| /schedule 不再漏掉组织自托管环境；可使用自托管环境时不再误建云端环境 | 集成 | ScheduleWakeup 自节奏循环唤醒工具 | 2.1.335 changelog; schedule self-hosted environment listing |
+| class:Capability | 归类为 | 图表单元格解析修正：负数、倍数、极小指数与无表头首行不再误读 |  |
+| 图表单元格解析修正：负数、倍数、极小指数与无表头首行不再误读 | 集成 | 短代码块未闭合 script 标签与深层 ${} 替换导致渲染冻结修复 | 2.1.335 changelog; chart cell parsing fixes |
+| class:Session | 归类为 | claude -p 被 SIGTERM 停止时，运行中命令结果不再缺失于会话转录 |  |
+| claude -p 被 SIGTERM 停止时，运行中命令结果不再缺失于会话转录 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; SIGTERM transcript running command |
+| class:Capability | 归类为 | 后台服务死亡后 claude stop 与 claude rm 不再无输出且无效果退出 |  |
+| 后台服务死亡后 claude stop 与 claude rm 不再无输出且无效果退出 | 依赖 | claude stop / kill 停止后台会话 | 2.1.335 changelog; claude stop/rm after background service death |
+| class:Channel | 归类为 | Windows 上 Claude Code 路径含非 ASCII 字符时 Claude in Chrome 不再连接失败 |  |
+| Windows 上 Claude Code 路径含非 ASCII 字符时 Claude in Chrome 不再连接失败 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; Chrome Windows non-ASCII path connect |
+| class:Capability | 归类为 | /insights 报告 URL 在 Windows 或路径含空格时可正常打开 |  |
+| /insights 报告 URL 在 Windows 或路径含空格时可正常打开 | 集成 | /insights 自动模式权限提示估算建议 | 2.1.335 changelog; insights report URL Windows spaces |
+| class:Capability | 归类为 | /setup-vertex 向导在 Windows 能找到以 ~\keys\key.json 给出的服务账号密钥 |  |
+| /setup-vertex 向导在 Windows 能找到以 ~\keys\key.json 给出的服务账号密钥 | 依赖 | 自托管 runner 内置 gh api 拒绝命令的等价命令打印与分页跟随 | 2.1.335 changelog; setup-vertex Windows key path |
+| class:Capability | 归类为 | /terminal-setup 不再拒绝更新带尾随逗号的 VS Code settings.json |  |
+| /terminal-setup 不再拒绝更新带尾随逗号的 VS Code settings.json | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 2.1.335 changelog; terminal-setup trailing comma settings |
+| class:MemoryFile | 归类为 | /import 不再破坏未按 UTF-8 保存的既有 CLAUDE.md |  |
+| /import 不再破坏未按 UTF-8 保存的既有 CLAUDE.md | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 2.1.335 changelog; import CLAUDE.md non-UTF-8 preservation |
+| class:Tool | 归类为 | 文件名含撇号的拖放图像不再只粘贴路径而应附加图像 |  |
+| 文件名含撇号的拖放图像不再只粘贴路径而应附加图像 | 集成 | @ 文件/目录/MCP 资源引用语法与限制 | 2.1.335 changelog; dropped image apostrophe filename |
+| class:Capability | 归类为 | 未安装编辑器时 /keybindings 与 /plan 不再误报文件已打开，Ctrl+G 不再无反应 |  |
+| 未安装编辑器时 /keybindings 与 /plan 不再误报文件已打开，Ctrl+G 不再无反应 | 集成 | 键位和弦解绑 meta/alt 别名残留首键等待修复 | 2.1.335 changelog; keybindings/plan no-editor opened report |
+| class:Capability | 归类为 | 驱动器 I/O 错误或超时后 ~/.claude.json 不再被重置为默认设置 |  |
+| 驱动器 I/O 错误或超时后 ~/.claude.json 不再被重置为默认设置 | 受边界约束 | 用户级设置 ~/.claude/settings.json | 2.1.335 changelog; ~/.claude.json I/O error default reset |
+| class:Capability | 归类为 | 网关某模型返回 display_name 为 null 时 /model 不再漏掉全部网关模型 |  |
+| 网关某模型返回 display_name 为 null 时 /model 不再漏掉全部网关模型 | 依赖 | modelSettings 分模型条目字段（effortLevel/maxEffortLevel/autoCompactWindow） | 2.1.335 changelog; gateway display_name null model listing |
+| class:Protocol | 归类为 | MCP 表单可选文本字段清空后再次填写，仍可被接受 |  |
+| MCP 表单可选文本字段清空后再次填写，仍可被接受 | 经由协议连通 | Model Context Protocol (MCP) | 2.1.335 changelog; MCP form optional text field accept |
+| class:Capability | 归类为 | /config 在“Show tips”或“Reduce motion”无法保存时会明确提示 |  |
+| /config 在“Show tips”或“Reduce motion”无法保存时会明确提示 | 集成 | /config 配置菜单（主题/编辑器模式/verbose 等个人选项） | 2.1.335 changelog; config tips/reduce motion save status |
+| class:Plugin | 归类为 | 托管设置决定开关的插件，plugin list 与 VS Code Manage plugins 不再显示错误状态 |  |
+| 托管设置决定开关的插件，plugin list 与 VS Code Manage plugins 不再显示错误状态 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; plugin managed settings on/off state |
+| class:Session | 归类为 | IDE 扩展与桌面应用消息不再卡在等待插件未回答的问题或面板应答最长一分钟之后 |  |
+| IDE 扩展与桌面应用消息不再卡在等待插件未回答的问题或面板应答最长一分钟之后 | 经由协议连通 | Remote Control session waiting on a dialog or MCP question no longer shown as running in Desktop, VS Code or Agent SDK | 2.1.335 changelog; IDE message plugin question wait |
+| class:Capability | 归类为 | git diff.suppressBlankEmpty 开启时 /diff 不再漏掉空行或显示错误行号 |  |
+| git diff.suppressBlankEmpty 开启时 /diff 不再漏掉空行或显示错误行号 | 集成 | /rewind 与 /diff 列表快捷键统一规则 | 2.1.335 changelog; diff blank lines suppressBlankEmpty |
+| class:Capability | 归类为 | 会话起始 git status 在 git color.ui 设为 always 时不再带终端颜色码 |  |
+| 会话起始 git status 在 git color.ui 设为 always 时不再带终端颜色码 | 集成 | Bash Shell 命令执行工具 | 2.1.335 changelog; git status color.ui terminal codes |
+| class:Capability | 归类为 | 云端与 Remote Control 会话增删行数不再漏掉以 ++ 或 -- 开头的变更行 |  |
+| 云端与 Remote Control 会话增删行数不再漏掉以 ++ 或 -- 开头的变更行 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; line count prefixed ++/-- lines |
+| class:Capability | 归类为 | API 端点拒绝工具搜索后 /context 不再把 MCP 工具列为 deferred |  |
+| API 端点拒绝工具搜索后 /context 不再把 MCP 工具列为 deferred | 依赖 | Tool search defaults on except unsupported models; Agent Platform generation and beta-header limits override ENABLE_TOOL_SEARCH | 2.1.335 changelog; context deferred tool search after refusal |
+| class:Capability | 归类为 | 仅未变更文件夹含 REVIEW.md 时，/code-review 不再打印“REVIEW.md wasn't followed” |  |
+| 仅未变更文件夹含 REVIEW.md 时，/code-review 不再打印“REVIEW.md wasn't followed” | 集成 | REVIEW.md 代码评审指导文件 | 2.1.335 changelog; code-review folder-scoped REVIEW.md |
+| class:Session | 归类为 | /rewind 不再漏掉停止的上下文行：按 Esc 排队消息时的 fork skill 编辑归入此前提示 |  |
+| /rewind 不再漏掉停止的上下文行：按 Esc 排队消息时的 fork skill 编辑归入此前提示 | 集成 | /rewind 与 /diff 列表快捷键统一规则 | 2.1.335 changelog; rewind stopped context fork skill |
+| class:ModelService | 归类为 | 项目设置中子代理模型在 Claude Desktop Code 标签页不再失效 |  |
+| 项目设置中子代理模型在 Claude Desktop Code 标签页不再失效 | 依赖 | Desktop Code tab ignores non-Claude sidecar model IDs beside gateway address | 2.1.335 changelog; subagent model project settings desktop Code tab |
+| class:Plugin | 归类为 | 插件 marketplace add --claudeai 首次登录后不再需启动两个会话才接受 |  |
+| 插件 marketplace add --claudeai 首次登录后不再需启动两个会话才接受 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; marketplace add claudeai first sign-in |
+| class:Session | 归类为 | 云端与 Remote Control 会话唤醒或重启后不再丢失焦点视图 |  |
+| 云端与 Remote Control 会话唤醒或重启后不再丢失焦点视图 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; cloud/Remote Control focus view wake restart |
+| class:SecurityBoundary | 归类为 | macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 |  |
+| macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 2.1.335 changelog; sandboxed git certificate blank lines |
+| class:Tool | 归类为 | 退出 worktree 的 Remove 询问不再删除打开期间产生的文件或提交 |  |
+| 退出 worktree 的 Remove 询问不再删除打开期间产生的文件或提交 | 集成 | ExitWorktree 退出 Worktree 工具 | 2.1.335 changelog; worktree exit remove files/commits |
+| class:PermissionBoundary | 归类为 | macOS computer use 授予辅助功能后不再需重启才接受“Try again” |  |
+| macOS computer use 授予辅助功能后不再需重启才接受“Try again” | 受边界约束 | macOS computer-use updated safety rules | 2.1.335 changelog; computer use accessibility grant restart retry |
+| class:CIIntegration | 归类为 | 用 gh api 打开或合并的 PR 不再在转录中不被识别 |  |
+| 用 gh api 打开或合并的 PR 不再在转录中不被识别 | 集成 | 云会话内置 gh api（无 GitHub CLI 镜像） | 2.1.335 changelog; PR gh api transcript recognition |
+| class:Session | 归类为 | /background 不再把自身命令留在后续后台会话继续使用的对话中 |  |
+| /background 不再把自身命令留在后续后台会话继续使用的对话中 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; background command leftover in conversation |
+| class:Session | 归类为 | 无转录保存会话被唤醒时，后台代理不再丢失任务 |  |
+| 无转录保存会话被唤醒时，后台代理不再丢失任务 | 集成 | Monitor 后台监控工具 | 2.1.335 changelog; background agent task lost no-transcript session |
+| class:Plugin | 归类为 | Mods：全屏外提示行被挤出、full 面板延迟停靠、ctrl+x ctrl+a 误报插件面板隐藏已修复 |  |
+| Mods：全屏外提示行被挤出、full 面板延迟停靠、ctrl+x ctrl+a 误报插件面板隐藏已修复 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; mods toast pane docking shortcuts |
+| class:Tool | 归类为 | 可被组织外人员编辑的大型设计系统不再让 /design-sync 报“no design system”停止 |  |
+| 可被组织外人员编辑的大型设计系统不再让 /design-sync 报“no design system”停止 | 集成 | Claude Design 按变更名称存储文件时，/design-sync 不再误删刚上传文件 | 2.1.335 changelog; design sync large external-org design system |
+| class:Session | 归类为 | 一次性自动压缩提示不再覆盖在历史搜索或菜单之上 |  |
+| 一次性自动压缩提示不再覆盖在历史搜索或菜单之上 | 集成 | 上下文压缩 Compact | 2.1.335 changelog; autocompact prompt over history search/menu |
+| class:PermissionBoundary | 归类为 | 回合结束后 macOS computer use 不再把终端留在所用应用之后 |  |
+| 回合结束后 macOS computer use 不再把终端留在所用应用之后 | 受边界约束 | macOS computer-use updated safety rules | 2.1.335 changelog; computer use terminal behind app after turn |
+| class:Session | 归类为 | /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 |  |
+| /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; exit idle terminal other-terminal turns |
+| class:Session | 归类为 | 新会话 /exit 不再留下空对话供 --continue 打开 |  |
+| 新会话 /exit 不再留下空对话供 --continue 打开 | 经由协议连通 | Background session 后台会话 | 2.1.335 changelog; exit new session empty conversation --continue |
 
 ## 边界规则
 
