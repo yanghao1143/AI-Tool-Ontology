@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6423** 个实例、**13218** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6429** 个实例、**13242** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -19090,6 +19090,30 @@
 | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 终端 CLI 形态 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 工具行 JSON 记录列表显示为表格，计划显示标题 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| 集成制品 | 归类为 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | ADK agent integrates the official integration artifact |
+| ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | ADK agent integrates the official integration artifact |
+| ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | ADK agent integrates the official integration artifact |
+| ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | ADK agent integrates the official integration artifact |
+| ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | ADK agent integrates the official integration artifact |
+| ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | ADK agent integrates the official integration artifact |
+| ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
 
 ## 边界规则
 

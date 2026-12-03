@@ -6466,6 +6466,12 @@
 | entry_2_1_334_fix_esc_welcome_empty_window_signed_out | 交互形态 | VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：Cmd/Ctrl+Esc 此前在 Welcome 欢迎页、无打开窗口的空窗口或退出登录状态下不生效；修复后 Esc 停止/中断快捷键覆盖这些非会话界面状态。记录 VS Code 扩展表面的快捷键生效范围；不建模按键解析、焦点分配或内部界面状态机。 |
 | entry_2_1_334_fix_head_tail_piped_test_linter_false_pass | 交互形态 | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：失败的测试、构建、类型检查与 linter 结果若经 head、tail 等命令管道传递，此前在新外观界面被显示为通过；修复后命令结果状态按退出情况如实呈现。记录 VS Code 命令结果展示边界；不推断退出码解析或输出截断算法。 |
 | entry_2_1_334_fix_markdown_table_border_wide_char_alignment | 交互形态 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
+| integration_adk_github_mcp | 集成制品 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | official-public-docs-derived | The GitHub MCP tool for ADK wraps the official GitHub MCP server through McpToolset (StreamableHTTPConnectionParams); agents read repositories, issues and pull requests using a configured GitHub token. Toolsets are enabled as a comma-separated list such as repos and issues. Python and JavaScript support per official ADK integration documentation. |
+| integration_adk_gitlab_mcp | 集成制品 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | official-public-docs-derived | The GitLab MCP tool for ADK lets agents navigate the codebase by natural-language logic and intent rather than text search, retrieve merge-request contexts, analyze diffs and review commit history to speed MR review. Connected through the ADK MCP toolset layer; Python and JavaScript support per official ADK integration documentation. |
+| integration_adk_huggingface_mcp | 集成制品 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | official-public-docs-derived | The Hugging Face MCP tool for ADK launches a local stdio MCP server via StdioConnectionParams and StdioServerParameters, authenticated with a Hugging Face token, so agents reach Hub models and resources through the ADK MCP client. Python and JavaScript support per official ADK integration documentation. |
+| integration_adk_atr_guardrail | 集成制品 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | official-public-docs-derived | The ATR guardrail plugin (adk-atr-guardrail, AtrGuardrailPlugin) registers once on the ADK App and then applies to every agent, model call and tool call managed by the runner, enforcing Agent Threat Rules as a callback-level guardrail. Upstream rule repository Agent-Threat-Rule/agent-threat-rules; plugin package eeeee2345/adk-atr-guardrail. Python support per official ADK integration documentation. |
+| integration_adk_unstructured_transform | 集成制品 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | official-public-docs-derived | The Unstructured Transform MCP tool for ADK supports RAG ingestion: it parses mixed document collections into clean, chunked, embedding-ready output for vector stores and retrieval pipelines, and lets document Q&A agents fetch and parse contracts, reports or papers on demand before answering grounded in the parsed content. Connected through the ADK MCP toolset layer; Python and JavaScript support per official ADK integration documentation. |
+| integration_adk_dapr_plugin | 集成制品 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | official-public-docs-derived | The Dapr plugin for ADK (Diagrid Agent package for Dapr, diagridio/python-ai) wraps the ADK agent so each LLM call and tool execution runs as a durable Dapr Workflow activity; the runner handles workflow registration, starts the Dapr workflow runtime and exposes an async interface. Python, JavaScript and Go support per official ADK integration documentation. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19689,6 +19695,30 @@
 | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 终端 CLI 形态 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 工具行 JSON 记录列表显示为表格，计划显示标题 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| 集成制品 | 归类为 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | ADK agent integrates the official integration artifact |
+| ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK GitHub MCP tool: connect agents to GitHub repositories, issues and pull requests over MCP | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | ADK agent integrates the official integration artifact |
+| ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK GitLab MCP tool: semantic code exploration, merge-request review and commit history over MCP | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | ADK agent integrates the official integration artifact |
+| ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Hugging Face MCP tool: connect agents to Hugging Face Hub resources over a local stdio MCP server | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | ADK agent integrates the official integration artifact |
+| ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | ADK agent integrates the official integration artifact |
+| ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | Google 官方 ADK 集成目录收录 |
+| 集成制品 | 归类为 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity |  |
+| Google Agent Development Kit (ADK) | 集成 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | ADK agent integrates the official integration artifact |
+| ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
+| Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
