@@ -6463,6 +6463,9 @@
 | entry_2_1_334_fix_marketplace_plugin_refused_reupdate_other_project | 插件 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | official-public-changelog-entry | 2.1.334 changelog：修复来自 claude.ai 托管市场的插件在另一个已启用它的项目中拒绝更新或再次下载的问题；记录插件分发与启用范围边界，不推断市场凭证或包内部结构。 |
 | entry_2_1_334_added_mod_pane_full_placement_client_autofocus | 能力项 | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | official-public-changelog-entry | 2.1.334 changelog Added：Mods 新增 placement: "full" 渲染位与 Client autoFocus 行为；Mod 面板可在全屏模式填满终端直到按下 Esc，其 Client 从会话开始接管按键输入。记录 Mod 渲染位与焦点/按键归属边界；Mod 内部布局算法、按键解析实现不收录。 |
 | entry_2_1_334_added_modelpricing_cachewrite_and_longprompt_keys | 能力项 | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | official-public-changelog-entry | 2.1.334 changelog Added：托管 modelPricing 为缓存写入 5 分钟、1 小时档位及 Haiku 5.5 的 longPrompt 补充报价键；Claude apps gateway pricing.overrides 对应提供 cache_write_5m、cache_write_1h、long_prompt 键，旧报价键保持兼容。记录报价键命名与兼容边界；这些为用量计费估算键，不构成账单或供应商牌价，内部价格表实现不收录。 |
+| entry_2_1_334_fix_esc_welcome_empty_window_signed_out | 交互形态 | VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：Cmd/Ctrl+Esc 此前在 Welcome 欢迎页、无打开窗口的空窗口或退出登录状态下不生效；修复后 Esc 停止/中断快捷键覆盖这些非会话界面状态。记录 VS Code 扩展表面的快捷键生效范围；不建模按键解析、焦点分配或内部界面状态机。 |
+| entry_2_1_334_fix_head_tail_piped_test_linter_false_pass | 交互形态 | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：失败的测试、构建、类型检查与 linter 结果若经 head、tail 等命令管道传递，此前在新外观界面被显示为通过；修复后命令结果状态按退出情况如实呈现。记录 VS Code 命令结果展示边界；不推断退出码解析或输出截断算法。 |
+| entry_2_1_334_fix_markdown_table_border_wide_char_alignment | 交互形态 | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19682,6 +19685,10 @@
 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | 集成 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official changelog 2.1.334 facet mounted on existing parent anchor |
 | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | 集成 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official changelog 2.1.334 facet mounted on existing parent anchor |
+| VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 终端 CLI 形态 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 工具行 JSON 记录列表显示为表格，计划显示标题 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

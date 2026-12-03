@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6420** 个实例、**13214** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6423** 个实例、**13218** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5455,6 +5455,9 @@
 | fix_335_account_usage_dialog_vanishes_on_permission_request | 权限请求到达时 Account & usage 对话框不再消失 | official-public-changelog-entry | 2.1.335 Fixed：权限请求到达时 Account & usage 对话框此前消失；本条目记录该账户用量对话框交互修正。 |
 | fix_335_code_display_template_literal_inline_code_formatting | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | official-public-changelog-entry | 2.1.335 Fixed：修复代码显示两处渲染问题：部分 CSS 模板字面量中 `${` 前语法高亮把行断开；反引号前紧邻 `~` 时行内代码丢失格式或变成链接。属既有终端回复代码渲染的界面修正细化。 |
 | entry_2_1_334_fix_ide_autoconnect_missing_ps_linux | Linux 主机未安装 ps 时 /ide 自动连接仍可定位编辑器 | official-public-changelog-entry | 2.1.334 changelog：修复在未安装 ps 的 Linux 主机上，/ide 命令与自动连接无法找到编辑器的问题；记录 IDE 表面探测边界，不推断进程枚举内部实现。 |
+| entry_2_1_334_fix_esc_welcome_empty_window_signed_out | VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：Cmd/Ctrl+Esc 此前在 Welcome 欢迎页、无打开窗口的空窗口或退出登录状态下不生效；修复后 Esc 停止/中断快捷键覆盖这些非会话界面状态。记录 VS Code 扩展表面的快捷键生效范围；不建模按键解析、焦点分配或内部界面状态机。 |
+| entry_2_1_334_fix_head_tail_piped_test_linter_false_pass | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：失败的测试、构建、类型检查与 linter 结果若经 head、tail 等命令管道传递，此前在新外观界面被显示为通过；修复后命令结果状态按退出情况如实呈现。记录 VS Code 命令结果展示边界；不推断退出码解析或输出截断算法。 |
+| entry_2_1_334_fix_markdown_table_border_wide_char_alignment | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
 
 ## Tool
 
@@ -19083,6 +19086,10 @@
 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | 集成 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official changelog 2.1.334 facet mounted on existing parent anchor |
 | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | 集成 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official changelog 2.1.334 facet mounted on existing parent anchor |
+| VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | 集成 | VS Code / Cursor 扩展 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 终端 CLI 形态 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
+| Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | 集成 | 工具行 JSON 记录列表显示为表格，计划显示标题 | 2.1.334 changelog Surface facet mounted on existing parent anchor |
 
 ## 边界规则
 
