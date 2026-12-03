@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6429** 个实例、**13242** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6430** 个实例、**13243** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5458,6 +5458,7 @@
 | entry_2_1_334_fix_esc_welcome_empty_window_signed_out | VS Code：Cmd/Ctrl+Esc 在欢迎页、空窗口或未登录状态下此前无响应，修复后 Esc 快捷键在这些界面状态同样生效 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：Cmd/Ctrl+Esc 此前在 Welcome 欢迎页、无打开窗口的空窗口或退出登录状态下不生效；修复后 Esc 停止/中断快捷键覆盖这些非会话界面状态。记录 VS Code 扩展表面的快捷键生效范围；不建模按键解析、焦点分配或内部界面状态机。 |
 | entry_2_1_334_fix_head_tail_piped_test_linter_false_pass | VS Code：经 head、tail 等命令管道的失败测试、构建、类型检查与 linter 此前在新外观中误显示为通过，修复后如实呈现失败 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：失败的测试、构建、类型检查与 linter 结果若经 head、tail 等命令管道传递，此前在新外观界面被显示为通过；修复后命令结果状态按退出情况如实呈现。记录 VS Code 命令结果展示边界；不推断退出码解析或输出截断算法。 |
 | entry_2_1_334_fix_markdown_table_border_wide_char_alignment | Markdown 表格含制表符、全角空格或不换行空格时边框对齐修复；MCP 工具结果宽字符键对齐修复 | official-public-changelog-entry | 2.1.334 changelog Fixed：表格单元格含制表符（tab）、全角空格（ideographic space）或不换行空格（no-break space）时，Markdown 表格边框此前错位；MCP 工具结果在键名含宽字符时同样错位；修复后两类渲染对齐正常。记录终端/工具行文本展示边界；不收录宽度测量算法或内部布局实现。 |
+| entry_2_1_334_fix_vscode_diff_tab_proposed_edit_editor_tab | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：修复提议编辑（proposed edit）的 diff 标签页打开后覆盖在聊天之上的编辑器标签页布局问题；记录 VS Code 界面挂载关系，不建模 diff 渲染内部状态或审批算法。 |
 
 ## Tool
 
@@ -19114,6 +19115,7 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | ADK agent integrates the official integration artifact |
 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
 | Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
+| VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为修复；关系挂既有 surface_vscode 锚点 |
 
 ## 边界规则
 

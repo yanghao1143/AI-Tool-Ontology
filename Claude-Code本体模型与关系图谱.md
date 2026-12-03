@@ -6472,6 +6472,7 @@
 | integration_adk_atr_guardrail | 集成制品 | ADK Agent Threat Rules (ATR) guardrail plugin: registered once on the App, applied to every agent, model and tool call | official-public-docs-derived | The ATR guardrail plugin (adk-atr-guardrail, AtrGuardrailPlugin) registers once on the ADK App and then applies to every agent, model call and tool call managed by the runner, enforcing Agent Threat Rules as a callback-level guardrail. Upstream rule repository Agent-Threat-Rule/agent-threat-rules; plugin package eeeee2345/adk-atr-guardrail. Python support per official ADK integration documentation. |
 | integration_adk_unstructured_transform | 集成制品 | ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output | official-public-docs-derived | The Unstructured Transform MCP tool for ADK supports RAG ingestion: it parses mixed document collections into clean, chunked, embedding-ready output for vector stores and retrieval pipelines, and lets document Q&A agents fetch and parse contracts, reports or papers on demand before answering grounded in the parsed content. Connected through the ADK MCP toolset layer; Python and JavaScript support per official ADK integration documentation. |
 | integration_adk_dapr_plugin | 集成制品 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | official-public-docs-derived | The Dapr plugin for ADK (Diagrid Agent package for Dapr, diagridio/python-ai) wraps the ADK agent so each LLM call and tool execution runs as a durable Dapr Workflow activity; the runner handles workflow registration, starts the Dapr workflow runtime and exposes an async interface. Python, JavaScript and Go support per official ADK integration documentation. |
+| entry_2_1_334_fix_vscode_diff_tab_proposed_edit_editor_tab | 交互形态 | VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：修复提议编辑（proposed edit）的 diff 标签页打开后覆盖在聊天之上的编辑器标签页布局问题；记录 VS Code 界面挂载关系，不建模 diff 渲染内部状态或审批算法。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19719,6 +19720,7 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | ADK agent integrates the official integration artifact |
 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方 Python 运行时源码仓库发布 |
 | Google AI / Gemini | 提供 | ADK Dapr plugin: wrap each LLM call and tool execution as a durable Dapr Workflow activity | Google 官方 ADK 集成目录收录 |
+| VS Code：提议编辑的 diff 标签页不再在编辑器标签页中覆盖聊天窗口 | 集成 | VS Code / Cursor 扩展 | 官方 changelog 2.1.334 行为修复；关系挂既有 surface_vscode 锚点 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
