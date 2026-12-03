@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6393** 个实例、**13142** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6397** 个实例、**13150** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3488,6 +3488,7 @@
 | doc_mod_reach_permission_secrets_session_boundary | What a mod can reach: acts as the user on the machine, reads secrets in env vars and settings files, sees and changes the session, approves tool calls, spends usage; mods are not sandboxed | official-public-docs-derived | Official plugins/mods overview: a mod runs with the user's permissions inside Claude Code. Once loaded it can act on the machine as the user (read/write files anywhere the account can, start programs, make network requests); read secrets in environment variables and settings files including an API key; see the session (every prompt and every tool call); change the session (rewrite a prompt or tool call, submit a prompt as typed, message another session); act without asking by approving a tool call before the prompt; and spend usage by calling a model on the plan or API key. Mods are not sandboxed: enabled sandboxing isolates Bash commands Claude runs, but a process started by a mod runs outside it. The entry records these documented reach categories; the built-in guard and managed-settings limits apply separately. |
 | doc_mcp_connector_skill_security_scan_boundary | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
 | fix_335_sandboxed_git_certificate_blank_lines_extra_ca | macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱中的 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时此前对每个 HTTPS 主机都失败；本条目记录该沙箱 Git 证书信任边界的解析修正，不记录证书内容。 |
+| fix_335_macos_sandbox_nice5_zsh_background_job_permission | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
 
 ## 模型与托管服务
 
@@ -4587,6 +4588,7 @@
 | fix_335_plugin_install_update_unreachable_name_npm_missing | 插件安装/更新：名称含 network 或 npm 标注不存在的包、Git 断连时不再报笼统的来源不可达错误 | official-public-changelog-entry | 2.1.335 Fixed：插件安装与更新对名称含 “network”、npm 标注不存在的包，以及 Git 丢失连接的情形，此前报来源不可达的笼统错误；本条目记录该插件市场安装诊断修正。 |
 | fix_335_plugin_redraw_clicks_ignored_slowdown | 高频重绘插件：按钮点击不再被忽略，长会话不再逐步变慢 | official-public-changelog-entry | 2.1.335 Fixed：频繁重绘的插件此前存在按钮点击被忽略、长会话随时间逐步变慢的问题；本条目记录该插件界面重绘性能修正。 |
 | fix_335_manage_plugins_mcp_server_name_marketplace_mismatch | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | official-public-changelog-entry | 2.1.335 Fixed：插件自身名称与其市场所列名称不同时，Manage plugins 此前把运行中的 MCP 服务器显示为未加载；本条目记录该插件管理状态显示修正。 |
+| fix_335_managed_settings_approval_dialog_plugin_only_enable | 组织仅启用插件时托管设置审批对话框不再弹出 | official-public-changelog-entry | 2.1.335 Changed：当组织仅启用一个插件时，托管设置审批对话框停止显示。属既有插件托管开关与审批提示行为的修正细化。 |
 
 ## Session
 
@@ -5041,6 +5043,7 @@
 | fix_335_exit_idle_terminal_other_terminal_resumed_turns | /exit 在空闲终端不再隐藏恢复会话时另一终端产生的回合 | official-public-changelog-entry | 2.1.335 Fixed：空闲终端中的 /exit 此前在会话恢复时隐藏另一终端产生的回合；本条目记录该终端会话退出与多终端回合归属修正。 |
 | fix_335_exit_new_session_empty_conversation_continue | 新会话 /exit 不再留下空对话供 --continue 打开 | official-public-changelog-entry | 2.1.335 Fixed：新会话中的 /exit 此前留下一段空对话供 --continue 打开；本条目记录该会话退出后空转录清理修正。 |
 | fix_335_background_dev_servers_keep_running_windows | Windows：聊天关闭或窗口重载后后台开发服务器等任务不再继续运行 | official-public-changelog-entry | 2.1.335 Fixed：Windows 上聊天关闭或回合间窗口重载后，开发服务器等后台任务此前仍继续运行；本条目记录该后台会话任务生命周期修正。 |
+| fix_335_remote_control_waiting_input_mcp_form_link_after_stop | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | official-public-changelog-entry | 2.1.335 Fixed：Remote Control 会话在 Stop 留下未关闭的 MCP 表单、或已接受 MCP 链接后，不再显示等待输入状态。属既有 Remote Control 会话状态与 MCP 交互的修正细化。 |
 
 ## Skill
 
@@ -5443,6 +5446,7 @@
 | fix_335_vscode_garbled_cjk_first_word_model_mode_pick | VS Code 新外观：选择模型或模式后首个韩/日/中文字词不再乱码 | official-public-changelog-entry | 2.1.335 Fixed：新外观下选择模型或模式后，每个新标签页或重载后首个韩、日、中文字词此前乱码；点击消息框即可在该处输入；本条目记录该本地化首词渲染修正。 |
 | fix_335_vscode_effort_label_narrow_panel_wrap | VS Code 新外观：窄面板下 Effort 标签不再在词内断行 | official-public-changelog-entry | 2.1.335 Fixed：窄面板中新外观的 Effort 标签此前在词内断行；本条目记录该标签排版修正。 |
 | fix_335_account_usage_dialog_vanishes_on_permission_request | 权限请求到达时 Account & usage 对话框不再消失 | official-public-changelog-entry | 2.1.335 Fixed：权限请求到达时 Account & usage 对话框此前消失；本条目记录该账户用量对话框交互修正。 |
+| fix_335_code_display_template_literal_inline_code_formatting | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | official-public-changelog-entry | 2.1.335 Fixed：修复代码显示两处渲染问题：部分 CSS 模板字面量中 `${` 前语法高亮把行断开；反引号前紧邻 `~` 时行内代码丢失格式或变成链接。属既有终端回复代码渲染的界面修正细化。 |
 
 ## Tool
 
@@ -18995,6 +18999,14 @@
 | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 Fixed 插件管理状态显示修正 |
 | 权限请求到达时 Account & usage 对话框不再消失 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 账户用量对话框交互修正 |
 | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed Windows 命令分发修正 |
+| class:Surface | 归类为 | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 |  |
+| class:SecurityBoundary | 归类为 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted |  |
+| class:Session | 归类为 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 |  |
+| class:Plugin | 归类为 | 组织仅启用插件时托管设置审批对话框不再弹出 |  |
+| 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | 暴露接入面 | Terminal CLI 终端命令行形态 | 2.1.335 changelog; terminal reply code rendering |
+| macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 2.1.335 changelog; macOS sandbox background job resource limit |
+| Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; Remote Control session MCP form/link state |
+| 组织仅启用插件时托管设置审批对话框不再弹出 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; managed plugin approval dialog |
 
 ## 边界规则
 

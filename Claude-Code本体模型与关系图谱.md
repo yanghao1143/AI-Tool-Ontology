@@ -6436,6 +6436,10 @@
 | fix_335_manage_plugins_mcp_server_name_marketplace_mismatch | 插件 | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | official-public-changelog-entry | 2.1.335 Fixed：插件自身名称与其市场所列名称不同时，Manage plugins 此前把运行中的 MCP 服务器显示为未加载；本条目记录该插件管理状态显示修正。 |
 | fix_335_account_usage_dialog_vanishes_on_permission_request | 交互形态 | 权限请求到达时 Account & usage 对话框不再消失 | official-public-changelog-entry | 2.1.335 Fixed：权限请求到达时 Account & usage 对话框此前消失；本条目记录该账户用量对话框交互修正。 |
 | fix_335_windows_long_bash_commands_git_bash_truncation | 能力项 | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | official-public-changelog-entry | 2.1.335 Fixed：Windows 上到达 Git Bash 的长 Bash 命令此前被截断；现完整到达，或在 Pro/Max 套餐下带提示被拒绝；本条目记录该 Windows 命令分发修正。 |
+| fix_335_code_display_template_literal_inline_code_formatting | 交互形态 | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | official-public-changelog-entry | 2.1.335 Fixed：修复代码显示两处渲染问题：部分 CSS 模板字面量中 `${` 前语法高亮把行断开；反引号前紧邻 `~` 时行内代码丢失格式或变成链接。属既有终端回复代码渲染的界面修正细化。 |
+| fix_335_macos_sandbox_nice5_zsh_background_job_permission | 安全与许可边界 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
+| fix_335_remote_control_waiting_input_mcp_form_link_after_stop | 会话 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | official-public-changelog-entry | 2.1.335 Fixed：Remote Control 会话在 Stop 留下未关闭的 MCP 表单、或已接受 MCP 链接后，不再显示等待输入状态。属既有 Remote Control 会话状态与 MCP 交互的修正细化。 |
+| fix_335_managed_settings_approval_dialog_plugin_only_enable | 插件 | 组织仅启用插件时托管设置审批对话框不再弹出 | official-public-changelog-entry | 2.1.335 Changed：当组织仅启用一个插件时，托管设置审批对话框停止显示。属既有插件托管开关与审批提示行为的修正细化。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19583,6 +19587,14 @@
 | Manage plugins：插件名与市场所列名不同时，运行中 MCP 服务器不再显示为未加载 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 Fixed 插件管理状态显示修正 |
 | 权限请求到达时 Account & usage 对话框不再消失 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed 账户用量对话框交互修正 |
 | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.335 Fixed Windows 命令分发修正 |
+| class:Surface | 归类为 | 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 |  |
+| class:SecurityBoundary | 归类为 | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted |  |
+| class:Session | 归类为 | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 |  |
+| class:Plugin | 归类为 | 组织仅启用插件时托管设置审批对话框不再弹出 |  |
+| 代码显示：CSS 模板字面量 `${` 前断行、反引号前 `~` 致行内代码格式丢失或变链接已修复 | 暴露接入面 | Terminal CLI 终端命令行形态 | 2.1.335 changelog; terminal reply code rendering |
+| macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | 受边界约束 | 工作区信任对话框与 allow 规则生效前提 | 2.1.335 changelog; macOS sandbox background job resource limit |
+| Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | 经由协议连通 | Remote Control 跨设备会话遥控 | 2.1.335 changelog; Remote Control session MCP form/link state |
+| 组织仅启用插件时托管设置审批对话框不再弹出 | 集成 | 插件市场 marketplace.json 目录仓库 | 2.1.335 changelog; managed plugin approval dialog |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
