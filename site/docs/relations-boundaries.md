@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6465** 个实例、**13289** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6471** 个实例、**13301** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -625,6 +625,7 @@
 | metric_orchestrator_pool_pending_sessions | claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列） | official-public-document | 官方自托管参考文档：orchestrator 指标 claude_code_self_hosted_orchestrator_pool_pending_sessions，记录等待分配 runner 的会话总数；队列深度扩缩容（HPA/KEDA）应接入该序列，而非 queue_pending_sessions。只记录公开指标序列职责与选型边界，不推断内部队列实现或会话状态。 |
 | doc_approvals_claude_bot_second_github_app | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
 | fix_335_pull_request_gh_api_transcript_recognition | 用 gh api 打开或合并的 PR 不再在转录中不被识别 | official-public-changelog-entry | 2.1.335 Fixed：通过 gh api 打开或合并的 Pull Request 此前在会话转录中不被识别；本条目记录该内置 gh api 与 PR 事件识别路径的修正细化。 |
+| entry_2_1_336_fix_install_github_app_commit_message_quotes | /install-github-app commit messages no longer wrapped in quotation marks | official-public-changelog-entry | 2.1.336 changelog fix: the `/install-github-app` command no longer places quotation marks around its generated commit messages. Boundary: records the commit-message formatting fix only; GitHub App permissions, installation scopes and Action wiring stay anchored to the existing install-github-app parent entry. |
 
 ## 核心能力
 
@@ -3071,6 +3072,7 @@
 | entry_2_1_336_env_webfetch_silence_ms | CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭） | official-public-changelog-entry | 2.1.336 changelog：WebFetch 在站点无数据 30 秒后放弃（旧版一分钟以上）；CLAUDE_CODE_WEBFETCH_SILENCE_MS 可覆盖该静默/超时上限，设 0 关闭超时机制。边界：只记录 WebFetch 超时配置概念，不建模页面抓取重试调度、缓存内部算法或代理安全检查实现。 |
 | entry_2_1_336_fix_managed_otel_metrics_temporality_ignored | 托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复 Enterprise Admin Console 组织设置指定遥测采集器时，托管设置中的 OpenTelemetry 指标 temporality（delta/cumulative）被忽略的问题。边界：记录公开 OTel 配置生效边界；不收录采集器部署、后端保留策略或导出凭证。 |
 | entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop | 桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复由 Claude 桌面应用启动的部分会话中 OTEL_RESOURCE_INCLUDE_HOST=0（排除主机名与 ID 资源属性）被忽略的问题。边界：记录公开 OTel 资源属性开关生效范围；主机标识值、采样策略与导出器内部实现不收录。 |
+| entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning | Team/Enterprise members warned in terminal when approaching the monthly spend limit | official-public-changelog-entry | 2.1.336 changelog fix: Team and Enterprise members are warned in the terminal when they approach their organization's monthly spend limit. Boundary: client-side terminal notice for plan spend limits only; gateway 429 enforcement, quota counters and billing entitlement remain anchored to the existing spend-limit gateway entries. |
 
 ## 安全与许可边界
 
@@ -4615,6 +4617,8 @@
 | fix_335_managed_settings_approval_dialog_plugin_only_enable | 组织仅启用插件时托管设置审批对话框不再弹出 | official-public-changelog-entry | 2.1.335 Changed：当组织仅启用一个插件时，托管设置审批对话框停止显示。属既有插件托管开关与审批提示行为的修正细化。 |
 | entry_2_1_334_fix_desktop_import_mcp_server_duplicate_name | 从 Claude Desktop 导入 MCP 服务器时不再出现重名 | official-public-changelog-entry | 2.1.334 changelog：修复从 Claude Desktop 导入 MCP 服务器时给两个服务器分配相同名称的问题；记录 MCP 配置导入命名边界，不推断桌面端配置解析结构。 |
 | entry_2_1_334_fix_marketplace_plugin_refused_reupdate_other_project | 托管市场插件在其他已启用项目中可正常更新/再次下载 | official-public-changelog-entry | 2.1.334 changelog：修复来自 claude.ai 托管市场的插件在另一个已启用它的项目中拒绝更新或再次下载的问题；记录插件分发与启用范围边界，不推断市场凭证或包内部结构。 |
+| entry_2_1_336_fix_plugin_update_github_ssh_https_fallback | Plugin update failing for GitHub plugins where SSH isn't set up; update falls back to HTTPS | official-public-changelog-entry | 2.1.336 changelog fix: `claude plugin update` no longer fails for GitHub plugins on machines without SSH set up; the update path falls back to HTTPS (upstream issue anthropics/claude-code#103638). Boundary: records the update-channel fallback behavior only; does not model marketplace clone internals, SSH agent protocol details, or repository access credentials. |
+| entry_2_1_336_fix_plugin_eval_managed_required_load_before_score | Plugin eval loads a managed-settings-required plugin before scoring; otherwise the case fails with an error | official-public-changelog-entry | 2.1.336 changelog fix: `claude plugin eval` previously scored a plugin that managed settings require without loading it; the plugin is now loaded before scoring, and if loading cannot happen the eval case fails with an explicit error. Boundary: records eval-session load ordering only; no internal eval scoring algorithm, score weights, or hidden test fixtures are modeled. |
 
 ## Session
 
@@ -5492,6 +5496,7 @@
 | entry_2_1_334_fix_vscode_permission_yes_click_mouse_moved | VS Code：权限请求 Yes 按钮在鼠标移动前忽略点击（new look 修复） | official-public-changelog-entry | 2.1.334 changelog [VSCode] Fixed：新外观（new look）权限请求的 Yes 按钮此前在鼠标尚未移动时忽略点击；修复后点击可正常命中。记录 VS Code 权限提示界面的交互修复与 surface 挂载；不建模审批判定算法、快捷键映射或内部事件流。 |
 | entry_2_1_334_vscode_new_look_failure_reason_plain_message | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：失败斜杠命令、编辑、读取与 MCP 调用、被阻断的工具调用及崩溃，新外观现在直白说明出错原因；从未运行的步骤也标注未执行。边界：仅记录表面失败反馈，不建模错误上报内部结构。 |
 | entry_2_1_334_vscode_working_line_elapsed_time_phase_label | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观工作行展示已耗时间，并标明 Claude 正在思考、Claude Code 正在启动、Stop 钩子运行缓慢，或服务器过载/静默；边界：仅记录工作行表面状态反馈，不建模 spinner 内部计时实现。 |
+| entry_2_1_336_statusline_used_remaining_percentage_against_compact_window | Status line used_percentage / remaining_percentage count against the auto-compact window like /context | official-public-changelog-entry | 2.1.336 changelog fix: the status line's `used_percentage` and `remaining_percentage` now count against the auto-compact window, matching `/context`; the full-window measure uses `total_input_tokens` per the status-line JSON payload. Boundary: status-line payload field semantics only; token budget eviction policy and compaction internals are not expanded. |
 
 ## Tool
 
@@ -19195,6 +19200,18 @@
 | /setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复 | 集成 | `/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard | 2.1.336 changelog; Bedrock 认证向导校验行为修复 |
 | 托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复 | 集成 | OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative | 2.1.336 changelog; 托管组织 OTel 指标 temporality 配置修复 |
 | 桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复 | 集成 | OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性 | 2.1.336 changelog; 桌面启动会话 OTel 资源主机属性开关修复 |
+| class:Plugin | 归类为 | Plugin update failing for GitHub plugins where SSH isn't set up; update falls back to HTTPS | TBox class registration |
+| Plugin update failing for GitHub plugins where SSH isn't set up; update falls back to HTTPS | 集成 | 插件市场 marketplace.json 目录仓库 | changelog-2.1.336 anchored to existing parent |
+| class:Plugin | 归类为 | Plugin eval loads a managed-settings-required plugin before scoring; otherwise the case fails with an error | TBox class registration |
+| Plugin eval loads a managed-settings-required plugin before scoring; otherwise the case fails with an error | 集成 | Plugin eval suite: fresh isolated non-interactive session, case prompt and graders | changelog-2.1.336 anchored to existing parent |
+| class:CIIntegration | 归类为 | /install-github-app commit messages no longer wrapped in quotation marks | TBox class registration |
+| /install-github-app commit messages no longer wrapped in quotation marks | 集成 | `/install-github-app`: install Claude GitHub App and optional Actions workflow setup | changelog-2.1.336 anchored to existing parent |
+| class:Surface | 归类为 | Status line used_percentage / remaining_percentage count against the auto-compact window like /context | TBox class registration |
+| Status line used_percentage / remaining_percentage count against the auto-compact window like /context | 集成 | Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval | changelog-2.1.336 anchored to existing parent |
+| class:PermissionBoundary | 归类为 | Permission prompts warn before a worktree removal discards work | TBox class registration |
+| Permission prompts warn before a worktree removal discards work | 集成 | ExitWorktree 退出 Worktree 工具 | changelog-2.1.336 anchored to existing parent |
+| class:Capability | 归类为 | Team/Enterprise members warned in terminal when approaching the monthly spend limit | TBox class registration |
+| Team/Enterprise members warned in terminal when approaching the monthly spend limit | 集成 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | changelog-2.1.336 anchored to existing parent |
 
 ## 边界规则
 

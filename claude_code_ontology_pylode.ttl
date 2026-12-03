@@ -27550,6 +27550,97 @@ cc:entry_2_1_336_env_watchdog_subagent_model_limit_wait a cc:Capability ;
     cc:rel_integrates_with cc:env_retry_watchdog_max_wait_ms ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_336_env_webfetch_silence_ms a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_WEBFETCH_SILENCE_MS：WebFetch 无数据超时静默时长（0 关闭）" ;
+    rdfs:comment "2.1.336 changelog：WebFetch 在站点无数据 30 秒后放弃（旧版一分钟以上）；CLAUDE_CODE_WEBFETCH_SILENCE_MS 可覆盖该静默/超时上限，设 0 关闭超时机制。边界：只记录 WebFetch 超时配置概念，不建模页面抓取重试调度、缓存内部算法或代理安全检查实现。" ;
+    cc:attribute_anchor "tool_web_fetch" ;
+    cc:attribute_concept "env_setting" ;
+    cc:attribute_env "CLAUDE_CODE_WEBFETCH_SILENCE_MS" ;
+    cc:attribute_ingestion_phase "10-minute cron round670" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "2.1.336 changelog; WebFetch 超时静默环境变量锚点" ;
+    cc:rel_integrates_with cc:tool_web_fetch ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_fix_install_github_app_commit_message_quotes a cc:CIIntegration ;
+    rdfs:label "/install-github-app commit messages no longer wrapped in quotation marks" ;
+    rdfs:comment "2.1.336 changelog fix: the `/install-github-app` command no longer places quotation marks around its generated commit messages. Boundary: records the commit-message formatting fix only; GitHub App permissions, installation scopes and Action wiring stay anchored to the existing install-github-app parent entry." ;
+    cc:attribute_anchor "cmd_install_github_app" ;
+    cc:attribute_concept "install_github_app_format" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:cmd_install_github_app ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/github-actions" .
+
+cc:entry_2_1_336_fix_managed_otel_metrics_temporality_ignored a cc:Capability ;
+    rdfs:label "托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复" ;
+    rdfs:comment "2.1.336 changelog：修复 Enterprise Admin Console 组织设置指定遥测采集器时，托管设置中的 OpenTelemetry 指标 temporality（delta/cumulative）被忽略的问题。边界：记录公开 OTel 配置生效边界；不收录采集器部署、后端保留策略或导出凭证。" ;
+    cc:attribute_anchor "env_otel_metrics_temporality_preference" ;
+    cc:attribute_concept "otel_config_fix" ;
+    cc:attribute_ingestion_phase "10-minute cron round670" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:attribute_setting "metrics_temporality" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "2.1.336 changelog; 托管组织 OTel 指标 temporality 配置修复" ;
+    cc:rel_integrates_with cc:env_otel_metrics_temporality_preference ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop a cc:Capability ;
+    rdfs:label "桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复" ;
+    rdfs:comment "2.1.336 changelog：修复由 Claude 桌面应用启动的部分会话中 OTEL_RESOURCE_INCLUDE_HOST=0（排除主机名与 ID 资源属性）被忽略的问题。边界：记录公开 OTel 资源属性开关生效范围；主机标识值、采样策略与导出器内部实现不收录。" ;
+    cc:attribute_anchor "env_otel_resource_include_host" ;
+    cc:attribute_concept "otel_config_fix" ;
+    cc:attribute_env "OTEL_RESOURCE_INCLUDE_HOST" ;
+    cc:attribute_ingestion_phase "10-minute cron round670" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "2.1.336 changelog; 桌面启动会话 OTel 资源主机属性开关修复" ;
+    cc:rel_integrates_with cc:env_otel_resource_include_host ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_fix_plugin_eval_managed_required_load_before_score a cc:Plugin ;
+    rdfs:label "Plugin eval loads a managed-settings-required plugin before scoring; otherwise the case fails with an error" ;
+    rdfs:comment "2.1.336 changelog fix: `claude plugin eval` previously scored a plugin that managed settings require without loading it; the plugin is now loaded before scoring, and if loading cannot happen the eval case fails with an explicit error. Boundary: records eval-session load ordering only; no internal eval scoring algorithm, score weights, or hidden test fixtures are modeled." ;
+    cc:attribute_anchor "doc_plugin_eval_suite_isolated_noneductive_session" ;
+    cc:attribute_concept "plugin_eval_load_order" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:doc_plugin_eval_suite_isolated_noneductive_session ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins/evals" .
+
+cc:entry_2_1_336_fix_plugin_update_github_ssh_https_fallback a cc:Plugin ;
+    rdfs:label "Plugin update failing for GitHub plugins where SSH isn't set up; update falls back to HTTPS" ;
+    rdfs:comment "2.1.336 changelog fix: `claude plugin update` no longer fails for GitHub plugins on machines without SSH set up; the update path falls back to HTTPS (upstream issue anthropics/claude-code#103638). Boundary: records the update-channel fallback behavior only; does not model marketplace clone internals, SSH agent protocol details, or repository access credentials." ;
+    cc:attribute_anchor "plugin_marketplace" ;
+    cc:attribute_concept "plugin_update_fallback" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins" .
+
+cc:entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify a cc:ModelService ;
+    rdfs:label "/setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复" ;
+    rdfs:comment "2.1.336 changelog：修复 AWS_BEARER_TOKEN_BEDROCK 已设置但为空时，/setup-bedrock 无法校验 Bedrock profile 或密钥对的问题。边界：记录 Bedrock 认证向导校验行为修复；令牌值、凭证链内部结构与服务端鉴权实现不收录。" ;
+    cc:attribute_anchor "cmd_setup_bedrock_wizard" ;
+    cc:attribute_concept "provider_auth_fix" ;
+    cc:attribute_env "AWS_BEARER_TOKEN_BEDROCK" ;
+    cc:attribute_ingestion_phase "10-minute cron round670" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "2.1.336 changelog; Bedrock 认证向导校验行为修复" ;
+    cc:rel_integrates_with cc:cmd_setup_bedrock_wizard ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_2_1_336_mod_api_process_open a cc:Capability ;
     rdfs:label "Mods API `$.process.open`：保持长生命周期子进程" ;
     rdfs:comment "2.1.336 changelog [Added for mods]：`$.process.open` 用于持有一个长生命周期子进程，区别于 run/spawn 的一次性派生；边界：只记录 Mod 进程 API 公开方法概念，不建模子进程内部实现、管道协议或退出回收算法。" ;
@@ -27577,6 +27668,19 @@ cc:entry_2_1_336_mod_api_view_scrolled_back a cc:Capability ;
     cc:rel_integrates_with cc:doc_mod_api_ui_view ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/plugins/mods/api" .
+
+cc:entry_2_1_336_permission_prompt_warn_before_worktree_removal a cc:PermissionBoundary ;
+    rdfs:label "Permission prompts warn before a worktree removal discards work" ;
+    rdfs:comment "2.1.336 changelog improvement: permission prompts warn the user before a worktree removal would discard unsaved work. Boundary: records the pre-removal warning boundary only; Git worktree lifecycle, file deletion semantics and submodule safety checks remain anchored to existing worktree tool entries." ;
+    cc:attribute_anchor "tool_exit_worktree" ;
+    cc:attribute_concept "permission_worktree_removal_warning" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:tool_exit_worktree ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permission-modes" .
 
 cc:entry_2_1_336_plugin_validate_bin_folder_strict a cc:Capability ;
     rdfs:label "plugin validate：`bin/` 文件夹插件警告，`--strict` 下校验失败" ;
@@ -27614,6 +27718,32 @@ cc:entry_2_1_336_setting_allowed_admin_console_org_uuids a cc:PermissionBoundary
     cc:note_constrained_by "组织登录固定 UUID 权限边界锚点；2.1.336 托管设置" ;
     cc:rel_constrained_by cc:setting_force_login_org_uuid ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_336_statusline_used_remaining_percentage_against_compact_window a cc:Surface ;
+    rdfs:label "Status line used_percentage / remaining_percentage count against the auto-compact window like /context" ;
+    rdfs:comment "2.1.336 changelog fix: the status line's `used_percentage` and `remaining_percentage` now count against the auto-compact window, matching `/context`; the full-window measure uses `total_input_tokens` per the status-line JSON payload. Boundary: status-line payload field semantics only; token budget eviction policy and compaction internals are not expanded." ;
+    cc:attribute_anchor "doc_statusline_available_json_fields" ;
+    cc:attribute_concept "statusline_percentage_field" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:doc_statusline_available_json_fields ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/statusline" .
+
+cc:entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning a cc:Capability ;
+    rdfs:label "Team/Enterprise members warned in terminal when approaching the monthly spend limit" ;
+    rdfs:comment "2.1.336 changelog fix: Team and Enterprise members are warned in the terminal when they approach their organization's monthly spend limit. Boundary: client-side terminal notice for plan spend limits only; gateway 429 enforcement, quota counters and billing entitlement remain anchored to the existing spend-limit gateway entries." ;
+    cc:attribute_anchor "doc_gateway_spend_limit_client_usage_warnings" ;
+    cc:attribute_concept "spend_limit_terminal_warning" ;
+    cc:attribute_ingestion_phase "15-minute cron round673" ;
+    cc:attribute_origin "changelog-2.1.336" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "changelog-2.1.336 anchored to existing parent" ;
+    cc:rel_integrates_with cc:doc_gateway_spend_limit_client_usage_warnings ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/costs" .
 
 cc:entry_artifact_watch_limit_10_up_from_5 a cc:PermissionBoundary ;
     rdfs:label "本地会话同时监视发布 Artifact 的上限由 5 提升到 10" ;
@@ -29858,33 +29988,6 @@ cc:env_otel_metrics_include_version a cc:Capability ;
     cc:note_integrates_with "OTel 指标基数版本号开关" ;
     cc:rel_integrates_with cc:doc_otel_signal_exporters ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
-
-cc:env_otel_metrics_temporality_preference a cc:Capability ;
-    rdfs:label "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative" ;
-    rdfs:comment "Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention." ;
-    cc:attribute_allowed_values "['delta', 'cumulative']" ;
-    cc:attribute_default "delta" ;
-    cc:attribute_signal "metrics" ;
-    cc:attribute_source_page "https://code.claude.com/docs/en/monitoring-usage.md" ;
-    cc:attribute_standard "OpenTelemetry SDK environment variable" ;
-    cc:attribute_variable "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "Metrics temporality setting belongs to the OTel exporter signal group." ;
-    cc:note_integrates_with "Ties the metrics preference to the per-signal OTLP configuration record." ;
-    cc:rel_depends_on cc:doc_otel_signal_exporters ;
-    cc:rel_integrates_with cc:doc_otel_signal_endpoint_protocol_headers_per_signal ;
-    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
-
-cc:env_otel_resource_include_host a cc:Capability ;
-    rdfs:label "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性" ;
-    rdfs:comment "Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings." ;
-    cc:attribute_attributes "['host.name', 'host.id']" ;
-    cc:attribute_variable "OTEL_RESOURCE_INCLUDE_HOST" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
-    cc:source "https://code.claude.com/docs/en/env-vars",
-        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:env_otel_shutdown_timeout_ms a cc:Capability ;
     rdfs:label "`CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS`：退出时 OTel 导出器收尾超时（毫秒）" ;
@@ -45738,17 +45841,6 @@ cc:cmd_insights_usage_pattern_report a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/commands",
         "https://code.claude.com/docs/en/costs" .
 
-cc:cmd_setup_bedrock_wizard a cc:ModelService ;
-    rdfs:label "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard" ;
-    rdfs:comment "Official commands documentation: /setup-bedrock configures Amazon Bedrock authentication, region and model pins through an interactive wizard. The command is hidden from the command menu until CLAUDE_CODE_USE_BEDROCK=1 is set and must be typed in full; first-time Bedrock users can also open the wizard from the login screen." ;
-    cc:attribute_configured_fields "['authentication', 'region', 'model pins']" ;
-    cc:attribute_provider "Amazon Bedrock" ;
-    cc:attribute_visibility_flag "CLAUDE_CODE_USE_BEDROCK=1" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:vendor_aws_bedrock ;
-    cc:source "https://code.claude.com/docs/en/commands.md" .
-
 cc:cmd_skill_doctor a cc:Capability ;
     rdfs:label "`/skill-doctor`: skill context cost and usage-frequency diagnostics" ;
     rdfs:comment "Official commands documentation: /skill-doctor shows the context cost of each installed skill and how often it is used, supporting identification of skills to turn off. It requires Claude Code v2.1.252 or later and feature-flag fetching." ;
@@ -51508,6 +51600,33 @@ cc:env_otel_content_max_length a cc:Capability ;
     cc:note_integrates_with "official documentation anchor" ;
     cc:rel_integrates_with cc:feat_otel_resource_attributes ;
     cc:source "https://code.claude.com/docs/en/env-vars.md" .
+
+cc:env_otel_metrics_temporality_preference a cc:Capability ;
+    rdfs:label "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: metrics temporality preference, default delta; cumulative for backends expecting cumulative" ;
+    rdfs:comment "Official monitoring documentation: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE sets the metrics temporality preference. The default is delta; set cumulative when the backend expects cumulative temporality. The entry records this public SDK configuration boundary only, not exporter internals, collector deployment, or backend retention." ;
+    cc:attribute_allowed_values "['delta', 'cumulative']" ;
+    cc:attribute_default "delta" ;
+    cc:attribute_signal "metrics" ;
+    cc:attribute_source_page "https://code.claude.com/docs/en/monitoring-usage.md" ;
+    cc:attribute_standard "OpenTelemetry SDK environment variable" ;
+    cc:attribute_variable "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "Metrics temporality setting belongs to the OTel exporter signal group." ;
+    cc:note_integrates_with "Ties the metrics preference to the per-signal OTLP configuration record." ;
+    cc:rel_depends_on cc:doc_otel_signal_exporters ;
+    cc:rel_integrates_with cc:doc_otel_signal_endpoint_protocol_headers_per_signal ;
+    cc:source "https://code.claude.com/docs/en/monitoring-usage.md" .
+
+cc:env_otel_resource_include_host a cc:Capability ;
+    rdfs:label "OTEL_RESOURCE_INCLUDE_HOST：主机名称与 ID 资源属性" ;
+    rdfs:comment "Set to 1 to add machine name and ID to OpenTelemetry resource attributes as host.name and host.id; excluded by default. Accepted from shell, user or managed settings; ignored in project and local settings." ;
+    cc:attribute_attributes "['host.name', 'host.id']" ;
+    cc:attribute_variable "OTEL_RESOURCE_INCLUDE_HOST" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:feat_otel_resource_attributes ;
+    cc:source "https://code.claude.com/docs/en/env-vars",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:env_plugin_seed_dir_container a cc:Capability ;
     rdfs:label "CLAUDE_CODE_PLUGIN_SEED_DIR：容器只读插件种子目录" ;
@@ -57536,6 +57655,17 @@ cc:cmd_list_agents_peers a cc:Capability ;
         cc:tool_list_agents ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
 
+cc:cmd_setup_bedrock_wizard a cc:ModelService ;
+    rdfs:label "`/setup-bedrock`: interactive Amazon Bedrock authentication, region and model-pin wizard" ;
+    rdfs:comment "Official commands documentation: /setup-bedrock configures Amazon Bedrock authentication, region and model pins through an interactive wizard. The command is hidden from the command menu until CLAUDE_CODE_USE_BEDROCK=1 is set and must be typed in full; first-time Bedrock users can also open the wizard from the login screen." ;
+    cc:attribute_configured_fields "['authentication', 'region', 'model pins']" ;
+    cc:attribute_provider "Amazon Bedrock" ;
+    cc:attribute_visibility_flag "CLAUDE_CODE_USE_BEDROCK=1" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:vendor_aws_bedrock ;
+    cc:source "https://code.claude.com/docs/en/commands.md" .
+
 cc:doc_action_skill_prompt_invocation a cc:Skill ;
     rdfs:label "Action prompt 输入调用仓库或插件 Skill" ;
     rdfs:comment "Action 的 prompt 输入既接受纯文本，也接受 Skill 调用；仓库 .claude/skills 技能需在 Action 步骤前运行 actions/checkout，打包插件技能需先安装对应插件市场与插件。" ;
@@ -57909,15 +58039,6 @@ cc:doc_gateway_required_session_config a cc:Capability ;
     cc:attribute_topic "claude-apps-gateway" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-apps-gateway-config.md" .
-
-cc:doc_gateway_spend_limit_client_usage_warnings a cc:Capability ;
-    rdfs:label "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input" ;
-    rdfs:comment "The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled." ;
-    cc:attribute_boundary_note "Client warnings describe gateway-enforced estimates and per-developer caps; they do not represent upstream shared quota or provider billing records." ;
-    cc:attribute_section "Usage warnings in Claude Code" ;
-    cc:attribute_topic "claude-apps-gateway" ;
-    cc:licenseStatus "official-documentation-entry" ;
-    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" .
 
 cc:doc_gateway_spend_limit_effective_audit_admin_endpoints a cc:Capability ;
     rdfs:label "Gateway spend-limit /effective and /audit admin endpoints with principal, trail and pagination views" ;
@@ -58307,22 +58428,6 @@ cc:doc_plugin_eval_mock_mcp_server_substitute_layout a cc:Tool ;
     cc:rel_integrates_with cc:doc_plugin_eval_case_fixture_context_block,
         cc:feat_plugin_eval ;
     cc:source "https://code.claude.com/docs/en/plugin-evals" .
-
-cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
-    rdfs:label "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders" ;
-    rdfs:comment "Official plugin eval documentation: each case runs a fresh isolated non-interactive session with only the plugin loaded, sends the case prompt, applies transcript/file/reply graders after completion or turn/time limits. Eval and judge calls count against usage or API bill; no internal source structure or score algorithm beyond documented grader rules is modeled." ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_run_mode "fresh isolated non-interactive session" ;
-    cc:attribute_topic "plugin-evals" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_bundles "" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:doc_plugin_eval_case_directory_prompt_grader_layout ;
-    cc:rel_exposes cc:doc_plugin_eval_grader_types_cost_and_weights ;
-    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
-        cc:doc_plugin_eval_init_interactive_generator ;
-    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
 
 cc:doc_plugin_monitor_background_shell_lifecycle a cc:Plugin ;
     rdfs:label "Plugin monitors: background shell commands Claude Code starts at session start, on plugin reload, or the first named-skill run; lifecycle distinct from hooks and MCP servers" ;
@@ -58821,16 +58926,6 @@ cc:doc_ship_steward_builtin_disable_env a cc:PermissionMode ;
     cc:attribute_setting_key "CLAUDE_CODE_DISABLE_SHIP" ;
     cc:licenseStatus "official-public-document" ;
     cc:source "https://code.claude.com/docs/en/ship-command-troubleshooting.md" .
-
-cc:doc_statusline_available_json_fields a cc:Surface ;
-    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
-    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
-    cc:attribute_concept "statusline available JSON fields" ;
-    cc:attribute_source_page "statusline" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
-    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_mcp_trust_boundary a cc:PermissionBoundary ;
     rdfs:label "子代理 mcpServers 内联 MCP 服务器目录信任要求" ;
@@ -62172,19 +62267,6 @@ cc:client_sdk_dashscope_nodejs a cc:ClientSDK ;
         "https://help.aliyun.com/zh/model-studio/install-sdk",
         "https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk" .
 
-cc:cmd_install_github_app a cc:CIIntegration ;
-    rdfs:label "`/install-github-app`: install Claude GitHub App and optional Actions workflow setup" ;
-    rdfs:comment "Official commands documentation: /install-github-app installs the Claude GitHub App for a repository, with an optional step to set up GitHub Actions workflows and secrets. It walks through selecting a repository and configuring integration; it works only with github.com repositories. GitLab or Bitbucket remotes print a notice and exit instead of starting setup." ;
-    cc:attribute_excluded_remotes "['gitlab.com', 'bitbucket.org']" ;
-    cc:attribute_optional_setup "['GitHub Actions workflows', 'secrets']" ;
-    cc:attribute_platform "github.com only" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:doc_github_app_shared_permissions ;
-    cc:rel_integrates_with cc:claude_code_action ;
-    cc:source "https://code.claude.com/docs/en/commands.md" .
-
 cc:doc_admin_builtin_guard_sec_default a cc:SecurityBoundary ;
     rdfs:label "Built-in guard `sec-default@builtin` (listed as `cc-plugin-sec-default`): policy Mod loaded ahead of every user Mod; fail-closed" ;
     rdfs:comment "Official Manage-mods admin documentation: Claude Code loads a built-in Mod named sec-default@builtin ahead of every Mod a user installs; users cannot turn it off, and /plugin plus the debug log list it as cc-plugin-sec-default. It loads when the machine has managed settings or a managed-mcp.json file, or the session runs on Team/Enterprise /login credentials; API-key, Bedrock, Vertex and Foundry sessions load it only on a machine with managed settings or managed-mcp.json, and a long-lived CLAUDE_CODE_OAUTH_TOKEN session does not count as that login. The guard fails closed: if it cannot read managed settings it refuses every user Mod at load; if it cannot check deny rules for a call a user Mod approved, it refuses the call. Records the documented load-trigger and fail-closed boundary only; the guard source is public in the mods/sec-default directory of the Claude Code repository." ;
@@ -62378,6 +62460,15 @@ cc:doc_feature_skill_subagent_composition a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_feature_context_cost_tradeoff ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
+
+cc:doc_gateway_spend_limit_client_usage_warnings a cc:Capability ;
+    rdfs:label "Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input" ;
+    rdfs:comment "The gateway reports approaching caps to Claude Code after utilization passes 75% and again past 95% of the most-consumed cap. The /usage bar and status-line input expose the cap, period, reset time and estimated spend; the gateway strips upstream provider shared-quota headers and forwards only the developer's own cap headers. Displayed spend is the gateway estimate used for enforcement, not a provider invoice; dollar amounts are fetched through a separate gateway request even when nonessential traffic is disabled." ;
+    cc:attribute_boundary_note "Client warnings describe gateway-enforced estimates and per-developer caps; they do not represent upstream shared quota or provider billing records." ;
+    cc:attribute_section "Usage warnings in Claude Code" ;
+    cc:attribute_topic "claude-apps-gateway" ;
+    cc:licenseStatus "official-documentation-entry" ;
+    cc:source "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits" .
 
 cc:doc_github_app_shared_permissions a cc:CIIntegration ;
     rdfs:label "GitHub App 共享权限集（Action / Code Review / 云端自动修复共用）" ;
@@ -62601,6 +62692,22 @@ cc:doc_plugin_component_supported_component_type_set a cc:Plugin ;
     cc:rel_integrates_with cc:plugin_manifest ;
     cc:source "https://code.claude.com/docs/en/plugins/components.md" .
 
+cc:doc_plugin_eval_suite_isolated_noneductive_session a cc:Capability ;
+    rdfs:label "Plugin eval suite: fresh isolated non-interactive session, case prompt and graders" ;
+    rdfs:comment "Official plugin eval documentation: each case runs a fresh isolated non-interactive session with only the plugin loaded, sends the case prompt, applies transcript/file/reply graders after completion or turn/time limits. Eval and judge calls count against usage or API bill; no internal source structure or score algorithm beyond documented grader rules is modeled." ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_run_mode "fresh isolated non-interactive session" ;
+    cc:attribute_topic "plugin-evals" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_bundles "" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:doc_plugin_eval_case_directory_prompt_grader_layout ;
+    cc:rel_exposes cc:doc_plugin_eval_grader_types_cost_and_weights ;
+    cc:rel_integrates_with cc:doc_plugin_component_supported_component_type_set,
+        cc:doc_plugin_eval_init_interactive_generator ;
+    cc:source "https://code.claude.com/docs/en/plugin-evals.md" .
+
 cc:doc_pr_steward_security_boundary a cc:SecurityBoundary ;
     rdfs:label "PR Steward 不批准、不合并 PR 的权限边界" ;
     rdfs:comment "PR Steward 可在受关注 PR 上推送提交并回复评论；审批与合并必须由 GitHub 分支保护、人工审批和组织规则控制，不能由 Steward 代理代替完成。" ;
@@ -62811,6 +62918,16 @@ cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:plugin_marketplace ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
+
+cc:doc_statusline_available_json_fields a cc:Surface ;
+    rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
+    rdfs:comment "状态行脚本经 stdin 收到的 JSON 字段：model.id 与 model.display_name、cwd 与 workspace.current_dir（同值，后者优先）、workspace.project_dir、workspace.added_dirs、workspace.git_worktree、workspace.repo.host/owner/name、cost.total_cost_usd、cost.total_duration_ms、context_window.used_percentage 等。脚本本地运行、不消耗 API tokens；事件驱动更新，refreshInterval 可选定时重跑。" ;
+    cc:attribute_concept "statusline available JSON fields" ;
+    cc:attribute_source_page "statusline" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_statusline_shell_script_stdin_json ;
+    cc:source "https://code.claude.com/docs/en/statusline" .
 
 cc:doc_subagent_available_tools_restriction a cc:PermissionBoundary ;
     rdfs:label "子代理可用工具继承池与 tools/disallowedTools 限制边界" ;
@@ -64424,6 +64541,19 @@ cc:cli_system_prompt_flags a cc:Capability ;
     cc:rel_integrates_with cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
+cc:cmd_install_github_app a cc:CIIntegration ;
+    rdfs:label "`/install-github-app`: install Claude GitHub App and optional Actions workflow setup" ;
+    rdfs:comment "Official commands documentation: /install-github-app installs the Claude GitHub App for a repository, with an optional step to set up GitHub Actions workflows and secrets. It walks through selecting a repository and configuring integration; it works only with github.com repositories. GitLab or Bitbucket remotes print a notice and exit instead of starting setup." ;
+    cc:attribute_excluded_remotes "['gitlab.com', 'bitbucket.org']" ;
+    cc:attribute_optional_setup "['GitHub Actions workflows', 'secrets']" ;
+    cc:attribute_platform "github.com only" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:doc_github_app_shared_permissions ;
+    cc:rel_integrates_with cc:claude_code_action ;
+    cc:source "https://code.claude.com/docs/en/commands.md" .
+
 cc:doc_approvals_policy_spend_limit_boundary a cc:PermissionBoundary ;
     rdfs:label "Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs" ;
     rdfs:comment "Official Approvals setup documentation: a policy's model runs bill organization usage credits, and observe mode is billed. Owner-controlled spend caps are set in Organization settings > Usage: the organization-wide usage-credit limit covers Approvals; the Code Review row limits policy reviews together with other Code Review reviews; the Approvals row limits classifier runs. This entry records billing and spend-control scope only; it does not authorize policy runs, rank models, or infer server-side quota implementation." ;
@@ -65133,16 +65263,6 @@ cc:team_split_pane_mode a cc:Product ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-teams" .
 
-cc:tool_exit_worktree a cc:Tool ;
-    rdfs:label "ExitWorktree 退出 Worktree 工具" ;
-    rdfs:comment "离开 worktree 会话回到原目录；在自身独立工作目录运行的子代理不可用" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:change_exit_remove_worktree_after_servers_shells,
-        cc:fix_ssh_passphrase_new_host_worktree_teleport_fail_fast,
-        cc:tool_plan_worktree ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
-
 cc:tool_mcp_wait a cc:Tool ;
     rdfs:label "WaitForMcpServers 等待 MCP 服务" ;
     rdfs:comment "等待后台仍在连接的 MCP Server；ToolSearch 启用时由 ToolSearch 承担等待" ;
@@ -65754,6 +65874,16 @@ cc:tool_agent a cc:Tool ;
     cc:rel_integrates_with cc:fix_explore_subagent_inherit_unrecognized_model_id,
         cc:fix_p_fork_subagent_agent_call_foreground,
         cc:improvement_subagent_send_now_background_command ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_exit_worktree a cc:Tool ;
+    rdfs:label "ExitWorktree 退出 Worktree 工具" ;
+    rdfs:comment "离开 worktree 会话回到原目录；在自身独立工作目录运行的子代理不可用" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:change_exit_remove_worktree_after_servers_shells,
+        cc:fix_ssh_passphrase_new_host_worktree_teleport_fail_fast,
+        cc:tool_plan_worktree ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:tool_list_skills a cc:Tool ;
@@ -68401,18 +68531,6 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:tool_web_fetch a cc:Tool ;
-    rdfs:label "WebFetch 网页内容抓取工具" ;
-    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "",
-        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
-    cc:rel_integrates_with cc:cap_mcp_tools,
-        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
-        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
-        cc:fix_sdk_priority_now_keeps_background_fetch ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
-
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
     rdfs:comment "实验特性：Claude 编写一段 JavaScript 在会话内一次发起多个工具调用；默认关闭；REPL 工具仅在 Code Mode 开启时可用；会话只能在 Code Mode 开启状态下恢复" ;
@@ -68431,6 +68549,18 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:tool_web_fetch a cc:Tool ;
+    rdfs:label "WebFetch 网页内容抓取工具" ;
+    rdfs:comment "抓取指定 URL 内容；除内置预批准文档域名外需审批；规则可按仓库与域名永久保存" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "",
+        "2.1.332: pasted links and relative paths ending in an image filename appeared late and swallowed Enter." ;
+    cc:rel_integrates_with cc:cap_mcp_tools,
+        cc:entry_2_1_332_pasted_image_link_relative_path_enter,
+        cc:entry_2_1_332_pasted_image_path_late_enter_swallow,
+        cc:fix_sdk_priority_now_keeps_background_fetch ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:claude_code_action a cc:CIIntegration ;
     rdfs:label "anthropics/claude-code-action" ;
@@ -68769,6 +68899,22 @@ cc:Product a owl:Class ;
         cc:sdk_comparison_cli_client_managed,
         cc:team_split_pane_mode .
 
+cc:api_dashscope_native_http a cc:APISurface ;
+    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
+    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
+    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
+    cc:attribute_endpoint_family "DashScope native HTTP" ;
+    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
+    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
+    cc:attribute_transport "HTTPS REST" ;
+    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:model_qwen_audio_family,
+        cc:model_qwen_vl_family ;
+    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
+        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
+
 cc:plugin_marketplace a cc:Plugin ;
     rdfs:label "插件市场 marketplace.json 目录仓库" ;
     rdfs:comment "市场是带 .claude-plugin/marketplace.json 的目录仓库，列出插件及获取地址；属目录而非托管商店；按名称安装如 commit-commands@claude-plugins-official" ;
@@ -68792,22 +68938,6 @@ cc:plugin_marketplace a cc:Plugin ;
         cc:improvement_marketplace_add_same_name_replace_undo,
         cc:improvement_marketplace_git_address_refusal_plain_error ;
     cc:source "https://code.claude.com/docs/en/plugins" .
-
-cc:api_dashscope_native_http a cc:APISurface ;
-    rdfs:label "DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation)" ;
-    rdfs:comment "Model Studio / DashScope 原生 HTTP 接口：纯文本模型走 /api/v1/services/aigc/text-generation/generation，Qwen-VL、Qwen-Audio 等多模态模型走 /api/v1/services/aigc/multimodal-generation/generation；按地域与业务空间（WorkspaceId）组装端点，与 OpenAI 兼容 Chat Completions 接入面分开建模。" ;
-    cc:attribute_auth "DASHSCOPE_API_KEY Bearer token (credential value not stored)" ;
-    cc:attribute_endpoint_family "DashScope native HTTP" ;
-    cc:attribute_multimodal_generation_path "/api/v1/services/aigc/multimodal-generation/generation" ;
-    cc:attribute_text_generation_path "/api/v1/services/aigc/text-generation/generation" ;
-    cc:attribute_transport "HTTPS REST" ;
-    cc:licenseStatus "platform-api-documentation-service-terms-separate" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:model_qwen_audio_family,
-        cc:model_qwen_vl_family ;
-    cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
-        "https://help.aliyun.com/zh/model-studio/first-api-call-to-qwen",
-        "https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope" .
 
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
@@ -69501,6 +69631,7 @@ cc:CIIntegration a owl:Class ;
         cc:entry_2_1_332_ultrareview_post_direct_pr_comment,
         cc:entry_2_1_334_improved_code_review_repo_org_review_level_table,
         cc:entry_2_1_334_self_hosted_runner_too_old_model_admin_warning,
+        cc:entry_2_1_336_fix_install_github_app_commit_message_quotes,
         cc:entry_runner_registration_lifecycle_metrics,
         cc:feat_cloud_runner_stop_queued_cancel,
         cc:feat_runner_order_to_first_session_metric,
@@ -69664,6 +69795,14 @@ cc:Skill a owl:Class ;
         cc:wf_test_generation,
         cc:wf_test_workflow_recipe .
 
+cc:boundary_permission_sandbox a cc:SecurityBoundary ;
+    rdfs:label "权限与沙箱边界" ;
+    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:boundary_network,
+        cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
+
 cc:Plugin a owl:Class ;
     rdfs:label "插件" ;
     cc:rel_instance_of cc:ch_plugin_marketplace_error_plain_words_and_dependency_listing,
@@ -69740,6 +69879,8 @@ cc:Plugin a owl:Class ;
         cc:entry_2_1_334_fix_user_config_key_option_default,
         cc:entry_2_1_335_headless_first_start_plugin_deferred_load,
         cc:entry_2_1_335_plugin_required_by_organization,
+        cc:entry_2_1_336_fix_plugin_eval_managed_required_load_before_score,
+        cc:entry_2_1_336_fix_plugin_update_github_ssh_https_fallback,
         cc:env_plugin_data,
         cc:env_plugin_git_timeout_ms,
         cc:feat_easel_builtin_mod,
@@ -69819,14 +69960,6 @@ cc:Plugin a owl:Class ;
         cc:setting_plugin_configs,
         cc:setting_plugin_suggestion_marketplaces,
         cc:setting_plugin_trust_message .
-
-cc:boundary_permission_sandbox a cc:SecurityBoundary ;
-    rdfs:label "权限与沙箱边界" ;
-    rdfs:comment "权限模式、审批闸门、Bash 沙箱、文件系统与网络隔离、工作目录边界。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:boundary_network,
-        cc:doc_troubleshooting_sandbox_clipboard_command_boundary .
 
 cc:RepositoryArtifact a owl:Class ;
     rdfs:label "仓库与分发制品" ;
@@ -70505,6 +70638,7 @@ cc:ModelService a owl:Class ;
         cc:entry_2_1_332_upgrade_offer_omitted_model_admin_available_list,
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
         cc:entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections,
+        cc:entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify,
         cc:env_anthropic_small_fast_model,
         cc:env_anthropic_small_fast_model_aws_region,
         cc:env_enable_gateway_model_discovery,
@@ -71162,6 +71296,7 @@ cc:Surface a owl:Class ;
         cc:entry_2_1_335_linux_desktop_command,
         cc:entry_2_1_335_vscode_windows_shortcuts_alt_y,
         cc:entry_2_1_335_vscode_working_indicator_star_to_three_dots,
+        cc:entry_2_1_336_statusline_used_remaining_percentage_against_compact_window,
         cc:entry_kb_keyboard_over_ssh_kitty_foot_alacritty,
         cc:env_hide_cwd,
         cc:feat_vscode_agent_map,
@@ -71500,6 +71635,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_335_computer_use_approval_expiry_window,
         cc:entry_2_1_335_disable_windows_bash_split_setting,
         cc:entry_2_1_335_vscode_signout_failed_no_view_wrapper_notice,
+        cc:entry_2_1_336_permission_prompt_warn_before_worktree_removal,
         cc:entry_2_1_336_setting_allowed_admin_console_org_uuids,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
@@ -74217,10 +74353,14 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_336_bedrock_govcloud_fips_endpoint_fallback,
         cc:entry_2_1_336_env_bash_default_background_timeout_ms,
         cc:entry_2_1_336_env_watchdog_subagent_model_limit_wait,
+        cc:entry_2_1_336_env_webfetch_silence_ms,
+        cc:entry_2_1_336_fix_managed_otel_metrics_temporality_ignored,
+        cc:entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop,
         cc:entry_2_1_336_mod_api_process_open,
         cc:entry_2_1_336_mod_api_view_scrolled_back,
         cc:entry_2_1_336_plugin_validate_bin_folder_strict,
         cc:entry_2_1_336_remote_control_answer_inprocess_teammate_permission_prompt,
+        cc:entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning,
         cc:entry_autofix_pr_gh_view_native_error,
         cc:entry_autofix_pr_webhook_missing_linked_account,
         cc:entry_bg_agent_reply_no_separate_recap,
