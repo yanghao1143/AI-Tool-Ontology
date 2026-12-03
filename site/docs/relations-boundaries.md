@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6303** 个实例、**12980** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6303** 个实例、**12990** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -18753,6 +18753,16 @@
 | 改进 “Autocompact is thrashing” 错误 | 依赖 | 按模型保存自动压缩窗口 | 2.1.335 changelog concept mounted on existing parent anchor |
 | 改进 /usage 屏幕阅读器 | 依赖 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 2.1.335 changelog concept mounted on existing parent anchor |
 | 改进 /claude-api 技能 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog concept mounted on existing parent anchor |
+| class:Channel | 归类为 | Bitbucket altssh 主机来源 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | VS Code 新外观 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | VS Code 新外观提示缓存时钟 | TBox class; official changelog 2.1.335 entry |
+| class:PermissionBoundary | 归类为 | VS Code 登出 | TBox class; official changelog 2.1.335 entry |
+| class:Surface | 归类为 | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | TBox class; official changelog 2.1.335 entry |
+| class:Surface | 归类为 | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | TBox class; official changelog 2.1.335 entry |
+| class:Skill | 归类为 | 改进 /claude-api prompt-audit | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | 改进 “Autocompact is thrashing” 错误 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | 改进 /usage 屏幕阅读器 | TBox class; official changelog 2.1.335 entry |
+| class:Skill | 归类为 | 改进 /claude-api 技能 | TBox class; official changelog 2.1.335 entry |
 
 ## 边界规则
 

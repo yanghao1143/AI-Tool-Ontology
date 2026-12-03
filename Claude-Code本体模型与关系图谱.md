@@ -19331,6 +19331,16 @@
 | 改进 “Autocompact is thrashing” 错误 | 依赖 | 按模型保存自动压缩窗口 | 2.1.335 changelog concept mounted on existing parent anchor |
 | 改进 /usage 屏幕阅读器 | 依赖 | Screen reader mode flat plain-linear terminal output（屏幕阅读器扁平顺序文本输出） | 2.1.335 changelog concept mounted on existing parent anchor |
 | 改进 /claude-api 技能 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog concept mounted on existing parent anchor |
+| class:Channel | 归类为 | Bitbucket altssh 主机来源 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | VS Code 新外观 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | VS Code 新外观提示缓存时钟 | TBox class; official changelog 2.1.335 entry |
+| class:PermissionBoundary | 归类为 | VS Code 登出 | TBox class; official changelog 2.1.335 entry |
+| class:Surface | 归类为 | VS Code Windows 快捷键改为 Alt+Y（聚焦 Claude）与 Shift+Alt+Y（新建标签页），因 | TBox class; official changelog 2.1.335 entry |
+| class:Surface | 归类为 | VS Code 工作指示符与进行中待办标记由星号改为三个点。 | TBox class; official changelog 2.1.335 entry |
+| class:Skill | 归类为 | 改进 /claude-api prompt-audit | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | 改进 “Autocompact is thrashing” 错误 | TBox class; official changelog 2.1.335 entry |
+| class:Capability | 归类为 | 改进 /usage 屏幕阅读器 | TBox class; official changelog 2.1.335 entry |
+| class:Skill | 归类为 | 改进 /claude-api 技能 | TBox class; official changelog 2.1.335 entry |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
