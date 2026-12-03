@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6471** 个实例、**13301** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6475** 个实例、**13305** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3073,6 +3073,8 @@
 | entry_2_1_336_fix_managed_otel_metrics_temporality_ignored | 托管设置下 OTel 指标 temporality 被采集器覆盖时不再被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复 Enterprise Admin Console 组织设置指定遥测采集器时，托管设置中的 OpenTelemetry 指标 temporality（delta/cumulative）被忽略的问题。边界：记录公开 OTel 配置生效边界；不收录采集器部署、后端保留策略或导出凭证。 |
 | entry_2_1_336_fix_otel_resource_include_host_zero_ignored_desktop | 桌面应用启动会话中 OTEL_RESOURCE_INCLUDE_HOST=0 被忽略修复 | official-public-changelog-entry | 2.1.336 changelog：修复由 Claude 桌面应用启动的部分会话中 OTEL_RESOURCE_INCLUDE_HOST=0（排除主机名与 ID 资源属性）被忽略的问题。边界：记录公开 OTel 资源属性开关生效范围；主机标识值、采样策略与导出器内部实现不收录。 |
 | entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning | Team/Enterprise members warned in terminal when approaching the monthly spend limit | official-public-changelog-entry | 2.1.336 changelog fix: Team and Enterprise members are warned in the terminal when they approach their organization's monthly spend limit. Boundary: client-side terminal notice for plan spend limits only; gateway 429 enforcement, quota counters and billing entitlement remain anchored to the existing spend-limit gateway entries. |
+| entry_2_1_336_fix_mcp_http_change_notification_stream_unacked_delay | HTTP MCP change-notification stream never acknowledged: delayed tool appearance fix (#91414) | official-public-changelog-entry | 2.1.336 changelog fix: tools from an HTTP MCP server whose change-notification stream is never acknowledged no longer wait up to 25 seconds before appearing (anthropics/claude-code#91414). Boundary: records the connection/notification lifecycle timing behavior only; does not model MCP wire internals, server reconnection state machine, or unlisted payload fields. |
+| entry_2_1_336_glob_folder_named_pattern_large_repository_speed | Glob speed in large repositories: folder-named patterns search only that folder | official-public-changelog-entry | 2.1.336 changelog improvement: in a large repository a Glob pattern that names a folder (for example src/**/*.ts) now searches only that folder instead of walking the whole tree. Boundary: records the pattern-scoping performance improvement only; does not model walk concurrency internals, ignore-file traversal, or index caching implementation. |
 
 ## 安全与许可边界
 
@@ -5074,6 +5076,7 @@
 | fix_335_exit_new_session_empty_conversation_continue | 新会话 /exit 不再留下空对话供 --continue 打开 | official-public-changelog-entry | 2.1.335 Fixed：新会话中的 /exit 此前留下一段空对话供 --continue 打开；本条目记录该会话退出后空转录清理修正。 |
 | fix_335_background_dev_servers_keep_running_windows | Windows：聊天关闭或窗口重载后后台开发服务器等任务不再继续运行 | official-public-changelog-entry | 2.1.335 Fixed：Windows 上聊天关闭或回合间窗口重载后，开发服务器等后台任务此前仍继续运行；本条目记录该后台会话任务生命周期修正。 |
 | fix_335_remote_control_waiting_input_mcp_form_link_after_stop | Remote Control：Stop 后 MCP 表单未关闭或 MCP 链接已接受时不再误报等待输入 | official-public-changelog-entry | 2.1.335 Fixed：Remote Control 会话在 Stop 留下未关闭的 MCP 表单、或已接受 MCP 链接后，不再显示等待输入状态。属既有 Remote Control 会话状态与 MCP 交互的修正细化。 |
+| entry_2_1_336_fix_cloud_scheduled_task_daylight_saving_time_shift | Cloud scheduled tasks no longer move an hour across daylight-saving transitions | official-public-changelog-entry | 2.1.336 changelog fix: new cloud scheduled tasks created with /schedule no longer shift by one hour when daylight saving starts or ends. Boundary: records the scheduled-task timezone/DST lifecycle fix only; does not model cron expression internals, server clock synchronization, or per-region calendar rules. |
 
 ## Skill
 
@@ -5906,6 +5909,7 @@
 | entry_2_1_334_fix_command_output_color_escape_loss | 命令输出中的 256 色/真彩与下划线颜色不再丢失 | official-public-changelog-entry | 2.1.334 changelog：修复命令输出中部分 256 色、真彩色及带下划线颜色丢失，以及冒号写法颜色在末行丢失的问题；记录终端渲染输出边界，不推断配色常量。 |
 | entry_2_1_334_fix_webfetch_capitalized_content_type_conversion | WebFetch 可转换内容类型为大写写法的页面 | official-public-changelog-entry | 2.1.334 changelog：修复 WebFetch 不转换内容类型以大写字母书写的页面，并在无法连接时不再误报“Command failed with no output”；记录抓取内容协商边界，不推断网络重试算法。 |
 | entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
+| entry_2_1_336_fix_webfetch_proxy_safety_check_own_page_misreport_blocked | WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | official-public-changelog-entry | 2.1.336 changelog fix: WebFetch no longer reports a domain as blocked when a proxy answers the domain safety check with its own page. Boundary: records the safety-check client-side classification boundary only; does not model proxy routing, certificate validation, retry scheduling, or safety-check server implementation. |
 
 ## 关系清单
 
@@ -19212,6 +19216,10 @@
 | Permission prompts warn before a worktree removal discards work | 集成 | ExitWorktree 退出 Worktree 工具 | changelog-2.1.336 anchored to existing parent |
 | class:Capability | 归类为 | Team/Enterprise members warned in terminal when approaching the monthly spend limit | TBox class registration |
 | Team/Enterprise members warned in terminal when approaching the monthly spend limit | 集成 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | changelog-2.1.336 anchored to existing parent |
+| HTTP MCP change-notification stream never acknowledged: delayed tool appearance fix (#91414) | 集成 | MCP 提示与资源 list-changed 通知刷新修复 | 2.1.336 changelog; 05-minute cron round683; official public docs |
+| WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | 集成 | WebFetch 网页内容抓取工具 | 2.1.336 changelog; 05-minute cron round683; official public docs |
+| Cloud scheduled tasks no longer move an hour across daylight-saving transitions | 集成 | 云端定时任务 Cloud Scheduled Tasks | 2.1.336 changelog; 05-minute cron round683; official public docs |
+| Glob speed in large repositories: folder-named patterns search only that folder | 集成 | Glob 文件模式匹配工具 | 2.1.336 changelog; 05-minute cron round683; official public docs |
 
 ## 边界规则
 
