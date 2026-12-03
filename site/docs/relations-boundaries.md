@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6418** 个实例、**13212** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6420** 个实例、**13214** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3055,6 +3055,8 @@
 | fix_335_broken_settings_warning_banner_open_file_link | 损坏设置文件警告不再被用量/错误横幅取代，并新增 Open file 链接 | official-public-changelog-entry | 2.1.335 Fixed：损坏设置文件的警告此前被用量与错误横幅取代；现新增指向该文件的 Open file 链接；本条目记录该设置诊断提示修正。 |
 | fix_335_windows_long_bash_commands_git_bash_truncation | Windows：到达 Git Bash 的长 Bash 命令不再被截断；完整到达或带提示拒绝（Pro/Max） | official-public-changelog-entry | 2.1.335 Fixed：Windows 上到达 Git Bash 的长 Bash 命令此前被截断；现完整到达，或在 Pro/Max 套餐下带提示被拒绝；本条目记录该 Windows 命令分发修正。 |
 | entry_2_1_334_fix_signin_page_unavailable_hang | 登录页面无法展示时登录流程不再永久挂起 | official-public-changelog-entry | 2.1.334 changelog：登录页面无法展示时，登录流程此前会一直等待；修复后不再卡在等待状态。属既有登录认证表面的状态修正；不记录内部认证算法、会话标识或凭证内容。 |
+| entry_2_1_334_added_mod_pane_full_placement_client_autofocus | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | official-public-changelog-entry | 2.1.334 changelog Added：Mods 新增 placement: "full" 渲染位与 Client autoFocus 行为；Mod 面板可在全屏模式填满终端直到按下 Esc，其 Client 从会话开始接管按键输入。记录 Mod 渲染位与焦点/按键归属边界；Mod 内部布局算法、按键解析实现不收录。 |
+| entry_2_1_334_added_modelpricing_cachewrite_and_longprompt_keys | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | official-public-changelog-entry | 2.1.334 changelog Added：托管 modelPricing 为缓存写入 5 分钟、1 小时档位及 Haiku 5.5 的 longPrompt 补充报价键；Claude apps gateway pricing.overrides 对应提供 cache_write_5m、cache_write_1h、long_prompt 键，旧报价键保持兼容。记录报价键命名与兼容边界；这些为用量计费估算键，不构成账单或供应商牌价，内部价格表实现不收录。 |
 
 ## 安全与许可边界
 
@@ -19079,6 +19081,8 @@
 | WebFetch 可转换内容类型为大写写法的页面 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | 所读文件在磁盘变更后，代码片段行号不再错位 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | 集成 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official changelog 2.1.334 facet mounted on existing parent anchor |
+| modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | 集成 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official changelog 2.1.334 facet mounted on existing parent anchor |
 
 ## 边界规则
 

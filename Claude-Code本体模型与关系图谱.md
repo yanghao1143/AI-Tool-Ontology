@@ -6461,6 +6461,8 @@
 | entry_2_1_334_fix_webfetch_capitalized_content_type_conversion | 工具 | WebFetch 可转换内容类型为大写写法的页面 | official-public-changelog-entry | 2.1.334 changelog：修复 WebFetch 不转换内容类型以大写字母书写的页面，并在无法连接时不再误报“Command failed with no output”；记录抓取内容协商边界，不推断网络重试算法。 |
 | entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 工具 | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
 | entry_2_1_334_fix_marketplace_plugin_refused_reupdate_other_project | 插件 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | official-public-changelog-entry | 2.1.334 changelog：修复来自 claude.ai 托管市场的插件在另一个已启用它的项目中拒绝更新或再次下载的问题；记录插件分发与启用范围边界，不推断市场凭证或包内部结构。 |
+| entry_2_1_334_added_mod_pane_full_placement_client_autofocus | 能力项 | Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | official-public-changelog-entry | 2.1.334 changelog Added：Mods 新增 placement: "full" 渲染位与 Client autoFocus 行为；Mod 面板可在全屏模式填满终端直到按下 Esc，其 Client 从会话开始接管按键输入。记录 Mod 渲染位与焦点/按键归属边界；Mod 内部布局算法、按键解析实现不收录。 |
+| entry_2_1_334_added_modelpricing_cachewrite_and_longprompt_keys | 能力项 | modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | official-public-changelog-entry | 2.1.334 changelog Added：托管 modelPricing 为缓存写入 5 分钟、1 小时档位及 Haiku 5.5 的 longPrompt 补充报价键；Claude apps gateway pricing.overrides 对应提供 cache_write_5m、cache_write_1h、long_prompt 键，旧报价键保持兼容。记录报价键命名与兼容边界；这些为用量计费估算键，不构成账单或供应商牌价，内部价格表实现不收录。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19678,6 +19680,8 @@
 | WebFetch 可转换内容类型为大写写法的页面 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | 所读文件在磁盘变更后，代码片段行号不再错位 | 集成 | Read 文件读取工具 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
 | 托管市场插件在其他已启用项目中可正常更新/再次下载 | 集成 | 插件市场 marketplace.json 目录仓库 | 官方 changelog 2.1.334 行为修复；关系挂既有锚点节点 |
+| Mod 面板 placement: "full" 与 Client autoFocus：面板可在全屏模式填满终端，Esc 退出，Client 从一开始接管按键 | 集成 | Mod render site Placed: id, plugin, onScreen; requestId returned by $.ui.place; Terminal | official changelog 2.1.334 facet mounted on existing parent anchor |
+| modelPricing 新增 cacheWrite5m、cacheWrite1h、longPrompt；gateway pricing.overrides 新增 cache_write_5m、cache_write_1h、long_prompt 键（旧键仍可用） | 集成 | Gateway pricing overrides apply per-upstream and per-model contracted USD rates | official changelog 2.1.334 facet mounted on existing parent anchor |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
