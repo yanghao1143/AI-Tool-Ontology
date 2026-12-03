@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6265** 个实例、**12936** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6285** 个实例、**12962** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3011,6 +3011,14 @@
 | cap_adk_agent_config | ADK Agent Config code-free YAML agent definition | official-documentation-capability | ADK Agent Config 允许不写代码构建 ADK 工作流：以 YAML 配置文件（root_agent.yaml，含 name、model、description、instruction 等键）描述代理，可在配置中组合 Functions、Tools 与 Sub-Agents；由 adk create 生成项目，可通过 adk web、adk run 或 API server 模式运行。Java 端为实验性；工具与函数等编程项仍需对应语言代码。 |
 | cap_adk_agent_as_mcp_server | ADK agent/tool exposed as MCP server (to_mcp_server) | official-documentation-capability | ADK 可把代理能力托管为 MCP server，供 Antigravity、Claude Code 或自定义 MCP 客户端接入。两种暴露方式：整包暴露 LlmAgent——经 to_mcp_server() 将代理转换为标准 FastMCP server，保留多轮推理与内部工具执行，以 stdio 运行；或手动构建轻量 MCP server，仅包装单个 FunctionTool 等独立 ADK 工具，不含代理推理循环。边界：文档列出的第三方客户端为接入示例，不代表官方认证或相同服务条款。 |
 | cap_adk_session_schema_migration | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON | official-public-docs-derived | For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL). |
+| mcp_cli_add_web | claude mcp add --web：从终端把远程 MCP Server 注册为 claude.ai 连接器（付费方案） | official-public-changelog-entry | 2.1.335 changelog 新增 `claude mcp add --web`：在终端把一个远程 MCP Server 添加为 claude.ai 连接器（connector）；该能力仅限付费方案（paid plans）。它是既有 `claude mcp add` 命令的远程 Web 注册通道，经由 MCP 协议连通；本地 stdio、项目/用户作用域等既有注册模式仍由 mcp_cli_add 与 mcp_server_scope 锚点承载。付费方案限制属于产品条款边界，不等同于开源许可或官方认证。 |
+| entry_2_1_335_tab_completion_slash_args | /model、/effort、/mcp、/advisor、/tui、/color 参数与 /plugin、/config 菜单的 Tab 补全 | official-public-changelog-entry | 2.1.335 changelog：为 /model、/effort、/mcp、/advisor、/tui、/color 参数提供 Tab 补全；在这些及 /plugin、/config 菜单中，未用方向键选择行时 Enter 直接执行已输入内容。补全只影响终端交互输入，不改变命令权限或模型选择。 |
+| entry_2_1_335_click_to_view_file_path | 全屏（VS Code 之外）点击回复或工具行中的文件路径，在聊天旁查看对应行 | official-public-changelog-entry | 2.1.335 changelog：在 VS Code 之外的全屏模式、Git 仓库内且窗口宽 110 列以上时，点击回复或工具行中的文件路径，可在聊天旁查看该路径所指行。该查看行为受仓库与窗口宽度条件约束，不授予额外文件访问权限。 |
+| entry_2_1_335_gateway_idp_login_headless | 在 /login 经组织身份提供商完成网关登录；支持 SSH 或无显示 Linux | official-public-changelog-entry | 2.1.335 changelog：提供从 /login 经组织身份提供商（IdP）完成组织网关登录的方式，覆盖 SSH 或无图形界面的 Linux 环境。该流程是网关认证完成路径，凭证与会话令牌不进入本体；不记录内部认证算法或密钥常量。 |
+| entry_2_1_335_access_verification_programs | /access 查看 claude.ai 账号所在的验证计划（如 Cyber Verification Program） | official-public-changelog-entry | 2.1.335 changelog：/access 命令查看当前 claude.ai 账号加入的验证计划，例如 Cyber Verification Program。该视图是账号计划状态展示；计划资格与名称以官方账号页面为准，本体不收录账号私有标识。 |
+| entry_2_1_335_vscode_switch_model_unavailable | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 新外观下，当回复因模型不可用而失败时，回复下方提供 Switch model 按钮。按钮是模型切换入口；模型可用性与套餐以官方状态为准，不构成模型兼容承诺。 |
+| entry_2_1_335_vscode_open_sessions_active_group | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | official-public-changelog-entry | 2.1.335 changelog：VS Code 设置 claudeCode.openSessionsInActiveGroup 控制会话列表中的会话在当前活动编辑器组打开，而不是新建编辑器组。该设置仅影响编辑器分组布局，不改变会话内容或权限。 |
+| entry_2_1_335_vscode_reload_window_error_page | VS Code：“Something went wrong”页面新增 Reload window 按钮 | official-public-changelog-entry | 2.1.335 changelog：VS Code 错误页面“Something went wrong”新增 Reload window 按钮用于重载窗口。按钮是故障页面恢复入口；重载行为不修复底层错误，具体原因仍需查看日志与官方排障文档。 |
 
 ## 安全与许可边界
 
@@ -4188,6 +4196,10 @@
 | entry_2_1_334_fix_archived_cloud_session_worker_sessionend | 归档云会话的工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog Fixed：归档云会话的 worker 此前跳过 SessionEnd Hook；恢复为正常触发。记录归档会话 Hook 生命周期边界。 |
 | doc_self_hosted_command_lifecycle_hook | 自托管 Runner command 生命周期钩子（替换内置子进程启动） | official-public-documentation-entry | 官方自托管配置文档：Runner 侧 command 生命周期钩子在每次会话启动或恢复、checkout 之后运行，替代内置的子进程启动；它收到与 wrapper 脚本相同的环境，应以 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" 进入 Runner 固定二进制，而不是 PATH 解析的 claude；--exec-path 优先，设置后 command 钩子被忽略。边界：这是 Runner 侧扩展点，与会话内运行的 Claude Code hooks 相互独立；不建模二进制版本固定的内部实现。 |
 | entry_2_1_334_fix_mod_session_compact_hook_sessionstart_spinner | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | official-public-changelog-entry | 2.1.334 changelog（#106462）：当 Mod 的 session.compact Hook 替换了自动压缩流程后，“Running SessionStart hooks…” 加载转圈此前会一直停留到回合结束；修复后 Hook 生命周期状态显示正常。记录公开 Hook 事件与状态显示边界，不收录内部调度队列。 |
+| hook_interrupt | Interrupt Hook：回合被中断时触发，上报中断发起方（用户 / 其他会话 / 系统） | official-public-changelog-entry | 2.1.335 changelog 新增 Interrupt Hook 事件：当一个回合（turn）被中断时触发，并说明中断由谁发起——本人（person）、另一个会话（another session）或系统（system）。与 SessionStart、Stop、SubagentStop 等既有 Hook 事件同属 HookEvent 生命周期事件；本条目仅记录公开 changelog 描述的触发时机与上报维度，不代表内部源码结构或决策算法开放。 |
+| entry_2_1_335_mod_session_start_on_registration | mods 可在 session.start 钩子内调用 on()，基于 fetch 或 MCP 调用注册钩子 | official-public-changelog-entry | 2.1.335 changelog：mods 支持在其 session.start 钩子内调用 on()，使钩子可依据一次 fetch 或 MCP 调用结果注册。该能力是 mod 事件注册时序扩展；注册结果仍受既有钩子权限与目录边界约束。 |
+| entry_2_1_335_session_stop_source_via | session.stop mod 事件新增 source 与 via，说明 Stop 由谁发出、如何到达 | official-public-changelog-entry | 2.1.335 changelog：session.stop mod 事件补充 source 与 via 字段，标识是谁发送了 Stop 以及通过何种方式到达。字段描述事件来源与通道；不包含内部进程标识常量或未公开算法。 |
+| entry_2_1_335_interrupt_hook_event | Interrupt 钩子事件：回合被中断时触发，并说明是人、其他会话还是系统停止 | official-public-changelog-entry | 2.1.335 changelog：新增 Interrupt 钩子事件，在一个回合被中断时触发，并标明停止方为人、其他会话或系统。事件类型归入钩子事件体系；中断来源分类为公开事件语义，不记录内部调度实现。 |
 
 ## MemoryFile
 
@@ -4521,6 +4533,7 @@
 | doc_plugin_review_before_install_inventory_workflow | Review a plugin before install: marketplace source via `claude plugin marketplace list`, `/plugin` details pane Will-install component list, source files read, and `plugin details` component inventory | official-public-docs-derived | Official plugins/security documentation: before installing a plugin, check the marketplace source with `claude plugin marketplace list` (GitHub repository or directory); in a session run `/plugin`, select the plugin, and read the details pane Will-install section listing commands, agents, skills, hooks, and MCP and LSP servers; open the homepage or GitHub entry and read hooks/hooks.json, .mcp.json and bin/; then run `claude --plugin-dir <dir> plugin details <name>` (or `claude plugin details <name>` after install) for the component inventory of skills, commands, agents, hooks with event, and MCP/LSP servers. The entry records the documented review workflow; component inventory contents and cache paths follow the public plugin reference. |
 | doc_mod_active_session_listing_default_on | Mods are on by default; `/plugin` dim active-mod count and names line such as `1 mod active · first-mod`; built-in mods are omitted from that line | official-public-docs-derived | Official plugins/mods overview: mods are on by default (terminal requires Claude Code v2.1.287 or later; Desktop works from v2.1.286). To see which mods a terminal session loaded, run `/plugin`; a dim line under the tabs gives the count and names, such as `1 mod active · first-mod`. The active-mods line omits built-in mods; built-in mods appear under Built-in on the Installed tab and cannot be updated or uninstalled. Turning a mod off can disable/uninstall its plugin, use `--safe-mode` for one session, or set `disableAllHooks: true` for every session; organization-managed mods keep running under managed settings. |
 | doc_plugin_userconfig_sensitive_secure_storage_data_dir_vars | Plugin userConfig: `sensitive: true` masks input and stores the value in secure storage rather than settings.json; CLAUDE_PLUGIN_ROOT / CLAUDE_PLUGIN_DATA / CLAUDE_PROJECT_DIR path variables; dependencies install into the data directory | official-public-docs-derived | Official plugins/components and manifest reference: declare userConfig values in the manifest so users do not edit settings.json; set `"sensitive": true` for a token or password, the dialog masks the input and stores the value in secure storage rather than settings.json. Refer to plugin files and data through variables instead of fixed paths: `${CLAUDE_PLUGIN_ROOT}` is the install directory (per-version cache directory, path changes on update, do not write state there); `${CLAUDE_PLUGIN_DATA}` survives updates for node_modules, virtual environments and caches, resolving to ~/.claude/plugins/data/<id>/ and created on first reference; `${CLAUDE_PROJECT_DIR}` is the project root. The data-directory `<id>` replaces non-alphanumeric/underscore/dash characters with `-`. Marketplace-installed plugins install eligible Node dependencies automatically when cached; a SessionStart hook can install node_modules into `${CLAUDE_PLUGIN_DATA}` on first run and after a package.json update. |
+| entry_2_1_335_plugin_required_by_organization | claude plugin list --json 新增 requiredByOrganization，标注组织强制要求的插件 | official-public-changelog-entry | 2.1.335 changelog：claude plugin list --json 输出新增 requiredByOrganization 字段，标识组织层面要求安装的插件。字段是组织插件策略元数据；强制要求关系以组织管理策略为准，不代表插件源码开放或经过许可认证。 |
 
 ## Session
 
@@ -5101,6 +5114,7 @@
 | skill_bundled_workflow_authoring | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | official-public-docs-derived | 捆绑技能（bundled skill）/workflow-authoring；仅在动态工作流（dynamic workflows）启用时可用；其余捆绑技能在普通会话默认可用，整体可由 disableBundledSkills 关闭。 |
 | skill_bundled_summarize_changes | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | official-public-docs-derived | 捆绑技能 /summarize-changes：依据真实工作树（而非凭打开文件猜测）生成变更摘要；被问及变更时自动加载，也可直接以 /summarize-changes 调用。 |
 | doc_skill_shared_name_location_precedence_resolution | Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs | official-public-docs-derived | Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name. |
+| skill_claude_api_harness_audit | /claude-api harness-audit：审计为旧模型编写的代理脚手架代码并给出修复 diff | official-public-changelog-entry | 2.1.335 changelog 新增 `/claude-api harness-audit`：查找为旧模型编写的代理脚手架（agent harness）代码——循环上限、子代理、上下文管理、注入提醒、会话启动代码——并以 diff 形式提出修复建议。它是既有 claude-api 技能（skill_claude_api）下的审计子命令，与 prompt-audit 提示词审计并列；本条目只记录公开描述的审计对象与输出形式，不收录内部规则或评分算法。 |
 
 ## Surface
 
@@ -5342,6 +5356,7 @@
 | entry_2_1_334_self_hosted_admin_session_row_expand_ids_runner | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | official-public-changelog-entry | 2.1.334 changelog Improved [Claude Code on the web]：自托管环境管理员详情里，任意会话行可展开显示其会话 ID 与关联 runner。属管理界面的会话/部署标识展示面；只记录公开可见的行展开动作与 ID/runner 字段，不推断内部进程上报、网络拓扑或凭证。 |
 | entry_2_1_334_fix_menu_prefix_command_stray_icon_row | / 菜单中 agent-*、file-*、mcp-resource-*、mcp-template* 命令不再出现错位图标与行（claude-code#73911） | official-public-changelog-entry | 2.1.334 changelog：修复命令名带上述前缀时 / 菜单残留游离图标与行错位的显示问题；记录斜杠命令菜单展示边界。 |
 | entry_2_1_334_windows_image_paste_speed | Windows：图片粘贴（image paste）速度改进 | official-public-changelog-entry | 2.1.334 changelog：Windows 环境下改进图片粘贴（image paste）的响应速度；条目仅记录官方界面性能改进概念与平台边界，不推断内部粘贴缓冲、压缩或上传实现。 |
+| entry_2_1_335_linux_desktop_command | Linux：/desktop 与 claude --desktop 在 Linux 桌面打开桌面形态 | official-public-changelog-entry | 2.1.335 changelog：Linux 桌面新增 /desktop 斜杠命令与 claude --desktop 标志，用于在 Linux 桌面打开桌面形态。命令只控制桌面界面入口；Linux 桌面支持范围以官方文档为准，不等同于全平台桌面能力。 |
 
 ## Tool
 
@@ -5735,6 +5750,8 @@
 | entry_2_1_334_fix_grep_description_unknown_include_param | Grep 工具说明不再列出不存在的 include 参数（claude-code#112938） | official-public-changelog-entry | 2.1.334 changelog：修复 Grep 工具描述误称存在 include 参数的问题；记录工具参数说明与实际参数集合对齐的边界。 |
 | tool_adk_computer_use | ADK Gemini API Computer Use toolset: operate browser and UI via Gemini model and Playwright/Chromium | official-public-docs-derived | Computer Use Toolset lets an ADK agent operate a computer user interface such as browsers to complete tasks; it uses a specific Gemini model together with the Playwright testing tool to control a Chromium browser, interacting with web pages through screenshots, clicks, typing and navigation. Preview release; Playwright and Chromium dependencies must be installed. |
 | tool_adk_files_retrieval | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | official-public-docs-derived | The FilesRetrieval tool (module google.adk.tools.retrieval.files_retrieval, ADK Python only) indexes a local directory of text, Markdown and source files with a LlamaIndex VectorStoreIndex using a Gemini embedding model, then answers a single query string by retrieving relevant excerpts to ground the agent's response in project-specific context. The directory must exist at construction time and content is re-indexed when the agent module is imported; the tool ships under the google-adk[extensions] extra. It is distinct from the hosted Gemini API File Search grounding tool, which indexes files loaded into a hosted document store. |
+| entry_2_1_335_mcp_add_web_connector | claude mcp add --web 从终端添加远程 MCP 服务器为 claude.ai 连接器（付费套餐） | official-public-changelog-entry | 2.1.335 changelog：claude mcp add --web 在终端把远程 MCP 服务器注册为 claude.ai 连接器；仅付费套餐可用。该命令是 MCP 服务器注册通道，不等于本地 stdio MCP 服务器，也不代表连接器经官方认证或开放源码。 |
+| entry_2_1_335_harness_audit_command | /claude-api harness-audit 查找为旧模型编写的代理框架代码并以 diff 提议修复 | official-public-changelog-entry | 2.1.335 changelog：/claude-api harness-audit 扫描为旧模型编写的代理框架代码（循环上限、子代理、上下文管理、注入提醒、会话启动代码），并以 diff 形式提议修复。审计对象是既有代码模式；工具不自动改写仓库，修复仍需人工审阅。 |
 
 ## 关系清单
 
@@ -18676,6 +18693,32 @@
 | ADK Parameter Manager integration: runtime retrieval of rendered configuration parameters and secrets as the single source of truth | 捆绑 | ADK python 源码仓库 | 集成模块随 ADK 官方运行时源码仓库发布 |
 | TBox 类 | 归类为 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings |  |
+| TBox 类 | 归类为 | Interrupt Hook：回合被中断时触发，上报中断发起方（用户 / 其他会话 / 系统） |  |
+| Interrupt Hook：回合被中断时触发，上报中断发起方（用户 / 其他会话 / 系统） | 集成 | Hooks 生命周期钩子 |  |
+| Interrupt Hook：回合被中断时触发，上报中断发起方（用户 / 其他会话 / 系统） | documented_by | Agent SDK hooks: callback functions, available events, matchers, configuration and interception examples |  |
+| TBox 类 | 归类为 | claude mcp add --web：从终端把远程 MCP Server 注册为 claude.ai 连接器（付费方案） |  |
+| claude mcp add --web：从终端把远程 MCP Server 注册为 claude.ai 连接器（付费方案） | 集成 | claude mcp add / add-json 配置命令 |  |
+| claude mcp add --web：从终端把远程 MCP Server 注册为 claude.ai 连接器（付费方案） | 集成 | Model Context Protocol (MCP) |  |
+| TBox 类 | 归类为 | disableWindowsBashCommandSplit 托管设置（Windows / Pro·Max）：Bash 命令保持单参数 |  |
+| disableWindowsBashCommandSplit 托管设置（Windows / Pro·Max）：Bash 命令保持单参数 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 |  |
+| TBox 类 | 归类为 | /claude-api harness-audit：审计为旧模型编写的代理脚手架代码并给出修复 diff |  |
+| /claude-api harness-audit：审计为旧模型编写的代理脚手架代码并给出修复 diff | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） |  |
+| claude mcp add --web 从终端添加远程 MCP 服务器为 claude.ai 连接器（付费套餐） | 经由协议连通 | Model Context Protocol (MCP) | 终端命令经 MCP 协议接入 claude.ai 连接器面 |
+| /model、/effort、/mcp、/advisor、/tui、/color 参数与 /plugin、/config 菜单的 Tab 补全 | 暴露接入面 | 终端 CLI 形态 | 终端斜杠命令参数补全交互 |
+| 全屏（VS Code 之外）点击回复或工具行中的文件路径，在聊天旁查看对应行 | 暴露接入面 | 终端 CLI 形态 | 全屏终端文件路径点击查看交互 |
+| 云会话加载仓库 .claude/skills 中的插件与 mods；越出插件目录的 ../ 钩子会失败并可能阻断 shell 命令 | 受边界约束 | Skill / Plugin 检索与执行 | 技能/mod 目录越界钩子边界 |
+| 在 /login 经组织身份提供商完成网关登录；支持 SSH 或无显示 Linux | 依赖 | claude auth login 登录命令（--email/--sso/--console） | /login 命令依赖身份提供商完成网关认证 |
+| Linux：/desktop 与 claude --desktop 在 Linux 桌面打开桌面形态 | 暴露接入面 | 桌面应用 | Linux 桌面形态入口命令 |
+| /claude-api harness-audit 查找为旧模型编写的代理框架代码并以 diff 提议修复 | 依赖 | Skill / Plugin 检索与执行 | harness 审计命令依托插件/技能命令体系 |
+| mods 可在 session.start 钩子内调用 on()，基于 fetch 或 MCP 调用注册钩子 | 依赖 | Mod session.start event：每个已加载 Mod 在首个提示前触发一次，Mod 重载后再次触发；/clear、/resume、/branch 之后不触发 | session.start mod 事件内 on() 注册 |
+| session.stop mod 事件新增 source 与 via，说明 Stop 由谁发出、如何到达 | 依赖 | Mod session.stop event：用户停止 Claude（如回合中按 Esc）时触发；需 Claude Code v2.1.326+ | session.stop 事件来源与到达方式字段 |
+| claude plugin list --json 新增 requiredByOrganization，标注组织强制要求的插件 | 集成 | ListPlugins 插件列表工具 | 插件列表 JSON 组织强制要求标注 |
+| Interrupt 钩子事件：回合被中断时触发，并说明是人、其他会话还是系统停止 | 依赖 | Stop 停止事件 | 中断事件与既有 stop 钩子事件体系关联 |
+| /access 查看 claude.ai 账号所在的验证计划（如 Cyber Verification Program） | 依赖 | --advisor 服务端 advisor 工具模型指定 | /access 账号验证计划视图依托命令行能力面 |
+| Windows：disableWindowsBashCommandSplit 托管设置，Pro/Max 保持 Bash 命令为单参数 | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | 托管设置约束 Windows Bash 参数拆分 |
+| VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 模型不可用失败切换入口 |
+| VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 会话编辑器分组设置 |
+| VS Code：“Something went wrong”页面新增 Reload window 按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 故障页重载窗口入口 |
 
 ## 边界规则
 
