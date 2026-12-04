@@ -6592,6 +6592,8 @@
 | entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | 会话 | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
 | entry_2_1_336_fix_artifact_database_save_hundreds_documents_freeze | 能力项 | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | official-public-changelog-entry | 2.1.336 changelog fix: saving hundreds of artifact database documents to files no longer causes a multi-second freeze. Boundary: artifact bulk save performance; does not cover artifact content semantics. |
 | entry_2_1_336_improvement_plugin_options_default_configure_hidden | 插件 | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | official-public-changelog-entry | 2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change. |
+| cap_openai_healthcare_model_config | 能力项 | OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | official-public-documentation | Healthcare model configurations 面向临床研究与证据综合等医疗场景定制 OpenAI 模型：组合医疗专用指令与可信临床搜索；在开启网络搜索时可检索专用医疗索引，用于回答临床问题、跨研究比较发现并附引用地总结医学证据。配置经 Responses API 向 API 组织开放，无需 ChatGPT for Healthcare 或 Enterprise 工作区；所选模型 ID（如 gpt-6.2-astra-healthcare）填入 Responses 请求的 model 字段。该配置不替代专业医疗判断；启用配置本身不授权使用受保护健康信息（PHI），处理 PHI 前组织须与 OpenAI 签署适用的 BAA 并满足账户与工具配置要求。 |
+| tool_openai_healthcare_clinical_search_index | 工具 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | official-public-documentation | 医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19976,6 +19978,10 @@
 | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | 集成 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | changelog-2.1.336 |
 | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
 | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
+| OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Healthcare configurations delivered through the Responses API. |
+| OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | 依赖 | OpenAI GPT-6 Model Series | Healthcare configuration model IDs sit on the GPT-6 Astra/Sol family. |
+| OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Dedicated healthcare index exposed under the Responses API healthcare configuration. |
+| OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

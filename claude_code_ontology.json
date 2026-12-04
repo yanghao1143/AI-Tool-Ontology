@@ -98733,6 +98733,37 @@
         "concept": "improvement_plugin_options_default_configure_hidden"
       },
       "class": "Plugin"
+    },
+    {
+      "id": "cap_openai_healthcare_model_config",
+      "class": "Capability",
+      "label": "OpenAI API 医疗保健模型配置（Healthcare Model Configurations）",
+      "license_status": "official-public-documentation",
+      "summary": "Healthcare model configurations 面向临床研究与证据综合等医疗场景定制 OpenAI 模型：组合医疗专用指令与可信临床搜索；在开启网络搜索时可检索专用医疗索引，用于回答临床问题、跨研究比较发现并附引用地总结医学证据。配置经 Responses API 向 API 组织开放，无需 ChatGPT for Healthcare 或 Enterprise 工作区；所选模型 ID（如 gpt-6.2-astra-healthcare）填入 Responses 请求的 model 字段。该配置不替代专业医疗判断；启用配置本身不授权使用受保护健康信息（PHI），处理 PHI 前组织须与 OpenAI 签署适用的 BAA 并满足账户与工具配置要求。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001656-healthcare-model-configurations-in-the-openai-api",
+        "https://help.openai.com/zh-hans-cn/articles/9624314-model-release-notes"
+      ],
+      "attributes": {
+        "delivery_surface": "Responses API",
+        "model_id_example": "gpt-6.2-astra-healthcare",
+        "specialized_index": "dedicated healthcare clinical search index",
+        "phi_requirement": "BAA with OpenAI required before processing PHI; configuration alone does not authorize PHI use."
+      }
+    },
+    {
+      "id": "tool_openai_healthcare_clinical_search_index",
+      "class": "Tool",
+      "label": "OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index）",
+      "license_status": "official-public-documentation",
+      "summary": "医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001656-healthcare-model-configurations-in-the-openai-api"
+      ],
+      "attributes": {
+        "scope": "clinical evidence retrieval for healthcare model configurations",
+        "surface": "Responses API"
+      }
     }
   ],
   "relations": [
@@ -219158,6 +219189,42 @@
       "target_id": "feat_plugin_options_form",
       "target_label": "插件选项表单（Manage plugins 安装配置与后续修改）",
       "channel_or_note": "changelog-2.1.336"
+    },
+    {
+      "source_id": "cap_openai_healthcare_model_config",
+      "relation": "integrates_with",
+      "target_id": "api_openai_responses",
+      "source_label": "OpenAI API 医疗保健模型配置（Healthcare Model Configurations）",
+      "target_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation_label": "集成于",
+      "channel_or_note": "Healthcare configurations delivered through the Responses API."
+    },
+    {
+      "source_id": "cap_openai_healthcare_model_config",
+      "relation": "depends_on",
+      "target_id": "model_openai_gpt6_series",
+      "source_label": "OpenAI API 医疗保健模型配置（Healthcare Model Configurations）",
+      "target_label": "OpenAI GPT-6 Model Series",
+      "relation_label": "依赖",
+      "channel_or_note": "Healthcare configuration model IDs sit on the GPT-6 Astra/Sol family."
+    },
+    {
+      "source_id": "tool_openai_healthcare_clinical_search_index",
+      "relation": "integrates_with",
+      "target_id": "api_openai_responses",
+      "source_label": "OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index）",
+      "target_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation_label": "集成于",
+      "channel_or_note": "Dedicated healthcare index exposed under the Responses API healthcare configuration."
+    },
+    {
+      "source_id": "tool_openai_web_search",
+      "relation": "integrates_with",
+      "target_id": "tool_openai_healthcare_clinical_search_index",
+      "source_label": "OpenAI Web Search Tool（托管网页搜索）",
+      "target_label": "OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index）",
+      "relation_label": "集成于",
+      "channel_or_note": "Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected."
     }
   ],
   "boundaries": [

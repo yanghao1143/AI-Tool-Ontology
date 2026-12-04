@@ -32875,6 +32875,16 @@
     rdfs:comment "2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change." ;
     :licenseStatus "official-public-changelog-entry" .
 
+:cap_openai_healthcare_model_config a :Capability ;
+    rdfs:label "OpenAI API 医疗保健模型配置（Healthcare Model Configurations）" ;
+    rdfs:comment "Healthcare model configurations 面向临床研究与证据综合等医疗场景定制 OpenAI 模型：组合医疗专用指令与可信临床搜索；在开启网络搜索时可检索专用医疗索引，用于回答临床问题、跨研究比较发现并附引用地总结医学证据。配置经 Responses API 向 API 组织开放，无需 ChatGPT for Healthcare 或 Enterprise 工作区；所选模型 ID（如 gpt-6.2-astra-healthcare）填入 Responses 请求的 model 字段。该配置不替代专业医疗判断；启用配置本身不授权使用受保护健康信息（PHI），处理 PHI 前组织须与 OpenAI 签署适用的 BAA 并满足账户与工具配置要求。" ;
+    :licenseStatus "official-public-documentation" .
+
+:tool_openai_healthcare_clinical_search_index a :Tool ;
+    rdfs:label "OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index）" ;
+    rdfs:comment "医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。" ;
+    :licenseStatus "official-public-documentation" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -73011,3 +73021,15 @@
 
 :entry_2_1_336_improvement_plugin_options_default_configure_hidden :integrates_with :feat_plugin_options_form ;
     :relationNote "changelog-2.1.336" .
+
+:cap_openai_healthcare_model_config :integrates_with :api_openai_responses ;
+    :relationNote "Healthcare configurations delivered through the Responses API." .
+
+:cap_openai_healthcare_model_config :depends_on :model_openai_gpt6_series ;
+    :relationNote "Healthcare configuration model IDs sit on the GPT-6 Astra/Sol family." .
+
+:tool_openai_healthcare_clinical_search_index :integrates_with :api_openai_responses ;
+    :relationNote "Dedicated healthcare index exposed under the Responses API healthcare configuration." .
+
+:tool_openai_web_search :integrates_with :tool_openai_healthcare_clinical_search_index ;
+    :relationNote "Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected." .
