@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6542** 个实例、**13372** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6549** 个实例、**13379** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -626,6 +626,7 @@
 | doc_approvals_claude_bot_second_github_app | Approvals claude[bot]-opened PR: second GitHub App install and link required before Claude approval counts | official-public-document | Until a second GitHub App is added, the Claude Approvals check on a pull request opened by claude[bot] can pass with the title "Passed; no approval from Claude". To obtain Claude's approval, an organization owner installs the Claude Approvals GitHub App on the repository and an Owner/Primary Owner links it to the Claude organization; the check is then rerun on the open bot-opened pull request. |
 | fix_335_pull_request_gh_api_transcript_recognition | 用 gh api 打开或合并的 PR 不再在转录中不被识别 | official-public-changelog-entry | 2.1.335 Fixed：通过 gh api 打开或合并的 Pull Request 此前在会话转录中不被识别；本条目记录该内置 gh api 与 PR 事件识别路径的修正细化。 |
 | entry_2_1_336_fix_install_github_app_commit_message_quotes | /install-github-app commit messages no longer wrapped in quotation marks | official-public-changelog-entry | 2.1.336 changelog fix: the `/install-github-app` command no longer places quotation marks around its generated commit messages. Boundary: records the commit-message formatting fix only; GitHub App permissions, installation scopes and Action wiring stay anchored to the existing install-github-app parent entry. |
+| entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
 
 ## 核心能力
 
@@ -3110,6 +3111,8 @@
 | entry_2_1_336_auto_mode_review_more_bash_powershell | auto mode 审查更多 Bash 与 PowerShell 命令 | official-public-changelog-entry | 2.1.336 changelog：auto mode 审查更多 Bash 与 PowerShell 命令。边界：记录自动模式命令审查范围扩展，不建模分类器模型或判定内部算法。 |
 | entry_2_1_336_model_picker_hides_retired_models | /model 模型选择排除退役模型，当前在用模型除外 | official-public-changelog-entry | 2.1.336 changelog：/model 模型选择列表排除退役模型，当前正在使用的模型除外。边界：记录模型选择过滤概念，不建模模型退役策略或提供商目录内部数据。 |
 | entry_2_1_336_windows_bash_fix_applies_team_enterprise_api | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | official-public-changelog-entry | 2.1.336 changelog：2.1.335 的长命令、路径提示与工作目录 Bash 修复在 Team、Enterprise 与 API key 场景同样生效。边界：记录修复适用账号范围，不建模 Bash 命令解析内部实现。 |
+| entry_2_1_336_web_outputs_show_earlier_files_older_files | Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | official-public-changelog-entry | 2.1.336 changelog：Claude Code on the web 的 Outputs 增加 Show earlier files 按钮，在长云会话与 Remote Control 会话中查找更早文件，已发布制品排在普通文件上方。边界：记录制品/输出检索表面能力，不记录内部存储或排序实现。 |
+| entry_2_1_336_fix_artifact_database_save_hundreds_documents_freeze | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | official-public-changelog-entry | 2.1.336 changelog fix: saving hundreds of artifact database documents to files no longer causes a multi-second freeze. Boundary: artifact bulk save performance; does not cover artifact content semantics. |
 
 ## 安全与许可边界
 
@@ -4662,6 +4665,8 @@
 | entry_2_1_336_fix_own_mods_marketplace_url_query_untrusted_folder | Fixed your own mods from a marketplace URL with a query not loading in untrusted VS Code folders | official-public-changelog-entry | 2.1.336 changelog fix: user-owned mods supplied via a marketplace URL carrying a query string now load in untrusted VS Code folders. Boundary: mod marketplace URL loading under folder-trust boundary. |
 | entry_2_1_336_fix_plugin_partial_load_list_error | Fixed /plugin install, /plugin list and claude plugin list saying a plugin could not load when only part of it did not load | official-public-changelog-entry | 2.1.336 changelog fix: plugin install/list commands no longer report total load failure when only part of a plugin failed to load. Boundary: plugin partial-load error reporting. |
 | entry_2_1_336_fix_plugin_hooks_dropped_after_reload_plugins | Fixed a plugin hooks sometimes being dropped after /reload-plugins | official-public-changelog-entry | 2.1.336 changelog fix: plugin hooks are no longer occasionally dropped after the /reload-plugins command. Boundary: plugin hook registration across reload. |
+| entry_2_1_336_fix_plugin_mcp_servers_file_load_error_bom | Fixed /plugin surfacing no error when a plugin's MCP servers file cannot be loaded (e.g. BOM-marked) or a server entry is invalid | official-public-changelog-entry | 2.1.336 changelog fix: /plugin now reports a load error for a plugin MCP servers file that cannot be parsed (including byte-order-mark files) or an invalid server entry. Boundary: plugin-side MCP manifest load diagnostics; does not cover MCP runtime connection failure. |
+| entry_2_1_336_improvement_plugin_options_default_configure_hidden | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | official-public-changelog-entry | 2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change. |
 
 ## Session
 
@@ -5135,6 +5140,7 @@
 | entry_2_1_336_fix_first_run_setup_reauth_after_organization_login | 首次运行 setup 在组织登录后重复要求登录的修复 | official-public-changelog-entry | 2.1.336 changelog fix: first-run setup no longer asks to sign in again after `claude auth login` to an Enterprise Admin Console organization. Boundary: first-run auth session continuity; not internal credential storage. |
 | entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | official-public-changelog-entry | 2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains `#` now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation. |
 | entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
+| entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
 
 ## Skill
 
@@ -5560,6 +5566,7 @@
 | entry_2_1_334_vscode_new_look_failure_reason_plain_message | VS Code 新外观：失败项以直白语言说明原因，未执行步骤也标注未运行 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：失败斜杠命令、编辑、读取与 MCP 调用、被阻断的工具调用及崩溃，新外观现在直白说明出错原因；从未运行的步骤也标注未执行。边界：仅记录表面失败反馈，不建模错误上报内部结构。 |
 | entry_2_1_334_vscode_working_line_elapsed_time_phase_label | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观工作行展示已耗时间，并标明 Claude 正在思考、Claude Code 正在启动、Stop 钩子运行缓慢，或服务器过载/静默；边界：仅记录工作行表面状态反馈，不建模 spinner 内部计时实现。 |
 | entry_2_1_336_statusline_used_remaining_percentage_against_compact_window | Status line used_percentage / remaining_percentage count against the auto-compact window like /context | official-public-changelog-entry | 2.1.336 changelog fix: the status line's `used_percentage` and `remaining_percentage` now count against the auto-compact window, matching `/context`; the full-window measure uses `total_input_tokens` per the status-line JSON payload. Boundary: status-line payload field semantics only; token budget eviction policy and compaction internals are not expanded. |
+| entry_2_1_336_desktop_terminal_clickable_filenames_links | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | official-public-changelog-entry | 2.1.336 changelog：Claude Code Desktop 终端在 macOS/Linux 下把文件名渲染为可点击项，并提供带标签链接。边界：记录桌面终端表面的链接呈现能力，不记录内部渲染实现。 |
 
 ## Tool
 
@@ -19348,6 +19355,13 @@
 | auto mode 审查更多 Bash 与 PowerShell 命令 | 集成 | claude auto-mode defaults 内置分类规则导出 | changelog-2.1.336 |
 | /model 模型选择排除退役模型，当前在用模型除外 | 集成 | Retired Foundry models stop step-downs above them; pinned retired model warns | changelog-2.1.336 |
 | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | 集成 | Bash Shell 命令执行工具 | changelog-2.1.336 |
+| 桌面终端（macOS/Linux）可点击文件名与带标签链接 | 暴露接入面 | 桌面应用 | changelog-2.1.336 |
+| Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
+| 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | changelog-2.1.336 |
+| Fixed /plugin surfacing no error when a plugin's MCP servers file cannot be loaded (e.g. BOM-marked) or a server entry is invalid | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
+| Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | 集成 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | changelog-2.1.336 |
+| Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
+| Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
 
 ## 边界规则
 

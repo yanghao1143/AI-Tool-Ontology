@@ -6588,6 +6588,10 @@
 | entry_2_1_336_desktop_terminal_clickable_filenames_links | 交互形态 | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | official-public-changelog-entry | 2.1.336 changelog：Claude Code Desktop 终端在 macOS/Linux 下把文件名渲染为可点击项，并提供带标签链接。边界：记录桌面终端表面的链接呈现能力，不记录内部渲染实现。 |
 | entry_2_1_336_web_outputs_show_earlier_files_older_files | 能力项 | Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | official-public-changelog-entry | 2.1.336 changelog：Claude Code on the web 的 Outputs 增加 Show earlier files 按钮，在长云会话与 Remote Control 会话中查找更早文件，已发布制品排在普通文件上方。边界：记录制品/输出检索表面能力，不记录内部存储或排序实现。 |
 | entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 流水线集成 | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
+| entry_2_1_336_fix_plugin_mcp_servers_file_load_error_bom | 插件 | Fixed /plugin surfacing no error when a plugin's MCP servers file cannot be loaded (e.g. BOM-marked) or a server entry is invalid | official-public-changelog-entry | 2.1.336 changelog fix: /plugin now reports a load error for a plugin MCP servers file that cannot be parsed (including byte-order-mark files) or an invalid server entry. Boundary: plugin-side MCP manifest load diagnostics; does not cover MCP runtime connection failure. |
+| entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | 会话 | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
+| entry_2_1_336_fix_artifact_database_save_hundreds_documents_freeze | 能力项 | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | official-public-changelog-entry | 2.1.336 changelog fix: saving hundreds of artifact database documents to files no longer causes a multi-second freeze. Boundary: artifact bulk save performance; does not cover artifact content semantics. |
+| entry_2_1_336_improvement_plugin_options_default_configure_hidden | 插件 | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | official-public-changelog-entry | 2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19968,6 +19972,10 @@
 | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | 暴露接入面 | 桌面应用 | changelog-2.1.336 |
 | Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
 | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | 集成 | 定时任务 GitHub trigger：仓库事件触发运行 | changelog-2.1.336 |
+| Fixed /plugin surfacing no error when a plugin's MCP servers file cannot be loaded (e.g. BOM-marked) or a server entry is invalid | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
+| Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | 集成 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | changelog-2.1.336 |
+| Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
+| Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
