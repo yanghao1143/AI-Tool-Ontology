@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6549** 个实例、**13379** 条关系、**9** 条边界规则。
+本体当前规模：**26** 个类、**6552** 个实例、**13384** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3113,6 +3113,8 @@
 | entry_2_1_336_windows_bash_fix_applies_team_enterprise_api | 335 Bash 修复在 Team、Enterprise 与 API key 场景同样生效 | official-public-changelog-entry | 2.1.336 changelog：2.1.335 的长命令、路径提示与工作目录 Bash 修复在 Team、Enterprise 与 API key 场景同样生效。边界：记录修复适用账号范围，不建模 Bash 命令解析内部实现。 |
 | entry_2_1_336_web_outputs_show_earlier_files_older_files | Web 端 Outputs「Show earlier files」按钮在长云会话/Remote Control 会话查找更早文件；已发布制品排在文件上方 | official-public-changelog-entry | 2.1.336 changelog：Claude Code on the web 的 Outputs 增加 Show earlier files 按钮，在长云会话与 Remote Control 会话中查找更早文件，已发布制品排在普通文件上方。边界：记录制品/输出检索表面能力，不记录内部存储或排序实现。 |
 | entry_2_1_336_fix_artifact_database_save_hundreds_documents_freeze | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | official-public-changelog-entry | 2.1.336 changelog fix: saving hundreds of artifact database documents to files no longer causes a multi-second freeze. Boundary: artifact bulk save performance; does not cover artifact content semantics. |
+| cap_openai_healthcare_model_config | OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | official-public-documentation | Healthcare model configurations 面向临床研究与证据综合等医疗场景定制 OpenAI 模型：组合医疗专用指令与可信临床搜索；在开启网络搜索时可检索专用医疗索引，用于回答临床问题、跨研究比较发现并附引用地总结医学证据。配置经 Responses API 向 API 组织开放，无需 ChatGPT for Healthcare 或 Enterprise 工作区；所选模型 ID（如 gpt-6.2-astra-healthcare）填入 Responses 请求的 model 字段。该配置不替代专业医疗判断；启用配置本身不授权使用受保护健康信息（PHI），处理 PHI 前组织须与 OpenAI 签署适用的 BAA 并满足账户与工具配置要求。 |
+| entry_2_1_336_resumed_mcp_rc_p_sdk_compacted_usage_memory | 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | official-public-changelog-entry | 2.1.336 changelog improvement: memory use reduced across resumed terminal sessions, sessions with many MCP servers or Remote Control enabled, longer claude -p and Agent SDK sessions, compacted conversations and the /usage view. Boundary: records the public runtime paths covered by the memory improvement only; does not infer internal cache eviction, process scheduling or heap layout, and does not change usage limits or session persistence rules. |
 
 ## 安全与许可边界
 
@@ -5978,6 +5980,7 @@
 | entry_2_1_334_fix_snippet_line_numbers_shift_after_file_change | 所读文件在磁盘变更后，代码片段行号不再错位 | official-public-changelog-entry | 2.1.334 changelog：修复 Read 给出的代码片段在其读取的文件于磁盘发生变更后，首个改动之后行号错误的问题；记录文件读取快照与行号映射边界，不推断内部 diff 算法。 |
 | entry_2_1_336_fix_webfetch_proxy_safety_check_own_page_misreport_blocked | WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | official-public-changelog-entry | 2.1.336 changelog fix: WebFetch no longer reports a domain as blocked when a proxy answers the domain safety check with its own page. Boundary: records the safety-check client-side classification boundary only; does not model proxy routing, certificate validation, retry scheduling, or safety-check server implementation. |
 | entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
+| tool_openai_healthcare_clinical_search_index | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | official-public-documentation | 医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。 |
 
 ## 关系清单
 
@@ -19362,6 +19365,11 @@
 | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | 集成 | Bedrock/Agent Platform/Foundry 等第三方上崩溃或杀掉后恢复会话丢失最后消息修复（2.1.332） | changelog-2.1.336 |
 | Fixed a freeze of several seconds when Claude saved hundreds of artifact database documents to files | 集成 | Artifact 制品发布工具 | changelog-2.1.336 |
 | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | 集成 | 插件选项表单（Manage plugins 安装配置与后续修改） | changelog-2.1.336 |
+| OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Healthcare configurations delivered through the Responses API. |
+| OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | 依赖 | OpenAI GPT-6 Model Series | Healthcare configuration model IDs sit on the GPT-6 Astra/Sol family. |
+| OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Dedicated healthcare index exposed under the Responses API healthcare configuration. |
+| OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected. |
+| 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | 集成 | /usage 在多历史会话场景的峰值内存与速度改进 | changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor |
 
 ## 边界规则
 
