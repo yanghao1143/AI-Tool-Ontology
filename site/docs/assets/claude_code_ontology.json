@@ -68257,7 +68257,8 @@
       "license_status": "official-doc-derived",
       "summary": "插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。",
       "sources": [
-        "https://code.claude.com/docs/en/jetbrains"
+        "https://code.claude.com/docs/en/jetbrains",
+        "https://code.claude.com/docs/en/vs-code-settings"
       ],
       "attributes": {
         "concept": "内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权",
@@ -102813,6 +102814,624 @@
           "ended background subagents/workflows as running work"
         ],
         "launch_flags": "see session_resume_unrestored_launch_flags"
+      }
+    },
+    {
+      "id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "class": "PermissionBoundary",
+      "label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation reserves `~/.claude/skills/synced/` for skills downloaded from claude.ai. A user, enterprise, or project skill folder named `synced` in any capitalization is skipped. Outside a plugin, a skill folder or command file named `anthropic-skills`, or starting with `anthropic-skills:`, does not load. This is a source/namespace loading boundary; it does not by itself establish content safety, authentication, or marketplace certification.",
+      "permissions": "保留名用于隔离账号同步技能与本地自定义技能；目录名、命令名和命名空间规则不能被解释为模型能力或许可证授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "reserved_names": {
+          "synced": "reserved for claude.ai-downloaded skills; local folder in any capitalization is skipped",
+          "anthropic-skills": "outside plugins, folder/command file named anthropic-skills or prefixed anthropic-skills: does not load"
+        },
+        "boundary_type": "skill-directory-and-command-namespace-loading"
+      }
+    },
+    {
+      "id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "class": "Skill",
+      "label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature.",
+      "permissions": "账号级启用、仓库级提交和用户级插件设置是不同生效路径；云会话中的工具、MCP、钩子和文件访问仍受对应会话权限与托管策略约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "surfaces": [
+          "Cowork",
+          "cloud sessions",
+          "cloud threads in a project"
+        ],
+        "activation_paths": [
+          "claude.ai account enablement",
+          "repository .claude/skills commit"
+        ],
+        "excluded_path": "plugins enabled only in user settings do not load in cloud sessions",
+        "self_hosted_note": "some self-hosted-environment sessions do not load account skills"
+      }
+    },
+    {
+      "id": "skill_removal_distribution_lifecycle",
+      "class": "Skill",
+      "label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory.",
+      "permissions": "删除目录不等于撤销已经进入会话的技能正文；账号同步、插件卸载和托管策略的生效时间不同。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "removal_channels": {
+          "personal_or_project": "delete skill directory; current /skills list drops it; loaded content follows lifecycle",
+          "enterprise": "administrator deletes from managed settings directory",
+          "plugin": "disable or uninstall plugin; unload when change applies or restart",
+          "claude_ai_synced": "disable account skill; local synced copy removed on next sync; manual deletion re-downloads",
+          "bundled": "disableBundledSkills or skillOverrides"
+        }
+      }
+    },
+    {
+      "id": "cap_eval_builder_requirements_scoring",
+      "class": "Capability",
+      "label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official eval-builder documentation: the command requires a Claude subscription; API keys are not supported and `ANTHROPIC_API_KEY` must be removed from shell/settings before starting. It requires Claude Code v2.1.346 or later, telemetry not disabled by the documented settings, and a full Git clone whose history contains bug fixes or reverts. Code-review evals require a session model other than Claude Opus 5, such as Claude Opus 5.5, and native Windows requires Git Bash. It finds up to three pull requests that introduced a bug plus similar healthy pull requests and saves the set under `.claude/code-review/eval/`. Recall counts a known bug as caught when more than half of that pull request’s reviews assign severity important; noise is the average number of comments on healthy pull requests, excluding comments the user labels as real bugs. The command can tune root `REVIEW.md` and report whether score changes exceed chance; merging `REVIEW.md` into the default branch also affects the managed Code Review service.",
+      "permissions": "该能力只评测代码评审规则与模型输出，不证明通用智能、零误报或跨厂商兼容；API key 与遥测限制属于官方文档列出的运行前提。",
+      "sources": [
+        "https://code.claude.com/docs/en/eval-builder"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "command": "/eval-builder",
+        "minimum_version": "2.1.346",
+        "plan_requirement": "Claude subscription; API keys unsupported",
+        "telemetry_requirement": "telemetry must not be disabled by DISABLE_TELEMETRY, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, or related settings",
+        "repository_requirement": "full Git clone with bug-fix or revert history",
+        "code_review_model_requirement": "model other than Claude Opus 5; example Claude Opus 5.5",
+        "windows_requirement": "Git Bash for native Windows code-review evals",
+        "test_set_path": ".claude/code-review/eval/",
+        "max_bug_introducing_prs": 3,
+        "recall_rule": "more than half of a PR’s reviews mark the bug severity important",
+        "noise_rule": "average comments on healthy PRs; user-labeled real bugs excluded",
+        "review_rule_file": "REVIEW.md",
+        "managed_service_note": "merged REVIEW.md is read by managed Code Review service"
+      }
+    },
+    {
+      "id": "session_vscode_archive_reload_retention",
+      "class": "Session",
+      "label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted.",
+      "permissions": "删除会话记录与删除工作区文件是不同动作；归档、恢复和删除不改变已修改文件。",
+      "sources": [
+        "https://code.claude.com/docs/en/vs-code-guide"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "archive_after_days_without_activity": 14,
+        "sidebar_reload_write_window_minutes": 10,
+        "delete_requirements": [
+          "New Look setting",
+          "Claude Code v2.1.339 or later"
+        ],
+        "delete_irreversible": true,
+        "changed_files_remain": true,
+        "retrieval_model": "session list, archive, resume and transcript recovery; not vector semantic recall"
+      }
+    },
+    {
+      "id": "doc_vscode_attach_open_file_context_boundary",
+      "class": "PermissionBoundary",
+      "label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official VS Code guide: the Attach Open File setting controls whether the open file is included in prompt context. With it off, the file stays out unless the user’s message includes text selected from that file; the setting requires Claude Code v2.1.271 or later. This complements Attach Selection, which controls selected text and per-selection removal. A Read deny rule can still prevent selected text or open-file notices from reaching Claude.",
+      "permissions": "上下文附件开关不替代文件读取权限；匹配的 Read deny 规则仍会阻断对应内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/vs-code-guide",
+        "https://code.claude.com/docs/en/vs-code-settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "setting": "Attach Open File",
+        "minimum_version": "2.1.271",
+        "off_behavior": "open file stays out unless message includes selected text from it",
+        "related_setting": "Attach Selection",
+        "permission_override": "Read deny rule prevents selected text/open-file notice from reaching Claude"
+      }
+    },
+    {
+      "id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "class": "SecurityBoundary",
+      "label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandbox troubleshooting documentation: Claude Code v2.1.341 and later hide most of `~/.ssh` by default; to let sandboxed commands read SSH keys, add the key file and `~/.ssh/config` to `sandbox.filesystem.allowRead`, while SSH agent sockets are blocked by default and a key file is preferred. On Linux/WSL2 each sandboxed command gets a separate localhost, so a server on localhost may require `sandbox.excludedCommands`; macOS can use `sandbox.network.allowLocalBinding` to open all localhost ports. When the home directory is behind a symlink, deny and allow entries must also use the real path; permission rules use the `//` prefix for real paths. If Git metadata such as HEAD, objects, or refs is renamed or deleted after a sandboxed command, Claude Code may quarantine the folder as `<name>.claude-sandbox-quarantine-<hex>`; the documented recovery is to close sessions, move the metadata out of quarantine, and restore the expected paths. These are operational isolation and recovery boundaries, not a claim that excluded commands are sandboxed.",
+      "permissions": "excludedCommands、SSH key 读取、localhost 放行和真实路径规则都会扩大沙箱命令可访问的文件、网络或凭据范围；配置错误可能让凭据或 Git 元数据暴露给命令。",
+      "sources": [
+        "https://code.claude.com/docs/en/sandbox-troubleshooting"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "ssh_hide_version": "2.1.341",
+        "ssh_allow_read_paths": [
+          "private key file",
+          "~/.ssh/config"
+        ],
+        "ssh_agent_socket_default": "blocked",
+        "linux_wsl_localhost_model": "separate localhost per sandboxed command",
+        "macos_local_binding_setting": "sandbox.network.allowLocalBinding",
+        "symlink_real_path_required": true,
+        "permission_real_path_prefix": "//",
+        "git_quarantine_suffix": ".claude-sandbox-quarantine-<hex>",
+        "excluded_commands_can_reach": "same files, credentials, and hosts as the developer"
+      }
+    },
+    {
+      "id": "plugin_qwen_code_extensions",
+      "class": "Plugin",
+      "label": "Qwen Code Extensions 扩展/插件包系统",
+      "license_status": "official-public-docs-derived",
+      "permissions": "扩展把提示词、MCP 服务器、子代理、技能与自定义命令打包；安装期的跨厂商格式转换属于格式迁移，不代表官方认证、相同许可证或相同商业服务条款。",
+      "summary": "Qwen Code 扩展把提示词、MCP 服务器、子代理、技能和自定义命令打包为可安装、可分享的格式，通过 qwen extensions CLI 与 /extensions 管理，支持 git URL、本地路径/归档、archive URL、npm 包与市场源，运行时安装支持热重载。可安装 Claude Code Marketplace、Gemini CLI Extensions、Qoder 插件，安装时把各自清单、命令、代理、技能与 MCP 配置转换或保留为 Qwen 格式；也可原生加载 portable Agent Plugins v1 包，不重写 plugin.json、mcp.json 与 SKILL.md。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/agent-plugins/"
+      ],
+      "attributes": {
+        "manifest": "qwen-extension.json",
+        "install_sources": [
+          "git URL",
+          "local path",
+          "archive",
+          "archive URL",
+          "npm package",
+          "marketplace"
+        ],
+        "scopes": [
+          "User level",
+          "Project level",
+          "favorites"
+        ],
+        "hot_reload": true,
+        "marketplace_compat": [
+          "Claude Code Marketplace",
+          "Gemini CLI Extensions",
+          "Qoder plugins",
+          "Agent Plugins v1"
+        ],
+        "agent_plugins_v1": "native load without conversion"
+      }
+    },
+    {
+      "id": "boundary_qwen_code_extension_compat",
+      "class": "SecurityBoundary",
+      "label": "Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "兼容其他厂商扩展格式不等于认证、同许可证或同服务条款；Agent Plugins v1 未支持的能力面在安装后不会被激活，allowed-tools 字符串不构成预批准。",
+      "summary": "官方文档明确：Claude/Gemini/Qoder 扩展在安装时被转换（claude-plugin.json、gemini-extension.json、Qoder manifest 转为 qwen-extension.json，命令/代理/技能/MCP 做映射或保留），这是安装期格式迁移。Agent Plugins v1 原生支持直接子级 skills/*/SKILL.md、stdio 与 Streamable HTTP MCP；legacy HTTP+SSE MCP 条目被跳过；commands、agents、hooks、workflows、Qwen context/settings/channels/apps 以及 extensions.* 客户端命名空间均不激活或被忽略；实验性 allowed-tools 仅作为字符串识别，不授予预批准的 Qwen 工具。远程 MCP 端点必须使用 HTTPS（loopback HTTP 例外）；stdio 服务器的 ${PLUGIN_ROOT}、${PLUGIN_DATA} 仅在 args、环境变量与 cwd 中展开，PLUGIN_DATA 是每安装可写、跨更新与重装保留的目录。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/agent-plugins/"
+      ],
+      "attributes": {
+        "unsupported_agent_plugins_v1": [
+          "commands",
+          "agents",
+          "hooks",
+          "workflows",
+          "Qwen context/settings/channels/apps",
+          "extensions.* client namespaces",
+          "legacy HTTP+SSE MCP"
+        ],
+        "remote_mcp_transport": "HTTPS required except loopback HTTP",
+        "allowed_tools_semantics": "recognized as string only; not pre-approval"
+      }
+    },
+    {
+      "id": "cap_qwen_code_mcp_config",
+      "class": "Capability",
+      "label": "Qwen Code MCP 服务器配置、传输与工具过滤",
+      "license_status": "official-public-docs-derived",
+      "permissions": "MCP 工具的实际可达性受 includeTools/excludeTools、tools.toolSearch.* 与审批规则约束；配置文件中的密钥不应提交到仓库。",
+      "summary": "Qwen Code 通过 Model Context Protocol 连接外部工具、数据库与 API；服务器在 settings.json 的 mcpServers 中配置，或使用 qwen mcp add。用户级配置为 ~/.qwen/settings.json，项目级为 .qwen/settings.json。传输支持 http（推荐用于远程）、sse（遗留）、stdio（本地进程）；扩展捆绑的 MCP 服务器在 /extensions 中嵌套于父扩展下并可单独启停。MCP 工具受 includeTools/excludeTools 与 toolSearch 桥接规则约束，延迟工具经 tool_search 发现、tool_call 调用。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/context-cost/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/introduction/"
+      ],
+      "attributes": {
+        "config_keys": [
+          "mcpServers"
+        ],
+        "scopes": [
+          "user: ~/.qwen/settings.json",
+          "project: .qwen/settings.json"
+        ],
+        "transports": [
+          "http",
+          "sse",
+          "stdio"
+        ],
+        "tool_filters": [
+          "includeTools",
+          "excludeTools"
+        ]
+      }
+    },
+    {
+      "id": "cap_qwen_code_deferred_tool_loading",
+      "class": "Capability",
+      "label": "Qwen Code 延迟工具加载与 tool_search/tool_call 桥接",
+      "license_status": "official-public-docs-derived",
+      "permissions": "permissions.allow 只是自动批准，不会隐藏或降级工具；移除工具必须使用 permissions.deny、tools.disabled 或 --exclude-tools。子代理默认不经过 ToolSearch，工具面更大。",
+      "summary": "每个请求都携带系统提示、全部已声明工具的 schema、上下文文件与技能列表。tools.eager 白名单决定哪些内置工具 schema 常驻首请求，其余为延迟工具：仍已注册、可在 /tools 列出，模型经 tool_search 发现、tool_call 调用；tools.visible 可让单个延迟工具前置声明。tool_search 与 tool_call 两半需同时注册，否则延迟工具会回退为全量声明或无法加载。/context 与 /context detail 按类别给出本地估算（含每个内置/MCP 工具、上下文文件与技能）。子代理若未显式声明工具列表，会拿到全部已注册工具 schema 且不走 ToolSearch；tools.eager 与 permissions.deny 是仅有的两个能影响子代理工具面的开关。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/context-cost/"
+      ],
+      "attributes": {
+        "bridge": [
+          "tool_search",
+          "tool_call"
+        ],
+        "eager_allowlist": "tools.eager",
+        "visible_escape_hatch": "tools.visible",
+        "remove_mechanisms": [
+          "permissions.deny",
+          "tools.disabled",
+          "--exclude-tools"
+        ],
+        "subagent_note": "undeclared subagents receive all registered tool schemas and skip ToolSearch"
+      }
+    },
+    {
+      "id": "cap_qwen_code_hooks",
+      "class": "Capability",
+      "label": "Qwen Code Hooks 生命周期脚本与 /hooks 只读浏览",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Hooks 可修改工具输入输出并执行自定义脚本；/hooks 浏览器只读，不能编辑配置，配置变更需编辑 settings.json。",
+      "summary": "Qwen Code Hooks 允许在工具执行前/后、会话开始/结束等生命周期点执行用户脚本或程序，用于审计监控、安全策略、向对话注入上下文、程序化修改工具输入或响应、集成外部系统。Hooks 默认启用，disableAllHooks=true 可整体关闭但不删除配置。/hooks 打开只读浏览器，按事件、匹配器、具体钩子层级展示类型、来源、启用状态、命令/URL/prompt、超时、状态消息、HTTP 条件与是否仅运行一次或后台运行；技能或 SDK 在当前会话注册的钩子以 Session 来源列出。保存文件、拉取或切换分支不会自动加载新钩子，需打开菜单触发重载。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/"
+      ],
+      "attributes": {
+        "events_examples": [
+          "PreToolUse",
+          "PostToolUse",
+          "SessionStart",
+          "SessionEnd",
+          "SubagentStart",
+          "SubagentStop"
+        ],
+        "management": "/hooks read-only browser; settings.json edits",
+        "reload_trigger": "opening /hooks menu"
+      }
+    },
+    {
+      "id": "boundary_qwen_code_hook_trust",
+      "class": "SecurityBoundary",
+      "label": "Qwen Code 项目 Hooks 审批与文件夹信任边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "项目级钩子在任何审批模式下都需精确审批或文件夹信任；工作区文件不能自行开启 folderTrust；无头/嵌入会话无隐式信任豁免。",
+      "summary": "项目 .qwen/settings.json 中的 Hooks 在任何模式下都必须满足“对该精确配置的审批”或“显式文件夹信任”之一才运行；未审批且文件夹不受信时，会话启动给出告警且 /hooks 中该块显示为禁用。security.folderTrust 只能在用户、系统或系统默认设置中开启，工作区文件无法启用；受信文件夹下的项目钩子在默认审批模式仍需审批。技能与代理 frontmatter 声明的钩子仅作用于该次调用（含 SubagentStart/SubagentStop），不继承到嵌套代理；frontmatter 钩子同样要求文件夹信任，YOLO 模式也不豁免。非交互会话（--prompt/-p、管道 stdin、ACP/SDK 嵌入）遵循相同的二选一规则，无隐式信任豁免；disableAllHooks、--safe-mode、--bare 时不加载钩子。HTTP 钩子另有 security.allowedHttpHookUrls、security.allowPrivateNetworkHooks 等限制，相关变更需重启。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/"
+      ],
+      "attributes": {
+        "project_hook_gate": [
+          "exact approval",
+          "folder trust"
+        ],
+        "folder_trust_setting_scope": "user/system/system-default only",
+        "headless_exemption": false,
+        "frontmatter_scope": "current invocation only"
+      }
+    },
+    {
+      "id": "session_qwen_code_overview",
+      "class": "Session",
+      "label": "Qwen Code Session Overview 会话浏览、重命名与归档",
+      "license_status": "official-public-docs-derived",
+      "permissions": "归档仅对空闲且支持归档的会话可用；归档是状态管理，不等同于删除会话或清除历史。",
+      "summary": "Web Shell 的 Session Overview 可浏览会话、返回对话，并管理会话标题与归档。可按会话标题、会话 ID、Git 分支或关联 PR 编号（如 #123）搜索，按状态过滤，并在多工作区时选择工作区。重命名在按 Enter 保存、Escape 取消，编辑器失焦会取消未完成编辑；归档需先勾选且所选会话均空闲并支持归档，确认对话框后执行。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/session-overview/"
+      ],
+      "attributes": {
+        "search_fields": [
+          "title",
+          "session ID",
+          "git branch",
+          "PR number"
+        ],
+        "actions": [
+          "rename",
+          "archive"
+        ],
+        "archive_precondition": "idle and archivable"
+      }
+    },
+    {
+      "id": "cap_qwen_code_auto_memory",
+      "class": "Capability",
+      "label": "Qwen Code 自动记忆后台抽取与 /remember",
+      "license_status": "official-public-docs-derived",
+      "permissions": "自动记忆只保存四类有长期价值的信息，不保存全部对话；频道中继消息不触发抽取，避免把非本人发送者的内容写入个人记忆。",
+      "summary": "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "categories": [
+          "about you",
+          "feedback",
+          "project context",
+          "external references"
+        ],
+        "storage": "~/.qwen/projects/<project>/memory/*.md",
+        "branch_sharing": "same checkout branches share; each worktree isolated",
+        "channel_relay_extraction": "disabled",
+        "manual_write": "/remember"
+      }
+    },
+    {
+      "id": "memctx_qwen_code_memory_index",
+      "class": "MemoryContext",
+      "label": "Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护",
+      "license_status": "official-public-docs-derived",
+      "permissions": "MEMORY.md 是索引而非完整存储；索引超限时条目整体跳过，不截断链接；pinned 目录受写入与删除保护，只能由用户显式 /forget 移除。",
+      "summary": "MEMORY.md 是紧凑索引，而非完整记忆库；其生成正文与加载进提示的部分共享 200 行、25,000 UTF-16 码元上限，超长条目整体跳过（Markdown 链接不会被从中间截断），详情保存在链接的主题文件中。pinned/ 目录存放手工策展、希望自动维护保留的文档；自动抽取与 Dream 清理被要求保持 pinned 记录及其索引条目不变，写入/编辑工具（包括经符号链接解析到 pinned 的路径）被强制拦截，命令行删除也被关闭，用户仍可通过显式 /forget 移除。只有受管记忆根目录顶层的 pinned/ 直接目录受保护，嵌套目录属于普通可写记忆。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "index_limits": {
+          "max_lines": 200,
+          "max_utf16_units": 25000
+        },
+        "topic_files": "linked detail files; index omission does not delete them",
+        "pinned_protection": [
+          "extraction skip",
+          "dream skip",
+          "write/edit block incl. symlink",
+          "no shell deletion"
+        ],
+        "removal": "explicit /forget"
+      }
+    },
+    {
+      "id": "cap_qwen_code_dream_cleanup",
+      "class": "Capability",
+      "label": "Qwen Code Dream 周期性记忆清理与 worker 权限分层",
+      "license_status": "official-public-docs-derived",
+      "permissions": "后台清理 worker 的 shell 权限按角色分层；自动抽取与用户记忆 worker 无 shell，项目 Dream worker 仅持有只读 shell。",
+      "summary": "Dream 定期清理已保存记忆中的重复项与过期条目，默认在积累足够会话后每天后台运行一次，也可通过 /dream 立即触发；清理在后台进行，不阻塞当前会话。权限分层：仅项目 Dream worker 持有 shell 且策略为只读，自动抽取 worker 与用户记忆 Dream worker 完全没有 shell。可见的 /dream 斜杠命令运行在主 Agent，接收相同的跳过指令，但尚未获得分叉 worker 的逐轮工具门控。开关为 memory.enableManagedAutoDream。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "schedule": "daily after enough sessions",
+        "manual_trigger": "/dream",
+        "worker_shell": {
+          "project_dream": "read-only",
+          "auto_extraction": "none",
+          "user_memory_dream": "none"
+        }
+      }
+    },
+    {
+      "id": "cap_qwen_code_structured_recall",
+      "class": "Capability",
+      "label": "Qwen Code 结构化记忆召回（层级树与 search_memory）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "结构化召回默认关闭；开启时仅迁移 frontmatter 且每轮批量受限，不重写记忆正文；召回结果仍需业务侧理解其注入方式。",
+      "summary": "默认情况下 Qwen Code 以扁平 MEMORY.md 索引读取记忆。开启 enableStructuredRecall（需重启，或单次运行用 QWEN_CODE_MEMORY_STRUCTURED_RECALL=1）后，记忆迁移为层级树，只注入与当前请求相关的子树，并提供 search_memory 工具按需拉取完整条目，在记忆文件增多后降低 token 消耗。开启时后台进行元数据迁移：每个记忆文件补充 category、keywords、usage scenarios 等 frontmatter，每轮最多处理 10 个文件，只重写 frontmatter、不改正文；设置关闭时不调度迁移、不产生后台模型调用。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "default": false,
+        "env_override": "QWEN_CODE_MEMORY_STRUCTURED_RECALL=1",
+        "migration_batch": 10,
+        "migration_target": "frontmatter only",
+        "retrieval_tool": "search_memory"
+      }
+    },
+    {
+      "id": "cap_qwen_code_team_memory",
+      "class": "Capability",
+      "label": "Qwen Code 团队记忆 git 共享、密钥扫描与自动同步",
+      "license_status": "official-public-docs-derived",
+      "permissions": "团队记忆提交到 git 后对所有有仓库访问权的人可见；密钥扫描是兜底而非保证；自动同步的 ff-only 拉取作用于整个当前分支。",
+      "summary": "团队记忆是可选层，位于仓库内 .qwen/team-memory/，采用与私有层相同的单文件加 MEMORY.md 布局，通过 git 与协作者共享；默认自动记忆为私有，不共享。写入时扫描凭据（API key、token、私钥），命中即拒绝且不写入；变更出现在 git status 与 PR diff，默认审批模式下每次团队写入需确认，AUTO_EDIT/YOLO 模式下自动应用但仍在 diff 可见。目录必须被 git 跟踪，若 .gitignore 使用 .qwen/* 通配，需显式 ! 重新包含。可选 enableTeamMemorySync：会话开始时 best-effort 重建共享索引、先 fast-forward 拉取、再提交团队记忆并仅推送该同步提交；ff 拉取作用于整个当前分支，分叉分支不合并（--ff-only），无上游时只本地提交不推送。/memory migrate-team 可把团队记忆显式迁移为结构化元数据格式，因经 git 共享而仅在显式请求时执行并形成可评审提交。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "path": ".qwen/team-memory/",
+        "secret_scan": "reject credential-like content",
+        "review": "git status / PR diff; approval in default mode",
+        "sync": {
+          "ff_only_pull": true,
+          "push_scope": "sync commit only",
+          "diverged": "left untouched"
+        },
+        "migration_command": "/memory migrate-team"
+      }
+    },
+    {
+      "id": "tool_qwen_code_context_search",
+      "class": "Tool",
+      "label": "Qwen Code context_search 外部记忆按需检索 MCP 工具",
+      "license_status": "official-public-docs-derived",
+      "permissions": "context_search 由模型按需调用并经审批门控；Mem0 与第三方本地会话索引是外部后端，不是 Qwen 官方产品，兼容不代表认证或许可。",
+      "summary": "除 QWEN.md 与自动记忆外，Qwen Code 可通过 context_search MCP 工具查询外部记忆服务与本地会话索引；与前两者不同，它不会在每轮自动召回或注入，而是由模型按需调用。内置 Mem0 适配器支持 Mem0 Platform V3、PolarDB 与自托管 Mem0 OSS（在 memory.mem0 配置）；任何实现 context_search({query}) 契约的 External Context MCP Profile v1 服务器（stdio 或 HTTP）都可注册，可用 includeTools 仅暴露 context_search。多个后端可同时激活，分别以 mcp__<server>__context_search 暴露，由模型选择；返回的匹配加入上下文并发送给会话配置的模型提供方，调用默认经审批门控；本地索引只保证搜索在本地进行，不保证结果不出本地。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+      ],
+      "attributes": {
+        "call_style": "on-demand model tool, not auto-injected",
+        "backends": [
+          "Mem0 Platform V3",
+          "PolarDB",
+          "self-hosted Mem0 OSS",
+          "External Context MCP Profile v1"
+        ],
+        "approval_gated": true,
+        "third_party_note": "deja-vu etc. are community backends; not Qwen products"
+      }
+    },
+    {
+      "id": "cap_bailian_knowledge_ingestion",
+      "class": "Capability",
+      "label": "百炼知识库解析、切片、向量化、索引与多类型数据源",
+      "license_status": "official-public-docs-derived",
+      "permissions": "切片 token 区间与知识库类型为官方文档给出的默认/适用范围；数据知识库走自然语言转 SQL，与文档知识库的向量+关键词检索不是同一机制。",
+      "summary": "百炼 Knowledge（原 RAG）上传文档后自动完成解析（识别标题、段落、表格、图片与公式并结构化存储）、切片（Chunking，通常 256–4096 token）、向量化（Embedding）与索引，再通过 API 提供知识检索与流式问答。数据源包括文件、表格、MySQL、OSS 等；知识库分为文档知识库（PDF/Word/Markdown/HTML，向量+关键词混合）、数据知识库（CSV/Excel/RDS 表格，自然语言转 SQL）、图片知识库（以图搜图、图文问答）与音视频知识库（语音转文本后检索）；不确定类型时建议从文档知识库开始。集成方式包括 API、MCP、CLI 与 Skill。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/knowledge-base/",
+        "https://help.aliyun.com/zh/model-studio/rag/concepts"
+      ],
+      "attributes": {
+        "pipeline": [
+          "parse",
+          "chunk",
+          "embed",
+          "index",
+          "retrieve",
+          "rerank",
+          "generate"
+        ],
+        "chunk_tokens": "256-4096 (typical)",
+        "data_sources": [
+          "files",
+          "tables",
+          "MySQL",
+          "OSS"
+        ],
+        "kb_types": [
+          "document",
+          "data",
+          "image",
+          "audio/video"
+        ],
+        "integrations": [
+          "API",
+          "MCP",
+          "CLI",
+          "Skill"
+        ]
+      }
+    },
+    {
+      "id": "cap_bailian_knowledge_retrieval_service",
+      "class": "Capability",
+      "label": "百炼知识检索服务：多库联合、权重、混合召回与 Rerank 参数",
+      "license_status": "official-public-docs-derived",
+      "permissions": "检索策略在服务发布时固定，请求体无需重复传入；agent_id 是已发布检索服务实例 ID，不是知识库 ID；未发布服务调用会返回 Agent 未发布错误。",
+      "summary": "知识检索服务支持单库或多库联合检索，一个服务最多绑定 15 个知识库，每个库权重 0.5–2（默认 1）。全局配置包括知识库路由（按意图自动选库，依赖大模型并产生模型调用费用）、混排模型（qwen3.7-text-rerank 默认、qwen3-rerank、qwen3-rerank-hybrid、qwen3-vl-rerank 或不使用）、问答模式/相似模式/自定义高级模式与最大召回数量 1–20。单库可独立配置 Query 改写、初步向量检索 TopK 1–200（新建默认 100）、初步关键词检索 TopK 1–200（默认 100）、排序模型、相似度阈值 0.01–1.0、最大召回 1–20 与标签过滤。检索流程为可选 Query 改写、向量检索与关键词检索并行召回、Rerank 精排、按原始语义分加权后返回切片（含原文、相关性分数与来源元数据）。可通过 POST /api/v1/indices/knowledge/search 或 bl knowledge search 调用。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag-knowledge-retrieval"
+      ],
+      "attributes": {
+        "max_knowledge_bases": 15,
+        "weight_range": "0.5-2, default 1",
+        "vector_topk": "1-200, default 100",
+        "keyword_topk": "1-200, default 100",
+        "similarity_threshold": "0.01-1.0",
+        "max_recall": "1-20",
+        "rerank_models": [
+          "qwen3.7-text-rerank",
+          "qwen3-rerank",
+          "qwen3-rerank-hybrid",
+          "qwen3-vl-rerank",
+          "none"
+        ],
+        "endpoint": "POST /api/v1/indices/knowledge/search",
+        "cli": "bl knowledge search --agent-id <id> --query <q>",
+        "agent_id_format": "aid-xxxxxxxxxxxxxxxx; retrieval service id, not knowledge base id"
+      }
+    },
+    {
+      "id": "api_bailian_knowledge_api",
+      "class": "APISurface",
+      "label": "百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Knowledge API 使用 DashScope API Key（Bearer）；阿里云 OpenAPI（bailian 2023-12-29）使用 AccessKey 签名，两套凭证与调用方式不可混用。",
+      "summary": "Knowledge API（原 RAG API）经 DashScope 网关提供 HTTPS REST，使用 Authorization: Bearer <API-Key>，统一 Base URL 为 https://{workspace_id}.cn-beijing.maas.aliyuncs.com（workspace_id 形如 llm-xxxxxxxxxxxx）。三组接口：知识库管理 /api/v1/indices/（知识库 CRUD、文档管理、切片管理、检索）、数据导入 /api/v1/connector/dash/（类目管理、文件上传、数据集配置）、知识问答 /api/v2/apps/knowledge/（SSE 流式）。知识库、文档、切片、检索与数据导入多为 POST，查询知识库列表、文档列表、导入任务状态等少数接口为 GET 并通过 query string 传参；统一 JSON 响应结构与 request_id 排障。它与阿里云 OpenAPI（bailian 2023-12-29，如 CreateIndex、ListIndices、SubmitIndexJob，经阿里云 SDK 或签名机制、AccessKey 鉴权）是两套 API 与鉴权体系。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag-api-overview"
+      ],
+      "attributes": {
+        "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com",
+        "auth": "Authorization: Bearer <API-Key>",
+        "groups": {
+          "/api/v1/indices/": "knowledge base, documents, chunks, retrieval",
+          "/api/v1/connector/dash/": "categories, file upload, datasets",
+          "/api/v2/apps/knowledge/": "knowledge QA SSE"
+        },
+        "openapi_distinction": "bailian 2023-12-29 OpenAPI uses AccessKey signing; separate credentials"
+      }
+    },
+    {
+      "id": "cap_bailian_wiki_knowledge_graph",
+      "class": "Capability",
+      "label": "百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Wiki 与本体图谱是旗舰版文档知识库的可选能力；图谱数据仅用于关系浏览展示，不参与检索，精确原文核对仍需切片检索。",
+      "summary": "旗舰版文档知识库可开启 Wiki：系统使用大模型从文档提取摘要、实体与概念，生成结构化 Wiki Page，并构建独立索引参与知识检索与问答。Wiki Page 按主题组织、可阅读与修订，并可通过来源文档追溯原始内容；Wiki 检索基于 Wiki Page 独立索引，与切片检索并列，适合主题理解、实体查询、概念解释与关联知识召回。本体知识图谱基于 Wiki Page 之间的关联生成关系视图，用于知识浏览与关系展示，图谱数据本身不参与检索。Wiki 不替代原有切片与向量索引；合同条款、错误码、精确数值等需要严格核对原文的问题，建议同时使用切片检索并查看来源文档。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag/concepts"
+      ],
+      "attributes": {
+        "wiki_index": "independent index for Wiki Pages",
+        "graph_participates_in_retrieval": false,
+        "source_traceability": "Wiki Page links back to source documents"
+      }
+    },
+    {
+      "id": "boundary_qwen_agent_code_interpreter",
+      "class": "SecurityBoundary",
+      "label": "Qwen-Agent 代码解释器执行器未沙箱化边界",
+      "license_status": "open-source-agent-framework-verify-repository",
+      "permissions": "官方明确 Python 执行器未沙箱化、仅限本地测试；不得据此假定生产安全隔离，也不把框架开源许可证等同于 DashScope/Model Studio 商业服务条款。",
+      "summary": "Qwen-Agent 通过可选 code_interpreter 依赖提供 Python 代码执行能力；官方 README 明确该 Python 执行器未做沙箱隔离， intended for local testing only, not for production use。RAG、MCP、GUI 同为可选安装依赖（pip install qwen-agent[gui,rag,code_interpreter,mcp]）。该边界与 Qwen-Agent 仓库许可证、DashScope/Model Studio 托管服务条款分开记录。",
+      "sources": [
+        "https://github.com/QwenLM/Qwen-Agent"
+      ],
+      "attributes": {
+        "optional_extras": [
+          "gui",
+          "rag",
+          "code_interpreter",
+          "mcp"
+        ],
+        "sandboxed": false,
+        "intended_use": "local testing only; not production"
       }
     }
   ],
@@ -226992,6 +227611,609 @@
       "target_id": "sched_desktop",
       "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
       "channel_or_note": "桌面本地定时任务在本机运行，仍加载本地技能"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "Official Skills documentation"
+    },
+    {
+      "source_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "source_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "Reserved namespace and name-loading validation are adjacent skill directory rules"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "target_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_web",
+      "target_label": "Web 浏览器形态",
+      "channel_or_note": "Cloud sessions and cloud threads run on the web/cloud surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Cowork sessions run on the desktop surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Account enablement and synced-skill download are separate delivery mechanisms"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "Claude Code exposes source-specific skill removal and unloading behavior"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_content_lifecycle_message_persists_permission_clears",
+      "target_label": "技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除",
+      "channel_or_note": "Deleting or disabling a skill does not erase already-rendered skill content from the conversation"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Synced skills are removed by account disablement and next sync rather than manual directory deletion"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "Official eval-builder workflow"
+    },
+    {
+      "source_id": "cap_eval_builder_requirements_scoring",
+      "source_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_347_eval_builder_beta",
+      "target_label": "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改",
+      "channel_or_note": "Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "session_vscode_archive_reload_retention",
+      "target_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "session_vscode_archive_reload_retention",
+      "source_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code session list, archive, reload and deletion behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_vscode_attach_open_file_context_boundary",
+      "target_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code prompt-context attachment boundary"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_vscode_attach_selection_setting_context",
+      "target_label": "VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择",
+      "channel_or_note": "Open-file and selected-text attachment toggles are adjacent context inclusion controls"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "Official sandbox troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "source_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "channel_or_note": "SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "class:Plugin",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "plugin_qwen_code_extensions",
+      "target_label": "Qwen Code Extensions 扩展/插件包系统",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_qwen_code_extension_compat",
+      "target_label": "Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_mcp_config",
+      "target_label": "Qwen Code MCP 服务器配置、传输与工具过滤",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_deferred_tool_loading",
+      "target_label": "Qwen Code 延迟工具加载与 tool_search/tool_call 桥接",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_hooks",
+      "target_label": "Qwen Code Hooks 生命周期脚本与 /hooks 只读浏览",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_qwen_code_hook_trust",
+      "target_label": "Qwen Code 项目 Hooks 审批与文件夹信任边界",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_qwen_code_overview",
+      "target_label": "Qwen Code Session Overview 会话浏览、重命名与归档",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_auto_memory",
+      "target_label": "Qwen Code 自动记忆后台抽取与 /remember",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_qwen_code_memory_index",
+      "target_label": "Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_dream_cleanup",
+      "target_label": "Qwen Code Dream 周期性记忆清理与 worker 权限分层",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_structured_recall",
+      "target_label": "Qwen Code 结构化记忆召回（层级树与 search_memory）",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_team_memory",
+      "target_label": "Qwen Code 团队记忆 git 共享、密钥扫描与自动同步",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_qwen_code_context_search",
+      "target_label": "Qwen Code context_search 外部记忆按需检索 MCP 工具",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_ingestion",
+      "target_label": "百炼知识库解析、切片、向量化、索引与多类型数据源",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_retrieval_service",
+      "target_label": "百炼知识检索服务：多库联合、权重、混合召回与 Rerank 参数",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_bailian_knowledge_api",
+      "target_label": "百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_wiki_knowledge_graph",
+      "target_label": "百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索）",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_qwen_agent_code_interpreter",
+      "target_label": "Qwen-Agent 代码解释器执行器未沙箱化边界",
+      "channel_or_note": "TBox classification edge; official public documentation"
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_auto_memory",
+      "target_label": "Qwen Code 自动记忆后台抽取与 /remember",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_team_memory",
+      "target_label": "Qwen Code 团队记忆 git 共享、密钥扫描与自动同步",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_deferred_tool_loading",
+      "target_label": "Qwen Code 延迟工具加载与 tool_search/tool_call 桥接",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_structured_recall",
+      "target_label": "Qwen Code 结构化记忆召回（层级树与 search_memory）",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_mcp_config",
+      "target_label": "Qwen Code MCP 服务器配置、传输与工具过滤",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_hooks",
+      "target_label": "Qwen Code Hooks 生命周期脚本与 /hooks 只读浏览",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_dream_cleanup",
+      "target_label": "Qwen Code Dream 周期性记忆清理与 worker 权限分层",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_extension_compat",
+      "target_label": "Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界",
+      "channel_or_note": "Qwen Code official docs define this trust/compatibility boundary."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_hook_trust",
+      "target_label": "Qwen Code 项目 Hooks 审批与文件夹信任边界",
+      "channel_or_note": "Qwen Code official docs define this trust/compatibility boundary."
+    },
+    {
+      "source_id": "cap_qwen_code_team_memory",
+      "source_label": "Qwen Code 团队记忆 git 共享、密钥扫描与自动同步",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "memctx_qwen_code_memory_index",
+      "source_label": "Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_hooks",
+      "source_label": "Qwen Code Hooks 生命周期脚本与 /hooks 只读浏览",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "plugin_qwen_code_extensions",
+      "source_label": "Qwen Code Extensions 扩展/插件包系统",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "session_qwen_code_overview",
+      "source_label": "Qwen Code Session Overview 会话浏览、重命名与归档",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "tool_qwen_code_context_search",
+      "source_label": "Qwen Code context_search 外部记忆按需检索 MCP 工具",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_deferred_tool_loading",
+      "source_label": "Qwen Code 延迟工具加载与 tool_search/tool_call 桥接",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_structured_recall",
+      "source_label": "Qwen Code 结构化记忆召回（层级树与 search_memory）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "boundary_qwen_code_extension_compat",
+      "source_label": "Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_mcp_config",
+      "source_label": "Qwen Code MCP 服务器配置、传输与工具过滤",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_auto_memory",
+      "source_label": "Qwen Code 自动记忆后台抽取与 /remember",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "cap_qwen_code_dream_cleanup",
+      "source_label": "Qwen Code Dream 周期性记忆清理与 worker 权限分层",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "boundary_qwen_code_hook_trust",
+      "source_label": "Qwen Code 项目 Hooks 审批与文件夹信任边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code documentation source repository (docs/content)."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_ingestion",
+      "target_label": "百炼知识库解析、切片、向量化、索引与多类型数据源",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_retrieval_service",
+      "target_label": "百炼知识检索服务：多库联合、权重、混合召回与 Rerank 参数",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_wiki_knowledge_graph",
+      "target_label": "百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索）",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_knowledge_api",
+      "target_label": "百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口",
+      "channel_or_note": "Knowledge API (formerly RAG API) is a DashScope-gateway HTTPS REST surface."
+    },
+    {
+      "source_id": "boundary_qwen_agent_code_interpreter",
+      "source_label": "Qwen-Agent 代码解释器执行器未沙箱化边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_agent_github",
+      "target_label": "QwenLM/Qwen-Agent 官方仓库",
+      "channel_or_note": "Qwen-Agent official README states the code interpreter is not sandboxed."
     }
   ],
   "boundaries": [
