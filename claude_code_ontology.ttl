@@ -21437,7 +21437,7 @@
 
 :mem_gemini_memport a :MemoryFile ;
     rdfs:label "Gemini CLI Memport @-import processor for GEMINI.md" ;
-    rdfs:comment "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。" ;
+    rdfs:comment "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 导入处理器支持相对与绝对路径、嵌套导入和导入树调试；循环导入会被检测并阻止，导入路径还要经过允许目录校验，默认最大导入深度为 5 层。Markdown 代码块和行内代码中的 @ 导入会被忽略；引用文件缺失时不会中断整体加载，而是在输出中写入错误注释。" ;
     :licenseStatus "official-documentation-memory" .
 
 :repo_openai_python a :RepositoryArtifact ;
@@ -33317,7 +33317,7 @@
 
 :session_gemini_cli_session_history_retention a :Session ;
     rdfs:label "Gemini CLI 会话历史、恢复与保留策略" ;
-    rdfs:comment "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。" ;
+    rdfs:comment "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 删除会话时会同时删除实施计划、任务追踪、工具输出和活动日志等关联数据。默认保留 30 天；maxCount 未配置时不限制数量，minRetention 默认 1 天，新于该期限的会话不会被自动清理。model.maxSessionTurns 默认 -1，即不限制轮数。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :session_gemini_cli_manual_chat_checkpoints a :Session ;
@@ -33627,7 +33627,7 @@
 
 :cap_gemini_auto_memory_extraction a :Capability ;
     rdfs:label "Gemini CLI Auto Memory 后台抽取与人工审核" ;
-    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。" ;
+    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 多个 CLI 实例通过项目记忆目录中的锁文件协调，确保抽取最多同时运行一次；状态文件记录已处理的会话版本，并对短时间内连续启动做节流。技能更新补丁会先解析并 dry-run，记忆补丁会经过解析、目标允许列表校验，并仅在用户批准后原子应用。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :perm_gemini_skill_activation_consent a :PermissionBoundary ;
@@ -34187,7 +34187,7 @@
 
 :perm_gemini_cli_policy_engine_rule_matching a :PermissionBoundary ;
     rdfs:label "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用" ;
-    rdfs:comment "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。" ;
+    rdfs:comment "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 v0.73.0 增强 Shell 策略校验，会检查 shell wrapper variants 与嵌套命令替换；这属于命令执行解析和策略检查的一部分，不代表包装器或嵌套命令一定被放行，具体仍取决于策略规则、审批模式和沙箱边界。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :boundary_gemini_mcp_oauth_issuer_private_network a :SecurityBoundary ;
