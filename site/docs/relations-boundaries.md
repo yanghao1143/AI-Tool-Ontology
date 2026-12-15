@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6664** 个实例、**13637** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6684** 个实例、**13699** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -628,6 +628,7 @@
 | fix_335_pull_request_gh_api_transcript_recognition | 用 gh api 打开或合并的 PR 不再在转录中不被识别 | official-public-changelog-entry | 2.1.335 Fixed：通过 gh api 打开或合并的 Pull Request 此前在会话转录中不被识别；本条目记录该内置 gh api 与 PR 事件识别路径的修正细化。 |
 | entry_2_1_336_fix_install_github_app_commit_message_quotes | /install-github-app commit messages no longer wrapped in quotation marks | official-public-changelog-entry | 2.1.336 changelog fix: the `/install-github-app` command no longer places quotation marks around its generated commit messages. Boundary: records the commit-message formatting fix only; GitHub App permissions, installation scopes and Action wiring stay anchored to the existing install-github-app parent entry. |
 | entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
+| entry_2_1_347_code_review_stack_branch_target | 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /code-review with no target reviews only the current branch of a Graphite or git-town stack; to review all changes, use /code-review origin/main...HEAD plus uncommitted changes. This changes review target selection and does not change review permissions, PR creation or repository write scope. |
 
 ## 核心能力
 
@@ -3165,6 +3166,15 @@
 | cap_qwen_code_goal_verification_loop | Qwen Code Goal：目标、范围、执行限制与验证停止条件 | official-public-docs-derived | Goal 用于定义目标、范围和执行限制。代理根据验证结果持续推进，直到目标达成、达到限制或遇到阻塞才停止。该机制是任务完成判定与停止条件，不是 AGI 已实现的证明。 |
 | cap_qwen_mm_omni_long_video_memory | Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆 | official-public-docs-derived | Qwen3.8-Omni-Flash 官方博客将 omni-memory 列为 Qwen-MM-Plugins 插件，用于为长视频中的人物、对话、声音和事件建立记忆。它是多模态视频记忆能力，不等同于百炼记忆库 API，也不证明其内部检索算法或持久化实现。 |
 | cap_qwen_mm_omni_skill_creator | Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md | official-public-docs-derived | omni-skill-creator 可把教学视频、屏幕录制或操作演示转换为可复用的 Agent Skill.md 文件。它解决的是技能内容生成与复用，不改变 Qwen Code 或其他宿主 harness 的技能发现、权限、信任和执行边界。 |
+| entry_2_1_347_vscode_show_older_messages_compacted_history | 2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息 | official-public-docs-derived | Official Claude Code changelog 2.1.347: VS Code adds a Show older messages button that brings back earlier messages in reopened compacted sessions and in very long sessions. This is transcript/history display recovery; it does not mean Claude performs semantic retrieval over all old messages or that compacted content remains in the active context window. |
+| entry_2_1_347_vscode_transcript_width_setting | 2.1.347 VS Code `claudeCode.transcriptWidth`：narrow / medium / wide 会话排版宽度 | official-public-docs-derived | Official Claude Code changelog 2.1.347: the VS Code new look adds the claudeCode.transcriptWidth setting with narrow, medium and wide values; the new look uses more of a wide tab by default. This is an IDE presentation setting, not a context-window size, token budget or memory retrieval setting. |
+| entry_2_1_347_vscode_session_history_delete | 2.1.347 VS Code 会话历史新增 Delete 按钮 | official-public-docs-derived | Official Claude Code changelog 2.1.347: the VS Code new look adds a Delete button in a chat's session history. The changelog identifies the UI entry but does not by itself define whether local transcript files, cloud session state or related artifacts are deleted; those effects remain governed by the documented session deletion and retention mechanisms. |
+| entry_2_1_347_vscode_prompt_cache_remaining_minutes | 2.1.347 VS Code 会话历史显示提示缓存剩余分钟 | official-public-docs-derived | Official Claude Code changelog 2.1.347: the VS Code new look shows the minutes left on the prompt cache in session history. This is a status display for prompt-cache lifetime; cache eligibility, invalidation and provider behavior remain governed by model, provider and cache configuration. |
+| entry_2_1_347_web_download_all_files | 2.1.347 Web 云会话「Download all」批量下载多个文件 | official-public-docs-derived | Official Claude Code changelog 2.1.347: Claude Code on the web adds a Download all button for when Claude sends several files at once in a cloud session. This is a batch file-delivery surface; it does not bypass cloud session access, artifact download declaration or file-sharing permissions. |
+| entry_2_1_347_runner_secret_rotation_without_restart | 2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥 | official-public-docs-derived | Official Claude Code changelog 2.1.347: self-hosted runner secret rotation without a restart is supported; the orchestrator picks up a new secret from --environment-secret-file. This is runner/orchestrator environment-secret rotation, not user OAuth token revocation, model API key rotation or MCP server credential rotation. |
+| entry_2_1_347_runner_low_memory_healthz_connected_last_error | 2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段 | official-public-docs-derived | Official Claude Code changelog 2.1.347: the self-hosted runner adds a log warning and two /metrics gauges for low memory on Linux; GET /healthz includes connected and last_error fields that show why a runner is not polling. These are operational health and observability fields. |
+| entry_2_1_347_remote_control_message_rename_off_behavior | 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /remote-control <message> turns Remote Control on and sends the message to Claude; use /rename to name the session; /remote-control off now turns Remote Control off. This is command dispatch and session naming behavior, not a change to remote session runtime isolation. |
+| entry_2_1_347_otel_http_export_retry_ipv6_userinfo | 2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持 | official-public-docs-derived | Official Claude Code changelog 2.1.347: OpenTelemetry exports over HTTP retry when the collector cannot be reached, and endpoints support IPv6 addresses and user:password@ credentials. This improves export connectivity; endpoint credentials remain sensitive and should be handled through managed secret mechanisms. |
 
 ## 安全与许可边界
 
@@ -3603,6 +3613,11 @@
 | entry_2_1_347_rm_home_system_directory_guard | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | official-public-changelog-entry | Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。 |
 | entry_2_1_347_session_account_org_switch_confirmation | 2.1.347 跨账户或组织继续会话前确认 | official-public-changelog-entry | Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。 |
 | boundary_bailian_memory_service_authorization | 百炼记忆库 API 的业务空间、API Key 与删除不可逆边界 | official-public-docs-derived | 记忆库 API 仅通过 HTTPS 提供，业务空间专属域名只支持该业务空间所属 API Key；user_id 与 project 维度用于记忆隔离。DeleteMemory 删除指定节点且不可恢复，更新接口对 skill 节点有额外字段要求。 |
+| entry_2_1_347_tls_ca_usage_constraint | 2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝 | official-public-docs-derived | Official Claude Code changelog 2.1.347: TLS refuses trusted root and intermediate certificates that are not marked as a certificate authority or that are limited to another use; users should reissue them and remove old copies. This is certificate-purpose and CA-extension validation, distinct from sandbox TLS termination, mTLS client authentication or certificate-store source selection. |
+| entry_2_1_347_connector_web_saved_files_local_privacy | 2.1.347 连接器/Web 保存文件的本地读取权限与下载标记 | official-public-docs-derived | Official Claude Code changelog 2.1.347: files Claude saves from connectors and the web while signed in to Claude can be read only by the user on macOS and Linux; macOS and Windows mark them as downloaded. This records local file privacy and download metadata, not connector OAuth scope, cloud sharing permission or server-side retention. |
+| entry_2_1_347_runner_nested_model_access_old_claude_refusal | 2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝 | official-public-docs-derived | Official Claude Code changelog 2.1.347: sessions with --nested-model-access and server-managed settings refuse an older Claude Code started inside one; update it or turn the option off. This is a version-compatibility and managed-policy boundary, not a model availability guarantee or a claim that nested model access is universally supported. |
+| entry_2_1_347_logout_mcp_login_revocation_warning | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /logout and claude auth logout warn and name MCP server logins that could not be revoked. Logging out of Claude Code does not guarantee that every MCP server's OAuth session or server-side token has been revoked; some servers may also sign the user out on other computers. |
+| entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | official-public-docs-derived | Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials. |
 
 ## 模型与托管服务
 
@@ -4453,6 +4468,7 @@
 | memctx_qwen_code_qwen_md | Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | official-public-docs-derived | QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。 |
 | entry_2_1_347_config_dir_home_instructions_breaking | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | official-public-changelog-entry | Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。 |
 | mem_claude_md_4mib_skip | CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算 | official-public-docs-derived | Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically. |
+| mem_topic_file_frontmatter_contract | Auto Memory 主题文件 frontmatter 契约：type 与 modified | official-public-docs-derived | 官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。 |
 
 ## PermissionMode
 
@@ -5249,6 +5265,7 @@
 | cap_adk_memory_service_operations | ADK MemoryService 写入、搜索与可选方法边界 | official-public-docs-derived | ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。 |
 | memctx_adk_rag_memory_service | ADK VertexAiRagMemoryService 向量检索记忆 | official-public-docs-derived | VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。 |
 | memctx_bailian_memory_library | 百炼独立记忆库：跨会话事实、技能与画像记忆容器 | official-public-docs-derived | 记忆库是为大模型提供跨会话长期记忆的服务，自动从对话提取关键信息并持久化，后续基于语义检索相关记忆并注入上下文。内容包括事实记忆、用户画像和技能记忆；它是独立 Memory 服务，不是 Qwen Code 的 QWEN.md 文件，也不等同于 Managed Agents 的内置文件记忆。 |
+| doc_subagent_memory_context_tool_injection | Subagent memory 启用后的上下文注入、工具授权与关闭边界 | official-public-docs-derived | 官方 Subagents 文档说明：启用 memory 后，子代理系统提示包含记忆读写说明，并加载其记忆目录中 MEMORY.md 的前 200 行或 25KB（以先达到者为准），同时要求在超限时整理索引；Claude Code 会加入 Read、Write、Edit，且这些工具可在记忆目录之外工作，可通过 disallowedTools 移除。该机制是文件索引加按需文件读取，不是向量检索或 embedding 召回。 |
 
 ## Skill
 
@@ -6095,6 +6112,7 @@
 | entry_2_1_336_fix_webfetch_proxy_safety_check_own_page_misreport_blocked | WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | official-public-changelog-entry | 2.1.336 changelog fix: WebFetch no longer reports a domain as blocked when a proxy answers the domain safety check with its own page. Boundary: records the safety-check client-side classification boundary only; does not model proxy routing, certificate validation, retry scheduling, or safety-check server implementation. |
 | entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
 | tool_openai_healthcare_clinical_search_index | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | official-public-documentation | 医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。 |
+| entry_2_1_347_pdf_long_document_and_file_search_limits | 2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界 | official-public-docs-derived | Official Claude Code changelog 2.1.347: on Bedrock, Vertex and Foundry, and with telemetry off, Claude opens short PDFs that are @-mentioned, reads the first 10 pages of long PDFs, and finds up to 500 files at once. This is document ingestion and file-search input handling; it is not vector retrieval, semantic RAG or unlimited full-document processing. |
 
 ## 关系清单
 
@@ -19737,6 +19755,68 @@
 | class:Capability | 归类为 | Qwen Code Goal：目标、范围、执行限制与验证停止条件 | TBox classification edge |
 | class:Capability | 归类为 | Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆 | TBox classification edge |
 | class:Capability | 归类为 | Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md | TBox classification edge |
+| class:Capability | 归类为 | 2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息 | 类层级：能力项 |
+| class:Capability | 归类为 | 2.1.347 VS Code `claudeCode.transcriptWidth`：narrow / medium / wide 会话排版宽度 | 类层级：能力项 |
+| class:Capability | 归类为 | 2.1.347 VS Code 会话历史新增 Delete 按钮 | 类层级：能力项 |
+| class:Capability | 归类为 | 2.1.347 VS Code 会话历史显示提示缓存剩余分钟 | 类层级：能力项 |
+| class:PermissionBoundary | 归类为 | 2.1.347 Web Owner 可关闭个人云环境：新会话只能使用组织共享环境 | 类层级：权限边界 |
+| class:Capability | 归类为 | 2.1.347 Web 云会话「Download all」批量下载多个文件 | 类层级：能力项 |
+| class:Capability | 归类为 | 2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥 | 类层级：能力项 |
+| class:Capability | 归类为 | 2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段 | 类层级：能力项 |
+| class:SecurityBoundary | 归类为 | 2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝 | 类层级：安全与许可边界 |
+| class:SecurityBoundary | 归类为 | 2.1.347 连接器/Web 保存文件的本地读取权限与下载标记 | 类层级：安全与许可边界 |
+| class:Tool | 归类为 | 2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界 | 类层级：工具 |
+| class:CIIntegration | 归类为 | 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | 类层级：流水线集成 |
+| class:Capability | 归类为 | 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | 类层级：能力项 |
+| class:SecurityBoundary | 归类为 | 2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝 | 类层级：安全与许可边界 |
+| class:Capability | 归类为 | 2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持 | 类层级：能力项 |
+| class:SecurityBoundary | 归类为 | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | 类层级：安全与许可边界 |
+| class:PermissionBoundary | 归类为 | 2.1.347 API Key / Console 账号可用 `/desktop`，复制会话到桌面应用前需确认 | 类层级：权限边界 |
+| class:SecurityBoundary | 归类为 | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | 类层级：安全与许可边界 |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息 | VS Code 历史消息恢复入口 |
+| 2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息 | 集成 | 上下文压缩 Compact | 压缩会话后的历史恢复 |
+| 2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息 | 集成 | 本地 transcript 会话记录 | 历史消息来自 transcript 展示链路 |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code `claudeCode.transcriptWidth`：narrow / medium / wide 会话排版宽度 | VS Code 会话排版设置 |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code 会话历史新增 Delete 按钮 | VS Code 会话历史管理入口 |
+| 2.1.347 VS Code 会话历史新增 Delete 按钮 | 集成 | 会话选择器 Session Picker | 会话选择器中的历史删除操作 |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code 会话历史显示提示缓存剩余分钟 | VS Code 提示缓存状态展示 |
+| Claude Code IDE / Desktop / Web Surfaces | 受边界约束 | 2.1.347 Web Owner 可关闭个人云环境：新会话只能使用组织共享环境 | 组织 Owner 对云环境创建的治理边界 |
+| 2.1.347 Web Owner 可关闭个人云环境：新会话只能使用组织共享环境 | 集成 | Cloud Default environment (onboarding-created, no own config) and Team/Enterprise Owner-created shared environment; selector per surface; project threads use project settings; archive affects new sessions only; running sessions retain attached secrets | 个人/共享云环境的既有模型锚点 |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 Web 云会话「Download all」批量下载多个文件 | 云会话批量文件下载入口 |
+| 2.1.347 Web 云会话「Download all」批量下载多个文件 | 集成 | SendUserFile 文件送达工具 | 文件送达工具链 |
+| Claude Code CLI | 暴露能力 | 2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥 | 自托管 Runner 密钥轮换能力 |
+| 2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Runner 注册与运行进程 |
+| 2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥 | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 自托管环境快速开始文档 |
+| Claude Code CLI | 暴露能力 | 2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段 | Runner 可观测性状态 |
+| 2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | 健康检查与 Prometheus 指标端点 |
+| Claude Code CLI | 受边界约束 | 2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝 | TLS 证书 CA 用途校验 |
+| 2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝 | 集成 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 证书信任来源配置 |
+| Claude Code CLI | 受边界约束 | 2.1.347 连接器/Web 保存文件的本地读取权限与下载标记 | 连接器/Web 下载文件的本地隐私边界 |
+| 2.1.347 连接器/Web 保存文件的本地读取权限与下载标记 | 集成 | 权限与沙箱边界 | 本地文件访问与沙箱边界 |
+| 2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界 | 集成 | Read 文件读取工具 | Read/@提及文档读取与文件发现 |
+| Claude Code CLI | 暴露能力 | 2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界 | 文档读取输入限制 |
+| 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review 目标选择 |
+| Claude Code CLI | 暴露能力 | 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | Remote Control 命令行为 |
+| 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | 集成 | Remote Control 跨设备会话遥控 | Remote Control 跨设备会话通道 |
+| 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | 集成 | 会话命名与生成标题 | 会话命名命令 |
+| Claude Code CLI | 受边界约束 | 2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝 | 嵌套模型访问的版本兼容边界 |
+| claude self-hosted-runner 自托管环境注册进程 | 受边界约束 | 2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝 | Runner 内旧客户端拒绝规则 |
+| Claude Code CLI | 暴露能力 | 2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持 | OTel HTTP 导出能力 |
+| 2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OTel 信号导出配置 |
+| claude auth logout 登出命令 | 受边界约束 | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | 登出时 MCP 登录撤销提示 |
+| claude mcp logout 清除 MCP Server OAuth 凭证 | 受边界约束 | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | MCP 凭证清除与服务端撤销差异 |
+| Claude Code IDE / Desktop / Web Surfaces | 受边界约束 | 2.1.347 API Key / Console 账号可用 `/desktop`，复制会话到桌面应用前需确认 | 桌面会话复制确认边界 |
+| 2.1.347 API Key / Console 账号可用 `/desktop`，复制会话到桌面应用前需确认 | 集成 | /desktop 终端会话移交桌面应用 | /desktop 会话移交 |
+| Claude Code CLI | 受边界约束 | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | 插件市场/清理的凭证保留提示 |
+| 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | 集成 | `claude plugin uninstall` (alias remove/rm): --keep-data preserves persistent data dir; --prune removes unused auto-installed dependencies | 插件卸载保留数据机制 |
+| 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | 集成 | Plugin uninstall keeps saved options and secrets when the installed list could not be read after removal; it stops and names the file if the settings file still enables the plugin | 插件保存选项与密钥保留修复 |
+| class:MemoryContext | 归类为 | Subagent memory 启用后的上下文注入、工具授权与关闭边界 | TBox 标准类挂载 |
+| Subagent memory 启用后的上下文注入、工具授权与关闭边界 | 集成 | Subagent `memory` persistent scope field (`user` / `project` / `local`) | memory 作用域字段决定 user/project/local 目录 |
+| Subagent memory 启用后的上下文注入、工具授权与关闭边界 | 集成 | MEMORY.md 记忆索引文件 | 启动时加载 MEMORY.md 前 200 行或 25KB 索引 |
+| Subagent memory 启用后的上下文注入、工具授权与关闭边界 | 集成 | CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关 | Auto Memory 关闭时该上下文与工具授权不生效 |
+| class:MemoryFile | 归类为 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | TBox 标准类挂载 |
+| Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 主题文件 | 主题文件承载 type/modified frontmatter |
+| Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 自动记忆 | 属于 Auto Memory 文件型记忆机制 |
 
 ## 边界规则
 
