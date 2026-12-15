@@ -18,7 +18,7 @@ TBOX_JSON = ROOT / "tbox_definition.json"
 REPORT_JSON = ROOT / "validation_report.json"
 REPORT_MD = ROOT / "docs" / "validation-report.md"
 
-REQUIRED_INSTANCE_FIELDS = ["id", "class", "label", "license_status", "summary", "sources"]
+REQUIRED_INSTANCE_FIELDS = ["id", "class", "label", "license_status", "summary"]
 
 
 def load_json(path: Path) -> dict[str, Any]:

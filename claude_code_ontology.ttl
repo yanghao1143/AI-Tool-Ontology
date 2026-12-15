@@ -33965,6 +33965,61 @@
     rdfs:comment "SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:doc_scheduled_task_jitter_missed_fire_semantics a :Capability ;
+    rdfs:label "会话级定时任务抖动、漏跑与恢复语义" ;
+    rdfs:comment "官方定时任务文档：调度器每秒检查到期任务并以低优先级入队，任务在回合之间触发；所有时间按本地时区解释。普通周期任务最晚延迟到下一次间隔的一半且最多 30 分钟，*/5 任务不按普通延迟处理，而在上次运行后 4 分 45 秒启动；整点或半点的一次性任务最多提前 90 秒。错过的触发不补跑：若 Claude 正忙，只在空闲时触发一次；恢复会话后不重放停机期间错过的运行，下一次到期任务仍会应用抖动。后台会话中的自定节奏循环若进程未运行，下一次唤醒到期时会停止。该节点只描述会话级调度，不代表云端持久调度、GitHub Actions 或桌面定时任务。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:mem_claude_md_filesystem_root_skip a :Capability ;
+    rdfs:label "CLAUDE.md 父目录遍历跳过文件系统根" ;
+    rdfs:comment "官方 Memory 文档说明，Claude Code 从当前工作目录及其上级目录加载 CLAUDE.md 与 CLAUDE.local.md；若从 /app 启动，应使用 /app/CLAUDE.md，因为父目录检查会跳过文件系统根目录 /。该规则只决定指令文件发现与加载顺序，不代表根目录文件被删除、忽略权限或可通过其他路径访问。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:mem_nested_claude_md_bash_read_trigger a :Capability ;
+    rdfs:label "子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令" ;
+    rdfs:comment "官方 Memory 文档说明，当前工作目录下子目录中的 CLAUDE.md 不会在启动时全部加载；当 Claude 读取、写入或编辑该子目录中的另一个文件时，对应 CLAUDE.md 才加载。使用 Bash 执行 cat、head 等读取单个文件的命令也计为读取。该机制是文件访问触发的上下文注入，不是向量检索、语义召回或全仓库指令索引。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:doc_context_compaction_plan_reload a :MemoryContext ;
+    rdfs:label "压缩后计划模式中的 Plan 文件从磁盘重载" ;
+    rdfs:comment "官方 Context Window 文档的压缩保留表说明，Claude 在计划模式中写出的计划会在压缩后从磁盘重新加载。该保留项与项目根 CLAUDE.md、自动记忆、技能描述、规则和文件读取等机制分开；它不表示完整对话历史、工具结果、权限状态或所有会话状态都被原样恢复。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:skill_command_file_shadows_bundled_command a :Skill ;
+    rdfs:label "同名命令文件覆盖内置技能：.claude/commands 与 bundled skill" ;
+    rdfs:comment "Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_claude_code_official_documentation a :RepositoryArtifact ;
+    rdfs:label "Claude Code 官方公开文档站" ;
+    rdfs:comment "Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。" ;
+    :licenseStatus "official-document-derived-entry" .
+
+:cap_qwen_code_skill_hook_lifecycle a :Capability ;
+    rdfs:label "Qwen Code 技能 Hooks 注册、恢复与信任边界" ;
+    rdfs:comment "Qwen Code 技能可在 frontmatter 声明 PreToolUse 等 Hook；Hook 在技能被调用时注册并在当前会话剩余时间有效，重复调用幂等。PreToolUse 退出码 2 或输出 hookSpecificOutput.permissionDecision=deny 可阻断工具调用。matcher 省略或为空时匹配所有工具，且 matcher 不锚定，edit 也会匹配 notebook_edit；需要精确匹配应写 ^edit$。模型经 Skill 工具加载的技能，在 --continue/--resume 且正文未变、目录仍受信任等条件下会恢复 allowedTools 与 Hooks；用户用 /<skill-name> 启动的技能作为普通 prompt，不留下工具调用记录，恢复后不会自动重新武装。禁用 Hooks 的会话（disableAllHooks、safe mode、ACP skipHooks）只保留技能正文和 allowedTools，不执行 Hook；bare mode 不发现技能。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_qwen_code_skill_hook_fail_open a :SecurityBoundary ;
+    rdfs:label "Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界" ;
+    rdfs:comment "官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_skill_generation_curator a :Capability ;
+    rdfs:label "Qwen Code /learn 技能生成与 Auto Skill 老化归档" ;
+    rdfs:comment "/learn 把 URL、本地目录、文本说明或视频提炼为项目技能，作为普通 agent 轮次运行，写入 .qwen/skills/learned-skill-<name>/SKILL.md，frontmatter 含 source: learned。视频输入支持 mp4/webm/mov/m4v，但需要 OpenAI 兼容提供方上的视频能力模型；YouTube 页面 URL 不是直接视频输入。Auto Skill 仅管理 .qwen/skills/auto-skill-* 且 frontmatter source:auto-skill 的目录；30 天无成功使用或 SKILL.md 编辑会标记 stale，90 天后完整目录移动到 .qwen/archived-skills/，不永久删除。自动维护在受信任工作区最多每 7 天一次，新技能有完整宽限期；pinned 技能排除在 stale/archive 外。/curator 可查看状态、dry-run、立即执行、pin/unpin 和 restore；应用维护、改 pin、恢复归档需要可信工作区且非 safe mode。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_agentscope_java_workspace_memory a :MemoryContext ;
+    rdfs:label "AgentScope Java Harness 工作区双层文件记忆与预算注入" ;
+    rdfs:comment "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_java_workspace_evolution a :Capability ;
+    rdfs:label "AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进" ;
+    rdfs:comment "AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -75730,3 +75785,75 @@
 
 :class:SecurityBoundary :instance_of :boundary_openai_agents_session_storage_trust ;
     :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :doc_scheduled_task_jitter_missed_fire_semantics ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:class:Capability :instance_of :mem_claude_md_filesystem_root_skip ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:class:Capability :instance_of :mem_nested_claude_md_bash_read_trigger ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:class:MemoryContext :instance_of :doc_context_compaction_plan_reload ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:class:Skill :instance_of :skill_command_file_shadows_bundled_command ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:claude_code_cli :exposes :doc_scheduled_task_jitter_missed_fire_semantics ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:claude_code_cli :exposes :mem_claude_md_filesystem_root_skip ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:claude_code_cli :exposes :mem_nested_claude_md_bash_read_trigger ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:claude_code_cli :exposes :doc_context_compaction_plan_reload ;
+    :relationNote "official documentation incremental leaf; phase30 round704" .
+
+:skill_command_file_shadows_bundled_command :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "official Agent SDK Skills and Skills pages" .
+
+:class:RepositoryArtifact :instance_of :doc_claude_code_official_documentation ;
+    :relationNote "official documentation artifact" .
+
+:class:Capability :instance_of :cap_qwen_code_skill_hook_lifecycle ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:SecurityBoundary :instance_of :boundary_qwen_code_skill_hook_fail_open ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_qwen_code_skill_generation_curator ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:MemoryContext :instance_of :memctx_agentscope_java_workspace_memory ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_agentscope_java_workspace_evolution ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_skill_hook_lifecycle ;
+    :relationNote "Qwen Code official skills documentation." .
+
+:product_qwen_code_cli :constrained_by :boundary_qwen_code_skill_hook_fail_open ;
+    :relationNote "Qwen Code skill hook execution and trust boundary." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_skill_generation_curator ;
+    :relationNote "Qwen Code /learn and Auto Skill curation." .
+
+:cap_qwen_code_skill_hook_lifecycle :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code official documentation and source repository." .
+
+:boundary_qwen_code_skill_hook_fail_open :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code official documentation and source repository." .
+
+:cap_qwen_code_skill_generation_curator :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code official documentation and source repository." .
+
+:memctx_agentscope_java_workspace_memory :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .
+
+:cap_agentscope_java_workspace_evolution :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .

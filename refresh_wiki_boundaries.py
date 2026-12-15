@@ -67,10 +67,12 @@ lines.extend([
     "| --- | --- | --- | --- |",
 ])
 def label_for(rel, side):
-    item = instances.get(rel[f"{side}_id"])
+    if rel.get(f"{side}_label"):
+        return rel[f"{side}_label"]
+    item = instances.get(rel.get(f"{side}_id"))
     if isinstance(item, dict):
         return item["label"]
-    return rel[f"{side}_label"]
+    return rel.get(f"{side}_id", "")
 
 relation_labels = {
     "instance_of": "归类为",

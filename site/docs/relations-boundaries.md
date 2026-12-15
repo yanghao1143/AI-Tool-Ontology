@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6767** 个实例、**13922** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6778** 个实例、**13946** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3205,6 +3205,12 @@
 | cap_chatgpt_plugin_packaging_and_marketplace | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | official-public-docs-derived | ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。 |
 | cap_openai_vector_retrieval_controls | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | official-public-docs-derived | Retrieval API 基于 vector stores 做语义搜索，返回分块、相似度分数、文件来源和属性。默认最多返回 10 条结果，max_num_results 最高 50；rewrite_query=true 可自动改写查询并在 search_query 返回改写结果。attribute_filter 支持 eq、ne、gt、gte、lt、lte、in、nin 以及 and/or 复合过滤。ranking_options 可选择 ranker、设置 score_threshold，并通过 hybrid_search.embedding_weight 与 text_weight 调整 RRF 语义向量和关键词权重，至少一个权重大于零。每个 vector_store.file 最多 16 个属性键、每个值最多 256 字符；批量创建最多 500 个文件。默认分块为 800 tokens、重叠 400 tokens，max_chunk_size_tokens 范围 100-4096，重叠不得超过块大小一半。删除文件后搜索结果可能在短时间内仍包含该文件，因为移除是最终一致。 |
 | cap_openai_agents_session_history_merge_limit | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | official-public-docs-derived | Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。 |
+| doc_scheduled_task_jitter_missed_fire_semantics | 会话级定时任务抖动、漏跑与恢复语义 | official-document-derived-entry | 官方定时任务文档：调度器每秒检查到期任务并以低优先级入队，任务在回合之间触发；所有时间按本地时区解释。普通周期任务最晚延迟到下一次间隔的一半且最多 30 分钟，*/5 任务不按普通延迟处理，而在上次运行后 4 分 45 秒启动；整点或半点的一次性任务最多提前 90 秒。错过的触发不补跑：若 Claude 正忙，只在空闲时触发一次；恢复会话后不重放停机期间错过的运行，下一次到期任务仍会应用抖动。后台会话中的自定节奏循环若进程未运行，下一次唤醒到期时会停止。该节点只描述会话级调度，不代表云端持久调度、GitHub Actions 或桌面定时任务。 |
+| mem_claude_md_filesystem_root_skip | CLAUDE.md 父目录遍历跳过文件系统根 | official-document-derived-entry | 官方 Memory 文档说明，Claude Code 从当前工作目录及其上级目录加载 CLAUDE.md 与 CLAUDE.local.md；若从 /app 启动，应使用 /app/CLAUDE.md，因为父目录检查会跳过文件系统根目录 /。该规则只决定指令文件发现与加载顺序，不代表根目录文件被删除、忽略权限或可通过其他路径访问。 |
+| mem_nested_claude_md_bash_read_trigger | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official-document-derived-entry | 官方 Memory 文档说明，当前工作目录下子目录中的 CLAUDE.md 不会在启动时全部加载；当 Claude 读取、写入或编辑该子目录中的另一个文件时，对应 CLAUDE.md 才加载。使用 Bash 执行 cat、head 等读取单个文件的命令也计为读取。该机制是文件访问触发的上下文注入，不是向量检索、语义召回或全仓库指令索引。 |
+| cap_qwen_code_skill_hook_lifecycle | Qwen Code 技能 Hooks 注册、恢复与信任边界 | official-public-docs-derived | Qwen Code 技能可在 frontmatter 声明 PreToolUse 等 Hook；Hook 在技能被调用时注册并在当前会话剩余时间有效，重复调用幂等。PreToolUse 退出码 2 或输出 hookSpecificOutput.permissionDecision=deny 可阻断工具调用。matcher 省略或为空时匹配所有工具，且 matcher 不锚定，edit 也会匹配 notebook_edit；需要精确匹配应写 ^edit$。模型经 Skill 工具加载的技能，在 --continue/--resume 且正文未变、目录仍受信任等条件下会恢复 allowedTools 与 Hooks；用户用 /<skill-name> 启动的技能作为普通 prompt，不留下工具调用记录，恢复后不会自动重新武装。禁用 Hooks 的会话（disableAllHooks、safe mode、ACP skipHooks）只保留技能正文和 allowedTools，不执行 Hook；bare mode 不发现技能。 |
+| cap_qwen_code_skill_generation_curator | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | official-public-docs-derived | /learn 把 URL、本地目录、文本说明或视频提炼为项目技能，作为普通 agent 轮次运行，写入 .qwen/skills/learned-skill-<name>/SKILL.md，frontmatter 含 source: learned。视频输入支持 mp4/webm/mov/m4v，但需要 OpenAI 兼容提供方上的视频能力模型；YouTube 页面 URL 不是直接视频输入。Auto Skill 仅管理 .qwen/skills/auto-skill-* 且 frontmatter source:auto-skill 的目录；30 天无成功使用或 SKILL.md 编辑会标记 stale，90 天后完整目录移动到 .qwen/archived-skills/，不永久删除。自动维护在受信任工作区最多每 7 天一次，新技能有完整宽限期；pinned 技能排除在 stale/archive 外。/curator 可查看状态、dry-run、立即执行、pin/unpin 和 restore；应用维护、改 pin、恢复归档需要可信工作区且非 safe mode。 |
+| cap_agentscope_java_workspace_evolution | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | official-public-docs-derived | AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。 |
 
 ## 安全与许可边界
 
@@ -3662,6 +3668,7 @@
 | boundary_chatgpt_improved_memory_regulated_workspace | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | official-public-docs-derived | Improved Memory 会持续更新更广泛的相关上下文摘要，与普通 Memory 和旧版 saved memories 不同。ChatGPT for Healthcare 与带 Regulated Workspace 的 ChatGPT Enterprise 默认关闭该功能；工作区所有者和管理员可向默认角色或符合条件的自定义角色开放。官方明确该功能不在 BAA 覆盖范围内，使用时不应输入 PHI。Project-only memory 把上下文引用限制在同一项目内：项目内聊天可互相引用，项目外聊天不能引用项目内对话，反之亦然；该限制不改变 BAA 指引。 |
 | boundary_chatgpt_plugin_app_authorization | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | official-public-docs-derived | 安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。 |
 | boundary_openai_agents_session_storage_trust | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | official-public-docs-derived | SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。 |
+| boundary_qwen_code_skill_hook_fail_open | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | official-public-docs-derived | 官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。 |
 
 ## 模型与托管服务
 
@@ -4088,6 +4095,7 @@
 | repo_qwen25_math_github | QwenLM/Qwen2.5-Math Official GitHub Repository | open-source-model-repository-verify-license-per-model-card | QwenLM/Qwen2.5-Math 官方 GitHub 仓库，承载数学模型系列推理代码、脚本与使用示例；仓库连接对应开放权重模型锚点，不代表百炼托管 API 服务。 |
 | repo_mcp_toolbox | googleapis/mcp-toolbox open-source MCP server for databases source repository | apache-2.0-verify-repository-license | googleapis/mcp-toolbox (formerly genai-toolbox) is the open-source MCP Toolbox for Databases repository. It provides a ready-to-use MCP server with generic database tools and a custom-tools framework for production agents covering structured queries, semantic search and NL2SQL. ADK integrates with the server over MCP rather than embedding its database drivers directly. |
 | repo_openai_sites | openai/sites 官方 ChatGPT Sites 构建与打包工具仓库 | mit-verify-repository-license | openai/sites 是 OpenAI 官方 JavaScript/TypeScript 工具仓库，为托管于 OpenAI 的 ChatGPT Sites 项目提供脚手架 CLI 与 Vite 打包插件；工作区包含 @openai/create-sites（项目创建 CLI）与 @openai/sites-vite-plugin（打包站点部署元数据与 Drizzle 迁移）。仓库许可证为 MIT；本节点仅记录源码制品，不宣称与托管站点服务条款、计费或数据边界等价。 |
+| doc_claude_code_official_documentation | Claude Code 官方公开文档站 | official-document-derived-entry | Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。 |
 
 ## Channel
 
@@ -5327,6 +5335,8 @@
 | memctx_openai_sandbox_memory | OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries） | official-public-docs-derived | Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。 |
 | memctx_chatgpt_dot_memory_isolation | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | official-public-docs-derived | ChatGPT 的 dot 拥有独立记忆；关闭 ChatGPT Memory 后，dot 不再接收来自 ChatGPT 聊天和文件的新记忆，但仍可记住用户与 dot 直接对话中的细节。在 ChatGPT Work 和 Codex cloud 中，dot 只能引用它为用户发起的聊天。该边界区分 ChatGPT 个人记忆与 dot 自身记忆，不能把 dot 的记忆建模成 ChatGPT 全量历史检索。 |
 | memctx_chatgpt_locked_chat_memory_scope | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | official-public-docs-derived | Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。 |
+| doc_context_compaction_plan_reload | 压缩后计划模式中的 Plan 文件从磁盘重载 | official-document-derived-entry | 官方 Context Window 文档的压缩保留表说明，Claude 在计划模式中写出的计划会在压缩后从磁盘重新加载。该保留项与项目根 CLAUDE.md、自动记忆、技能描述、规则和文件读取等机制分开；它不表示完整对话历史、工具结果、权限状态或所有会话状态都被原样恢复。 |
+| memctx_agentscope_java_workspace_memory | AgentScope Java Harness 工作区双层文件记忆与预算注入 | official-public-docs-derived | AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 |
 
 ## Skill
 
@@ -5487,6 +5497,7 @@
 | skill_cloud_cowork_account_enablement_and_repo_commit | Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | official-public-docs-derived | Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature. |
 | skill_removal_distribution_lifecycle | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | official-public-docs-derived | Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory. |
 | skill_chatgpt_skills | ChatGPT Skills（可复用、可分享的工作流技能） | official-public-docs-derived | ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。 |
+| skill_command_file_shadows_bundled_command | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official-public-documentation-entry | Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。 |
 
 ## Surface
 
@@ -6350,7 +6361,7 @@
 | 远端会话图片发送缩放副本与上传超时修复 | 暴露能力 | Read 文件读取工具 |  |
 | SDK follow-up message priority field controls when a message pushed during a response shares that response | 集成 | TypeScript streaming input queue: pushMessage() adds messages, closeInput() closes the chat, userMessages() reads the queue as an SDKUserMessage generator |  |
 | 运行会话工具集查看方式：对话摘要与 /mcp 精确名称 | 集成 | SendFeedback 反馈草稿工具 |  |
-| StopFailure 停止失败事件 | 集成 | Hooks 生命周期钩子 |  |
+| capability-derived | 集成 | Hooks 生命周期钩子 |  |
 | fallbackModel 有序回退模型链 | 集成 | 模型回退提示与自动压缩报错标注 1M→200K 窗口收缩 |  |
 | system/init reports model, tools, MCP servers and loaded plugins; install or hook events may precede it | 暴露能力 | Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership |  |
 | 快速连续按键（type-ahead、键重复、ssh/tmux 突发）不再基于过期状态处理 | 集成 | Skill / Plugin 检索与执行 |  |
@@ -6398,7 +6409,7 @@
 | verify project or user skill runs right before commit except docs-only and tests-only commits | 集成 | 可复用技能工作流 |  |
 | 插件文件夹被其他插件共用或安装记录不可读时卸载保留数据并说明 | 集成 | 插件安装作用域：用户 / 项目 / 本地 |  |
 | /desktop 终端会话移交桌面应用 | 集成 | 桌面应用 |  |
-| TeammateIdle 队友空闲事件 | 委派 | 子代理编排 |  |
+| capability-derived | 委派 | 子代理编排 |  |
 | 定时任务四类落点选择（云端/桌面/CI/会话内 loop） | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks |  |
 | SDK 内置工具能力 | 集成 | Agent SDK overview: product comparison surface and SDK capability inventory |  |
 | 检查点：回合进行中输入的消息没有独立检查点 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 |  |
@@ -6470,7 +6481,7 @@
 | /config 选项落盘位置分流（用户设置 / 项目本地 / 全局状态文件） | 集成 | ~/.claude.json 全局自持状态文件 |  |
 | 技能 frontmatter: argument-hint 自动补全提示 | 集成 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 |  |
 | 2.1.332 Ctrl+C exit: stopped background agent with an unread subagent report | 受边界约束 | Hook unbounded output freeze and runaway memory fix |  |
-| PreCompact 压缩前事件 | 集成 | 上下文压缩 Compact |  |
+| capability-derived | 集成 | 上下文压缩 Compact |  |
 | Auto Memory 主题文件 | 经由协议连通 | Auto Memory 自动记忆 |  |
 | 内存占用临界警告与安全重启提示 | 集成 | 子代理编排 |  |
 | verbose 完整工具输出键 | 集成 | 会话记录与上下文衔接 |  |
@@ -6820,7 +6831,7 @@
 | Screen reader mode source precedence: flag, env, user setting（模式来源优先级与启动确认行） | 集成 | 环境变量与设置键配对覆盖 |  |
 | apiKeyHelper runs a shell command to produce rotating model-request credentials | 依赖 | allowedProviders 托管设置：限定可用 API 提供商 |  |
 | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | 集成 | WorktreeRemove 工作树移除事件 |  |
-| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | SubagentStop 子代理停止事件 |  |
+| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived |  |
 | ExitWorktree 退出 Worktree 工具 | 集成 | 计划模式与 Worktree 工具 |  |
 | Plan 计划研究子代理 | 委派 | 子代理编排 |  |
 | 文件编辑工具 Edit / Write / NotebookEdit | 受边界约束 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard |  |
@@ -7030,7 +7041,7 @@
 | BASHPID 算术赋值 Bash 权限静默放行修复 | 受边界约束 | Bash Shell 命令执行工具 |  |
 | Bedrock Mantle sonnet alias resolves to Sonnet 5, not Haiku 4.5; account without Sonnet 5 gets an explicit enablement error | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） |  |
 | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause | 集成 | 上下文压缩使缓存失效（Compacting the conversation） |  |
-| Notification 通知事件 | 集成 | PushNotification 桌面/手机推送通知工具 |  |
+| capability-derived | 集成 | PushNotification 桌面/手机推送通知工具 |  |
 | RemoteTrigger 云端定时任务工具 | 集成 | RemoteTrigger 云端定时任务工具 |  |
 | PreSkillShellCommand | 集成 | 可复用技能工作流 |  |
 | self-hosted-runner --remove-session-state 会话目录清理 | 集成 | Transcript 存储位置与保留配置 |  |
@@ -7261,7 +7272,7 @@
 | 云端会话项目线程设置应用边界 | 集成 | Agent team workflow: parallel domain code review（安全/性能/测试覆盖并行评审） |  |
 | Agent mailbox delivery success boundary（write-to-recipient mailbox succeeds） | 受边界约束 | Agent mailbox 消息邮箱（JSON 收件箱文件） |  |
 | 插件打包单元 | 捆绑 | 可复用技能工作流 |  |
-| Agent-view Notification hook: agent_needs_input and agent_completed background-session types | 集成 | Notification 通知事件 |  |
+| Agent-view Notification hook: agent_needs_input and agent_completed background-session types | 集成 | capability-derived |  |
 | UltraReview background running review tracked by /tasks | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | Remote session images over 8,000 pixels on a side sent as scaled-down copy | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes |  |
 | Artifact 制品发布工具 | 暴露能力 | Artifact 页面把设计计划写入页面并复用已有命名作为标题 |  |
@@ -7441,7 +7452,7 @@
 | Fixed Read, @-mentions and compaction hanging on a named pipe that nothing writes to, such as a .env mounted by a locked secrets manager; the read now fails after 20 seconds | 集成 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
 | OpenTelemetry `assistant_response` 事件：SendUserMessage / Cowork 消息工具文本 | 集成 | claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it |  |
 | 规则目录跨项目符号链接共享 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
-| PostCompact 压缩后事件 | 集成 | 上下文压缩 Compact |  |
+| capability-derived | 集成 | 上下文压缩 Compact |  |
 | appendPlugins orders managed-plugin mods after every user-installed mod | 集成 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans |  |
 | Fixed claude auth login reporting Login successful. when a claude.ai login could not be saved: it now exits 1 and says what to check, such as a leftover lock file or a full disk | 集成 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
 | 空输出或无 traceback 错误输出 Notebook 读取修复 | 集成 | NotebookEdit Jupyter 单元格编辑工具 |  |
@@ -7485,7 +7496,7 @@
 | MCP configuration warning: missing referenced environment variable | 集成 | 项目 MCP Server 审批与工作区信任边界 |  |
 | --input-format | 暴露能力 | Claude Code CLI |  |
 | 项目云线程不应用仓库 settings.json 的权限规则、Hook 与 env | 受边界约束 | 云会话设置可达范围 |  |
-| ConfigChange 配置变更事件 | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） |  |
+| capability-derived | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） |  |
 | 插件上下文占用与用量计费 | 集成 | 会话记录与上下文衔接 |  |
 | Bedrock, Agent Platform, or Foundry use still requires a Claude organization on an eligible plan | 受边界约束 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） |  |
 | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 集成 | SessionEnd 会话结束事件 |  |
@@ -7533,7 +7544,7 @@
 | Claude Agent SDK (Python wrapper) | 暴露能力 | SandboxSettings: programmatic command sandbox behavior configuration |  |
 | `plugin restore-set-aside <plugin>@<marketplace>` (v2.1.321+): restore or discard options/secrets set aside when an org replaced a same-name marketplace; requires full qualified ID | 依赖 | 插件市场 marketplace.json 目录仓库 |  |
 | Shared session visibility and repository access differ by Team/Enterprise versus Max/Ultra/Pro plan | 受边界约束 | Shared session recipients see messages, tool results, credentials, repository, connector and web content; view is not realtime |  |
-| TaskCreated 任务创建事件 | 集成 | Task 任务清单工具组 |  |
+| capability-derived | 集成 | Task 任务清单工具组 |  |
 | Mod Box spacing props and step names measured in terminal cells | 集成 | Mod UI elements: Text, Markdown, Link, Code, Box and input controls arranged in panes |  |
 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 | 受边界约束 | 网络与外部服务边界 |  |
 | Analytics API 插件安装与调用端点 GET /v1/organizations/analytics/plugins，请求需 read:analytics 范围 | 集成 | claude_code.hook_plugin_metrics: official-marketplace plugin hook per-invocation metrics; third-party and user-configured hooks do not emit it |  |
@@ -7751,7 +7762,7 @@
 | PostToolUseFailure 后批量并行工具回调事件 | 集成 | Skills、Hooks、Memory 与插件 |  |
 | 堆叠权限请求的 “2 of 5” 数量提示 | 受边界约束 | 权限与沙箱边界 |  |
 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | 依赖 | Linux Cowork requires hardware virtualization, QEMU/UEFI packages and access to /dev/kvm |  |
-| Notification 事件 matcher 通知类型枚举 | 集成 | Notification 通知事件 |  |
+| Notification 事件 matcher 通知类型枚举 | 集成 | capability-derived |  |
 | LSP tool activation: language-server code intelligence; inactive until a code-intelligence plugin and inactive in cloud sessions | 集成 | LSP 语言服务器工具 |  |
 | `OTEL_LOG_TOOL_DETAILS=1`: tool arguments, actor names and classifier-category telemetry gate | 受边界约束 | Agent SDK OpenTelemetry trace linking, end-user attribution and sensitive-data export control |  |
 | 会话命名方式与按名称恢复 | 集成 | 会话选择器 Session Picker |  |
@@ -7935,7 +7946,7 @@
 | 子代理独立 Auto Memory 目录 | 委派 | 子代理编排 |  |
 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | 受边界约束 | Deny 权限规则（阻止调用） |  |
 | SDK 会话持久与恢复能力 | 集成 | SDKUserMessage: TypeScript async-generator message object passed to query() |  |
-| TaskCompleted 任务完成事件 | 集成 | Task 任务清单工具组 |  |
+| capability-derived | 集成 | Task 任务清单工具组 |  |
 | 设置 Schema 只按实际使用的设置文件按需构建部分结构，降低启动时间与内存 | 集成 | 项目本地设置 .claude/settings.local.json |  |
 | Skill tool Unknown-skill error names the plugin skill's full name when a bare name matches exactly one plugin skill | 暴露能力 | Skill / Plugin 检索与执行 |  |
 | 自托管会话首轮等待 MCP Server 就绪配置 | 集成 | 云会话首轮不等待 alwaysLoad:false 的 stdio MCP Server |  |
@@ -8120,7 +8131,7 @@
 | `allowManagedModsOnly` guard option: refuse users' own Mods; only organization Mods and built-in Mods run their hooks | 依赖 | Mod plugin.register event: intervene before another mod's hooks module loads |  |
 | Plan mode on desktop Code tab and VS Code asks for approval instead of refusing when no auto-mode safety check can judge a command | 集成 | 工作流：编辑前计划评审 |  |
 | 无 HOME 环境变量启动时，AWS credential_process 辅助与 Google | 集成 | claude auth login 登录命令（--email/--sso/--console） |  |
-| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | SubagentStop 子代理停止事件 |  |
+| SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入 | 集成 | capability-derived |  |
 | Plugin workflow namespaced command: `<plugin-name>:<workflow-name>` | 捆绑 | 经插件分发工作流（Distribute a workflow in a plugin） |  |
 | Managed Agents 托管代理 | 受边界约束 | 权限与沙箱边界 |  |
 | plugin validate 同目录市场清单导致插件被跳过与误报修复 | 集成 | 插件清单 .claude-plugin/plugin.json |  |
@@ -8211,7 +8222,7 @@
 | 已恢复子代理/队友不再重复渲染 MCP 工具定义以保护提示缓存 | 集成 | 子代理编排 |  |
 | MCP server added from a remote URL endpoint | 集成 | claude mcp add / add-json 配置命令 |  |
 | `/subtask <task>` spawns a forked subagent inheriting the full conversation | 依赖 | Agent SDK subagents: AgentDefinition, filesystem definitions, invocation, inheritance, restrictions and resume |  |
-| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | ConfigChange 配置变更事件 |  |
+| 设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次 | 集成 | capability-derived |  |
 | Interface gallery for Mods: element sample code and terminal screenshots; /gallery pane sample mod scaffold | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render |  |
 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | 依赖 | Claude Platform on AWS / Amazon Bedrock: AWS-native deployment with AWS credentials, Cost Explorer and IAM/CloudTrail controls |  |
 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 集成 | fallbackModel 有序回退模型链 |  |
@@ -8238,7 +8249,7 @@
 | --no-session-persistence 关闭会话落盘 | 集成 | Transcript 存储位置与保留配置 |  |
 | 插件捆绑 MCP 的工具名与作用域命名规则 | 集成 | 插件打包单元 |  |
 | 压缩重启后云会话 Artifact 更新接受修复 | 集成 | 上下文压缩 Compact |  |
-| SubagentStart 子代理启动事件 | 委派 | 子代理编排 |  |
+| capability-derived | 委派 | 子代理编排 |  |
 | 会话结束时仍在启动的 stdio MCP 服务器不再残留运行 | 经由协议连通 | MCP stdio 本地进程传输 |  |
 | enableArtifact / disableArtifact Artifact 工具开关例外键 | 集成 | Artifact 制品发布工具 |  |
 | DashScope Python SDK (`dashscope`) | 经由协议连通 | Qwen Model Service on DashScope / Model Studio |  |
@@ -8497,7 +8508,7 @@
 | MCP server skills shown as `server:skill` in the `/` menu (beta) | 集成 | Skill / Plugin 检索与执行 |  |
 | Agent 无法产出符合 schema 的有效 JSON 时进入重试；超过重试上限后返回结构化输出错误 | 集成 | Structured output JSON Schema, Zod and Pydantic schema boundary |  |
 | Bash/PowerShell 输出流式落盘与读回限额 | 集成 | Bash Shell 命令执行工具 |  |
-| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | SubagentStart 子代理启动事件 |  |
+| 项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器 | 集成 | capability-derived |  |
 | feedbackSurveyRate controls session quality survey appearance probability | 集成 | SendFeedback 反馈草稿工具 |  |
 | Mod engine.create event: Mods API construction hook that can add a namespace | 集成 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements |  |
 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | 暴露能力 | Mods API: call model, background work, cross-session messages, file/process/network reach |  |
@@ -9114,7 +9125,7 @@
 | Agent SDK multi-agent container: separate per-agent working directory and isolated settings loading | 集成 | SessionStore external transcript adapter interface |  |
 | Agent view 行摘要（Row summaries） | 集成 | Monitor 后台监控工具 |  |
 | Plugin publish distribution: marketplace listing, folder/zip share and per-marketplace auto-update | 集成 | 插件市场 marketplace.json 目录仓库 |  |
-| 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | SubagentStop 子代理停止事件 |  |
+| 内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效 | 集成 | capability-derived |  |
 | Background Bash memory-pressure reap: critical pressure stops idle sessions at least 30 minutes idle with no running turn or subagent; CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1 disables it | 集成 | 会话恢复 Resume/Continue |  |
 | Mods API method event: namespace.method hook such as fs.read, model.complete, ui.open | 集成 | Mod reference: files, hook function, events, Mods API methods, render sites and UI elements |  |
 | Google Agent Development Kit (ADK) | 依赖 | Google Gemini Model Service | ADK 代理可配置 Gemini 模型；框架本身模型无关。 |
@@ -9126,7 +9137,7 @@
 | End-of-turn security review sends working-tree diff to separate background model reviewer | 依赖 | Security guidance plugin reviews Claude's work at file-edit, end-of-turn, and commit/push points |  |
 | Qwen Chat Web App (chat.qwen.ai) | 集成 | Qwen Model Service on DashScope / Model Studio |  |
 | GHES GitHub App permissions and webhook events cover cloud sessions, Code Review, Claude Security and marketplaces; manifest fixed at app creation | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported |  |
-| Stop 停止事件 | 集成 | Hooks 生命周期钩子 |  |
+| capability-derived | 集成 | Hooks 生命周期钩子 |  |
 | Bash 权限规则环境变量前缀与自动沙箱匹配修复 | 受边界约束 | 权限与沙箱边界 |  |
 | sandbox.allowUnsandboxedCommands 沙箱外重试开关 | 受边界约束 | Sandbox filesystem isolation: write/read paths and per-user temp directory |  |
 | MCP SDK 代际与协议协商变量 MCP_SDK_GENERATION / MCP_PROTOCOL_NEGOTIATION | 经由协议连通 | Model Context Protocol (MCP) |  |
@@ -9190,7 +9201,7 @@
 | default 手动权限模式（Manual 别名） | 集成 | Permission mode startup selection order: CLI flag, settings defaultMode, built-in default |  |
 | 恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃 | 集成 | 恢复状态还原：历史/中断工具/模型/后台任务 |  |
 | Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | Cloud web sessions: independent parallel sessions/branches, fresh clone per session for local-absent repos, suitable for well-defined low-steering tasks |  |
-| preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection | 集成 | Notification 通知事件 |  |
+| preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection | 集成 | capability-derived |  |
 | 内存临界占用告警与安全释放步骤 | 集成 | 子代理独立 Auto Memory 目录 |  |
 | Agent Teams 实验开关 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS | 集成 | Team lead 团队主会话（协调者） |  |
 | 短代码块未闭合 script 标签与深层 ${} 替换终端冻结修复 | 暴露能力 | Terminal CLI 终端命令行形态 |  |
@@ -9207,7 +9218,7 @@
 | 被标记消息处于不同模型时的页脚模型提示 | 受边界约束 | 检查点回溯 Checkpointing |  |
 | Common workflow: resume previous conversations prompt recipe | 集成 | 会话恢复 Resume/Continue |  |
 | Mod render site BesidePromptList and UnderlayList: ordering of BesidePrompt cells and Underlay layers; plugins prop | 集成 | Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render |  |
-| Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | ConfigChange 配置变更事件 |  |
+| Setup 生命周期事件与 init/maintenance 启动标志匹配 | 集成 | capability-derived |  |
 | 发送即时消息把技能自身 Shell 命令转入后台，而不是结束命令 | 集成 | 可复用技能工作流 |  |
 | Anthropic | 提供 | Claude Code CLI | Anthropic 提供 Claude Code CLI 编程代理形态。 |
 | Artifact republished to the same URL; another session needs URL or /artifacts attachment | 集成 | Artifact published as a private interactive web page rather than terminal text |  |
@@ -9314,7 +9325,7 @@
 | TypeScript SDK SDKControlReadFileResponse: control-channel file read result | 受边界约束 | Agent SDK permissions: evaluation flow, allow/deny rules and permission-mode boundary |  |
 | `.claude/approvals.yml` 审批策略文件 | 集成 | Approvals earlier approvals after a new push: unchanged text can count; changed text normally stops unless reuse keeps seats/classifiers |  |
 | Cloud session: session kept running on cloud infrastructure after the laptop closes | 集成 | /web-setup sends the local gh CLI token to the Claude account for cloud GitHub access |  |
-| Stop 停止事件 | 暴露能力 | CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap |  |
+| capability-derived | 暴露能力 | CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap |  |
 | 会话部分内容未保存与 /compact 恢复提示 | 集成 | 上下文压缩 Compact |  |
 | Platforms and integrations: CLI, Desktop, VS Code, JetBrains, Web, Mobile and integration surface comparison page | 集成 | Claude Code IDE / Desktop / Web Surfaces |  |
 | Agent SDK hosting auth and secrets: API key in subprocess env, gateway authenticates inbound requests; outbound tool credentials are injected by proxy | 受边界约束 | Claude Agent SDK (TypeScript) |  |
@@ -9520,7 +9531,7 @@
 | SessionStore.load required method: read transcript entries back for resume | 集成 | SessionStore external transcript adapter interface |  |
 | paths frontmatter 路径作用域规则 | 受边界约束 | CLAUDE.md / AGENTS.md 项目指令记忆 |  |
 | viewMode 会话视图模式键 | 集成 | verbose 完整工具输出键 |  |
-| SubagentStop 子代理停止事件 | 委派 | 子代理编排 |  |
+| capability-derived | 委派 | 子代理编排 |  |
 | MCP OAuth 本地回调端口绑定失败处理 | 经由协议连通 | Model Context Protocol (MCP) |  |
 | PostToolUseFailure 工具失败事件 | 集成 | Skills、Hooks、Memory 与插件 |  |
 | Self-hosted runner OAuth token prefix also accepts `oat02-` alongside `oat01-`; proxy rules and scrubbers must match both | 集成 | Self-hosted runner setup terminal environment key hidden paste input |  |
@@ -9992,7 +10003,7 @@
 | 内置捆绑工作流（Bundled workflows） | 集成 | Workflow 动态工作流工具 |  |
 | policyHelper: startup executable derives managed session policy | 受边界约束 | Managed settings non-editable deployment source boundary |  |
 | Fixed a session failing when the cloud refused its default model and an availableModels list that isn’t enforced named neither it nor an older model of that family | 集成 | 未配置权限模式时终端/VS Code 默认进入 auto mode |  |
-| SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | 集成 | SubagentStop 子代理停止事件 |  |
+| SubagentStop 输入字段（agent_id/agent_type/transcript/last message） | 集成 | capability-derived |  |
 | Flagged message on a different model keeps footer until `/model` selection | 集成 | 模型切换状态页脚提示 |  |
 | SDK 会话持久与恢复能力 | 集成 | Streaming input keeps an Agent SDK session open for multiple follow-up messages |  |
 | CLI plugin hint: claude-code-hint tag on stderr gates official-marketplace install prompt | 集成 | 插件市场 marketplace.json 目录仓库 |  |
@@ -10704,7 +10715,7 @@
 | Qwen3 Open-Weight Model Series | 暴露能力 | Qwen3 Hybrid Thinking Mode (thinking / non-thinking in one model) | Qwen3 open-weight family exposes the documented hybrid thinking capability |
 | Qwen-Audio Speech Model Family (ASR / TTS / Realtime Speech-to-Speech) | 暴露接入面 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | Qwen-Audio speech family exposes the Realtime WebSocket API surface |
 | Qwen-Audio Realtime WebSocket API (DashScope / Model Studio) | 集成 | DashScope Node.js SDK (dashscope-sdk-nodejs, Realtime / TTS) | Realtime Node.js SDK drives the Qwen-Audio Realtime WebSocket session and events |
-| asyncRewake hook with missing script reported once instead of repeated wake notifications | 集成 | Stop 停止事件 | changelog hook event |
+| asyncRewake hook with missing script reported once instead of repeated wake notifications | 集成 | capability-derived | changelog hook event |
 | Tool heartbeats reach SDK hosts while the model response stream stalls with no incoming data | 集成 | SubagentHandback 子代理结果回交工具 | changelog tool/SDK |
 | Bedrock Guardrails block arriving mid-response no longer ends the turn with an API error when the reply began with thinking | 受边界约束 | Claude Model / Managed Model Channel | changelog provider boundary |
 | Dangerous rm keeps its always-ask safeguard when the command also redirects output to a ~ or wildcard path | 受边界约束 | Bash Shell 命令执行工具 | changelog permission boundary |
@@ -10724,7 +10735,7 @@
 | /feedback and /bug prefilled GitHub issue excludes recent error messages; the confirmation screen lists them as part of the report | 集成 | SendFeedback 反馈草稿工具 | changelog feedback tool |
 | A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction | 受边界约束 | MEMORY.md 记忆索引文件 | changelog memory boundary |
 | Saved scheduled tasks no longer run in the wrong session after scheduled_tasks.json is copied into another folder such as a new worktree | 集成 | 定时任务文案由 routine / cloud schedule 更名为 cloud scheduled task；/routines 仍可用 | changelog schedule session binding |
-| mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout | 集成 | Stop 停止事件 | changelog hook/MCP ordering |
+| mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout | 集成 | capability-derived | changelog hook/MCP ordering |
 | Conversations no longer fail every turn with a role 'system' must precede an 'assistant' message API error | 受边界约束 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog session message order |
 | /status shows the apiKeyHelper failure that its own error banner told you to check | 集成 | Claude Model / Managed Model Channel | changelog status display |
 | allowManagedMcpServersOnly, deniedMcpServers and disableClaudeAiConnectors set via MDM or managed-settings.json are no longer ignored when server-managed settings are also present | 受边界约束 | Model Context Protocol (MCP) | changelog managed MCP boundary |
@@ -11001,18 +11012,18 @@
 | class:Session | 归类为 | 脚本结构化会话接口（JSON / transcript 路径 / 事件流） |  |
 | class:MemoryFile | 归类为 | Transcript 存储位置与保留配置 |  |
 | class:HookEvent | 归类为 | SessionEnd 会话结束事件 |  |
-| class:HookEvent | 归类为 | Stop 停止事件 |  |
-| class:HookEvent | 归类为 | StopFailure 停止失败事件 |  |
-| class:HookEvent | 归类为 | Notification 通知事件 |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
 | class:HookEvent | 归类为 | MessageDisplay 消息展示事件 |  |
-| class:HookEvent | 归类为 | SubagentStart 子代理启动事件 |  |
-| class:HookEvent | 归类为 | SubagentStop 子代理停止事件 |  |
-| class:HookEvent | 归类为 | PreCompact 压缩前事件 |  |
-| class:HookEvent | 归类为 | PostCompact 压缩后事件 |  |
-| class:HookEvent | 归类为 | ConfigChange 配置变更事件 |  |
-| class:HookEvent | 归类为 | TeammateIdle 队友空闲事件 |  |
-| class:HookEvent | 归类为 | TaskCreated 任务创建事件 |  |
-| class:HookEvent | 归类为 | TaskCompleted 任务完成事件 |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
+| class:HookEvent | 归类为 | capability-derived |  |
 | class:HookEvent | 归类为 | PreModelSwitch 模型切换前事件 |  |
 | class:HookEvent | 归类为 | PostModelSwitch 模型切换后事件 |  |
 | class:HookEvent | 归类为 | InstructionsLoaded 指令文件加载事件 |  |
@@ -15330,7 +15341,7 @@
 | Code Mode 命令进行中按 Esc 的未回复消息开启新回合 | 集成 | 上下文压缩 Compact | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | Code Mode 慢命令转后台且脚本空输出时通知 Claude | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | Code Mode 不再等待已停止命令数分钟 | 集成 | Task 任务清单工具组 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
-| Mod turn.step 钩子等待中被中断显示为 Interrupted 而非 user-cancel 错误 | 集成 | StopFailure 停止失败事件 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
+| Mod turn.step 钩子等待中被中断显示为 Interrupted 而非 user-cancel 错误 | 集成 | capability-derived | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | 另一会话保存 ~/.claude.json 期间不再误报配置损坏 | 集成 | 会话恢复 Resume/Continue | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | 允许/拦截域名列表为空或重复时 Web 搜索不再报 API 错误 | 集成 | WebFetch 网页内容抓取工具 | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
 | 插件缓存 temp_* 文件夹复制失败时不再堆积 | 集成 | /mcp panel per-project disable toggle: configuration retained, server listed marked disabled | 官方 changelog 2.1.332 条目；挂载到既有分组锚点 |
@@ -15745,12 +15756,12 @@
 | Computer-use workflow: validate a native build | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
 | Computer-use workflow: reproduce a layout bug | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
 | Computer-use workflow: test a simulator flow | 集成 | When computer use applies：computer-use 适用场景范围 | official-doc |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model picker row display name |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | Claude Model / Managed Model Channel | pinned tier model picker row display name |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model picker row display description |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | Claude Model / Managed Model Channel | pinned tier model picker row display description |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | modelPicker 模型选择器列表与替换标志 | pinned tier model supported capabilities list |
-| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | Claude Model / Managed Model Channel | pinned tier model supported capabilities list |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | set_model_picker | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称 | 集成 | model_service_claude | pinned tier model picker row display name |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | set_model_picker | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述 | 集成 | model_service_claude | pinned tier model picker row display description |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | set_model_picker | pinned tier model supported capabilities list |
+| ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单 | 集成 | model_service_claude | pinned tier model supported capabilities list |
 | class:Surface | 归类为 | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window |  |
 | VS Code extension handler vscode://anthropic.claude-code/open opens an editor tab, not a terminal window | 集成 | claude-cli://open deep link parameters: q prompt, cwd path, repo slug; prompt is inert until Enter | official-public-docs |
 | class:SecurityBoundary | 归类为 | Provider-default telemetry matrix: metrics, error reports and /feedback on for Claude API; off for Vertex/Bedrock/Foundry/AWS; surveys and WebFetch preflight run on every provider |  |
@@ -15763,17 +15774,17 @@
 | Projects coordinate ongoing work: one thread per bug report/task, shared standing instructions, overview pane of finished/PR/waiting threads | 集成 | Project usage-limit auto-continue: thread or conversation resumes on quota reset by default; the project-wide General setting can disable it | official-public-docs |
 | Project model and context management: model choice delegated with context budget handling | 集成 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | official-public-docs |
 | Projects coordinator model: model for the project conversation, separate from per-thread model and effort settings | 依赖 | Claude Model / Managed Model Channel | official-public-docs |
-| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | plugin runs external claude CLI; no bundled copy |
-| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | Claude Code CLI | plugin runs external claude CLI; no bundled copy |
-| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | builtin ide MCP server transport, ephemeral port, lock-file token |
-| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | builtin ide MCP server transport, ephemeral port, lock-file token |
-| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
-| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断 | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
-| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | bind interface loopback vs all-interfaces; cleartext LAN caveat |
-| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 受边界约束 | 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | bind interface loopback vs all-interfaces; cleartext LAN caveat |
-| JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | remote dev plugin installed on remote host, not local client |
-| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 受边界约束 | acceptEdits 自动接受编辑模式 | acceptEdits config-file auto-execution risk; prefer Manual mode |
-| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 集成 | JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等） | acceptEdits config-file auto-execution risk; prefer Manual mode |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | surface_jetbrains_plugin | plugin runs external claude CLI; no bundled copy |
+| JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置 | 集成 | claude_code_cli | plugin runs external claude CLI; no bundled copy |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | surface_jetbrains_plugin | builtin ide MCP server transport, ephemeral port, lock-file token |
+| 内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权 | 集成 | doc_jetbrains_ide_mcp_visible_tool_rpc_filter | builtin ide MCP server transport, ephemeral port, lock-file token |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | surface_jetbrains_plugin | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤 | 集成 | doc_jetbrains_diagnostic_sharing_get_diagnostics | only getDiagnostics visible; internal RPC filtered; no code-exec tool |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 集成 | surface_jetbrains_plugin | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网 | 受边界约束 | doc_jetbrains_ide_mcp_server_transport_auth | bind interface loopback vs all-interfaces; cleartext LAN caveat |
+| JetBrains Remote Development：插件须安装在远程主机而非本地客户端 | 集成 | surface_jetbrains_plugin | remote dev plugin installed on remote host, not local client |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 受边界约束 | perm_accept_edits | acceptEdits config-file auto-execution risk; prefer Manual mode |
+| acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界 | 集成 | surface_jetbrains_plugin | acceptEdits config-file auto-execution risk; prefer Manual mode |
 | Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app |
 | Desktop Linux beta 支持范围：Debian 系 Ubuntu 22.04+/Debian 12+，x86_64 或 arm64；非 Debian 发行版改用 CLI | 受边界约束 | 桌面应用 | supported distro/arch eligibility; non-Debian falls back to CLI; WSL2 uses Windows app |
 | Linux 桌面应用 apt 仓库安装、更新与卸载生命周期；应用在 Linux 上不自更新，更新走系统包管理 | 集成 | Claude Desktop 平台安装包：macOS / Windows / Linux beta | apt repo + keyring, package claude-desktop, system-managed updates, uninstall cleanup, offline deb flag |
@@ -15836,10 +15847,10 @@
 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | official docs: GHES marketplace boundary anchored to GHES feature support matrix |
 | GHES 托管插件市场凭据按接入面分流（CLI/本机 git 凭据、组织 GitHub App、用户个人连接、云沙箱不可靠） | 集成 | Plugin marketplace sources: GitHub repo, Git host URL, hosted marketplace.json or shared directory | official docs: marketplace host source classification alongside GHES credential boundary |
 | 设置优先级合并规则：单值键取最高层级取值，列表键跨文件合并（如 permissions.allow） | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | official docs: precedence merge rules anchored to settings precedence grouping |
-| Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 组织托管策略约束 Code Mode 可用范围 |
-| Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 子代理 Code Mode 能力配合关系 |
-| Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式 | 集成 | REPL JavaScript 执行工具 | REPL 工具是子代理进入 Code Mode 的必需组件 |
-| 子代理与后台会话 worktree 周期性清扫清理规则 | 集成 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组 |
+| perm_code_mode_managed_org_disable | 受边界约束 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 组织托管策略约束 Code Mode 可用范围 |
+| doc_code_mode_subagent_repl_tool_requirement | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 子代理 Code Mode 能力配合关系 |
+| doc_code_mode_subagent_repl_tool_requirement | 集成 | REPL JavaScript 执行工具 | REPL 工具是子代理进入 Code Mode 的必需组件 |
+| doc_worktree_subagent_background_cleanup_sweep | 集成 | Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout | 隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组 |
 | class:Session | 归类为 | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 |  |
 | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 desktop-scheduled-tasks 文档挂载到既有桌面定时任务锚点 |
 | class:PermissionBoundary | 归类为 | 桌面定时任务独立权限模式与会话允许规则边界 |  |
@@ -15864,9 +15875,9 @@
 | Google Agent Development Kit (ADK) | 暴露能力 | ADK Multi-Agent 层级组合与委派 | ADK 框架暴露多代理层级组合能力。 |
 | class:Tool | 归类为 | ADK 预置 Search 与 Code Exec 工具 |  |
 | ADK 预置 Search 与 Code Exec 工具 | 集成 | Google Agent Development Kit (ADK) |  |
-| class:Capability | 归类为 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE |  |
-| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE | ADK 框架暴露部署目标能力。 |
-| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| class:Capability | 归类为 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | ADK 框架暴露部署目标能力。 |
+| ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
 | class:Tool | 归类为 | Gemini Computer Use 浏览器/移动/桌面控制工具 |  |
 | Gemini Interactions API | 暴露能力 | Gemini Computer Use 浏览器/移动/桌面控制工具 | Interactions API 暴露 Computer Use 内置工具。 |
 | class:PermissionBoundary | 归类为 | Shared session link: stop-opening causes and unrecoverable revocation cases |  |
@@ -16036,9 +16047,9 @@
 | Claude Code CLI | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (Python wrapper) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
 | Claude Agent SDK (TypeScript) | 受边界约束 | Acceptable use（Anthropic Usage Policy）使用政策边界 | Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage. |
-| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | 校验命令作为插件离线审计宿主表面 |
-| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 依赖 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 审计检查插件 hooks 模块；不推断其内部实现 |
-| `claude plugin validate` 2.1.323：TypeScript hooks 模块类型检查与 engine.create `$` 名词审计 | 集成 | Mod engine.create event: Mods API construction hook that can add a namespace | 校验输出纳入该 hook 添加、扣留或替换的 `$` 名词 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | `claude plugin validate <dir>`: offline audit of a Mod's hooks: and calls: lines; default matcher key `plugin` | 校验命令作为插件离线审计宿主表面 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 依赖 | Mod：插件钩子模块（JS 函数，可绘制面板并新增命令） | 审计检查插件 hooks 模块；不推断其内部实现 |
+| feat_plugin_validate_ts_hook_check_and_engine_create_nouns | 集成 | Mod engine.create event: Mods API construction hook that can add a namespace | 校验输出纳入该 hook 添加、扣留或替换的 `$` 名词 |
 | class:RepositoryArtifact | 归类为 | ADK Kotlin source repository | TBox class membership; official public ADK documentation. |
 | class:Tool | 归类为 | ADK custom function tool | TBox class membership; official public ADK documentation. |
 | class:MemoryContext | 归类为 | ADK MemoryService long-term knowledge context | TBox class membership; official public ADK documentation. |
@@ -16153,9 +16164,9 @@
 | class:IntegrationArtifact | 归类为 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official TBox class membership edge. |
 | Claude Code CLI | 暴露能力 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI. |
 | Prompt library: tagged copy-paste prompt starting points collected from official Anthropic guides | 集成 | Prompt library index links common workflows, best practices and Anthropic team usage as public prompt references | Mounts the collection onto the existing prompt-library reference-link record. |
-| class:Plugin | 归类为 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official TBox class membership edge. |
-| Claude Code CLI | 暴露能力 | Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI. |
-| Plugin install/update `--accept-command <sha256>`: accept the exact command hash shown by a prior `--json` run instead of `-y` | 集成 | claude plugin install --json commandPrinted and commandFailed install-result status fields | The accepted hash corresponds to the command printed by the prior plugin install --json run. |
+| class:Plugin | 归类为 | feat_plugin_install_accept_command_hash | Official TBox class membership edge. |
+| Claude Code CLI | 暴露能力 | feat_plugin_install_accept_command_hash | Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI. |
+| feat_plugin_install_accept_command_hash | 集成 | claude plugin install --json commandPrinted and commandFailed install-result status fields | The accepted hash corresponds to the command printed by the prior plugin install --json run. |
 | class:SecurityBoundary | 归类为 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 |  |
 | class:Session | 归类为 | /fork 回执快速重复点击不再延迟会话后台化 |  |
 | 虚拟盘 inode 0 上首个之后的自定义代理、斜杠命令与输出风格加载修复 | 集成 | 子代理定义（prompt/frontmatter 字段集） | changelog 2.1.332: custom agents loaded from virtual drive |
@@ -16800,7 +16811,7 @@
 | Server-managed settings are centralized client-side policy, not a hardware/OS security boundary; unmanaged device, modified binary or third-party provider can bypass | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | official Claude Code server-managed settings and managed-settings public documentation |
 | class:SecurityBoundary | 归类为 | ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change | official Claude Code server-managed settings and managed-settings public documentation |
 | ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change | 受边界约束 | 托管设置 managed-settings.json / MDM / 控制台 | official Claude Code server-managed settings and managed-settings public documentation |
-| ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change | 集成 | ConfigChange 配置变更事件 | official Claude Code server-managed settings and managed-settings public documentation |
+| ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change | 集成 | capability-derived | official Claude Code server-managed settings and managed-settings public documentation |
 | class:Surface | 归类为 | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | official Claude Code public documentation: web quickstart, channels and Code Mode |
 | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | 集成 | 云端 Web 会话快速上手：浏览器/手机入口、隔离 VM 克隆与跨设备续接 | official Claude Code public documentation: web quickstart, channels and Code Mode |
 | Cloud web session prefill URL parameters: prompt/q, prompt_url fetched prompt, repositories/repo slugs and environment preselect | 集成 | Each cloud task receives its own session and branch; the agent pushes the branch at a stopping point for review or follow-up | official Claude Code public documentation: web quickstart, channels and Code Mode |
@@ -16881,7 +16892,7 @@
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 通信 | OpenAI Agent Builder（可视化代理工作流编排画布） |  |
 | OpenAI | 提供 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
 | OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 暴露接入面 | OpenAI ChatKit Sessions API（会话创建与客户端密钥接入面） |  |
-| class:APISurface | 归类为 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
+| class:APISurface | 归类为 | APISurface |  |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
 | Qwen Model Service on DashScope / Model Studio | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) |  |
 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 经由协议连通 | OpenAI Responses Compatible Format |  |
@@ -17016,7 +17027,7 @@
 | How claude.ai connectors reach Claude Code by session type | 集成 | Connector: claude.ai-account MCP server shown beside locally configured servers | Session reach describes how account connectors arrive in Claude Code |
 | Per-MCP-tool result size override (_meta anthropic/maxResultSizeChars) | 集成 | MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT） | Result-size override sits beside per-tool MCP call timeout configuration |
 | MCP idempotentHint and readOnlyHint tool annotations | 集成 | Model Context Protocol (MCP) | Tool annotations are declared in the MCP tools/list entry |
-| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | login expiry lifecycle sits beside the documented credential resolution chain |
+| Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Authentication credential resolution order | login expiry lifecycle sits beside the documented credential resolution chain |
 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary | 集成 | Remote Control 跨设备会话遥控 | unattended Remote Control session disconnects after login expiry until sign-in |
 | class:SecurityBoundary | 归类为 | Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary |  |
 | Surface | 归类为 | VS Code 会话分组菜单 Move Up / Move Down 排序命令 | 归类到受控 TBox 的 Surface 交互形态类 |
@@ -17036,17 +17047,17 @@
 | class:SecurityBoundary | 归类为 | Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界 | TBox class registration edge |
 | Claude Code CLI | 受边界约束 | Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界 | Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary |
 | Claude in Chrome 浏览器集成 | 受边界约束 | Claude in Chrome 在 HIPAA 与 ZDR 组织中的可用性边界 | Browser extension availability inside Claude Code is constrained by HIPAA/ZDR organization policy |
-| class:Capability | 归类为 | Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | 归类为定时任务运行条件能力 |
-| Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor |
-| Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger | 集成 | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | Awake/running conditions complement the existing seven-day single catch-up rule |
-| class:PermissionBoundary | 归类为 | Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary | 归类为计费与使用额度权限边界 |
-| Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | 受边界约束 | Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary | Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules |
-| Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary | 集成 | Code Review billed to organization through usage credits, not the PR developer | Ship-wide usage-credit boundary complements the existing Code Review-only billing entry |
-| Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary | 集成 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary |
-| class:SecurityBoundary | 归类为 | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | 归类为代理关闭顺序与命令范围安全边界 |
-| Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | 受边界约束 | Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | Trio agent disablement follows the documented Approvals-first order and preserves command scope |
-| Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | PR Steward is disabled after Approvals and before Code Review in the documented order |
-| Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review is the last agent in the documented turn-off sequence |
+| class:Capability | 归类为 | Capability | 归类为定时任务运行条件能力 |
+| doc_desktop_scheduled_task_local_runtime_conditions | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor |
+| doc_desktop_scheduled_task_local_runtime_conditions | 集成 | 桌面本地定时任务漏跑补跑：七天内仅补最近一次 | Awake/running conditions complement the existing seven-day single catch-up rule |
+| class:PermissionBoundary | 归类为 | PermissionBoundary | 归类为计费与使用额度权限边界 |
+| Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | 受边界约束 | Claude Ship agent usage-credit billing boundary | Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules |
+| doc_ship_agent_usage_credit_billing_boundary | 集成 | Code Review billed to organization through usage credits, not the PR developer | Ship-wide usage-credit boundary complements the existing Code Review-only billing entry |
+| doc_ship_agent_usage_credit_billing_boundary | 集成 | Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs | Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary |
+| class:SecurityBoundary | 归类为 | SecurityBoundary | 归类为代理关闭顺序与命令范围安全边界 |
+| Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests | 受边界约束 | Claude Ship agent turn-off order boundary | Trio agent disablement follows the documented Approvals-first order and preserves command scope |
+| doc_ship_agent_turnoff_order_boundary | 集成 | PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复） | PR Steward is disabled after Approvals and before Code Review in the documented order |
+| doc_ship_agent_turnoff_order_boundary | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review is the last agent in the documented turn-off sequence |
 | class:SecurityBoundary | 归类为 | Gemini Computer Use runtime isolation, action handler and safety policy boundary |  |
 | Gemini Interactions API | 受边界约束 | Gemini Computer Use runtime isolation, action handler and safety policy boundary | Computer Use 经 Interactions API 暴露，运行时代理隔离、客户端动作执行与安全策略受该边界约束。 |
 | class:SecurityBoundary | 归类为 | Antigravity local execution safe defaults, proxying and approval-gate policy boundary |  |
@@ -17314,31 +17325,31 @@
 | class:ModelService | 归类为 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
 | Lyria RealTime high-fidelity real-time streaming music generation model | 依赖 | Lyria music generation model family |  |
 | Google AI / Gemini | 提供 | Lyria RealTime high-fidelity real-time streaming music generation model |  |
-| VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
-| CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
-| CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
-| CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
-| CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
-| CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op） | 受边界约束 | 提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| VERTEX_REGION_CLAUDE_3_5_HAIKU | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_3_5_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_3_7_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_0_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_0_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_1_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_5_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_5_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_6_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_6_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_7_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_4_8_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_5_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_OPUS | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_5_SONNET | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5_1 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_FABLE_5_2 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_HAIKU_4_5 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| VERTEX_REGION_CLAUDE_HAIKU_5_5 | 集成 | Vertex AI / Gemini Enterprise Agent Platform | 官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置 |
+| CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS | 受边界约束 | 第三方提供商认证切换环境变量分组 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_CONNECT_TIMEOUT_MS | 受边界约束 | 第三方提供商认证切换环境变量分组 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE | 受边界约束 | 第三方提供商认证切换环境变量分组 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE | 受边界约束 | 第三方提供商认证切换环境变量分组 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
+| CLAUDE_SUBAGENT_BG_SHELL_MAX_MS | 受边界约束 | 第三方提供商认证切换环境变量分组 | 官方 env-vars 文档；退役环境变量边界，不表示当前可用配置 |
 | Capability | 归类为 | SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长 | TBox Capability class; official self-hosted runner configuration documented in public reference |
 | SELF_HOSTED_RUNNER_DRAIN_GRACE_MS / --drain-grace-sec Runner 排空宽限时长 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official self-hosted runner configuration flag/env mounted to the runner process |
 | Capability | 归类为 | SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS / --session-stop-grace-sec Runner 会话进程退出宽限 | TBox Capability class; official self-hosted runner configuration documented in public reference |
@@ -17578,11 +17589,11 @@
 | Mods API `$.session.redact`：文本脱敏入口，输入上限 100,000 字符，超长拒绝 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | Mods API `$.ui.place`：放置 Mod 行组件；单 Mod 同会话最多 500 行，超限返回 isPlaced:false | 集成 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | official docs reference; mounted to existing TBox group |
 | Mods API `$.clock.sleep`：Mod 时钟等待方法；Hook 执行计时不计入该调用 | 集成 | Mod background timer jobs via $.clock.every and $.clock.after | official docs reference; mounted to existing TBox group |
-| HookEvent | 归类为 | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
-| HookEvent | 归类为 | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃 | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
-| HookEvent | 归类为 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | class:HookEvent |
+| HookEvent | 归类为 | HookEvent | class:HookEvent |
 | Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
 | class:Capability | 归类为 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） |  |
 | Mods API `$.session.messages()`：读取运行中会话自上次压缩以来各行（每行带 handle） | 集成 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 同属 $.session.messages API 命名空间 |
@@ -17617,7 +17628,7 @@
 | class:Capability | 归类为 | Antigravity `/voice` 语音听写输入能力 |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity `/voice` 语音听写输入能力 | Antigravity 产品暴露 `/voice` 语音听写输入能力。 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。 |
-| Qwen Model Service on DashScope / Model Studio | 集成 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
+| model_qwen_series | 集成 | Qwen Model Service on DashScope / Model Studio | Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
 | Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生文本/多模态生成 HTTP 端点调用；同时兼容 OpenAI 与 Anthropic 接口。 |
 | Skill | 归类为 | Antigravity Custom Agent（Markdown/YAML 自定义代理配置） |  |
 | Capability | 归类为 | Antigravity `/swarm` 命名工人 + 验证器并行消息板编排 |  |
@@ -17772,7 +17783,7 @@
 | class:Capability | 归类为 | Mods API `$.env.get`：读取环境变量；未设置返回 undefined；变量名须为字符串字面量 | TBox Capability classification |
 | Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列 | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.store.keys`：返回插件私有 JSON 键值存储中全部键，按插入顺序排列 | TBox Capability classification |
-| Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, no shell; spawn output withhold after exit is not undone | official docs reference; mounted to existing TBox group |
+| Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | 集成 | Mods API `$.process.run` and `$.process.spawn`: argument-list command, stream output | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.process.hookEnv`：返回钩子进程环境变量记录，供 `$.process.run` 的 `env` 复用 | TBox Capability classification |
 | Mods API `$.session.cwd`：返回会话运行目录的绝对路径 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits | official docs reference; mounted to existing TBox group |
 | class:Capability | 归类为 | Mods API `$.session.cwd`：返回会话运行目录的绝对路径 | TBox Capability classification |
@@ -17788,7 +17799,7 @@
 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Claude Mods 插件深度行为修改机制 | official docs Mods reference; mounted to existing Mods group |
-| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.plugin.name`：当前 Mod 自身名称标识 | same plugin identity namespace; root directory paired with name field |
+| Mods API `$.plugin.root`：当前 Mod 自身所在插件目录（只读标识字段） | 集成 | Mods API `$.config.list`：列举当前 Mod 可读写的 /config 配置项清单 | same plugin identity namespace; root directory paired with name field |
 | Mod `audio.speak` event：Mod 请求语音朗读一段文本，到达时可观察或拒绝 | 集成 | Mod `audio.play` event：Mod 请求播放一段音频，到达时可观察或拒绝 | paired $.audio output events: TTS speak paired with audio play |
 | class:Skill | 归类为 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） |  |
 | Google Antigravity (App / CLI / IDE / SDK) | 暴露能力 | Antigravity Dataset Curator（论文数据提取与溯源整理技能） | Antigravity 产品暴露 Dataset Curator 文献技能。 |
@@ -17918,8 +17929,8 @@
 | Qwen Model Service on DashScope / Model Studio | 集成 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 托管模型接入 DashScope / Model Studio Qwen 模型服务通道。 |
 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | DashScope Native HTTP Generation Endpoints (text-generation / multimodal-generation) | 模型经 DashScope 原生 HTTP 端点调用。 |
 | Qwen3.5-Flash Hosted Multimodal Fast Model (Model Studio / DashScope, qwen3.5-flash) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型兼容 OpenAI Responses 兼容端点。 |
-| Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | 集成 | Claude Mods 插件深度行为修改机制 | 挂载既有 feat_mods 分组 |
-| Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | 集成 | Claude Mods 插件深度行为修改机制 | 挂载既有 feat_mods 分组 |
+| Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | 集成 | Mods feature group | 挂载既有 feat_mods 分组 |
+| Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | 集成 | Mods feature group | 挂载既有 feat_mods 分组 |
 | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | 集成 | Mod Client 绘制失败独立隔离并触发 ui.fault | 事件类型锚定既有故障隔离修复节点 |
 | class:HookEvent | 归类为 | Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件 | TBox standard class |
 | class:HookEvent | 归类为 | Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件 | TBox standard class |
@@ -17941,7 +17952,7 @@
 | Mod register 的 options 参数：承载清单声明的 userConfig 字段值并填入默认值 | 依赖 | Plugin manifest: component paths, path rules, userConfig, channels, environment variables and CLAUDE_PLUGIN_ROOT | options.userConfig 的字段定义来源是插件清单 userConfig 声明 |
 | HookEvent | 归类为 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | class:HookEvent |
 | Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Claude Mods 插件深度行为修改机制 | mod-event-attached-to-mods-capability |
-| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view） | official docs Mod reference; mounted to existing $.ui namespace anchor |
+| Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列） | 集成 | Mods API `$.ui`：界面绘制与交互命名空间 | official docs Mod reference; mounted to existing $.ui namespace anchor |
 | Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
 | Mod tool.call event: a tool is about to run; hook observes, rewrites arguments, or answers with deny/result | 集成 | Claude Mods 插件深度行为修改机制 | official docs reference; mounted to existing Mods group |
 | Mod tool.check event: permission decision point after tool.call and PreToolUse hooks; decision allow/ask/deny | 集成 | Mods API `$.tool`：Mod 注册与调用工具命名空间（register/call/check/list） | official docs reference; mounted to existing namespace anchor |
@@ -18291,9 +18302,9 @@
 | Claude Tag：Copy settings to… 跨 workspace/channel 共享所附访问包 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | Slack 频道 @Claude 云会话通道；15-minute cron round472；official changelog 2.1.334 |
 | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 自托管环境快速入门锚点；15-minute cron round472；official changelog 2.1.334 |
 | 自托管会话 /status：环境与机器名称、ID 及各 ID 复制按钮 | 集成 | VS Code Status 状态对话框（/status） | /status 状态对话框锚点；15-minute cron round472；official changelog 2.1.334 |
-| 自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步） | 集成 | 按模型保存自动压缩窗口 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| 自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步） | 集成 | /autocompact 压缩窗口按模型分别保存；切模型时各自保留设置 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | Grep 在部分会话中应用更少的忽略文件，可显示原先被隐藏的文件 | 集成 | Grep 文件内容搜索工具 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
-| 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | 20-minute cron round472；official changelog 2.1.334 Changed entry |
+| 托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状 | 集成 | PostToolUse Hook 事件 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | VS Code 分组会话上限由每项目 1,000 提高到 10,000，超限加入时给出提示 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | /design-sync：会话无法发布设计系统时说明原因，并支持关闭遥测时发布 | 集成 | /design-sync fallback reference Storybook build uses only project-installed Storybook (2.1.330) | 20-minute cron round472；official changelog 2.1.334 Changed entry |
 | 用量重置时间在时间格式保持默认时跟随 VS Code 显示语言 | 集成 | VS Code / Cursor 扩展 | 20-minute cron round472；official changelog 2.1.334 Changed entry |
@@ -18476,14 +18487,14 @@
 | class:RepositoryArtifact | 归类为 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库许可证与服务端 API、计费边界分开记录 |
 | OpenAI Chat Completions API（对话补全 REST 接入面） | documented_by | openai/openai-quickstart-node 官方 Node.js SDK API 示例仓库 | 官方源码仓库文档锚定对应 API 表面；仓库不承载模型权重或服务承诺 |
-| mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件 | 集成 | mTLS certificate/key reload happens on qualifying connection failure or settings apply, not by file watching | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；既有 mTLS 证书加载边界锚点 |
+| mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件 | 集成 | Agent SDK / mTLS 客户端证书与私钥加载边界 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；既有 mTLS 证书加载边界锚点 |
 | 模型不接受关闭 thinking 时，请求先去除该设置重发而不是失败 | 集成 | 第三方模型提供商接入（Bedrock / Vertex / Foundry） | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；第三方模型能力兼容边界锚点 |
 | 市场仓库文件夹形式的插件更新时，明确提示 npm/bun 依赖包无法安装 | 集成 | ListPlugins 插件列表工具 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；插件列表工具锚点 |
 | 面板菜单、对话框与通知统一称“会话”，New Conversation 命令改名 New Session | 集成 | Claude Code IDE / Desktop / Web Surfaces | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；IDE/Web 界面形态锚点 |
 | 无仓库的云端定时任务默认成为 Claude Code 任务，而非 Chat 任务 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；云端定时任务锚点 |
 | 未连接 Claude Tag 的工作区中旧版 Claude Slack 应用残留应答移除，多数用户改为收到提示 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack 频道锚点 |
 | Code Review 设置仓库表显示经 GitHub 组织评审的仓库评审等级，并可展开查看所添加仓库 | 集成 | Code Review 评审深度等级（Quick / Standard / Deep） | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；评审等级锚点 |
-| 云会话可添加的仓库列表在账号连接后可包含 GitHub Enterprise Server 仓库 | 集成 | GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；GHES 支持矩阵锚点 |
+| 云会话可添加的仓库列表在账号连接后可包含 GitHub Enterprise Server 仓库 | 集成 | GitHub Enterprise Server 支持矩阵 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；GHES 支持矩阵锚点 |
 | Slack 连接过期后点 Reconnect Claude account 可获得带新链接的私有回复 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack 频道锚点 |
 | Tag 管理员可在 Slack 频道/工作区添加插件与技能时搜索组织其余库 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Slack/Tag 频道锚点 |
 | Bedrock 模型菜单中应用推理配置 ARN 显示为模型家族或短 ID，完整 ARN 放 tooltip | 集成 | 网关 Bedrock assume_role 跨账号 IAM 角色 | 官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；Bedrock 网关角色锚点 |
@@ -18742,9 +18753,9 @@
 | Remote Control：默认分支非 main 的会话不再误与 main 比较 | 集成 | Remote Control：回复期间在 claude.ai/code 按 Stop 后，无运行任务时 Stop 按钮不再复现 | Remote Control 分支比较基准锚点 |
 | class:RepositoryArtifact | 归类为 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | TBox 标准类归属：仓库制品归入既有 RepositoryArtifact 类，未另立平行类 |
 | OpenAI | 提供 | openai/terraform-provider-openai 官方 Terraform 提供者仓库 | OpenAI 官方仓库制品由 vendor_openai 提供；仓库 Apache-2.0 许可证与服务端 Admin API、计费与认证边界分开记录 |
-| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
-| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
-| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | CLI 会话内 /loop 轮询 | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_cloud | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_desktop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
+| 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | 集成 | sched_loop | 官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点 |
 | Capability | 归类为 | 三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟 | TBox 标准类 Capability |
 | class:Surface | 归类为 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 归类到既有 Surface 标准类 |
 | 自托管管理员详情会话行展开：显示会话 ID 与所属 runner | 集成 | Self-hosted environments quickstart: create environment, register runner, route session to self-hosted compute | 挂自托管环境快速开始锚点 |
@@ -18823,27 +18834,27 @@
 | QVQ-Plus Hosted Visual Reasoning Model (Model Studio / DashScope, qvq-plus) | 暴露接入面 | Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses) | 模型同时经 OpenAI Responses 兼容端点调用。 |
 | class:Capability | 归类为 | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） |  |
 | MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 |  |
-| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | Model Context Protocol (MCP) |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | env_cc_mcp_startup_wait_ms |  |
+| MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒） | 集成 | mcp_protocol |  |
 | class:Capability | 归类为 | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 |  |
 | MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒 |  |
-| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | Model Context Protocol (MCP) |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | env_cc_mcp_startup_wait_ms |  |
+| MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询 | 集成 | mcp_protocol |  |
 | class:Capability | 归类为 | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 |  |
 | DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | 关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复 |  |
-| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | entry_2_1_332_remote_control_unavailable_when_telemetry_off |  |
+| DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效 | 集成 | doc_otel_telemetry_enable_and_exporter_selection |  |
 | class:Channel | 归类为 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 |  |
 | HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
-| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | doc_network_https_proxy_variable |  |
+| HTTP_PROXY：标准出站 HTTP 代理服务器配置 | 集成 | doc_network_proxy_exclusion_socks_basicauth_boundary |  |
 | class:Channel | 归类为 | NO_PROXY：直连域名与 IP 清单，绕过代理 |  |
 | NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | 代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界 |  |
-| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序 |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | doc_network_proxy_exclusion_socks_basicauth_boundary |  |
+| NO_PROXY：直连域名与 IP 清单，绕过代理 | 集成 | doc_network_https_proxy_variable |  |
 | class:Capability | 归类为 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 |  |
 | MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | 环境变量与设置键配对覆盖 | 官方 env-vars 文档配置旋钮 |
-| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | Workflow agent schema: self-contradiction checked before start; validation retries before failure |  |
+| MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数 | 集成 | doc_workflow_structured_schema_contradiction_and_retries |  |
 | 内置命令 /security-review（经 Skill 工具调用的安全评审命令） | 集成 | End-of-turn security review sends working-tree diff to separate background model reviewer | 官方 slash-commands 文档挂载 |
 | 捆绑技能 /workflow-authoring（仅动态工作流启用时可用） | 集成 | Workflow 动态工作流工具 | 官方 slash-commands 文档挂载 |
 | 捆绑技能 /summarize-changes（基于工作树的变更摘要） | 集成 | 动态工作流：逐文件评审并汇总去重排名 | 官方 slash-commands 文档挂载 |
@@ -18980,25 +18991,25 @@
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 受边界约束 | Connector: claude.ai-account MCP server shown beside locally configured servers | 扫描范围依附于 claude.ai 账号连接器定义 |
 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | 连接器技能扫描策略与直接 MCP 服务器技能开关边界配对 |
 | MemoryFile | 归类为 | 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 |  |
-| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | .claude/rules/ 模块化规则文件目录 | 2.1.334 changelog 修复条目挂载既有锚点 |
-| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | Output style: session-wide role, tone and response format | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | mem_rules_directory | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段 | 集成 | doc_output_style_role_tone_format | 2.1.334 changelog 修复条目挂载既有锚点 |
 | Tool | 归类为 | Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 |  |
-| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | Edit 定向编辑工具 | 2.1.334 changelog 修复条目挂载既有锚点 |
-| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | 2.1.334 changelog 修复条目挂载既有锚点 |
-| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | tool_edit | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | tool_notebook_edit | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节 | 集成 | doc_non_utf8_edit_write_encoding_guard | 2.1.334 changelog 修复条目挂载既有锚点 |
 | HookEvent | 归类为 | Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 |  |
-| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | Mod session.compact event：对话即将被压缩；Hook 可返回 `{ skip: reason }` 请求跳过压缩 | 2.1.334 changelog 修复条目挂载既有锚点 |
-| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | 上下文压缩 Compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | doc_mod_event_session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束 | 集成 | session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
 | CodingAgent | 归类为 | 队友运行长命令或 MCP 调用时视图不再空白 |  |
-| 队友运行长命令或 MCP 调用时视图不再空白 | 集成 | Teammate 独立队友会话 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 队友运行长命令或 MCP 调用时视图不再空白 | 集成 | team_teammate | 2.1.334 changelog 修复条目挂载既有锚点 |
 | Session | 归类为 | 云会话 /compact 后不再丢失最后状态与一行摘要 |  |
-| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | 上下文压缩 Compact | 2.1.334 changelog 修复条目挂载既有锚点 |
-| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | SessionSummaryEntry session metadata with sessionId, mtime and data | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | session_compact | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 云会话 /compact 后不再丢失最后状态与一行摘要 | 集成 | doc_sdk_session_summary_entry | 2.1.334 changelog 修复条目挂载既有锚点 |
 | Tool | 归类为 | 批量删除关联任务后已删除任务不再复活 |  |
-| 批量删除关联任务后已删除任务不再复活 | 集成 | Task 任务清单工具组 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 批量删除关联任务后已删除任务不再复活 | 集成 | tool_task | 2.1.334 changelog 修复条目挂载既有锚点 |
 | Protocol | 归类为 | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 |  |
-| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | Model Context Protocol (MCP) | 2.1.334 changelog 修复条目挂载既有锚点 |
-| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | 子代理把大型读取隔离在主会话上下文之外 | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | mcp_protocol | 2.1.334 changelog 修复条目挂载既有锚点 |
+| 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | 集成 | doc_context_window_subagent_isolates_large_reads | 2.1.334 changelog 修复条目挂载既有锚点 |
 | class:ModelService | 归类为 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | Alibaba Cloud Model Studio · Qwen | 提供 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
 | Qwen Model Service on DashScope / Model Studio | 集成 | 通义 tongyi-embedding-vision-plus 托管视觉多模态向量模型（Model Studio / DashScope） | Model Studio / DashScope hosted official documentation, qwen round509 |
@@ -19063,7 +19074,7 @@
 | Google Agent Development Kit (ADK) | 集成 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复 |
 | ADK Restate durable-execution plugin: journaled LLM/tool calls, pause-resume HITL and crash recovery | 捆绑 | restatedev/restate 官方持久化执行引擎源码仓库 | Restate 插件对接的持久化执行引擎源码仓库 |
 | 产品形态 | 归类为 | QwenWork（千问办公）AI 办公助手产品 |  |
-| Alibaba Cloud Model Studio · Qwen | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
+| Alibaba Cloud (阿里巴巴) | 提供 | QwenWork（千问办公）AI 办公助手产品 |  |
 | TBox 类 | 归类为 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
 | Google Agent Development Kit (ADK) | 集成 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay |  |
 | ADK Temporal durable-execution plugin: Activity retry/recovery, HITL pause-resume and replay | 捆绑 | temporalio/temporal 官方持久化执行引擎源码仓库 | Temporal 插件对接的持久化执行引擎源码仓库 |
@@ -19150,14 +19161,14 @@
 | VS Code：模型不可用导致回复失败时，新外观回复下方提供切换模型按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 模型不可用失败切换入口 |
 | VS Code：claudeCode.openSessionsInActiveGroup 设置，会话列表在当前编辑器组打开而非新建组 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 会话编辑器分组设置 |
 | VS Code：“Something went wrong”页面新增 Reload window 按钮 | 暴露接入面 | VS Code / Cursor 扩展 | VS Code 故障页重载窗口入口 |
-| Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期 | 受边界约束 | Computer use 按会话审批应用（Approve apps per session） | 2.1.335 changelog; maps to existing parent anchor |
-| Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | 经由协议连通 | --teleport 会话迁移（云端/移动端拉回终端） | 2.1.335 changelog; maps to existing parent anchor |
-| 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 依赖 | --git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机） | 2.1.335 changelog; maps to existing parent anchor |
+| Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期 | 受边界约束 | computer-use 按会话审批应用边界 | 2.1.335 changelog; maps to existing parent anchor |
+| Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性 | 经由协议连通 | --teleport 会话迁移通道 | 2.1.335 changelog; maps to existing parent anchor |
+| 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 依赖 | runner Git SSH 重写配置 | 2.1.335 changelog; maps to existing parent anchor |
 | Bedrock / Mantle 子代理进度摘要：基于短笔记生成，显著降低终端会话 token 消耗 | 集成 | Mantle 上游提供商（Amazon Bedrock Mantle 端点） | 2.1.335 changelog; maps to existing parent anchor |
-| Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | 依赖 | PostToolUse / PostToolUseFailure / PostToolBatch | 2.1.335 changelog; maps to existing parent anchor |
+| Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | 依赖 | PostToolUse 工具后钩子事件 | 2.1.335 changelog; maps to existing parent anchor |
 | /status 遥测行：显示会话设置要发送给组织采集器的内容（无法判断数据是否到达） | 依赖 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | 2.1.335 changelog; maps to existing parent anchor |
-| 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
-| 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | 2.1.335 changelog; maps to existing parent anchor |
+| 无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
+| 宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试 | 依赖 | /claude-api 技能与 SDK 命令体系 | 2.1.335 changelog; maps to existing parent anchor |
 | Bitbucket altssh 主机来源 | 依赖 | 自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机 | 2.1.335 changelog concept mounted on existing parent anchor |
 | VS Code 新外观 | 依赖 | Use Claude Code in VS Code: extension panel, inline diffs, @-mentions, plan review and multi-tab conversations | 2.1.335 changelog concept mounted on existing parent anchor |
 | VS Code 新外观提示缓存时钟 | 依赖 | idleCompaction: away-from-keyboard long-conversation compaction and summary-on-next-message | 2.1.335 changelog concept mounted on existing parent anchor |
@@ -19434,7 +19445,7 @@
 | Code Mode：脚本工具调用计入上下文致过早压缩；API 拒绝后图片/PDF 被重复发送 | 集成 | Code Mode 代码模式（实验特性，JS 批量工具调用） | 2.1.334 changelog; 10-minute cron round634 |
 | VS Code：慢机器长会话图表隐藏约一分钟；图表绘制后 Select All 的 Shift 点击/拖拽选区失效 | 暴露接入面 | VS Code / Cursor 扩展 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
-| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round634 |
+| Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner | 集成 | Claude Tag 管理四类标签页 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Slack 线程原生状态指示与停止按钮 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：线程首条消息删除后仍显示 Working…/Stop；Home 标签页模型菜单按原始 ID 列部分模型 | 集成 | Claude in Slack：频道/线程 @Claude 触发云会话 | 2.1.334 changelog; 10-minute cron round634 |
 | Claude Tag：频道/工作区环境设置继承来源在另设时显示 | 集成 | Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels | 2.1.334 changelog; 10-minute cron round647 |
@@ -19571,7 +19582,7 @@
 | OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | 依赖 | OpenAI GPT-6 Model Series | Healthcare configuration model IDs sit on the GPT-6 Astra/Sol family. |
 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Dedicated healthcare index exposed under the Responses API healthcare configuration. |
 | OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected. |
-| 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | 集成 | /usage 在多历史会话场景的峰值内存与速度改进 | changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor |
+| 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | 集成 | /usage peak memory and speed improved with many recent sessions | changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor |
 | class:Skill | 归类为 | 技能 frontmatter 解析失败与未知字段回退 | 类层级：Skill |
 | 技能 frontmatter 解析失败与未知字段回退 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | frontmatter 解析与字段集 |
 | class:Skill | 归类为 | disable-model-invocation 的预载与定时触发边界 | 类层级：Skill |
@@ -19674,16 +19685,16 @@
 | Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
 | class:Capability | 归类为 | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 |  |
 | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
-| `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | 集成 | skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | 两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。 |
-| `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | 集成 | REVIEW.md 代码评审指导文件 | eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。 |
-| auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次 | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。 |
-| macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库 | 集成 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。 |
-| `OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示 | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。 |
-| 托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取 | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。 |
-| 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | 在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。 |
-| 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
-| Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
-| Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
+| entry_2_1_347_eval_builder_beta | 集成 | skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | 两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。 |
+| entry_2_1_347_eval_builder_beta | 集成 | REVIEW.md 代码评审指导文件 | eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。 |
+| entry_2_1_347_auto_mode_blocked_action_quick_approval | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。 |
+| entry_2_1_346_sandbox_allow_new_repositories | 集成 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。 |
+| entry_2_1_346_otel_log_system_prompts | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。 |
+| entry_2_1_345_web_fetch_allow_rules_skip_ask | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。 |
+| entry_2_1_345_hook_context_model_context_window | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | 在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。 |
+| entry_2_1_345_hook_context_model_context_window | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
+| mem_auto_memory_machine_local_boundary | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
+| mem_auto_memory_machine_local_boundary | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
 | class:Capability | 归类为 | 技能列表描述预算溢出时按最少调用优先丢弃 | 类层级：Capability |
 | class:MemoryContext | 归类为 | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 类层级：MemoryContext |
 | class:MemoryFile | 归类为 | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 类层级：MemoryFile |
@@ -20110,6 +20121,30 @@
 | 能力项 | 归类为 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | TBox class alignment |
 | 能力项 | 归类为 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | TBox class alignment |
 | 安全与许可边界 | 归类为 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | TBox class alignment |
+| Capability | 归类为 | 会话级定时任务抖动、漏跑与恢复语义 | official documentation incremental leaf; phase30 round704 |
+| Capability | 归类为 | CLAUDE.md 父目录遍历跳过文件系统根 | official documentation incremental leaf; phase30 round704 |
+| Capability | 归类为 | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official documentation incremental leaf; phase30 round704 |
+| MemoryContext | 归类为 | 压缩后计划模式中的 Plan 文件从磁盘重载 | official documentation incremental leaf; phase30 round704 |
+| Skill | 归类为 | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 暴露能力 | 会话级定时任务抖动、漏跑与恢复语义 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 暴露能力 | CLAUDE.md 父目录遍历跳过文件系统根 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 暴露能力 | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 暴露能力 | 压缩后计划模式中的 Plan 文件从磁盘重载 | official documentation incremental leaf; phase30 round704 |
+| 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | documented_by | Claude Code 官方公开文档站 | official Agent SDK Skills and Skills pages |
+| RepositoryArtifact | 归类为 | Claude Code 官方公开文档站 | official documentation artifact |
+| class:Capability | 归类为 | Qwen Code 技能 Hooks 注册、恢复与信任边界 | TBox classification edge; official public documentation. |
+| class:SecurityBoundary | 归类为 | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | TBox classification edge; official public documentation. |
+| class:MemoryContext | 归类为 | AgentScope Java Harness 工作区双层文件记忆与预算注入 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | TBox classification edge; official public documentation. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code 技能 Hooks 注册、恢复与信任边界 | Qwen Code official skills documentation. |
+| Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | Qwen Code skill hook execution and trust boundary. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | Qwen Code /learn and Auto Skill curation. |
+| Qwen Code 技能 Hooks 注册、恢复与信任边界 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| Qwen Code /learn 技能生成与 Auto Skill 老化归档 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| AgentScope Java Harness 工作区双层文件记忆与预算注入 | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
+| AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
 
 ## 边界规则
 
