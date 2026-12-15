@@ -2810,24 +2810,6 @@ cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier a cc:SecurityBounda
         cc:perm_rule_deny ;
     cc:source "https://code.claude.com/docs/en/auto-mode-config" .
 
-cc:doc_auto_mode_classifier_config_scope_files a cc:SecurityBoundary ;
-    rdfs:label "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded" ;
-    rdfs:comment "Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary." ;
-    cc:attribute_boundary "configuration scope and combination rules; classifier remains a second gate after the permissions system" ;
-    cc:attribute_topic "auto-mode-classifier-configuration-scope" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "config scope applies to the auto-mode classifier defaults and effective configuration",
-        "scope rules govern where trusted-infrastructure slots may be configured" ;
-    cc:note_integrates_with "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides",
-        "organization-wide trusted infrastructure entries come from managed settings",
-        "personal trusted infrastructure entries come from the developer user settings file" ;
-    cc:rel_constrained_by cc:cli_cmd_auto_mode_defaults,
-        cc:doc_auto_mode_trusted_infrastructure_boundary_slots ;
-    cc:rel_integrates_with cc:doc_settings_command_line_settings_session_override,
-        cc:settings_managed,
-        cc:settings_user ;
-    cc:source "https://code.claude.com/docs/en/auto-mode-config" .
-
 cc:doc_auto_mode_setup_command_drafts_environment a cc:Capability ;
     rdfs:label "/auto-mode-setup drafts autoMode.environment entries from project and recent sessions" ;
     rdfs:comment "内置 /auto-mode-setup 命令读取项目与近期会话，草拟 autoMode.environment 条目及必要规则条目；接受草稿后写入用户 settings.json。该命令是内置命令而非 bundled skill。" ;
@@ -7850,16 +7832,6 @@ cc:doc_mod_event_settings_read a cc:HookEvent ;
     cc:rel_integrates_with cc:feat_mods ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/events.md",
         "https://code.claude.com/docs/en/plugins/mods/reference.md" .
-
-cc:doc_mod_event_skill_prompt a cc:HookEvent ;
-    rdfs:label "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+" ;
-    rdfs:comment "官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。" ;
-    cc:attribute_event "skill.prompt" ;
-    cc:attribute_gate "v2.1.299" ;
-    cc:licenseStatus "official-public-docs-entry" ;
-    cc:note_integrates_with "official docs Mod reference; event mounted to Mods group" ;
-    cc:rel_integrates_with cc:feat_mods ;
-    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
 
 cc:doc_mod_event_telemetry_log a cc:HookEvent ;
     rdfs:label "Mod telemetry.log event: a telemetry record about to be logged; collector filter and deny reason contract" ;
@@ -14475,20 +14447,6 @@ cc:entry_2_1_273_mobile_qr_single_app_store_surface a cc:Surface ;
     cc:licenseStatus "official-public-document-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mobile_app_surface ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:entry_2_1_280_cowork_memory_write_conflict_middle_drop a cc:MemoryContext ;
-    rdfs:label "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段" ;
-    rdfs:comment "Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature." ;
-    cc:attribute_concept "cowork-memory-write-conflict-fix" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_phase "35" ;
-    cc:attribute_round "694" ;
-    cc:attribute_source_channel "official-public-changelog" ;
-    cc:attribute_version "2.1.280" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Cowork 会话自动记忆写入冲突的版本修复。" ;
-    cc:rel_integrates_with cc:mem_auto_memory ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_289_agent_spawn_teammate_shared_id a cc:AgentSDK ;
@@ -28618,6 +28576,51 @@ cc:entry_2_1_336_windows_bash_fix_applies_team_enterprise_api a cc:Capability ;
     cc:rel_integrates_with cc:tool_bash ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_346_background_mcp_tool_result_file_offload a cc:Capability ;
+    rdfs:label "后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用" ;
+    rdfs:comment "2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_mechanism "context offload" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_storage "file" ;
+    cc:attribute_threshold_characters "50000" ;
+    cc:attribute_version "2.1.346" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "large tool result context offload" ;
+    cc:rel_integrates_with cc:session_compact ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_compaction_skill_cut_short_notice a cc:Capability ;
+    rdfs:label "压缩后告知哪些技能被截断，便于重新加载" ;
+    rdfs:comment "2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。" ;
+    cc:attribute_automatic_full_restore "False" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_recovery_signal "names skills cut short" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "compaction session mechanism",
+        "compaction skill budget recovery signal" ;
+    cc:rel_integrates_with cc:session_compact,
+        cc:skill_compaction_budget ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_mcp_skills_cloud_beta a cc:PermissionBoundary ;
+    rdfs:label "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供" ;
+    rdfs:comment "2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。" ;
+    cc:attribute_admin_setting "disableDirectMcpSkills=false" ;
+    cc:attribute_availability "beta on Bedrock, Vertex, Foundry and other clouds" ;
+    cc:attribute_excluded_surface "claude -p" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "MCP skill local feature limits",
+        "managed MCP skill switch and cloud beta channel" ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills,
+        cc:skill_mcp_server_unsupported_local_features ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:entry_artifact_watch_limit_10_up_from_5 a cc:PermissionBoundary ;
     rdfs:label "本地会话同时监视发布 Artifact 的上限由 5 提升到 10" ;
     rdfs:comment "本地会话可同时监视 10 个已发布 Artifact 的外部重新发布，此前上限为 5；超出上限的发布版本不触发新回合。" ;
@@ -40014,6 +40017,34 @@ cc:mem_auto_memory_file_read_recall_not_vector a cc:MemoryContext ;
     cc:rel_integrates_with cc:mem_on_demand_recall ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_auto_memory_go_ahead_persistence a cc:MemoryContext ;
+    rdfs:label "auto memory 可记住用户明确授权的重复动作，如 always push after commit" ;
+    rdfs:comment "2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。" ;
+    cc:attribute_example "always push after you commit" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_permission_override "False" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "user-directed repeated action memory" ;
+    cc:rel_integrates_with cc:mem_memory_md_index ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:mem_auto_memory_over_limit_write_error a cc:MemoryContext ;
+    rdfs:label "MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引" ;
+    rdfs:comment "官方 Memory 文档：auto memory 启动时加载 MEMORY.md 前 200 行或 25KB，以先到者为准。文件接近限制时，Claude Code 提醒 Claude 缩短索引；若已超限，写入仍会成功，但 Claude Code 返回错误要求重写索引，因为超过限制的内容会在下次加载时被丢弃。该限制只针对 MEMORY.md；超过 4MiB 的 CLAUDE.md 会被跳过，子目录 CLAUDE.md、导入文件和路径规则另有更小的单文件限制。" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_next_load_behavior "content beyond limit is dropped" ;
+    cc:attribute_over_limit_write "succeeds but returns rewrite-index error" ;
+    cc:attribute_scope "MEMORY.md only" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_startup_load_limit_bytes "25600" ;
+    cc:attribute_startup_load_limit_lines "200" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "MEMORY.md index write/load limit" ;
+    cc:rel_integrates_with cc:mem_memory_md_index ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_claude_md_excludes_globs a cc:MemoryFile ;
     rdfs:label "claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md" ;
     rdfs:comment "claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。" ;
@@ -40024,6 +40055,21 @@ cc:mem_claude_md_excludes_globs a cc:MemoryFile ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_concurrent_memory_write_overwrite_guard a cc:MemoryContext ;
+    rdfs:label "2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖" ;
+    rdfs:comment "2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。" ;
+    cc:attribute_conflict_type "unread memory / other-session MEMORY.md lines overwritten" ;
+    cc:attribute_general_crdt_guarantee "False" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "concurrent MEMORY.md write conflict fix",
+        "later memory write conflict fix" ;
+    cc:rel_integrates_with cc:entry_2_1_280_cowork_memory_write_conflict_middle_drop,
+        cc:mem_memory_md_index ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:mem_env_additional_dirs_claude_md a cc:MemoryFile ;
     rdfs:label "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 附加目录记忆加载" ;
@@ -43519,6 +43565,20 @@ cc:skill_agentscope_skills a cc:Skill ;
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-skills/main/LICENSE",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-skills/main/README.md" .
 
+cc:skill_allowed_tools_grant_duration a cc:PermissionBoundary ;
+    rdfs:label "技能 allowed-tools 授权在调用回合后的下一条消息时清除" ;
+    rdfs:comment "官方 Skills 文档：主会话中，技能调用结束后用户发送下一条消息时，allowed-tools 授权清除；要为整个会话预批准工具，应在权限设置中添加 allow 规则。未列出的工具仍按既有权限设置处理；auto mode 分类器仍可拦截 allowed-tools 中的 Bash 或 PowerShell 命令。项目技能的 allowed-tools 甚至会在未信任文件夹的 claude -p 运行中生效，因此仓库内技能应审查其自授权工具范围。" ;
+    cc:attribute_auto_mode_can_block_listed_commands "True" ;
+    cc:attribute_grant_duration "until the next user message after the invoking turn in main conversation" ;
+    cc:attribute_headless_untrusted_folder_behavior "project skill allowed-tools still apply in claude -p" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_whole_session_alternative "permission settings allow rules" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "skill invocation tool grant" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_arg_placeholder a cc:Capability ;
     rdfs:label "技能参数占位符 $ARGUMENTS" ;
     rdfs:comment "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参" ;
@@ -43534,6 +43594,18 @@ cc:skill_argument_hint a cc:Skill ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_arg_indexed ;
     cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_argument_substitution_single_digit a cc:Capability ;
+    rdfs:label "技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N]" ;
+    rdfs:comment "2.1.347 changelog：技能和命令中的 $N 现在是一位数字；类似 ID$1 的写法在一两个大写字母后会保持原样，$20 等价格文本不再被参数覆盖。第 10 个及以后的位置参数应使用 $ARGUMENTS[10]，命名参数仍通过 arguments frontmatter 与 $name 替换。" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_placeholder_rule "$N is one digit; use $ARGUMENTS[N] for N >= 10" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "skill argument substitution" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:skill_background_flag a cc:Skill ;
     rdfs:label "技能 frontmatter: background 后台等待开关" ;
@@ -43606,14 +43678,6 @@ cc:skill_command_name_position_in_message a cc:Skill ;
     cc:rel_integrates_with cc:skill_command_name_source_precedence ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_compaction_budget a cc:Capability ;
-    rdfs:label "压缩后技能保留预算（每技能前 5000 tokens / 合计 25000）" ;
-    rdfs:comment "Auto-compaction 后重新挂载最近调用技能；每技能保留前 5000 tokens，合计共享 25000 tokens 预算，按最近调用优先填充，旧技能可能被整体丢弃" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_compact ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_content_lifecycle_message_persists_permission_clears a cc:MemoryContext ;
     rdfs:label "技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除" ;
     rdfs:comment "技能被调用时渲染后的 SKILL.md 内容作为单条消息进入会话并在后续回合保留；该持久性针对指令而非权限：allowed-tools 授权在下一条消息发出时清除。" ;
@@ -43650,6 +43714,19 @@ cc:skill_cowork_cloud_no_local_skills a cc:Skill ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "cowork and cloud sessions do not read local skills" ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_creator_eval_workflow a cc:Capability ;
+    rdfs:label "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比" ;
+    rdfs:comment "官方 Skills 文档：skill-creator 插件把技能评测循环自动化。测试用例、输入文件和预期行为保存在技能目录的 evals/evals.json；每个测试用例在独立子代理中运行以获得干净上下文，并记录 token 数和耗时；评分依据断言写入 grading.json；benchmark.json 聚合 with-skill 与 without-skill 的通过率、时间和 token。该流程衡量触发与输出质量，不是模型 AGI 能力认证。" ;
+    cc:attribute_artifact_files "['evals/evals.json', 'grading.json', 'benchmark.json']" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_isolation "one subagent per test case" ;
+    cc:attribute_metrics "['pass rate', 'time', 'tokens']" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "skill evaluation workflow" ;
+    cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_disable_model_invocation_preload_scheduled_boundary a cc:Skill ;
@@ -43725,6 +43802,20 @@ cc:skill_frontmatter_parse_fallback a cc:Skill ;
     cc:rel_integrates_with cc:skill_frontmatter_fields ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_frontmatter_size_limit a cc:PermissionBoundary ;
+    rdfs:label "技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载" ;
+    rdfs:comment "2.1.340 changelog：来自项目或插件的 skills、commands、agents，若文件顶部 frontmatter 超过 64KB，则不会加载。该条目记录加载失败的容量边界；具体错误展示和修复方式以运行版本为准。" ;
+    cc:attribute_applies_to "['skills', 'commands', 'agents']" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_limit_bytes "65536" ;
+    cc:attribute_scope "top frontmatter only" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.340" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "frontmatter load boundary" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:skill_frontmatter_yaml_parse_coercion_rules a cc:Skill ;
     rdfs:label "Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载" ;
     rdfs:comment "Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded." ;
@@ -43749,6 +43840,21 @@ cc:skill_gemini_api_skills a cc:Skill ;
         "https://raw.githubusercontent.com/google-gemini/gemini-skills/main/LICENSE",
         "https://raw.githubusercontent.com/google-gemini/gemini-skills/main/README.md" .
 
+cc:skill_hook_approval_auto_mode_boundary a cc:PermissionBoundary ;
+    rdfs:label "技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准" ;
+    rdfs:comment "2.1.345 changelog：auto mode 忽略来自 skills、commands 和 agents 的钩子审批；settings 与 plugins 中的钩子仍可批准。该边界防止技能或命令自带钩子扩大自动执行授权。" ;
+    cc:attribute_allowed_hook_sources "['settings', 'plugins']" ;
+    cc:attribute_ignored_hook_sources "['skills', 'commands', 'agents']" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_constrained_by "auto mode hook approval source boundary" ;
+    cc:note_integrates_with "skill hook event surface" ;
+    cc:rel_constrained_by cc:doc_auto_mode_classifier_config_scope_files ;
+    cc:rel_integrates_with cc:doc_mod_event_skill_prompt ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:skill_hooks_reg a cc:Skill ;
     rdfs:label "技能 frontmatter: hooks 技能注册钩子" ;
     rdfs:comment "技能被调用时注册并在会话剩余期间运行的 Hooks；once 选项与技能 Hooks 限制见 Hooks 文档" ;
@@ -43765,16 +43871,6 @@ cc:skill_injected_command_shell_selection a cc:Tool ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "injected command shell selection and failure" ;
     cc:rel_integrates_with cc:skill_injected_dynamic_context_command ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
-cc:skill_mcp_server_unsupported_local_features a cc:PluginSkill ;
-    rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
-    rdfs:comment "服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。" ;
-    cc:attribute_area "skills-doc" ;
-    cc:attribute_note "MCP skill unsupported local-only features" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "MCP skill unsupported local-only features" ;
-    cc:rel_integrates_with cc:skill_mcp_server_publish ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_modelstudio_custom_skill_package a cc:Skill ;
@@ -43804,6 +43900,19 @@ cc:skill_openai_agent_skills a cc:Skill ;
         "https://openai.github.io/openai-agents-python/tools/",
         "https://platform.openai.com/docs/guides/tools-skills" .
 
+cc:skill_personal_folder_trash_manifest_migration a cc:Capability ;
+    rdfs:label "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复" ;
+    rdfs:comment "官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。" ;
+    cc:attribute_affected_version_before "2.1.280" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_synced_directory "~/.claude/skills/synced/" ;
+    cc:attribute_trash_directory "~/.claude/skills/.trash/" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "personal skill directory migration" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_qwen_code_agent_skills a cc:Skill ;
     rdfs:label "Qwen Code Agent Skills（SKILL.md 技能包）" ;
     rdfs:comment "Qwen Code 的技能由包含 SKILL.md 的目录组成，可附带脚本、模板和参考文件；模型依据 name 与 description 自主发现并在相关时调用，用户也可用 /<skill-name> 显式调用。个人技能位于 ~/.qwen/skills 与 ~/.agents/skills，项目技能位于 .qwen/skills 与 .agents/skills；同名时 .qwen 优先。扩展技能带 owner 前缀，例如 my-first-extension:code-analyzer。" ;
@@ -43818,6 +43927,20 @@ cc:skill_qwen_code_agent_skills a cc:Skill ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/",
         "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
+
+cc:skill_rendered_content_persistence a cc:Capability ;
+    rdfs:label "技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化" ;
+    rdfs:comment "官方 Skills 文档：技能被调用后，渲染后的 SKILL.md 作为单条消息进入对话并在后续轮次保留；Claude Code 不会在后续轮次重读技能文件，因此需要贯穿任务的指令应写成 standing instructions。重复调用且渲染内容与上下文中的副本相同时，只追加“技能已加载”短提示；参数变化或动态上下文命令产生新输出时，会再次追加完整正文。" ;
+    cc:attribute_changed_rendered_content "full content appended again" ;
+    cc:attribute_duplicate_invocation "short already-loaded note" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_persistence "rendered skill content as one conversation message" ;
+    cc:attribute_reread_on_later_turns "False" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "rendered skill lifecycle" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_run_in_subagent a cc:Skill ;
     rdfs:label "技能可在子代理中运行：context=fork 隔离上下文；技能正文保持简洁，子代理返回摘要结果" ;
@@ -47463,6 +47586,24 @@ cc:doc_auth_login_expiry_renewal_boundary a cc:SecurityBoundary ;
         cc:doc_auth_credential_resolution_order ;
     cc:source "https://code.claude.com/docs/en/authentication.md" .
 
+cc:doc_auto_mode_classifier_config_scope_files a cc:SecurityBoundary ;
+    rdfs:label "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded" ;
+    rdfs:comment "Official auto-mode configuration documentation: the classifier reads autoMode from ~/.claude/settings.json for one developer, organization-wide managed settings for trusted infrastructure distributed to all developers, and inline JSON supplied through the --settings flag or Agent SDK for per-invocation automation. It does not read autoMode from project .claude/settings.json or .claude/settings.local.json, because a checked-in repository or build step could otherwise inject allow rules. Entries from each scope combine; a developer can extend environment, allow, soft_deny and hard_deny but cannot remove entries supplied by managed settings. A developer-added allow entry can override an organization soft_deny entry, so this combination is additive rather than a hard policy boundary." ;
+    cc:attribute_boundary "configuration scope and combination rules; classifier remains a second gate after the permissions system" ;
+    cc:attribute_topic "auto-mode-classifier-configuration-scope" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "config scope applies to the auto-mode classifier defaults and effective configuration",
+        "scope rules govern where trusted-infrastructure slots may be configured" ;
+    cc:note_integrates_with "inline JSON from the --settings flag or Agent SDK provides per-invocation overrides",
+        "organization-wide trusted infrastructure entries come from managed settings",
+        "personal trusted infrastructure entries come from the developer user settings file" ;
+    cc:rel_constrained_by cc:cli_cmd_auto_mode_defaults,
+        cc:doc_auto_mode_trusted_infrastructure_boundary_slots ;
+    cc:rel_integrates_with cc:doc_settings_command_line_settings_session_override,
+        cc:settings_managed,
+        cc:settings_user ;
+    cc:source "https://code.claude.com/docs/en/auto-mode-config" .
+
 cc:doc_bash_cwd_env_persistence a cc:Capability ;
     rdfs:label "Bash cwd carry-over and non-persistent environment variables" ;
     rdfs:comment "前台退出 0 且结束于项目或附加目录时 cwd 可延续；环境变量不跨命令保留；子代理会话不继承工作目录变更。" ;
@@ -48802,6 +48943,16 @@ cc:doc_mod_event_session_stop a cc:HookEvent ;
     cc:attribute_event "session.stop" ;
     cc:attribute_min_version "2.1.326" ;
     cc:attribute_origin "docs-plugins-mods-reference" ;
+    cc:licenseStatus "official-public-docs-entry" ;
+    cc:note_integrates_with "official docs Mod reference; event mounted to Mods group" ;
+    cc:rel_integrates_with cc:feat_mods ;
+    cc:source "https://code.claude.com/docs/en/plugins/mods/reference" .
+
+cc:doc_mod_event_skill_prompt a cc:HookEvent ;
+    rdfs:label "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+" ;
+    rdfs:comment "官方 Mods reference 事件表：skill.prompt 在技能文本被展开给 Claude 时触发，钩子可返回 { text }；e.source、e.pluginName、e.path、e.frontmatter、e.frontmatterProblem 需 Claude Code v2.1.299 或更高版本。钩子只能改写 text 或 frontmatter，改动其他字段会失败。" ;
+    cc:attribute_event "skill.prompt" ;
+    cc:attribute_gate "v2.1.299" ;
     cc:licenseStatus "official-public-docs-entry" ;
     cc:note_integrates_with "official docs Mod reference; event mounted to Mods group" ;
     cc:rel_integrates_with cc:feat_mods ;
@@ -50891,18 +51042,6 @@ cc:doc_setting_api_key_helper_command a cc:SecurityBoundary ;
     cc:rel_depends_on cc:set_allowed_providers ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
-    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
-    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
-    cc:attribute_minimum_version "2.1.331" ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "disableDirectMcpSkills" ;
-    cc:attribute_type "Boolean" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:skill_mcp_server_publish ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:doc_setting_output_style_key a cc:Capability ;
     rdfs:label "outputStyle setting selects a built-in or custom output style by name" ;
     rdfs:comment "Official settings-reference: outputStyle names a saved output style that changes Claude's role, tone and response format. An unset value uses the default style; changing the key during a session applies the new style from the next message, and prompt-cache behavior follows the documented output-style change boundary." ;
@@ -51527,6 +51666,20 @@ cc:doc_worktree_isolation_command_shape_check a cc:PermissionBoundary ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_worktree_git_redirect_block ;
     cc:source "https://code.claude.com/docs/en/worktrees.md" .
+
+cc:entry_2_1_280_cowork_memory_write_conflict_middle_drop a cc:MemoryContext ;
+    rdfs:label "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段" ;
+    rdfs:comment "Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature." ;
+    cc:attribute_concept "cowork-memory-write-conflict-fix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "35" ;
+    cc:attribute_round "694" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.280" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Cowork 会话自动记忆写入冲突的版本修复。" ;
+    cc:rel_integrates_with cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_281_slack_bullet_markdown_preserve_leading_char a cc:Channel ;
     rdfs:label "Slack 回复中以 +、- 或 * 开头的项目符号不再渲染为空 bullet 加嵌套项；字符保留为单一 bullet" ;
@@ -57689,6 +57842,14 @@ cc:skill_command_name_source_precedence a cc:Skill ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_compaction_budget a cc:Capability ;
+    rdfs:label "压缩后技能保留预算（每技能前 5000 tokens / 合计 25000）" ;
+    rdfs:comment "Auto-compaction 后重新挂载最近调用技能；每技能保留前 5000 tokens，合计共享 25000 tokens 预算，按最近调用优先填充，旧技能可能被整体丢弃" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_compact ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_disable_setting a cc:Capability ;
     rdfs:label "disableBundledSkills 内置技能关闭设置" ;
     rdfs:comment "设置项用于关闭随附的 bundled skills；个别技能依赖动态工作流等特定功能才可用" ;
@@ -57716,6 +57877,16 @@ cc:skill_injected_dynamic_context_command a cc:Skill ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "injected dynamic context shell command placeholder" ;
     cc:rel_integrates_with cc:skill_standard_open_standard ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_mcp_server_unsupported_local_features a cc:PluginSkill ;
+    rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
+    rdfs:comment "服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。" ;
+    cc:attribute_area "skills-doc" ;
+    cc:attribute_note "MCP skill unsupported local-only features" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "MCP skill unsupported local-only features" ;
+    cc:rel_integrates_with cc:skill_mcp_server_publish ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_model_override a cc:Skill ;
@@ -60094,6 +60265,18 @@ cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
     cc:rel_integrates_with cc:entry_2_1_332_empty_session_background_transcript_load ;
     cc:source "https://code.claude.com/docs/en/claude-directory",
         "https://code.claude.com/docs/en/how-claude-code-works" .
+
+cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
+    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
+    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
+    cc:attribute_minimum_version "2.1.331" ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "disableDirectMcpSkills" ;
+    cc:attribute_type "Boolean" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
     rdfs:label "组织托管设置来源与 /status 可见性" ;
@@ -67546,14 +67729,6 @@ cc:set_config_menu a cc:Capability ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
-cc:skill_frontmatter_fields a cc:Capability ;
-    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
-    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_workflow ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:tool_edit a cc:Tool ;
     rdfs:label "Edit 定向编辑工具" ;
     rdfs:comment "对已有文件做靶向片段编辑；文件修改类操作需审批，授权不持久化到仓库设置文件" ;
@@ -67805,6 +67980,14 @@ cc:settings_project_shared a cc:Capability ;
     cc:rel_integrates_with cc:settings_project_local ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:skill_frontmatter_fields a cc:Capability ;
+    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
+    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:surface_web a cc:Surface ;
     rdfs:label "Web 浏览器形态" ;
     rdfs:comment "浏览器内无本地环境启动长任务，可处理本地不存在的仓库与并行会话" ;
@@ -67971,16 +68154,6 @@ cc:hook_session_end a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
-
-cc:mem_memory_md_index a cc:MemoryFile ;
-    rdfs:label "MEMORY.md 记忆索引文件" ;
-    rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:mem_auto_memory ;
-    cc:rel_integrates_with cc:mem_topic_file ;
-    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:model_qwen3_open_weights a cc:ModelService ;
     rdfs:label "Qwen3 Open-Weight Model Series" ;
@@ -68599,6 +68772,16 @@ cc:doc_sdk_todo_lifecycle_and_progress_watch a cc:Tool ;
     cc:attribute_topic "Todo lifecycle and progress observation" ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md" .
+
+cc:mem_memory_md_index a cc:MemoryFile ;
+    rdfs:label "MEMORY.md 记忆索引文件" ;
+    rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:mem_auto_memory ;
+    cc:rel_integrates_with cc:mem_topic_file ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
@@ -69727,38 +69910,6 @@ cc:cli_cmd_gateway a cc:Capability ;
         cc:doc_gateway_spend_limit_identity_retention_pii_boundary ;
     cc:source "https://code.claude.com/docs/en/cli-reference" .
 
-cc:MemoryContext a owl:Class ;
-    rdfs:label "记忆上下文" ;
-    cc:rel_instance_of cc:context_adk_memory,
-        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
-        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
-        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
-        cc:doc_context_window_compaction_survivors,
-        cc:doc_large_codebase_layered_claude_md,
-        cc:doc_memory_files_context_not_enforced_config,
-        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
-        cc:doc_team_teammate_independent_context_window,
-        cc:entry_2_1_268_tag_public_channel_memory_isolation,
-        cc:entry_2_1_280_cowork_memory_write_conflict_middle_drop,
-        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
-        cc:entry_2_1_333_compaction_attachments_not_reattached,
-        cc:fix_memory_dir_outside_block_reads,
-        cc:mem_adk_memory_bank,
-        cc:mem_auto_memory_file_read_recall_not_vector,
-        cc:mem_import_parser_code_span_html_comment_strip,
-        cc:memctx_agentscope_long_term_memory,
-        cc:memctx_agentscope_message_store,
-        cc:memctx_agentscope_reme,
-        cc:memctx_bailian_managed_memory_store,
-        cc:memctx_chatgpt_memory,
-        cc:memctx_openai_agents_alternative_session_backends,
-        cc:memctx_openai_agents_context,
-        cc:memctx_openai_agents_history_tool,
-        cc:memctx_openai_agents_memory_tool,
-        cc:memctx_openai_agents_sqlalchemy_session,
-        cc:memctx_openai_responses_compaction_session,
-        cc:skill_content_lifecycle_message_persists_permission_clears .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -69897,6 +70048,41 @@ cc:chan_claude_slack a cc:Channel ;
         cc:entry_2_1_281_slack_file_scan_outage_retry,
         cc:entry_2_1_281_slack_routine_silent_fail_enterprise_grid_fix ;
     cc:source "https://code.claude.com/docs/en/overview" .
+
+cc:MemoryContext a owl:Class ;
+    rdfs:label "记忆上下文" ;
+    cc:rel_instance_of cc:context_adk_memory,
+        cc:doc_compaction_large_file_reference_only_and_compact_hook_reinject,
+        cc:doc_context_compaction_reread_up_to_five_files_after_summary,
+        cc:doc_context_timeline_preload_claude_md_memory_mcp_skills,
+        cc:doc_context_window_compaction_survivors,
+        cc:doc_large_codebase_layered_claude_md,
+        cc:doc_memory_files_context_not_enforced_config,
+        cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_team_teammate_independent_context_window,
+        cc:entry_2_1_268_tag_public_channel_memory_isolation,
+        cc:entry_2_1_280_cowork_memory_write_conflict_middle_drop,
+        cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
+        cc:entry_2_1_333_compaction_attachments_not_reattached,
+        cc:fix_memory_dir_outside_block_reads,
+        cc:mem_adk_memory_bank,
+        cc:mem_auto_memory_file_read_recall_not_vector,
+        cc:mem_auto_memory_go_ahead_persistence,
+        cc:mem_auto_memory_over_limit_write_error,
+        cc:mem_concurrent_memory_write_overwrite_guard,
+        cc:mem_import_parser_code_span_html_comment_strip,
+        cc:memctx_agentscope_long_term_memory,
+        cc:memctx_agentscope_message_store,
+        cc:memctx_agentscope_reme,
+        cc:memctx_bailian_managed_memory_store,
+        cc:memctx_chatgpt_memory,
+        cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_context,
+        cc:memctx_openai_agents_history_tool,
+        cc:memctx_openai_agents_memory_tool,
+        cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_responses_compaction_session,
+        cc:skill_content_lifecycle_message_persists_permission_clears .
 
 cc:cap_code_mode a cc:Capability ;
     rdfs:label "Code Mode 代码模式（实验特性，JS 批量工具调用）" ;
@@ -70060,14 +70246,6 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
 
-cc:skill_workflow a cc:Skill ;
-    rdfs:label "可复用技能工作流" ;
-    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_plugin_skill ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:boundary_network a cc:SecurityBoundary ;
     rdfs:label "网络与外部服务边界" ;
     rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
@@ -70096,6 +70274,14 @@ cc:tool_workflow a cc:Tool ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:skill_workflow a cc:Skill ;
+    rdfs:label "可复用技能工作流" ;
+    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -70184,16 +70370,6 @@ cc:tool_plugin_skill a cc:Capability ;
     cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:session_compact a cc:Session ;
-    rdfs:label "上下文压缩 Compact" ;
-    rdfs:comment "/compact 用摘要替换历史；根目录 CLAUDE.md 压缩后重读注入；嵌套指令按需重载" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:note_exposes "" ;
-    cc:rel_connects_via cc:ctx_session_transcript ;
-    cc:rel_exposes cc:doc_troubleshooting_autocompact_thrashing_recovery ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:settings_managed a cc:Capability ;
     rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
     rdfs:comment "组织下发的安全策略与合规要求；自有设置与 --settings 不能覆盖托管键" ;
@@ -70203,6 +70379,16 @@ cc:settings_managed a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:settings_precedence ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:session_compact a cc:Session ;
+    rdfs:label "上下文压缩 Compact" ;
+    rdfs:comment "/compact 用摘要替换历史；根目录 CLAUDE.md 压缩后重读注入；嵌套指令按需重载" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:note_exposes "" ;
+    cc:rel_connects_via cc:ctx_session_transcript ;
+    cc:rel_exposes cc:doc_troubleshooting_autocompact_thrashing_recovery ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:Product a owl:Class ;
     rdfs:label "产品形态" ;
@@ -73043,6 +73229,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_336_managed_no_inject_anthropic_base_url,
         cc:entry_2_1_336_permission_prompt_warn_before_worktree_removal,
         cc:entry_2_1_336_setting_allowed_admin_console_org_uuids,
+        cc:entry_2_1_347_mcp_skills_cloud_beta,
         cc:entry_artifact_watch_limit_10_up_from_5,
         cc:env_aws_bearer_token_bedrock,
         cc:env_cc_byoc_enable_datadog,
@@ -73139,6 +73326,9 @@ cc:PermissionBoundary a owl:Class ;
         cc:setting_vscode_initial_permission_mode,
         cc:setting_wsl_inherits_windows_settings,
         cc:settings_managed_non_editable_source,
+        cc:skill_allowed_tools_grant_duration,
+        cc:skill_frontmatter_size_limit,
+        cc:skill_hook_approval_auto_mode_boundary,
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .
@@ -75847,6 +76037,8 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning,
         cc:entry_2_1_336_web_outputs_show_earlier_files_older_files,
         cc:entry_2_1_336_windows_bash_fix_applies_team_enterprise_api,
+        cc:entry_2_1_346_background_mcp_tool_result_file_offload,
+        cc:entry_2_1_347_compaction_skill_cut_short_notice,
         cc:entry_autofix_pr_gh_view_native_error,
         cc:entry_autofix_pr_webhook_missing_linked_account,
         cc:entry_bg_agent_reply_no_separate_recap,
@@ -76886,9 +77078,13 @@ cc:Capability a owl:Class ;
         cc:settings_user,
         cc:sibling_roster,
         cc:skill_arg_placeholder,
+        cc:skill_argument_substitution_single_digit,
         cc:skill_compaction_budget,
+        cc:skill_creator_eval_workflow,
         cc:skill_disable_setting,
         cc:skill_frontmatter_fields,
+        cc:skill_personal_folder_trash_manifest_migration,
+        cc:skill_rendered_content_persistence,
         cc:skill_unused_cost_report_skill_doctor,
         cc:skill_visibility_override_settings,
         cc:statusline_setup_agent,

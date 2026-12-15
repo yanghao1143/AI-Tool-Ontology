@@ -99689,6 +99689,256 @@
         "credential_injection": "application environment variables and auth configuration",
         "billing": "runtime/model/tool/MCP usage billed separately"
       }
+    },
+    {
+      "id": "skill_rendered_content_persistence",
+      "class": "Capability",
+      "label": "技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Skills 文档：技能被调用后，渲染后的 SKILL.md 作为单条消息进入对话并在后续轮次保留；Claude Code 不会在后续轮次重读技能文件，因此需要贯穿任务的指令应写成 standing instructions。重复调用且渲染内容与上下文中的副本相同时，只追加“技能已加载”短提示；参数变化或动态上下文命令产生新输出时，会再次追加完整正文。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-docs",
+        "persistence": "rendered skill content as one conversation message",
+        "reread_on_later_turns": false,
+        "duplicate_invocation": "short already-loaded note",
+        "changed_rendered_content": "full content appended again"
+      }
+    },
+    {
+      "id": "skill_allowed_tools_grant_duration",
+      "class": "PermissionBoundary",
+      "label": "技能 allowed-tools 授权在调用回合后的下一条消息时清除",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仅记录官方公开文档描述的临时授权边界；整会话授权、auto mode 拦截、项目信任与组织策略以实际权限配置为准。",
+      "summary": "官方 Skills 文档：主会话中，技能调用结束后用户发送下一条消息时，allowed-tools 授权清除；要为整个会话预批准工具，应在权限设置中添加 allow 规则。未列出的工具仍按既有权限设置处理；auto mode 分类器仍可拦截 allowed-tools 中的 Bash 或 PowerShell 命令。项目技能的 allowed-tools 甚至会在未信任文件夹的 claude -p 运行中生效，因此仓库内技能应审查其自授权工具范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-docs",
+        "grant_duration": "until the next user message after the invoking turn in main conversation",
+        "whole_session_alternative": "permission settings allow rules",
+        "auto_mode_can_block_listed_commands": true,
+        "headless_untrusted_folder_behavior": "project skill allowed-tools still apply in claude -p"
+      }
+    },
+    {
+      "id": "skill_argument_substitution_single_digit",
+      "class": "Capability",
+      "label": "技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N]",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog：技能和命令中的 $N 现在是一位数字；类似 ID$1 的写法在一两个大写字母后会保持原样，$20 等价格文本不再被参数覆盖。第 10 个及以后的位置参数应使用 $ARGUMENTS[10]，命名参数仍通过 arguments frontmatter 与 $name 替换。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "placeholder_rule": "$N is one digit; use $ARGUMENTS[N] for N >= 10"
+      }
+    },
+    {
+      "id": "skill_frontmatter_size_limit",
+      "class": "PermissionBoundary",
+      "label": "技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "该限制针对文件顶部 frontmatter；不代表 SKILL.md 正文、支持文件或插件包整体大小限制。",
+      "summary": "2.1.340 changelog：来自项目或插件的 skills、commands、agents，若文件顶部 frontmatter 超过 64KB，则不会加载。该条目记录加载失败的容量边界；具体错误展示和修复方式以运行版本为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.340",
+        "limit_bytes": 65536,
+        "applies_to": [
+          "skills",
+          "commands",
+          "agents"
+        ],
+        "scope": "top frontmatter only"
+      }
+    },
+    {
+      "id": "skill_creator_eval_workflow",
+      "class": "Capability",
+      "label": "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Skills 文档：skill-creator 插件把技能评测循环自动化。测试用例、输入文件和预期行为保存在技能目录的 evals/evals.json；每个测试用例在独立子代理中运行以获得干净上下文，并记录 token 数和耗时；评分依据断言写入 grading.json；benchmark.json 聚合 with-skill 与 without-skill 的通过率、时间和 token。该流程衡量触发与输出质量，不是模型 AGI 能力认证。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-docs",
+        "artifact_files": [
+          "evals/evals.json",
+          "grading.json",
+          "benchmark.json"
+        ],
+        "isolation": "one subagent per test case",
+        "metrics": [
+          "pass rate",
+          "time",
+          "tokens"
+        ]
+      }
+    },
+    {
+      "id": "skill_personal_folder_trash_manifest_migration",
+      "class": "Capability",
+      "label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-docs",
+        "affected_version_before": "2.1.280",
+        "trash_directory": "~/.claude/skills/.trash/",
+        "synced_directory": "~/.claude/skills/synced/"
+      }
+    },
+    {
+      "id": "mem_auto_memory_over_limit_write_error",
+      "class": "MemoryContext",
+      "label": "MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Memory 文档：auto memory 启动时加载 MEMORY.md 前 200 行或 25KB，以先到者为准。文件接近限制时，Claude Code 提醒 Claude 缩短索引；若已超限，写入仍会成功，但 Claude Code 返回错误要求重写索引，因为超过限制的内容会在下次加载时被丢弃。该限制只针对 MEMORY.md；超过 4MiB 的 CLAUDE.md 会被跳过，子目录 CLAUDE.md、导入文件和路径规则另有更小的单文件限制。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-docs",
+        "startup_load_limit_lines": 200,
+        "startup_load_limit_bytes": 25600,
+        "over_limit_write": "succeeds but returns rewrite-index error",
+        "next_load_behavior": "content beyond limit is dropped",
+        "scope": "MEMORY.md only"
+      }
+    },
+    {
+      "id": "mem_concurrent_memory_write_overwrite_guard",
+      "class": "MemoryContext",
+      "label": "2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "conflict_type": "unread memory / other-session MEMORY.md lines overwritten",
+        "general_crdt_guarantee": false
+      }
+    },
+    {
+      "id": "mem_auto_memory_go_ahead_persistence",
+      "class": "MemoryContext",
+      "label": "auto memory 可记住用户明确授权的重复动作，如 always push after commit",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "example": "always push after you commit",
+        "permission_override": false
+      }
+    },
+    {
+      "id": "skill_hook_approval_auto_mode_boundary",
+      "class": "PermissionBoundary",
+      "label": "技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "记录 auto mode 对钩子来源的审批边界；不代表所有钩子都被禁止，也不替代权限规则、托管策略或人工确认。",
+      "summary": "2.1.345 changelog：auto mode 忽略来自 skills、commands 和 agents 的钩子审批；settings 与 plugins 中的钩子仍可批准。该边界防止技能或命令自带钩子扩大自动执行授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "ignored_hook_sources": [
+          "skills",
+          "commands",
+          "agents"
+        ],
+        "allowed_hook_sources": [
+          "settings",
+          "plugins"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_347_mcp_skills_cloud_beta",
+      "class": "PermissionBoundary",
+      "label": "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Beta 通道、管理员开关和云厂商可用性可能随版本变化；公开文档不等于开源许可、官方认证或跨厂商兼容保证。",
+      "summary": "2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "availability": "beta on Bedrock, Vertex, Foundry and other clouds",
+        "excluded_surface": "claude -p",
+        "admin_setting": "disableDirectMcpSkills=false"
+      }
+    },
+    {
+      "id": "entry_2_1_347_compaction_skill_cut_short_notice",
+      "class": "Capability",
+      "label": "压缩后告知哪些技能被截断，便于重新加载",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "recovery_signal": "names skills cut short",
+        "automatic_full_restore": false
+      }
+    },
+    {
+      "id": "entry_2_1_346_background_mcp_tool_result_file_offload",
+      "class": "Capability",
+      "label": "后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron round695",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "threshold_characters": 50000,
+        "storage": "file",
+        "mechanism": "context offload"
+      }
     }
   ],
   "relations": [
@@ -220888,6 +221138,159 @@
       "source_label": "Skill",
       "target_label": "百炼自定义 Skill ZIP 技能包（SKILL.md）",
       "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "skill_rendered_content_persistence",
+      "source_label": "技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "rendered skill lifecycle"
+    },
+    {
+      "source_id": "skill_allowed_tools_grant_duration",
+      "source_label": "技能 allowed-tools 授权在调用回合后的下一条消息时清除",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "skill invocation tool grant"
+    },
+    {
+      "source_id": "skill_argument_substitution_single_digit",
+      "source_label": "技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N]",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "skill argument substitution"
+    },
+    {
+      "source_id": "skill_frontmatter_size_limit",
+      "source_label": "技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "frontmatter load boundary"
+    },
+    {
+      "source_id": "skill_creator_eval_workflow",
+      "source_label": "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "skill evaluation workflow"
+    },
+    {
+      "source_id": "skill_personal_folder_trash_manifest_migration",
+      "source_label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "personal skill directory migration"
+    },
+    {
+      "source_id": "mem_auto_memory_over_limit_write_error",
+      "source_label": "MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": "MEMORY.md index write/load limit"
+    },
+    {
+      "source_id": "mem_concurrent_memory_write_overwrite_guard",
+      "source_label": "2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": "concurrent MEMORY.md write conflict fix"
+    },
+    {
+      "source_id": "mem_concurrent_memory_write_overwrite_guard",
+      "source_label": "2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_280_cowork_memory_write_conflict_middle_drop",
+      "target_label": "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段",
+      "channel_or_note": "later memory write conflict fix"
+    },
+    {
+      "source_id": "mem_auto_memory_go_ahead_persistence",
+      "source_label": "auto memory 可记住用户明确授权的重复动作，如 always push after commit",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_memory_md_index",
+      "target_label": "MEMORY.md 记忆索引文件",
+      "channel_or_note": "user-directed repeated action memory"
+    },
+    {
+      "source_id": "skill_hook_approval_auto_mode_boundary",
+      "source_label": "技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_auto_mode_classifier_config_scope_files",
+      "target_label": "Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded",
+      "channel_or_note": "auto mode hook approval source boundary"
+    },
+    {
+      "source_id": "skill_hook_approval_auto_mode_boundary",
+      "source_label": "技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mod_event_skill_prompt",
+      "target_label": "Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+",
+      "channel_or_note": "skill hook event surface"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_skills_cloud_beta",
+      "source_label": "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "managed MCP skill switch and cloud beta channel"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_skills_cloud_beta",
+      "source_label": "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_mcp_server_unsupported_local_features",
+      "target_label": "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略",
+      "channel_or_note": "MCP skill local feature limits"
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_skill_cut_short_notice",
+      "source_label": "压缩后告知哪些技能被截断，便于重新加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_compaction_budget",
+      "target_label": "压缩后技能保留预算（每技能前 5000 tokens / 合计 25000）",
+      "channel_or_note": "compaction skill budget recovery signal"
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_skill_cut_short_notice",
+      "source_label": "压缩后告知哪些技能被截断，便于重新加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "compaction session mechanism"
+    },
+    {
+      "source_id": "entry_2_1_346_background_mcp_tool_result_file_offload",
+      "source_label": "后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "large tool result context offload"
     }
   ],
   "boundaries": [

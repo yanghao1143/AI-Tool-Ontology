@@ -6613,6 +6613,39 @@
 | mem_external_import_approval_user_scope_cowork | 权限边界 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | official-public-docs-derived | Official memory documentation: the first time an interactive terminal session starts in a project with an @path import that resolves outside the working directory, Claude Code shows an approval dialog listing the files. If declined, the imports stay disabled and the dialog does not appear again in that documented flow. User-scope memory files such as ~/.claude/CLAUDE.md and ~/.claude/rules/ are files the user wrote and load without the dialog, except that Cowork sessions on desktop still show the external-import approval dialog. |
 | entry_2_1_280_cowork_memory_write_conflict_middle_drop | 记忆上下文 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | official-public-docs-derived | Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature. |
 | entry_2_1_268_tag_public_channel_memory_isolation | 记忆上下文 | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | official-public-docs-derived | Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee. |
+| skill_qwen_code_agent_skills | 技能 | Qwen Code Agent Skills（SKILL.md 技能包） | official-public-docs-derived | Qwen Code 的技能由包含 SKILL.md 的目录组成，可附带脚本、模板和参考文件；模型依据 name 与 description 自主发现并在相关时调用，用户也可用 /<skill-name> 显式调用。个人技能位于 ~/.qwen/skills 与 ~/.agents/skills，项目技能位于 .qwen/skills 与 .agents/skills；同名时 .qwen 优先。扩展技能带 owner 前缀，例如 my-first-extension:code-analyzer。 |
+| cap_qwen_code_skill_discovery | 能力项 | Qwen Code Skills 目录发现、paths 门控与优先级 | official-public-docs-derived | Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。 |
+| cap_qwen_code_skill_invocation_controls | 能力项 | Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation | official-public-docs-derived | user-invocable: false 会把技能从 /<skill-name> 与 /skills 选择器隐藏，但模型仍可调用；disable-model-invocation: true 会对模型隐藏技能，但用户仍可通过斜杠命令手动调用。两者同时设置时，普通用户和模型调用路径都不可达。扩展技能还可通过 skills.disabled 与 skills.enabled 控制，启用时使用带 owner 前缀的名称。 |
+| cap_qwen_code_save_memory | 能力项 | Qwen Code save_memory：追加式 Markdown 事实记忆 | official-public-docs-derived | save_memory 只接收必填字符串 fact，把事实追加到用户主目录上下文文件，默认 ~/.qwen/QWEN.md，并放在 ## Qwen Added Memories 段；后续会话把该文件作为上下文加载。官方明确它适合简洁、重要事实，不适合大量数据或对话历史；它不是向量库、embedding 语义检索或完整会话转录。 |
+| memctx_qwen_code_qwen_md | 记忆文件 | Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | official-public-docs-derived | QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。 |
+| cap_qwen_code_context_file_loading | 能力项 | Qwen Code 上下文文件与技能正文的按需加载差异 | official-public-docs-derived | 扩展 QWEN.md 进入每次请求的系统提示；技能在未调用时通常只暴露名称和描述，调用后才加载正文。paths 门控的技能在匹配文件被触达前甚至不会出现在模型可用列表中。该机制用于控制上下文成本和相关性，不代表技能脚本获得额外权限。 |
+| cap_agentscope_message_memory | 能力项 | AgentScope 消息记忆与 mark 过滤能力 | official-public-docs-derived | AgentScope 记忆模块负责存储 Msg 对象，并用 mark 字符串对消息分类、过滤和检索；ReActAgent 可用 hint 标记管理一次性提示，记忆压缩算法在 Agent 层实现，而不是记忆存储层内置。内置实现包括 InMemoryMemory、AsyncSQLAlchemyMemory、RedisMemory 和 TablestoreMemory。 |
+| memctx_agentscope_message_store | 记忆上下文 | AgentScope 会话消息存储与压缩摘要 | official-public-docs-derived | 消息记忆保存会话中的 Msg；get_memory 可按 mark 或 exclude_mark 过滤，update_compressed_summary 保存的压缩摘要会附加在返回消息头部。delete、clear、size 等方法管理消息生命周期。它是会话状态与消息历史，不等同于长期事实记忆或向量知识库。 |
+| cap_agentscope_long_term_memory | 能力项 | AgentScope 长期记忆：agent_control / static_control / both | official-public-docs-derived | AgentScope 提供 LongTermMemoryBase 与 Mem0LongTermMemory、ReMePersonalLongTermMemory 等实现。static_control 由开发者显式调用 record/retrieve；agent_control 会把 record_to_memory 与 retrieve_from_memory 注册到 Agent 工具集，由模型自主记录和检索；both 同时启用。Mem0 实现支持向量存储与检索，ReMe 提供个人记忆管理和检索接口。 |
+| memctx_agentscope_long_term_memory | 记忆上下文 | AgentScope 跨会话长期记忆上下文 | official-public-docs-derived | 长期记忆用于跨会话保存和召回用户偏好、事实等信息；示例中清空短期消息记忆后，Agent 仍可通过 retrieve 获得此前偏好。它与短期消息存储分离，具体索引、向量库、抽取规则和保留策略由所选实现及后端决定。 |
+| cap_agentscope_rag_retrieval | 能力项 | AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入 | official-public-docs-derived | AgentScope RAG 由 Reader 读取和分块、Knowledge 负责检索与更新算法、Store 负责向量数据库交互组成。agentic 模式把 retrieve_knowledge 注册为工具，模型决定是否检索、如何改写 query，并可在 ReAct 过程中多轮检索；generic 模式在每次 reply 开始时检索，并把结果附加到用户消息提示中。 |
+| cap_bailian_agent2_knowledge_retrieval | 能力项 | 百炼 Agent 2.0 知识检索服务关联与调用策略 | official-public-docs-derived | Agent 2.0 通过关联知识检索服务使用知识库；一个应用同时只能关联一个知识检索服务，关联其他服务会替换原服务。调用方式分为智能调用（模型根据问题和上下文判断是否检索）与必定调用（首次推理前先检索一次）；多轮改写开启时，模型结合当前问题和对话上下文生成检索问题，关闭时使用当前输入原文。 |
+| cap_bailian_agent2_memory_configuration | 能力项 | 百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置 | official-public-docs-derived | Agent 2.0 短期记忆可设置 0–30 轮上下文，0 表示不传递多轮记录；长期记忆可挂载记忆库，每个应用最多 8 个不同记忆库。挂载配置包括实体 ID（4–64 字符，同库相同实体 ID 共享记忆）、读写/只读权限、使用说明、事实记忆与技能记忆抽取规则（两类合计最多 5 条）以及每库一个用户画像模板。在线调用可按请求传入 entity_id。 |
+| cap_bailian_managed_memory_runtime | 能力项 | 百炼 Managed Agents 记忆挂载、文件读写与检索写入 | official-public-docs-derived | Managed Agents 在创建会话时挂载记忆资源；内置记忆 provider=default 以 /mnt/memory/... 文件树提供，Agent 通过 Glob/Grep/Read/Write/Edit 使用，shell 不能访问记忆路径。百炼记忆库 provider=agentstudio_memory 提供事实记忆、技能记忆和用户画像，无文件路径；只读挂载仅可检索，读写挂载可检索和写入，写入无需在提示词中主动触发。 |
+| memctx_bailian_managed_memory_store | 记忆上下文 | 百炼 Managed Agents 跨会话记忆库与内置文件记忆 | official-public-docs-derived | 记忆库是独立于会话管理的跨会话持久化挂载资源。内置记忆是带路径、正文和版本的文件树；百炼记忆库由记忆服务存储和检索，数据范围由记忆库与实体 ID 共同决定。同一库与实体 ID 的组合不能重复挂载；同一存储库可挂载到多个会话，内置记忆内容跨会话共享。 |
+| cap_bailian_knowledge_qa_stateless_history | 能力项 | 百炼知识问答无状态会话与完整工具历史传递 | official-public-docs-derived | 知识问答服务本身不保存对话状态，每次请求需传入完整 messages；检索建议只基于最新一条 user message，官方建议限制最近 10 轮。多轮工具调用场景还应保留 assistant.tool_calls 与对应 tool 消息，tool_call_id 必须使用流式响应原值；只传文本历史会让模型看不到已执行的检索，导致重复检索和答案不一致。旧工具返回可截断以控制上下文长度。 |
+| api_bailian_knowledge_chat | 接入面 | 百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE） | official-public-docs-derived | 知识问答通过 POST /api/v2/apps/knowledge/chat 调用，使用 Bearer API Key、JSON 请求体和 text/event-stream 响应；input.messages 传完整对话历史，parameters.agent_options.agent_id 指定问答服务，stream=true 时返回规划、工具调用和生成事件。也可通过百炼 CLI bl knowledge chat 调用。 |
+| cap_bailian_knowledge_studio_agentscope_middleware | 能力项 | 百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件 | official-public-docs-derived | 官方实践用自定义 AgentScope 中间件调用 Knowledge Studio 知识检索 API：static 模式在 on_system_prompt 阶段以用户消息为 query 检索并注入 system prompt；agentic 模式通过 list_tools 暴露 search_knowledge 工具，由模型自主调用。嵌入、向量存储和检索均在 Knowledge Studio 服务端完成，不需要本地向量库；Knowledge Studio knowledge/chat 与 AgentScope 自建代理是替代关系，不能叠加使用。 |
+| skill_modelstudio_custom_skill_package | 技能 | 百炼自定义 Skill ZIP 技能包（SKILL.md） | official-public-docs-derived | 百炼 Skill 是可添加到智能体应用的能力包，分官方 Skill 与自定义 Skill。自定义 Skill 通过 ZIP 上传，根目录必须包含 SKILL.md，整个 ZIP 不超过 10 MB；name 需在当前账号内唯一，description 用于让智能体判断触发条件。上传后系统审查，通过后可添加到智能体；同名重新上传会创建新版本，已添加应用自动使用最新版本。 |
+| cap_modelstudio_custom_skill_runtime | 能力项 | 百炼 Skill 自动匹配、挂载与运行时调用 | official-public-docs-derived | Skill 添加到智能体应用后，智能体在对话中识别匹配任务并自动调用；description 建议包含输入类型、支持操作、触发关键词和不适用场景。Skill 可在应用配置或 Skill 详情页添加，运行时所需鉴权密钥和环境变量通过应用环境配置注入，无需在技能代码中硬编码。 |
+| skill_rendered_content_persistence | 能力项 | 技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化 | official-public-docs-derived | 官方 Skills 文档：技能被调用后，渲染后的 SKILL.md 作为单条消息进入对话并在后续轮次保留；Claude Code 不会在后续轮次重读技能文件，因此需要贯穿任务的指令应写成 standing instructions。重复调用且渲染内容与上下文中的副本相同时，只追加“技能已加载”短提示；参数变化或动态上下文命令产生新输出时，会再次追加完整正文。 |
+| skill_allowed_tools_grant_duration | 权限边界 | 技能 allowed-tools 授权在调用回合后的下一条消息时清除 | official-public-docs-derived | 官方 Skills 文档：主会话中，技能调用结束后用户发送下一条消息时，allowed-tools 授权清除；要为整个会话预批准工具，应在权限设置中添加 allow 规则。未列出的工具仍按既有权限设置处理；auto mode 分类器仍可拦截 allowed-tools 中的 Bash 或 PowerShell 命令。项目技能的 allowed-tools 甚至会在未信任文件夹的 claude -p 运行中生效，因此仓库内技能应审查其自授权工具范围。 |
+| skill_argument_substitution_single_digit | 能力项 | 技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N] | official-public-changelog-entry | 2.1.347 changelog：技能和命令中的 $N 现在是一位数字；类似 ID$1 的写法在一两个大写字母后会保持原样，$20 等价格文本不再被参数覆盖。第 10 个及以后的位置参数应使用 $ARGUMENTS[10]，命名参数仍通过 arguments frontmatter 与 $name 替换。 |
+| skill_frontmatter_size_limit | 权限边界 | 技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载 | official-public-changelog-entry | 2.1.340 changelog：来自项目或插件的 skills、commands、agents，若文件顶部 frontmatter 超过 64KB，则不会加载。该条目记录加载失败的容量边界；具体错误展示和修复方式以运行版本为准。 |
+| skill_creator_eval_workflow | 能力项 | skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | official-public-docs-derived | 官方 Skills 文档：skill-creator 插件把技能评测循环自动化。测试用例、输入文件和预期行为保存在技能目录的 evals/evals.json；每个测试用例在独立子代理中运行以获得干净上下文，并记录 token 数和耗时；评分依据断言写入 grading.json；benchmark.json 聚合 with-skill 与 without-skill 的通过率、时间和 token。该流程衡量触发与输出质量，不是模型 AGI 能力认证。 |
+| skill_personal_folder_trash_manifest_migration | 能力项 | 个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复 | official-public-docs-derived | 官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。 |
+| mem_auto_memory_over_limit_write_error | 记忆上下文 | MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引 | official-public-docs-derived | 官方 Memory 文档：auto memory 启动时加载 MEMORY.md 前 200 行或 25KB，以先到者为准。文件接近限制时，Claude Code 提醒 Claude 缩短索引；若已超限，写入仍会成功，但 Claude Code 返回错误要求重写索引，因为超过限制的内容会在下次加载时被丢弃。该限制只针对 MEMORY.md；超过 4MiB 的 CLAUDE.md 会被跳过，子目录 CLAUDE.md、导入文件和路径规则另有更小的单文件限制。 |
+| mem_concurrent_memory_write_overwrite_guard | 记忆上下文 | 2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖 | official-public-changelog-entry | 2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。 |
+| mem_auto_memory_go_ahead_persistence | 记忆上下文 | auto memory 可记住用户明确授权的重复动作，如 always push after commit | official-public-changelog-entry | 2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。 |
+| skill_hook_approval_auto_mode_boundary | 权限边界 | 技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准 | official-public-changelog-entry | 2.1.345 changelog：auto mode 忽略来自 skills、commands 和 agents 的钩子审批；settings 与 plugins 中的钩子仍可批准。该边界防止技能或命令自带钩子扩大自动执行授权。 |
+| entry_2_1_347_mcp_skills_cloud_beta | 权限边界 | MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | official-public-changelog-entry | 2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。 |
+| entry_2_1_347_compaction_skill_cut_short_notice | 能力项 | 压缩后告知哪些技能被截断，便于重新加载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。 |
+| entry_2_1_346_background_mcp_tool_result_file_offload | 能力项 | 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | official-public-changelog-entry | 2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20045,6 +20078,61 @@
 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 集成 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 补充首次批准、拒绝后的加载状态以及用户级/Cowork 例外。 |
 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | 集成 | Auto Memory 自动记忆 | Cowork 会话自动记忆写入冲突的版本修复。 |
 | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | 集成 | Auto Memory 自动记忆 | Claude Tag 公共频道的自动记忆召回作用域隔离。 |
+| class:Skill | 归类为 | Qwen Code Agent Skills（SKILL.md 技能包） | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code Skills 目录发现、paths 门控与优先级 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code save_memory：追加式 Markdown 事实记忆 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code 上下文文件与技能正文的按需加载差异 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | AgentScope 消息记忆与 mark 过滤能力 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | AgentScope 长期记忆：agent_control / static_control / both | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼 Agent 2.0 知识检索服务关联与调用策略 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼 Managed Agents 记忆挂载、文件读写与检索写入 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼知识问答无状态会话与完整工具历史传递 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | 百炼 Skill 自动匹配、挂载与运行时调用 | TBox classification edge; official public documentation. |
+| class:MemoryFile | 归类为 | Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | TBox classification edge; official public documentation. |
+| class:MemoryContext | 归类为 | AgentScope 会话消息存储与压缩摘要 | TBox classification edge; official public documentation. |
+| class:MemoryContext | 归类为 | AgentScope 跨会话长期记忆上下文 | TBox classification edge; official public documentation. |
+| class:MemoryContext | 归类为 | 百炼 Managed Agents 跨会话记忆库与内置文件记忆 | TBox classification edge; official public documentation. |
+| class:APISurface | 归类为 | 百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE） | TBox classification edge; official public documentation. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code Skills 目录发现、paths 门控与优先级 | Qwen Code official docs describe this runtime capability. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation | Qwen Code official docs describe this runtime capability. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code save_memory：追加式 Markdown 事实记忆 | Qwen Code official docs describe this runtime capability. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code 上下文文件与技能正文的按需加载差异 | Qwen Code official docs describe this runtime capability. |
+| Qwen Code Agent Skills（SKILL.md 技能包） | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code Skills documentation and official repository. |
+| Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | QWEN.md context-file behavior is documented in Qwen Code docs/repository. |
+| AgentScope 消息记忆与 mark 过滤能力 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official memory/RAG documentation and repository. |
+| AgentScope 会话消息存储与压缩摘要 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official memory/RAG documentation and repository. |
+| AgentScope 长期记忆：agent_control / static_control / both | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official memory/RAG documentation and repository. |
+| AgentScope 跨会话长期记忆上下文 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official memory/RAG documentation and repository. |
+| AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official memory/RAG documentation and repository. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼 Agent 2.0 知识检索服务关联与调用策略 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼 Managed Agents 记忆挂载、文件读写与检索写入 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼知识问答无状态会话与完整工具历史传递 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼 Skill 自动匹配、挂载与运行时调用 | Model Studio / Bailian official product documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE） | Knowledge QA chat API is a Model Studio HTTP/SSE surface. |
+| Skill | 归类为 | 百炼自定义 Skill ZIP 技能包（SKILL.md） | TBox classification edge; official public documentation. |
+| 技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化 | 集成 | 可复用技能工作流 | rendered skill lifecycle |
+| 技能 allowed-tools 授权在调用回合后的下一条消息时清除 | 集成 | 可复用技能工作流 | skill invocation tool grant |
+| 技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N] | 集成 | 可复用技能工作流 | skill argument substitution |
+| 技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | frontmatter load boundary |
+| skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | 集成 | 可复用技能工作流 | skill evaluation workflow |
+| 个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复 | 集成 | 可复用技能工作流 | personal skill directory migration |
+| MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引 | 集成 | MEMORY.md 记忆索引文件 | MEMORY.md index write/load limit |
+| 2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖 | 集成 | MEMORY.md 记忆索引文件 | concurrent MEMORY.md write conflict fix |
+| 2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖 | 集成 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | later memory write conflict fix |
+| auto memory 可记住用户明确授权的重复动作，如 always push after commit | 集成 | MEMORY.md 记忆索引文件 | user-directed repeated action memory |
+| 技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准 | 受边界约束 | Auto mode classifier reads autoMode from personal settings, managed settings, or --settings/SDK inline JSON; project settings files are excluded | auto mode hook approval source boundary |
+| 技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准 | 集成 | Mod skill.prompt event：技能文本展开给 Claude 时触发；返回 { text }；source/pluginName/path/frontmatter/frontmatterProblem 字段需 v2.1.299+ | skill hook event surface |
+| MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | managed MCP skill switch and cloud beta channel |
+| MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | 集成 | MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略 | MCP skill local feature limits |
+| 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | compaction skill budget recovery signal |
+| 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 上下文压缩 Compact | compaction session mechanism |
+| 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | 集成 | 上下文压缩 Compact | large tool result context offload |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
