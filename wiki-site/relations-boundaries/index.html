@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6811</strong> 个实例、<strong>14013</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6811</strong> 个实例、<strong>14015</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -20070,7 +20070,7 @@
 <td>cap_qwen_code_auto_memory</td>
 <td>Qwen Code 自动记忆后台抽取与 /remember</td>
 <td>official-public-docs-derived</td>
-<td>Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。</td>
+<td>Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。 1.x 文档另记录 autoMemoryEnabled/autoMemoryUserScopeEnabled 与无头模式环境变量控制。</td>
 </tr>
 <tr>
 <td>cap_qwen_code_dream_cleanup</td>
@@ -20269,6 +20269,18 @@
 <td>2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行</td>
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。</td>
+</tr>
+<tr>
+<td>cap_openai_programmatic_tool_calling</td>
+<td>Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）</td>
+<td>official-public-docs-derived</td>
+<td>Programmatic Tool Calling 允许受支持的 OpenAI Responses 模型生成 JavaScript，在全新托管 V8 环境中调用显式允许的工具、组合结果，并只把最终结果返回模型；适合有循环、分支、并行调用或中间计算的受限工作流。生成程序没有 Node.js API、文件系统或网络访问，也没有持久进程；可调用工具由 allowed_callers 控制。Agent 最多配置一个 ProgrammaticToolCallingTool，且必须至少有一个可程序化调用工具，或一个由 namespace、延迟函数工具或延迟托管 MCP 支撑的 ToolSearchTool；只有裸 ToolSearchTool 会被拒绝。函数、自定义、Shell、ApplyPatch、HostedMCP、CodeInterpreter 可接入；托管 MCP 与代码解释器的 allowed_callers 写在 tool_config。工具输入/输出护栏、Hook、超时、并发、审批、Session 与 RunState 暂停恢复仍生效；模型请求重试采用更严格的重放安全边界，provider 托管重试和 WebSocket 预事件重试被禁用，Runner 仅在提供方明确标记重放安全时重试。</td>
+</tr>
+<tr>
+<td>cap_agentscope_java_memory_pipeline</td>
+<td>AgentScope Java 记忆抽取、压缩、合并与提交门控流水线</td>
+<td>official-public-docs-derived</td>
+<td>AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。</td>
 </tr>
 </tbody>
 </table>
@@ -23018,6 +23030,24 @@
 <td>2.1.347 修复公司证书限制 IP 范围时连接失败的诊断</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。</td>
+</tr>
+<tr>
+<td>boundary_openai_programmatic_tool_calling</td>
+<td>Programmatic Tool Calling 沙箱、工具授权与重放安全边界</td>
+<td>official-public-docs-derived</td>
+<td>生成代码只能访问显式允许的工具；V8 无网络、文件系统和 Node API 不等于工具副作用安全。程序内子调用仍走 Runner 生命周期、护栏、审批、会话和恢复；若程序在审批后恢复，需要确认暂停期间外部状态未变。重试安全由提供方重放标记、应用幂等键和业务对账共同保证，不能因为模型生成代码就自动获得写操作重试许可。</td>
+</tr>
+<tr>
+<td>boundary_openai_agents_cancelled_tool_result_idempotency</td>
+<td>会话取消/超时后工具调用与输出缺失、副作用幂等边界</td>
+<td>official-public-docs-derived</td>
+<td>若取消或超时发生在工具执行期间，即使某个工具实际已完成，下一次同 Session 运行也可能缺少该工具调用及其输出；多个工具并行执行时尤其需要人工对账。新的 tool call ID 不能标识原始退款或写操作，应用应使用幂等键、唯一业务键和结果对账；若服务不能保证幂等且无法排除已完成或挂起的副作用，应停止自动重试并人工核对。Session 保存用户输入、助手回复、工具调用和工具输出，但取消路径不保证 transcript 与外部副作用一致。</td>
+</tr>
+<tr>
+<td>boundary_qwen_code_shared_skill_directory_trust</td>
+<td>Qwen Code 共享技能目录的个人技能信任边界</td>
+<td>official-public-docs-derived</td>
+<td>Qwen Code 支持把其他代理的技能目录加入 skills.directories，例如 ~/.claude/skills；路径必须是绝对路径或 ~ 前缀，相对路径按工作目录解析。这些目录作为个人技能加载，因此 allowedTools 和 hooks 不受项目文件夹信任门控；官方建议只指向受控目录。符号链接的技能目录会被跟随，目标可位于磁盘任意位置。</td>
 </tr>
 </tbody>
 </table>
@@ -32902,7 +32932,7 @@
 <td>memctx_agentscope_java_workspace_memory</td>
 <td>AgentScope Java Harness 工作区双层文件记忆与预算注入</td>
 <td>official-public-docs-derived</td>
-<td>AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。</td>
+<td>AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 后台合并默认每 30 分钟节流，MEMORY.md 上限 4000 tokens，每日日志保留 90 天、会话 JSONL 保留 180 天；memory_search 最多 30 条命中，memory_get 支持行范围读取。合并结果未完整写入并确认前不会替换旧 MEMORY.md，watermark 也不前进。</td>
 </tr>
 <tr>
 <td>fix_tag_memory_recall_default_sonnet_unavailable</td>
@@ -32927,6 +32957,12 @@
 <td>2.1.347 修复压缩 Hook 删除的消息在 resume 时返回</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。</td>
+</tr>
+<tr>
+<td>memctx_openai_agents_compaction_concurrency_recovery</td>
+<td>Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界</td>
+<td>official-public-docs-derived</td>
+<td>OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。</td>
 </tr>
 </tbody>
 </table>
@@ -38044,6 +38080,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复</td>
+<td>TBox class alignment</td>
+</tr>
 <tr>
 <td>Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export</td>
 <td>受边界约束</td>
@@ -122031,6 +122073,102 @@
 <td>暴露能力</td>
 <td>2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行</td>
 <td>官方 changelog 记录的 CLI 能力/行为</td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>Programmatic Tool Calling 沙箱、工具授权与重放安全边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>受边界约束</td>
+<td>Programmatic Tool Calling 沙箱、工具授权与重放安全边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>权限边界</td>
+<td>归类为</td>
+<td>Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>受边界约束</td>
+<td>Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>会话取消/超时后工具调用与输出缺失、副作用幂等边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>受边界约束</td>
+<td>会话取消/超时后工具调用与输出缺失、副作用幂等边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>记忆上下文</td>
+<td>归类为</td>
+<td>Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>暴露能力</td>
+<td>Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界</td>
+<td>OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.</td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>AgentScope Java 记忆抽取、压缩、合并与提交门控流水线</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>AgentScope Java SDK (<code>io.agentscope:agentscope-harness</code>)</td>
+<td>暴露能力</td>
+<td>AgentScope Java 记忆抽取、压缩、合并与提交门控流水线</td>
+<td>AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation.</td>
+</tr>
+<tr>
+<td>AgentScope Java 记忆抽取、压缩、合并与提交门控流水线</td>
+<td>documented_by</td>
+<td>agentscope-ai/agentscope-java Official GitHub Repository</td>
+<td>AgentScope Java official memory and workspace documentation.</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>Qwen Code 共享技能目录的个人技能信任边界</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>Qwen Code CLI（开源编程代理终端）</td>
+<td>受边界约束</td>
+<td>Qwen Code 共享技能目录的个人技能信任边界</td>
+<td>Qwen Code skills.directories personal-skill trust boundary.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复</td>
+<td>Claude Code exposes local skill folder migration, trash recovery and cleanup behavior</td>
 </tr>
 </tbody>
 </table>

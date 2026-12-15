@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6811** 个实例、**14013** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6811** 个实例、**14015** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -6229,6 +6229,7 @@
 
 | 源实例 | 关系 | 目标实例 | 通道 / 说明 |
 | --- | --- | --- | --- |
+| class:Capability | 归类为 | 个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复 | TBox class alignment |
 | Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export | 受边界约束 | Attribution excluded generated files: lockfiles, generated code, build directories, fixtures and very long lines are excluded |  |
 | Hosted marketplace download limits: marketplace.json size/time, archive size/time, HTTPS redirect host restrictions | 受边界约束 | 插件市场 marketplace.json 目录仓库 |  |
 | 权限提示单条批准/拒绝答复附加评论字段 | 集成 | Agent / SendMessage / ListAgents |  |
@@ -20237,11 +20238,12 @@
 | OpenAI Agents SDK | 受边界约束 | 会话取消/超时后工具调用与输出缺失、副作用幂等边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
 | 记忆上下文 | 归类为 | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
 | OpenAI Agents SDK | 暴露能力 | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
-| class:Capability | 归类为 | AgentScope Java 记忆抽取、压缩、合并与提交门控流水线 | TBox classification edge; official public documentation. |
+| 能力项 | 归类为 | AgentScope Java 记忆抽取、压缩、合并与提交门控流水线 | TBox classification edge; official public documentation. |
 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | 暴露能力 | AgentScope Java 记忆抽取、压缩、合并与提交门控流水线 | AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation. |
 | AgentScope Java 记忆抽取、压缩、合并与提交门控流水线 | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official memory and workspace documentation. |
-| class:SecurityBoundary | 归类为 | Qwen Code 共享技能目录的个人技能信任边界 | TBox classification edge; official public documentation. |
+| 安全与许可边界 | 归类为 | Qwen Code 共享技能目录的个人技能信任边界 | TBox classification edge; official public documentation. |
 | Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code 共享技能目录的个人技能信任边界 | Qwen Code skills.directories personal-skill trust boundary. |
+| Claude Code CLI | 暴露能力 | 个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复 | Claude Code exposes local skill folder migration, trash recovery and cleanup behavior |
 
 ## 边界规则
 

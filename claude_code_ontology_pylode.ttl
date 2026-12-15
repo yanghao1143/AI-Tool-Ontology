@@ -44708,19 +44708,6 @@ cc:skill_openai_agent_skills a cc:Skill ;
         "https://openai.github.io/openai-agents-python/tools/",
         "https://platform.openai.com/docs/guides/tools-skills" .
 
-cc:skill_personal_folder_trash_manifest_migration a cc:Capability ;
-    rdfs:label "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复" ;
-    rdfs:comment "官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。" ;
-    cc:attribute_affected_version_before "2.1.280" ;
-    cc:attribute_ingestion_phase "45-minute cron round695" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:attribute_synced_directory "~/.claude/skills/synced/" ;
-    cc:attribute_trash_directory "~/.claude/skills/.trash/" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "personal skill directory migration" ;
-    cc:rel_integrates_with cc:skill_workflow ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_qwen_code_agent_skills a cc:Skill ;
     rdfs:label "Qwen Code Agent Skills（SKILL.md 技能包）" ;
     rdfs:comment "Qwen Code 的技能由包含 SKILL.md 的目录组成，可附带脚本、模板和参考文件；模型依据 name 与 description 自主发现并在相关时调用，用户也可用 /<skill-name> 显式调用。个人技能位于 ~/.qwen/skills 与 ~/.agents/skills，项目技能位于 .qwen/skills 与 .agents/skills；同名时 .qwen 优先。扩展技能带 owner 前缀，例如 my-first-extension:code-analyzer。" ;
@@ -60647,6 +60634,19 @@ cc:skill_model_override a cc:Skill ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_personal_folder_trash_manifest_migration a cc:Capability ;
+    rdfs:label "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复" ;
+    rdfs:comment "官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。" ;
+    cc:attribute_affected_version_before "2.1.280" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_synced_directory "~/.claude/skills/synced/" ;
+    cc:attribute_trash_directory "~/.claude/skills/.trash/" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "personal skill directory migration" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_removal_distribution_lifecycle a cc:Skill ;
     rdfs:label "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能" ;
     rdfs:comment "Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory." ;
@@ -74098,6 +74098,7 @@ cc:claude_code_cli a cc:Product ;
     cc:note_depends_on "" ;
     cc:note_exposes "",
         "Claude Code documents and exposes this behavior",
+        "Claude Code exposes local skill folder migration, trash recovery and cleanup behavior",
         "Claude Code exposes source-specific skill removal and unloading behavior",
         "OTel HTTP 导出能力",
         "OTel 模型规范化、成本/上下文与插件加载遥测能力",
@@ -74182,6 +74183,7 @@ cc:claude_code_cli a cc:Product ;
         cc:mem_claude_md_filesystem_root_skip,
         cc:mem_nested_claude_md_bash_read_trigger,
         cc:skill_live_detection_and_plugin_component_reload_boundary,
+        cc:skill_personal_folder_trash_manifest_migration,
         cc:skill_removal_distribution_lifecycle,
         cc:skill_sync_check_interval_upload_and_local_edit_boundary ;
     cc:rel_exposes_surface cc:doc_claude_code_interface_list ;
