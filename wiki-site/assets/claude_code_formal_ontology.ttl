@@ -10900,6 +10900,21 @@ cc:doc_sdk_skill_allowlist_exact_names a cc:AgentSDK ;
     cc:rel_integrates_with cc:sdk_cap_skills_memory ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/skills" .
 
+cc:doc_sdk_skill_filesystem_registration_boundary a cc:PluginSkill ;
+    rdfs:label "Agent SDK 技能注册边界：技能是磁盘文件，SDK 不提供程序化注册 API" ;
+    rdfs:comment "Official Agent SDK skills documentation states that unlike subagents, which can be defined through the agents option, skills are created as files on disk and the SDK does not provide a programmatic API for registering them. Skills are discovered through filesystem setting sources; default query options load user and project sources, including ~/.claude/skills/, <cwd>/.claude/skills/, parent-directory skills up to the repository root, and additionalDirectories/add_dirs. Explicit settingSources must include project and user to retain those sources, or plugins can load skills from a specific path." ;
+    cc:attribute_concept "sdk-skill-filesystem-registration" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "05" ;
+    cc:attribute_round "20261215-late" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Agent SDK skills 官方文档中的发现、来源与注册边界。",
+        "SDK 技能通过文件系统来源发现，而非程序化注册。" ;
+    cc:rel_integrates_with cc:doc_sdk_skills_page,
+        cc:sdk_cap_skills_memory ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills" .
+
 cc:doc_sdk_store_mirror_conflicting_persist_checkpoint_options a cc:SecurityBoundary ;
     rdfs:label "SessionStore mirror conflicts with persistSession: false and file checkpointing; the SDK throws at startup if combined" ;
     rdfs:comment "Official SessionStore documentation records two incompatible options: TypeScript persistSession: false turns off the local writes the mirror is built from, and Python has no equivalent; enableFileCheckpointing writes file backups directly to local disk and the SDK does not mirror them. Combining either with a store causes the SDK to throw at startup." ;
@@ -40856,17 +40871,20 @@ cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_policy_scope_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:mem_rules_frontmatter_invalid_yaml_strip a cc:MemoryFile ;
-    rdfs:label ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除" ;
-    rdfs:comment "Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries." ;
-    cc:attribute_concept "rules-frontmatter-parse-boundary" ;
+cc:mem_rules_project_exclusion_before_v211211 a cc:MemoryFile ;
+    rdfs:label "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除" ;
+    rdfs:comment "Official memory documentation states that rules without a paths frontmatter load at launch with the same priority as .claude/CLAUDE.md. Path-scoped rules and rules in nested .claude/rules/ directories load on demand. Before v2.1.211, those on-demand rules still loaded even when project was excluded from --setting-sources; from v2.1.211 onward, project rules are skipped when the project source is excluded. This is a context-retrieval/loading boundary, not a vector-memory or semantic-recall mechanism." ;
+    cc:attribute_concept "rules-setting-sources-exclusion-version-boundary" ;
+    cc:attribute_introduced_version "2.1.211" ;
     cc:attribute_origin "official-public-docs" ;
-    cc:attribute_phase "35" ;
-    cc:attribute_round "694" ;
+    cc:attribute_phase "05" ;
+    cc:attribute_round "20261215-late" ;
     cc:attribute_source_channel "official-public-docs" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。" ;
-    cc:rel_integrates_with cc:mem_path_scoped_rules ;
+    cc:note_integrates_with "同一 rules 上下文加载机制的来源排除与 frontmatter 解析边界。",
+        "补充 path-scoped 规则的按需加载、项目来源排除与版本边界。" ;
+    cc:rel_integrates_with cc:mem_path_scoped_rules,
+        cc:mem_rules_frontmatter_invalid_yaml_strip ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_rules_symlink_share a cc:MemoryFile ;
@@ -46315,33 +46333,6 @@ cc:api_bailian_knowledge_chat a cc:APISurface ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/rag-knowledge-qa" .
 
-cc:api_bailian_memory_library_service a cc:APISurface ;
-    rdfs:label "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）" ;
-    rdfs:comment "百炼独立 Memory 服务提供记忆写入、异步抽取、列表、语义搜索、更新和删除接口；服务地址为业务空间专属域名，Python SDK agentscope-runtime 通过 MEMORY_SERVICE_ENDPOINT 指向该地址。该服务与 Managed Agents 的 Memory Store 分开管理，不能把二者当成同一存储或同一挂载机制。" ;
-    cc:attribute_additional_methods "{'GET /skill/export/{memory_node_id}': '导出技能记忆节点', 'POST /profile_schemas': '创建画像模板', 'GET /profile_schemas': '列出画像模板', 'GET /profile_schemas/{profile_schema_id}': '获取画像模板详情', 'PATCH /profile_schemas/{profile_schema_id}': '更新画像模板', 'GET /profile_schemas/{profile_schema_id}/user_profile': '读取用户画像'}" ;
-    cc:attribute_auth "Authorization: Bearer $DASHSCOPE_API_KEY" ;
-    cc:attribute_base_url_pattern "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/" ;
-    cc:attribute_billing "记忆库于 2026-08-20 商业化计费；Add/Search 区分 Pro 与 Lite 策略版本" ;
-    cc:attribute_content_type "application/json; charset=UTF-8" ;
-    cc:attribute_memory_types "['observation', 'skill']" ;
-    cc:attribute_methods "{'POST /add': '同步写入或抽取记忆；custom_content 与 messages 至少传一个', 'POST /add-async': '异步提交抽取任务，返回 event_id，通过 GetEvent 查询状态', 'GET /memory_nodes': '按 user_id、记忆库、项目和分页参数列出记忆节点', 'POST /memory_nodes/search': '基于对话消息做语义相似度检索', 'PATCH /memory_nodes/{memory_node_id}': '更新指定记忆节点；skill 类型需同时提供 skill_name、skill_description、skill_tags', 'DELETE /memory_nodes/{memory_node_id}': '删除指定记忆节点，删除后不可恢复'}" ;
-    cc:attribute_rate_limits "{'all_endpoints_qpm': 3000, 'add_qpm': 120, 'search_qpm': 300}" ;
-    cc:attribute_retention "生成的记忆片段与用户画像暂无失效日期" ;
-    cc:attribute_sdk "agentscope-runtime.tools.modelstudio_memory; MEMORY_SERVICE_ENDPOINT 不带末尾斜杠" ;
-    cc:attribute_separation_from_managed_agents "quickstart 明确本页使用独立 Memory 服务，与 Managed Agents 的 Memory Store 分开管理" ;
-    cc:attribute_type_extraction_rule "写入时由 project_id 对应的记忆规则决定抽取为 observation 或 skill；传入 profile_schema 时额外抽取用户画像" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
-        "https://help.aliyun.com/zh/model-studio/memory/add-memory",
-        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
-        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
-        "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
-        "https://help.aliyun.com/zh/model-studio/memory/list-memory",
-        "https://help.aliyun.com/zh/model-studio/memory/manage-memory",
-        "https://help.aliyun.com/zh/model-studio/memory/quickstart",
-        "https://help.aliyun.com/zh/model-studio/memory/search-memory",
-        "https://help.aliyun.com/zh/model-studio/memory/update-memory" .
-
 cc:api_gemini_openai_compatible a cc:APISurface ;
     rdfs:label "Gemini API OpenAI 兼容接入面" ;
     rdfs:comment "Gemini API 提供 OpenAI 兼容端点 base_url https://generativelanguage.googleapis.com/v1beta/openai/，可用 OpenAI 官方 SDK 调用兼容 Gemini 模型；属托管 API 接入面，兼容不等于同许可证或同服务条款。" ;
@@ -46574,6 +46565,17 @@ cc:boundary_antigravity_local_execution_policy a cc:SecurityBoundary ;
         "https://antigravity.google/docs/permissions/",
         "https://antigravity.google/docs/sandbox/",
         "https://antigravity.google/docs/sdk/overview/" .
+
+cc:boundary_bailian_cli_skill_memory_side_effects a cc:PermissionBoundary ;
+    rdfs:label "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界" ;
+    rdfs:comment "官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。" ;
+    cc:attribute_delete_scope "{'memory_node': '只删除指定记忆节点；删除后详情仍可能显示 status=delete', 'user_profile': '删除节点不删除已抽取的用户画像值或画像模板', 'profile_template': '删除模板及属性定义后，所有用户在该模板下的画像将无法访问'}" ;
+    cc:attribute_memory_sync "{'not_incremental': True, 'partial_write_possible': True, 'dry_run_limit': '预览 items 与 summary.planned_adds；planned_adds 不是预计生成的记忆条数', 'rerun_check': '先查看逐项回执，并用 memory list/search 核对目标库、用户和规则下的节点'}" ;
+    cc:attribute_skill_export "导出技能记忆节点不等于安装技能，也不保证生成可直接运行的 Agent Skill 包" ;
+    cc:attribute_skill_mcp "{'default_activation': True, 'possible_cost': True, 'managed_config_conflict': 'connect 后被修改的 MCP 注册不会被 disconnect 直接移除，CLI 保留并报告冲突'}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/cli/mcp-skill",
+        "https://help.aliyun.com/zh/model-studio/cli/memory" .
 
 cc:boundary_bailian_memory_service_authorization a cc:SecurityBoundary ;
     rdfs:label "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界" ;
@@ -47483,6 +47485,41 @@ cc:cap_bailian_agent2_memory_configuration a cc:Capability ;
     cc:attribute_short_term_turns "0-30" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/new-single-agent-application" .
+
+cc:cap_bailian_cli_memory_operations a cc:Capability ;
+    rdfs:label "百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出" ;
+    rdfs:comment "Bailian CLI 2.5.0+ 把记忆库 API 包装为终端命令：memory add 可从 messages 抽取或保存 content，并轮询异步抽取；memory search 支持 query 或 messages、top-k、min-score、memory-types、project 与 pro/lite 策略；memory sync 可导入文件或目录；另有 library、rule、entity、node、profile 与 skill export 管理。CLI 2.22.0 起 library/rule/entity/sync 等能力可用。" ;
+    cc:attribute_add "{'input': 'messages 或 content 至少一项；同时传入时 content 优先', 'messages_limit': 50, 'wait_default_seconds': 120, 'wait_zero': '仅返回 event_id；event_id 不是 memory_node_id，抽取可能仍在后台运行', 'skill_metadata': '--skill-name、--skill-description、--skill-tags 必须同时提供', 'profile': '--profile-schema 与 --extract-mode profile_only 配合使用'}" ;
+    cc:attribute_profile "{'template_lifecycle': 'create/list/show/update/delete；模板定义与用户画像值分离', 'user_profile_read': 'profile get 按 schema 与 user_id 读取已抽取画像', 'no_direct_profile_edit': 'CLI 不提供直接编辑、删除单个属性值或清空单个用户画像的命令'}" ;
+    cc:attribute_rate_limits "{'add_qpm': 120, 'search_qpm': 300, 'all_endpoints_qpm': 3000, 'retry': 'HTTP 429 退避重试，两次调用至少间隔 1 秒'}" ;
+    cc:attribute_search "{'query_or_messages': '至少一项；同时传入时 messages 优先', 'top_k_range': '1-100，默认 10', 'min_score_range': '0-1，默认 0.3；仅 pro 策略生效', 'memory_types': ['observation', 'skill'], 'default_memory_types': ['observation'], 'plan_versions': ['pro', 'lite'], 'pro': '开启 Rerank', 'lite': '关闭 Rerank，不按 min-score 过滤', 'empty_result': '空结果不是错误；刚写入的记忆需先确认异步抽取完成及 user/library/rule/type 一致'}" ;
+    cc:attribute_skill_export "{'command': 'bl memory skill export --node-id', 'text_output': '不含 frontmatter 的技能正文', 'json_output': '额外包含 skill_name、skill_description、skill_tags', 'install_behavior': '导出不会把技能安装到任何 Agent'}" ;
+    cc:attribute_sync "{'formats': ['.md', '.mdc', '.markdown', '.txt', '.json', '.jsonl'], 'directory_skip': ['符号链接', '.git', 'node_modules', '.bailian', '不支持或格式无效文件'], 'extract_false': '默认直接保存正文，长正文分段', 'extract_true': '由记忆服务从正文抽取事实', 'idempotency': '每次实际执行都会重新提交所选来源的全部导入内容，不是增量同步'}" ;
+    cc:attribute_workspace_priority "['--workspace-id', 'BAILIAN_WORKSPACE_ID', 'config workspace_id']" ;
+    cc:attribute_workspace_required "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "CLI source repository documents command behavior; memory API and billing remain separate." ;
+    cc:rel_documented_by cc:repo_modelstudio_cli_github ;
+    cc:source "https://help.aliyun.com/zh/model-studio/cli/memory",
+        "https://help.aliyun.com/zh/model-studio/memory/concepts" .
+
+cc:cap_bailian_cli_skill_registry a cc:Capability ;
+    rdfs:label "百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活" ;
+    rdfs:comment "Bailian CLI 提供 bl skill search/list/add/update/remove 管理技能注册表。add 可按 --all、--name 或 --code 选择，支持 agent、user/project 范围、固定 skill-version，以及 --with-mcp 控制是否读取 SKILL.md 旁的 mcp-config.json 并激活依赖。list 区分 installed、outdated、not-installed、missing（锁文件存在但目录已删除）和 untracked（目录存在但未被管理）；remove 只移除本地技能，不修改 Registry。bl skill init 用于一次性安装名称以 bailian- 开头的公共 OSS 技能。" ;
+    cc:attribute_agent_targets "['codex', 'claude-code', 'cursor', 'qoder', 'qoderwork', 'qwenwork', 'qwen-code', 'gemini', 'opencode', 'openclaw', 'deepseek-harness', 'zcode', 'workbuddy', 'pi', 'all']" ;
+    cc:attribute_default_scope "user" ;
+    cc:attribute_documentation_version "CLI 命令明细以 bl 2.14.0 为基准核实" ;
+    cc:attribute_install_scope "['user', 'project']" ;
+    cc:attribute_install_statuses "['installed', 'outdated', 'not-installed', 'missing', 'untracked']" ;
+    cc:attribute_mcp_dependency "{'flag': '--with-mcp', 'default': True, 'behavior': '读取 SKILL.md 旁 mcp-config.json 并激活未启用的依赖服务；设为 false 时仅安装技能', 'cost_note': '激活未启用 MCP 服务可能产生费用'}" ;
+    cc:attribute_registry_sources "{'oss': '公共 OSS Registry；bl skill init 安装 bailian-* 技能，list/update 可用 --source oss', 'cloud': '工作空间 OpenAPI 云端 Skill；默认 list/update 使用 cloud'}" ;
+    cc:attribute_remove_boundary "bl skill remove 只移除本地已安装技能，不修改 Registry" ;
+    cc:attribute_version_pin "--skill-version 可安装并固定指定版本" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "CLI source repository documents command behavior; cloud service terms remain separate." ;
+    cc:rel_documented_by cc:repo_modelstudio_cli_github ;
+    cc:source "https://help.aliyun.com/zh/model-studio/cli/mcp-skill",
+        "https://help.aliyun.com/zh/model-studio/introduction-to-skill" .
 
 cc:cap_bailian_knowledge_ingestion a cc:Capability ;
     rdfs:label "百炼知识库解析、切片、向量化、索引与多类型数据源" ;
@@ -57257,6 +57294,19 @@ cc:mem_rules_file_character_budget_by_context_window a cc:MemoryFile ;
         cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_rules_frontmatter_invalid_yaml_strip a cc:MemoryFile ;
+    rdfs:label ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除" ;
+    rdfs:comment "Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries." ;
+    cc:attribute_concept "rules-frontmatter-parse-boundary" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "35" ;
+    cc:attribute_round "694" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。" ;
+    cc:rel_integrates_with cc:mem_path_scoped_rules ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_spec_md a cc:MemoryFile ;
     rdfs:label "SPEC.md specification file produced by interview workflow and referenced for review" ;
     rdfs:comment "Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format." ;
@@ -58450,8 +58500,16 @@ cc:product_bailian_cli a cc:CodingAgent ;
     cc:attribute_runtime "Node.js >=18.17" ;
     cc:attribute_vendor "Alibaba Cloud Model Studio" ;
     cc:licenseStatus "apache-2.0-open-source-cli-source-cloud-service-terms-separate" ;
+    cc:note_constrained_by "CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements." ;
     cc:note_documented_by "CLI product is documented by its official source repository." ;
+    cc:note_exposes "Bailian CLI exposes memory library write, search, sync, profile and skill export operations.",
+        "Bailian CLI exposes the official skill registry and local installation lifecycle." ;
+    cc:note_integrates_with "Bailian CLI calls the standalone Model Studio Memory Library API under workspace-scoped credentials." ;
+    cc:rel_constrained_by cc:boundary_bailian_cli_skill_memory_side_effects ;
     cc:rel_documented_by cc:repo_modelstudio_cli_github ;
+    cc:rel_exposes cc:cap_bailian_cli_memory_operations,
+        cc:cap_bailian_cli_skill_registry ;
+    cc:rel_integrates_with cc:api_bailian_memory_library_service ;
     cc:source "https://github.com/modelstudioai/cli",
         "https://help.aliyun.com/en/model-studio/cli/overview" .
 
@@ -58933,18 +58991,6 @@ cc:repo_mcp_toolbox a cc:RepositoryArtifact ;
     cc:source "https://github.com/googleapis/mcp-toolbox",
         "https://raw.githubusercontent.com/googleapis/mcp-toolbox/main/LICENSE",
         "https://raw.githubusercontent.com/googleapis/mcp-toolbox/main/README.md" .
-
-cc:repo_modelstudio_cli_github a cc:RepositoryArtifact ;
-    rdfs:label "modelstudioai/cli Official GitHub Repository" ;
-    rdfs:comment "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。" ;
-    cc:attribute_host "GitHub" ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_organization "modelstudioai" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "cli" ;
-    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
-    cc:source "https://github.com/modelstudioai/cli",
-        "https://help.aliyun.com/en/model-studio/cli/overview" .
 
 cc:repo_modelstudio_cmaas_github a cc:RepositoryArtifact ;
     rdfs:label "dashscope/dashscope-confidential-maas Official GitHub Repository" ;
@@ -61674,6 +61720,33 @@ cc:agent_spawn_teammates a cc:Capability ;
     cc:note_delegates_to "" ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:api_bailian_memory_library_service a cc:APISurface ;
+    rdfs:label "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）" ;
+    rdfs:comment "百炼独立 Memory 服务提供记忆写入、异步抽取、列表、语义搜索、更新和删除接口；服务地址为业务空间专属域名，Python SDK agentscope-runtime 通过 MEMORY_SERVICE_ENDPOINT 指向该地址。该服务与 Managed Agents 的 Memory Store 分开管理，不能把二者当成同一存储或同一挂载机制。" ;
+    cc:attribute_additional_methods "{'GET /skill/export/{memory_node_id}': '导出技能记忆节点', 'POST /profile_schemas': '创建画像模板', 'GET /profile_schemas': '列出画像模板', 'GET /profile_schemas/{profile_schema_id}': '获取画像模板详情', 'PATCH /profile_schemas/{profile_schema_id}': '更新画像模板', 'GET /profile_schemas/{profile_schema_id}/user_profile': '读取用户画像'}" ;
+    cc:attribute_auth "Authorization: Bearer $DASHSCOPE_API_KEY" ;
+    cc:attribute_base_url_pattern "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/" ;
+    cc:attribute_billing "记忆库于 2026-08-20 商业化计费；Add/Search 区分 Pro 与 Lite 策略版本" ;
+    cc:attribute_content_type "application/json; charset=UTF-8" ;
+    cc:attribute_memory_types "['observation', 'skill']" ;
+    cc:attribute_methods "{'POST /add': '同步写入或抽取记忆；custom_content 与 messages 至少传一个', 'POST /add-async': '异步提交抽取任务，返回 event_id，通过 GetEvent 查询状态', 'GET /memory_nodes': '按 user_id、记忆库、项目和分页参数列出记忆节点', 'POST /memory_nodes/search': '基于对话消息做语义相似度检索', 'PATCH /memory_nodes/{memory_node_id}': '更新指定记忆节点；skill 类型需同时提供 skill_name、skill_description、skill_tags', 'DELETE /memory_nodes/{memory_node_id}': '删除指定记忆节点，删除后不可恢复'}" ;
+    cc:attribute_rate_limits "{'all_endpoints_qpm': 3000, 'add_qpm': 120, 'search_qpm': 300}" ;
+    cc:attribute_retention "生成的记忆片段与用户画像暂无失效日期" ;
+    cc:attribute_sdk "agentscope-runtime.tools.modelstudio_memory; MEMORY_SERVICE_ENDPOINT 不带末尾斜杠" ;
+    cc:attribute_separation_from_managed_agents "quickstart 明确本页使用独立 Memory 服务，与 Managed Agents 的 Memory Store 分开管理" ;
+    cc:attribute_type_extraction_rule "写入时由 project_id 对应的记忆规则决定抽取为 observation 或 skill；传入 profile_schema 时额外抽取用户画像" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
+        "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/list-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/manage-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/quickstart",
+        "https://help.aliyun.com/zh/model-studio/memory/search-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/update-memory" .
 
 cc:api_model_studio_managed_agents a cc:APISurface ;
     rdfs:label "Alibaba Cloud Model Studio Managed Agents API (agentstudio Client)" ;
@@ -64490,19 +64563,6 @@ cc:mem_local_md a cc:MemoryFile ;
     cc:licenseStatus "capability-derived" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:mem_path_scoped_rules a cc:MemoryFile ;
-    rdfs:label "paths frontmatter 路径作用域规则" ;
-    rdfs:comment "规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。" ;
-    cc:attribute_area "path-scoped-rules" ;
-    cc:attribute_frontmatter_field "paths" ;
-    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:mem_claude_md ;
-    cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_scope_user_project a cc:Capability ;
@@ -67425,15 +67485,6 @@ cc:doc_sdk_session_store_subagent_subpath a cc:Session ;
     cc:rel_integrates_with cc:doc_sdk_sessionstore_external_adapter ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/session-storage.md" .
 
-cc:doc_sdk_skills_page a cc:PluginSkill ;
-    rdfs:label "Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval" ;
-    rdfs:comment "Official SDK skills documentation explains how skills work in the Agent SDK, setting up a session and confirming loaded skills, allowing only specific skills, discovering and dispatching commands by name, compacting history with /compact and resetting context with /clear, creating skills by discovery level, and pre-approving tools for skills. The entry records the public skill-discovery and command boundary; skill file internals and unresolved-not-loaded troubleshooting are separate evidence-backed records where present." ;
-    cc:attribute_concept "documentation-surface" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "skills.md" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk/skills.md" .
-
 cc:doc_sdk_structured_output_schema_retry_error a cc:AgentSDK ;
     rdfs:label "Structured output validation re-prompts and returns error after retry limit" ;
     rdfs:comment "Official structured-outputs reference: the SDK validates agent output against the chosen schema and re-prompts on mismatch; if validation does not succeed within the retry limit, the result is an error rather than structured JSON. Schema complexity or task mismatch are documented failure causes." ;
@@ -67779,6 +67830,19 @@ cc:mem_compaction_reinject a cc:Capability ;
     cc:licenseStatus "session-context-management" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_compact ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_path_scoped_rules a cc:MemoryFile ;
+    rdfs:label "paths frontmatter 路径作用域规则" ;
+    rdfs:comment "规则用 YAML frontmatter paths 字段限定匹配文件；Read/Write/Edit 或等价 Bash 读取触发；glob 模式相对规则基础目录解析；paths 是规则唯一读取字段；超出 1000 模式与 4 MiB 预算时按未展开字面量处理。" ;
+    cc:attribute_area "path-scoped-rules" ;
+    cc:attribute_frontmatter_field "paths" ;
+    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:mem_claude_md ;
+    cc:rel_integrates_with cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_project_instructions_mode a cc:MemoryFile ;
@@ -68685,6 +68749,18 @@ cc:repo_gemini_cli_action_github a cc:RepositoryArtifact ;
         "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/LICENSE",
         "https://raw.githubusercontent.com/google-github-actions/run-gemini-cli/main/README.md" .
 
+cc:repo_modelstudio_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "modelstudioai/cli Official GitHub Repository" ;
+    rdfs:comment "modelstudioai/cli 是 Bailian CLI 的官方 GitHub 源码仓库，Apache-2.0 许可证，承载命令行工具 monorepo、TypeScript 源码、文档与示例；仓库制品与托管模型服务、商业云平台分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_organization "modelstudioai" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "cli" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:source "https://github.com/modelstudioai/cli",
+        "https://help.aliyun.com/en/model-studio/cli/overview" .
+
 cc:repo_qwen25_github a cc:RepositoryArtifact ;
     rdfs:label "QwenLM/Qwen2.5 Official GitHub Repository" ;
     rdfs:comment "QwenLM/Qwen2.5 承载 Qwen2.5 稠密开放权重语言模型系列（0.5B–72B）的官方 GitHub 仓库，含模型发布材料、示例与工具链；云端 Qwen2.5-Turbo / Qwen2.5-Plus 托管模型走 Model Studio，与开放权重分开建模。" ;
@@ -69500,6 +69576,15 @@ cc:doc_sdk_custom_tool_definition_four_parts a cc:Tool ;
     cc:rel_integrates_with cc:doc_sdk_custom_tool_annotation_and_access_policy ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/custom-tools.md" .
 
+cc:doc_sdk_skills_page a cc:PluginSkill ;
+    rdfs:label "Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval" ;
+    rdfs:comment "Official SDK skills documentation explains how skills work in the Agent SDK, setting up a session and confirming loaded skills, allowing only specific skills, discovering and dispatching commands by name, compacting history with /compact and resetting context with /clear, creating skills by discovery level, and pre-approving tools for skills. The entry records the public skill-discovery and command boundary; skill file internals and unresolved-not-loaded troubleshooting are separate evidence-backed records where present." ;
+    cc:attribute_concept "documentation-surface" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "skills.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk/skills.md" .
+
 cc:doc_sdk_streaming_input_session_mode a cc:AgentSDK ;
     rdfs:label "Streaming input keeps an Agent SDK session open for multiple follow-up messages" ;
     rdfs:comment "Streaming input holds the SDK session open so an application can send more than one message while it runs. It supports image attachments, interrupting a response, and switching model or permission mode mid-session." ;
@@ -70030,19 +70115,6 @@ cc:sdk_cap_permissions a cc:AgentSDK ;
         cc:doc_sdk_permission_prompts_none,
         cc:doc_sdk_permissions_page,
         cc:doc_sdk_user_input_page ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk" .
-
-cc:sdk_cap_skills_memory a cc:AgentSDK ;
-    rdfs:label "SDK 技能/命令/记忆自动加载" ;
-    rdfs:comment "Skills、commands、memory 从项目 .claude/ 与用户 ~/.claude/ 自动加载，行为与 CLI 一致" ;
-    cc:licenseStatus "mixed-source-verify-license" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_sdk_skill_frontmatter_description_when_to_use,
-        cc:doc_sdk_skill_init_system_message,
-        cc:doc_sdk_skill_mcp_prompts_as_commands,
-        cc:doc_sdk_skills_page,
-        cc:doc_sdk_system_prompt_page,
-        cc:mem_auto_memory ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:session_naming a cc:Session ;
@@ -70748,6 +70820,19 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_agents_mcp ;
     cc:source "https://openai.github.io/openai-agents-js/",
         "https://openai.github.io/openai-agents-python/" .
+
+cc:sdk_cap_skills_memory a cc:AgentSDK ;
+    rdfs:label "SDK 技能/命令/记忆自动加载" ;
+    rdfs:comment "Skills、commands、memory 从项目 .claude/ 与用户 ~/.claude/ 自动加载，行为与 CLI 一致" ;
+    cc:licenseStatus "mixed-source-verify-license" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_sdk_skill_frontmatter_description_when_to_use,
+        cc:doc_sdk_skill_init_system_message,
+        cc:doc_sdk_skill_mcp_prompts_as_commands,
+        cc:doc_sdk_skills_page,
+        cc:doc_sdk_system_prompt_page,
+        cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
 cc:settings_cloud_session_scope a cc:Capability ;
     rdfs:label "云会话设置可达范围" ;
@@ -73479,38 +73564,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:PluginSkill a owl:Class ;
-    rdfs:label "插件技能" ;
-    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
-        cc:cmd_plugin_authoring,
-        cc:doc_action_best_practice_project_standards_claude_md,
-        cc:doc_action_repo_skill_checkout_order,
-        cc:doc_mods_interface_gallery,
-        cc:doc_plugin_component_default_folder_manifest_key_label,
-        cc:doc_plugin_theme_and_output_style_components,
-        cc:doc_sdk_plugins_page,
-        cc:doc_sdk_skill_frontmatter_description_when_to_use,
-        cc:doc_sdk_skill_init_system_message,
-        cc:doc_sdk_skill_mcp_prompts_as_commands,
-        cc:doc_sdk_skills_page,
-        cc:doc_security_review_plugin_three_review_points,
-        cc:doc_skill_discovery_name_description_on_demand_content,
-        cc:doc_skill_per_directory_scope_skill_md,
-        cc:doc_subagent_preloaded_skill_context_fork,
-        cc:entry_2_1_269_artifact_browser_tab_icon,
-        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
-        cc:entry_2_1_325_nested_skill_loading_plugin_dir_scope,
-        cc:entry_2_1_331_partial_plugin_folder_missing_components,
-        cc:entry_2_1_332_mcp_server_skills_beta,
-        cc:entry_virtual_text_mod_prompt_decoration,
-        cc:fix_skill_deny_rule_plugin_delivery_match,
-        cc:plugin_configure_command,
-        cc:plugin_install_config_mcpb,
-        cc:plugin_qwen_live_delivery,
-        cc:plugin_qwen_mm_plugins,
-        cc:plugin_subagent,
-        cc:skill_mcp_server_unsupported_local_features .
-
 cc:feat_auto_mode_default_start a cc:PermissionMode ;
     rdfs:label "未配置权限模式时终端/VS Code 默认进入 auto mode" ;
     rdfs:comment "交互终端与 VS Code 会话在未配置权限模式时，各计划与提供商下默认以 auto mode 启动；permissions.defaultMode 仍可覆盖该默认。" ;
@@ -73532,6 +73585,39 @@ cc:repo_qwen_code_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/QwenLM/qwen-code",
         "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
         "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
+
+cc:PluginSkill a owl:Class ;
+    rdfs:label "插件技能" ;
+    cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
+        cc:cmd_plugin_authoring,
+        cc:doc_action_best_practice_project_standards_claude_md,
+        cc:doc_action_repo_skill_checkout_order,
+        cc:doc_mods_interface_gallery,
+        cc:doc_plugin_component_default_folder_manifest_key_label,
+        cc:doc_plugin_theme_and_output_style_components,
+        cc:doc_sdk_plugins_page,
+        cc:doc_sdk_skill_filesystem_registration_boundary,
+        cc:doc_sdk_skill_frontmatter_description_when_to_use,
+        cc:doc_sdk_skill_init_system_message,
+        cc:doc_sdk_skill_mcp_prompts_as_commands,
+        cc:doc_sdk_skills_page,
+        cc:doc_security_review_plugin_three_review_points,
+        cc:doc_skill_discovery_name_description_on_demand_content,
+        cc:doc_skill_per_directory_scope_skill_md,
+        cc:doc_subagent_preloaded_skill_context_fork,
+        cc:entry_2_1_269_artifact_browser_tab_icon,
+        cc:entry_2_1_289_plugin_hook_root_unquoted_validation,
+        cc:entry_2_1_325_nested_skill_loading_plugin_dir_scope,
+        cc:entry_2_1_331_partial_plugin_folder_missing_components,
+        cc:entry_2_1_332_mcp_server_skills_beta,
+        cc:entry_virtual_text_mod_prompt_decoration,
+        cc:fix_skill_deny_rule_plugin_delivery_match,
+        cc:plugin_configure_command,
+        cc:plugin_install_config_mcpb,
+        cc:plugin_qwen_live_delivery,
+        cc:plugin_qwen_mm_plugins,
+        cc:plugin_subagent,
+        cc:skill_mcp_server_unsupported_local_features .
 
 cc:cap_mcp_tools a cc:Capability ;
     rdfs:label "MCP 外部工具与上下文接入" ;
@@ -74290,6 +74376,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_rules_directory,
         cc:mem_rules_file_character_budget_by_context_window,
         cc:mem_rules_frontmatter_invalid_yaml_strip,
+        cc:mem_rules_project_exclusion_before_v211211,
         cc:mem_rules_symlink_share,
         cc:mem_spec_md,
         cc:mem_subagent_memory,
@@ -76656,7 +76743,8 @@ cc:Surface a owl:Class ;
 
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "权限边界" ;
-    cc:rel_instance_of cc:boundary_gemini_cli_skill_activation_consent,
+    cc:rel_instance_of cc:boundary_bailian_cli_skill_memory_side_effects,
+        cc:boundary_gemini_cli_skill_activation_consent,
         cc:boundary_openai_skills_package_limits,
         cc:cap_fork_subagent_permission_mode_inherited,
         cc:cap_skills_namespace_rule_scope,
@@ -78535,6 +78623,8 @@ cc:Capability a owl:Class ;
         cc:cap_background_workflow_row_progress_fields,
         cc:cap_bailian_agent2_knowledge_retrieval,
         cc:cap_bailian_agent2_memory_configuration,
+        cc:cap_bailian_cli_memory_operations,
+        cc:cap_bailian_cli_skill_registry,
         cc:cap_bailian_knowledge_ingestion,
         cc:cap_bailian_knowledge_qa_stateless_history,
         cc:cap_bailian_knowledge_retrieval_service,

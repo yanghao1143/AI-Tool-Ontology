@@ -16,6 +16,7 @@ SECTIONS = [
     ("CIIntegration", "CI/自动化集成"),
     ("Capability", "核心能力"),
     ("SecurityBoundary", "安全与许可边界"),
+    ("PermissionBoundary", "权限与操作边界"),
     ("ModelService", "模型与托管服务"),
     ("RepositoryArtifact", "仓库/分发制品"),
     ("Channel", "Channel"),
@@ -88,6 +89,7 @@ relation_labels = {
     "offers": "提供",
     "serves_backend_for": "作为后端服务",
     "exposes_surface": "暴露接入面",
+    "documented_by": "由公开文档说明",
 }
 for rel in data["relations"]:
     lines.append(
