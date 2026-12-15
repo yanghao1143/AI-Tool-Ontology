@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6565** 个实例、**13415** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6570** 个实例、**13427** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4399,6 +4399,7 @@
 | fix_335_import_claude_md_non_utf8_existing_file | /import 不再破坏未按 UTF-8 保存的既有 CLAUDE.md | official-public-changelog-entry | 2.1.335 Fixed：/import 此前会破坏一份未以 UTF-8 保存的既有 CLAUDE.md；本条目记录该指令记忆文件在编码导入上的修正边界，不记录文件内部字符细节。 |
 | fix_335_memory_dialog_instructions_row_claude_md_link | /memory 对话指向 CLAUDE.md：Memory 对话框新增 Instructions 行；上下文用量不再指向已移除的 /agents | official-public-changelog-entry | 2.1.335 Fixed：/memory 此前不能直达 CLAUDE.md 文件；Memory 对话框新增 Instructions 行，Context usage 不再指向已移除的 /agents；本条目记录该记忆文件入口与指令文件视图修正。 |
 | entry_2_1_336_fix_claude_md_missed_after_btw_resume | Fixed CLAUDE.md edits being missed by the next message after a /btw asked right after resuming in VS Code or Desktop | official-public-changelog-entry | 2.1.336 changelog fix: CLAUDE.md edits are no longer missed by the next message after a /btw issued immediately following resume in VS Code or Desktop. Boundary: CLAUDE.md memory file reload after resume. |
+| mem_rules_frontmatter_invalid_yaml_strip | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | official-public-docs-derived | Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries. |
 
 ## PermissionMode
 
@@ -5175,6 +5176,9 @@
 | memctx_openai_agents_memory_tool | Agents API Memory Tool（路径化文本笔记与版本并发控制） | official-public-docs-derived | memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。 |
 | memctx_openai_agents_history_tool | Agents API History Tool（跨会话原始消息检索） | official-public-docs-derived | history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。 |
 | memctx_chatgpt_memory | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | official-public-docs-derived | ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。 |
+| mem_import_parser_code_span_html_comment_strip | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | official-public-docs-derived | Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation. |
+| entry_2_1_280_cowork_memory_write_conflict_middle_drop | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | official-public-docs-derived | Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature. |
+| entry_2_1_268_tag_public_channel_memory_isolation | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | official-public-docs-derived | Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee. |
 
 ## Skill
 
@@ -19436,6 +19440,18 @@
 | ChatGPT Business（原 Team）团队工作区 | 暴露能力 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） | Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。 |
 | ChatGPT Enterprise 企业工作区 | 暴露能力 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） | Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。 |
 | OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API 长程任务与托管状态（自动压缩、多代理、会话项） | Agents API 提供托管长程任务、状态保存、压缩与多代理编排。 |
+| class:MemoryContext | 归类为 | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 受控 TBox 归类边。 |
+| class:MemoryFile | 归类为 | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | 受控 TBox 归类边。 |
+| class:PermissionBoundary | 归类为 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 受控 TBox 归类边。 |
+| class:MemoryContext | 归类为 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | 受控 TBox 归类边。 |
+| class:MemoryContext | 归类为 | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | 受控 TBox 归类边。 |
+| CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 导入解析与上下文清洗作用于 CLAUDE.md/AGENTS.md 指令文件。 |
+| CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 集成 | @path 导入语法：递归引用最多四跳 | 与 @path 递归导入深度共同约束导入展开。 |
+| .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | 集成 | paths frontmatter 路径作用域规则 | 补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。 |
+| 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部 @path 导入批准作用于项目指令文件加载。 |
+| 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 集成 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 补充首次批准、拒绝后的加载状态以及用户级/Cowork 例外。 |
+| 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | 集成 | Auto Memory 自动记忆 | Cowork 会话自动记忆写入冲突的版本修复。 |
+| Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | 集成 | Auto Memory 自动记忆 | Claude Tag 公共频道的自动记忆召回作用域隔离。 |
 
 ## 边界规则
 
