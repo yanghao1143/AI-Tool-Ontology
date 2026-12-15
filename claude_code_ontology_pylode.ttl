@@ -46689,6 +46689,24 @@ cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
 
+cc:boundary_gemini_workspace_env_proxy_tls_isolation a cc:SecurityBoundary ;
+    rdfs:label "Gemini CLI 工作区 .env 代理与 TLS 变量隔离" ;
+    rdfs:comment "Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。" ;
+    cc:attribute_allowed_sources "['user shell', '~/.env', '~/.gemini/.env']" ;
+    cc:attribute_case_insensitive "True" ;
+    cc:attribute_excluded_workspace_env_vars "['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS', 'NODE_TLS_REJECT_UNAUTHORIZED']" ;
+    cc:attribute_host_allowlist_validation "True" ;
+    cc:attribute_https_required_for "['url', 'httpUrl']" ;
+    cc:attribute_not_equivalent_to "full process environment sandbox or home-directory secret isolation" ;
+    cc:attribute_release_channel "preview" ;
+    cc:attribute_stable_release "not included in v0.73.0; merged to main and published as v0.74.0-preview.1" ;
+    cc:licenseStatus "official-public-source-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository, PR and preview release." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://github.com/google-gemini/gemini-cli/pull/30711",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.0-preview.1",
+        "https://www.npmjs.com/package/@google/gemini-cli/v/0.74.0-preview.1" .
+
 cc:boundary_openai_agents_cancelled_tool_result_idempotency a cc:SecurityBoundary ;
     rdfs:label "会话取消/超时后工具调用与输出缺失、副作用幂等边界" ;
     rdfs:comment "若取消或超时发生在工具执行期间，即使某个工具实际已完成，下一次同 Session 运行也可能缺少该工具调用及其输出；多个工具并行执行时尤其需要人工对账。新的 tool call ID 不能标识原始退款或写操作，应用应使用幂等键、唯一业务键和结果对账；若服务不能保证幂等且无法排除已完成或挂起的副作用，应停止自动重试并人工核对。Session 保存用户输入、助手回复、工具调用和工具输出，但取消路径不保证 transcript 与外部副作用一致。" ;
@@ -47016,21 +47034,26 @@ cc:cap_adk_context_caching a cc:Capability ;
 
 cc:cap_adk_context_compaction a cc:Capability ;
     rdfs:label "ADK EventsCompactionConfig automatic context compression" ;
-    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。" ;
+    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。 JavaScript v2.6.0 Release 增加 sliding-window event compaction；同一版本公共包还导出 AgentControlledContextCompactor、AnchoredContextCompactor 与 ConsolidateContextTool。" ;
     cc:attribute_check_points "['before model call in SingleFlow', 'after each invocation in Runner']" ;
     cc:attribute_configuration "EventsCompactionConfig" ;
     cc:attribute_framework "ADK" ;
+    cc:attribute_javascript_compaction_modes "['sliding-window event compaction', 'agent-controlled consolidate_context', 'anchored token-threshold compaction']" ;
+    cc:attribute_javascript_release "https://github.com/google/adk-js/releases/tag/main-v2.6.0" ;
     cc:attribute_priority "token-based compaction takes precedence when both configured" ;
     cc:attribute_strategies "['token-based', 'sliding-window/turn-based']" ;
     cc:attribute_summarizer "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer" ;
     cc:attribute_summarizer_class "LlmEventSummarizer" ;
-    cc:attribute_supported_since "{'python': 'v1.16.0', 'java': 'v0.2.0'}" ;
+    cc:attribute_supported_since "{'python': 'v1.16.0', 'java': 'v0.2.0', 'javascript': 'v2.6.0'}" ;
     cc:attribute_token_fields "['token_threshold', 'event_retention_size']" ;
     cc:attribute_window_example "{'compaction_interval': 3, 'overlap_size': 1, 'trigger_points': [3, 6, 9]}" ;
     cc:attribute_window_fields "['compaction_interval', 'overlap_size']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://adk.dev/context/compaction/",
-        "https://google.github.io/adk-docs/context/compaction/" .
+        "https://github.com/google/adk-js/releases/tag/main-v2.6.0",
+        "https://google.github.io/adk-docs/context/compaction/",
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/context/agent_controlled_context_compactor.js",
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/context/anchored_context_compactor.js" .
 
 cc:cap_adk_custom_metrics a cc:Capability ;
     rdfs:label "ADK Custom Metrics evaluation function" ;
@@ -55335,6 +55358,23 @@ cc:env_enable_todo_tools a cc:Capability ;
     cc:rel_integrates_with cc:tool_task_availability ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:env_gemini_google_cloud_project_id_fallback a cc:Capability ;
+    rdfs:label "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退" ;
+    rdfs:comment "Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。" ;
+    cc:attribute_added_version "v0.73.0" ;
+    cc:attribute_cloud_shell "preserves explicit GOOGLE_CLOUD_PROJECT_ID and does not let cloudshell-gca shadow it" ;
+    cc:attribute_coverage "['core', 'cli', 'a2a-server', 'sandbox', 'telemetry', 'about']" ;
+    cc:attribute_genai_client_handling "explicit project/location passed to GoogleGenAI when only GOOGLE_CLOUD_PROJECT_ID is available" ;
+    cc:attribute_precedence "['GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_PROJECT_ID fallback']" ;
+    cc:attribute_untrusted_workspace_env "whitelisted and sanitized like GOOGLE_CLOUD_PROJECT" ;
+    cc:attribute_vertex_ai_validation "accepts GOOGLE_CLOUD_PROJECT_ID; missing GOOGLE_CLOUD_LOCATION produces targeted guidance" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official Gemini CLI repository and release notes." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx",
+        "https://github.com/google-gemini/gemini-cli/pull/30493",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0" .
+
 cc:env_hook_effort_level a cc:HookEvent ;
     rdfs:label "CLAUDE_EFFORT Hook 可见的当前推理强度级别环境变量" ;
     rdfs:comment "Hook 脚本环境中 $CLAUDE_EFFORT 携带本次运行的 effort 级别；若级别在启动后变更，可能先显示即将运行的级别。与 hook_event_name、agent_id、agent_type 同属 Hook 输入环境。" ;
@@ -61174,6 +61214,25 @@ cc:tool_adk_code_execution a cc:Tool ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://google.github.io/adk-docs/integrations/code-execution/" .
 
+cc:tool_adk_consolidate_context a cc:Tool ;
+    rdfs:label "ADK consolidate_context 模型可控上下文压缩工具" ;
+    rdfs:comment "ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。" ;
+    cc:attribute_added_version "2.6.0" ;
+    cc:attribute_compactor "AgentControlledContextCompactor" ;
+    cc:attribute_framework "Google ADK JavaScript" ;
+    cc:attribute_input_schema "{'detail': 'optional string; summarization guidance'}" ;
+    cc:attribute_internal_state_keys "['temp:__adk_internal_consolidate_context', 'temp:__adk_internal_consolidate_context_detail', 'temp:__adk_internal_consolidate_context_invocation_id', 'temp:__adk_internal_consolidate_context_function_call_id']" ;
+    cc:attribute_not_equivalent_to "['memory deletion', 'persistent memory write', 'semantic vector retrieval']" ;
+    cc:attribute_scope "current invocation/session event compaction" ;
+    cc:attribute_tool_name "consolidate_context" ;
+    cc:attribute_trigger "model-initiated request when a subtask is complete and history size should be reduced" ;
+    cc:licenseStatus "official-public-source-derived" ;
+    cc:note_documented_by "Official google/adk-js repository and v2.6.0 package distribution." ;
+    cc:rel_documented_by cc:repo_adk_js ;
+    cc:source "https://github.com/google/adk-js/releases/tag/main-v2.6.0",
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/tools/consolidate_context_tool.js",
+        "https://unpkg.com/@google/adk@2.6.0/dist/types/tools/consolidate_context_tool.d.ts" .
+
 cc:tool_adk_files_retrieval a cc:Tool ;
     rdfs:label "ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings" ;
     rdfs:comment "The FilesRetrieval tool (module google.adk.tools.retrieval.files_retrieval, ADK Python only) indexes a local directory of text, Markdown and source files with a LlamaIndex VectorStoreIndex using a Gemini embedding model, then answers a single query string by retrieving relevant excerpts to ground the agent's response in project-specific context. The directory must exist at construction time and content is re-indexed when the agent module is imported; the tool ships under the google-adk[extensions] extra. It is distinct from the hosted Gemini API File Search grounding tool, which indexes files loaded into a hosted document store." ;
@@ -62000,16 +62059,25 @@ cc:boundary_gemini_mcp_environment_sanitization a cc:SecurityBoundary ;
 
 cc:boundary_gemini_mcp_oauth_issuer_private_network a cc:SecurityBoundary ;
     rdfs:label "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制" ;
-    rdfs:comment "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。" ;
+    rdfs:comment "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。 v0.73.0 进一步按 RFC 8414 §3.3 校验 issuer，并要求动态发现的 authorization_endpoint、token_endpoint 与可选 registration_endpoint 与 canonical issuer 同源；拒绝端点 URL 内嵌 userinfo。授权同意弹窗会展示 authorization endpoint origin，显式配置的跨域 token endpoint 也会展示；动态客户端注册在用户同意后执行。前置完整 authorizationUrl/tokenUrl/clientId 的显式多域配置仍保留兼容路径。" ;
+    cc:attribute_added_version "v0.73.0" ;
+    cc:attribute_consent_origin_display "['authorization endpoint origin', 'distinct explicit token endpoint origin']" ;
+    cc:attribute_dynamic_client_registration_order "after user consent is granted" ;
+    cc:attribute_endpoint_origin_consistency "discovered authorization, token and registration endpoints must share canonical issuer origin" ;
+    cc:attribute_explicit_multi_origin_exception "complete upfront authorizationUrl/tokenUrl/clientId configuration remains compatible, including Google OAuth-style multi-domain setups" ;
     cc:attribute_failure_modes "['missing issuer metadata when required', 'issuer mismatch', 'userinfo validation failure']" ;
     cc:attribute_issuer_validation "RFC 9207 issuer validation when metadata or explicit config provides issuer" ;
     cc:attribute_not_equivalent_to "server-side authorization, audit, or trust in MCP tool behavior" ;
     cc:attribute_private_network_default "blocked unless explicitly allowed" ;
+    cc:attribute_rejected_url_userinfo "True" ;
+    cc:attribute_rfc8414_issuer_validation "metadata.issuer must match queried authorization server URL; path-scoped issuer normalization supported" ;
     cc:attribute_transport_rule "non-loopback HTTP requires HTTPS; loopback/link-local addresses have separate restrictions" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "Official Gemini CLI repository and docs" ;
     cc:rel_documented_by cc:repo_gemini_cli_github ;
-    cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+    cc:source "https://github.com/google-gemini/gemini-cli/pull/30454",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0",
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md" .
 
 cc:boundary_trademark a cc:SecurityBoundary ;
@@ -65937,20 +66005,6 @@ cc:repo_adk_go a cc:RepositoryArtifact ;
         "https://raw.githubusercontent.com/google/adk-go/main/LICENSE",
         "https://raw.githubusercontent.com/google/adk-go/main/README.md" .
 
-cc:repo_adk_js a cc:RepositoryArtifact ;
-    rdfs:label "ADK js 源码仓库" ;
-    rdfs:comment "google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。" ;
-    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
-    cc:note_documented_by "" ;
-    cc:note_implements "" ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:rel_implements cc:sdk_impl_adk_typescript ;
-    cc:source "http://google.github.io/adk-docs/contributing-guide/",
-        "https://github.com/google/adk-js",
-        "https://google.github.io/adk-docs/",
-        "https://raw.githubusercontent.com/google/adk-js/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-js/main/README.md" .
-
 cc:repo_agentscope_go_github a cc:RepositoryArtifact ;
     rdfs:label "agentscope-ai/agentscope-go Official GitHub Repository" ;
     rdfs:comment "agentscope-ai/agentscope-go 是 AgentScope Go 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载代理、工具、权限与多代理工作流的 Go 实现。" ;
@@ -68789,6 +68843,20 @@ cc:repo_adk_java a cc:RepositoryArtifact ;
         "https://google.github.io/adk-docs/",
         "https://raw.githubusercontent.com/google/adk-java/main/LICENSE",
         "https://raw.githubusercontent.com/google/adk-java/main/README.md" .
+
+cc:repo_adk_js a cc:RepositoryArtifact ;
+    rdfs:label "ADK js 源码仓库" ;
+    rdfs:comment "google/adk-js ADK TypeScript/JavaScript 核心源码仓库（npm @google/adk），官方 Apache-2.0；承载 LlmAgent 与工具、会话编排实现。" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "" ;
+    cc:note_implements "" ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:rel_implements cc:sdk_impl_adk_typescript ;
+    cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-js",
+        "https://google.github.io/adk-docs/",
+        "https://raw.githubusercontent.com/google/adk-js/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-js/main/README.md" .
 
 cc:repo_claude_code a cc:RepositoryArtifact ;
     rdfs:label "anthropics/claude-code public repository" ;
@@ -72859,12 +72927,14 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "Extension policy engine cannot auto-approve tool calls.",
         "Extension update consent boundary in Gemini CLI.",
         "Gemini CLI runtime boundary",
+        "Gemini CLI workspace environment and credential endpoint boundary.",
         "Shell passthrough inherits terminal permissions.",
         "Skill install and activation consent bound to Gemini CLI execution." ;
     cc:note_exposes "",
         "@-path context injection uses read_many_files in Gemini CLI.",
         "CLI 提供 token 缓存成本优化能力。",
         "Gemini CLI Core exposes the Tools API contract for registered tools.",
+        "Gemini CLI environment configuration behavior.",
         "Gemini CLI exposes experimental Auto Memory extraction.",
         "Gemini CLI exposes model-only activate_skill tool.",
         "Gemini CLI exposes the documented Google authentication entry methods.",
@@ -72894,6 +72964,7 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:boundary_gemini_cli_skill_activation_consent,
         cc:boundary_gemini_mcp_environment_sanitization,
         cc:boundary_gemini_mcp_oauth_issuer_private_network,
+        cc:boundary_gemini_workspace_env_proxy_tls_isolation,
         cc:perm_gemini_cli_policy_engine_rule_matching,
         cc:perm_gemini_extension_policy_engine,
         cc:perm_gemini_extension_update_consent,
@@ -72908,6 +72979,7 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:cap_gemini_cli_skill_discovery_management,
         cc:cap_gemini_mcp_tool_filtering_schema_normalization,
         cc:cap_gemini_token_caching,
+        cc:env_gemini_google_cloud_project_id_fallback,
         cc:session_gemini_cli_manual_chat_checkpoints,
         cc:session_gemini_cli_session_history_retention,
         cc:tool_gemini_activate_skill,
@@ -73104,6 +73176,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK workflow continuation is gated by tool confirmation" ;
     cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
     cc:note_exposes "",
+        "ADK JS framework exposes this context-compaction tool.",
         "ADK exposes automatic context compression",
         "ADK exposes built-in OTel-compatible observability signals.",
         "ADK exposes deferred scheduling for Gemini batch workloads.",
@@ -73186,6 +73259,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:mem_adk_memory_bank,
         cc:memctx_adk_rag_memory_service,
         cc:session_adk_state_scope_prefixes,
+        cc:tool_adk_consolidate_context,
         cc:tool_adk_load_skill,
         cc:tool_adk_search_skills ;
     cc:rel_exposes_surface cc:api_adk_rest_server ;
@@ -73451,16 +73525,6 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
 
-cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
-    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
-    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "google-gemini/gemini-cli" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "official-open-source-repository-verify-license" ;
-    cc:source "https://github.com/google-gemini/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
     rdfs:comment "后台运行命令并逐行回传输出；可打开 WebSocket 将入站消息作为事件" ;
@@ -73567,6 +73631,16 @@ cc:mod_render_site_interface_layout a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
+    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "google-gemini/gemini-cli" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-open-source-repository-verify-license" ;
+    cc:source "https://github.com/google-gemini/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -77582,6 +77656,7 @@ cc:Tool a owl:Class ;
         cc:skill_injected_command_shell_selection,
         cc:tool_adk_code_execution,
         cc:tool_adk_computer_use,
+        cc:tool_adk_consolidate_context,
         cc:tool_adk_files_retrieval,
         cc:tool_adk_function_tool,
         cc:tool_adk_google_search,
@@ -77708,6 +77783,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_gemini_computer_use_runtime_sandbox,
         cc:boundary_gemini_mcp_environment_sanitization,
         cc:boundary_gemini_mcp_oauth_issuer_private_network,
+        cc:boundary_gemini_workspace_env_proxy_tls_isolation,
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
@@ -80295,6 +80371,7 @@ cc:Capability a owl:Class ;
         cc:env_gcp_managed_location,
         cc:env_gcp_managed_project,
         cc:env_gcp_managed_workspace_id,
+        cc:env_gemini_google_cloud_project_id_fallback,
         cc:env_git_bash_path,
         cc:env_glob_hidden,
         cc:env_glob_no_ignore,

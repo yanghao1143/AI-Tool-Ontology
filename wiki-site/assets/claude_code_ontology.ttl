@@ -25157,7 +25157,7 @@
 
 :cap_adk_context_compaction a :Capability ;
     rdfs:label "ADK EventsCompactionConfig automatic context compression" ;
-    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。" ;
+    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。 JavaScript v2.6.0 Release 增加 sliding-window event compaction；同一版本公共包还导出 AgentControlledContextCompactor、AnchoredContextCompactor 与 ConsolidateContextTool。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_adk_ambient_agents a :Capability ;
@@ -34192,7 +34192,7 @@
 
 :boundary_gemini_mcp_oauth_issuer_private_network a :SecurityBoundary ;
     rdfs:label "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制" ;
-    rdfs:comment "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。" ;
+    rdfs:comment "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。 v0.73.0 进一步按 RFC 8414 §3.3 校验 issuer，并要求动态发现的 authorization_endpoint、token_endpoint 与可选 registration_endpoint 与 canonical issuer 同源；拒绝端点 URL 内嵌 userinfo。授权同意弹窗会展示 authorization endpoint origin，显式配置的跨域 token endpoint 也会展示；动态客户端注册在用户同意后执行。前置完整 authorizationUrl/tokenUrl/clientId 的显式多域配置仍保留兼容路径。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :boundary_gemini_mcp_environment_sanitization a :SecurityBoundary ;
@@ -34319,6 +34319,21 @@
     rdfs:label "ChatKit Store 与 Agents SDK Session 不是同一持久化层" ;
     rdfs:comment "ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。" ;
     :licenseStatus "official-public-docs-derived" .
+
+:env_gemini_google_cloud_project_id_fallback a :Capability ;
+    rdfs:label "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退" ;
+    rdfs:comment "Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:boundary_gemini_workspace_env_proxy_tls_isolation a :SecurityBoundary ;
+    rdfs:label "Gemini CLI 工作区 .env 代理与 TLS 变量隔离" ;
+    rdfs:comment "Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。" ;
+    :licenseStatus "official-public-source-derived" .
+
+:tool_adk_consolidate_context a :Tool ;
+    rdfs:label "ADK consolidate_context 模型可控上下文压缩工具" ;
+    rdfs:comment "ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。" ;
+    :licenseStatus "official-public-source-derived" .
 
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
@@ -76625,3 +76640,30 @@
 
 :surface_openai_chatkit :constrained_by :boundary_openai_chatkit_store_vs_agents_session ;
     :relationNote "受边界约束" .
+
+:class:Tool :instance_of :tool_adk_consolidate_context ;
+    :relationNote "TBox class membership; official ADK JS package source and v2.6.0 release." .
+
+:agent_google_adk :exposes :tool_adk_consolidate_context ;
+    :relationNote "ADK JS framework exposes this context-compaction tool." .
+
+:tool_adk_consolidate_context :documented_by :repo_adk_js ;
+    :relationNote "Official google/adk-js repository and v2.6.0 package distribution." .
+
+:class:Capability :instance_of :env_gemini_google_cloud_project_id_fallback ;
+    :relationNote "TBox class membership; official v0.73.0 release and PR." .
+
+:product_gemini_cli :exposes :env_gemini_google_cloud_project_id_fallback ;
+    :relationNote "Gemini CLI environment configuration behavior." .
+
+:env_gemini_google_cloud_project_id_fallback :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official Gemini CLI repository and release notes." .
+
+:class:SecurityBoundary :instance_of :boundary_gemini_workspace_env_proxy_tls_isolation ;
+    :relationNote "TBox class membership; official PR and preview release." .
+
+:product_gemini_cli :constrained_by :boundary_gemini_workspace_env_proxy_tls_isolation ;
+    :relationNote "Gemini CLI workspace environment and credential endpoint boundary." .
+
+:boundary_gemini_workspace_env_proxy_tls_isolation :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official Gemini CLI repository, PR and preview release." .
