@@ -6727,6 +6727,22 @@
 | entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning | 安全与许可边界 | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | official-public-docs-derived | Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials. |
 | doc_subagent_memory_context_tool_injection | 记忆上下文 | Subagent memory 启用后的上下文注入、工具授权与关闭边界 | official-public-docs-derived | 官方 Subagents 文档说明：启用 memory 后，子代理系统提示包含记忆读写说明，并加载其记忆目录中 MEMORY.md 的前 200 行或 25KB（以先达到者为准），同时要求在超限时整理索引；Claude Code 会加入 Read、Write、Edit，且这些工具可在记忆目录之外工作，可通过 disallowedTools 移除。该机制是文件索引加按需文件读取，不是向量检索或 embedding 召回。 |
 | mem_topic_file_frontmatter_contract | 记忆文件 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | official-public-docs-derived | 官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。 |
+| entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission | 权限边界 | 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Agent SDK 应用和 Claude Code GitHub Actions 中，含 `$`、括号等 shell 语法的只读 Bash 命令也需要应用权限或 Bash allow 规则。该变化针对变量展开、命令替换或结构改写等实际命令文本，不等于所有 shell 语法都被禁止；交互式会话仍按当前权限模式、审批和沙箱规则执行。 |
+| entry_2_1_347_subagent_report_markdown_filename_write_fix | 工具 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复子代理和工具无法写入文件名以 report、summary、findings 或 analysis 开头的 Markdown 文件的问题。该条目记录写入路径回归修复，不取消工作目录、文件系统权限、沙箱或人工审批约束。 |
+| entry_2_1_347_cloud_scheduled_task_question_not_completed | 能力项 | 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 Web 定时任务在运行以 Claude 提问结束时仍显示 completed 的问题。任务状态需要区分“执行完成”和“等待用户输入”；该修复不表示定时提示已被完整解决，也不表示后续追问无需人工处理。 |
+| entry_2_1_347_rewind_running_agents_and_restore_exit_status | 会话 | 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | official-public-changelog-entry | Claude Code 2.1.347 changelog：/rewind 不再让被移除消息启动的代理继续运行，并会在文件没有可用备份时提示；--rewind-files 在没有恢复任何内容时以状态码 1 退出。该条目记录会话回退、代理生命周期和文件恢复状态，不保证已发生的外部副作用也被回滚。 |
+| entry_2_1_347_code_review_finding_labels_and_important_removal | 流水线集成 | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Code Review 中关于安全或 REVIEW.md 的发现会被标注；“Important”标签被移除，因为没有标签的发现即被视为重要。该变化影响评审发现的展示和标签语义，不改变 Code Review 的验证步骤、是否阻断合并或仓库审批策略。 |
+| entry_2_1_347_otel_llm_request_span_model_response_id | 能力项 | 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | official-public-changelog-entry | Claude Code 2.1.347 changelog：OpenTelemetry claude_code.llm_request span 中，gen_ai.request.model 不再带 [1m] 标签；gen_ai.response.id 现在是消息 ID，请求失败时缺失。该变化影响追踪关联、仪表盘和告警规则；除非单独开启提示词、工具参数或响应内容遥测，否则不代表 span 包含正文。 |
+| entry_2_1_347_mods_routine_lines_excluded_from_transcript | 能力项 | 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Mods 会把 loads、reloads 等常规行排除在 transcript 之外，失败信息仍会显示。该行为减少常规 Mod 生命周期事件对上下文和转录的噪声，不隐藏工具调用、用户消息或失败诊断。 |
+| entry_2_1_347_mcp_reauth_clear_authentication_first | 安全与许可边界 | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /mcp 中 Re-authenticate 会使部分服务器登出的问题；若要撤销旧 token，应先选择 Clear authentication。官方 MCP 文档同时说明 Clear authentication 会撤销访问并丢弃该服务器的发现缓存条目，下次连接重新获取工具列表。该条目不记录 token 明文，也不保证服务端撤销一定成功。 |
+| entry_2_1_347_vscode_background_account_org_switch_confirmation | 权限边界 | 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | official-public-changelog-entry | Claude Code 2.1.347 changelog：VS Code 和后台会话在继续使用与启动时不同的账号或组织前，会出现确认提示（逐步推出）。该条目记录身份与租户延续边界，不表示所有账号切换都被禁止，也不推断本地文件会按组织自动隔离。 |
+| entry_2_1_347_plan_mode_unclear_request_asks_more_often | 权限模式 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当用户需求不明确时，计划模式会更频繁地在制定计划前询问。该变化影响规划前澄清时机，不保证模糊需求一定被解决，也不替代权限审批、沙箱或用户对最终计划的确认。 |
+| doc_mcp_skill_permission_rules_version_approval | 权限边界 | MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | official-public-documentation | 官方 MCP 文档规定：auto mode 下分类器替代多数提示，并在不读取技能正文的情况下决策；Manual 或 acceptEdits 模式显示审批提示。终端选择 Allow this version 后，在技能文件变化前跳过提示与分类器；删除 /permissions 中对应规则可移除该批准。ask 规则或 Restrict to Always ask 会在每次加载技能时要求批准，即使处于 auto、plan 或 bypassPermissions；plan 模式没有 ask 规则时仍会显示已批准版本提示，但终端 bypass 可用时可无提示加载。直接输入技能命令本身不需要审批。权限规则支持 Skill(mcp__server__*)、Skill(server:skill) 与 deny mcp__server；deny 会阻止技能（含键入命令），但普通 MCP 资源读取仍允许；要阻止技能支撑文件读取，需要 deny ReadMcpResourceTool。per-tool controls 不适用于技能。 |
+| doc_mcp_skill_availability_support_matrix | 权限边界 | MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | official-public-documentation | 官方 MCP 文档规定：Pro、Max、Ultra 以 /login 登录时 MCP 技能开启；Team、Enterprise 需 Owner 在 Organization settings > Connectors 开启 Skills over MCP，且 Plugins and skills 设置也必须开启。其他服务器（包括插件服务器）需在最高优先级 admin source 的 managed settings 中把 disableDirectMcpSkills 设为 false；云厂商会话还需该 admin source 覆盖云通道。支持的云厂商包括 Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform、Claude Models on Google Cloud（Anthropic managed）和 Microsoft Foundry，开发者需 v2.1.347 或更高版本及受支持模型/会话类型；claude -p 不提供。API key、Console 登录或长期令牌可开启技能，但 claude.ai connectors 不加载；若组织使用客户管理加密密钥或关闭产品反馈，API key/Console/长期令牌场景也可能关闭。支持 VS Code、本地 Desktop、终端（含 JetBrains IDE）；需要 Fable 或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更新模型，非云通道还需直连 Anthropic 且 feature flag fetching 开启。cloud sessions、claude -p、claude remote-control server mode、GitHub Actions、Agent SDK，以及自定义 ANTHROPIC_BASE_URL、apiKeyHelper、ANTHROPIC_AUTH_TOKEN、Claude apps gateway 或 LLM 网关代理等场景可能不支持或需额外合规确认。 |
+| doc_mcp_skill_file_size_and_unsupported_content_limits | 安全与许可边界 | MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | official-public-documentation | 官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。 |
+| doc_mcp_skill_plugin_vs_server_distribution | 能力项 | 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | official-public-documentation | 官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。 |
+| doc_skill_compaction_reattach_token_budget | 记忆上下文 | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | official-public-documentation | 官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。 |
+| entry_2_1_347_memory_write_preserve_unread_and_external_lines | 记忆上下文 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20431,6 +20447,54 @@
 | class:MemoryFile | 归类为 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | TBox 标准类挂载 |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 主题文件 | 主题文件承载 type/modified frontmatter |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 自动记忆 | 属于 Auto Memory 文件型记忆机制 |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 类层级：PermissionBoundary |
+| 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界 |
+| class:Tool | 归类为 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 类层级：Tool |
+| 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | Write 文件创建/覆盖工具 | Write/Edit 写入路径与文件名前缀回归修复 |
+| 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | 子代理编排 | 子代理执行文件写入时的路径限制修复 |
+| class:Capability | 归类为 | 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 类层级：Capability |
+| 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 集成 | 云端定时任务 Cloud Scheduled Tasks | 云端定时任务运行状态与等待用户输入状态区分 |
+| 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 集成 | 本地 transcript 会话记录 | 任务运行会话中的提问与完成状态 |
+| class:Session | 归类为 | 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 类层级：Session |
+| 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | /rewind 菜单、代码/对话回退与文件恢复状态 |
+| 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 集成 | 子代理编排 | 被移除消息启动的子代理生命周期停止 |
+| class:CIIntegration | 归类为 | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 类层级：CIIntegration |
+| 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review 托管评审的发现标签与严重度呈现 |
+| 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 集成 | REVIEW.md 代码评审指导文件 | REVIEW.md 指导文件相关发现的显式标注 |
+| class:Capability | 归类为 | 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 类层级：Capability |
+| 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 集成 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | llm_request span 模型、用量与操作字段的后续调整 |
+| 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 集成 | Agent traces expose interaction, request, tool and hook spans for reading an agent run | Agent trace 中 llm_request span 的读取与关联 |
+| class:Capability | 归类为 | 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 类层级：Capability |
+| 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 集成 | Claude Mods 插件深度行为修改机制 | Mod 生命周期常规日志与 transcript 噪声控制 |
+| 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 集成 | 会话记录与上下文衔接 | 会话转录中常规加载/重载行的过滤边界 |
+| class:SecurityBoundary | 归类为 | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 类层级：SecurityBoundary |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | MCP OAuth 登录、重新认证与 token 撤销 |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | claude mcp login MCP Server OAuth 登录 | claude mcp login 命令的 OAuth 流程 |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | MCP 服务器发现缓存（cached 状态） | Clear authentication 丢弃 MCP 发现缓存 |
+| class:PermissionBoundary | 归类为 | 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 类层级：PermissionBoundary |
+| 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 集成 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in | 账号/组织登录与托管身份策略 |
+| 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 集成 | claude auth status 认证状态 JSON 查询 | 当前认证状态查询与账号上下文 |
+| class:PermissionMode | 归类为 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | 类层级：PermissionMode |
+| 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式 Plan | 计划模式权限与审批边界 |
+| 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式会话内切换（Shift+Tab） | 计划模式切换和规划工作流 |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | MCP skill load approval, version allow rule and deny/ask syntax |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | Skill tool permission rules use the standard allow/ask/deny rule model |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | ReadMcpResourceTool MCP 资源读取工具 | Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | Organization managed switch controls direct MCP server skills |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | Plan, cloud, model, feature-flag, session and proxy availability matrix |
+| MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | Managed setting and connector organization controls |
+| MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | 集成 | MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | 2.1.347 cloud beta and claude -p exclusion |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | Per-server count, file size, binary and unsupported-folder loading limits |
+| MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | 集成 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | File limits are separate from connector security scanning coverage |
+| MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | 集成 | MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill | Skill supporting files are delivered as MCP resources |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | Server-provided skills are distributed through MCP |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | 插件打包单元 | Plugins bundle skills and MCP servers for generic distribution |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | 技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载 | Plugin skill directory origin and namespacing |
+| Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 受边界约束 | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | Compaction survivor detail: invoked skill bodies are reattached under token budgets |
+| 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | 集成 | Skill discovery reads name and description; only the chosen skill's full content enters context | Description discovery is separate from full-body reattachment after compaction |
+| 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | 集成 | 技能列表描述预算溢出时按最少调用优先丢弃 | Skill listing description eviction is a separate budget from body reattachment |
+| MEMORY.md 记忆索引文件 | 受边界约束 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | MEMORY.md writes preserve unread content and lines appended by other sessions |
+| 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | 集成 | Auto Memory 召回路径：索引加载与主题文件按需读取 | File-based memory write conflict remains distinct from vector semantic recall |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

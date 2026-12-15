@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6684** 个实例、**13699** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6694** 个实例、**13729** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -629,6 +629,7 @@
 | entry_2_1_336_fix_install_github_app_commit_message_quotes | /install-github-app commit messages no longer wrapped in quotation marks | official-public-changelog-entry | 2.1.336 changelog fix: the `/install-github-app` command no longer places quotation marks around its generated commit messages. Boundary: records the commit-message formatting fix only; GitHub App permissions, installation scopes and Action wiring stay anchored to the existing install-github-app parent entry. |
 | entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
 | entry_2_1_347_code_review_stack_branch_target | 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /code-review with no target reviews only the current branch of a Graphite or git-town stack; to review all changes, use /code-review origin/main...HEAD plus uncommitted changes. This changes review target selection and does not change review permissions, PR creation or repository write scope. |
+| entry_2_1_347_code_review_finding_labels_and_important_removal | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Code Review 中关于安全或 REVIEW.md 的发现会被标注；“Important”标签被移除，因为没有标签的发现即被视为重要。该变化影响评审发现的展示和标签语义，不改变 Code Review 的验证步骤、是否阻断合并或仓库审批策略。 |
 
 ## 核心能力
 
@@ -3175,6 +3176,9 @@
 | entry_2_1_347_runner_low_memory_healthz_connected_last_error | 2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段 | official-public-docs-derived | Official Claude Code changelog 2.1.347: the self-hosted runner adds a log warning and two /metrics gauges for low memory on Linux; GET /healthz includes connected and last_error fields that show why a runner is not polling. These are operational health and observability fields. |
 | entry_2_1_347_remote_control_message_rename_off_behavior | 2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /remote-control <message> turns Remote Control on and sends the message to Claude; use /rename to name the session; /remote-control off now turns Remote Control off. This is command dispatch and session naming behavior, not a change to remote session runtime isolation. |
 | entry_2_1_347_otel_http_export_retry_ipv6_userinfo | 2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持 | official-public-docs-derived | Official Claude Code changelog 2.1.347: OpenTelemetry exports over HTTP retry when the collector cannot be reached, and endpoints support IPv6 addresses and user:password@ credentials. This improves export connectivity; endpoint credentials remain sensitive and should be handled through managed secret mechanisms. |
+| entry_2_1_347_cloud_scheduled_task_question_not_completed | 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 Web 定时任务在运行以 Claude 提问结束时仍显示 completed 的问题。任务状态需要区分“执行完成”和“等待用户输入”；该修复不表示定时提示已被完整解决，也不表示后续追问无需人工处理。 |
+| entry_2_1_347_otel_llm_request_span_model_response_id | 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | official-public-changelog-entry | Claude Code 2.1.347 changelog：OpenTelemetry claude_code.llm_request span 中，gen_ai.request.model 不再带 [1m] 标签；gen_ai.response.id 现在是消息 ID，请求失败时缺失。该变化影响追踪关联、仪表盘和告警规则；除非单独开启提示词、工具参数或响应内容遥测，否则不代表 span 包含正文。 |
+| entry_2_1_347_mods_routine_lines_excluded_from_transcript | 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Mods 会把 loads、reloads 等常规行排除在 transcript 之外，失败信息仍会显示。该行为减少常规 Mod 生命周期事件对上下文和转录的噪声，不隐藏工具调用、用户消息或失败诊断。 |
 
 ## 安全与许可边界
 
@@ -3618,6 +3622,7 @@
 | entry_2_1_347_runner_nested_model_access_old_claude_refusal | 2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝 | official-public-docs-derived | Official Claude Code changelog 2.1.347: sessions with --nested-model-access and server-managed settings refuse an older Claude Code started inside one; update it or turn the option off. This is a version-compatibility and managed-policy boundary, not a model availability guarantee or a claim that nested model access is universally supported. |
 | entry_2_1_347_logout_mcp_login_revocation_warning | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /logout and claude auth logout warn and name MCP server logins that could not be revoked. Logging out of Claude Code does not guarantee that every MCP server's OAuth session or server-side token has been revoked; some servers may also sign the user out on other computers. |
 | entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | official-public-docs-derived | Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials. |
+| entry_2_1_347_mcp_reauth_clear_authentication_first | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /mcp 中 Re-authenticate 会使部分服务器登出的问题；若要撤销旧 token，应先选择 Clear authentication。官方 MCP 文档同时说明 Clear authentication 会撤销访问并丢弃该服务器的发现缓存条目，下次连接重新获取工具列表。该条目不记录 token 明文，也不保证服务端撤销一定成功。 |
 
 ## 模型与托管服务
 
@@ -4578,6 +4583,7 @@
 | entry_2_1_330_background_session_permission_mode_wake_after_plan | 后台会话批准计划后不再唤醒回此前权限模式 | changelog-derived | 官方 changelog 2.1.330：后台会话在批准计划后，有时以先前权限模式唤醒；修复权限模式恢复路径。边界：权限模式状态衔接，不收录模式判定内部规则。 |
 | entry_2_1_334_fix_pasted_text_swallowed_key_chord | 等待第二键的按键和弦（如 Ctrl+X）不再吞掉粘贴的文本 | official-public-changelog-entry | 2.1.334 changelog：修复等待第二个按键的和弦组合导致粘贴文本被吞掉的问题；记录终端输入按键与粘贴边界。 |
 | entry_2_1_347_auto_mode_blocked_action_quick_approval | auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。 |
+| entry_2_1_347_plan_mode_unclear_request_asks_more_often | 2.1.347 计划模式在需求不明确时更频繁地先询问 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当用户需求不明确时，计划模式会更频繁地在制定计划前询问。该变化影响规划前澄清时机，不保证模糊需求一定被解决，也不替代权限审批、沙箱或用户对最终计划的确认。 |
 
 ## Plugin
 
@@ -5221,6 +5227,7 @@
 | entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
 | session_gemini_cli_session_history_retention | Gemini CLI 会话历史、恢复与保留策略 | official-public-docs-derived | 会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index\|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 |
 | session_gemini_cli_manual_chat_checkpoints | Gemini CLI 手动聊天检查点与命名分支恢复 | official-public-docs-derived | 除文件修改前的自动文件检查点外，Gemini CLI 支持在会话内保存命名分支点：/resume save <name>、/resume list、/resume resume <name>。/chat 是兼容别名，/resume checkpoints 在迁移期仍受支持。该机制用于会话分支恢复，不等同于文件系统快照或 Git 版本控制。 |
+| entry_2_1_347_rewind_running_agents_and_restore_exit_status | 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | official-public-changelog-entry | Claude Code 2.1.347 changelog：/rewind 不再让被移除消息启动的代理继续运行，并会在文件没有可用备份时提示；--rewind-files 在没有恢复任何内容时以状态码 1 退出。该条目记录会话回退、代理生命周期和文件恢复状态，不保证已发生的外部副作用也被回滚。 |
 
 ## 记忆上下文
 
@@ -6113,6 +6120,7 @@
 | entry_2_1_336_fix_upload_rejected_message_tool_result_missing | 上传被拒后 Remote Control / 云会话消息与工具结果丢失的修复（重发） | official-public-changelog-entry | 2.1.336 changelog fix: messages and tool results missing on claude.ai and mobile in Remote Control/cloud sessions after a rejected upload are now sent again. Boundary: upload rejection retry path; not internal upload payload encoding. |
 | tool_openai_healthcare_clinical_search_index | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | official-public-documentation | 医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。 |
 | entry_2_1_347_pdf_long_document_and_file_search_limits | 2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界 | official-public-docs-derived | Official Claude Code changelog 2.1.347: on Bedrock, Vertex and Foundry, and with telemetry off, Claude opens short PDFs that are @-mentioned, reads the first 10 pages of long PDFs, and finds up to 500 files at once. This is document ingestion and file-search input handling; it is not vector retrieval, semantic RAG or unlimited full-document processing. |
+| entry_2_1_347_subagent_report_markdown_filename_write_fix | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复子代理和工具无法写入文件名以 report、summary、findings 或 analysis 开头的 Markdown 文件的问题。该条目记录写入路径回归修复，不取消工作目录、文件系统权限、沙箱或人工审批约束。 |
 
 ## 关系清单
 
@@ -19817,6 +19825,36 @@
 | class:MemoryFile | 归类为 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | TBox 标准类挂载 |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 主题文件 | 主题文件承载 type/modified frontmatter |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 自动记忆 | 属于 Auto Memory 文件型记忆机制 |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 类层级：PermissionBoundary |
+| 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界 |
+| class:Tool | 归类为 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 类层级：Tool |
+| 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | Write 文件创建/覆盖工具 | Write/Edit 写入路径与文件名前缀回归修复 |
+| 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | 子代理编排 | 子代理执行文件写入时的路径限制修复 |
+| class:Capability | 归类为 | 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 类层级：Capability |
+| 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 集成 | 云端定时任务 Cloud Scheduled Tasks | 云端定时任务运行状态与等待用户输入状态区分 |
+| 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | 集成 | 本地 transcript 会话记录 | 任务运行会话中的提问与完成状态 |
+| class:Session | 归类为 | 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 类层级：Session |
+| 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 集成 | /rewind 菜单操作：还原代码/对话/单向/总结 | /rewind 菜单、代码/对话回退与文件恢复状态 |
+| 2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1 | 集成 | 子代理编排 | 被移除消息启动的子代理生命周期停止 |
+| class:CIIntegration | 归类为 | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 类层级：CIIntegration |
+| 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 集成 | Code Review 托管自动 PR 评审服务（无需维护工作流文件） | Code Review 托管评审的发现标签与严重度呈现 |
+| 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | 集成 | REVIEW.md 代码评审指导文件 | REVIEW.md 指导文件相关发现的显式标注 |
+| class:Capability | 归类为 | 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 类层级：Capability |
+| 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 集成 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | llm_request span 模型、用量与操作字段的后续调整 |
+| 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | 集成 | Agent traces expose interaction, request, tool and hook spans for reading an agent run | Agent trace 中 llm_request span 的读取与关联 |
+| class:Capability | 归类为 | 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 类层级：Capability |
+| 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 集成 | Claude Mods 插件深度行为修改机制 | Mod 生命周期常规日志与 transcript 噪声控制 |
+| 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | 集成 | 会话记录与上下文衔接 | 会话转录中常规加载/重载行的过滤边界 |
+| class:SecurityBoundary | 归类为 | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 类层级：SecurityBoundary |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | MCP OAuth 浏览器登录流程与静态 Token Header 备选 | MCP OAuth 登录、重新认证与 token 撤销 |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | claude mcp login MCP Server OAuth 登录 | claude mcp login 命令的 OAuth 流程 |
+| 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | 集成 | MCP 服务器发现缓存（cached 状态） | Clear authentication 丢弃 MCP 发现缓存 |
+| class:PermissionBoundary | 归类为 | 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 类层级：PermissionBoundary |
+| 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 集成 | enforceAnthropicSignIn: require claude.ai or Enterprise Admin Console sign-in | 账号/组织登录与托管身份策略 |
+| 2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示 | 集成 | claude auth status 认证状态 JSON 查询 | 当前认证状态查询与账号上下文 |
+| class:PermissionMode | 归类为 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | 类层级：PermissionMode |
+| 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式 Plan | 计划模式权限与审批边界 |
+| 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式会话内切换（Shift+Tab） | 计划模式切换和规划工作流 |
 
 ## 边界规则
 
