@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6612** 个实例、**13496** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6623** 个实例、**13527** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3142,6 +3142,9 @@
 | doc_sdk_unknown_slash_command_fallback | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | official-public-docs-derived | Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn. |
 | entry_2_1_347_eval_builder_beta | `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。 |
 | entry_2_1_346_otel_log_system_prompts | `OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示 | official-public-changelog-entry | Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。 |
+| skill_listing_description_eviction_least_used | 技能列表描述预算溢出时按最少调用优先丢弃 | official-public-documentation-entry | 官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。 |
+| entry_2_1_347_sessionstart_env_duplicate_resume_compact | 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | official-public-changelog-entry | Claude Code 2.1.347 changelog：SessionStart Hook 向 CLAUDE_ENV_FILE 追加环境变量时，在 resume 或 compaction 后重复追加相同行，可能使每条 Bash 命令失败；该问题已修复。Hook 仍应按官方要求追加 export 语句并避免重复写入。这是 Hook 环境文件写入修复，不是记忆并发写冲突、CRDT 或事务保证。 |
+| entry_2_1_347_artifact_title_search | 2.1.347 Artifact 工具支持按标题搜索产物 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。 |
 
 ## 安全与许可边界
 
@@ -3577,6 +3580,7 @@
 | doc_mcp_connector_skill_security_scan_boundary | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | official-public-docs-derived | 官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。 |
 | fix_335_sandboxed_git_certificate_blank_lines_extra_ca | macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱中的 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时此前对每个 HTTPS 主机都失败；本条目记录该沙箱 Git 证书信任边界的解析修正，不记录证书内容。 |
 | fix_335_macos_sandbox_nice5_zsh_background_job_permission | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
+| entry_2_1_347_rm_home_system_directory_guard | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | official-public-changelog-entry | Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。 |
 
 ## 模型与托管服务
 
@@ -4425,6 +4429,7 @@
 | entry_2_1_336_fix_claude_md_missed_after_btw_resume | Fixed CLAUDE.md edits being missed by the next message after a /btw asked right after resuming in VS Code or Desktop | official-public-changelog-entry | 2.1.336 changelog fix: CLAUDE.md edits are no longer missed by the next message after a /btw issued immediately following resume in VS Code or Desktop. Boundary: CLAUDE.md memory file reload after resume. |
 | mem_rules_frontmatter_invalid_yaml_strip | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | official-public-docs-derived | Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries. |
 | memctx_qwen_code_qwen_md | Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | official-public-docs-derived | QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。 |
+| entry_2_1_347_config_dir_home_instructions_breaking | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | official-public-changelog-entry | Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。 |
 
 ## PermissionMode
 
@@ -5212,6 +5217,8 @@
 | mem_concurrent_memory_write_overwrite_guard | 2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖 | official-public-changelog-entry | 2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。 |
 | mem_auto_memory_go_ahead_persistence | auto memory 可记住用户明确授权的重复动作，如 always push after commit | official-public-changelog-entry | 2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。 |
 | mem_auto_memory_machine_local_boundary | Auto memory 为机器本地存储：不跨机器或云环境共享 | official-public-docs-derived | 官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。 |
+| entry_2_1_347_compact_continue_last_task_without_ask | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /compact 后或压缩恰在新提示前发生时，Claude 被指示继续上一任务并询问“nothing”的问题。压缩仍以摘要替换历史，并按既有机制重读根 CLAUDE.md 与相关指令；该修复不代表完整会话历史保留、向量检索或语义记忆召回。 |
+| entry_2_1_347_purge_worktree_memory_kept_warning | 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | official-public-changelog-entry | Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。 |
 
 ## Skill
 
@@ -19556,6 +19563,37 @@
 | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
 | Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
 | Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
+| class:Capability | 归类为 | 技能列表描述预算溢出时按最少调用优先丢弃 | 类层级：Capability |
+| class:MemoryContext | 归类为 | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 类层级：MemoryContext |
+| class:MemoryFile | 归类为 | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 类层级：MemoryFile |
+| class:MemoryContext | 归类为 | 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 类层级：MemoryContext |
+| class:PermissionBoundary | 归类为 | 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 类层级：PermissionBoundary |
+| class:Capability | 归类为 | 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 类层级：Capability |
+| class:Capability | 归类为 | 2.1.347 Artifact 工具支持按标题搜索产物 | 类层级：Capability |
+| class:IntegrationArtifact | 归类为 | 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 类层级：IntegrationArtifact |
+| class:SecurityBoundary | 归类为 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 类层级：SecurityBoundary |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖 | 类层级：PermissionBoundary |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 类层级：PermissionBoundary |
+| 技能列表描述预算溢出时按最少调用优先丢弃 | 集成 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 描述淘汰策略与技能列表预算设置相连 |
+| 技能列表描述预算溢出时按最少调用优先丢弃 | 集成 | Skill / Plugin 检索与执行 | 技能描述预算作用于 Skill 工具可见列表 |
+| 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 集成 | 上下文压缩 Compact | 压缩后提示词行为属于上下文压缩流程 |
+| 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 集成 | 压缩后指令重读重注入机制 | 压缩后指令重读机制与本次提示修复相邻 |
+| 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 受边界约束 | CLAUDE_CONFIG_DIR 自定义配置目录 | CLAUDE_CONFIG_DIR 改变用户级指令加载边界 |
+| 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 集成 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 用户级指令进入会话上下文的加载路径 |
+| 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 集成 | 会话清理：claude purge / claude rm | purge 命令的保留警告 |
+| 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 集成 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | worktree 共享记忆作用域 |
+| 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 集成 | Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly | 同一 WebFetch 子代理权限路径的允许规则修复 |
+| 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 规则与沙箱域名清单的区别 |
+| 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 集成 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | CLAUDE_ENV_FILE 持久化机制的重复写入修复 |
+| 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 集成 | SessionStart / Setup | SessionStart 事件 |
+| 2.1.347 Artifact 工具支持按标题搜索产物 | 集成 | Artifact 制品发布工具 | Artifact 工具的标题检索能力 |
+| 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 集成 | MCP Tasks in cloud sessions and supported claude.ai chats | MCP Tasks 云会话可用性扩展到 fork/子代理 |
+| 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 集成 | 子代理编排 | fork 与子代理执行面 |
+| 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 集成 | 危险 rm 检查覆盖变量派生目录与反斜杠目标 | 危险 rm 目标检查体系 |
+| 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 集成 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 | 脚本/包装器场景的危险命令防护 |
+| 2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 包装器与实际执行命令匹配 |
+| 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 集成 | Claude Agent SDK (Python wrapper) | Python Agent SDK 权限边界 |
+| 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 集成 | Claude Agent SDK (TypeScript) | TypeScript Agent SDK 权限边界 |
 
 ## 边界规则
 

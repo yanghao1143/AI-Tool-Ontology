@@ -6655,6 +6655,17 @@
 | entry_2_1_345_web_fetch_allow_rules_skip_ask | 权限边界 | 托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取 | official-public-changelog-entry | Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。 |
 | entry_2_1_345_hook_context_model_context_window | 钩子事件 | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | official-public-changelog-entry | Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。 |
 | mem_auto_memory_machine_local_boundary | 记忆上下文 | Auto memory 为机器本地存储：不跨机器或云环境共享 | official-public-docs-derived | 官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。 |
+| skill_listing_description_eviction_least_used | 能力项 | 技能列表描述预算溢出时按最少调用优先丢弃 | official-public-documentation-entry | 官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。 |
+| entry_2_1_347_compact_continue_last_task_without_ask | 记忆上下文 | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /compact 后或压缩恰在新提示前发生时，Claude 被指示继续上一任务并询问“nothing”的问题。压缩仍以摘要替换历史，并按既有机制重读根 CLAUDE.md 与相关指令；该修复不代表完整会话历史保留、向量检索或语义记忆召回。 |
+| entry_2_1_347_config_dir_home_instructions_breaking | 记忆文件 | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | official-public-changelog-entry | Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。 |
+| entry_2_1_347_purge_worktree_memory_kept_warning | 记忆上下文 | 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | official-public-changelog-entry | Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。 |
+| entry_2_1_347_webfetch_subagent_allow_rule_coverage | 权限边界 | 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 WebFetch allow 规则未覆盖 Claude 通过子代理读取页面的问题；auto mode 会逐页审查，若 Agent 规则为 ask，子代理路径会询问，在 claude -p 中则失败。该条目记录权限匹配与无头失败语义，不表示 WebFetch 可绕过托管策略、沙箱或网络边界。 |
+| entry_2_1_347_sessionstart_env_duplicate_resume_compact | 能力项 | 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | official-public-changelog-entry | Claude Code 2.1.347 changelog：SessionStart Hook 向 CLAUDE_ENV_FILE 追加环境变量时，在 resume 或 compaction 后重复追加相同行，可能使每条 Bash 命令失败；该问题已修复。Hook 仍应按官方要求追加 export 语句并避免重复写入。这是 Hook 环境文件写入修复，不是记忆并发写冲突、CRDT 或事务保证。 |
+| entry_2_1_347_artifact_title_search | 能力项 | 2.1.347 Artifact 工具支持按标题搜索产物 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。 |
+| entry_2_1_347_mcp_tasks_fork_subagent_cloud | 集成制品 | 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | official-public-changelog-entry | Claude Code 2.1.347 changelog：MCP Tasks 长任务可在 fork、VS Code 与 Claude Desktop 子代理中运行，并在 Bedrock、Vertex、Foundry 等云通道的对应应用中可用；CLAUDE_CODE_DISABLE_MCP_TASKS=1 可关闭。任务仍由 MCP server 侧执行，客户端负责接受任务、轮询/通知和获取结果；这不等于本地后台进程、通用 AGI 或跨厂商任务兼容认证。 |
+| entry_2_1_347_rm_home_system_directory_guard | 安全与许可边界 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | official-public-changelog-entry | Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。 |
+| entry_2_1_347_bash_xargs_allow_rule_breaking | 权限边界 | 2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Bash(rm *)、Bash(sed *) 等 allow 规则不再覆盖通过 xargs 运行的同类命令；这些命令会重新询问，在 claude -p 中可能被拒绝。规则匹配按实际执行命令和包装器语义处理，不表示所有 xargs 命令均被禁止。 |
+| entry_2_1_347_sdk_readonly_shell_syntax_permission | 权限边界 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Agent SDK 应用与 Claude Code GitHub Actions 中，含 $ 或括号等 shell 语法的只读 Bash 命令，也需要应用权限或 Bash allow 规则。只读属性不自动等于免审批；该边界只描述权限匹配变化，不代表命令本身安全。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20156,6 +20167,37 @@
 | entry_2_1_345_hook_context_model_context_window | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
 | mem_auto_memory_machine_local_boundary | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
 | mem_auto_memory_machine_local_boundary | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
+| class:Capability | 归类为 | 技能列表描述预算溢出时按最少调用优先丢弃 | 类层级：Capability |
+| class:MemoryContext | 归类为 | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 类层级：MemoryContext |
+| class:MemoryFile | 归类为 | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 类层级：MemoryFile |
+| class:MemoryContext | 归类为 | 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 类层级：MemoryContext |
+| class:PermissionBoundary | 归类为 | 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 类层级：PermissionBoundary |
+| class:Capability | 归类为 | 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 类层级：Capability |
+| class:Capability | 归类为 | 2.1.347 Artifact 工具支持按标题搜索产物 | 类层级：Capability |
+| class:IntegrationArtifact | 归类为 | 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 类层级：IntegrationArtifact |
+| class:SecurityBoundary | 归类为 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 类层级：SecurityBoundary |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖 | 类层级：PermissionBoundary |
+| class:PermissionBoundary | 归类为 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 类层级：PermissionBoundary |
+| 技能列表描述预算溢出时按最少调用优先丢弃 | 集成 | `skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing | 描述淘汰策略与技能列表预算设置相连 |
+| 技能列表描述预算溢出时按最少调用优先丢弃 | 集成 | Skill / Plugin 检索与执行 | 技能描述预算作用于 Skill 工具可见列表 |
+| 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 集成 | 上下文压缩 Compact | 压缩后提示词行为属于上下文压缩流程 |
+| 2.1.347 修复压缩后被要求继续上一任务且不再询问 | 集成 | 压缩后指令重读重注入机制 | 压缩后指令重读机制与本次提示修复相邻 |
+| 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 受边界约束 | CLAUDE_CONFIG_DIR 自定义配置目录 | CLAUDE_CONFIG_DIR 改变用户级指令加载边界 |
+| 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | 集成 | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | 用户级指令进入会话上下文的加载路径 |
+| 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 集成 | 会话清理：claude purge / claude rm | purge 命令的保留警告 |
+| 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | 集成 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | worktree 共享记忆作用域 |
+| 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 集成 | Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly | 同一 WebFetch 子代理权限路径的允许规则修复 |
+| 2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面 | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 规则与沙箱域名清单的区别 |
+| 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 集成 | SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量 | CLAUDE_ENV_FILE 持久化机制的重复写入修复 |
+| 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | 集成 | SessionStart / Setup | SessionStart 事件 |
+| 2.1.347 Artifact 工具支持按标题搜索产物 | 集成 | Artifact 制品发布工具 | Artifact 工具的标题检索能力 |
+| 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 集成 | MCP Tasks in cloud sessions and supported claude.ai chats | MCP Tasks 云会话可用性扩展到 fork/子代理 |
+| 2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道 | 集成 | 子代理编排 | fork 与子代理执行面 |
+| 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 集成 | 危险 rm 检查覆盖变量派生目录与反斜杠目标 | 危险 rm 目标检查体系 |
+| 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | 集成 | bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复 | 脚本/包装器场景的危险命令防护 |
+| 2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 包装器与实际执行命令匹配 |
+| 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 集成 | Claude Agent SDK (Python wrapper) | Python Agent SDK 权限边界 |
+| 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 集成 | Claude Agent SDK (TypeScript) | TypeScript Agent SDK 权限边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
