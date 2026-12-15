@@ -32987,7 +32987,7 @@
 
 :cap_qwen_code_skill_discovery a :Capability ;
     rdfs:label "Qwen Code Skills 目录发现、paths 门控与优先级" ;
-    rdfs:comment "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。" ;
+    rdfs:comment "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。斜杠调用不会解锁模型侧 paths 激活：即使用户通过 /<skill-name> 手动运行技能，模型要自行调用 Skill 工具，仍需先触达匹配文件；paths 与 disable-model-invocation 同时设置时，路径门控没有实际效果，因为模型本就看不到该技能。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_qwen_code_skill_invocation_controls a :Capability ;
@@ -33002,7 +33002,7 @@
 
 :memctx_qwen_code_qwen_md a :MemoryFile ;
     rdfs:label "Qwen Code QWEN.md / AGENTS.md 指令上下文文件" ;
-    rdfs:comment "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。" ;
+    rdfs:comment "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。启动时可组合加载 ~/.qwen/QWEN.md、项目根 QWEN.md 与 .qwen/QWEN.local.md；.qwen/QWEN.local.md 在共享项目 QWEN.md 之后加载，可补充或覆盖本地个人指令，但需要用户自行加入 .gitignore。QWEN.md 中的 @path 引用按该 QWEN.md 所在目录解析。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_qwen_code_context_file_loading a :Capability ;
@@ -34177,7 +34177,7 @@
 
 :cap_agentscope_java_memory_pipeline a :Capability ;
     rdfs:label "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线" ;
-    rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。" ;
+    rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。MemoryConfig 与 CompactionConfig 可通过 .model(...) 指定独立模型执行记忆抽取、合并和上下文压缩；未设置时使用代理主模型。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :boundary_qwen_code_shared_skill_directory_trust a :SecurityBoundary ;
@@ -34213,6 +34213,46 @@
 :boundary_gemini_acp_filesystem_proxy a :SecurityBoundary ;
     rdfs:label "Gemini CLI ACP 文件系统代理与权限元数据边界" ;
     rdfs:comment "ACP 模式下，文件系统操作可由编辑器/客户端代理执行；实际可访问的文件和目录由客户端暴露范围与权限检查决定，Gemini CLI 本身不把 ACP 等同于独立沙箱。session/request_permission 返回的 metadata 可帮助客户端识别 MCP 服务器和工具，但元数据展示不构成信任授予，也不能绕过用户确认、策略引擎或服务器端授权。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_chatgpt_scheduled_event_tasks a :Capability ;
+    rdfs:label "ChatGPT 定时、监控与事件触发任务（Work 自动化）" ;
+    rdfs:comment "ChatGPT Scheduled 支持一次性任务、重复任务、监控任务和基于应用事件的 webhook 任务。事件触发任务在 Work 中运行，支持 Gmail 新邮件（可按发件人或主题过滤）、Slack 新频道消息（每个被监控频道需添加 @ChatGPT）以及授权 github.com 仓库中的受支持 Pull Request 活动。符合条件的 Plus、Pro、Business、Enterprise、Edu 和 ChatGPT for Healthcare 用户可用；Free、Go 与 FedRAMP 工作区不可创建事件触发任务。Enterprise、Edu 和 Healthcare 管理员必须先启用 Allow event-triggered scheduled tasks。活动任务上限为 Free/Go 3、Plus 5、Business/Edu 10、Pro/Enterprise 15；Free 用户只能安排一次性或每日不超过一次的重复任务并使用灵活时间窗，符合条件的付费计划可按小时重复并选择具体时间，实际启动可能提前或延后最多 5 分钟。事件触发任务跨所有事件任务最多 30 次/小时、720 次/天，多个事件可能被合并。定时任务不支持 Voice chats、GPTs 或锁定聊天；在项目中创建的任务不能访问该项目上传或存储的文件。桌面端可显示已有事件任务，但不能创建或编辑触发条件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_chatgpt_scheduled_task_context_sharing a :SecurityBoundary ;
+    rdfs:label "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界" ;
+    rdfs:comment "共享定时任务或事件触发任务时，链接包含标题、指令、计划、原始时区，并可能保留所选 ChatGPT 模式或模型；不包含创建者姓名、聊天历史、先前任务结果、保存记忆、自定义指令、附件、连接应用数据或连接应用凭证。原始任务修改不会自动更新共享链接；删除共享链接只会阻止他人打开或调度，不会删除原任务或接收者已创建的独立副本。事件触发任务继续受连接应用权限、工作区应用设置、角色权限和审批要求约束；ChatGPT for Healthcare 中事件触发任务默认关闭且不被 BAA 覆盖，不得用于传输、存储或处理 PHI。Scheduled tasks 已纳入 Compliance API，但共享任务链接及其保存快照当前不在覆盖范围内；个人数据导出也不包含定时任务、共享任务链接及其保存快照。删除关联聊天会暂停任务但不会删除共享链接；删除任务不会删除关联聊天。锁定聊天不支持定时任务，锁定前需删除包括暂停任务在内的关联任务。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_skill_identity_settings a :Capability ;
+    rdfs:label "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界" ;
+    rdfs:comment "Qwen Code 校验技能 name 为非空字符串，允许 Unicode 字母/数字以及 _、:、.、-，空白、斜杠、方括号等结构不安全字符会在解析时被拒绝；名称中的冒号不能单独证明它来自扩展。扩展技能注册名为 <extensionName>:<name>，例如 rust:pdf；前缀只在加载时添加，SKILL.md 内仍保留作者填写的名称，裸 /pdf 不是别名，模型调用也必须使用注册名。skills.disabled 与 skills.defaultDisabled 可按裸名或带前缀名匹配，skills.enabled 是授权型配置，只匹配注册名，因此启用扩展技能时应写 rust:pdf。技能参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为 _，rust:pdf 与作者命名的 rust_pdf 可能落到同一个参数文件；priority 只影响 /skills 面板排序，不改变斜杠补全和 /help 的字母序，省略或非法值按未设置处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_agentscope_java_agent_state a :Session ;
+    rdfs:label "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化" ;
+    rdfs:comment "AgentScope Java 2.0 的 ReActAgent/HarnessAgent 实例只保存不可变配置，会话可变状态位于 AgentState，并按 (userId, sessionId) 寻址。不同用户/会话可并行，同一用户同一会话由逐会话门控串行化。AgentState 包含对话上下文、压缩摘要、权限上下文、Plan Mode、任务列表和工具组激活状态；框架在每次 call() 结束及关闭时写入状态存储，而不是每条消息都写。内置存储包括 InMemoryAgentStateStore、JsonFileAgentStateStore、RedisAgentStateStore 和 MySQLAgentStateStore；JsonFile 为 Harness 默认但仅单机，Redis 等分布式存储用于多副本和跨进程恢复；使用远程或沙箱文件系统时，构建期会拒绝本地状态存储。1.x 的 Memory 接口及实现已 @Deprecated(forRemoval=true)，新代码应使用 AgentState.getContext() 与 AgentStateStore，Memory 仅作为兼容桥接。clearContext 清空模型可见消息缓冲和压缩摘要，但保留权限、工具、任务和 Plan Mode 等非对话状态。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_java_permission_engine a :Capability ;
+    rdfs:label "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查" ;
+    rdfs:comment "AgentScope Java 2.0 对每次工具调用执行权限引擎，输出 ALLOW、DENY 或 ASK；规则来自静态 PermissionContextState 或用户接受 ASK 后生成的 suggested rules，规则优先级高于全局模式。权限模式包括 DEFAULT、ACCEPT_EDITS、EXPLORE、BYPASS 和 DONT_ASK：DEFAULT 要求显式规则或用户确认，EXPLORE 只读，BYPASS 允许其余操作但 deny 规则和危险路径检查仍生效，DONT_ASK 会把 ASK 降级为 DENY，适合无人值守/CI。工具自身的 checkPermissions 是基于实际输入的运行时检查，不受模式或规则影响；危险路径如 shell 配置、Git/SSH 配置、凭据文件和 .git/.ssh/.aws/.kube 目录即使在 BYPASS 下也会触发 ASK。ASK 时代理暂停并返回待确认工具调用，调用方通过 ConfirmResult 恢复；权限上下文在加载已有会话槽位时，非空对象会替换旧上下文，传 null 则保留旧上下文。工具拦截器在权限判断之后、最终参数上运行，用于租户、路径和审计等参数级策略，不能替代人工审批。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_agentscope_java_shell_approval a :SecurityBoundary ;
+    rdfs:label "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界" ;
+    rdfs:comment "AgentScope Java 2.0.4 起，默认校验器下空白名单或被清空的白名单也需要审批；new ShellCommandTool() 没有审批回调时，命令会返回 SecurityError，直到配置允许的可执行文件或提供 approvalCallback。相对可执行文件必须同时停留在当前目录内并匹配白名单；shell 操作符和展开也需要审批，缺少审批回调时会被拒绝。Windows 上参数中的 % 或 ! 会触发审批，带引号命令中的 &、|、<、>、(、)、^ 等字符也可能因 cmd.exe 引号剥离而要求审批。官方明确白名单不是沙箱：被允许的解释器（例如 python3）仍可执行任意代码，不可信脚本应使用隔离沙箱。HarnessAgent 提供工作区感知的 execute/read_file/write_file 等工具，并支持本地、Docker 或云沙箱存储、权限隔离、缓存和 HITL 审批。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_java_skill_marketplaces a :Capability ;
+    rdfs:label "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影" ;
+    rdfs:comment "AgentScope Java Harness 通过 AgentSkillRepository 接入 Git、Nacos、MySQL、classpath 或自定义技能市场；可多次调用 skillRepository 追加来源，后注册的仓库优先。工作区技能分为共享层 workspace/skills/ 与按用户隔离的 <userId>/skills/；同名技能优先级从低到高为 project-global、市场仓库、工作区共享、per-user，未冲突技能仍会保留。DynamicSkillMiddleware 在每次 call() 前重建技能提示，模型初始只看到 name/description；调用内置 load_skill_through_path 后才读取 SKILL.md 或 references/scripts 等资源，并在当前回合激活关联工具组。path 必须是技能目录内的相对资源路径，不能传 .、./、目录或绝对路径。市场技能先物化为 <workspace>/.skills-cache/<source>/<name>/，沙箱模式下再投影到容器；读取 SKILL.md 不要求沙箱，只有执行脚本时才要求文件进入容器。自学习闭环由 propose_skill/skill_manage、审批门、环境/灰度过滤和后台 curator 组成；默认草稿需审批，autoPromote 不建议用于生产。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_agentscope_java_v2_api_migration a :SecurityBoundary ;
+    rdfs:label "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook" ;
+    rdfs:comment "AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
@@ -76319,3 +76359,87 @@
 
 :product_gemini_cli :constrained_by :boundary_gemini_acp_filesystem_proxy ;
     :relationNote "Gemini CLI runtime boundary" .
+
+:class:Capability :instance_of :cap_openai_chatgpt_scheduled_event_tasks ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    :relationNote "TBox class alignment" .
+
+:product_chatgpt_app :exposes :cap_openai_chatgpt_scheduled_event_tasks ;
+    :relationNote "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" .
+
+:product_chatgpt_app :constrained_by :boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    :relationNote "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" .
+
+:product_chatgpt_pro :exposes :cap_openai_chatgpt_scheduled_event_tasks ;
+    :relationNote "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" .
+
+:product_chatgpt_pro :constrained_by :boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    :relationNote "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" .
+
+:product_chatgpt_business :exposes :cap_openai_chatgpt_scheduled_event_tasks ;
+    :relationNote "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" .
+
+:product_chatgpt_business :constrained_by :boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    :relationNote "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" .
+
+:product_chatgpt_enterprise :exposes :cap_openai_chatgpt_scheduled_event_tasks ;
+    :relationNote "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    :relationNote "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" .
+
+:class:Capability :instance_of :cap_qwen_code_skill_identity_settings ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_skill_identity_settings ;
+    :relationNote "Qwen Code official documentation describes this runtime capability or boundary." .
+
+:cap_qwen_code_skill_identity_settings :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code official documentation and source repository." .
+
+:class:Session :instance_of :session_agentscope_java_agent_state ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:sdk_impl_agentscope_java :exposes :session_agentscope_java_agent_state ;
+    :relationNote "AgentScope Java official documentation describes this SDK capability or compatibility boundary." .
+
+:session_agentscope_java_agent_state :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .
+
+:class:Capability :instance_of :cap_agentscope_java_permission_engine ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:sdk_impl_agentscope_java :exposes :cap_agentscope_java_permission_engine ;
+    :relationNote "AgentScope Java official documentation describes this SDK capability or compatibility boundary." .
+
+:cap_agentscope_java_permission_engine :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .
+
+:class:SecurityBoundary :instance_of :boundary_agentscope_java_shell_approval ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:sdk_impl_agentscope_java :constrained_by :boundary_agentscope_java_shell_approval ;
+    :relationNote "AgentScope Java official documentation describes this SDK capability or compatibility boundary." .
+
+:boundary_agentscope_java_shell_approval :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .
+
+:class:Capability :instance_of :cap_agentscope_java_skill_marketplaces ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:sdk_impl_agentscope_java :exposes :cap_agentscope_java_skill_marketplaces ;
+    :relationNote "AgentScope Java official documentation describes this SDK capability or compatibility boundary." .
+
+:cap_agentscope_java_skill_marketplaces :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .
+
+:class:SecurityBoundary :instance_of :boundary_agentscope_java_v2_api_migration ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:sdk_impl_agentscope_java :constrained_by :boundary_agentscope_java_v2_api_migration ;
+    :relationNote "AgentScope Java official documentation describes this SDK capability or compatibility boundary." .
+
+:boundary_agentscope_java_v2_api_migration :documented_by :repo_agentscope_java_github ;
+    :relationNote "AgentScope Java official documentation and repository." .

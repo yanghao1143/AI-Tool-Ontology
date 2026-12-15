@@ -40974,9 +40974,13 @@ cc:memctx_qwen_code_memory_index a cc:MemoryContext ;
 
 cc:memctx_qwen_code_qwen_md a cc:MemoryFile ;
     rdfs:label "Qwen Code QWEN.md / AGENTS.md 指令上下文文件" ;
-    rdfs:comment "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。" ;
+    rdfs:comment "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。启动时可组合加载 ~/.qwen/QWEN.md、项目根 QWEN.md 与 .qwen/QWEN.local.md；.qwen/QWEN.local.md 在共享项目 QWEN.md 之后加载，可补充或覆盖本地个人指令，但需要用户自行加入 .gitignore。QWEN.md 中的 @path 引用按该 QWEN.md 所在目录解析。" ;
     cc:attribute_cost_note "official measured example: nine extensions’ context files accounted for 9,989 tokens, 21% of pre-conversation request content" ;
+    cc:attribute_gitignore_required ".qwen/QWEN.local.md must be gitignored manually" ;
+    cc:attribute_load_order "['~/.qwen/QWEN.md', 'QWEN.md', '.qwen/QWEN.local.md']" ;
     cc:attribute_loading "extension context file concatenated into every request while extension is active" ;
+    cc:attribute_local_override "loaded after shared project QWEN.md" ;
+    cc:attribute_reference_resolution "@path resolves relative to the QWEN.md file" ;
     cc:attribute_related_files "['QWEN.md', 'AGENTS.md', '.qwen/QWEN.local.md']" ;
     cc:attribute_skill_listing_cost "84 skills averaged about 55 tokens each in the same measured session" ;
     cc:licenseStatus "official-public-docs-derived" ;
@@ -46505,6 +46509,34 @@ cc:boundary_adk_guardrails a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://adk.dev/safety/" .
 
+cc:boundary_agentscope_java_shell_approval a cc:SecurityBoundary ;
+    rdfs:label "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界" ;
+    rdfs:comment "AgentScope Java 2.0.4 起，默认校验器下空白名单或被清空的白名单也需要审批；new ShellCommandTool() 没有审批回调时，命令会返回 SecurityError，直到配置允许的可执行文件或提供 approvalCallback。相对可执行文件必须同时停留在当前目录内并匹配白名单；shell 操作符和展开也需要审批，缺少审批回调时会被拒绝。Windows 上参数中的 % 或 ! 会触发审批，带引号命令中的 &、|、<、>、(、)、^ 等字符也可能因 cmd.exe 引号剥离而要求审批。官方明确白名单不是沙箱：被允许的解释器（例如 python3）仍可执行任意代码，不可信脚本应使用隔离沙箱。HarnessAgent 提供工作区感知的 execute/read_file/write_file 等工具，并支持本地、Docker 或云沙箱存储、权限隔离、缓存和 HITL 审批。" ;
+    cc:attribute_breaking_change_version "2.0.4" ;
+    cc:attribute_empty_whitelist "requires approval; no approval callback means SecurityError" ;
+    cc:attribute_relative_executable_rule "must remain within current directory and match whitelist" ;
+    cc:attribute_sandbox_note "allowlist is not a sandbox; allowed interpreters can execute arbitrary code" ;
+    cc:attribute_windows_special_chars "['%', '!', '&', '|', '<', '>', '(', ')', '^']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official documentation and repository." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/building-blocks/tool",
+        "https://java.agentscope.io/v2/en/docs/change-log" .
+
+cc:boundary_agentscope_java_v2_api_migration a cc:SecurityBoundary ;
+    rdfs:label "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook" ;
+    rdfs:comment "AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。" ;
+    cc:attribute_deprecated_since "2.0.0" ;
+    cc:attribute_for_removal "['Knowledge/RAG APIs', 'LongTermMemory APIs', 'Memory interface', 'SkillBox', 'Hook package']" ;
+    cc:attribute_provider_modules "['agentscope-extensions-model-dashscope', 'agentscope-extensions-model-openai', 'agentscope-extensions-model-gemini', 'agentscope-extensions-model-anthropic', 'agentscope-extensions-model-ollama']" ;
+    cc:attribute_replacement "{'rag': 'v2 knowledge/document reader/store APIs in progress', 'memory': 'AgentState + AgentStateStore', 'skills': 'AgentSkillRepository + DynamicSkillMiddleware', 'extensions': 'Middleware'}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official documentation and repository." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/building-blocks/context",
+        "https://java.agentscope.io/v2/en/docs/change-log",
+        "https://java.agentscope.io/v2/en/docs/harness/skill" .
+
 cc:boundary_antigravity_browser_actuation_policy a cc:SecurityBoundary ;
     rdfs:label "Antigravity 浏览器子代理站点导航、上传/下载审批与页面隔离策略边界" ;
     rdfs:comment "浏览器子代理 Actuation 策略边界：站点导航经 execute_url 审批，可选本次任务、会话内域名或永久允许，跨域跳转逐跳检查；localhost/127.0.0.1/[::1] 按端口隔离，批准 localhost:3000 不覆盖 localhost:8080；mail/docs/drive/calendar/chat/console.cloud.google.com 等敏感 Google 子域不被泛 google.com 或 cloud.google.com 规则覆盖，须单独授权。上传仅限任务暂存文件（最多 20 个、单个 50 MiB、合计 100 MiB），每次上传一次性确认；下载受 download_url 规则约束，data: 与 blob: 下载一律一次性审批；exe/dmg/pkg/msi/bat/cmd/ps1/sh/dll/so/dylib/html/svg/xml/wasm 等可执行、安装包、脚本与活动标记类型在代理控制标签页自动阻断。代理不得操作身份提供方与支付处理器页面，登录/支付/未授权跨域 iframe 在快照中先遮罩；隔离 worker 内无工作区/Shell 工具与任意页面 JS 求值，网络诊断剥离 cookie、Authorization 头与 OAuth/JWT；代理页面不得进入全屏、锁定指针或键盘、跳转内网/私有局域网，也不得访问云元数据与链路本地地址。" ;
@@ -47250,10 +47282,11 @@ cc:cap_adk_visual_builder a cc:Capability ;
 
 cc:cap_agentscope_java_memory_pipeline a cc:Capability ;
     rdfs:label "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线" ;
-    rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。" ;
+    rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。MemoryConfig 与 CompactionConfig 可通过 .model(...) 指定独立模型执行记忆抽取、合并和上下文压缩；未设置时使用代理主模型。" ;
     cc:attribute_agent_memory_tools "{'memory_search': 'keyword scan over MEMORY.md and memory/*.md; up to 30 hits', 'memory_get': 'read a specific line range from a memory file'}" ;
     cc:attribute_compaction_defaults "{'triggerMessages': 50, 'keepMessages': 20, 'triggerTokens': 0, 'keepTokens': -1, 'flushBeforeCompact': True, 'offloadBeforeCompact': True, 'overflow_retry': 'forced compaction and retry only when compaction is configured'}" ;
     cc:attribute_consolidation_commit_gate "['complete output, not cut off by model output limit', 'text-only and non-empty body', 'within consolidationMaxTokens target', 'write confirmation before watermark advances', 'truncation, tool-call output, over-target body, model error, or cancellation leaves existing MEMORY.md and watermark untouched']" ;
+    cc:attribute_dedicated_memory_compaction_model "MemoryConfig.model/CompactionConfig.model; defaults to primary model" ;
     cc:attribute_flush_triggers "['end of every call() by default; flushTrigger can be ALWAYS/NEVER/THROTTLED(Duration)', 'before compaction when flushBeforeCompact=true (default)', 'overflow safety net when context_length_exceeded occurs and compaction is configured']" ;
     cc:attribute_memory_config_defaults "{'consolidationMaxTokens': 4000, 'consolidationMinGap': '30 minutes', 'dailyFileRetentionDays': 90, 'sessionRetentionDays': 180, 'flushTrigger': 'ALWAYS', 'model_override': 'MemoryConfig.model; defaults to agent primary model'}" ;
     cc:attribute_merge_call_isolation "consolidation uses budget-only auxiliary boundary: no parent conversation history, tools, or task projection; it does not recursively trigger compaction" ;
@@ -47265,6 +47298,34 @@ cc:cap_agentscope_java_memory_pipeline a cc:Capability ;
     cc:rel_documented_by cc:repo_agentscope_java_github ;
     cc:source "https://java.agentscope.io/v2/en/docs/harness/memory",
         "https://java.agentscope.io/v2/en/docs/harness/workspace" .
+
+cc:cap_agentscope_java_permission_engine a cc:Capability ;
+    rdfs:label "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查" ;
+    rdfs:comment "AgentScope Java 2.0 对每次工具调用执行权限引擎，输出 ALLOW、DENY 或 ASK；规则来自静态 PermissionContextState 或用户接受 ASK 后生成的 suggested rules，规则优先级高于全局模式。权限模式包括 DEFAULT、ACCEPT_EDITS、EXPLORE、BYPASS 和 DONT_ASK：DEFAULT 要求显式规则或用户确认，EXPLORE 只读，BYPASS 允许其余操作但 deny 规则和危险路径检查仍生效，DONT_ASK 会把 ASK 降级为 DENY，适合无人值守/CI。工具自身的 checkPermissions 是基于实际输入的运行时检查，不受模式或规则影响；危险路径如 shell 配置、Git/SSH 配置、凭据文件和 .git/.ssh/.aws/.kube 目录即使在 BYPASS 下也会触发 ASK。ASK 时代理暂停并返回待确认工具调用，调用方通过 ConfirmResult 恢复；权限上下文在加载已有会话槽位时，非空对象会替换旧上下文，传 null 则保留旧上下文。工具拦截器在权限判断之后、最终参数上运行，用于租户、路径和审计等参数级策略，不能替代人工审批。" ;
+    cc:attribute_decisions "['ALLOW', 'ASK', 'DENY']" ;
+    cc:attribute_hitl_resume "ConfirmResult attached to resume message or streamEvents confirmation result" ;
+    cc:attribute_modes "['DEFAULT', 'ACCEPT_EDITS', 'EXPLORE', 'BYPASS', 'DONT_ASK']" ;
+    cc:attribute_non_bypassable "['deny rules', 'dangerous-path checks', 'tool runtime checkPermissions']" ;
+    cc:attribute_unattended_behavior "DONT_ASK demotes ASK to DENY" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official documentation and repository." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/building-blocks/permission-system",
+        "https://java.agentscope.io/v2/en/docs/building-blocks/tool" .
+
+cc:cap_agentscope_java_skill_marketplaces a cc:Capability ;
+    rdfs:label "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影" ;
+    rdfs:comment "AgentScope Java Harness 通过 AgentSkillRepository 接入 Git、Nacos、MySQL、classpath 或自定义技能市场；可多次调用 skillRepository 追加来源，后注册的仓库优先。工作区技能分为共享层 workspace/skills/ 与按用户隔离的 <userId>/skills/；同名技能优先级从低到高为 project-global、市场仓库、工作区共享、per-user，未冲突技能仍会保留。DynamicSkillMiddleware 在每次 call() 前重建技能提示，模型初始只看到 name/description；调用内置 load_skill_through_path 后才读取 SKILL.md 或 references/scripts 等资源，并在当前回合激活关联工具组。path 必须是技能目录内的相对资源路径，不能传 .、./、目录或绝对路径。市场技能先物化为 <workspace>/.skills-cache/<source>/<name>/，沙箱模式下再投影到容器；读取 SKILL.md 不要求沙箱，只有执行脚本时才要求文件进入容器。自学习闭环由 propose_skill/skill_manage、审批门、环境/灰度过滤和后台 curator 组成；默认草稿需审批，autoPromote 不建议用于生产。" ;
+    cc:attribute_loading_tool "load_skill_through_path" ;
+    cc:attribute_marketplace_stores "['Git', 'Nacos', 'MySQL', 'classpath', 'custom']" ;
+    cc:attribute_priority_low_to_high "['project-global', 'marketplace', 'workspace-shared', 'per-user']" ;
+    cc:attribute_script_execution "marketplace skills materialized to .skills-cache and projected into sandbox" ;
+    cc:attribute_self_learning_tools "['propose_skill', 'skill_manage']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official documentation and repository." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/building-blocks/tool",
+        "https://java.agentscope.io/v2/en/docs/harness/skill" .
 
 cc:cap_antigravity_automation a cc:Capability ;
     rdfs:label "Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限）" ;
@@ -48294,11 +48355,13 @@ cc:cap_qwen_code_save_memory a cc:Capability ;
 
 cc:cap_qwen_code_skill_discovery a cc:Capability ;
     rdfs:label "Qwen Code Skills 目录发现、paths 门控与优先级" ;
-    rdfs:comment "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。" ;
+    rdfs:comment "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。斜杠调用不会解锁模型侧 paths 激活：即使用户通过 /<skill-name> 手动运行技能，模型要自行调用 Skill 工具，仍需先触达匹配文件；paths 与 disable-model-invocation 同时设置时，路径门控没有实际效果，因为模型本就看不到该技能。" ;
     cc:attribute_activation_persistence "stays active for the rest of the session after a matching file is touched" ;
     cc:attribute_path_gate "model discovery only; user invocation remains available" ;
+    cc:attribute_paths_with_disable_model_invocation "gate has no effect because model invocation is disabled" ;
     cc:attribute_priority_effect "/skills listing order only; omitted/invalid treated as unset" ;
     cc:attribute_reset "new session or skill cache refresh resets path activation" ;
+    cc:attribute_slash_invocation_does_not_unlock_model_activation "True" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
 
@@ -48337,6 +48400,19 @@ cc:cap_qwen_code_skill_hook_lifecycle a cc:Capability ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/",
         "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
+
+cc:cap_qwen_code_skill_identity_settings a cc:Capability ;
+    rdfs:label "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界" ;
+    rdfs:comment "Qwen Code 校验技能 name 为非空字符串，允许 Unicode 字母/数字以及 _、:、.、-，空白、斜杠、方括号等结构不安全字符会在解析时被拒绝；名称中的冒号不能单独证明它来自扩展。扩展技能注册名为 <extensionName>:<name>，例如 rust:pdf；前缀只在加载时添加，SKILL.md 内仍保留作者填写的名称，裸 /pdf 不是别名，模型调用也必须使用注册名。skills.disabled 与 skills.defaultDisabled 可按裸名或带前缀名匹配，skills.enabled 是授权型配置，只匹配注册名，因此启用扩展技能时应写 rust:pdf。技能参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为 _，rust:pdf 与作者命名的 rust_pdf 可能落到同一个参数文件；priority 只影响 /skills 面板排序，不改变斜杠补全和 /help 的字母序，省略或非法值按未设置处理。" ;
+    cc:attribute_argument_filename_sanitization "characters outside [A-Za-z0-9._-] become _" ;
+    cc:attribute_extension_registration "<extensionName>:<name>" ;
+    cc:attribute_name_pattern "^[\\p{L}\\p{N}_:.-]+$" ;
+    cc:attribute_priority_effect "/skills listing only; slash completion and /help remain alphabetical" ;
+    cc:attribute_settings_matching "disabled/defaultDisabled match either spelling; enabled matches registered name only" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Qwen Code official documentation and source repository." ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
+    cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
 
 cc:cap_qwen_code_skill_invocation_controls a cc:Capability ;
     rdfs:label "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation" ;
@@ -58372,15 +58448,19 @@ cc:product_chatgpt_business a cc:Product ;
     cc:note_constrained_by "",
         "Business 工作区的插件安装、应用连接和管理员控制受同一授权边界约束。",
         "Business 技能上传受扫描状态和人工审查责任约束。",
-        "Business 技能共享、数据使用和管理员控制受官方条款约束。" ;
+        "Business 技能共享、数据使用和管理员控制受官方条款约束。",
+        "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" ;
     cc:note_exposes "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。",
-        "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。" ;
+        "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。",
+        "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" ;
     cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization,
         cc:boundary_chatgpt_skills_admin_governance,
         cc:boundary_chatgpt_skills_upload_scan,
-        cc:boundary_openai_api_data_policy ;
+        cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_chatgpt_scheduled_task_context_sharing ;
     cc:rel_exposes cc:cap_chatgpt_skills,
-        cc:cap_chatgpt_workspace_agents ;
+        cc:cap_chatgpt_workspace_agents,
+        cc:cap_openai_chatgpt_scheduled_event_tasks ;
     cc:source "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_chatgpt_enterprise a cc:Product ;
@@ -58393,16 +58473,20 @@ cc:product_chatgpt_enterprise a cc:Product ;
         "Enterprise Regulated Workspace 中 Improved Memory 默认关闭且不被 BAA 覆盖。",
         "Enterprise 技能上传受扫描状态和人工审查责任约束。",
         "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。",
-        "Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。" ;
+        "Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。",
+        "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" ;
     cc:note_exposes "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。",
-        "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。" ;
+        "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。",
+        "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" ;
     cc:rel_constrained_by cc:boundary_chatgpt_improved_memory_regulated_workspace,
         cc:boundary_chatgpt_plugin_app_authorization,
         cc:boundary_chatgpt_skills_admin_governance,
         cc:boundary_chatgpt_skills_upload_scan,
-        cc:boundary_openai_api_data_policy ;
+        cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_chatgpt_scheduled_task_context_sharing ;
     cc:rel_exposes cc:cap_chatgpt_skills,
-        cc:cap_chatgpt_workspace_agents ;
+        cc:cap_chatgpt_workspace_agents,
+        cc:cap_openai_chatgpt_scheduled_event_tasks ;
     cc:source "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_chatgpt_pro a cc:Product ;
@@ -58410,7 +58494,11 @@ cc:product_chatgpt_pro a cc:Product ;
     rdfs:comment "ChatGPT Pro 是面向个人的高级付费订阅计划，在 Plus 权益之上提供优先响应、高级语音、图像生成、深度研究、ChatGPT 代理与早期功能访问等；订阅额度受滥用护栏约束。API 使用单独计费、与 ChatGPT 订阅成员身份分开管理；Pro 计划权益与平台 API 服务条款分别标注。" ;
     cc:attribute_billing_boundary "API usage billed separately from ChatGPT subscription" ;
     cc:licenseStatus "proprietary-subscription-product" ;
+    cc:note_constrained_by "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。" ;
+    cc:note_exposes "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" ;
     cc:note_integrates_with "Pro 订阅权益运行于 ChatGPT 消费级应用通道" ;
+    cc:rel_constrained_by cc:boundary_openai_chatgpt_scheduled_task_context_sharing ;
+    cc:rel_exposes cc:cap_openai_chatgpt_scheduled_event_tasks ;
     cc:rel_integrates_with cc:product_chatgpt_app ;
     cc:source "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
         "https://platform.openai.com/docs/introduction" .
@@ -59980,6 +60068,20 @@ cc:session_adk_state_scope_prefixes a cc:Session ;
     cc:note_documented_by "Official documentation source repository." ;
     cc:rel_documented_by cc:repo_adk_docs_github ;
     cc:source "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/state.md" .
+
+cc:session_agentscope_java_agent_state a cc:Session ;
+    rdfs:label "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化" ;
+    rdfs:comment "AgentScope Java 2.0 的 ReActAgent/HarnessAgent 实例只保存不可变配置，会话可变状态位于 AgentState，并按 (userId, sessionId) 寻址。不同用户/会话可并行，同一用户同一会话由逐会话门控串行化。AgentState 包含对话上下文、压缩摘要、权限上下文、Plan Mode、任务列表和工具组激活状态；框架在每次 call() 结束及关闭时写入状态存储，而不是每条消息都写。内置存储包括 InMemoryAgentStateStore、JsonFileAgentStateStore、RedisAgentStateStore 和 MySQLAgentStateStore；JsonFile 为 Harness 默认但仅单机，Redis 等分布式存储用于多副本和跨进程恢复；使用远程或沙箱文件系统时，构建期会拒绝本地状态存储。1.x 的 Memory 接口及实现已 @Deprecated(forRemoval=true)，新代码应使用 AgentState.getContext() 与 AgentStateStore，Memory 仅作为兼容桥接。clearContext 清空模型可见消息缓冲和压缩摘要，但保留权限、工具、任务和 Plan Mode 等非对话状态。" ;
+    cc:attribute_built_in_stores "['InMemoryAgentStateStore', 'JsonFileAgentStateStore', 'RedisAgentStateStore', 'MySQLAgentStateStore']" ;
+    cc:attribute_clear_context_preserves "['permission context', 'tools', 'tasks', 'plan mode']" ;
+    cc:attribute_memory_deprecation "Memory interface and implementations deprecated for removal in 2.0.0; use AgentState + AgentStateStore" ;
+    cc:attribute_persistence_timing "once per call and on shutdown" ;
+    cc:attribute_state_key "(userId, sessionId)" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official documentation and repository." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/building-blocks/context",
+        "https://java.agentscope.io/v2/en/docs/change-log" .
 
 cc:session_branch_state_inheritance a cc:Session ;
     rdfs:label "会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支" ;
@@ -66026,8 +66128,15 @@ cc:sdk_impl_agentscope_java a cc:SDKImplementation ;
     cc:attribute_license "Apache-2.0" ;
     cc:attribute_package "io.agentscope:agentscope-harness" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
-    cc:note_exposes "AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation." ;
-    cc:rel_exposes cc:cap_agentscope_java_memory_pipeline ;
+    cc:note_constrained_by "AgentScope Java official documentation describes this SDK capability or compatibility boundary." ;
+    cc:note_exposes "AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation.",
+        "AgentScope Java official documentation describes this SDK capability or compatibility boundary." ;
+    cc:rel_constrained_by cc:boundary_agentscope_java_shell_approval,
+        cc:boundary_agentscope_java_v2_api_migration ;
+    cc:rel_exposes cc:cap_agentscope_java_memory_pipeline,
+        cc:cap_agentscope_java_permission_engine,
+        cc:cap_agentscope_java_skill_marketplaces,
+        cc:session_agentscope_java_agent_state ;
     cc:source "https://github.com/agentscope-ai/agentscope-java",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
@@ -68431,14 +68540,18 @@ cc:product_chatgpt_app a cc:Product ;
     cc:attribute_access_boundary "ChatGPT 工作区成员身份与 API Platform 组织成员身份分开管理。" ;
     cc:attribute_product_form "['Web', 'Desktop', 'Mobile']" ;
     cc:licenseStatus "organization-public-product-entry" ;
-    cc:note_constrained_by "插件安装与使用受应用授权、工作区策略和验证审查边界约束。" ;
+    cc:note_constrained_by "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。",
+        "插件安装与使用受应用授权、工作区策略和验证审查边界约束。" ;
     cc:note_exposes "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。",
         "ChatGPT 应用暴露 dot 独立记忆与可见会话范围。",
         "ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。",
         "ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。",
-        "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" ;
-    cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization ;
+        "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。",
+        "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" ;
+    cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization,
+        cc:boundary_openai_chatgpt_scheduled_task_context_sharing ;
     cc:rel_exposes cc:cap_chatgpt_plugin_packaging_and_marketplace,
+        cc:cap_openai_chatgpt_scheduled_event_tasks,
         cc:cap_openai_plugin_skill_mcp_division,
         cc:memctx_chatgpt_dot_memory_isolation,
         cc:memctx_chatgpt_locked_chat_memory_scope,
@@ -68979,6 +69092,20 @@ cc:boundary_openai_api_data_policy a cc:SecurityBoundary ;
     cc:source "https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai",
         "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" .
 
+cc:boundary_openai_chatgpt_scheduled_task_context_sharing a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界" ;
+    rdfs:comment "共享定时任务或事件触发任务时，链接包含标题、指令、计划、原始时区，并可能保留所选 ChatGPT 模式或模型；不包含创建者姓名、聊天历史、先前任务结果、保存记忆、自定义指令、附件、连接应用数据或连接应用凭证。原始任务修改不会自动更新共享链接；删除共享链接只会阻止他人打开或调度，不会删除原任务或接收者已创建的独立副本。事件触发任务继续受连接应用权限、工作区应用设置、角色权限和审批要求约束；ChatGPT for Healthcare 中事件触发任务默认关闭且不被 BAA 覆盖，不得用于传输、存储或处理 PHI。Scheduled tasks 已纳入 Compliance API，但共享任务链接及其保存快照当前不在覆盖范围内；个人数据导出也不包含定时任务、共享任务链接及其保存快照。删除关联聊天会暂停任务但不会删除共享链接；删除任务不会删除关联聊天。锁定聊天不支持定时任务，锁定前需删除包括暂停任务在内的关联任务。" ;
+    cc:attribute_chat_lifecycle "{'delete_chat_pauses_task_but_keeps_share_link': True, 'delete_task_does_not_delete_chat': True, 'locked_chat_requires_task_deletion_before_locking': True}" ;
+    cc:attribute_compliance_api "{'scheduled_tasks_included': True, 'shared_task_links_and_saved_snapshots_included': False}" ;
+    cc:attribute_data_export "{'scheduled_tasks_included': False, 'shared_task_links_included': False, 'saved_snapshots_included': False}" ;
+    cc:attribute_healthcare "{'default_off': True, 'baa_covered': False, 'prohibited_data': 'PHI'}" ;
+    cc:attribute_link_lifecycle "{'original_changes_do_not_update_link': True, 'delete_link_does_not_delete_original_or_copies': True, 'completed_tasks_cannot_be_newly_shared': True, 'local_only_tasks_cannot_be_scheduled_from_shared_link': True}" ;
+    cc:attribute_recipient_isolation "recipients use their own account permissions, connected apps, workspace access and task capacity" ;
+    cc:attribute_shared_snapshot_excludes "['creator name', 'chat history', 'previous task results', 'saved memories', 'custom instructions', 'attached files', 'connected app data', 'connected app credentials']" ;
+    cc:attribute_shared_snapshot_includes "['title', 'instructions', 'schedule', 'original time zone', 'optional ChatGPT mode or model']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt" .
+
 cc:cap_adk_graph_workflow a cc:Capability ;
     rdfs:label "ADK Graph Workflow（图式代理工作流编排）" ;
     rdfs:comment "ADK Graph Workflow 以有向图组织代理节点与控制流：节点按路由条件、并行分支与数据处理边衔接；与按 LlmAgent 动态决策路径运行、以及 Sequential/Parallel/Loop 固定模板的 Workflow Agents 相区分。ADK TypeScript 2.0 GA 起支持 graph workflows。官方文档：https://google.github.io/adk-docs/graphs/" ;
@@ -68986,6 +69113,22 @@ cc:cap_adk_graph_workflow a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sdk_impl_adk_typescript ;
     cc:source "https://google.github.io/adk-docs/graphs/" .
+
+cc:cap_openai_chatgpt_scheduled_event_tasks a cc:Capability ;
+    rdfs:label "ChatGPT 定时、监控与事件触发任务（Work 自动化）" ;
+    rdfs:comment "ChatGPT Scheduled 支持一次性任务、重复任务、监控任务和基于应用事件的 webhook 任务。事件触发任务在 Work 中运行，支持 Gmail 新邮件（可按发件人或主题过滤）、Slack 新频道消息（每个被监控频道需添加 @ChatGPT）以及授权 github.com 仓库中的受支持 Pull Request 活动。符合条件的 Plus、Pro、Business、Enterprise、Edu 和 ChatGPT for Healthcare 用户可用；Free、Go 与 FedRAMP 工作区不可创建事件触发任务。Enterprise、Edu 和 Healthcare 管理员必须先启用 Allow event-triggered scheduled tasks。活动任务上限为 Free/Go 3、Plus 5、Business/Edu 10、Pro/Enterprise 15；Free 用户只能安排一次性或每日不超过一次的重复任务并使用灵活时间窗，符合条件的付费计划可按小时重复并选择具体时间，实际启动可能提前或延后最多 5 分钟。事件触发任务跨所有事件任务最多 30 次/小时、720 次/天，多个事件可能被合并。定时任务不支持 Voice chats、GPTs 或锁定聊天；在项目中创建的任务不能访问该项目上传或存储的文件。桌面端可显示已有事件任务，但不能创建或编辑触发条件。" ;
+    cc:attribute_active_task_limits "{'Free_and_Go': 3, 'Plus': 5, 'Business_and_Edu': 10, 'Pro_and_Enterprise': 15}" ;
+    cc:attribute_availability "{'plans': ['Plus', 'Pro', 'Business', 'Enterprise', 'Edu', 'ChatGPT for Healthcare'], 'unavailable_plans': ['Free', 'Go'], 'unavailable_workspaces': ['FedRAMP'], 'admin_enablement_required': ['Enterprise', 'Edu', 'ChatGPT for Healthcare']}" ;
+    cc:attribute_desktop_capability "can display existing event-triggered tasks but cannot create or edit trigger conditions" ;
+    cc:attribute_event_sources "{'gmail': ['new message', 'sender filter', 'subject filter'], 'slack': ['new channel message', '@ChatGPT required in each monitored channel'], 'github': ['supported pull request activity', 'authorized github.com repository']}" ;
+    cc:attribute_project_file_boundary "a task created in a project cannot access files uploaded or stored in that project" ;
+    cc:attribute_run_limits "{'free_recurring_max': 'once per day', 'eligible_paid_recurring_max': 'once per hour', 'exact_time_scheduling_tolerance_minutes': 5, 'event_trigger_per_hour': 30, 'event_trigger_per_day': 720, 'event_batching': True}" ;
+    cc:attribute_runtime_surface "ChatGPT Work" ;
+    cc:attribute_task_types "['one-time', 'recurring', 'monitoring', 'event-triggered webhook']" ;
+    cc:attribute_unsupported_surfaces "['Voice chats', 'GPTs', 'locked chats']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+        "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex" .
 
 cc:cap_openai_sessions a cc:Session ;
     rdfs:label "Agents SDK · Sessions（会话持久记忆层）" ;
@@ -69774,6 +69917,7 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
         "Qwen Code exposes goal-scoped verification and stop-condition handling.",
         "Qwen Code exposes reusable staged, parallel and aggregated dynamic workflows.",
         "Qwen Code official docs describe this runtime capability.",
+        "Qwen Code official documentation describes this runtime capability or boundary.",
         "Qwen Code official skills documentation." ;
     cc:note_integrates_with "" ;
     cc:rel_connects_via cc:chan_qwen_code_im_repo_channels,
@@ -69800,6 +69944,7 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
         cc:cap_qwen_code_skill_discovery,
         cc:cap_qwen_code_skill_generation_curator,
         cc:cap_qwen_code_skill_hook_lifecycle,
+        cc:cap_qwen_code_skill_identity_settings,
         cc:cap_qwen_code_skill_invocation_controls,
         cc:cap_qwen_code_structured_recall,
         cc:cap_qwen_code_team_memory ;
@@ -70587,22 +70732,6 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_agents_mcp ;
     cc:source "https://openai.github.io/openai-agents-js/",
         "https://openai.github.io/openai-agents-python/" .
-
-cc:repo_agentscope_java_github a cc:RepositoryArtifact ;
-    rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
-    rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
-    cc:attribute_framework "AgentScope" ;
-    cc:attribute_language "Java" ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "https://github.com/agentscope-ai/agentscope-java" ;
-    cc:licenseStatus "open-source-repository-verify-apache-2-0" ;
-    cc:note_documented_by "AgentScope framework documentation anchors this language repository." ;
-    cc:note_implements "Repository source implements the AgentScope language SDK." ;
-    cc:rel_documented_by cc:agent_sdk_agentscope ;
-    cc:rel_implements cc:sdk_impl_agentscope_java ;
-    cc:source "https://github.com/agentscope-ai/agentscope-java",
-        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
-        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
 
 cc:settings_cloud_session_scope a cc:Capability ;
     rdfs:label "云会话设置可达范围" ;
@@ -71970,6 +72099,22 @@ cc:repo_adk_docs_github a cc:RepositoryArtifact ;
         "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
         "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
 
+cc:repo_agentscope_java_github a cc:RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
+    cc:attribute_framework "AgentScope" ;
+    cc:attribute_language "Java" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "https://github.com/agentscope-ai/agentscope-java" ;
+    cc:licenseStatus "open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "AgentScope framework documentation anchors this language repository." ;
+    cc:note_implements "Repository source implements the AgentScope language SDK." ;
+    cc:rel_documented_by cc:agent_sdk_agentscope ;
+    cc:rel_implements cc:sdk_impl_agentscope_java ;
+    cc:source "https://github.com/agentscope-ai/agentscope-java",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
+
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
     rdfs:comment "应用可实时接收代理消息流；对应 SDK Input/Output 章节的 stream responses" ;
@@ -73318,20 +73463,6 @@ cc:hook_session_start a cc:HookEvent ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
-cc:repo_qwen_code_github a cc:RepositoryArtifact ;
-    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
-    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
-    cc:attribute_host "GitHub" ;
-    cc:attribute_organization "QwenLM" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "qwen-code" ;
-    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
-    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
-    cc:rel_documented_by cc:product_qwen_code_cli ;
-    cc:source "https://github.com/QwenLM/qwen-code",
-        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
-        "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -73371,6 +73502,20 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:repo_qwen_code_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
+    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "qwen-code" ;
+    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
+    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
+    cc:rel_documented_by cc:product_qwen_code_cli ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
+        "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
 
 cc:cap_mcp_tools a cc:Capability ;
     rdfs:label "MCP 外部工具与上下文接入" ;
@@ -77325,6 +77470,8 @@ cc:Tool a owl:Class ;
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_agentscope_java_shell_approval,
+        cc:boundary_agentscope_java_v2_api_migration,
         cc:boundary_antigravity_browser_actuation_policy,
         cc:boundary_antigravity_local_execution_policy,
         cc:boundary_bailian_memory_service_authorization,
@@ -77344,6 +77491,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_openai_agents_cancelled_tool_result_idempotency,
         cc:boundary_openai_agents_session_storage_trust,
         cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_chatgpt_scheduled_task_context_sharing,
         cc:boundary_openai_codex_skill_path_doc_drift,
         cc:boundary_openai_compaction_opaque_context_not_retrieval,
         cc:boundary_openai_fence,
@@ -78221,6 +78369,7 @@ cc:Session a owl:Class ;
         cc:session_adk_rewind,
         cc:session_adk_state_scope_prefixes,
         cc:session_adk_state_scratchpad,
+        cc:session_agentscope_java_agent_state,
         cc:session_antigravity_conversation_mgmt,
         cc:session_branch,
         cc:session_branch_state_inheritance,
@@ -78345,6 +78494,8 @@ cc:Capability a owl:Class ;
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
         cc:cap_agentscope_java_memory_pipeline,
+        cc:cap_agentscope_java_permission_engine,
+        cc:cap_agentscope_java_skill_marketplaces,
         cc:cap_agentscope_java_workspace_evolution,
         cc:cap_agentscope_long_term_memory,
         cc:cap_agentscope_message_memory,
@@ -78447,6 +78598,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agents_tool_context,
         cc:cap_openai_agents_usage_metrics,
         cc:cap_openai_agents_visualization,
+        cc:cap_openai_chatgpt_scheduled_event_tasks,
         cc:cap_openai_codex_skill_discovery_paths,
         cc:cap_openai_codex_skill_initial_context_budget,
         cc:cap_openai_codex_skill_invocation_policy,
@@ -78493,6 +78645,7 @@ cc:Capability a owl:Class ;
         cc:cap_qwen_code_skill_discovery,
         cc:cap_qwen_code_skill_generation_curator,
         cc:cap_qwen_code_skill_hook_lifecycle,
+        cc:cap_qwen_code_skill_identity_settings,
         cc:cap_qwen_code_skill_invocation_controls,
         cc:cap_qwen_code_structured_recall,
         cc:cap_qwen_code_team_memory,
