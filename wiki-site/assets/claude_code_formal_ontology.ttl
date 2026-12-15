@@ -44161,6 +44161,18 @@ cc:skill_bundled_workflow_authoring a cc:Skill ;
     cc:rel_integrates_with cc:tool_workflow ;
     cc:source "https://code.claude.com/docs/en/slash-commands" .
 
+cc:skill_chatgpt_skills a cc:Skill ;
+    rdfs:label "ChatGPT Skills（可复用、可分享的工作流技能）" ;
+    rdfs:comment "ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。" ;
+    cc:attribute_availability_plans "['eligible Business', 'Enterprise', 'Healthcare', 'Edu']" ;
+    cc:attribute_contents "['instructions', 'examples', 'code', 'supporting files', 'scripts']" ;
+    cc:attribute_creation_paths "['chat', 'editor', 'upload']" ;
+    cc:attribute_default_creator "skill-creator" ;
+    cc:attribute_evidence_version "OpenAI Help Center article 20001066 accessed 2026-12-15" ;
+    cc:attribute_other_surfaces "may be supported in Codex and other products; availability and sync vary" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001066-skills-in-chatgpt" .
+
 cc:skill_clash_prefixed_name a cc:Skill ;
     rdfs:label "同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级" ;
     rdfs:comment "附加目录技能文件夹名与 enterprise/personal/project 或更早附加目录技能冲突时，菜单与调用以前缀形式展示；同名技能由来源层级决定 /name 实际运行哪一个。" ;
@@ -46139,6 +46151,21 @@ cc:api_openai_moderations a cc:APISurface ;
         "https://platform.openai.com/docs/api-reference/moderations",
         "https://platform.openai.com/docs/introduction" .
 
+cc:api_openai_responses_compact a cc:APISurface ;
+    rdfs:label "OpenAI Responses Compact Endpoint（无状态上下文压缩）" ;
+    rdfs:comment "独立压缩端点为 POST /v1/responses/compact。官方称其完全无状态且 ZDR-friendly；调用方必须发送仍能放入模型上下文窗口的完整窗口。端点返回规范的新上下文窗口，其中可能同时包含保留项和加密 compaction item；调用方不应裁剪输出。该端点不接受 configuration_update，也不会恢复 additional_tools 声明。" ;
+    cc:attribute_do_not_trim_output "True" ;
+    cc:attribute_input_requirement "complete window that still fits model context" ;
+    cc:attribute_method "POST" ;
+    cc:attribute_output "canonical new context window with retained items and encrypted compaction item" ;
+    cc:attribute_path "/v1/responses/compact" ;
+    cc:attribute_statefulness "stateless" ;
+    cc:attribute_unsupported_or_not_restored "['configuration_update', 'additional_tools declarations']" ;
+    cc:attribute_zdr_friendly "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state" .
+
 cc:api_openai_skills a cc:APISurface ;
     rdfs:label "OpenAI Skills API（版本化技能包上传与引用）" ;
     rdfs:comment "OpenAI Skills API 支持以 multipart 目录上传或上传含单个顶层文件夹的 .zip；上传技能使用版本化 bundle。托管 shell 可通过 skill_id/version 的 skill_reference 引用，也可在容器环境 skills 数组中内联 base64 zip。" ;
@@ -46287,6 +46314,41 @@ cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
     cc:attribute_framework "Gemini Interactions API" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
+
+cc:boundary_openai_codex_skill_path_doc_drift a cc:SecurityBoundary ;
+    rdfs:label "Codex Skills 路径与符号链接文档版本漂移边界" ;
+    rdfs:comment "当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。" ;
+    cc:attribute_current_page "https://developers.openai.com/codex/skills" ;
+    cc:attribute_legacy_page_search_snippet "https://developers.openai.com/codex/custom-skills" ;
+    cc:attribute_legacy_snippet_claims "['.codex/skills', '~/.codex/skills', 'symlinked directories ignored']" ;
+    cc:attribute_rule "versioned documentation and local CLI behavior must be checked together" ;
+    cc:attribute_verification_limit "legacy page was represented by official search snippet; full-page fetch was not completed in this run" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/custom-skills",
+        "https://developers.openai.com/codex/skills" .
+
+cc:boundary_openai_compaction_opaque_context_not_retrieval a cc:SecurityBoundary ;
+    rdfs:label "上下文压缩不是向量检索、记忆库或完整历史保留边界" ;
+    rdfs:comment "Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。" ;
+    cc:attribute_audit_requirement "use session storage, application logs, memory/history or retrieval systems for audit and search" ;
+    cc:attribute_not_equivalent_to "['vector retrieval', 'RAG', 'persistent memory store', 'full conversation history export']" ;
+    cc:attribute_opaque_item "encrypted compaction item is not human-readable explanation" ;
+    cc:attribute_tool_declaration_gap "standalone compact endpoint does not restore additional_tools" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state" .
+
+cc:boundary_openai_sandbox_memory_file_retention a cc:SecurityBoundary ;
+    rdfs:label "Sandbox Memory 文件保留、敏感内容与跨运行复用边界" ;
+    rdfs:comment "Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。" ;
+    cc:attribute_cross_run_loss_conditions "['new sandbox', 'no snapshot', 'no mounted storage', 'session state not retained']" ;
+    cc:attribute_retention_follows "['sandbox workspace', 'snapshot', 'mounted storage', 'organization data policy']" ;
+    cc:attribute_sensitive_content "True" ;
+    cc:attribute_separation_from "['SDK Session message history', 'Agents API Memory Tool notes']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/api/docs/guides/agents/sandbox",
+        "https://openai.github.io/openai-agents-js/zh/guides/sandbox-agents/memory/",
+        "https://openai.github.io/openai-agents-python/sandbox/memory/" .
 
 cc:boundary_openai_skills_package_limits a cc:PermissionBoundary ;
     rdfs:label "OpenAI Skills 包校验、大小限制与提示注入安全边界" ;
@@ -47443,6 +47505,43 @@ cc:cap_openai_agents_visualization a cc:Capability ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/visualization/" .
 
+cc:cap_openai_codex_skill_discovery_paths a cc:Capability ;
+    rdfs:label "Codex Skills 目录发现路径与同名技能处理" ;
+    rdfs:comment "当前 Codex Skills 文档列出的发现位置包括：从当前工作目录向上到仓库根目录的 .agents/skills、用户目录 $HOME/.agents/skills、管理员目录 /etc/codex/skills，以及系统内置技能。同名技能不会合并；当前页面说明符号链接目录会被跟随。" ;
+    cc:attribute_admin_path "/etc/codex/skills" ;
+    cc:attribute_built_in_skills "True" ;
+    cc:attribute_evidence_version "current developers.openai.com/codex/skills accessed 2026-12-15" ;
+    cc:attribute_repository_paths "['.agents/skills discovered from CWD upward to repo root']" ;
+    cc:attribute_same_name_handling "not merged" ;
+    cc:attribute_symlink_directory_handling_current_docs "followed" ;
+    cc:attribute_user_path "$HOME/.agents/skills" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/skills" .
+
+cc:cap_openai_codex_skill_initial_context_budget a cc:Capability ;
+    rdfs:label "Codex Skills 初始技能列表上下文预算与渐进加载" ;
+    rdfs:comment "当前 Codex Skills 文档称，初始技能列表约占模型上下文窗口的 2%；上下文窗口未知时按 8000 字符封顶。技能集合过大时，Codex 会先缩短 description，极端情况下可能省略部分技能并显示警告。该预算只约束初始名称/描述列表；模型选中技能后仍会读取完整 SKILL.md。" ;
+    cc:attribute_budget_scope "initial metadata list only" ;
+    cc:attribute_evidence_version "current developers.openai.com/codex/skills accessed 2026-12-15" ;
+    cc:attribute_full_skill_read_after_selection "True" ;
+    cc:attribute_initial_list_budget_percent "2" ;
+    cc:attribute_overflow_strategy "['shorten descriptions first', 'omit some skills and show warning in very large sets']" ;
+    cc:attribute_unknown_context_window_char_cap "8000" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/skills" .
+
+cc:cap_openai_codex_skill_invocation_policy a cc:Capability ;
+    rdfs:label "Codex Skills 显式调用、隐式调用与关闭策略" ;
+    rdfs:comment "Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。" ;
+    cc:attribute_config_disable "~/.codex/config.toml [[skills.config]] enabled=false; restart required" ;
+    cc:attribute_evidence_version "current developers.openai.com/codex/skills accessed 2026-12-15" ;
+    cc:attribute_explicit_after_implicit_disable "True" ;
+    cc:attribute_explicit_invocation "['/skills', '$ mention']" ;
+    cc:attribute_implicit_disable "agents/openai.yaml policy.allow_implicit_invocation=false" ;
+    cc:attribute_implicit_invocation "description-based matching" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/skills" .
+
 cc:cap_openai_guardrails a cc:Capability ;
     rdfs:label "Agents SDK · Guardrails（输入/输出护栏）" ;
     rdfs:comment "Guardrails 与代理运行并行校验输入与输出；校验不通过时快速失败，输入护栏检查首条消息链，输出护栏检查最终响应。" ;
@@ -47478,6 +47577,20 @@ cc:cap_openai_prompt_templates a cc:Capability ;
     cc:rel_integrates_with cc:api_openai_responses ;
     cc:source "https://openai.github.io/openai-agents-python/agents/",
         "https://platform.openai.com/docs/api-reference/responses" .
+
+cc:cap_openai_responses_server_side_compaction a cc:Capability ;
+    rdfs:label "Responses API 服务端上下文压缩（context_management/compact_threshold）" ;
+    rdfs:comment "Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。" ;
+    cc:attribute_additional_tools_saved_by_server_side_compaction "True" ;
+    cc:attribute_configuration_update_after_compaction "True" ;
+    cc:attribute_request_fields "['context_management', 'compact_threshold']" ;
+    cc:attribute_response_item "encrypted compaction item" ;
+    cc:attribute_standalone_compact_restores_additional_tools "False" ;
+    cc:attribute_store_false_zdr_friendly "True" ;
+    cc:attribute_trigger "rendered token count reaches threshold" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state" .
 
 cc:cap_openai_sandbox_workspace_manifest a cc:Capability ;
     rdfs:label "Sandbox Agent · 工作区清单、权限与隔离能力" ;
@@ -56296,15 +56409,22 @@ cc:memctx_adk_rag_memory_service a cc:MemoryContext ;
 
 cc:memctx_chatgpt_memory a cc:MemoryContext ;
     rdfs:label "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）" ;
-    rdfs:comment "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。" ;
+    rdfs:comment "ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。" ;
     cc:attribute_controls "['memory summary', 'saved memories', 'reference chat history', 'sources', 'delete and turn off']" ;
+    cc:attribute_current_official_article "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" ;
+    cc:attribute_deleted_saved_memory_log_retention_days "30" ;
+    cc:attribute_deletion_propagation "deletion or update may be delayed" ;
+    cc:attribute_legacy_article_8705355_status "404 as of 2026-12-15; retained only as migration evidence" ;
+    cc:attribute_reference_saved_memories_off_also_turns_off_reference_chat_history "True" ;
     cc:attribute_regulated_workspace "improved memory disabled by default in ChatGPT Healthcare and regulated Enterprise; project-only memory limits cross-project references" ;
     cc:attribute_retention "{'chat_history_derived_info_deletion_scheduled_days': 30, 'deleted_saved_memory_log_retention_days': 30}" ;
     cc:attribute_separation "saved memories are separate from chat history" ;
     cc:attribute_sources "['past chats', 'saved memories', 'custom instructions', 'Library files', 'connected apps']" ;
+    cc:attribute_sources_expanded "['past chats', 'saved memories', 'custom instructions', 'Library files', 'Space files', 'connected apps such as Gmail']" ;
     cc:attribute_temporary_chat "does not create or update memories" ;
+    cc:attribute_temporary_chat_after_save "once saved as a regular chat, regular memory settings apply" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://help.openai.com/en/articles/8705355-memory-in-chatgpt" .
+    cc:source "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
 
 cc:memctx_openai_agents_alternative_session_backends a cc:MemoryContext ;
     rdfs:label "Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等）" ;
@@ -56343,6 +56463,24 @@ cc:memctx_openai_responses_compaction_session a cc:MemoryContext ;
         cc:memctx_openai_agents_context,
         cc:session_openai_previous_response_id ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
+cc:memctx_openai_sandbox_memory a cc:MemoryContext ;
+    rdfs:label "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）" ;
+    rdfs:comment "Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。" ;
+    cc:attribute_cross_run_requirements "['same live sandbox', 'session state', 'snapshot', 'mounted storage']" ;
+    cc:attribute_default_raw_memory_limit "not hardcoded: language/version pages showed differing example/default wording; verify current docs and runtime config" ;
+    cc:attribute_generation_phases "['extract summary/raw memories from conversation', 'integrate into MEMORY.md and memory_summary.md after session close']" ;
+    cc:attribute_group_id_priority "['explicit conversation ID', 'SDK session ID', 'run group ID', 'generated per-run ID']" ;
+    cc:attribute_key_files "['memory_summary.md', 'MEMORY.md', 'rollout summaries']" ;
+    cc:attribute_modes "['read/write', 'read-only', 'generate-only', 'read config', 'generate config', 'layout config']" ;
+    cc:attribute_progressive_disclosure "['inject memory_summary.md at run start', 'search MEMORY.md when relevant', 'open rollout summaries for details']" ;
+    cc:attribute_required_capabilities "{'read': 'shell', 'real_time_update': 'filesystem'}" ;
+    cc:attribute_sandbox_session_id_semantics "live workspace identifier; not memory conversation ID" ;
+    cc:attribute_storage_form "sandbox workspace files" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/api/docs/guides/agents/sandbox",
+        "https://openai.github.io/openai-agents-js/zh/guides/sandbox-agents/memory/",
+        "https://openai.github.io/openai-agents-python/sandbox/memory/" .
 
 cc:metric_orchestrator_pool_pending_sessions a cc:CIIntegration ;
     rdfs:label "claude_code_self_hosted_orchestrator_pool_pending_sessions: 等待 runner 的会话队列指标（队列深度扩缩容序列）" ;
@@ -57369,10 +57507,16 @@ cc:product_chatgpt_business a cc:Product ;
     cc:attribute_rename_note "ChatGPT Team 于 2025-08-29 更名为 ChatGPT Business；计划本身未变。" ;
     cc:attribute_seats "['Standard', 'Premium']" ;
     cc:licenseStatus "organization-public-product-entry" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。" ;
-    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
-    cc:rel_exposes cc:cap_chatgpt_workspace_agents ;
+    cc:note_constrained_by "",
+        "Business 技能上传受扫描状态和人工审查责任约束。",
+        "Business 技能共享、数据使用和管理员控制受官方条款约束。" ;
+    cc:note_exposes "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。",
+        "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。" ;
+    cc:rel_constrained_by cc:boundary_chatgpt_skills_admin_governance,
+        cc:boundary_chatgpt_skills_upload_scan,
+        cc:boundary_openai_api_data_policy ;
+    cc:rel_exposes cc:cap_chatgpt_skills,
+        cc:cap_chatgpt_workspace_agents ;
     cc:source "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_chatgpt_enterprise a cc:Product ;
@@ -57381,10 +57525,16 @@ cc:product_chatgpt_enterprise a cc:Product ;
     cc:attribute_seat_types "['standard ChatGPT seat', 'Codex seat']" ;
     cc:attribute_security_controls "['SSO', 'SCIM', 'domain verification', 'role-based access', 'data retention policy', 'data residency']" ;
     cc:licenseStatus "proprietary-cloud-product-service" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。" ;
-    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
-    cc:rel_exposes cc:cap_chatgpt_workspace_agents ;
+    cc:note_constrained_by "",
+        "Enterprise 技能上传受扫描状态和人工审查责任约束。",
+        "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。" ;
+    cc:note_exposes "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。",
+        "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。" ;
+    cc:rel_constrained_by cc:boundary_chatgpt_skills_admin_governance,
+        cc:boundary_chatgpt_skills_upload_scan,
+        cc:boundary_openai_api_data_policy ;
+    cc:rel_exposes cc:cap_chatgpt_skills,
+        cc:cap_chatgpt_workspace_agents ;
     cc:source "https://openai.com/zh-Hans-CN/api/" .
 
 cc:product_chatgpt_pro a cc:Product ;
@@ -60599,6 +60749,27 @@ cc:approvals_custom_classifier a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-classifiers.md" .
 
+cc:boundary_chatgpt_skills_admin_governance a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 管理员治理、数据驻留与外部资源边界" ;
+    rdfs:comment "Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。" ;
+    cc:attribute_admin_controls "['create', 'use', 'upload', 'share', 'publish', 'install']" ;
+    cc:attribute_audit_fields "['Owner', 'Access', 'Users', 'Invocations (30d)', 'Created', 'Updated']" ;
+    cc:attribute_business_model_training_default "shared skill data is not used to improve models by default, per Help Center article" ;
+    cc:attribute_data_governance "['compliance platform', 'data residency', 'external resource terms']" ;
+    cc:attribute_evidence_version "OpenAI Help Center article 20001066 accessed 2026-12-15" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001066-skills-in-chatgpt" .
+
+cc:boundary_chatgpt_skills_upload_scan a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 上传扫描与人工审查边界" ;
+    rdfs:comment "ChatGPT Skills 上传前会接受扫描；多数技能扫描后即可使用，需要额外审查的技能状态为 Needs Review，被阻止的技能状态为 Blocked。官方明确扫描不能替代用户对技能内容、脚本、外部资源和数据处理的自身审查。" ;
+    cc:attribute_human_review_required "True" ;
+    cc:attribute_not_certification "automated scan is not a security certification or substitute for review" ;
+    cc:attribute_scan_before_upload_or_install "True" ;
+    cc:attribute_statuses "['Needs Review', 'Blocked']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001066-skills-in-chatgpt" .
+
 cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:label "商标与品牌边界" ;
     rdfs:comment "自有产品不得命名为 Claude Code；使用官方允许的 Powered by Claude 表述。" ;
@@ -60629,6 +60800,17 @@ cc:cap_adk_session_schema_migration a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://adk.dev/sessions/session/migrate/",
         "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/migrate.md" .
+
+cc:cap_chatgpt_skills a cc:Capability ;
+    rdfs:label "ChatGPT Skills 创建、安装、分享与调用能力" ;
+    rdfs:comment "ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。" ;
+    cc:attribute_admin_fields "['Owner', 'Access', 'Users', 'Invocations (30d)', 'Created', 'Updated']" ;
+    cc:attribute_admin_permissions "['create', 'use', 'upload', 'share', 'publish', 'install']" ;
+    cc:attribute_evidence_version "OpenAI Help Center article 20001066 accessed 2026-12-15" ;
+    cc:attribute_lifecycle "['create', 'upload', 'scan', 'install', 'use', 'share', 'publish', 'admin governance']" ;
+    cc:attribute_scan_statuses "['Needs Review', 'Blocked', 'available after scan']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001066-skills-in-chatgpt" .
 
 cc:cap_chatgpt_workspace_agents a cc:Capability ;
     rdfs:label "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）" ;
@@ -64474,6 +64656,10 @@ cc:product_openai_sandbox_agents a cc:Product ;
     cc:attribute_capabilities "['isolated workspace', 'manifest files', 'resumable sandbox session']" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "apache-2.0-verify-package-metadata" ;
+    cc:note_constrained_by "沙箱记忆文件的保留、隔离和跨运行复用受工作区生命周期约束。" ;
+    cc:note_exposes "Sandbox Agents 可把运行经验写入工作区记忆文件并渐进读取。" ;
+    cc:rel_constrained_by cc:boundary_openai_sandbox_memory_file_retention ;
+    cc:rel_exposes cc:memctx_openai_sandbox_memory ;
     cc:source "https://openai.github.io/openai-agents-python/",
         "https://openai.github.io/openai-agents-python/llms.txt" .
 
@@ -65368,16 +65554,20 @@ cc:tool_monitor_websocket a cc:Tool ;
 
 cc:tool_openai_file_search a cc:Tool ;
     rdfs:label "OpenAI File Search Tool（向量库文件检索）" ;
-    rdfs:comment "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。" ;
+    rdfs:comment "OpenAI File Search 结合语义搜索与关键词搜索，从 Vector Stores 检索文件片段。当前 Responses API 文档说明：一次调用只能指定一个 vector store；可用 max_num_results 控制结果数量；默认只返回文件引用/annotations，需要在 include 中加入 file_search_call.results 才会把搜索结果包含在响应中；支持 metadata filters。当前限制包括项目所有 Files 总计 100GB、单个 vector store 最多 10,000 个文件、单文件最大 512MB（约 500 万 token），文本编码支持 utf-8、utf-16、ascii。Assistants API FAQ 中关于默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文的描述属于旧 Assistants 口径，不应与当前 Responses API 限制混写。" ;
+    cc:attribute_current_responses_api "{'retrieval': 'semantic search plus keyword search', 'vector_store_count_per_call': 1, 'result_limit_parameter': 'max_num_results', 'result_inclusion': 'include=[\"file_search_call.results\"]', 'metadata_filters': True, 'limits': {'project_files_total_gb': 100, 'max_files_per_vector_store': 10000, 'max_file_size_mb': 512, 'approx_max_tokens_per_file': 5000000, 'supported_text_encodings': ['utf-8', 'utf-16', 'ascii']}}" ;
     cc:attribute_hosted_by "OpenAI Responses API / Assistants API" ;
+    cc:attribute_legacy_assistants_faq "{'chunk_tokens': 800, 'chunk_overlap_tokens': 400, 'embedding_model': 'text-embedding-3-large', 'embedding_dimensions': 256, 'max_snippets_in_context': 20, 'source': 'https://help.openai.com/en/articles/8550641-assistants-api-v2-faq'}" ;
     cc:attribute_retrieval "vector store RAG" ;
+    cc:attribute_version_note "current Responses limits and legacy Assistants chunking are separate evidence versions" ;
     cc:licenseStatus "official-hosted-api-tool" ;
     cc:note_integrates_with "File Search 工具在托管向量知识库上检索文档片段",
         "File Search 工具经 Responses API 调用。" ;
     cc:rel_integrates_with cc:cap_openai_vector_stores,
         cc:proto_openai_responses ;
     cc:source "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
-        "https://openai.github.io/openai-agents-python/tools/" .
+        "https://openai.github.io/openai-agents-python/tools/",
+        "https://platform.openai.com/docs/guides/tools-file-search" .
 
 cc:tool_openai_tool_search a cc:Tool ;
     rdfs:label "Responses Tool Search（按需检索并加载工具目录）" ;
@@ -67295,19 +67485,27 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:licenseStatus "mixed-product-verify-official-terms" ;
     cc:note_bundles "Codex 产品族包含云端沙箱任务面" ;
     cc:note_connects_via "Codex 可经 MCP 连接外部工具和系统。" ;
-    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。" ;
+    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。",
+        "技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。" ;
     cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。",
         "官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺" ;
-    cc:note_exposes "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" ;
+    cc:note_exposes "Codex 从仓库、用户、管理员和内置位置发现技能。",
+        "Codex 技能元数据预算与选中后完整加载机制。",
+        "Codex 技能调用入口与隐式匹配开关。",
+        "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" ;
     cc:note_exposes_surface "Codex/开发者工具使用 Responses 相关模型与工具调用接口。" ;
     cc:note_integrates_with "Codex 编程代理通过官方 GitHub Action 接入 CI 流水线。" ;
     cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
     cc:rel_bundles cc:product_openai_codex_cloud ;
     cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy ;
+    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_openai_codex_skill_path_doc_drift ;
     cc:rel_documented_by cc:repo_openai_codex,
         cc:repo_openai_community_plugins ;
-    cc:rel_exposes cc:cap_openai_plugin_skill_mcp_division ;
+    cc:rel_exposes cc:cap_openai_codex_skill_discovery_paths,
+        cc:cap_openai_codex_skill_initial_context_budget,
+        cc:cap_openai_codex_skill_invocation_policy,
+        cc:cap_openai_plugin_skill_mcp_division ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:rel_integrates_with cc:ci_openai_codex_action ;
     cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
@@ -68891,17 +69089,23 @@ cc:api_openai_responses a cc:APISurface ;
     rdfs:comment "Responses API 是面向代理、工具调用与服务端响应编排的 REST 接入面：以输入项/输出项组织请求与结果，可通过 conversationId 复用服务端对话资源，或通过 previousResponseId 沿响应链续接；函数工具、内置工具与结构化输出在该接入面下编排。Responses 与 Chat Completions 是分开建模的请求格式；API 格式兼容不等于同服务条款、同许可证或官方认证。" ;
     cc:attribute_endpoint "/v1/responses" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
-    cc:note_constrained_by "" ;
+    cc:note_constrained_by "",
+        "压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。" ;
     cc:note_exposes "",
-        "Responses API shell 工具把技能元数据放入用户 prompt 并支持技能引用/内联包。" ;
+        "Responses API shell 工具把技能元数据放入用户 prompt 并支持技能引用/内联包。",
+        "Responses create 请求可启用服务端上下文压缩。" ;
+    cc:note_exposes_surface "Responses API 家族提供独立的无状态压缩端点。" ;
     cc:note_integrates_with "Responses API 使用 Responses 请求格式",
         "Responses API 可挂接服务端 conversationId 对话资源",
         "Responses API 可沿 previousResponseId 续接响应链",
         "Responses API 支持 Strict JSON Schema 结构化输出",
         "Responses API 编排函数工具与 Tool Calling" ;
-    cc:rel_constrained_by cc:boundary_openai_api_data_policy ;
-    cc:rel_exposes cc:cap_openai_skills_runtime,
+    cc:rel_constrained_by cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_compaction_opaque_context_not_retrieval ;
+    cc:rel_exposes cc:cap_openai_responses_server_side_compaction,
+        cc:cap_openai_skills_runtime,
         cc:tool_openai_tool_search ;
+    cc:rel_exposes_surface cc:api_openai_responses_compact ;
     cc:rel_integrates_with cc:cap_openai_function_calling,
         cc:cap_openai_structured_outputs,
         cc:proto_openai_responses,
@@ -72375,6 +72579,7 @@ cc:APISurface a owl:Class ;
         cc:api_openai_moderations,
         cc:api_openai_realtime,
         cc:api_openai_responses,
+        cc:api_openai_responses_compact,
         cc:api_openai_skills,
         cc:api_openai_vector_stores,
         cc:api_openai_videos,
@@ -72388,6 +72593,35 @@ cc:APISurface a owl:Class ;
         cc:proto_openai_chat_completions,
         cc:proto_openai_responses,
         cc:surface_qwen_openai_compat_endpoint .
+
+cc:boundary_network a cc:SecurityBoundary ;
+    rdfs:label "网络与外部服务边界" ;
+    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
+    cc:licenseStatus "boundary-or-capability-derived" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
+    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
+
+cc:tool_mcp_resources a cc:Capability ;
+    rdfs:label "MCP 资源与工具调用" ;
+    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
+    cc:licenseStatus "mcp-integration-tool" ;
+    cc:note_integrates_with "",
+        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
+    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
+        cc:mcp_protocol ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_workflow a cc:Tool ;
+    rdfs:label "Workflow 动态工作流工具" ;
+    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_delegates_to "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_delegates_to cc:cap_subagents ;
+    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:MemoryContext a owl:Class ;
     rdfs:label "记忆上下文" ;
@@ -72434,37 +72668,9 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_openai_agents_sqlalchemy_session,
         cc:memctx_openai_memory_search_result,
         cc:memctx_openai_responses_compaction_session,
+        cc:memctx_openai_sandbox_memory,
         cc:memctx_qwen_code_memory_index,
         cc:skill_content_lifecycle_message_persists_permission_clears .
-
-cc:boundary_network a cc:SecurityBoundary ;
-    rdfs:label "网络与外部服务边界" ;
-    rdfs:comment "模型 API、云厂商通道、MCP Server、CI Runner 之间的网络调用与身份授权。" ;
-    cc:licenseStatus "boundary-or-capability-derived" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:doc_error_beta_field_gateway_header_schema_mismatch ;
-    cc:rel_integrates_with cc:doc_legal_security_vulnerability_reporting_hackerone_boundary .
-
-cc:tool_mcp_resources a cc:Capability ;
-    rdfs:label "MCP 资源与工具调用" ;
-    rdfs:comment "ListMcpResourcesTool / ReadMcpResourceTool / WaitForMcpServers 管理已连接 MCP Server 的资源和连接状态。" ;
-    cc:licenseStatus "mcp-integration-tool" ;
-    cc:note_integrates_with "",
-        "2.1.332: SSE MCP servers hanging or refusing every tool call after event stream cut and reconnect." ;
-    cc:rel_integrates_with cc:entry_2_1_332_sse_mcp_stream_cut_reconnect_hang,
-        cc:mcp_protocol ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
-
-cc:tool_workflow a cc:Tool ;
-    rdfs:label "Workflow 动态工作流工具" ;
-    rdfs:comment "后台编排多个子代理并返回合并结果的脚本化工作流" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_delegates_to "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_delegates_to cc:cap_subagents ;
-    cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:skill_workflow a cc:Skill ;
     rdfs:label "可复用技能工作流" ;
@@ -73534,6 +73740,7 @@ cc:Skill a owl:Class ;
         cc:skill_builtin_security_review_command,
         cc:skill_bundled_summarize_changes,
         cc:skill_bundled_workflow_authoring,
+        cc:skill_chatgpt_skills,
         cc:skill_clash_prefixed_name,
         cc:skill_claude_api,
         cc:skill_claude_api_harness_audit,
@@ -76022,6 +76229,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_antigravity_browser_actuation_policy,
         cc:boundary_antigravity_local_execution_policy,
         cc:boundary_bailian_memory_service_authorization,
+        cc:boundary_chatgpt_skills_admin_governance,
+        cc:boundary_chatgpt_skills_upload_scan,
         cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
         cc:boundary_gemini_computer_use_runtime_sandbox,
@@ -76029,7 +76238,10 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_license,
         cc:boundary_network,
         cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_codex_skill_path_doc_drift,
+        cc:boundary_openai_compaction_opaque_context_not_retrieval,
         cc:boundary_openai_fence,
+        cc:boundary_openai_sandbox_memory_file_retention,
         cc:boundary_openai_trace_sensitive_data,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
         cc:boundary_permission_sandbox,
@@ -77049,6 +77261,7 @@ cc:Capability a owl:Class ;
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_bash_edit_diff_snapshot_cleanup,
         cc:cap_batch_worktree_hook_support,
+        cc:cap_chatgpt_skills,
         cc:cap_chatgpt_workspace_agents,
         cc:cap_chrome_native_host_computer_name_labeling,
         cc:cap_claude_md_startup_notice_instruction_file_count,
@@ -77114,6 +77327,9 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agents_tool_context,
         cc:cap_openai_agents_usage_metrics,
         cc:cap_openai_agents_visualization,
+        cc:cap_openai_codex_skill_discovery_paths,
+        cc:cap_openai_codex_skill_initial_context_budget,
+        cc:cap_openai_codex_skill_invocation_policy,
         cc:cap_openai_function_calling,
         cc:cap_openai_guardrails,
         cc:cap_openai_handoffs,
@@ -77124,6 +77340,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_prompt_templates,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_realtime_approvals,
+        cc:cap_openai_responses_server_side_compaction,
         cc:cap_openai_sandbox_workspace_manifest,
         cc:cap_openai_skills_runtime,
         cc:cap_openai_skills_version_pointers,

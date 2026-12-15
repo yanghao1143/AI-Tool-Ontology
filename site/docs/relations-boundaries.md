@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6741** 个实例、**13863** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6754** 个实例、**13891** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3193,6 +3193,11 @@
 | cap_bailian_knowledge_ingestion | 百炼知识库解析、切片、向量化、索引与多类型数据源 | official-public-docs-derived | 百炼 Knowledge（原 RAG）上传文档后自动完成解析（识别标题、段落、表格、图片与公式并结构化存储）、切片（Chunking，通常 256–4096 token）、向量化（Embedding）与索引，再通过 API 提供知识检索与流式问答。数据源包括文件、表格、MySQL、OSS 等；知识库分为文档知识库（PDF/Word/Markdown/HTML，向量+关键词混合）、数据知识库（CSV/Excel/RDS 表格，自然语言转 SQL）、图片知识库（以图搜图、图文问答）与音视频知识库（语音转文本后检索）；不确定类型时建议从文档知识库开始。集成方式包括 API、MCP、CLI 与 Skill。 |
 | cap_bailian_knowledge_retrieval_service | 百炼知识检索服务：多库联合、权重、混合召回与 Rerank 参数 | official-public-docs-derived | 知识检索服务支持单库或多库联合检索，一个服务最多绑定 15 个知识库，每个库权重 0.5–2（默认 1）。全局配置包括知识库路由（按意图自动选库，依赖大模型并产生模型调用费用）、混排模型（qwen3.7-text-rerank 默认、qwen3-rerank、qwen3-rerank-hybrid、qwen3-vl-rerank 或不使用）、问答模式/相似模式/自定义高级模式与最大召回数量 1–20。单库可独立配置 Query 改写、初步向量检索 TopK 1–200（新建默认 100）、初步关键词检索 TopK 1–200（默认 100）、排序模型、相似度阈值 0.01–1.0、最大召回 1–20 与标签过滤。检索流程为可选 Query 改写、向量检索与关键词检索并行召回、Rerank 精排、按原始语义分加权后返回切片（含原文、相关性分数与来源元数据）。可通过 POST /api/v1/indices/knowledge/search 或 bl knowledge search 调用。 |
 | cap_bailian_wiki_knowledge_graph | 百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索） | official-public-docs-derived | 旗舰版文档知识库可开启 Wiki：系统使用大模型从文档提取摘要、实体与概念，生成结构化 Wiki Page，并构建独立索引参与知识检索与问答。Wiki Page 按主题组织、可阅读与修订，并可通过来源文档追溯原始内容；Wiki 检索基于 Wiki Page 独立索引，与切片检索并列，适合主题理解、实体查询、概念解释与关联知识召回。本体知识图谱基于 Wiki Page 之间的关联生成关系视图，用于知识浏览与关系展示，图谱数据本身不参与检索。Wiki 不替代原有切片与向量索引；合同条款、错误码、精确数值等需要严格核对原文的问题，建议同时使用切片检索并查看来源文档。 |
+| cap_openai_codex_skill_initial_context_budget | Codex Skills 初始技能列表上下文预算与渐进加载 | official-public-docs-derived | 当前 Codex Skills 文档称，初始技能列表约占模型上下文窗口的 2%；上下文窗口未知时按 8000 字符封顶。技能集合过大时，Codex 会先缩短 description，极端情况下可能省略部分技能并显示警告。该预算只约束初始名称/描述列表；模型选中技能后仍会读取完整 SKILL.md。 |
+| cap_openai_codex_skill_discovery_paths | Codex Skills 目录发现路径与同名技能处理 | official-public-docs-derived | 当前 Codex Skills 文档列出的发现位置包括：从当前工作目录向上到仓库根目录的 .agents/skills、用户目录 $HOME/.agents/skills、管理员目录 /etc/codex/skills，以及系统内置技能。同名技能不会合并；当前页面说明符号链接目录会被跟随。 |
+| cap_openai_codex_skill_invocation_policy | Codex Skills 显式调用、隐式调用与关闭策略 | official-public-docs-derived | Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。 |
+| cap_chatgpt_skills | ChatGPT Skills 创建、安装、分享与调用能力 | official-public-docs-derived | ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。 |
+| cap_openai_responses_server_side_compaction | Responses API 服务端上下文压缩（context_management/compact_threshold） | official-public-docs-derived | Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。 |
 
 ## 安全与许可边界
 
@@ -3642,6 +3647,11 @@
 | boundary_qwen_code_extension_compat | Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界 | official-public-docs-derived | 官方文档明确：Claude/Gemini/Qoder 扩展在安装时被转换（claude-plugin.json、gemini-extension.json、Qoder manifest 转为 qwen-extension.json，命令/代理/技能/MCP 做映射或保留），这是安装期格式迁移。Agent Plugins v1 原生支持直接子级 skills/*/SKILL.md、stdio 与 Streamable HTTP MCP；legacy HTTP+SSE MCP 条目被跳过；commands、agents、hooks、workflows、Qwen context/settings/channels/apps 以及 extensions.* 客户端命名空间均不激活或被忽略；实验性 allowed-tools 仅作为字符串识别，不授予预批准的 Qwen 工具。远程 MCP 端点必须使用 HTTPS（loopback HTTP 例外）；stdio 服务器的 ${PLUGIN_ROOT}、${PLUGIN_DATA} 仅在 args、环境变量与 cwd 中展开，PLUGIN_DATA 是每安装可写、跨更新与重装保留的目录。 |
 | boundary_qwen_code_hook_trust | Qwen Code 项目 Hooks 审批与文件夹信任边界 | official-public-docs-derived | 项目 .qwen/settings.json 中的 Hooks 在任何模式下都必须满足“对该精确配置的审批”或“显式文件夹信任”之一才运行；未审批且文件夹不受信时，会话启动给出告警且 /hooks 中该块显示为禁用。security.folderTrust 只能在用户、系统或系统默认设置中开启，工作区文件无法启用；受信文件夹下的项目钩子在默认审批模式仍需审批。技能与代理 frontmatter 声明的钩子仅作用于该次调用（含 SubagentStart/SubagentStop），不继承到嵌套代理；frontmatter 钩子同样要求文件夹信任，YOLO 模式也不豁免。非交互会话（--prompt/-p、管道 stdin、ACP/SDK 嵌入）遵循相同的二选一规则，无隐式信任豁免；disableAllHooks、--safe-mode、--bare 时不加载钩子。HTTP 钩子另有 security.allowedHttpHookUrls、security.allowPrivateNetworkHooks 等限制，相关变更需重启。 |
 | boundary_qwen_agent_code_interpreter | Qwen-Agent 代码解释器执行器未沙箱化边界 | open-source-agent-framework-verify-repository | Qwen-Agent 通过可选 code_interpreter 依赖提供 Python 代码执行能力；官方 README 明确该 Python 执行器未做沙箱隔离， intended for local testing only, not for production use。RAG、MCP、GUI 同为可选安装依赖（pip install qwen-agent[gui,rag,code_interpreter,mcp]）。该边界与 Qwen-Agent 仓库许可证、DashScope/Model Studio 托管服务条款分开记录。 |
+| boundary_openai_codex_skill_path_doc_drift | Codex Skills 路径与符号链接文档版本漂移边界 | official-public-docs-derived | 当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。 |
+| boundary_chatgpt_skills_upload_scan | ChatGPT Skills 上传扫描与人工审查边界 | official-public-docs-derived | ChatGPT Skills 上传前会接受扫描；多数技能扫描后即可使用，需要额外审查的技能状态为 Needs Review，被阻止的技能状态为 Blocked。官方明确扫描不能替代用户对技能内容、脚本、外部资源和数据处理的自身审查。 |
+| boundary_chatgpt_skills_admin_governance | ChatGPT Skills 管理员治理、数据驻留与外部资源边界 | official-public-docs-derived | Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。 |
+| boundary_openai_sandbox_memory_file_retention | Sandbox Memory 文件保留、敏感内容与跨运行复用边界 | official-public-docs-derived | Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。 |
+| boundary_openai_compaction_opaque_context_not_retrieval | 上下文压缩不是向量检索、记忆库或完整历史保留边界 | official-public-docs-derived | Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。 |
 
 ## 模型与托管服务
 
@@ -5281,7 +5291,7 @@
 | mem_auto_memory_file_read_recall_not_vector | Auto Memory 召回路径：索引加载与主题文件按需读取 | session-context-management | Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。 |
 | memctx_openai_agents_memory_tool | Agents API Memory Tool（路径化文本笔记与版本并发控制） | official-public-docs-derived | memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息。工具 instructions 会替换该会话的默认记忆指引，而不是追加；需要相同指引的新会话必须再次传入。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。 |
 | memctx_openai_agents_history_tool | Agents API History Tool（跨会话原始消息检索） | official-public-docs-derived | history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。 |
-| memctx_chatgpt_memory | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | official-public-docs-derived | ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。 |
+| memctx_chatgpt_memory | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | official-public-docs-derived | ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。 |
 | mem_import_parser_code_span_html_comment_strip | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | official-public-docs-derived | Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation. |
 | entry_2_1_280_cowork_memory_write_conflict_middle_drop | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | official-public-docs-derived | Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature. |
 | entry_2_1_268_tag_public_channel_memory_isolation | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | official-public-docs-derived | Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee. |
@@ -5304,6 +5314,7 @@
 | mem_adk_inmemory_memory_service | ADK InMemoryMemoryService 本地关键词记忆 | official-public-docs-derived | InMemoryMemoryService 是 ADK Python 自带的默认记忆服务，将会话信息保存在应用内存中，搜索采用基础关键词匹配；无需额外设置，适合原型、本地开发和简单测试。它不提供持久化，重启后数据丢失；跨 Runner 共享状态和记忆时，需要让多个 Runner 使用同一 SessionService 与 MemoryService。 |
 | mem_auto_memory_write_skip_criteria | Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | official-public-docs-derived | 官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。 |
 | memctx_qwen_code_memory_index | Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护 | official-public-docs-derived | MEMORY.md 是紧凑索引，而非完整记忆库；其生成正文与加载进提示的部分共享 200 行、25,000 UTF-16 码元上限，超长条目整体跳过（Markdown 链接不会被从中间截断），详情保存在链接的主题文件中。pinned/ 目录存放手工策展、希望自动维护保留的文档；自动抽取与 Dream 清理被要求保持 pinned 记录及其索引条目不变，写入/编辑工具（包括经符号链接解析到 pinned 的路径）被强制拦截，命令行删除也被关闭，用户仍可通过显式 /forget 移除。只有受管记忆根目录顶层的 pinned/ 直接目录受保护，嵌套目录属于普通可写记忆。 |
+| memctx_openai_sandbox_memory | OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries） | official-public-docs-derived | Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。 |
 
 ## Skill
 
@@ -5463,6 +5474,7 @@
 | doc_skill_paths_relative_primary_cwd | 技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算 | official-public-docs-derived | 官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。 |
 | skill_cloud_cowork_account_enablement_and_repo_commit | Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | official-public-docs-derived | Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature. |
 | skill_removal_distribution_lifecycle | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | official-public-docs-derived | Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory. |
+| skill_chatgpt_skills | ChatGPT Skills（可复用、可分享的工作流技能） | official-public-docs-derived | ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。 |
 
 ## Surface
 
@@ -6015,7 +6027,7 @@
 | entry_2_1_330_read_page_range_two_page_spread_split | Read page range no longer shows both halves of a scanned two-page spread on each page (2.1.330) | official-documentation-changelog-entry | Fix: Read with a page range showed both halves of a scanned two-page spread on each of its pages; scanned-page splitting corrected. |
 | entry_2_1_330_mermaid_line_break_stereotype_missing_html_artifact | Mermaid diagrams in HTML artifacts keep line breaks and class stereotypes (2.1.330) | official-documentation-changelog-entry | Fix: line breaks and class stereotypes were missing from Mermaid diagrams in HTML artifacts; artifact diagram rendering corrected. |
 | tool_openai_web_search | OpenAI Web Search Tool（托管网页搜索） | official-hosted-api-tool | WebSearchTool 是 Responses API / Agents SDK 的托管工具，让代理检索网页；支持过滤器、用户位置、搜索上下文大小、外部网页访问、文本/图像内容类型与图像结果设置。 |
-| tool_openai_file_search | OpenAI File Search Tool（向量库文件检索） | official-hosted-api-tool | FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。 |
+| tool_openai_file_search | OpenAI File Search Tool（向量库文件检索） | official-hosted-api-tool | OpenAI File Search 结合语义搜索与关键词搜索，从 Vector Stores 检索文件片段。当前 Responses API 文档说明：一次调用只能指定一个 vector store；可用 max_num_results 控制结果数量；默认只返回文件引用/annotations，需要在 include 中加入 file_search_call.results 才会把搜索结果包含在响应中；支持 metadata filters。当前限制包括项目所有 Files 总计 100GB、单个 vector store 最多 10,000 个文件、单文件最大 512MB（约 500 万 token），文本编码支持 utf-8、utf-16、ascii。Assistants API FAQ 中关于默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文的描述属于旧 Assistants 口径，不应与当前 Responses API 限制混写。 |
 | tool_openai_code_interpreter | OpenAI Code Interpreter Tool（沙箱代码执行） | official-hosted-api-tool | CodeInterpreterTool 让模型在托管沙箱中生成并执行代码；Assistants API 下按会话计费，会话默认活跃一小时；第三方工具调用的执行不由 OpenAI 托管。 |
 | tool_openai_computer_use | OpenAI Computer Use Tool（计算机操作代理工具） | official-hosted-api-tool | Computer use 工具在 Responses API 中由 CUA（Computer-Using Agent）模型驱动，把模型生成的鼠标与键盘动作转换为环境内可执行命令，用于自动化桌面与浏览器任务；属研究预览能力。 |
 | fix_background_subagent_lsp_tool_unavailable_with_plugin | Background subagents can use the LSP tool when an LSP plugin is active | official-public-changelog-entry | Background subagents no longer lose the LSP tool while an LSP plugin plugin is active. |
@@ -20027,6 +20039,34 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索） | Model Studio / Bailian official product documentation. |
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口 | Knowledge API (formerly RAG API) is a DashScope-gateway HTTPS REST surface. |
 | Qwen-Agent 代码解释器执行器未沙箱化边界 | documented_by | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent official README states the code interpreter is not sandboxed. |
+| Capability | 归类为 | Codex Skills 初始技能列表上下文预算与渐进加载 |  |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex Skills 初始技能列表上下文预算与渐进加载 | Codex 技能元数据预算与选中后完整加载机制。 |
+| Capability | 归类为 | Codex Skills 目录发现路径与同名技能处理 |  |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex Skills 目录发现路径与同名技能处理 | Codex 从仓库、用户、管理员和内置位置发现技能。 |
+| Capability | 归类为 | Codex Skills 显式调用、隐式调用与关闭策略 |  |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex Skills 显式调用、隐式调用与关闭策略 | Codex 技能调用入口与隐式匹配开关。 |
+| SecurityBoundary | 归类为 | Codex Skills 路径与符号链接文档版本漂移边界 |  |
+| OpenAI Codex Agent Surfaces | 受边界约束 | Codex Skills 路径与符号链接文档版本漂移边界 | 技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。 |
+| Skill | 归类为 | ChatGPT Skills（可复用、可分享的工作流技能） |  |
+| Capability | 归类为 | ChatGPT Skills 创建、安装、分享与调用能力 |  |
+| ChatGPT Business（原 Team）团队工作区 | 暴露能力 | ChatGPT Skills 创建、安装、分享与调用能力 | Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。 |
+| ChatGPT Enterprise 企业工作区 | 暴露能力 | ChatGPT Skills 创建、安装、分享与调用能力 | Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。 |
+| SecurityBoundary | 归类为 | ChatGPT Skills 上传扫描与人工审查边界 |  |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | ChatGPT Skills 上传扫描与人工审查边界 | Business 技能上传受扫描状态和人工审查责任约束。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT Skills 上传扫描与人工审查边界 | Enterprise 技能上传受扫描状态和人工审查责任约束。 |
+| SecurityBoundary | 归类为 | ChatGPT Skills 管理员治理、数据驻留与外部资源边界 |  |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | ChatGPT Skills 管理员治理、数据驻留与外部资源边界 | Business 技能共享、数据使用和管理员控制受官方条款约束。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT Skills 管理员治理、数据驻留与外部资源边界 | Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。 |
+| MemoryContext | 归类为 | OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries） |  |
+| OpenAI Agents SDK · Sandbox Agents | 暴露能力 | OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries） | Sandbox Agents 可把运行经验写入工作区记忆文件并渐进读取。 |
+| SecurityBoundary | 归类为 | Sandbox Memory 文件保留、敏感内容与跨运行复用边界 |  |
+| OpenAI Agents SDK · Sandbox Agents | 受边界约束 | Sandbox Memory 文件保留、敏感内容与跨运行复用边界 | 沙箱记忆文件的保留、隔离和跨运行复用受工作区生命周期约束。 |
+| Capability | 归类为 | Responses API 服务端上下文压缩（context_management/compact_threshold） |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Responses API 服务端上下文压缩（context_management/compact_threshold） | Responses create 请求可启用服务端上下文压缩。 |
+| APISurface | 归类为 | OpenAI Responses Compact Endpoint（无状态上下文压缩） |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露接入面 | OpenAI Responses Compact Endpoint（无状态上下文压缩） | Responses API 家族提供独立的无状态压缩端点。 |
+| SecurityBoundary | 归类为 | 上下文压缩不是向量检索、记忆库或完整历史保留边界 |  |
+| OpenAI Responses API（响应与代理工具调用接入面） | 受边界约束 | 上下文压缩不是向量检索、记忆库或完整历史保留边界 | 压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。 |
 
 ## 边界规则
 

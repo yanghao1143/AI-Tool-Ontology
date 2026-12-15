@@ -55839,14 +55839,42 @@
       "label": "OpenAI File Search Tool（向量库文件检索）",
       "license_status": "official-hosted-api-tool",
       "permissions": "向量库、分块、嵌入模型、结果数量与存储计费以 OpenAI 官方文档为准。",
-      "summary": "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。",
+      "summary": "OpenAI File Search 结合语义搜索与关键词搜索，从 Vector Stores 检索文件片段。当前 Responses API 文档说明：一次调用只能指定一个 vector store；可用 max_num_results 控制结果数量；默认只返回文件引用/annotations，需要在 include 中加入 file_search_call.results 才会把搜索结果包含在响应中；支持 metadata filters。当前限制包括项目所有 Files 总计 100GB、单个 vector store 最多 10,000 个文件、单文件最大 512MB（约 500 万 token），文本编码支持 utf-8、utf-16、ascii。Assistants API FAQ 中关于默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文的描述属于旧 Assistants 口径，不应与当前 Responses API 限制混写。",
       "sources": [
         "https://openai.github.io/openai-agents-python/tools/",
-        "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq"
+        "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq",
+        "https://platform.openai.com/docs/guides/tools-file-search"
       ],
       "attributes": {
         "hosted_by": "OpenAI Responses API / Assistants API",
-        "retrieval": "vector store RAG"
+        "retrieval": "vector store RAG",
+        "current_responses_api": {
+          "retrieval": "semantic search plus keyword search",
+          "vector_store_count_per_call": 1,
+          "result_limit_parameter": "max_num_results",
+          "result_inclusion": "include=[\"file_search_call.results\"]",
+          "metadata_filters": true,
+          "limits": {
+            "project_files_total_gb": 100,
+            "max_files_per_vector_store": 10000,
+            "max_file_size_mb": 512,
+            "approx_max_tokens_per_file": 5000000,
+            "supported_text_encodings": [
+              "utf-8",
+              "utf-16",
+              "ascii"
+            ]
+          }
+        },
+        "legacy_assistants_faq": {
+          "chunk_tokens": 800,
+          "chunk_overlap_tokens": 400,
+          "embedding_model": "text-embedding-3-large",
+          "embedding_dimensions": 256,
+          "max_snippets_in_context": 20,
+          "source": "https://help.openai.com/en/articles/8550641-assistants-api-v2-faq"
+        },
+        "version_note": "current Responses limits and legacy Assistants chunking are separate evidence versions"
       }
     },
     {
@@ -99208,9 +99236,9 @@
       "label": "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）",
       "license_status": "official-public-docs-derived",
       "permissions": "Memory 功能随计划、地区、平台和工作区设置变化；关闭 Memory 不删除历史聊天，删除记忆也不自动删除原始聊天、文件或连接应用中的来源。",
-      "summary": "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。",
+      "summary": "ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。",
       "sources": [
-        "https://help.openai.com/en/articles/8705355-memory-in-chatgpt"
+        "https://help.openai.com/en/articles/8590148-memory-in-chatgpt"
       ],
       "attributes": {
         "sources": [
@@ -99233,7 +99261,21 @@
         },
         "separation": "saved memories are separate from chat history",
         "temporary_chat": "does not create or update memories",
-        "regulated_workspace": "improved memory disabled by default in ChatGPT Healthcare and regulated Enterprise; project-only memory limits cross-project references"
+        "regulated_workspace": "improved memory disabled by default in ChatGPT Healthcare and regulated Enterprise; project-only memory limits cross-project references",
+        "current_official_article": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+        "legacy_article_8705355_status": "404 as of 2026-12-15; retained only as migration evidence",
+        "sources_expanded": [
+          "past chats",
+          "saved memories",
+          "custom instructions",
+          "Library files",
+          "Space files",
+          "connected apps such as Gmail"
+        ],
+        "deletion_propagation": "deletion or update may be delayed",
+        "deleted_saved_memory_log_retention_days": 30,
+        "reference_saved_memories_off_also_turns_off_reference_chat_history": true,
+        "temporary_chat_after_save": "once saved as a regular chat, regular memory settings apply"
       }
     },
     {
@@ -103432,6 +103474,403 @@
         ],
         "sandboxed": false,
         "intended_use": "local testing only; not production"
+      }
+    },
+    {
+      "id": "cap_openai_codex_skill_initial_context_budget",
+      "class": "Capability",
+      "label": "Codex Skills 初始技能列表上下文预算与渐进加载",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能描述和完整指令都会进入模型上下文；技能内脚本、文件和命令仍需按 Codex 审批模式与本地文件权限审查，上下文预算不代表技能内容安全。",
+      "summary": "当前 Codex Skills 文档称，初始技能列表约占模型上下文窗口的 2%；上下文窗口未知时按 8000 字符封顶。技能集合过大时，Codex 会先缩短 description，极端情况下可能省略部分技能并显示警告。该预算只约束初始名称/描述列表；模型选中技能后仍会读取完整 SKILL.md。",
+      "sources": [
+        "https://developers.openai.com/codex/skills"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "initial_list_budget_percent": 2,
+        "unknown_context_window_char_cap": 8000,
+        "overflow_strategy": [
+          "shorten descriptions first",
+          "omit some skills and show warning in very large sets"
+        ],
+        "full_skill_read_after_selection": true,
+        "budget_scope": "initial metadata list only",
+        "evidence_version": "current developers.openai.com/codex/skills accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "cap_openai_codex_skill_discovery_paths",
+      "class": "Capability",
+      "label": "Codex Skills 目录发现路径与同名技能处理",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仓库级、用户级和系统级目录的写入权限不同；把不可信仓库中的技能目录加入发现路径，可能使技能指令和脚本进入代理执行链。",
+      "summary": "当前 Codex Skills 文档列出的发现位置包括：从当前工作目录向上到仓库根目录的 .agents/skills、用户目录 $HOME/.agents/skills、管理员目录 /etc/codex/skills，以及系统内置技能。同名技能不会合并；当前页面说明符号链接目录会被跟随。",
+      "sources": [
+        "https://developers.openai.com/codex/skills"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "repository_paths": [
+          ".agents/skills discovered from CWD upward to repo root"
+        ],
+        "user_path": "$HOME/.agents/skills",
+        "admin_path": "/etc/codex/skills",
+        "built_in_skills": true,
+        "same_name_handling": "not merged",
+        "symlink_directory_handling_current_docs": "followed",
+        "evidence_version": "current developers.openai.com/codex/skills accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "cap_openai_codex_skill_invocation_policy",
+      "class": "Capability",
+      "label": "Codex Skills 显式调用、隐式调用与关闭策略",
+      "license_status": "official-public-docs-derived",
+      "permissions": "关闭隐式调用不等于禁用显式调用；配置变更的生效条件和重启要求应以当前官方文档与实际 CLI 版本为准。",
+      "summary": "Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。",
+      "sources": [
+        "https://developers.openai.com/codex/skills"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "explicit_invocation": [
+          "/skills",
+          "$ mention"
+        ],
+        "implicit_invocation": "description-based matching",
+        "implicit_disable": "agents/openai.yaml policy.allow_implicit_invocation=false",
+        "explicit_after_implicit_disable": true,
+        "config_disable": "~/.codex/config.toml [[skills.config]] enabled=false; restart required",
+        "evidence_version": "current developers.openai.com/codex/skills accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "boundary_openai_codex_skill_path_doc_drift",
+      "class": "SecurityBoundary",
+      "label": "Codex Skills 路径与符号链接文档版本漂移边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "排查技能未发现、路径权限或符号链接行为时，应同时核对实际 Codex 版本、当前官方页面、本地配置和目录权限；不要仅凭旧文档断言当前行为。",
+      "summary": "当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。",
+      "sources": [
+        "https://developers.openai.com/codex/skills",
+        "https://developers.openai.com/codex/custom-skills"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "current_page": "https://developers.openai.com/codex/skills",
+        "legacy_page_search_snippet": "https://developers.openai.com/codex/custom-skills",
+        "legacy_snippet_claims": [
+          ".codex/skills",
+          "~/.codex/skills",
+          "symlinked directories ignored"
+        ],
+        "verification_limit": "legacy page was represented by official search snippet; full-page fetch was not completed in this run",
+        "rule": "versioned documentation and local CLI behavior must be checked together"
+      }
+    },
+    {
+      "id": "skill_chatgpt_skills",
+      "class": "Skill",
+      "label": "ChatGPT Skills（可复用、可分享的工作流技能）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "上传的技能可能包含代码、脚本和支持文件；安装前应审查来源、指令、网络访问和数据处理。兼容或可在多个 OpenAI 表面使用，不等于相同许可证、服务条款、认证或安全背书。",
+      "summary": "ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001066-skills-in-chatgpt"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "contents": [
+          "instructions",
+          "examples",
+          "code",
+          "supporting files",
+          "scripts"
+        ],
+        "creation_paths": [
+          "chat",
+          "editor",
+          "upload"
+        ],
+        "default_creator": "skill-creator",
+        "availability_plans": [
+          "eligible Business",
+          "Enterprise",
+          "Healthcare",
+          "Edu"
+        ],
+        "other_surfaces": "may be supported in Codex and other products; availability and sync vary",
+        "evidence_version": "OpenAI Help Center article 20001066 accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "cap_chatgpt_skills",
+      "class": "Capability",
+      "label": "ChatGPT Skills 创建、安装、分享与调用能力",
+      "license_status": "official-public-docs-derived",
+      "permissions": "自动调用和分享会扩大技能指令、脚本及数据的影响范围；管理员权限、上传扫描和外部资源条款不能被视为对技能内容的人工安全审计。",
+      "summary": "ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001066-skills-in-chatgpt"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "lifecycle": [
+          "create",
+          "upload",
+          "scan",
+          "install",
+          "use",
+          "share",
+          "publish",
+          "admin governance"
+        ],
+        "admin_fields": [
+          "Owner",
+          "Access",
+          "Users",
+          "Invocations (30d)",
+          "Created",
+          "Updated"
+        ],
+        "admin_permissions": [
+          "create",
+          "use",
+          "upload",
+          "share",
+          "publish",
+          "install"
+        ],
+        "scan_statuses": [
+          "Needs Review",
+          "Blocked",
+          "available after scan"
+        ],
+        "evidence_version": "OpenAI Help Center article 20001066 accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "boundary_chatgpt_skills_upload_scan",
+      "class": "SecurityBoundary",
+      "label": "ChatGPT Skills 上传扫描与人工审查边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Blocked 技能不可作为已批准能力使用；Needs Review 不应被解释为已通过安全认证。",
+      "summary": "ChatGPT Skills 上传前会接受扫描；多数技能扫描后即可使用，需要额外审查的技能状态为 Needs Review，被阻止的技能状态为 Blocked。官方明确扫描不能替代用户对技能内容、脚本、外部资源和数据处理的自身审查。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001066-skills-in-chatgpt"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "scan_before_upload_or_install": true,
+        "statuses": [
+          "Needs Review",
+          "Blocked"
+        ],
+        "human_review_required": true,
+        "not_certification": "automated scan is not a security certification or substitute for review"
+      }
+    },
+    {
+      "id": "boundary_chatgpt_skills_admin_governance",
+      "class": "SecurityBoundary",
+      "label": "ChatGPT Skills 管理员治理、数据驻留与外部资源边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "管理员开关不等于数据驻留、合规认证或外部资源授权；技能访问范围、调用统计和数据使用政策应分别审计。",
+      "summary": "Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。",
+      "sources": [
+        "https://help.openai.com/en/articles/20001066-skills-in-chatgpt"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "admin_controls": [
+          "create",
+          "use",
+          "upload",
+          "share",
+          "publish",
+          "install"
+        ],
+        "audit_fields": [
+          "Owner",
+          "Access",
+          "Users",
+          "Invocations (30d)",
+          "Created",
+          "Updated"
+        ],
+        "data_governance": [
+          "compliance platform",
+          "data residency",
+          "external resource terms"
+        ],
+        "business_model_training_default": "shared skill data is not used to improve models by default, per Help Center article",
+        "evidence_version": "OpenAI Help Center article 20001066 accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "memctx_openai_sandbox_memory",
+      "class": "MemoryContext",
+      "label": "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记忆文件可能包含敏感对话内容；读取需要 shell，实时更新需要文件系统能力。文件型记忆不是向量检索库，也不保证完整消息历史、删除传播或跨沙箱自动同步。",
+      "summary": "Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/sandbox",
+        "https://openai.github.io/openai-agents-python/sandbox/memory/",
+        "https://openai.github.io/openai-agents-js/zh/guides/sandbox-agents/memory/"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "storage_form": "sandbox workspace files",
+        "key_files": [
+          "memory_summary.md",
+          "MEMORY.md",
+          "rollout summaries"
+        ],
+        "progressive_disclosure": [
+          "inject memory_summary.md at run start",
+          "search MEMORY.md when relevant",
+          "open rollout summaries for details"
+        ],
+        "generation_phases": [
+          "extract summary/raw memories from conversation",
+          "integrate into MEMORY.md and memory_summary.md after session close"
+        ],
+        "modes": [
+          "read/write",
+          "read-only",
+          "generate-only",
+          "read config",
+          "generate config",
+          "layout config"
+        ],
+        "group_id_priority": [
+          "explicit conversation ID",
+          "SDK session ID",
+          "run group ID",
+          "generated per-run ID"
+        ],
+        "sandbox_session_id_semantics": "live workspace identifier; not memory conversation ID",
+        "cross_run_requirements": [
+          "same live sandbox",
+          "session state",
+          "snapshot",
+          "mounted storage"
+        ],
+        "required_capabilities": {
+          "read": "shell",
+          "real_time_update": "filesystem"
+        },
+        "default_raw_memory_limit": "not hardcoded: language/version pages showed differing example/default wording; verify current docs and runtime config"
+      }
+    },
+    {
+      "id": "boundary_openai_sandbox_memory_file_retention",
+      "class": "SecurityBoundary",
+      "label": "Sandbox Memory 文件保留、敏感内容与跨运行复用边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "不要把沙箱文件记忆当作不可变审计日志、永久知识库或自动跨会话删除机制；删除、保留、导出和隔离应按沙箱生命周期与企业数据政策执行。",
+      "summary": "Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/sandbox",
+        "https://openai.github.io/openai-agents-python/sandbox/memory/",
+        "https://openai.github.io/openai-agents-js/zh/guides/sandbox-agents/memory/"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "sensitive_content": true,
+        "retention_follows": [
+          "sandbox workspace",
+          "snapshot",
+          "mounted storage",
+          "organization data policy"
+        ],
+        "separation_from": [
+          "SDK Session message history",
+          "Agents API Memory Tool notes"
+        ],
+        "cross_run_loss_conditions": [
+          "new sandbox",
+          "no snapshot",
+          "no mounted storage",
+          "session state not retained"
+        ]
+      }
+    },
+    {
+      "id": "cap_openai_responses_server_side_compaction",
+      "class": "Capability",
+      "label": "Responses API 服务端上下文压缩（context_management/compact_threshold）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "压缩只缩减上下文窗口，不保证保留全部历史、工具结果或原始消息；加密 item 应作为不透明上下文项处理，不能当作可检索记忆或人工可读摘要。",
+      "summary": "Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "request_fields": [
+          "context_management",
+          "compact_threshold"
+        ],
+        "trigger": "rendered token count reaches threshold",
+        "response_item": "encrypted compaction item",
+        "store_false_zdr_friendly": true,
+        "configuration_update_after_compaction": true,
+        "additional_tools_saved_by_server_side_compaction": true,
+        "standalone_compact_restores_additional_tools": false
+      }
+    },
+    {
+      "id": "api_openai_responses_compact",
+      "class": "APISurface",
+      "label": "OpenAI Responses Compact Endpoint（无状态上下文压缩）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "无状态不等于无数据处理；请求内容仍受 OpenAI API 数据政策、ZDR 配置和组织合规要求约束。返回窗口必须完整重放，不能只保留人类可读摘要。",
+      "summary": "独立压缩端点为 POST /v1/responses/compact。官方称其完全无状态且 ZDR-friendly；调用方必须发送仍能放入模型上下文窗口的完整窗口。端点返回规范的新上下文窗口，其中可能同时包含保留项和加密 compaction item；调用方不应裁剪输出。该端点不接受 configuration_update，也不会恢复 additional_tools 声明。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "method": "POST",
+        "path": "/v1/responses/compact",
+        "statefulness": "stateless",
+        "zdr_friendly": true,
+        "input_requirement": "complete window that still fits model context",
+        "output": "canonical new context window with retained items and encrypted compaction item",
+        "do_not_trim_output": true,
+        "unsupported_or_not_restored": [
+          "configuration_update",
+          "additional_tools declarations"
+        ]
+      }
+    },
+    {
+      "id": "boundary_openai_compaction_opaque_context_not_retrieval",
+      "class": "SecurityBoundary",
+      "label": "上下文压缩不是向量检索、记忆库或完整历史保留边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "把压缩摘要误当完整历史、可搜索知识库或工具声明恢复机制，会导致代理丢失工具、配置、证据和审计链。",
+      "summary": "Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/compaction",
+        "https://platform.openai.com/docs/guides/conversation-state"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "not_equivalent_to": [
+          "vector retrieval",
+          "RAG",
+          "persistent memory store",
+          "full conversation history export"
+        ],
+        "opaque_item": "encrypted compaction item is not human-readable explanation",
+        "tool_declaration_gap": "standalone compact endpoint does not restore additional_tools",
+        "audit_requirement": "use session storage, application logs, memory/history or retrieval systems for audit and search"
       }
     }
   ],
@@ -228214,6 +228653,258 @@
       "target_id": "repo_qwen_agent_github",
       "target_label": "QwenLM/Qwen-Agent 官方仓库",
       "channel_or_note": "Qwen-Agent official README states the code interpreter is not sandboxed."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_codex_skill_initial_context_budget",
+      "target_label": "Codex Skills 初始技能列表上下文预算与渐进加载",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_codex_skill_initial_context_budget",
+      "target_label": "Codex Skills 初始技能列表上下文预算与渐进加载",
+      "channel_or_note": "Codex 技能元数据预算与选中后完整加载机制。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_codex_skill_discovery_paths",
+      "target_label": "Codex Skills 目录发现路径与同名技能处理",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_codex_skill_discovery_paths",
+      "target_label": "Codex Skills 目录发现路径与同名技能处理",
+      "channel_or_note": "Codex 从仓库、用户、管理员和内置位置发现技能。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_codex_skill_invocation_policy",
+      "target_label": "Codex Skills 显式调用、隐式调用与关闭策略",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_codex_skill_invocation_policy",
+      "target_label": "Codex Skills 显式调用、隐式调用与关闭策略",
+      "channel_or_note": "Codex 技能调用入口与隐式匹配开关。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_codex_skill_path_doc_drift",
+      "target_label": "Codex Skills 路径与符号链接文档版本漂移边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_codex_skill_path_doc_drift",
+      "target_label": "Codex Skills 路径与符号链接文档版本漂移边界",
+      "channel_or_note": "技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_chatgpt_skills",
+      "target_label": "ChatGPT Skills（可复用、可分享的工作流技能）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_chatgpt_skills",
+      "target_label": "ChatGPT Skills 创建、安装、分享与调用能力",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_chatgpt_skills",
+      "target_label": "ChatGPT Skills 创建、安装、分享与调用能力",
+      "channel_or_note": "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_chatgpt_skills",
+      "target_label": "ChatGPT Skills 创建、安装、分享与调用能力",
+      "channel_or_note": "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_chatgpt_skills_upload_scan",
+      "target_label": "ChatGPT Skills 上传扫描与人工审查边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_chatgpt_skills_upload_scan",
+      "target_label": "ChatGPT Skills 上传扫描与人工审查边界",
+      "channel_or_note": "Business 技能上传受扫描状态和人工审查责任约束。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_chatgpt_skills_upload_scan",
+      "target_label": "ChatGPT Skills 上传扫描与人工审查边界",
+      "channel_or_note": "Enterprise 技能上传受扫描状态和人工审查责任约束。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_chatgpt_skills_admin_governance",
+      "target_label": "ChatGPT Skills 管理员治理、数据驻留与外部资源边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_chatgpt_skills_admin_governance",
+      "target_label": "ChatGPT Skills 管理员治理、数据驻留与外部资源边界",
+      "channel_or_note": "Business 技能共享、数据使用和管理员控制受官方条款约束。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_chatgpt_skills_admin_governance",
+      "target_label": "ChatGPT Skills 管理员治理、数据驻留与外部资源边界",
+      "channel_or_note": "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_sandbox_memory",
+      "target_label": "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_sandbox_agents",
+      "source_label": "OpenAI Agents SDK · Sandbox Agents",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_sandbox_memory",
+      "target_label": "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）",
+      "channel_or_note": "Sandbox Agents 可把运行经验写入工作区记忆文件并渐进读取。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_sandbox_memory_file_retention",
+      "target_label": "Sandbox Memory 文件保留、敏感内容与跨运行复用边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_openai_sandbox_agents",
+      "source_label": "OpenAI Agents SDK · Sandbox Agents",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_sandbox_memory_file_retention",
+      "target_label": "Sandbox Memory 文件保留、敏感内容与跨运行复用边界",
+      "channel_or_note": "沙箱记忆文件的保留、隔离和跨运行复用受工作区生命周期约束。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_responses_server_side_compaction",
+      "target_label": "Responses API 服务端上下文压缩（context_management/compact_threshold）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_responses_server_side_compaction",
+      "target_label": "Responses API 服务端上下文压缩（context_management/compact_threshold）",
+      "channel_or_note": "Responses create 请求可启用服务端上下文压缩。"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_openai_responses_compact",
+      "target_label": "OpenAI Responses Compact Endpoint（无状态上下文压缩）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_openai_responses_compact",
+      "target_label": "OpenAI Responses Compact Endpoint（无状态上下文压缩）",
+      "channel_or_note": "Responses API 家族提供独立的无状态压缩端点。"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_compaction_opaque_context_not_retrieval",
+      "target_label": "上下文压缩不是向量检索、记忆库或完整历史保留边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_compaction_opaque_context_not_retrieval",
+      "target_label": "上下文压缩不是向量检索、记忆库或完整历史保留边界",
+      "channel_or_note": "压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。"
     }
   ],
   "boundaries": [

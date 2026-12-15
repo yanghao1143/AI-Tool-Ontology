@@ -19667,7 +19667,7 @@
 
 :tool_openai_file_search a :Tool ;
     rdfs:label "OpenAI File Search Tool（向量库文件检索）" ;
-    rdfs:comment "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。" ;
+    rdfs:comment "OpenAI File Search 结合语义搜索与关键词搜索，从 Vector Stores 检索文件片段。当前 Responses API 文档说明：一次调用只能指定一个 vector store；可用 max_num_results 控制结果数量；默认只返回文件引用/annotations，需要在 include 中加入 file_search_call.results 才会把搜索结果包含在响应中；支持 metadata filters。当前限制包括项目所有 Files 总计 100GB、单个 vector store 最多 10,000 个文件、单文件最大 512MB（约 500 万 token），文本编码支持 utf-8、utf-16、ascii。Assistants API FAQ 中关于默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文的描述属于旧 Assistants 口径，不应与当前 Responses API 限制混写。" ;
     :licenseStatus "official-hosted-api-tool" .
 
 :tool_openai_code_interpreter a :Tool ;
@@ -32942,7 +32942,7 @@
 
 :memctx_chatgpt_memory a :MemoryContext ;
     rdfs:label "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）" ;
-    rdfs:comment "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。" ;
+    rdfs:comment "ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_chatgpt_workspace_agents a :Capability ;
@@ -33834,6 +33834,71 @@
     rdfs:label "Qwen-Agent 代码解释器执行器未沙箱化边界" ;
     rdfs:comment "Qwen-Agent 通过可选 code_interpreter 依赖提供 Python 代码执行能力；官方 README 明确该 Python 执行器未做沙箱隔离， intended for local testing only, not for production use。RAG、MCP、GUI 同为可选安装依赖（pip install qwen-agent[gui,rag,code_interpreter,mcp]）。该边界与 Qwen-Agent 仓库许可证、DashScope/Model Studio 托管服务条款分开记录。" ;
     :licenseStatus "open-source-agent-framework-verify-repository" .
+
+:cap_openai_codex_skill_initial_context_budget a :Capability ;
+    rdfs:label "Codex Skills 初始技能列表上下文预算与渐进加载" ;
+    rdfs:comment "当前 Codex Skills 文档称，初始技能列表约占模型上下文窗口的 2%；上下文窗口未知时按 8000 字符封顶。技能集合过大时，Codex 会先缩短 description，极端情况下可能省略部分技能并显示警告。该预算只约束初始名称/描述列表；模型选中技能后仍会读取完整 SKILL.md。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_codex_skill_discovery_paths a :Capability ;
+    rdfs:label "Codex Skills 目录发现路径与同名技能处理" ;
+    rdfs:comment "当前 Codex Skills 文档列出的发现位置包括：从当前工作目录向上到仓库根目录的 .agents/skills、用户目录 $HOME/.agents/skills、管理员目录 /etc/codex/skills，以及系统内置技能。同名技能不会合并；当前页面说明符号链接目录会被跟随。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_codex_skill_invocation_policy a :Capability ;
+    rdfs:label "Codex Skills 显式调用、隐式调用与关闭策略" ;
+    rdfs:comment "Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_codex_skill_path_doc_drift a :SecurityBoundary ;
+    rdfs:label "Codex Skills 路径与符号链接文档版本漂移边界" ;
+    rdfs:comment "当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_chatgpt_skills a :Skill ;
+    rdfs:label "ChatGPT Skills（可复用、可分享的工作流技能）" ;
+    rdfs:comment "ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_chatgpt_skills a :Capability ;
+    rdfs:label "ChatGPT Skills 创建、安装、分享与调用能力" ;
+    rdfs:comment "ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_skills_upload_scan a :SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 上传扫描与人工审查边界" ;
+    rdfs:comment "ChatGPT Skills 上传前会接受扫描；多数技能扫描后即可使用，需要额外审查的技能状态为 Needs Review，被阻止的技能状态为 Blocked。官方明确扫描不能替代用户对技能内容、脚本、外部资源和数据处理的自身审查。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_skills_admin_governance a :SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 管理员治理、数据驻留与外部资源边界" ;
+    rdfs:comment "Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_sandbox_memory a :MemoryContext ;
+    rdfs:label "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）" ;
+    rdfs:comment "Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_sandbox_memory_file_retention a :SecurityBoundary ;
+    rdfs:label "Sandbox Memory 文件保留、敏感内容与跨运行复用边界" ;
+    rdfs:comment "Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_responses_server_side_compaction a :Capability ;
+    rdfs:label "Responses API 服务端上下文压缩（context_management/compact_threshold）" ;
+    rdfs:comment "Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_openai_responses_compact a :APISurface ;
+    rdfs:label "OpenAI Responses Compact Endpoint（无状态上下文压缩）" ;
+    rdfs:comment "独立压缩端点为 POST /v1/responses/compact。官方称其完全无状态且 ZDR-friendly；调用方必须发送仍能放入模型上下文窗口的完整窗口。端点返回规范的新上下文窗口，其中可能同时包含保留项和加密 compaction item；调用方不应裁剪输出。该端点不接受 configuration_update，也不会恢复 additional_tools 声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_compaction_opaque_context_not_retrieval a :SecurityBoundary ;
+    rdfs:label "上下文压缩不是向量检索、记忆库或完整历史保留边界" ;
+    rdfs:comment "Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。" ;
+    :licenseStatus "official-public-docs-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
@@ -75423,3 +75488,87 @@
 
 :boundary_qwen_agent_code_interpreter :documented_by :repo_qwen_agent_github ;
     :relationNote "Qwen-Agent official README states the code interpreter is not sandboxed." .
+
+:class:Capability :instance_of :cap_openai_codex_skill_initial_context_budget ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_initial_context_budget ;
+    :relationNote "Codex 技能元数据预算与选中后完整加载机制。" .
+
+:class:Capability :instance_of :cap_openai_codex_skill_discovery_paths ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_discovery_paths ;
+    :relationNote "Codex 从仓库、用户、管理员和内置位置发现技能。" .
+
+:class:Capability :instance_of :cap_openai_codex_skill_invocation_policy ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_invocation_policy ;
+    :relationNote "Codex 技能调用入口与隐式匹配开关。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_codex_skill_path_doc_drift ;
+    :relationNote "" .
+
+:product_openai_codex :constrained_by :boundary_openai_codex_skill_path_doc_drift ;
+    :relationNote "技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。" .
+
+:class:Skill :instance_of :skill_chatgpt_skills ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_chatgpt_skills ;
+    :relationNote "" .
+
+:product_chatgpt_business :exposes :cap_chatgpt_skills ;
+    :relationNote "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。" .
+
+:product_chatgpt_enterprise :exposes :cap_chatgpt_skills ;
+    :relationNote "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "" .
+
+:product_chatgpt_business :constrained_by :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "Business 技能上传受扫描状态和人工审查责任约束。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "Enterprise 技能上传受扫描状态和人工审查责任约束。" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "" .
+
+:product_chatgpt_business :constrained_by :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "Business 技能共享、数据使用和管理员控制受官方条款约束。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。" .
+
+:class:MemoryContext :instance_of :memctx_openai_sandbox_memory ;
+    :relationNote "" .
+
+:product_openai_sandbox_agents :exposes :memctx_openai_sandbox_memory ;
+    :relationNote "Sandbox Agents 可把运行经验写入工作区记忆文件并渐进读取。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_sandbox_memory_file_retention ;
+    :relationNote "" .
+
+:product_openai_sandbox_agents :constrained_by :boundary_openai_sandbox_memory_file_retention ;
+    :relationNote "沙箱记忆文件的保留、隔离和跨运行复用受工作区生命周期约束。" .
+
+:class:Capability :instance_of :cap_openai_responses_server_side_compaction ;
+    :relationNote "" .
+
+:api_openai_responses :exposes :cap_openai_responses_server_side_compaction ;
+    :relationNote "Responses create 请求可启用服务端上下文压缩。" .
+
+:class:APISurface :instance_of :api_openai_responses_compact ;
+    :relationNote "" .
+
+:api_openai_responses :exposes_surface :api_openai_responses_compact ;
+    :relationNote "Responses API 家族提供独立的无状态压缩端点。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_compaction_opaque_context_not_retrieval ;
+    :relationNote "" .
+
+:api_openai_responses :constrained_by :boundary_openai_compaction_opaque_context_not_retrieval ;
+    :relationNote "压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。" .

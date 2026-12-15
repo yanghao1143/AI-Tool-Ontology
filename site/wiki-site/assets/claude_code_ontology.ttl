@@ -2277,7 +2277,7 @@
 
 :set_key_skill_overrides a :Capability ;
     rdfs:label "skillOverrides 技能可见性覆盖键" ;
-    rdfs:comment "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置" ;
+    rdfs:comment "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置\n\n官方 Skills 文档进一步明确：on 同时进入模型技能列表和 /menu；name-only 只保留名称；user-invocable-only 对模型隐藏但用户仍可手动调用；off 同时从模型列表、/menu、Remote Control 客户端和 Agent SDK 调用方的命令列表中隐藏，通过全名调用会返回 skillOverrides 错误。插件技能不受 skillOverrides 影响；托管设置或 --settings 中的别名只能进一步限制，不能放宽，技能自身名称条目优先于别名条目。" ;
     :licenseStatus "configuration-documentation" .
 
 :set_key_sync_skills a :Capability ;
@@ -2972,7 +2972,7 @@
 
 :skill_arg_indexed a :Skill ;
     rdfs:label "技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式" ;
-    rdfs:comment "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串" ;
+    rdfs:comment "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules." ;
     :licenseStatus "configuration-documentation" .
 
 :settings_disable_doctor_env a :Capability ;
@@ -17722,22 +17722,22 @@
 
 :tool_gemini_memory a :Tool ;
     rdfs:label "Gemini CLI save_memory tool" ;
-    rdfs:comment "Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。" ;
+    rdfs:comment "Gemini CLI 的记忆能力通过 write_file/replace 直接编辑 Markdown 文件：共享项目指令写入仓库 GEMINI.md，私有项目笔记写入每项目私有记忆目录，跨项目个人偏好写入全局 ~/.gemini/GEMINI.md；保存的事实在后续会话经层级上下文自动加载。它是文件型上下文记忆，不是独立向量库、embedding 检索或完整会话历史存储。" ;
     :licenseStatus "capability-derived" .
 
 :mem_gemini_md a :MemoryFile ;
     rdfs:label "GEMINI.md project context file" ;
-    rdfs:comment "GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。" ;
+    rdfs:comment "GEMINI.md 是 Gemini CLI 的默认项目上下文文件；CLI 按全局 ~/.gemini/GEMINI.md、工作区及父目录、工具访问文件/目录时的 JIT 祖先目录扫描，拼接全部找到的文件并随每次请求发送。/memory show 查看拼接结果，/memory reload 强制重新扫描；@file.md 支持相对/绝对路径导入，context.fileName 可配置一个或多个上下文文件名。" ;
     :licenseStatus "capability-derived" .
 
 :session_gemini_checkpoint a :Session ;
     rdfs:label "Gemini CLI checkpointing (session save/resume)" ;
-    rdfs:comment "Gemini CLI 检查点机制，保存并可恢复对话会话状态。" ;
+    rdfs:comment "Gemini CLI 在批准 write_file/replace 等修改文件系统的工具前自动创建检查点：影子 Git 仓库位于 ~/.gemini/history/<project_hash>，保存项目完整文件状态；同时保存完整对话历史和待执行工具调用，对话/工具调用 JSON 通常位于 ~/.gemini/tmp/<project_hash>/checkpoints。/restore 会还原文件、恢复对话并重新提出原工具调用。该功能默认关闭；0.11.0 起 --checkpointing 命令行标志移除，只能通过 settings.json 的 general.checkpointing.enabled 开启。" ;
     :licenseStatus "capability-derived" .
 
 :perm_gemini_trusted_folders a :PermissionBoundary ;
     rdfs:label "Gemini CLI Trusted Folders policy" ;
-    rdfs:comment "Trusted Folders 按文件夹控制代理执行策略；未受信任目录的工具与 Shell 访问受约束。" ;
+    rdfs:comment "Trusted Folders 默认关闭；启用后首次在某文件夹运行时可选择信任当前文件夹、信任父目录或不信任，决定保存到 ~/.gemini/trustedFolders.json。未信任工作区进入 restricted safe mode：忽略工作区 settings、.env、扩展安装/更新/卸载、工具自动接受、本地设置指定的自动记忆加载和 MCP 连接，也不加载自定义命令。Headless/CI 下无法交互，未信任且启用该功能时抛出 FatalUntrustedWorkspaceError；可用 --skip-trust 或 GEMINI_CLI_TRUST_WORKSPACE=true 仅在当前会话绕过。macOS Seatbelt 沙箱内不能读写信任文件，信任决策在沙箱启动前解析。" ;
     :licenseStatus "organization-public-ecosystem-entry" .
 
 :cap_gemini_headless a :Capability ;
@@ -19667,7 +19667,7 @@
 
 :tool_openai_file_search a :Tool ;
     rdfs:label "OpenAI File Search Tool（向量库文件检索）" ;
-    rdfs:comment "FileSearchTool 从 OpenAI Vector Stores 检索相关文档片段；Assistants FAQ 记录默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文；支持过滤器、排序选项与结果数量上限。" ;
+    rdfs:comment "OpenAI File Search 结合语义搜索与关键词搜索，从 Vector Stores 检索文件片段。当前 Responses API 文档说明：一次调用只能指定一个 vector store；可用 max_num_results 控制结果数量；默认只返回文件引用/annotations，需要在 include 中加入 file_search_call.results 才会把搜索结果包含在响应中；支持 metadata filters。当前限制包括项目所有 Files 总计 100GB、单个 vector store 最多 10,000 个文件、单文件最大 512MB（约 500 万 token），文本编码支持 utf-8、utf-16、ascii。Assistants API FAQ 中关于默认 800 token 分块、400 token 重叠、text-embedding-3-large 256 维、最多 20 个片段进入上下文的描述属于旧 Assistants 口径，不应与当前 Responses API 限制混写。" ;
     :licenseStatus "official-hosted-api-tool" .
 
 :tool_openai_code_interpreter a :Tool ;
@@ -21412,7 +21412,7 @@
 
 :plugin_gemini_extension a :Plugin ;
     rdfs:label "Gemini CLI extension package (prompts, MCP servers, custom commands)" ;
-    rdfs:comment "Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。" ;
+    rdfs:comment "Gemini CLI 扩展把 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理打包分发；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置可存入系统 keychain，并仅把显式声明的环境变量注入扩展/MCP 进程；宿主环境变量默认被过滤。" ;
     :licenseStatus "official-documentation-extension" .
 
 :skill_gemini_custom_command a :Skill ;
@@ -21422,7 +21422,7 @@
 
 :cap_gemini_token_caching a :Capability ;
     rdfs:label "Gemini CLI token caching optimization" ;
-    rdfs:comment "使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。" ;
+    rdfs:comment "使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 OAuth 用户（Google Personal/Enterprise 账号）当前不支持缓存内容创建；/stats 可查看 token 使用与缓存节省。" ;
     :licenseStatus "official-documentation-capability" .
 
 :session_gemini_repl a :Session ;
@@ -23287,7 +23287,7 @@
 
 :skill_cowork_cloud_no_local_skills a :Skill ;
     rdfs:label "Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能" ;
-    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。" ;
+    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。\n\n官方 Skills 文档补充：云端会话还可把技能提交到仓库的 .claude/skills/ 作为回退；仅在用户设置中启用的插件不会在云端会话加载。桌面本地定时任务在本机运行，因此仍会加载 ~/.claude/skills/。" ;
     :licenseStatus "official-public-documentation-entry" .
 
 :skill_synced_frontmatter_session_wide a :Skill ;
@@ -24727,7 +24727,7 @@
 
 :context_adk_memory a :MemoryContext ;
     rdfs:label "ADK MemoryService long-term knowledge context" ;
-    rdfs:comment "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。" ;
+    rdfs:comment "ADK MemoryService 管理可搜索的长期知识存档；Session/State 是单次会话的短期历史与临时状态，Memory 可跨多个过去会话或外部来源。BaseMemoryService 提供 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供。搜索结果为 MemoryEntry，包含 content 及可选 id、author、timestamp、custom_metadata。" ;
     :licenseStatus "official-documentation-capability" .
 
 :hook_adk_callback a :HookEvent ;
@@ -24737,7 +24737,7 @@
 
 :skill_adk_agent_skill a :Skill ;
     rdfs:label "ADK Agent Skill packaged instructions, resources and tools" ;
-    rdfs:comment "ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。" ;
+    rdfs:comment "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。" ;
     :licenseStatus "official-documentation-capability" .
 
 :cap_adk_observability a :Capability ;
@@ -25157,7 +25157,7 @@
 
 :cap_adk_context_compaction a :Capability ;
     rdfs:label "ADK EventsCompactionConfig automatic context compression" ;
-    rdfs:comment "ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows." ;
+    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_adk_ambient_agents a :Capability ;
@@ -31127,7 +31127,7 @@
 
 :mem_adk_memory_bank a :MemoryContext ;
     rdfs:label "ADK Memory Bank persistent memory store" ;
-    rdfs:comment "ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。" ;
+    rdfs:comment "VertexAiMemoryBankService 连接托管 Memory Bank：会话结束后可把事件发送给 Memory Bank 生成记忆，代理也可通过 search_memory 检索。add_memory 默认直接创建独立 MemoryEntry；当 custom_metadata.enable_consolidation=true 时改用 memories.generate，将新条目与既有相关记忆整合。使用前需要 Google Cloud 项目、Agent Platform API、Agent Runtime、认证和 GOOGLE_CLOUD_PROJECT/GOOGLE_CLOUD_LOCATION；不把代理部署到 Agent Runtime 也可使用 Memory Bank。" ;
     :licenseStatus "official-documentation-memory" .
 
 :perm_gemini_cli_enterprise_policy a :PermissionBoundary ;
@@ -32932,7 +32932,7 @@
 
 :memctx_openai_agents_memory_tool a :MemoryContext ;
     rdfs:label "Agents API Memory Tool（路径化文本笔记与版本并发控制）" ;
-    rdfs:comment "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。" ;
+    rdfs:comment "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息。工具 instructions 会替换该会话的默认记忆指引，而不是追加；需要相同指引的新会话必须再次传入。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :memctx_openai_agents_history_tool a :MemoryContext ;
@@ -32942,7 +32942,7 @@
 
 :memctx_chatgpt_memory a :MemoryContext ;
     rdfs:label "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）" ;
-    rdfs:comment "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。" ;
+    rdfs:comment "ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :cap_chatgpt_workspace_agents a :Capability ;
@@ -32978,6 +32978,926 @@
 :entry_2_1_268_tag_public_channel_memory_isolation a :MemoryContext ;
     rdfs:label "Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享" ;
     rdfs:comment "Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_qwen_code_agent_skills a :Skill ;
+    rdfs:label "Qwen Code Agent Skills（SKILL.md 技能包）" ;
+    rdfs:comment "Qwen Code 的技能由包含 SKILL.md 的目录组成，可附带脚本、模板和参考文件；模型依据 name 与 description 自主发现并在相关时调用，用户也可用 /<skill-name> 显式调用。个人技能位于 ~/.qwen/skills 与 ~/.agents/skills，项目技能位于 .qwen/skills 与 .agents/skills；同名时 .qwen 优先。扩展技能带 owner 前缀，例如 my-first-extension:code-analyzer。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_skill_discovery a :Capability ;
+    rdfs:label "Qwen Code Skills 目录发现、paths 门控与优先级" ;
+    rdfs:comment "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_skill_invocation_controls a :Capability ;
+    rdfs:label "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation" ;
+    rdfs:comment "user-invocable: false 会把技能从 /<skill-name> 与 /skills 选择器隐藏，但模型仍可调用；disable-model-invocation: true 会对模型隐藏技能，但用户仍可通过斜杠命令手动调用。两者同时设置时，普通用户和模型调用路径都不可达。扩展技能还可通过 skills.disabled 与 skills.enabled 控制，启用时使用带 owner 前缀的名称。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_save_memory a :Capability ;
+    rdfs:label "Qwen Code save_memory：追加式 Markdown 事实记忆" ;
+    rdfs:comment "save_memory 只接收必填字符串 fact，把事实追加到用户主目录上下文文件，默认 ~/.qwen/QWEN.md，并放在 ## Qwen Added Memories 段；后续会话把该文件作为上下文加载。官方明确它适合简洁、重要事实，不适合大量数据或对话历史；它不是向量库、embedding 语义检索或完整会话转录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_qwen_code_qwen_md a :MemoryFile ;
+    rdfs:label "Qwen Code QWEN.md / AGENTS.md 指令上下文文件" ;
+    rdfs:comment "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_context_file_loading a :Capability ;
+    rdfs:label "Qwen Code 上下文文件与技能正文的按需加载差异" ;
+    rdfs:comment "扩展 QWEN.md 进入每次请求的系统提示；技能在未调用时通常只暴露名称和描述，调用后才加载正文。paths 门控的技能在匹配文件被触达前甚至不会出现在模型可用列表中。该机制用于控制上下文成本和相关性，不代表技能脚本获得额外权限。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_message_memory a :Capability ;
+    rdfs:label "AgentScope 消息记忆与 mark 过滤能力" ;
+    rdfs:comment "AgentScope 记忆模块负责存储 Msg 对象，并用 mark 字符串对消息分类、过滤和检索；ReActAgent 可用 hint 标记管理一次性提示，记忆压缩算法在 Agent 层实现，而不是记忆存储层内置。内置实现包括 InMemoryMemory、AsyncSQLAlchemyMemory、RedisMemory 和 TablestoreMemory。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_agentscope_message_store a :MemoryContext ;
+    rdfs:label "AgentScope 会话消息存储与压缩摘要" ;
+    rdfs:comment "消息记忆保存会话中的 Msg；get_memory 可按 mark 或 exclude_mark 过滤，update_compressed_summary 保存的压缩摘要会附加在返回消息头部。delete、clear、size 等方法管理消息生命周期。它是会话状态与消息历史，不等同于长期事实记忆或向量知识库。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_long_term_memory a :Capability ;
+    rdfs:label "AgentScope 长期记忆：agent_control / static_control / both" ;
+    rdfs:comment "AgentScope 提供 LongTermMemoryBase 与 Mem0LongTermMemory、ReMePersonalLongTermMemory 等实现。static_control 由开发者显式调用 record/retrieve；agent_control 会把 record_to_memory 与 retrieve_from_memory 注册到 Agent 工具集，由模型自主记录和检索；both 同时启用。Mem0 实现支持向量存储与检索，ReMe 提供个人记忆管理和检索接口。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_agentscope_long_term_memory a :MemoryContext ;
+    rdfs:label "AgentScope 跨会话长期记忆上下文" ;
+    rdfs:comment "长期记忆用于跨会话保存和召回用户偏好、事实等信息；示例中清空短期消息记忆后，Agent 仍可通过 retrieve 获得此前偏好。它与短期消息存储分离，具体索引、向量库、抽取规则和保留策略由所选实现及后端决定。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_agentscope_rag_retrieval a :Capability ;
+    rdfs:label "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入" ;
+    rdfs:comment "AgentScope RAG 由 Reader 读取和分块、Knowledge 负责检索与更新算法、Store 负责向量数据库交互组成。agentic 模式把 retrieve_knowledge 注册为工具，模型决定是否检索、如何改写 query，并可在 ReAct 过程中多轮检索；generic 模式在每次 reply 开始时检索，并把结果附加到用户消息提示中。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_agent2_knowledge_retrieval a :Capability ;
+    rdfs:label "百炼 Agent 2.0 知识检索服务关联与调用策略" ;
+    rdfs:comment "Agent 2.0 通过关联知识检索服务使用知识库；一个应用同时只能关联一个知识检索服务，关联其他服务会替换原服务。调用方式分为智能调用（模型根据问题和上下文判断是否检索）与必定调用（首次推理前先检索一次）；多轮改写开启时，模型结合当前问题和对话上下文生成检索问题，关闭时使用当前输入原文。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_agent2_memory_configuration a :Capability ;
+    rdfs:label "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置" ;
+    rdfs:comment "Agent 2.0 短期记忆可设置 0–30 轮上下文，0 表示不传递多轮记录；长期记忆可挂载记忆库，每个应用最多 8 个不同记忆库。挂载配置包括实体 ID（4–64 字符，同库相同实体 ID 共享记忆）、读写/只读权限、使用说明、事实记忆与技能记忆抽取规则（两类合计最多 5 条）以及每库一个用户画像模板。在线调用可按请求传入 entity_id。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_managed_memory_runtime a :Capability ;
+    rdfs:label "百炼 Managed Agents 记忆挂载、文件读写与检索写入" ;
+    rdfs:comment "Managed Agents 在创建会话时挂载记忆资源；内置记忆 provider=default 以 /mnt/memory/... 文件树提供，Agent 通过 Glob/Grep/Read/Write/Edit 使用，shell 不能访问记忆路径。百炼记忆库 provider=agentstudio_memory 提供事实记忆、技能记忆和用户画像，无文件路径；只读挂载仅可检索，读写挂载可检索和写入，写入无需在提示词中主动触发。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_bailian_managed_memory_store a :MemoryContext ;
+    rdfs:label "百炼 Managed Agents 跨会话记忆库与内置文件记忆" ;
+    rdfs:comment "记忆库是独立于会话管理的跨会话持久化挂载资源。内置记忆是带路径、正文和版本的文件树；百炼记忆库由记忆服务存储和检索，数据范围由记忆库与实体 ID 共同决定。同一库与实体 ID 的组合不能重复挂载；同一存储库可挂载到多个会话，内置记忆内容跨会话共享。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_knowledge_qa_stateless_history a :Capability ;
+    rdfs:label "百炼知识问答无状态会话与完整工具历史传递" ;
+    rdfs:comment "知识问答服务本身不保存对话状态，每次请求需传入完整 messages；检索建议只基于最新一条 user message，官方建议限制最近 10 轮。多轮工具调用场景还应保留 assistant.tool_calls 与对应 tool 消息，tool_call_id 必须使用流式响应原值；只传文本历史会让模型看不到已执行的检索，导致重复检索和答案不一致。旧工具返回可截断以控制上下文长度。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_bailian_knowledge_chat a :APISurface ;
+    rdfs:label "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）" ;
+    rdfs:comment "知识问答通过 POST /api/v2/apps/knowledge/chat 调用，使用 Bearer API Key、JSON 请求体和 text/event-stream 响应；input.messages 传完整对话历史，parameters.agent_options.agent_id 指定问答服务，stream=true 时返回规划、工具调用和生成事件。也可通过百炼 CLI bl knowledge chat 调用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_knowledge_studio_agentscope_middleware a :Capability ;
+    rdfs:label "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件" ;
+    rdfs:comment "官方实践用自定义 AgentScope 中间件调用 Knowledge Studio 知识检索 API：static 模式在 on_system_prompt 阶段以用户消息为 query 检索并注入 system prompt；agentic 模式通过 list_tools 暴露 search_knowledge 工具，由模型自主调用。嵌入、向量存储和检索均在 Knowledge Studio 服务端完成，不需要本地向量库；Knowledge Studio knowledge/chat 与 AgentScope 自建代理是替代关系，不能叠加使用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_modelstudio_custom_skill_package a :Skill ;
+    rdfs:label "百炼自定义 Skill ZIP 技能包（SKILL.md）" ;
+    rdfs:comment "百炼 Skill 是可添加到智能体应用的能力包，分官方 Skill 与自定义 Skill。自定义 Skill 通过 ZIP 上传，根目录必须包含 SKILL.md，整个 ZIP 不超过 10 MB；name 需在当前账号内唯一，description 用于让智能体判断触发条件。上传后系统审查，通过后可添加到智能体；同名重新上传会创建新版本，已添加应用自动使用最新版本。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_modelstudio_custom_skill_runtime a :Capability ;
+    rdfs:label "百炼 Skill 自动匹配、挂载与运行时调用" ;
+    rdfs:comment "Skill 添加到智能体应用后，智能体在对话中识别匹配任务并自动调用；description 建议包含输入类型、支持操作、触发关键词和不适用场景。Skill 可在应用配置或 Skill 详情页添加，运行时所需鉴权密钥和环境变量通过应用环境配置注入，无需在技能代码中硬编码。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_rendered_content_persistence a :Capability ;
+    rdfs:label "技能正文作为单条消息持久化；allowed-tools 授权不随正文持久化" ;
+    rdfs:comment "官方 Skills 文档：技能被调用后，渲染后的 SKILL.md 作为单条消息进入对话并在后续轮次保留；Claude Code 不会在后续轮次重读技能文件，因此需要贯穿任务的指令应写成 standing instructions。重复调用且渲染内容与上下文中的副本相同时，只追加“技能已加载”短提示；参数变化或动态上下文命令产生新输出时，会再次追加完整正文。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_allowed_tools_grant_duration a :PermissionBoundary ;
+    rdfs:label "技能 allowed-tools 授权在调用回合后的下一条消息时清除" ;
+    rdfs:comment "官方 Skills 文档：主会话中，技能调用结束后用户发送下一条消息时，allowed-tools 授权清除；要为整个会话预批准工具，应在权限设置中添加 allow 规则。未列出的工具仍按既有权限设置处理；auto mode 分类器仍可拦截 allowed-tools 中的 Bash 或 PowerShell 命令。项目技能的 allowed-tools 甚至会在未信任文件夹的 claude -p 运行中生效，因此仓库内技能应审查其自授权工具范围。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_argument_substitution_single_digit a :Capability ;
+    rdfs:label "技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N]" ;
+    rdfs:comment "2.1.347 changelog：技能和命令中的 $N 现在是一位数字；类似 ID$1 的写法在一两个大写字母后会保持原样，$20 等价格文本不再被参数覆盖。第 10 个及以后的位置参数应使用 $ARGUMENTS[10]，命名参数仍通过 arguments frontmatter 与 $name 替换。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:skill_frontmatter_size_limit a :PermissionBoundary ;
+    rdfs:label "技能、命令和代理文件顶部 frontmatter 超过 64KB 时不加载" ;
+    rdfs:comment "2.1.340 changelog：来自项目或插件的 skills、commands、agents，若文件顶部 frontmatter 超过 64KB，则不会加载。该条目记录加载失败的容量边界；具体错误展示和修复方式以运行版本为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:skill_creator_eval_workflow a :Capability ;
+    rdfs:label "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比" ;
+    rdfs:comment "官方 Skills 文档：skill-creator 插件把技能评测循环自动化。测试用例、输入文件和预期行为保存在技能目录的 evals/evals.json；每个测试用例在独立子代理中运行以获得干净上下文，并记录 token 数和耗时；评分依据断言写入 grading.json；benchmark.json 聚合 with-skill 与 without-skill 的通过率、时间和 token。该流程衡量触发与输出质量，不是模型 AGI 能力认证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_personal_folder_trash_manifest_migration a :Capability ;
+    rdfs:label "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复" ;
+    rdfs:comment "官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_auto_memory_over_limit_write_error a :MemoryContext ;
+    rdfs:label "MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引" ;
+    rdfs:comment "官方 Memory 文档：auto memory 启动时加载 MEMORY.md 前 200 行或 25KB，以先到者为准。文件接近限制时，Claude Code 提醒 Claude 缩短索引；若已超限，写入仍会成功，但 Claude Code 返回错误要求重写索引，因为超过限制的内容会在下次加载时被丢弃。该限制只针对 MEMORY.md；超过 4MiB 的 CLAUDE.md 会被跳过，子目录 CLAUDE.md、导入文件和路径规则另有更小的单文件限制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_concurrent_memory_write_overwrite_guard a :MemoryContext ;
+    rdfs:label "2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖" ;
+    rdfs:comment "2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:mem_auto_memory_go_ahead_persistence a :MemoryContext ;
+    rdfs:label "auto memory 可记住用户明确授权的重复动作，如 always push after commit" ;
+    rdfs:comment "2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:skill_hook_approval_auto_mode_boundary a :PermissionBoundary ;
+    rdfs:label "技能、命令和代理自身的钩子不能替 auto mode 批准；设置与插件钩子仍可批准" ;
+    rdfs:comment "2.1.345 changelog：auto mode 忽略来自 skills、commands 和 agents 的钩子审批；settings 与 plugins 中的钩子仍可批准。该边界防止技能或命令自带钩子扩大自动执行授权。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_mcp_skills_cloud_beta a :PermissionBoundary ;
+    rdfs:label "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供" ;
+    rdfs:comment "2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_compaction_skill_cut_short_notice a :Capability ;
+    rdfs:label "压缩后告知哪些技能被截断，便于重新加载" ;
+    rdfs:comment "2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_background_mcp_tool_result_file_offload a :Capability ;
+    rdfs:label "后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用" ;
+    rdfs:comment "2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_sdk_skill_allowlist_exact_name_validation a :Capability ;
+    rdfs:label "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝" ;
+    rdfs:comment "Official Agent SDK skills documentation: the skills option accepts exact skill names, \"all\", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare \"*\" or a \":*\" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_unknown_slash_command_fallback a :Capability ;
+    rdfs:label "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误" ;
+    rdfs:comment "Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_eval_builder_beta a :Capability ;
+    rdfs:label "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_auto_mode_blocked_action_quick_approval a :PermissionMode ;
+    rdfs:label "auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_sandbox_allow_new_repositories a :PermissionBoundary ;
+    rdfs:label "macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库" ;
+    rdfs:comment "Claude Code 2.1.346 changelog 与官方设置参考：macOS 上的 `sandbox.allowNewRepositories` 开启后，沙箱命令可在项目工作目录内克隆或创建 Git 仓库。它是沙箱文件/进程权限的一项扩展，不等于授予任意网络访问、Git 凭据或仓库外写入权限。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_346_otel_log_system_prompts a :Capability ;
+    rdfs:label "`OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示" ;
+    rdfs:comment "Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_web_fetch_allow_rules_skip_ask a :PermissionBoundary ;
+    rdfs:label "托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_hook_context_model_context_window a :HookEvent ;
+    rdfs:label "工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size`" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:mem_auto_memory_machine_local_boundary a :MemoryContext ;
+    rdfs:label "Auto memory 为机器本地存储：不跨机器或云环境共享" ;
+    rdfs:comment "官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_listing_description_eviction_least_used a :Capability ;
+    rdfs:label "技能列表描述预算溢出时按最少调用优先丢弃" ;
+    rdfs:comment "官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:entry_2_1_347_compact_continue_last_task_without_ask a :MemoryContext ;
+    rdfs:label "2.1.347 修复压缩后被要求继续上一任务且不再询问" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：修复 /compact 后或压缩恰在新提示前发生时，Claude 被指示继续上一任务并询问“nothing”的问题。压缩仍以摘要替换历史，并按既有机制重读根 CLAUDE.md 与相关指令；该修复不代表完整会话历史保留、向量检索或语义记忆召回。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_config_dir_home_instructions_breaking a :MemoryFile ;
+    rdfs:label "2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_purge_worktree_memory_kept_warning a :MemoryContext ;
+    rdfs:label "2.1.347 修复 claude purge 误称删除 worktree 共享记忆" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_webfetch_subagent_allow_rule_coverage a :PermissionBoundary ;
+    rdfs:label "2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：修复 WebFetch allow 规则未覆盖 Claude 通过子代理读取页面的问题；auto mode 会逐页审查，若 Agent 规则为 ask，子代理路径会询问，在 claude -p 中则失败。该条目记录权限匹配与无头失败语义，不表示 WebFetch 可绕过托管策略、沙箱或网络边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_sessionstart_env_duplicate_resume_compact a :Capability ;
+    rdfs:label "2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：SessionStart Hook 向 CLAUDE_ENV_FILE 追加环境变量时，在 resume 或 compaction 后重复追加相同行，可能使每条 Bash 命令失败；该问题已修复。Hook 仍应按官方要求追加 export 语句并避免重复写入。这是 Hook 环境文件写入修复，不是记忆并发写冲突、CRDT 或事务保证。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_artifact_title_search a :Capability ;
+    rdfs:label "2.1.347 Artifact 工具支持按标题搜索产物" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_mcp_tasks_fork_subagent_cloud a :IntegrationArtifact ;
+    rdfs:label "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：MCP Tasks 长任务可在 fork、VS Code 与 Claude Desktop 子代理中运行，并在 Bedrock、Vertex、Foundry 等云通道的对应应用中可用；CLAUDE_CODE_DISABLE_MCP_TASKS=1 可关闭。任务仍由 MCP server 侧执行，客户端负责接受任务、轮询/通知和获取结果；这不等于本地后台进程、通用 AGI 或跨厂商任务兼容认证。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_rm_home_system_directory_guard a :SecurityBoundary ;
+    rdfs:label "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_bash_xargs_allow_rule_breaking a :PermissionBoundary ;
+    rdfs:label "2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Bash(rm *)、Bash(sed *) 等 allow 规则不再覆盖通过 xargs 运行的同类命令；这些命令会重新询问，在 claude -p 中可能被拒绝。规则匹配按实际执行命令和包装器语义处理，不表示所有 xargs 命令均被禁止。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_sdk_readonly_shell_syntax_permission a :PermissionBoundary ;
+    rdfs:label "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用与 Claude Code GitHub Actions 中，含 $ 或括号等 shell 语法的只读 Bash 命令，也需要应用权限或 Bash allow 规则。只读属性不自动等于免审批；该边界只描述权限匹配变化，不代表命令本身安全。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:skill_mcp_frontmatter_body_restrictions a :PermissionBoundary ;
+    rdfs:label "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效" ;
+    rdfs:comment "Official Skills documentation: for a skill delivered by an MCP server, Claude Code ignores allowed-tools, disallowed-tools, hooks, model, effort, context, agent, background, shell, paths and metadata frontmatter fields. Injected `!` commands do not run, `@` references are not attached, and `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` are not substituted. This is a channel-specific runtime boundary for MCP skills; it does not block MCP server tools themselves or remove normal MCP approval and trust controls." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_api_upload_frontmatter_allowlist a :PermissionBoundary ;
+    rdfs:label "claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误" ;
+    rdfs:comment "Official Skills documentation: claude.ai skill uploads, the Skills API, and packaging with package_skill.py from anthropics/skills accept only name, description, license, compatibility, metadata and allowed-tools. A field outside this set, such as argument-hint, causes packaging or upload to fail with a hard error. Claude Code local skills accept the broader documented frontmatter set; this boundary applies to upload/API packaging and does not mean local runtime rejects those fields." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_directory_plugin_skills_dir_origin a :Plugin ;
+    rdfs:label "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载" ;
+    rdfs:comment "Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_symlink_dedupe a :Skill ;
+    rdfs:label "技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同" ;
+    rdfs:comment "Official Skills documentation: an enterprise, personal or project skill entry may be a symlink to a directory elsewhere on disk. Claude Code reads SKILL.md from the target and loads the skill once even when several locations point to the same target. Plugin skills handle symlinks differently; this entry records local skill discovery/dedup behavior and does not imply symlink targets bypass workspace trust, path permissions or managed policy." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_claude_md_4mib_skip a :MemoryFile ;
+    rdfs:label "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算" ;
+    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_user_invocable_description_context a :Skill ;
+    rdfs:label "user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载" ;
+    rdfs:comment "Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_skills_version_pointers a :Capability ;
+    rdfs:label "OpenAI Skills 版本指针、固定引用与删除规则" ;
+    rdfs:comment "Skills API 用 default_version 表示未显式指定版本时使用的版本，latest_version 跟踪最新上传；skill_reference.version 可传具体版本字符串（如 \"2\"）或 \"latest\"。创建新版本后可能短暂返回 404，应在挂载到容器或 Live session 前用 GET /v1/skills/{skill_id}/versions/{version} 轮询确认。默认版本不能直接删除，需先把另一个版本设为默认；删除最后一个剩余版本会删除整个 Skill，删除 Skill 会级联删除全部版本。OpenAI 还维护可按 ID 引用的一方 curated skills，例如 openai-spreadsheets；这只表示官方列出的技能引用方式，不代表所有技能均为官方维护、认证或许可兼容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_skills_package_limits a :PermissionBoundary ;
+    rdfs:label "OpenAI Skills 包校验、大小限制与提示注入安全边界" ;
+    rdfs:comment "OpenAI Skills 包要求 SKILL.md/skill.md 文件名匹配不区分大小写，每个技能包恰好允许一个清单文件；frontmatter 校验遵循 Agent Skills specification。官方公布的上传限制为 ZIP 最大 50 MB、每个技能版本最多 500 个文件、解压后单文件最大 25 MB。官方同时提示技能可能引入提示注入驱动的数据外泄、未授权命令执行等风险；技能是指令和资源包，不是权限豁免，也不代表 OpenAI 对第三方技能的安全认证、许可证背书或跨厂商兼容保证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_memory_search_result a :MemoryContext ;
+    rdfs:label "OpenAI Memory Tool 行级搜索结果与笔记列表元数据" ;
+    rdfs:comment "Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_plugin_skill_mcp_division a :Capability ;
+    rdfs:label "OpenAI 插件技能与 MCP 服务器的职责分层" ;
+    rdfs:comment "OpenAI 插件中的 Skill 是工作流层：告诉模型何时调用工具、调用顺序、如何处理不完整结果、最终输出格式，并可包含 references、scripts、assets；MCP 服务器提供实时数据、认证、授权和受控动作。技能可以在没有 MCP 服务器时独立存在；若技能依赖 MCP 工具，需在 agents/openai.yaml 中声明 dependencies.tools，依赖只让工具可用，不能替代清晰的工作流指令。插件清单通过 skills 字段指向技能目录。ChatGPT 中可用 @skill-creator，Codex 中可用 $skill-creator 创建技能。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_gemini_cli_agent_skills a :Skill ;
+    rdfs:label "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）" ;
+    rdfs:comment "Gemini CLI Agent Skills 基于 Agent Skills 开放标准。会话开始时扫描发现层级，把所有启用技能的 name/description 注入系统提示；模型识别匹配任务后调用 activate_skill，用户确认后 SKILL.md 正文与目录结构加入对话历史，技能目录同时加入允许文件路径以读取 bundled assets。技能是按需专业知识，区别于每次请求都加载的 GEMINI.md 持久上下文。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_skill_discovery_management a :Capability ;
+    rdfs:label "Gemini CLI Skills 发现层级、同名优先级与管理命令" ;
+    rdfs:comment "发现顺序从低到高为 built-in、extension、user（~/.gemini/skills 或 ~/.agents/skills）、workspace（.gemini/skills 或 .agents/skills）。同名技能使用更高优先级位置的版本；同一层中 .agents/skills 别名优先于 .gemini/skills。会话内可用 /skills list [all] [nodesc]、/skills link、/skills disable、/skills enable、/skills reload/refresh；终端可用 gemini skills list/install/uninstall/link。/skills disable 与 enable 默认作用于 user，--scope workspace 可切换。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_gemini_cli_skill_activation_consent a :PermissionBoundary ;
+    rdfs:label "Gemini CLI 技能安装与激活同意边界" ;
+    rdfs:comment "从远程 URL 安装技能时需确认来源；每次会话触发技能时，代理必须请求激活许可并获得其资源目录访问权限。未信任工作区不会加载本地技能等项目配置；技能本身不构成沙箱豁免、开源许可证明、官方认证或跨厂商兼容保证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_skill_authoring_structure a :Capability ;
+    rdfs:label "Gemini CLI 技能目录结构、frontmatter 与安装方式" ;
+    rdfs:comment "SKILL.md 是唯一必需文件，YAML frontmatter 至少包含 name 与 description；推荐 scripts、references、assets 目录。name 是技能唯一标识并应与目录名匹配，description 是模型判断何时触发的关键信息。可通过内置 skill-creator 生成脚手架，也可用 gemini skills install 从 Git 仓库或本地 .skill 包安装、gemini skills link 链接本地开发目录；核心包提供 init_skill.cjs、validate_skill.cjs、package_skill.cjs。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_gemini_cli_session_history_retention a :Session ;
+    rdfs:label "Gemini CLI 会话历史、恢复与保留策略" ;
+    rdfs:comment "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_gemini_cli_manual_chat_checkpoints a :Session ;
+    rdfs:label "Gemini CLI 手动聊天检查点与命名分支恢复" ;
+    rdfs:comment "除文件修改前的自动文件检查点外，Gemini CLI 支持在会话内保存命名分支点：/resume save <name>、/resume list、/resume resume <name>。/chat 是兼容别名，/resume checkpoints 在迁移期仍受支持。该机制用于会话分支恢复，不等同于文件系统快照或 Git 版本控制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_extension_manifest_runtime a :Capability ;
+    rdfs:label "Gemini CLI 扩展组件、清单与敏感环境变量隔离" ;
+    rdfs:comment "Gemini CLI 扩展可打包 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置通过系统 keychain 存储，并作为声明的环境变量注入 MCP/扩展进程；宿主环境变量默认被过滤，只有 settings 中显式声明的 envVar 和少量标准安全变量可访问。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_adk_memory_service_operations a :MemoryContext ;
+    rdfs:label "ADK MemoryService 写入、搜索与可选方法边界" ;
+    rdfs:comment "ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_adk_memory_retrieval_tools a :Capability ;
+    rdfs:label "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索" ;
+    rdfs:comment "ADK 提供两种内置记忆召回方式：preload_memory 在每轮开始自动检索，类似回调；load_memory 由代理判断需要时调用。自定义工具可通过 ToolContext.search_memory（或各语言对应上下文 API）查询。写入侧可在 after-agent 回调中调用 add_session_to_memory，也可用 add_events_to_memory/add_memory 写入指定事件或显式事实。标准 adk web/api_server 配置一次框架 MemoryService；在代理代码中可额外实例化第二个 MemoryService，供自定义工具查询独立知识库。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_adk_rag_memory_service a :MemoryContext ;
+    rdfs:label "ADK VertexAiRagMemoryService 向量检索记忆" ;
+    rdfs:comment "VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_adk_skill_frontmatter_validation a :Capability ;
+    rdfs:label "ADK Skill frontmatter 与目录名校验" ;
+    rdfs:comment "ADK 从文件系统加载技能时校验：name 长度不超过 64 字符，必须为小写 kebab-case（a-z、0-9、连字符），不得有前导、尾随或连续连字符；description 不能为空且长度不超过 1024 字符；目录名必须与 frontmatter 中的 name 一致，否则加载失败。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_adk_skill_progressive_disclosure a :Capability ;
+    rdfs:label "ADK Skill L1/L2/L3 渐进披露与 SkillToolset" ;
+    rdfs:comment "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_name_character_validation_and_plugin_folder_sanitization a :PermissionBoundary ;
+    rdfs:label "Skill/command 名称字符校验与插件目录名消毒" ;
+    rdfs:comment "Official Skills documentation: local skill and command names must use lowercase ASCII letters, digits, hyphens and underscores, and cannot start or end with a hyphen or underscore. Zero-width characters, private-use characters, unassigned code points, directional formatting characters, no-break spaces, and `<`/`>` are rejected even when they are otherwise valid Unicode. Plugin folder names follow the same rule; an invalid plugin folder name is sanitized to hyphens, and the skill frontmatter name is hidden and cannot be invoked by name. Claude Code reports the issue through the `[names]` debug view and a startup notice. This records name-loading and invocation validation, not skill-content safety or model reasoning quality." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_injected_command_failure_and_permission_semantics a :PermissionBoundary ;
+    rdfs:label "技能注入命令失败、权限拒绝与 Hook 触发边界" ;
+    rdfs:comment "Official Skills documentation: an inline `!` command runs before the skill body is sent to Claude. If the injected command fails, the skill does not run; exit code 1 is treated as a search or comparison command and does not abort the skill. If permission is denied, the skill does not run; in auto mode a denial does not abort the skill and Claude is instructed to run the command itself. PreToolUse hooks do not fire for injected commands, while PreSkillShellCommand hooks do. A forked skill without the shell tool cannot execute the injected command and the skill does not run. This records command preprocessing, approval and hook semantics, not shell implementation details." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_context_fork_execution_wait_checkpoint_boundary a :PermissionBoundary ;
+    rdfs:label "context: fork 技能的后台执行、等待、排队与检查点边界" ;
+    rdfs:comment "Official Skills documentation: `context: fork` runs the skill in a subagent without the parent conversation history and with a narrower tool set. It starts in the background by default; in VS Code, `-p`, and the Agent SDK, Claude Code waits for completion. If background tasks are disabled, it runs in the foreground. When the same skill is already running, a new invocation is queued; scheduled prompts wait for the running instance rather than starting another. A workflow agent that calls a forked skill runs it as a workflow agent rather than as a background task. File changes made by a forked skill are not included in the conversation checkpoints, so `/rewind` does not restore them. This records context, execution and checkpoint boundaries only." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_sync_check_interval_upload_and_local_edit_boundary a :Capability ;
+    rdfs:label "同步技能检查间隔、只下载不上传与本地编辑覆盖边界" ;
+    rdfs:comment "Official Skills documentation: synced skills are downloaded from the user's claude.ai account; Claude Code never uploads local skills. In an active session it checks for changes about every 10 minutes, and in an idle session about every 40 minutes; terminal sync was added in v2.1.273. Local edits to a synced skill can be overwritten on the next sync. To preserve a local copy, move it out of the synced skills directory or disable sync. `CLAUDE_CODE_SYNC_SKILLS` and `syncClaudeAiSkills` control enablement; local file edits do not become account-side persistence unless the documented save path is used." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_session_account_org_switch_confirmation a :SecurityBoundary ;
+    rdfs:label "2.1.347 跨账户或组织继续会话前确认" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_managed_oidc_device_signin a :Capability ;
+    rdfs:label "2.1.347 托管 inferenceIdpOidc 设备管理企业登录" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：在托管设置中配置 inferenceIdpOidc 与 ANTHROPIC_BASE_URL 后，用户可通过身份提供商的设备管理流程登录，无需 apiKeyHelper 脚本。该条目只记录公开配置入口与认证路径；不推断 IdP 内部协议、令牌生命周期、claim 映射或组织授权结果。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_mcp_first_tool_list_truncation_stale_tools a :Capability ;
+    rdfs:label "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：当 HTTP MCP 服务器首次返回的工具列表被截断，或工具列表在 Claude Code 加载期间发生变化时，曾导致整个会话缺少工具或工具信息过期；该版本修复这一工具发现一致性问题。MCP 官方文档另记录 list_changed 动态刷新、失败发现重试和缓存行为；本条目不表示工具执行权限、工具语义或向量检索能力发生变化。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:api_bailian_memory_library_service a :APISurface ;
+    rdfs:label "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）" ;
+    rdfs:comment "百炼独立 Memory 服务提供记忆写入、异步抽取、列表、语义搜索、更新和删除接口；服务地址为业务空间专属域名，Python SDK agentscope-runtime 通过 MEMORY_SERVICE_ENDPOINT 指向该地址。该服务与 Managed Agents 的 Memory Store 分开管理，不能把二者当成同一存储或同一挂载机制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_memory_library_write_forget a :Capability ;
+    rdfs:label "百炼记忆库写入、技能抽取、更新与删除（含异步事件）" ;
+    rdfs:comment "AddMemory 可从 user/assistant/tool 消息或 custom_content 写入记忆，系统自动抽取事实；assistant tool_calls 与 tool 消息仅用于 skill 抽取，其他抽取类型会过滤工具消息。异步 AddMemory 支持多项目并行抽取、技能抽取和用户画像抽取，任务状态包括 PENDING、RUNNING、SUCCEEDED、FAILED、UNRECORDED。UpdateMemory 可增量更新元数据，DeleteMemory 按节点 ID 删除。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_memory_library_semantic_recall a :Capability ;
+    rdfs:label "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异" ;
+    rdfs:comment "SearchMemory 根据对话消息做相似度检索，返回记忆节点、分数、时间、元数据、记忆类型、状态和多模态资源等字段。可按 observation/skill 类型过滤，并用 project_id/project_ids 做项目隔离。Pro 开启 Rerank 二次精排，Lite 关闭 Rerank；请求未传 plan_version 时默认 Pro。检索结果需要业务侧注入 Prompt，官方示例中的提醒事实不会自动创建定时任务。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_bailian_memory_library a :MemoryContext ;
+    rdfs:label "百炼独立记忆库：跨会话事实、技能与画像记忆容器" ;
+    rdfs:comment "记忆库是为大模型提供跨会话长期记忆的服务，自动从对话提取关键信息并持久化，后续基于语义检索相关记忆并注入上下文。内容包括事实记忆、用户画像和技能记忆；它是独立 Memory 服务，不是 Qwen Code 的 QWEN.md 文件，也不等同于 Managed Agents 的内置文件记忆。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_bailian_memory_service_authorization a :SecurityBoundary ;
+    rdfs:label "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界" ;
+    rdfs:comment "记忆库 API 仅通过 HTTPS 提供，业务空间专属域名只支持该业务空间所属 API Key；user_id 与 project 维度用于记忆隔离。DeleteMemory 删除指定节点且不可恢复，更新接口对 skill 节点有额外字段要求。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_appserver_persistent_runtime a :Capability ;
+    rdfs:label "Qwen Code AppServer：持久会话、执行状态与工具连接复用" ;
+    rdfs:comment "Qwen Code 1.0 页面将 AppServer 描述为持久运行时：把任务作为会话管理，每个会话保留独立执行状态；预加载代理配置并按作用域复用工具连接，以减少重复初始化并支持跨会话连续交互。终端 TUI、Headless 与 ACP 是入口，Agent Loop、上下文管理、任务编排、工具执行、权限控制和模型/环境连接位于同一运行时架构。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_code_mode_scripted_tooling a :Capability ;
+    rdfs:label "Qwen Code CodeMode：用脚本组合工具调用" ;
+    rdfs:comment "CodeMode 把多个工具调用组合进脚本，支持循环、并行执行和条件判断，并把关键结果返回给模型；官方列出的适用场景是批量查询、过滤和聚合。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_agent_teams_shared_state a :Capability ;
+    rdfs:label "Qwen Code Agent Teams：子任务分派与共享任务状态" ;
+    rdfs:comment "Agent Teams 启用后把子任务划分给多个代理；消息和共享任务用于在模块之间同步进度与结果。该节点只记录官方页面给出的协作机制，不把它等同于 AgentScope AgentTeams 仓库或 Claude Code Agent Teams。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_dynamic_workflows a :Capability ;
+    rdfs:label "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流" ;
+    rdfs:comment "Dynamic workflows 支持分阶段执行、并行工作和结果聚合；官方示例是按既定顺序运行代码检查与文档任务，并可在下一次任务中复用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_goal_verification_loop a :Capability ;
+    rdfs:label "Qwen Code Goal：目标、范围、执行限制与验证停止条件" ;
+    rdfs:comment "Goal 用于定义目标、范围和执行限制。代理根据验证结果持续推进，直到目标达成、达到限制或遇到阻塞才停止。该机制是任务完成判定与停止条件，不是 AGI 已实现的证明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_mm_omni_long_video_memory a :Capability ;
+    rdfs:label "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆" ;
+    rdfs:comment "Qwen3.8-Omni-Flash 官方博客将 omni-memory 列为 Qwen-MM-Plugins 插件，用于为长视频中的人物、对话、声音和事件建立记忆。它是多模态视频记忆能力，不等同于百炼记忆库 API，也不证明其内部检索算法或持久化实现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_mm_omni_skill_creator a :Capability ;
+    rdfs:label "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md" ;
+    rdfs:comment "omni-skill-creator 可把教学视频、屏幕录制或操作演示转换为可复用的 Agent Skill.md 文件。它解决的是技能内容生成与复用，不改变 Qwen Code 或其他宿主 harness 的技能发现、权限、信任和执行边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_vscode_show_older_messages_compacted_history a :Capability ;
+    rdfs:label "2.1.347 VS Code「Show older messages」：在重开的压缩会话和超长会话中恢复更早消息" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: VS Code adds a Show older messages button that brings back earlier messages in reopened compacted sessions and in very long sessions. This is transcript/history display recovery; it does not mean Claude performs semantic retrieval over all old messages or that compacted content remains in the active context window." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_vscode_transcript_width_setting a :Capability ;
+    rdfs:label "2.1.347 VS Code `claudeCode.transcriptWidth`：narrow / medium / wide 会话排版宽度" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: the VS Code new look adds the claudeCode.transcriptWidth setting with narrow, medium and wide values; the new look uses more of a wide tab by default. This is an IDE presentation setting, not a context-window size, token budget or memory retrieval setting." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_vscode_session_history_delete a :Capability ;
+    rdfs:label "2.1.347 VS Code 会话历史新增 Delete 按钮" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: the VS Code new look adds a Delete button in a chat's session history. The changelog identifies the UI entry but does not by itself define whether local transcript files, cloud session state or related artifacts are deleted; those effects remain governed by the documented session deletion and retention mechanisms." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_vscode_prompt_cache_remaining_minutes a :Capability ;
+    rdfs:label "2.1.347 VS Code 会话历史显示提示缓存剩余分钟" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: the VS Code new look shows the minutes left on the prompt cache in session history. This is a status display for prompt-cache lifetime; cache eligibility, invalidation and provider behavior remain governed by model, provider and cache configuration." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_web_owner_disable_personal_cloud_environments a :PermissionBoundary ;
+    rdfs:label "2.1.347 Web Owner 可关闭个人云环境：新会话只能使用组织共享环境" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: on Team and Enterprise plans, an Owner setting turns off personal cloud environments, so members can start new sessions only in environments shared with the organization. This governs new session creation; it does not by itself delete existing personal environments, running sessions or attached secrets." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_web_download_all_files a :Capability ;
+    rdfs:label "2.1.347 Web 云会话「Download all」批量下载多个文件" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: Claude Code on the web adds a Download all button for when Claude sends several files at once in a cloud session. This is a batch file-delivery surface; it does not bypass cloud session access, artifact download declaration or file-sharing permissions." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_runner_secret_rotation_without_restart a :Capability ;
+    rdfs:label "2.1.347 自托管 Runner 可通过 `--environment-secret-file` 无重启轮换密钥" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: self-hosted runner secret rotation without a restart is supported; the orchestrator picks up a new secret from --environment-secret-file. This is runner/orchestrator environment-secret rotation, not user OAuth token revocation, model API key rotation or MCP server credential rotation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_runner_low_memory_healthz_connected_last_error a :Capability ;
+    rdfs:label "2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: the self-hosted runner adds a log warning and two /metrics gauges for low memory on Linux; GET /healthz includes connected and last_error fields that show why a runner is not polling. These are operational health and observability fields." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_tls_ca_usage_constraint a :SecurityBoundary ;
+    rdfs:label "2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: TLS refuses trusted root and intermediate certificates that are not marked as a certificate authority or that are limited to another use; users should reissue them and remove old copies. This is certificate-purpose and CA-extension validation, distinct from sandbox TLS termination, mTLS client authentication or certificate-store source selection." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_connector_web_saved_files_local_privacy a :SecurityBoundary ;
+    rdfs:label "2.1.347 连接器/Web 保存文件的本地读取权限与下载标记" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: files Claude saves from connectors and the web while signed in to Claude can be read only by the user on macOS and Linux; macOS and Windows mark them as downloaded. This records local file privacy and download metadata, not connector OAuth scope, cloud sharing permission or server-side retention." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_pdf_long_document_and_file_search_limits a :Tool ;
+    rdfs:label "2.1.347 长 PDF 前 10 页与一次最多查找 500 个文件的输入边界" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: on Bedrock, Vertex and Foundry, and with telemetry off, Claude opens short PDFs that are @-mentioned, reads the first 10 pages of long PDFs, and finds up to 500 files at once. This is document ingestion and file-search input handling; it is not vector retrieval, semantic RAG or unlimited full-document processing." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_code_review_stack_branch_target a :CIIntegration ;
+    rdfs:label "2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: /code-review with no target reviews only the current branch of a Graphite or git-town stack; to review all changes, use /code-review origin/main...HEAD plus uncommitted changes. This changes review target selection and does not change review permissions, PR creation or repository write scope." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_remote_control_message_rename_off_behavior a :Capability ;
+    rdfs:label "2.1.347 `/remote-control <message>` 启动并发送消息，`/rename` 命名会话，`/remote-control off` 关闭" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: /remote-control <message> turns Remote Control on and sends the message to Claude; use /rename to name the session; /remote-control off now turns Remote Control off. This is command dispatch and session naming behavior, not a change to remote session runtime isolation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_runner_nested_model_access_old_claude_refusal a :SecurityBoundary ;
+    rdfs:label "2.1.347 破坏性：`--nested-model-access` 与服务端托管设置下旧版 Claude Code 被拒绝" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: sessions with --nested-model-access and server-managed settings refuse an older Claude Code started inside one; update it or turn the option off. This is a version-compatibility and managed-policy boundary, not a model availability guarantee or a claim that nested model access is universally supported." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_otel_http_export_retry_ipv6_userinfo a :Capability ;
+    rdfs:label "2.1.347 OTel HTTP 导出重试、IPv6 地址与端点 user:password 支持" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: OpenTelemetry exports over HTTP retry when the collector cannot be reached, and endpoints support IPv6 addresses and user:password@ credentials. This improves export connectivity; endpoint credentials remain sensitive and should be handled through managed secret mechanisms." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_logout_mcp_login_revocation_warning a :SecurityBoundary ;
+    rdfs:label "2.1.347 登出时提示无法撤销的 MCP 服务器登录" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: /logout and claude auth logout warn and name MCP server logins that could not be revoked. Logging out of Claude Code does not guarantee that every MCP server's OAuth session or server-side token has been revoked; some servers may also sign the user out on other computers." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_desktop_api_key_console_session_copy_approval a :PermissionBoundary ;
+    rdfs:label "2.1.347 API Key / Console 账号可用 `/desktop`，复制会话到桌面应用前需确认" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: /desktop and claude --desktop are available for people signed in with an API key or a Console account; /desktop asks before it copies the session to Claude Desktop. This adds an account-path availability and copy-confirmation boundary; it does not imply API key accounts receive every subscription entitlement or that session copy has a separate encryption guarantee beyond documented behavior." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning a :SecurityBoundary ;
+    rdfs:label "2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警" ;
+    rdfs:comment "Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_subagent_memory_context_tool_injection a :MemoryContext ;
+    rdfs:label "Subagent memory 启用后的上下文注入、工具授权与关闭边界" ;
+    rdfs:comment "官方 Subagents 文档说明：启用 memory 后，子代理系统提示包含记忆读写说明，并加载其记忆目录中 MEMORY.md 的前 200 行或 25KB（以先达到者为准），同时要求在超限时整理索引；Claude Code 会加入 Read、Write、Edit，且这些工具可在记忆目录之外工作，可通过 disallowedTools 移除。该机制是文件索引加按需文件读取，不是向量检索或 embedding 召回。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_topic_file_frontmatter_contract a :MemoryFile ;
+    rdfs:label "Auto Memory 主题文件 frontmatter 契约：type 与 modified" ;
+    rdfs:comment "官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission a :PermissionBoundary ;
+    rdfs:label "2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用和 Claude Code GitHub Actions 中，含 `$`、括号等 shell 语法的只读 Bash 命令也需要应用权限或 Bash allow 规则。该变化针对变量展开、命令替换或结构改写等实际命令文本，不等于所有 shell 语法都被禁止；交互式会话仍按当前权限模式、审批和沙箱规则执行。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_subagent_report_markdown_filename_write_fix a :Tool ;
+    rdfs:label "2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：修复子代理和工具无法写入文件名以 report、summary、findings 或 analysis 开头的 Markdown 文件的问题。该条目记录写入路径回归修复，不取消工作目录、文件系统权限、沙箱或人工审批约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_cloud_scheduled_task_question_not_completed a :Capability ;
+    rdfs:label "2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：修复 Web 定时任务在运行以 Claude 提问结束时仍显示 completed 的问题。任务状态需要区分“执行完成”和“等待用户输入”；该修复不表示定时提示已被完整解决，也不表示后续追问无需人工处理。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_rewind_running_agents_and_restore_exit_status a :Session ;
+    rdfs:label "2.1.347 /rewind 修复：移除消息启动的代理仍运行、无可用备份时未提示；--rewind-files 无恢复内容退出 1" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：/rewind 不再让被移除消息启动的代理继续运行，并会在文件没有可用备份时提示；--rewind-files 在没有恢复任何内容时以状态码 1 退出。该条目记录会话回退、代理生命周期和文件恢复状态，不保证已发生的外部副作用也被回滚。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_code_review_finding_labels_and_important_removal a :CIIntegration ;
+    rdfs:label "2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Code Review 中关于安全或 REVIEW.md 的发现会被标注；“Important”标签被移除，因为没有标签的发现即被视为重要。该变化影响评审发现的展示和标签语义，不改变 Code Review 的验证步骤、是否阻断合并或仓库审批策略。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_otel_llm_request_span_model_response_id a :Capability ;
+    rdfs:label "2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：OpenTelemetry claude_code.llm_request span 中，gen_ai.request.model 不再带 [1m] 标签；gen_ai.response.id 现在是消息 ID，请求失败时缺失。该变化影响追踪关联、仪表盘和告警规则；除非单独开启提示词、工具参数或响应内容遥测，否则不代表 span 包含正文。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_mods_routine_lines_excluded_from_transcript a :Capability ;
+    rdfs:label "2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Mods 会把 loads、reloads 等常规行排除在 transcript 之外，失败信息仍会显示。该行为减少常规 Mod 生命周期事件对上下文和转录的噪声，不隐藏工具调用、用户消息或失败诊断。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_mcp_reauth_clear_authentication_first a :SecurityBoundary ;
+    rdfs:label "2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：修复 /mcp 中 Re-authenticate 会使部分服务器登出的问题；若要撤销旧 token，应先选择 Clear authentication。官方 MCP 文档同时说明 Clear authentication 会撤销访问并丢弃该服务器的发现缓存条目，下次连接重新获取工具列表。该条目不记录 token 明文，也不保证服务端撤销一定成功。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_vscode_background_account_org_switch_confirmation a :PermissionBoundary ;
+    rdfs:label "2.1.347 VS Code/后台会话跨账号或组织继续前增加确认提示" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：VS Code 和后台会话在继续使用与启动时不同的账号或组织前，会出现确认提示（逐步推出）。该条目记录身份与租户延续边界，不表示所有账号切换都被禁止，也不推断本地文件会按组织自动隔离。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_plan_mode_unclear_request_asks_more_often a :PermissionMode ;
+    rdfs:label "2.1.347 计划模式在需求不明确时更频繁地先询问" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：当用户需求不明确时，计划模式会更频繁地在制定计划前询问。该变化影响规划前澄清时机，不保证模糊需求一定被解决，也不替代权限审批、沙箱或用户对最终计划的确认。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_mcp_skill_permission_rules_version_approval a :PermissionBoundary ;
+    rdfs:label "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界" ;
+    rdfs:comment "官方 MCP 文档规定：auto mode 下分类器替代多数提示，并在不读取技能正文的情况下决策；Manual 或 acceptEdits 模式显示审批提示。终端选择 Allow this version 后，在技能文件变化前跳过提示与分类器；删除 /permissions 中对应规则可移除该批准。ask 规则或 Restrict to Always ask 会在每次加载技能时要求批准，即使处于 auto、plan 或 bypassPermissions；plan 模式没有 ask 规则时仍会显示已批准版本提示，但终端 bypass 可用时可无提示加载。直接输入技能命令本身不需要审批。权限规则支持 Skill(mcp__server__*)、Skill(server:skill) 与 deny mcp__server；deny 会阻止技能（含键入命令），但普通 MCP 资源读取仍允许；要阻止技能支撑文件读取，需要 deny ReadMcpResourceTool。per-tool controls 不适用于技能。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_mcp_skill_availability_support_matrix a :PermissionBoundary ;
+    rdfs:label "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接" ;
+    rdfs:comment "官方 MCP 文档规定：Pro、Max、Ultra 以 /login 登录时 MCP 技能开启；Team、Enterprise 需 Owner 在 Organization settings > Connectors 开启 Skills over MCP，且 Plugins and skills 设置也必须开启。其他服务器（包括插件服务器）需在最高优先级 admin source 的 managed settings 中把 disableDirectMcpSkills 设为 false；云厂商会话还需该 admin source 覆盖云通道。支持的云厂商包括 Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform、Claude Models on Google Cloud（Anthropic managed）和 Microsoft Foundry，开发者需 v2.1.347 或更高版本及受支持模型/会话类型；claude -p 不提供。API key、Console 登录或长期令牌可开启技能，但 claude.ai connectors 不加载；若组织使用客户管理加密密钥或关闭产品反馈，API key/Console/长期令牌场景也可能关闭。支持 VS Code、本地 Desktop、终端（含 JetBrains IDE）；需要 Fable 或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更新模型，非云通道还需直连 Anthropic 且 feature flag fetching 开启。cloud sessions、claude -p、claude remote-control server mode、GitHub Actions、Agent SDK，以及自定义 ANTHROPIC_BASE_URL、apiKeyHelper、ANTHROPIC_AUTH_TOKEN、Claude apps gateway 或 LLM 网关代理等场景可能不支持或需额外合规确认。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_mcp_skill_file_size_and_unsupported_content_limits a :SecurityBoundary ;
+    rdfs:label "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载" ;
+    rdfs:comment "官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_mcp_skill_plugin_vs_server_distribution a :Capability ;
+    rdfs:label "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复" ;
+    rdfs:comment "官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。" ;
+    :licenseStatus "official-public-documentation" .
+
+:doc_skill_compaction_reattach_token_budget a :MemoryContext ;
+    rdfs:label "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃" ;
+    rdfs:comment "官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。" ;
+    :licenseStatus "official-public-documentation" .
+
+:entry_2_1_347_memory_write_preserve_unread_and_external_lines a :MemoryContext ;
+    rdfs:label "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖" ;
+    rdfs:comment "2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:cap_gemini_auto_memory_extraction a :Capability ;
+    rdfs:label "Gemini CLI Auto Memory 后台抽取与人工审核" ;
+    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_gemini_skill_activation_consent a :PermissionBoundary ;
+    rdfs:label "Gemini CLI Skills 安装与激活同意边界" ;
+    rdfs:comment "从远程 URL 安装技能时需确认来源；每次技能被触发时，代理必须请求激活许可，UI 展示技能名称、用途和将获得访问权的目录。批准后 SKILL.md 正文与文件夹结构进入对话历史，技能目录被加入允许文件路径以读取捆绑资源。技能可执行脚本和访问文件，但其文件、Shell、网络与工具执行仍受 Trusted Folders、沙箱和策略约束；技能激活不是任意命令免审或跨厂商认证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_gemini_activate_skill a :Tool ;
+    rdfs:label "Gemini CLI activate_skill 工具" ;
+    rdfs:comment "activate_skill 是仅供 Gemini 代理调用的技能激活工具，用户不能手动调用。它接受必填枚举参数 name；代理识别任务匹配已发现技能后请求激活，激活后模型按技能说明执行，并可访问技能目录中的脚本、参考资料和资产。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_gemini_extension_update_consent a :PermissionBoundary ;
+    rdfs:label "Gemini CLI 扩展更新变更同意边界" ;
+    rdfs:comment "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_gemini_extension_policy_engine a :PermissionBoundary ;
+    rdfs:label "Gemini CLI 扩展 Policy Engine 层级与禁止自动批准" ;
+    rdfs:comment "扩展可在 policies/ 目录放置 .toml 策略规则和安全检查器，扩展激活时生效。扩展策略运行在 tier 2，与工作区定义策略同层，优先级高于默认规则，但低于用户或管理员策略。Gemini CLI 出于安全忽略扩展策略中的 allow 决定或 yolo 模式配置，因此扩展不能自动批准工具调用或绕过安全确认。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_gemini_manual_chat_checkpoints a :Session ;
+    rdfs:label "Gemini CLI 手动聊天检查点、删除与分享" ;
+    rdfs:comment "除文件修改前的自动检查点外，Gemini CLI 支持命名聊天检查点：/chat save <tag> 保存当前会话，/chat list 列出标签，/chat resume <tag> 恢复，/chat delete <tag> 删除，/chat share file.md|file.json 导出 Markdown 或 JSON。/resume save|list|resume 与 /resume checkpoints 为兼容入口。检查点默认位于 ~/.gemini/tmp/<project_hash>/，仅扫描该项目目录；它与自动文件检查点和 /restore 不同。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_at_file_injection a :Capability ;
+    rdfs:label "Gemini CLI @ 文件/目录注入与 Git 感知过滤" ;
+    rdfs:comment "@<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_gemini_shell_passthrough a :PermissionBoundary ;
+    rdfs:label "Gemini CLI `!` Shell 直通权限边界" ;
+    rdfs:comment "`!<shell_command>` 或独立 `!` 进入 Shell 模式时，Gemini CLI 在 Linux/macOS 使用 bash、Windows 使用 cmd.exe 执行命令，输出和错误显示在终端。该模式下命令的权限和影响与用户直接在终端执行相同；子进程环境会设置 GEMINI_CLI=1，供脚本识别是否运行于 Gemini CLI。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_adk_state_scope_prefixes a :Session ;
+    rdfs:label "ADK session.state 作用域前缀与持久化边界" ;
+    rdfs:comment "ADK Session 的 state 是可序列化键值草稿本：无前缀键属于当前会话；user: 前缀按 user_id 在同一 app_name 的所有会话间共享；app: 前缀按 app_name 在所有用户和会话间共享；temp: 前缀仅属于当前 invocation，调用结束后丢弃。状态是否跨重启持久化取决于 SessionService：InMemorySessionService 不持久，DatabaseSessionService 与 VertexAiSessionService 持久。VertexAiSessionService 不支持独立读取 user state，调用 get_user_state 会抛出 NotImplementedError，需要通过 list_sessions/get_session 枚举。指令模板使用 {key}，键缺失会报错；{key?} 表示可选；InstructionProvider 可绕过模板注入并原样返回指令。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_adk_inmemory_memory_service a :MemoryContext ;
+    rdfs:label "ADK InMemoryMemoryService 本地关键词记忆" ;
+    rdfs:comment "InMemoryMemoryService 是 ADK Python 自带的默认记忆服务，将会话信息保存在应用内存中，搜索采用基础关键词匹配；无需额外设置，适合原型、本地开发和简单测试。它不提供持久化，重启后数据丢失；跨 Runner 共享状态和记忆时，需要让多个 Runner 使用同一 SessionService 与 MemoryService。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_search_skills a :Tool ;
+    rdfs:label "ADK search_skills 远程技能目录检索工具" ;
+    rdfs:comment "当 SkillToolset 配置 Google Cloud Skill Registry 时，ADK 自动提供 search_skills 工具。代理判断当前指令不足以回答问题时，可传入查询词进行语义或关键词检索，返回技能 frontmatter（名称与描述）列表；与本地已加载技能同名的注册表技能会被过滤，以避免命名空间冲突。使用前需启用 Skill Registry API、配置 Google Cloud 项目与位置、认证并允许访问 Vertex AI 端点；网络不可达时回退到本地文件系统技能。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_load_skill a :Tool ;
+    rdfs:label "ADK load_skill 远程技能加载工具" ;
+    rdfs:comment "load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_skill_paths_relative_primary_cwd a :Skill ;
+    rdfs:label "技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算" ;
+    rdfs:comment "官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_agents_md_availability_and_import_approval_diff a :MemoryFile ;
+    rdfs:label "AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异" ;
+    rdfs:comment "官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_auto_memory_write_skip_criteria a :MemoryContext ;
+    rdfs:label "Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存" ;
+    rdfs:comment "官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_resume_state_restoration_boundary a :Session ;
+    rdfs:label "会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件" ;
+    rdfs:comment "官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_reserved_folder_names_synced_anthropic_skills a :PermissionBoundary ;
+    rdfs:label "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载" ;
+    rdfs:comment "Official Skills documentation reserves `~/.claude/skills/synced/` for skills downloaded from claude.ai. A user, enterprise, or project skill folder named `synced` in any capitalization is skipped. Outside a plugin, a skill folder or command file named `anthropic-skills`, or starting with `anthropic-skills:`, does not load. This is a source/namespace loading boundary; it does not by itself establish content safety, authentication, or marketplace certification." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit a :Skill ;
+    rdfs:label "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置" ;
+    rdfs:comment "Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_removal_distribution_lifecycle a :Skill ;
+    rdfs:label "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能" ;
+    rdfs:comment "Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_eval_builder_requirements_scoring a :Capability ;
+    rdfs:label "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径" ;
+    rdfs:comment "Official eval-builder documentation: the command requires a Claude subscription; API keys are not supported and `ANTHROPIC_API_KEY` must be removed from shell/settings before starting. It requires Claude Code v2.1.346 or later, telemetry not disabled by the documented settings, and a full Git clone whose history contains bug fixes or reverts. Code-review evals require a session model other than Claude Opus 5, such as Claude Opus 5.5, and native Windows requires Git Bash. It finds up to three pull requests that introduced a bug plus similar healthy pull requests and saves the set under `.claude/code-review/eval/`. Recall counts a known bug as caught when more than half of that pull request’s reviews assign severity important; noise is the average number of comments on healthy pull requests, excluding comments the user labels as real bugs. The command can tune root `REVIEW.md` and report whether score changes exceed chance; merging `REVIEW.md` into the default branch also affects the managed Code Review service." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_vscode_archive_reload_retention a :Session ;
+    rdfs:label "VS Code 会话归档保留、重载恢复与删除前提" ;
+    rdfs:comment "Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_vscode_attach_open_file_context_boundary a :PermissionBoundary ;
+    rdfs:label "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发" ;
+    rdfs:comment "Official VS Code guide: the Attach Open File setting controls whether the open file is included in prompt context. With it off, the file stays out unless the user’s message includes text selected from that file; the setting requires Claude Code v2.1.271 or later. This complements Attach Selection, which controls selected text and per-selection removal. A Read deny rule can still prevent selected text or open-file notices from reaching Claude." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata a :SecurityBoundary ;
+    rdfs:label "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离" ;
+    rdfs:comment "Official sandbox troubleshooting documentation: Claude Code v2.1.341 and later hide most of `~/.ssh` by default; to let sandboxed commands read SSH keys, add the key file and `~/.ssh/config` to `sandbox.filesystem.allowRead`, while SSH agent sockets are blocked by default and a key file is preferred. On Linux/WSL2 each sandboxed command gets a separate localhost, so a server on localhost may require `sandbox.excludedCommands`; macOS can use `sandbox.network.allowLocalBinding` to open all localhost ports. When the home directory is behind a symlink, deny and allow entries must also use the real path; permission rules use the `//` prefix for real paths. If Git metadata such as HEAD, objects, or refs is renamed or deleted after a sandboxed command, Claude Code may quarantine the folder as `<name>.claude-sandbox-quarantine-<hex>`; the documented recovery is to close sessions, move the metadata out of quarantine, and restore the expected paths. These are operational isolation and recovery boundaries, not a claim that excluded commands are sandboxed." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:plugin_qwen_code_extensions a :Plugin ;
+    rdfs:label "Qwen Code Extensions 扩展/插件包系统" ;
+    rdfs:comment "Qwen Code 扩展把提示词、MCP 服务器、子代理、技能和自定义命令打包为可安装、可分享的格式，通过 qwen extensions CLI 与 /extensions 管理，支持 git URL、本地路径/归档、archive URL、npm 包与市场源，运行时安装支持热重载。可安装 Claude Code Marketplace、Gemini CLI Extensions、Qoder 插件，安装时把各自清单、命令、代理、技能与 MCP 配置转换或保留为 Qwen 格式；也可原生加载 portable Agent Plugins v1 包，不重写 plugin.json、mcp.json 与 SKILL.md。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_qwen_code_extension_compat a :SecurityBoundary ;
+    rdfs:label "Qwen Code 扩展兼容转换与 Agent Plugins v1 支持边界" ;
+    rdfs:comment "官方文档明确：Claude/Gemini/Qoder 扩展在安装时被转换（claude-plugin.json、gemini-extension.json、Qoder manifest 转为 qwen-extension.json，命令/代理/技能/MCP 做映射或保留），这是安装期格式迁移。Agent Plugins v1 原生支持直接子级 skills/*/SKILL.md、stdio 与 Streamable HTTP MCP；legacy HTTP+SSE MCP 条目被跳过；commands、agents、hooks、workflows、Qwen context/settings/channels/apps 以及 extensions.* 客户端命名空间均不激活或被忽略；实验性 allowed-tools 仅作为字符串识别，不授予预批准的 Qwen 工具。远程 MCP 端点必须使用 HTTPS（loopback HTTP 例外）；stdio 服务器的 ${PLUGIN_ROOT}、${PLUGIN_DATA} 仅在 args、环境变量与 cwd 中展开，PLUGIN_DATA 是每安装可写、跨更新与重装保留的目录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_mcp_config a :Capability ;
+    rdfs:label "Qwen Code MCP 服务器配置、传输与工具过滤" ;
+    rdfs:comment "Qwen Code 通过 Model Context Protocol 连接外部工具、数据库与 API；服务器在 settings.json 的 mcpServers 中配置，或使用 qwen mcp add。用户级配置为 ~/.qwen/settings.json，项目级为 .qwen/settings.json。传输支持 http（推荐用于远程）、sse（遗留）、stdio（本地进程）；扩展捆绑的 MCP 服务器在 /extensions 中嵌套于父扩展下并可单独启停。MCP 工具受 includeTools/excludeTools 与 toolSearch 桥接规则约束，延迟工具经 tool_search 发现、tool_call 调用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_deferred_tool_loading a :Capability ;
+    rdfs:label "Qwen Code 延迟工具加载与 tool_search/tool_call 桥接" ;
+    rdfs:comment "每个请求都携带系统提示、全部已声明工具的 schema、上下文文件与技能列表。tools.eager 白名单决定哪些内置工具 schema 常驻首请求，其余为延迟工具：仍已注册、可在 /tools 列出，模型经 tool_search 发现、tool_call 调用；tools.visible 可让单个延迟工具前置声明。tool_search 与 tool_call 两半需同时注册，否则延迟工具会回退为全量声明或无法加载。/context 与 /context detail 按类别给出本地估算（含每个内置/MCP 工具、上下文文件与技能）。子代理若未显式声明工具列表，会拿到全部已注册工具 schema 且不走 ToolSearch；tools.eager 与 permissions.deny 是仅有的两个能影响子代理工具面的开关。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_hooks a :Capability ;
+    rdfs:label "Qwen Code Hooks 生命周期脚本与 /hooks 只读浏览" ;
+    rdfs:comment "Qwen Code Hooks 允许在工具执行前/后、会话开始/结束等生命周期点执行用户脚本或程序，用于审计监控、安全策略、向对话注入上下文、程序化修改工具输入或响应、集成外部系统。Hooks 默认启用，disableAllHooks=true 可整体关闭但不删除配置。/hooks 打开只读浏览器，按事件、匹配器、具体钩子层级展示类型、来源、启用状态、命令/URL/prompt、超时、状态消息、HTTP 条件与是否仅运行一次或后台运行；技能或 SDK 在当前会话注册的钩子以 Session 来源列出。保存文件、拉取或切换分支不会自动加载新钩子，需打开菜单触发重载。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_qwen_code_hook_trust a :SecurityBoundary ;
+    rdfs:label "Qwen Code 项目 Hooks 审批与文件夹信任边界" ;
+    rdfs:comment "项目 .qwen/settings.json 中的 Hooks 在任何模式下都必须满足“对该精确配置的审批”或“显式文件夹信任”之一才运行；未审批且文件夹不受信时，会话启动给出告警且 /hooks 中该块显示为禁用。security.folderTrust 只能在用户、系统或系统默认设置中开启，工作区文件无法启用；受信文件夹下的项目钩子在默认审批模式仍需审批。技能与代理 frontmatter 声明的钩子仅作用于该次调用（含 SubagentStart/SubagentStop），不继承到嵌套代理；frontmatter 钩子同样要求文件夹信任，YOLO 模式也不豁免。非交互会话（--prompt/-p、管道 stdin、ACP/SDK 嵌入）遵循相同的二选一规则，无隐式信任豁免；disableAllHooks、--safe-mode、--bare 时不加载钩子。HTTP 钩子另有 security.allowedHttpHookUrls、security.allowPrivateNetworkHooks 等限制，相关变更需重启。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_qwen_code_overview a :Session ;
+    rdfs:label "Qwen Code Session Overview 会话浏览、重命名与归档" ;
+    rdfs:comment "Web Shell 的 Session Overview 可浏览会话、返回对话，并管理会话标题与归档。可按会话标题、会话 ID、Git 分支或关联 PR 编号（如 #123）搜索，按状态过滤，并在多工作区时选择工作区。重命名在按 Enter 保存、Escape 取消，编辑器失焦会取消未完成编辑；归档需先勾选且所选会话均空闲并支持归档，确认对话框后执行。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_auto_memory a :Capability ;
+    rdfs:label "Qwen Code 自动记忆后台抽取与 /remember" ;
+    rdfs:comment "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_qwen_code_memory_index a :MemoryContext ;
+    rdfs:label "Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护" ;
+    rdfs:comment "MEMORY.md 是紧凑索引，而非完整记忆库；其生成正文与加载进提示的部分共享 200 行、25,000 UTF-16 码元上限，超长条目整体跳过（Markdown 链接不会被从中间截断），详情保存在链接的主题文件中。pinned/ 目录存放手工策展、希望自动维护保留的文档；自动抽取与 Dream 清理被要求保持 pinned 记录及其索引条目不变，写入/编辑工具（包括经符号链接解析到 pinned 的路径）被强制拦截，命令行删除也被关闭，用户仍可通过显式 /forget 移除。只有受管记忆根目录顶层的 pinned/ 直接目录受保护，嵌套目录属于普通可写记忆。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_dream_cleanup a :Capability ;
+    rdfs:label "Qwen Code Dream 周期性记忆清理与 worker 权限分层" ;
+    rdfs:comment "Dream 定期清理已保存记忆中的重复项与过期条目，默认在积累足够会话后每天后台运行一次，也可通过 /dream 立即触发；清理在后台进行，不阻塞当前会话。权限分层：仅项目 Dream worker 持有 shell 且策略为只读，自动抽取 worker 与用户记忆 Dream worker 完全没有 shell。可见的 /dream 斜杠命令运行在主 Agent，接收相同的跳过指令，但尚未获得分叉 worker 的逐轮工具门控。开关为 memory.enableManagedAutoDream。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_structured_recall a :Capability ;
+    rdfs:label "Qwen Code 结构化记忆召回（层级树与 search_memory）" ;
+    rdfs:comment "默认情况下 Qwen Code 以扁平 MEMORY.md 索引读取记忆。开启 enableStructuredRecall（需重启，或单次运行用 QWEN_CODE_MEMORY_STRUCTURED_RECALL=1）后，记忆迁移为层级树，只注入与当前请求相关的子树，并提供 search_memory 工具按需拉取完整条目，在记忆文件增多后降低 token 消耗。开启时后台进行元数据迁移：每个记忆文件补充 category、keywords、usage scenarios 等 frontmatter，每轮最多处理 10 个文件，只重写 frontmatter、不改正文；设置关闭时不调度迁移、不产生后台模型调用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_qwen_code_team_memory a :Capability ;
+    rdfs:label "Qwen Code 团队记忆 git 共享、密钥扫描与自动同步" ;
+    rdfs:comment "团队记忆是可选层，位于仓库内 .qwen/team-memory/，采用与私有层相同的单文件加 MEMORY.md 布局，通过 git 与协作者共享；默认自动记忆为私有，不共享。写入时扫描凭据（API key、token、私钥），命中即拒绝且不写入；变更出现在 git status 与 PR diff，默认审批模式下每次团队写入需确认，AUTO_EDIT/YOLO 模式下自动应用但仍在 diff 可见。目录必须被 git 跟踪，若 .gitignore 使用 .qwen/* 通配，需显式 ! 重新包含。可选 enableTeamMemorySync：会话开始时 best-effort 重建共享索引、先 fast-forward 拉取、再提交团队记忆并仅推送该同步提交；ff 拉取作用于整个当前分支，分叉分支不合并（--ff-only），无上游时只本地提交不推送。/memory migrate-team 可把团队记忆显式迁移为结构化元数据格式，因经 git 共享而仅在显式请求时执行并形成可评审提交。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_qwen_code_context_search a :Tool ;
+    rdfs:label "Qwen Code context_search 外部记忆按需检索 MCP 工具" ;
+    rdfs:comment "除 QWEN.md 与自动记忆外，Qwen Code 可通过 context_search MCP 工具查询外部记忆服务与本地会话索引；与前两者不同，它不会在每轮自动召回或注入，而是由模型按需调用。内置 Mem0 适配器支持 Mem0 Platform V3、PolarDB 与自托管 Mem0 OSS（在 memory.mem0 配置）；任何实现 context_search({query}) 契约的 External Context MCP Profile v1 服务器（stdio 或 HTTP）都可注册，可用 includeTools 仅暴露 context_search。多个后端可同时激活，分别以 mcp__<server>__context_search 暴露，由模型选择；返回的匹配加入上下文并发送给会话配置的模型提供方，调用默认经审批门控；本地索引只保证搜索在本地进行，不保证结果不出本地。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_knowledge_ingestion a :Capability ;
+    rdfs:label "百炼知识库解析、切片、向量化、索引与多类型数据源" ;
+    rdfs:comment "百炼 Knowledge（原 RAG）上传文档后自动完成解析（识别标题、段落、表格、图片与公式并结构化存储）、切片（Chunking，通常 256–4096 token）、向量化（Embedding）与索引，再通过 API 提供知识检索与流式问答。数据源包括文件、表格、MySQL、OSS 等；知识库分为文档知识库（PDF/Word/Markdown/HTML，向量+关键词混合）、数据知识库（CSV/Excel/RDS 表格，自然语言转 SQL）、图片知识库（以图搜图、图文问答）与音视频知识库（语音转文本后检索）；不确定类型时建议从文档知识库开始。集成方式包括 API、MCP、CLI 与 Skill。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_knowledge_retrieval_service a :Capability ;
+    rdfs:label "百炼知识检索服务：多库联合、权重、混合召回与 Rerank 参数" ;
+    rdfs:comment "知识检索服务支持单库或多库联合检索，一个服务最多绑定 15 个知识库，每个库权重 0.5–2（默认 1）。全局配置包括知识库路由（按意图自动选库，依赖大模型并产生模型调用费用）、混排模型（qwen3.7-text-rerank 默认、qwen3-rerank、qwen3-rerank-hybrid、qwen3-vl-rerank 或不使用）、问答模式/相似模式/自定义高级模式与最大召回数量 1–20。单库可独立配置 Query 改写、初步向量检索 TopK 1–200（新建默认 100）、初步关键词检索 TopK 1–200（默认 100）、排序模型、相似度阈值 0.01–1.0、最大召回 1–20 与标签过滤。检索流程为可选 Query 改写、向量检索与关键词检索并行召回、Rerank 精排、按原始语义分加权后返回切片（含原文、相关性分数与来源元数据）。可通过 POST /api/v1/indices/knowledge/search 或 bl knowledge search 调用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_bailian_knowledge_api a :APISurface ;
+    rdfs:label "百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口" ;
+    rdfs:comment "Knowledge API（原 RAG API）经 DashScope 网关提供 HTTPS REST，使用 Authorization: Bearer <API-Key>，统一 Base URL 为 https://{workspace_id}.cn-beijing.maas.aliyuncs.com（workspace_id 形如 llm-xxxxxxxxxxxx）。三组接口：知识库管理 /api/v1/indices/（知识库 CRUD、文档管理、切片管理、检索）、数据导入 /api/v1/connector/dash/（类目管理、文件上传、数据集配置）、知识问答 /api/v2/apps/knowledge/（SSE 流式）。知识库、文档、切片、检索与数据导入多为 POST，查询知识库列表、文档列表、导入任务状态等少数接口为 GET 并通过 query string 传参；统一 JSON 响应结构与 request_id 排障。它与阿里云 OpenAPI（bailian 2023-12-29，如 CreateIndex、ListIndices、SubmitIndexJob，经阿里云 SDK 或签名机制、AccessKey 鉴权）是两套 API 与鉴权体系。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_wiki_knowledge_graph a :Capability ;
+    rdfs:label "百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索）" ;
+    rdfs:comment "旗舰版文档知识库可开启 Wiki：系统使用大模型从文档提取摘要、实体与概念，生成结构化 Wiki Page，并构建独立索引参与知识检索与问答。Wiki Page 按主题组织、可阅读与修订，并可通过来源文档追溯原始内容；Wiki 检索基于 Wiki Page 独立索引，与切片检索并列，适合主题理解、实体查询、概念解释与关联知识召回。本体知识图谱基于 Wiki Page 之间的关联生成关系视图，用于知识浏览与关系展示，图谱数据本身不参与检索。Wiki 不替代原有切片与向量索引；合同条款、错误码、精确数值等需要严格核对原文的问题，建议同时使用切片检索并查看来源文档。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_qwen_agent_code_interpreter a :SecurityBoundary ;
+    rdfs:label "Qwen-Agent 代码解释器执行器未沙箱化边界" ;
+    rdfs:comment "Qwen-Agent 通过可选 code_interpreter 依赖提供 Python 代码执行能力；官方 README 明确该 Python 执行器未做沙箱隔离， intended for local testing only, not for production use。RAG、MCP、GUI 同为可选安装依赖（pip install qwen-agent[gui,rag,code_interpreter,mcp]）。该边界与 Qwen-Agent 仓库许可证、DashScope/Model Studio 托管服务条款分开记录。" ;
+    :licenseStatus "open-source-agent-framework-verify-repository" .
+
+:cap_openai_codex_skill_initial_context_budget a :Capability ;
+    rdfs:label "Codex Skills 初始技能列表上下文预算与渐进加载" ;
+    rdfs:comment "当前 Codex Skills 文档称，初始技能列表约占模型上下文窗口的 2%；上下文窗口未知时按 8000 字符封顶。技能集合过大时，Codex 会先缩短 description，极端情况下可能省略部分技能并显示警告。该预算只约束初始名称/描述列表；模型选中技能后仍会读取完整 SKILL.md。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_codex_skill_discovery_paths a :Capability ;
+    rdfs:label "Codex Skills 目录发现路径与同名技能处理" ;
+    rdfs:comment "当前 Codex Skills 文档列出的发现位置包括：从当前工作目录向上到仓库根目录的 .agents/skills、用户目录 $HOME/.agents/skills、管理员目录 /etc/codex/skills，以及系统内置技能。同名技能不会合并；当前页面说明符号链接目录会被跟随。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_codex_skill_invocation_policy a :Capability ;
+    rdfs:label "Codex Skills 显式调用、隐式调用与关闭策略" ;
+    rdfs:comment "Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_codex_skill_path_doc_drift a :SecurityBoundary ;
+    rdfs:label "Codex Skills 路径与符号链接文档版本漂移边界" ;
+    rdfs:comment "当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_chatgpt_skills a :Skill ;
+    rdfs:label "ChatGPT Skills（可复用、可分享的工作流技能）" ;
+    rdfs:comment "ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_chatgpt_skills a :Capability ;
+    rdfs:label "ChatGPT Skills 创建、安装、分享与调用能力" ;
+    rdfs:comment "ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_skills_upload_scan a :SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 上传扫描与人工审查边界" ;
+    rdfs:comment "ChatGPT Skills 上传前会接受扫描；多数技能扫描后即可使用，需要额外审查的技能状态为 Needs Review，被阻止的技能状态为 Blocked。官方明确扫描不能替代用户对技能内容、脚本、外部资源和数据处理的自身审查。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_skills_admin_governance a :SecurityBoundary ;
+    rdfs:label "ChatGPT Skills 管理员治理、数据驻留与外部资源边界" ;
+    rdfs:comment "Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_sandbox_memory a :MemoryContext ;
+    rdfs:label "OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries）" ;
+    rdfs:comment "Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_sandbox_memory_file_retention a :SecurityBoundary ;
+    rdfs:label "Sandbox Memory 文件保留、敏感内容与跨运行复用边界" ;
+    rdfs:comment "Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_responses_server_side_compaction a :Capability ;
+    rdfs:label "Responses API 服务端上下文压缩（context_management/compact_threshold）" ;
+    rdfs:comment "Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_openai_responses_compact a :APISurface ;
+    rdfs:label "OpenAI Responses Compact Endpoint（无状态上下文压缩）" ;
+    rdfs:comment "独立压缩端点为 POST /v1/responses/compact。官方称其完全无状态且 ZDR-friendly；调用方必须发送仍能放入模型上下文窗口的完整窗口。端点返回规范的新上下文窗口，其中可能同时包含保留项和加密 compaction item；调用方不应裁剪输出。该端点不接受 configuration_update，也不会恢复 additional_tools 声明。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_compaction_opaque_context_not_retrieval a :SecurityBoundary ;
+    rdfs:label "上下文压缩不是向量检索、记忆库或完整历史保留边界" ;
+    rdfs:comment "Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
@@ -73260,3 +74180,1395 @@
 
 :entry_2_1_268_tag_public_channel_memory_isolation :integrates_with :mem_auto_memory ;
     :relationNote "Claude Tag 公共频道的自动记忆召回作用域隔离。" .
+
+:class:Skill :instance_of :skill_qwen_code_agent_skills ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_qwen_code_skill_discovery ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_qwen_code_skill_invocation_controls ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_qwen_code_save_memory ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_qwen_code_context_file_loading ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_agentscope_message_memory ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_agentscope_long_term_memory ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_agentscope_rag_retrieval ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_bailian_agent2_knowledge_retrieval ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_bailian_agent2_memory_configuration ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_bailian_managed_memory_runtime ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_bailian_knowledge_qa_stateless_history ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_bailian_knowledge_studio_agentscope_middleware ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:Capability :instance_of :cap_modelstudio_custom_skill_runtime ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:MemoryFile :instance_of :memctx_qwen_code_qwen_md ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:MemoryContext :instance_of :memctx_agentscope_message_store ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:MemoryContext :instance_of :memctx_agentscope_long_term_memory ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:MemoryContext :instance_of :memctx_bailian_managed_memory_store ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:class:APISurface :instance_of :api_bailian_knowledge_chat ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_skill_discovery ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_skill_invocation_controls ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_save_memory ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_context_file_loading ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:skill_qwen_code_agent_skills :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code Skills documentation and official repository." .
+
+:memctx_qwen_code_qwen_md :documented_by :repo_qwen_code_github ;
+    :relationNote "QWEN.md context-file behavior is documented in Qwen Code docs/repository." .
+
+:cap_agentscope_message_memory :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official memory/RAG documentation and repository." .
+
+:memctx_agentscope_message_store :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official memory/RAG documentation and repository." .
+
+:cap_agentscope_long_term_memory :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official memory/RAG documentation and repository." .
+
+:memctx_agentscope_long_term_memory :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official memory/RAG documentation and repository." .
+
+:cap_agentscope_rag_retrieval :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official memory/RAG documentation and repository." .
+
+:product_model_studio :exposes :cap_bailian_agent2_knowledge_retrieval ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_agent2_memory_configuration ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_managed_memory_runtime ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_knowledge_qa_stateless_history ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_knowledge_studio_agentscope_middleware ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_modelstudio_custom_skill_runtime ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes_surface :api_bailian_knowledge_chat ;
+    :relationNote "Knowledge QA chat API is a Model Studio HTTP/SSE surface." .
+
+:class:Skill :instance_of :skill_modelstudio_custom_skill_package ;
+    :relationNote "TBox classification edge; official public documentation." .
+
+:skill_rendered_content_persistence :integrates_with :skill_workflow ;
+    :relationNote "rendered skill lifecycle" .
+
+:skill_allowed_tools_grant_duration :integrates_with :skill_workflow ;
+    :relationNote "skill invocation tool grant" .
+
+:skill_argument_substitution_single_digit :integrates_with :skill_workflow ;
+    :relationNote "skill argument substitution" .
+
+:skill_frontmatter_size_limit :integrates_with :skill_frontmatter_fields ;
+    :relationNote "frontmatter load boundary" .
+
+:skill_creator_eval_workflow :integrates_with :skill_workflow ;
+    :relationNote "skill evaluation workflow" .
+
+:skill_personal_folder_trash_manifest_migration :integrates_with :skill_workflow ;
+    :relationNote "personal skill directory migration" .
+
+:mem_auto_memory_over_limit_write_error :integrates_with :mem_memory_md_index ;
+    :relationNote "MEMORY.md index write/load limit" .
+
+:mem_concurrent_memory_write_overwrite_guard :integrates_with :mem_memory_md_index ;
+    :relationNote "concurrent MEMORY.md write conflict fix" .
+
+:mem_concurrent_memory_write_overwrite_guard :integrates_with :entry_2_1_280_cowork_memory_write_conflict_middle_drop ;
+    :relationNote "later memory write conflict fix" .
+
+:mem_auto_memory_go_ahead_persistence :integrates_with :mem_memory_md_index ;
+    :relationNote "user-directed repeated action memory" .
+
+:skill_hook_approval_auto_mode_boundary :constrained_by :doc_auto_mode_classifier_config_scope_files ;
+    :relationNote "auto mode hook approval source boundary" .
+
+:skill_hook_approval_auto_mode_boundary :integrates_with :doc_mod_event_skill_prompt ;
+    :relationNote "skill hook event surface" .
+
+:entry_2_1_347_mcp_skills_cloud_beta :integrates_with :doc_setting_disable_direct_mcp_skills ;
+    :relationNote "managed MCP skill switch and cloud beta channel" .
+
+:entry_2_1_347_mcp_skills_cloud_beta :integrates_with :skill_mcp_server_unsupported_local_features ;
+    :relationNote "MCP skill local feature limits" .
+
+:entry_2_1_347_compaction_skill_cut_short_notice :integrates_with :skill_compaction_budget ;
+    :relationNote "compaction skill budget recovery signal" .
+
+:entry_2_1_347_compaction_skill_cut_short_notice :integrates_with :session_compact ;
+    :relationNote "compaction session mechanism" .
+
+:entry_2_1_346_background_mcp_tool_result_file_offload :integrates_with :session_compact ;
+    :relationNote "large tool result context offload" .
+
+:class:Capability :instance_of :doc_sdk_skill_allowlist_exact_name_validation ;
+    :relationNote "" .
+
+:doc_sdk_skill_allowlist_exact_name_validation :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "Agent SDK skills official documentation" .
+
+:class:Capability :instance_of :doc_sdk_unknown_slash_command_fallback ;
+    :relationNote "" .
+
+:doc_sdk_unknown_slash_command_fallback :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "Agent SDK skills official documentation" .
+
+:entry_2_1_347_eval_builder_beta :integrates_with :skill_creator_eval_workflow ;
+    :relationNote "两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。" .
+
+:entry_2_1_347_eval_builder_beta :integrates_with :mem_review_md ;
+    :relationNote "eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。" .
+
+:entry_2_1_347_auto_mode_blocked_action_quick_approval :integrates_with :feat_server_classifier_default ;
+    :relationNote "auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。" .
+
+:entry_2_1_346_sandbox_allow_new_repositories :integrates_with :doc_sandbox_os_enforcement ;
+    :relationNote "macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。" .
+
+:entry_2_1_346_otel_log_system_prompts :integrates_with :feat_otel_prompt_text ;
+    :relationNote "同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。" .
+
+:entry_2_1_345_web_fetch_allow_rules_skip_ask :integrates_with :perm_webfetch_rule_sandbox_domain_split ;
+    :relationNote "WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。" .
+
+:entry_2_1_345_hook_context_model_context_window :integrates_with :doc_sdk_hook_event_input_shared_fields ;
+    :relationNote "在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。" .
+
+:entry_2_1_345_hook_context_model_context_window :integrates_with :doc_context_window_automatic_compaction_before_limit ;
+    :relationNote "上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。" .
+
+:mem_auto_memory_machine_local_boundary :integrates_with :doc_memory_default_project_directory_worktree_share ;
+    :relationNote "同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。" .
+
+:mem_auto_memory_machine_local_boundary :integrates_with :mem_retention_sweep ;
+    :relationNote "记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。" .
+
+:class:Capability :instance_of :skill_listing_description_eviction_least_used ;
+    :relationNote "类层级：Capability" .
+
+:class:MemoryContext :instance_of :entry_2_1_347_compact_continue_last_task_without_ask ;
+    :relationNote "类层级：MemoryContext" .
+
+:class:MemoryFile :instance_of :entry_2_1_347_config_dir_home_instructions_breaking ;
+    :relationNote "类层级：MemoryFile" .
+
+:class:MemoryContext :instance_of :entry_2_1_347_purge_worktree_memory_kept_warning ;
+    :relationNote "类层级：MemoryContext" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_webfetch_subagent_allow_rule_coverage ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:class:Capability :instance_of :entry_2_1_347_sessionstart_env_duplicate_resume_compact ;
+    :relationNote "类层级：Capability" .
+
+:class:Capability :instance_of :entry_2_1_347_artifact_title_search ;
+    :relationNote "类层级：Capability" .
+
+:class:IntegrationArtifact :instance_of :entry_2_1_347_mcp_tasks_fork_subagent_cloud ;
+    :relationNote "类层级：IntegrationArtifact" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_rm_home_system_directory_guard ;
+    :relationNote "类层级：SecurityBoundary" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_bash_xargs_allow_rule_breaking ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_sdk_readonly_shell_syntax_permission ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:skill_listing_description_eviction_least_used :integrates_with :setting_skill_listing_budget_fraction ;
+    :relationNote "描述淘汰策略与技能列表预算设置相连" .
+
+:skill_listing_description_eviction_least_used :integrates_with :tool_plugin_skill ;
+    :relationNote "技能描述预算作用于 Skill 工具可见列表" .
+
+:entry_2_1_347_compact_continue_last_task_without_ask :integrates_with :session_compact ;
+    :relationNote "压缩后提示词行为属于上下文压缩流程" .
+
+:entry_2_1_347_compact_continue_last_task_without_ask :integrates_with :mem_compaction_reinject ;
+    :relationNote "压缩后指令重读机制与本次提示修复相邻" .
+
+:entry_2_1_347_config_dir_home_instructions_breaking :constrained_by :settings_config_dir ;
+    :relationNote "CLAUDE_CONFIG_DIR 改变用户级指令加载边界" .
+
+:entry_2_1_347_config_dir_home_instructions_breaking :integrates_with :doc_context_timeline_preload_claude_md_memory_mcp_skills ;
+    :relationNote "用户级指令进入会话上下文的加载路径" .
+
+:entry_2_1_347_purge_worktree_memory_kept_warning :integrates_with :session_purge ;
+    :relationNote "purge 命令的保留警告" .
+
+:entry_2_1_347_purge_worktree_memory_kept_warning :integrates_with :mem_scope_user_project ;
+    :relationNote "worktree 共享记忆作用域" .
+
+:entry_2_1_347_webfetch_subagent_allow_rule_coverage :integrates_with :doc_web_fetch_subagent_deny_rule_managed_only ;
+    :relationNote "同一 WebFetch 子代理权限路径的允许规则修复" .
+
+:entry_2_1_347_webfetch_subagent_allow_rule_coverage :integrates_with :perm_webfetch_rule_sandbox_domain_split ;
+    :relationNote "WebFetch 规则与沙箱域名清单的区别" .
+
+:entry_2_1_347_sessionstart_env_duplicate_resume_compact :integrates_with :doc_hook_session_start_persist_env_file ;
+    :relationNote "CLAUDE_ENV_FILE 持久化机制的重复写入修复" .
+
+:entry_2_1_347_sessionstart_env_duplicate_resume_compact :integrates_with :hook_session_start ;
+    :relationNote "SessionStart 事件" .
+
+:entry_2_1_347_artifact_title_search :integrates_with :tool_artifact ;
+    :relationNote "Artifact 工具的标题检索能力" .
+
+:entry_2_1_347_mcp_tasks_fork_subagent_cloud :integrates_with :doc_mcp_task_cloud_session_availability ;
+    :relationNote "MCP Tasks 云会话可用性扩展到 fork/子代理" .
+
+:entry_2_1_347_mcp_tasks_fork_subagent_cloud :integrates_with :cap_subagents ;
+    :relationNote "fork 与子代理执行面" .
+
+:entry_2_1_347_rm_home_system_directory_guard :integrates_with :cap_dangerous_rm_variable_target_check ;
+    :relationNote "危险 rm 目标检查体系" .
+
+:entry_2_1_347_rm_home_system_directory_guard :integrates_with :fix_dangerous_rm_shell_wrapper_permission_bypass ;
+    :relationNote "脚本/包装器场景的危险命令防护" .
+
+:entry_2_1_347_bash_xargs_allow_rule_breaking :integrates_with :doc_perm_bash_wrappers_strip ;
+    :relationNote "Bash 包装器与实际执行命令匹配" .
+
+:entry_2_1_347_sdk_readonly_shell_syntax_permission :integrates_with :agent_sdk_python ;
+    :relationNote "Python Agent SDK 权限边界" .
+
+:entry_2_1_347_sdk_readonly_shell_syntax_permission :integrates_with :agent_sdk_typescript ;
+    :relationNote "TypeScript Agent SDK 权限边界" .
+
+:skill_mcp_frontmatter_body_restrictions :integrates_with :skill_mcp_server_publish ;
+    :relationNote "MCP 技能发布通道的字段与注入限制" .
+
+:skill_mcp_frontmatter_body_restrictions :integrates_with :skill_frontmatter_fields ;
+    :relationNote "与本地技能 frontmatter 字段集对照，仅 MCP 通道忽略这些字段" .
+
+:skill_api_upload_frontmatter_allowlist :integrates_with :skill_frontmatter_fields ;
+    :relationNote "上传/API 打包字段白名单是本地完整字段集的发布通道子集" .
+
+:skill_api_upload_frontmatter_allowlist :integrates_with :skill_frontmatter_inert_spec_fields_metadata_map ;
+    :relationNote "license/compatibility/metadata 的接收但不执行语义与上传白名单互补" .
+
+:skill_directory_plugin_skills_dir_origin :integrates_with :plugin_manifest ;
+    :relationNote "技能目录通过 .claude-plugin/plugin.json 形成插件清单" .
+
+:skill_directory_plugin_skills_dir_origin :integrates_with :setting_strict_plugin_only_customization_skills ;
+    :relationNote "strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面" .
+
+:skill_directory_plugin_skills_dir_origin :integrates_with :doc_setting_strict_known_marketplaces ;
+    :relationNote "strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件" .
+
+:skill_symlink_dedupe :integrates_with :doc_skill_shared_name_location_precedence_resolution ;
+    :relationNote "符号链接去重发生在同名技能位置优先级解析之中" .
+
+:mem_claude_md_4mib_skip :integrates_with :mem_claude_md ;
+    :relationNote "CLAUDE.md 自动加载的容量跳过规则" .
+
+:mem_claude_md_4mib_skip :integrates_with :mem_rules_file_character_budget_by_context_window ;
+    :relationNote "按需加载文件的分档字符预算与 4 MiB 跳过阈值共同构成上下文边界" .
+
+:skill_user_invocable_description_context :integrates_with :skill_user_invocable ;
+    :relationNote "补充 user-invocable:false 的上下文加载行为" .
+
+:skill_user_invocable_description_context :integrates_with :skill_invocation_restriction_fields ;
+    :relationNote "与 disable-model-invocation 的描述上下文差异配对" .
+
+:class:Capability :instance_of :cap_openai_skills_version_pointers ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :boundary_openai_skills_package_limits ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_openai_memory_search_result ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_plugin_skill_mcp_division ;
+    :relationNote "" .
+
+:api_openai_skills :exposes :cap_openai_skills_version_pointers ;
+    :relationNote "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" .
+
+:api_openai_skills :constrained_by :boundary_openai_skills_package_limits ;
+    :relationNote "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" .
+
+:api_openai_agents_memory_history :exposes :memctx_openai_memory_search_result ;
+    :relationNote "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" .
+
+:product_chatgpt_app :exposes :cap_openai_plugin_skill_mcp_division ;
+    :relationNote "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" .
+
+:product_openai_codex :exposes :cap_openai_plugin_skill_mcp_division ;
+    :relationNote "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" .
+
+:class:Skill :instance_of :skill_gemini_cli_agent_skills ;
+    :relationNote "" .
+
+:skill_gemini_cli_agent_skills :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_gemini_cli_skill_discovery_management ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_skill_discovery_management ;
+    :relationNote "" .
+
+:cap_gemini_cli_skill_discovery_management :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :boundary_gemini_cli_skill_activation_consent ;
+    :relationNote "" .
+
+:product_gemini_cli :constrained_by :boundary_gemini_cli_skill_activation_consent ;
+    :relationNote "" .
+
+:boundary_gemini_cli_skill_activation_consent :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_gemini_cli_skill_authoring_structure ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_skill_authoring_structure ;
+    :relationNote "" .
+
+:cap_gemini_cli_skill_authoring_structure :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Session :instance_of :session_gemini_cli_session_history_retention ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :session_gemini_cli_session_history_retention ;
+    :relationNote "" .
+
+:session_gemini_cli_session_history_retention :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Session :instance_of :session_gemini_cli_manual_chat_checkpoints ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :session_gemini_cli_manual_chat_checkpoints ;
+    :relationNote "" .
+
+:session_gemini_cli_manual_chat_checkpoints :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_gemini_cli_extension_manifest_runtime ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_extension_manifest_runtime ;
+    :relationNote "" .
+
+:cap_gemini_cli_extension_manifest_runtime :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :cap_adk_memory_service_operations ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_memory_service_operations ;
+    :relationNote "" .
+
+:cap_adk_memory_service_operations :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_memory_retrieval_tools ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_memory_retrieval_tools ;
+    :relationNote "" .
+
+:cap_adk_memory_retrieval_tools :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_adk_rag_memory_service ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :memctx_adk_rag_memory_service ;
+    :relationNote "" .
+
+:memctx_adk_rag_memory_service :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_skill_frontmatter_validation ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_skill_frontmatter_validation ;
+    :relationNote "" .
+
+:cap_adk_skill_frontmatter_validation :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_skill_progressive_disclosure ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :cap_adk_skill_progressive_disclosure ;
+    :relationNote "" .
+
+:cap_adk_skill_progressive_disclosure :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :context_adk_memory ;
+    :relationNote "" .
+
+:agent_google_adk :exposes :mem_adk_memory_bank ;
+    :relationNote "" .
+
+:skill_adk_agent_skill :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :skill_name_character_validation_and_plugin_folder_sanitization ;
+    :relationNote "TBox class alignment" .
+
+:class:PermissionBoundary :instance_of :skill_injected_command_failure_and_permission_semantics ;
+    :relationNote "TBox class alignment" .
+
+:class:PermissionBoundary :instance_of :skill_context_fork_execution_wait_checkpoint_boundary ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :constrained_by :skill_name_character_validation_and_plugin_folder_sanitization ;
+    :relationNote "Official Claude Code Skills documentation" .
+
+:claude_code_cli :constrained_by :skill_injected_command_failure_and_permission_semantics ;
+    :relationNote "Official Claude Code Skills documentation" .
+
+:claude_code_cli :constrained_by :skill_context_fork_execution_wait_checkpoint_boundary ;
+    :relationNote "Official Claude Code Skills documentation" .
+
+:claude_code_cli :exposes :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Official Claude Code Skills and environment documentation" .
+
+:skill_name_character_validation_and_plugin_folder_sanitization :integrates_with :skill_frontmatter_fields ;
+    :relationNote "Skill naming and frontmatter loading validation" .
+
+:skill_injected_command_failure_and_permission_semantics :integrates_with :skill_injected_dynamic_context_command ;
+    :relationNote "Inline injected-command execution and approval boundary" .
+
+:skill_context_fork_execution_wait_checkpoint_boundary :integrates_with :doc_subagent_preloaded_skill_context_fork ;
+    :relationNote "Forked skill execution semantics refine the existing context-fork entry" .
+
+:skill_sync_check_interval_upload_and_local_edit_boundary :integrates_with :env_sync_skills ;
+    :relationNote "Sync interval and upload boundary refine CLAUDE_CODE_SYNC_SKILLS" .
+
+:skill_sync_check_interval_upload_and_local_edit_boundary :integrates_with :setting_sync_skills ;
+    :relationNote "syncClaudeAiSkills setting controls account skill sync" .
+
+:skill_sync_check_interval_upload_and_local_edit_boundary :integrates_with :entry_2_1_332_synced_account_skills_folder_local_write_not_persisted ;
+    :relationNote "Local edit overwrite and non-persistence are separate but related sync boundaries" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_session_account_org_switch_confirmation ;
+    :relationNote "类层级：SecurityBoundary" .
+
+:entry_2_1_347_session_account_org_switch_confirmation :integrates_with :session_resume ;
+    :relationNote "跨账户/组织继续会话的身份确认；挂载到会话恢复/继续锚点" .
+
+:entry_2_1_347_session_account_org_switch_confirmation :integrates_with :doc_auth_credential_resolution_order ;
+    :relationNote "账户身份切换与凭证解析顺序共同构成认证边界" .
+
+:class:Capability :instance_of :entry_2_1_347_managed_oidc_device_signin ;
+    :relationNote "类层级：Capability" .
+
+:entry_2_1_347_managed_oidc_device_signin :integrates_with :doc_auth_credential_resolution_order ;
+    :relationNote "托管 IdP 设备登录是凭证解析链中的企业认证入口" .
+
+:entry_2_1_347_managed_oidc_device_signin :integrates_with :setting_managed_sources_behavior ;
+    :relationNote "inferenceIdpOidc 属于管理员交付的托管设置来源" .
+
+:class:Capability :instance_of :entry_2_1_347_mcp_first_tool_list_truncation_stale_tools ;
+    :relationNote "类层级：Capability" .
+
+:entry_2_1_347_mcp_first_tool_list_truncation_stale_tools :integrates_with :cap_mcp_tools ;
+    :relationNote "MCP 工具发现与上下文接入" .
+
+:entry_2_1_347_mcp_first_tool_list_truncation_stale_tools :integrates_with :mcp_protocol ;
+    :relationNote "MCP 工具列表与 list_changed 协议机制" .
+
+:product_model_studio :exposes_surface :api_bailian_memory_library_service ;
+    :relationNote "Model Studio exposes the standalone Memory Library REST API." .
+
+:product_model_studio :exposes :cap_bailian_memory_library_write_forget ;
+    :relationNote "Model Studio exposes memory write, extraction, update and deletion operations." .
+
+:product_model_studio :exposes :cap_bailian_memory_library_semantic_recall ;
+    :relationNote "Model Studio exposes semantic memory search and list retrieval." .
+
+:product_model_studio :constrained_by :boundary_bailian_memory_service_authorization ;
+    :relationNote "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_appserver_persistent_runtime ;
+    :relationNote "Qwen Code exposes a persistent AppServer session runtime." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_code_mode_scripted_tooling ;
+    :relationNote "Qwen Code exposes CodeMode scripted tool orchestration." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_agent_teams_shared_state ;
+    :relationNote "Qwen Code exposes Agent Teams subtask coordination and shared task state." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_dynamic_workflows ;
+    :relationNote "Qwen Code exposes reusable staged, parallel and aggregated dynamic workflows." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_goal_verification_loop ;
+    :relationNote "Qwen Code exposes goal-scoped verification and stop-condition handling." .
+
+:cap_qwen_code_appserver_persistent_runtime :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code runtime architecture is documented by the official source repository and product page." .
+
+:cap_qwen_code_code_mode_scripted_tooling :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code CodeMode is documented by the official source repository and product page." .
+
+:cap_qwen_code_agent_teams_shared_state :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code Agent Teams is documented by the official source repository and product page." .
+
+:cap_qwen_code_dynamic_workflows :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code dynamic workflows are documented by the official source repository and product page." .
+
+:cap_qwen_code_goal_verification_loop :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code Goal behavior is documented by the official source repository and product page." .
+
+:cap_qwen_mm_omni_long_video_memory :documented_by :repo_qwen_mm_plugins_github ;
+    :relationNote "Qwen-MM-Plugins omni-memory is documented by the official plugin repository and Qwen blog." .
+
+:cap_qwen_mm_omni_skill_creator :documented_by :repo_qwen_mm_plugins_github ;
+    :relationNote "Qwen-MM-Plugins omni-skill-creator is documented by the official plugin repository and Qwen blog." .
+
+:class:APISurface :instance_of :api_bailian_memory_library_service ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_bailian_memory_library_write_forget ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_bailian_memory_library_semantic_recall ;
+    :relationNote "TBox classification edge" .
+
+:class:MemoryContext :instance_of :memctx_bailian_memory_library ;
+    :relationNote "TBox classification edge" .
+
+:class:SecurityBoundary :instance_of :boundary_bailian_memory_service_authorization ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_code_appserver_persistent_runtime ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_code_code_mode_scripted_tooling ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_code_agent_teams_shared_state ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_code_dynamic_workflows ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_code_goal_verification_loop ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_mm_omni_long_video_memory ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :cap_qwen_mm_omni_skill_creator ;
+    :relationNote "TBox classification edge" .
+
+:class:Capability :instance_of :entry_2_1_347_vscode_show_older_messages_compacted_history ;
+    :relationNote "类层级：能力项" .
+
+:class:Capability :instance_of :entry_2_1_347_vscode_transcript_width_setting ;
+    :relationNote "类层级：能力项" .
+
+:class:Capability :instance_of :entry_2_1_347_vscode_session_history_delete ;
+    :relationNote "类层级：能力项" .
+
+:class:Capability :instance_of :entry_2_1_347_vscode_prompt_cache_remaining_minutes ;
+    :relationNote "类层级：能力项" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_web_owner_disable_personal_cloud_environments ;
+    :relationNote "类层级：权限边界" .
+
+:class:Capability :instance_of :entry_2_1_347_web_download_all_files ;
+    :relationNote "类层级：能力项" .
+
+:class:Capability :instance_of :entry_2_1_347_runner_secret_rotation_without_restart ;
+    :relationNote "类层级：能力项" .
+
+:class:Capability :instance_of :entry_2_1_347_runner_low_memory_healthz_connected_last_error ;
+    :relationNote "类层级：能力项" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_tls_ca_usage_constraint ;
+    :relationNote "类层级：安全与许可边界" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_connector_web_saved_files_local_privacy ;
+    :relationNote "类层级：安全与许可边界" .
+
+:class:Tool :instance_of :entry_2_1_347_pdf_long_document_and_file_search_limits ;
+    :relationNote "类层级：工具" .
+
+:class:CIIntegration :instance_of :entry_2_1_347_code_review_stack_branch_target ;
+    :relationNote "类层级：流水线集成" .
+
+:class:Capability :instance_of :entry_2_1_347_remote_control_message_rename_off_behavior ;
+    :relationNote "类层级：能力项" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_runner_nested_model_access_old_claude_refusal ;
+    :relationNote "类层级：安全与许可边界" .
+
+:class:Capability :instance_of :entry_2_1_347_otel_http_export_retry_ipv6_userinfo ;
+    :relationNote "类层级：能力项" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_logout_mcp_login_revocation_warning ;
+    :relationNote "类层级：安全与许可边界" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_desktop_api_key_console_session_copy_approval ;
+    :relationNote "类层级：权限边界" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning ;
+    :relationNote "类层级：安全与许可边界" .
+
+:claude_code_ide_extensions :exposes :entry_2_1_347_vscode_show_older_messages_compacted_history ;
+    :relationNote "VS Code 历史消息恢复入口" .
+
+:entry_2_1_347_vscode_show_older_messages_compacted_history :integrates_with :session_compact ;
+    :relationNote "压缩会话后的历史恢复" .
+
+:entry_2_1_347_vscode_show_older_messages_compacted_history :integrates_with :session_transcript ;
+    :relationNote "历史消息来自 transcript 展示链路" .
+
+:claude_code_ide_extensions :exposes :entry_2_1_347_vscode_transcript_width_setting ;
+    :relationNote "VS Code 会话排版设置" .
+
+:claude_code_ide_extensions :exposes :entry_2_1_347_vscode_session_history_delete ;
+    :relationNote "VS Code 会话历史管理入口" .
+
+:entry_2_1_347_vscode_session_history_delete :integrates_with :session_picker ;
+    :relationNote "会话选择器中的历史删除操作" .
+
+:claude_code_ide_extensions :exposes :entry_2_1_347_vscode_prompt_cache_remaining_minutes ;
+    :relationNote "VS Code 提示缓存状态展示" .
+
+:claude_code_ide_extensions :constrained_by :entry_2_1_347_web_owner_disable_personal_cloud_environments ;
+    :relationNote "组织 Owner 对云环境创建的治理边界" .
+
+:entry_2_1_347_web_owner_disable_personal_cloud_environments :integrates_with :doc_cloud_environment_default_and_shared ;
+    :relationNote "个人/共享云环境的既有模型锚点" .
+
+:claude_code_ide_extensions :exposes :entry_2_1_347_web_download_all_files ;
+    :relationNote "云会话批量文件下载入口" .
+
+:entry_2_1_347_web_download_all_files :integrates_with :tool_send_user_file ;
+    :relationNote "文件送达工具链" .
+
+:claude_code_cli :exposes :entry_2_1_347_runner_secret_rotation_without_restart ;
+    :relationNote "自托管 Runner 密钥轮换能力" .
+
+:entry_2_1_347_runner_secret_rotation_without_restart :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Runner 注册与运行进程" .
+
+:entry_2_1_347_runner_secret_rotation_without_restart :integrates_with :doc_self_hosted_environments_quickstart ;
+    :relationNote "自托管环境快速开始文档" .
+
+:claude_code_cli :exposes :entry_2_1_347_runner_low_memory_healthz_connected_last_error ;
+    :relationNote "Runner 可观测性状态" .
+
+:entry_2_1_347_runner_low_memory_healthz_connected_last_error :integrates_with :doc_self_hosted_runner_health_metrics ;
+    :relationNote "健康检查与 Prometheus 指标端点" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_tls_ca_usage_constraint ;
+    :relationNote "TLS 证书 CA 用途校验" .
+
+:entry_2_1_347_tls_ca_usage_constraint :integrates_with :env_cert_store_trust ;
+    :relationNote "证书信任来源配置" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_connector_web_saved_files_local_privacy ;
+    :relationNote "连接器/Web 下载文件的本地隐私边界" .
+
+:entry_2_1_347_connector_web_saved_files_local_privacy :integrates_with :boundary_permission_sandbox ;
+    :relationNote "本地文件访问与沙箱边界" .
+
+:entry_2_1_347_pdf_long_document_and_file_search_limits :integrates_with :tool_read ;
+    :relationNote "Read/@提及文档读取与文件发现" .
+
+:claude_code_cli :exposes :entry_2_1_347_pdf_long_document_and_file_search_limits ;
+    :relationNote "文档读取输入限制" .
+
+:entry_2_1_347_code_review_stack_branch_target :integrates_with :ci_code_review_service ;
+    :relationNote "Code Review 目标选择" .
+
+:claude_code_cli :exposes :entry_2_1_347_remote_control_message_rename_off_behavior ;
+    :relationNote "Remote Control 命令行为" .
+
+:entry_2_1_347_remote_control_message_rename_off_behavior :integrates_with :chan_remote_control ;
+    :relationNote "Remote Control 跨设备会话通道" .
+
+:entry_2_1_347_remote_control_message_rename_off_behavior :integrates_with :session_naming ;
+    :relationNote "会话命名命令" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_runner_nested_model_access_old_claude_refusal ;
+    :relationNote "嵌套模型访问的版本兼容边界" .
+
+:cli_cmd_self_hosted_runner :constrained_by :entry_2_1_347_runner_nested_model_access_old_claude_refusal ;
+    :relationNote "Runner 内旧客户端拒绝规则" .
+
+:claude_code_cli :exposes :entry_2_1_347_otel_http_export_retry_ipv6_userinfo ;
+    :relationNote "OTel HTTP 导出能力" .
+
+:entry_2_1_347_otel_http_export_retry_ipv6_userinfo :integrates_with :doc_otel_signal_exporters ;
+    :relationNote "OTel 信号导出配置" .
+
+:cli_cmd_auth_logout :constrained_by :entry_2_1_347_logout_mcp_login_revocation_warning ;
+    :relationNote "登出时 MCP 登录撤销提示" .
+
+:cli_cmd_mcp_logout :constrained_by :entry_2_1_347_logout_mcp_login_revocation_warning ;
+    :relationNote "MCP 凭证清除与服务端撤销差异" .
+
+:claude_code_ide_extensions :constrained_by :entry_2_1_347_desktop_api_key_console_session_copy_approval ;
+    :relationNote "桌面会话复制确认边界" .
+
+:entry_2_1_347_desktop_api_key_console_session_copy_approval :integrates_with :chan_desktop_handoff ;
+    :relationNote "/desktop 会话移交" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning ;
+    :relationNote "插件市场/清理的凭证保留提示" .
+
+:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning :integrates_with :doc_plugin_uninstall_keep_data_boundary ;
+    :relationNote "插件卸载保留数据机制" .
+
+:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning :integrates_with :fix_plugin_uninstall_options_secrets_kept_when_settings_enabled ;
+    :relationNote "插件保存选项与密钥保留修复" .
+
+:class:MemoryContext :instance_of :doc_subagent_memory_context_tool_injection ;
+    :relationNote "TBox 标准类挂载" .
+
+:doc_subagent_memory_context_tool_injection :integrates_with :doc_subagent_memory_scope_field ;
+    :relationNote "memory 作用域字段决定 user/project/local 目录" .
+
+:doc_subagent_memory_context_tool_injection :integrates_with :mem_memory_md_index ;
+    :relationNote "启动时加载 MEMORY.md 前 200 行或 25KB 索引" .
+
+:doc_subagent_memory_context_tool_injection :integrates_with :env_disable_auto_memory ;
+    :relationNote "Auto Memory 关闭时该上下文与工具授权不生效" .
+
+:class:MemoryFile :instance_of :mem_topic_file_frontmatter_contract ;
+    :relationNote "TBox 标准类挂载" .
+
+:mem_topic_file_frontmatter_contract :integrates_with :mem_topic_file ;
+    :relationNote "主题文件承载 type/modified frontmatter" .
+
+:mem_topic_file_frontmatter_contract :integrates_with :mem_auto_memory ;
+    :relationNote "属于 Auto Memory 文件型记忆机制" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission :integrates_with :doc_perm_bash_wrappers_strip ;
+    :relationNote "Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界" .
+
+:class:Tool :instance_of :entry_2_1_347_subagent_report_markdown_filename_write_fix ;
+    :relationNote "类层级：Tool" .
+
+:entry_2_1_347_subagent_report_markdown_filename_write_fix :integrates_with :tool_write ;
+    :relationNote "Write/Edit 写入路径与文件名前缀回归修复" .
+
+:entry_2_1_347_subagent_report_markdown_filename_write_fix :integrates_with :cap_subagents ;
+    :relationNote "子代理执行文件写入时的路径限制修复" .
+
+:class:Capability :instance_of :entry_2_1_347_cloud_scheduled_task_question_not_completed ;
+    :relationNote "类层级：Capability" .
+
+:entry_2_1_347_cloud_scheduled_task_question_not_completed :integrates_with :sched_cloud ;
+    :relationNote "云端定时任务运行状态与等待用户输入状态区分" .
+
+:entry_2_1_347_cloud_scheduled_task_question_not_completed :integrates_with :session_transcript ;
+    :relationNote "任务运行会话中的提问与完成状态" .
+
+:class:Session :instance_of :entry_2_1_347_rewind_running_agents_and_restore_exit_status ;
+    :relationNote "类层级：Session" .
+
+:entry_2_1_347_rewind_running_agents_and_restore_exit_status :integrates_with :checkpoint_rewind_actions ;
+    :relationNote "/rewind 菜单、代码/对话回退与文件恢复状态" .
+
+:entry_2_1_347_rewind_running_agents_and_restore_exit_status :integrates_with :cap_subagents ;
+    :relationNote "被移除消息启动的子代理生命周期停止" .
+
+:class:CIIntegration :instance_of :entry_2_1_347_code_review_finding_labels_and_important_removal ;
+    :relationNote "类层级：CIIntegration" .
+
+:entry_2_1_347_code_review_finding_labels_and_important_removal :integrates_with :ci_code_review_service ;
+    :relationNote "Code Review 托管评审的发现标签与严重度呈现" .
+
+:entry_2_1_347_code_review_finding_labels_and_important_removal :integrates_with :mem_review_md ;
+    :relationNote "REVIEW.md 指导文件相关发现的显式标注" .
+
+:class:Capability :instance_of :entry_2_1_347_otel_llm_request_span_model_response_id ;
+    :relationNote "类层级：Capability" .
+
+:entry_2_1_347_otel_llm_request_span_model_response_id :integrates_with :entry_2_1_331_otel_llm_request_usage_model_fields ;
+    :relationNote "llm_request span 模型、用量与操作字段的后续调整" .
+
+:entry_2_1_347_otel_llm_request_span_model_response_id :integrates_with :doc_otel_agent_trace_reading_span_model ;
+    :relationNote "Agent trace 中 llm_request span 的读取与关联" .
+
+:class:Capability :instance_of :entry_2_1_347_mods_routine_lines_excluded_from_transcript ;
+    :relationNote "类层级：Capability" .
+
+:entry_2_1_347_mods_routine_lines_excluded_from_transcript :integrates_with :feat_mods ;
+    :relationNote "Mod 生命周期常规日志与 transcript 噪声控制" .
+
+:entry_2_1_347_mods_routine_lines_excluded_from_transcript :integrates_with :ctx_session_transcript ;
+    :relationNote "会话转录中常规加载/重载行的过滤边界" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_347_mcp_reauth_clear_authentication_first ;
+    :relationNote "类层级：SecurityBoundary" .
+
+:entry_2_1_347_mcp_reauth_clear_authentication_first :integrates_with :mcp_oauth_signin ;
+    :relationNote "MCP OAuth 登录、重新认证与 token 撤销" .
+
+:entry_2_1_347_mcp_reauth_clear_authentication_first :integrates_with :cli_cmd_mcp_login ;
+    :relationNote "claude mcp login 命令的 OAuth 流程" .
+
+:entry_2_1_347_mcp_reauth_clear_authentication_first :integrates_with :mcp_discovery_cache ;
+    :relationNote "Clear authentication 丢弃 MCP 发现缓存" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_vscode_background_account_org_switch_confirmation ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:entry_2_1_347_vscode_background_account_org_switch_confirmation :integrates_with :setting_enforce_anthropic_sign_in ;
+    :relationNote "账号/组织登录与托管身份策略" .
+
+:entry_2_1_347_vscode_background_account_org_switch_confirmation :integrates_with :cli_cmd_auth_status ;
+    :relationNote "当前认证状态查询与账号上下文" .
+
+:class:PermissionMode :instance_of :entry_2_1_347_plan_mode_unclear_request_asks_more_often ;
+    :relationNote "类层级：PermissionMode" .
+
+:entry_2_1_347_plan_mode_unclear_request_asks_more_often :integrates_with :perm_plan ;
+    :relationNote "计划模式权限与审批边界" .
+
+:entry_2_1_347_plan_mode_unclear_request_asks_more_often :integrates_with :wf_plan_mode_toggle ;
+    :relationNote "计划模式切换和规划工作流" .
+
+:skill_mcp_server_publish :constrained_by :doc_mcp_skill_permission_rules_version_approval ;
+    :relationNote "MCP skill load approval, version allow rule and deny/ask syntax" .
+
+:doc_mcp_skill_permission_rules_version_approval :integrates_with :glossary_permission_rule ;
+    :relationNote "Skill tool permission rules use the standard allow/ask/deny rule model" .
+
+:doc_mcp_skill_permission_rules_version_approval :integrates_with :tool_read_mcp_resource ;
+    :relationNote "Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files" .
+
+:doc_mcp_skill_permission_rules_version_approval :integrates_with :doc_setting_disable_direct_mcp_skills ;
+    :relationNote "Organization managed switch controls direct MCP server skills" .
+
+:skill_mcp_server_publish :constrained_by :doc_mcp_skill_availability_support_matrix ;
+    :relationNote "Plan, cloud, model, feature-flag, session and proxy availability matrix" .
+
+:doc_mcp_skill_availability_support_matrix :integrates_with :doc_setting_disable_direct_mcp_skills ;
+    :relationNote "Managed setting and connector organization controls" .
+
+:doc_mcp_skill_availability_support_matrix :integrates_with :entry_2_1_347_mcp_skills_cloud_beta ;
+    :relationNote "2.1.347 cloud beta and claude -p exclusion" .
+
+:skill_mcp_server_publish :constrained_by :doc_mcp_skill_file_size_and_unsupported_content_limits ;
+    :relationNote "Per-server count, file size, binary and unsupported-folder loading limits" .
+
+:doc_mcp_skill_file_size_and_unsupported_content_limits :integrates_with :doc_mcp_connector_skill_security_scan_boundary ;
+    :relationNote "File limits are separate from connector security scanning coverage" .
+
+:doc_mcp_skill_file_size_and_unsupported_content_limits :integrates_with :mcp_skill_supporting_files_resource_delivery ;
+    :relationNote "Skill supporting files are delivered as MCP resources" .
+
+:doc_mcp_skill_plugin_vs_server_distribution :integrates_with :skill_mcp_server_publish ;
+    :relationNote "Server-provided skills are distributed through MCP" .
+
+:doc_mcp_skill_plugin_vs_server_distribution :integrates_with :plugin_bundle ;
+    :relationNote "Plugins bundle skills and MCP servers for generic distribution" .
+
+:doc_mcp_skill_plugin_vs_server_distribution :integrates_with :skill_directory_plugin_skills_dir_origin ;
+    :relationNote "Plugin skill directory origin and namespacing" .
+
+:doc_context_window_compaction_survivors :constrained_by :doc_skill_compaction_reattach_token_budget ;
+    :relationNote "Compaction survivor detail: invoked skill bodies are reattached under token budgets" .
+
+:doc_skill_compaction_reattach_token_budget :integrates_with :doc_skill_discovery_name_description_on_demand_content ;
+    :relationNote "Description discovery is separate from full-body reattachment after compaction" .
+
+:doc_skill_compaction_reattach_token_budget :integrates_with :skill_listing_description_eviction_least_used ;
+    :relationNote "Skill listing description eviction is a separate budget from body reattachment" .
+
+:mem_memory_md_index :constrained_by :entry_2_1_347_memory_write_preserve_unread_and_external_lines ;
+    :relationNote "MEMORY.md writes preserve unread content and lines appended by other sessions" .
+
+:entry_2_1_347_memory_write_preserve_unread_and_external_lines :integrates_with :mem_auto_memory_file_read_recall_not_vector ;
+    :relationNote "File-based memory write conflict remains distinct from vector semantic recall" .
+
+:class:Capability :instance_of :cap_gemini_auto_memory_extraction ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:cap_gemini_auto_memory_extraction :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:PermissionBoundary :instance_of :perm_gemini_skill_activation_consent ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:perm_gemini_skill_activation_consent :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Tool :instance_of :tool_gemini_activate_skill ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:tool_gemini_activate_skill :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:PermissionBoundary :instance_of :perm_gemini_extension_update_consent ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:perm_gemini_extension_update_consent :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:PermissionBoundary :instance_of :perm_gemini_extension_policy_engine ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:perm_gemini_extension_policy_engine :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Session :instance_of :session_gemini_manual_chat_checkpoints ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:session_gemini_manual_chat_checkpoints :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Capability :instance_of :cap_gemini_at_file_injection ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:cap_gemini_at_file_injection :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:PermissionBoundary :instance_of :perm_gemini_shell_passthrough ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:perm_gemini_shell_passthrough :documented_by :repo_gemini_cli_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Session :instance_of :session_adk_state_scope_prefixes ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:session_adk_state_scope_prefixes :documented_by :repo_adk_docs_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:MemoryContext :instance_of :mem_adk_inmemory_memory_service ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:mem_adk_inmemory_memory_service :documented_by :repo_adk_docs_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Tool :instance_of :tool_adk_search_skills ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:tool_adk_search_skills :documented_by :repo_adk_docs_github ;
+    :relationNote "Official documentation source repository." .
+
+:class:Tool :instance_of :tool_adk_load_skill ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:tool_adk_load_skill :documented_by :repo_adk_docs_github ;
+    :relationNote "Official documentation source repository." .
+
+:product_gemini_cli :exposes :cap_gemini_auto_memory_extraction ;
+    :relationNote "Gemini CLI exposes experimental Auto Memory extraction." .
+
+:product_gemini_cli :constrained_by :perm_gemini_skill_activation_consent ;
+    :relationNote "Skill install and activation consent bound to Gemini CLI execution." .
+
+:product_gemini_cli :exposes :tool_gemini_activate_skill ;
+    :relationNote "Gemini CLI exposes model-only activate_skill tool." .
+
+:product_gemini_cli :constrained_by :perm_gemini_extension_update_consent ;
+    :relationNote "Extension update consent boundary in Gemini CLI." .
+
+:product_gemini_cli :constrained_by :perm_gemini_extension_policy_engine ;
+    :relationNote "Extension policy engine cannot auto-approve tool calls." .
+
+:product_gemini_cli :exposes :cap_gemini_at_file_injection ;
+    :relationNote "@-path context injection uses read_many_files in Gemini CLI." .
+
+:product_gemini_cli :constrained_by :perm_gemini_shell_passthrough ;
+    :relationNote "Shell passthrough inherits terminal permissions." .
+
+:agent_google_adk :exposes :session_adk_state_scope_prefixes ;
+    :relationNote "ADK framework exposes this documented capability/tool." .
+
+:agent_google_adk :exposes :mem_adk_inmemory_memory_service ;
+    :relationNote "ADK framework exposes this documented capability/tool." .
+
+:agent_google_adk :exposes :tool_adk_search_skills ;
+    :relationNote "ADK framework exposes this documented capability/tool." .
+
+:agent_google_adk :exposes :tool_adk_load_skill ;
+    :relationNote "ADK framework exposes this documented capability/tool." .
+
+:class:Skill :instance_of :doc_skill_paths_relative_primary_cwd ;
+    :relationNote "TBox 标准类挂载" .
+
+:class:MemoryFile :instance_of :mem_agents_md_availability_and_import_approval_diff ;
+    :relationNote "TBox 标准类挂载" .
+
+:class:MemoryContext :instance_of :mem_auto_memory_write_skip_criteria ;
+    :relationNote "TBox 标准类挂载" .
+
+:class:Session :instance_of :session_resume_state_restoration_boundary ;
+    :relationNote "TBox 标准类挂载" .
+
+:doc_skill_paths_relative_primary_cwd :integrates_with :doc_large_codebase_per_directory_skills ;
+    :relationNote "paths 与目录放置共同决定技能作用域；paths 基准为当前主工作目录" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_project_instructions_mode ;
+    :relationNote "版本/会话可用性与 Project instructions 模式共同决定 AGENTS.md 是否加载" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_agents_md_excluded_local_override_variants ;
+    :relationNote "补充 AGENTS.local/override/.agents 排除规则之外的版本与导入审批差异" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_additional_dir_claude_md ;
+    :relationNote "附加目录中 CLAUDE.md 与 AGENTS.md 的加载差异" .
+
+:mem_auto_memory_write_skip_criteria :integrates_with :mem_auto_memory ;
+    :relationNote "写入筛选是 Auto Memory 机制的一部分" .
+
+:mem_auto_memory_write_skip_criteria :integrates_with :mem_topic_file ;
+    :relationNote "筛选后的事实写入 user/feedback/project/reference 主题文件" .
+
+:session_resume_state_restoration_boundary :integrates_with :session_resume ;
+    :relationNote "恢复状态边界是会话恢复机制的细化" .
+
+:session_resume_state_restoration_boundary :integrates_with :session_resume_unrestored_launch_flags ;
+    :relationNote "状态恢复与启动标志重传是两组不同边界" .
+
+:skill_cowork_cloud_no_local_skills :integrates_with :sched_cloud ;
+    :relationNote "云端定时任务属于云端会话，不读取本机 ~/.claude/skills" .
+
+:skill_cowork_cloud_no_local_skills :integrates_with :sched_desktop ;
+    :relationNote "桌面本地定时任务在本机运行，仍加载本地技能" .
+
+:class:PermissionBoundary :instance_of :skill_reserved_folder_names_synced_anthropic_skills ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :constrained_by :skill_reserved_folder_names_synced_anthropic_skills ;
+    :relationNote "Official Skills documentation" .
+
+:skill_reserved_folder_names_synced_anthropic_skills :integrates_with :skill_name_character_validation_and_plugin_folder_sanitization ;
+    :relationNote "Reserved namespace and name-loading validation are adjacent skill directory rules" .
+
+:class:Skill :instance_of :skill_cloud_cowork_account_enablement_and_repo_commit ;
+    :relationNote "TBox class alignment" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :surface_web ;
+    :relationNote "Cloud sessions and cloud threads run on the web/cloud surface" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :surface_desktop ;
+    :relationNote "Cowork sessions run on the desktop surface" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Account enablement and synced-skill download are separate delivery mechanisms" .
+
+:class:Skill :instance_of :skill_removal_distribution_lifecycle ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :exposes :skill_removal_distribution_lifecycle ;
+    :relationNote "Claude Code exposes source-specific skill removal and unloading behavior" .
+
+:skill_removal_distribution_lifecycle :integrates_with :skill_content_lifecycle_message_persists_permission_clears ;
+    :relationNote "Deleting or disabling a skill does not erase already-rendered skill content from the conversation" .
+
+:skill_removal_distribution_lifecycle :integrates_with :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Synced skills are removed by account disablement and next sync rather than manual directory deletion" .
+
+:class:Capability :instance_of :cap_eval_builder_requirements_scoring ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :exposes :cap_eval_builder_requirements_scoring ;
+    :relationNote "Official eval-builder workflow" .
+
+:cap_eval_builder_requirements_scoring :integrates_with :entry_2_1_347_eval_builder_beta ;
+    :relationNote "Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry" .
+
+:class:Session :instance_of :session_vscode_archive_reload_retention ;
+    :relationNote "TBox class alignment" .
+
+:session_vscode_archive_reload_retention :integrates_with :surface_vscode ;
+    :relationNote "VS Code session list, archive, reload and deletion behavior" .
+
+:class:PermissionBoundary :instance_of :doc_vscode_attach_open_file_context_boundary ;
+    :relationNote "TBox class alignment" .
+
+:doc_vscode_attach_open_file_context_boundary :integrates_with :surface_vscode ;
+    :relationNote "VS Code prompt-context attachment boundary" .
+
+:doc_vscode_attach_open_file_context_boundary :integrates_with :doc_vscode_attach_selection_setting_context ;
+    :relationNote "Open-file and selected-text attachment toggles are adjacent context inclusion controls" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :constrained_by :doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata ;
+    :relationNote "Official sandbox troubleshooting documentation" .
+
+:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata :integrates_with :doc_sandbox_filesystem_isolation ;
+    :relationNote "SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation" .
+
+:class:Plugin :instance_of :plugin_qwen_code_extensions ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:SecurityBoundary :instance_of :boundary_qwen_code_extension_compat ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_mcp_config ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_deferred_tool_loading ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_hooks ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:SecurityBoundary :instance_of :boundary_qwen_code_hook_trust ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Session :instance_of :session_qwen_code_overview ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_auto_memory ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:MemoryContext :instance_of :memctx_qwen_code_memory_index ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_dream_cleanup ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_structured_recall ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_qwen_code_team_memory ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Tool :instance_of :tool_qwen_code_context_search ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_bailian_knowledge_ingestion ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_bailian_knowledge_retrieval_service ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:APISurface :instance_of :api_bailian_knowledge_api ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:Capability :instance_of :cap_bailian_wiki_knowledge_graph ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:class:SecurityBoundary :instance_of :boundary_qwen_agent_code_interpreter ;
+    :relationNote "TBox classification edge; official public documentation" .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_auto_memory ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_team_memory ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_deferred_tool_loading ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_structured_recall ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_mcp_config ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_hooks ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :exposes :cap_qwen_code_dream_cleanup ;
+    :relationNote "Qwen Code official docs describe this runtime capability." .
+
+:product_qwen_code_cli :constrained_by :boundary_qwen_code_extension_compat ;
+    :relationNote "Qwen Code official docs define this trust/compatibility boundary." .
+
+:product_qwen_code_cli :constrained_by :boundary_qwen_code_hook_trust ;
+    :relationNote "Qwen Code official docs define this trust/compatibility boundary." .
+
+:cap_qwen_code_team_memory :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:memctx_qwen_code_memory_index :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_hooks :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:plugin_qwen_code_extensions :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:session_qwen_code_overview :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:tool_qwen_code_context_search :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_deferred_tool_loading :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_structured_recall :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:boundary_qwen_code_extension_compat :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_mcp_config :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_auto_memory :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:cap_qwen_code_dream_cleanup :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:boundary_qwen_code_hook_trust :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code documentation source repository (docs/content)." .
+
+:product_model_studio :exposes :cap_bailian_knowledge_ingestion ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_knowledge_retrieval_service ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes :cap_bailian_wiki_knowledge_graph ;
+    :relationNote "Model Studio / Bailian official product documentation." .
+
+:product_model_studio :exposes_surface :api_bailian_knowledge_api ;
+    :relationNote "Knowledge API (formerly RAG API) is a DashScope-gateway HTTPS REST surface." .
+
+:boundary_qwen_agent_code_interpreter :documented_by :repo_qwen_agent_github ;
+    :relationNote "Qwen-Agent official README states the code interpreter is not sandboxed." .
+
+:class:Capability :instance_of :cap_openai_codex_skill_initial_context_budget ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_initial_context_budget ;
+    :relationNote "Codex 技能元数据预算与选中后完整加载机制。" .
+
+:class:Capability :instance_of :cap_openai_codex_skill_discovery_paths ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_discovery_paths ;
+    :relationNote "Codex 从仓库、用户、管理员和内置位置发现技能。" .
+
+:class:Capability :instance_of :cap_openai_codex_skill_invocation_policy ;
+    :relationNote "" .
+
+:product_openai_codex :exposes :cap_openai_codex_skill_invocation_policy ;
+    :relationNote "Codex 技能调用入口与隐式匹配开关。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_codex_skill_path_doc_drift ;
+    :relationNote "" .
+
+:product_openai_codex :constrained_by :boundary_openai_codex_skill_path_doc_drift ;
+    :relationNote "技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。" .
+
+:class:Skill :instance_of :skill_chatgpt_skills ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_chatgpt_skills ;
+    :relationNote "" .
+
+:product_chatgpt_business :exposes :cap_chatgpt_skills ;
+    :relationNote "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。" .
+
+:product_chatgpt_enterprise :exposes :cap_chatgpt_skills ;
+    :relationNote "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "" .
+
+:product_chatgpt_business :constrained_by :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "Business 技能上传受扫描状态和人工审查责任约束。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_skills_upload_scan ;
+    :relationNote "Enterprise 技能上传受扫描状态和人工审查责任约束。" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "" .
+
+:product_chatgpt_business :constrained_by :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "Business 技能共享、数据使用和管理员控制受官方条款约束。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_skills_admin_governance ;
+    :relationNote "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。" .
+
+:class:MemoryContext :instance_of :memctx_openai_sandbox_memory ;
+    :relationNote "" .
+
+:product_openai_sandbox_agents :exposes :memctx_openai_sandbox_memory ;
+    :relationNote "Sandbox Agents 可把运行经验写入工作区记忆文件并渐进读取。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_sandbox_memory_file_retention ;
+    :relationNote "" .
+
+:product_openai_sandbox_agents :constrained_by :boundary_openai_sandbox_memory_file_retention ;
+    :relationNote "沙箱记忆文件的保留、隔离和跨运行复用受工作区生命周期约束。" .
+
+:class:Capability :instance_of :cap_openai_responses_server_side_compaction ;
+    :relationNote "" .
+
+:api_openai_responses :exposes :cap_openai_responses_server_side_compaction ;
+    :relationNote "Responses create 请求可启用服务端上下文压缩。" .
+
+:class:APISurface :instance_of :api_openai_responses_compact ;
+    :relationNote "" .
+
+:api_openai_responses :exposes_surface :api_openai_responses_compact ;
+    :relationNote "Responses API 家族提供独立的无状态压缩端点。" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_compaction_opaque_context_not_retrieval ;
+    :relationNote "" .
+
+:api_openai_responses :constrained_by :boundary_openai_compaction_opaque_context_not_retrieval ;
+    :relationNote "压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。" .
