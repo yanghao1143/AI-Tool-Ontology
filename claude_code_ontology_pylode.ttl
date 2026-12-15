@@ -12591,17 +12591,6 @@ cc:doc_skill_reference_vs_action a cc:Skill ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/features-overview.md" .
 
-cc:doc_skill_shared_name_location_precedence_resolution a cc:Skill ;
-    rdfs:label "Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs" ;
-    rdfs:comment "Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name." ;
-    cc:attribute_concept "skill-shared-name-resolution-precedence" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_page "skills" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Shared-name resolution applies alongside synced claude.ai skill frontmatter behavior" ;
-    cc:rel_integrates_with cc:skill_synced_frontmatter_session_wide ;
-    cc:source "https://code.claude.com/docs/en/skills.md" .
-
 cc:doc_skill_visual_output_html_pattern a cc:Skill ;
     rdfs:label "技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图" ;
     rdfs:comment "Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。" ;
@@ -40283,6 +40272,19 @@ cc:mem_auto_memory_over_limit_write_error a cc:MemoryContext ;
     cc:rel_integrates_with cc:mem_memory_md_index ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_claude_md_4mib_skip a cc:MemoryFile ;
+    rdfs:label "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算" ;
+    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "CLAUDE.md size skip and on-demand file character budgets" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "CLAUDE.md 自动加载的容量跳过规则",
+        "按需加载文件的分档字符预算与 4 MiB 跳过阈值共同构成上下文边界" ;
+    cc:rel_integrates_with cc:mem_claude_md,
+        cc:mem_rules_file_character_budget_by_context_window ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_claude_md_excludes_globs a cc:MemoryFile ;
     rdfs:label "claudeMdExcludes：按绝对路径 glob 跳过祖先 CLAUDE.md" ;
     rdfs:comment "claudeMdExcludes 以路径或 glob 模式跳过大型 monorepo 中无关的祖先 CLAUDE.md；模式按绝对路径匹配，可在用户、项目、本地或托管层配置，数组跨层合并；不能排除托管 CLAUDE.md。" ;
@@ -40419,21 +40421,6 @@ cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_policy_scope_file ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:mem_rules_file_character_budget_by_context_window a cc:MemoryFile ;
-    rdfs:label "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）" ;
-    rdfs:comment "官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。" ;
-    cc:attribute_area "project-rules" ;
-    cc:attribute_check_command "wc -m path/to/CLAUDE.md" ;
-    cc:attribute_concept "memory-rules-file-character-budget" ;
-    cc:attribute_context_window_budget "{'200K': '40,000 characters', '1M_opus4_6_sonnet4_6': '200,000 characters', '1M_later_models': '150,000 characters'}" ;
-    cc:attribute_ingestion_phase "05-minute cron round487" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_rules_user_level_preferences_file,
-        cc:mem_rules_directory ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_rules_frontmatter_invalid_yaml_strip a cc:MemoryFile ;
@@ -43488,16 +43475,6 @@ cc:setting_strict_plugin_only_customization_mcp a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:setting_strict_plugin_only_customization ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:setting_strict_plugin_only_customization_skills a cc:SecurityBoundary ;
-    rdfs:label "strictPluginOnlyCustomization.skills: lock the skills customization surface" ;
-    rdfs:comment "Official settings reference: locking the skills surface stops loading skills from ~/.claude/skills/ and .claude/skills/, custom commands from the matching user and project commands directories, skills and commands under --add-dir directories, and skills synced from the claude.ai account. Bundled skills, managed-policy skills, and non-skills-directory plugin skills remain allowed." ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "strictPluginOnlyCustomization.skills" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:setting_strict_plugin_only_customization ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
-
 cc:setting_sync_skills a cc:Capability ;
     rdfs:label "syncClaudeAiSkills 技能同步例外键" ;
     rdfs:comment "任一来源 false 生效，覆盖获胜托管源 true；项目 settings.json 的 false 被忽略" ;
@@ -43809,6 +43786,19 @@ cc:skill_allowed_tools_grant_duration a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_api_upload_frontmatter_allowlist a cc:PermissionBoundary ;
+    rdfs:label "claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误" ;
+    rdfs:comment "Official Skills documentation: claude.ai skill uploads, the Skills API, and packaging with package_skill.py from anthropics/skills accept only name, description, license, compatibility, metadata and allowed-tools. A field outside this set, such as argument-hint, causes packaging or upload to fail with a hard error. Claude Code local skills accept the broader documented frontmatter set; this boundary applies to upload/API packaging and does not mean local runtime rejects those fields." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "Skills API and claude.ai upload frontmatter allowlist" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "license/compatibility/metadata 的接收但不执行语义与上传白名单互补",
+        "上传/API 打包字段白名单是本地完整字段集的发布通道子集" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields,
+        cc:skill_frontmatter_inert_spec_fields_metadata_map ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_arg_placeholder a cc:Capability ;
     rdfs:label "技能参数占位符 $ARGUMENTS" ;
     rdfs:comment "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参" ;
@@ -43946,6 +43936,22 @@ cc:skill_cowork_cloud_no_local_skills a cc:Skill ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_directory_plugin_skills_dir_origin a cc:Plugin ;
+    rdfs:label "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载" ;
+    rdfs:comment "Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "skills-directory plugin origin, trust and managed blocking" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件",
+        "strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面",
+        "技能目录通过 .claude-plugin/plugin.json 形成插件清单" ;
+    cc:rel_integrates_with cc:doc_setting_strict_known_marketplaces,
+        cc:plugin_manifest,
+        cc:setting_strict_plugin_only_customization_skills ;
+    cc:source "https://code.claude.com/docs/en/plugins/loading",
+        "https://code.claude.com/docs/en/skills" .
+
 cc:skill_disable_model_invocation_preload_scheduled_boundary a cc:Skill ;
     rdfs:label "disable-model-invocation 的预载与定时触发边界" ;
     rdfs:comment "disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。" ;
@@ -43991,17 +43997,6 @@ cc:skill_frontmatter_display_text_sanitization a cc:Skill ;
     cc:attribute_provenance_source "official-doc" ;
     cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
     cc:attribute_topic "Skill frontmatter display text sanitization: control characters removed, angle brackets escaped" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
-    cc:rel_integrates_with cc:skill_frontmatter_fields ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
-cc:skill_frontmatter_inert_spec_fields_metadata_map a cc:Skill ;
-    rdfs:label "Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃" ;
-    rdfs:comment "Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields." ;
-    cc:attribute_provenance_source "official-doc" ;
-    cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
-    cc:attribute_topic "Inert Agent Skills license/compatibility fields and metadata non-map dropping" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
     cc:rel_integrates_with cc:skill_frontmatter_fields ;
@@ -44105,6 +44100,19 @@ cc:skill_listing_description_eviction_least_used a cc:Capability ;
         cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/settings-reference",
         "https://code.claude.com/docs/en/skills" .
+
+cc:skill_mcp_frontmatter_body_restrictions a cc:PermissionBoundary ;
+    rdfs:label "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效" ;
+    rdfs:comment "Official Skills documentation: for a skill delivered by an MCP server, Claude Code ignores allowed-tools, disallowed-tools, hooks, model, effort, context, agent, background, shell, paths and metadata frontmatter fields. Injected `!` commands do not run, `@` references are not attached, and `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` are not substituted. This is a channel-specific runtime boundary for MCP skills; it does not block MCP server tools themselves or remove normal MCP approval and trust controls." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "MCP-delivered skill frontmatter and injected-context restrictions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "MCP 技能发布通道的字段与注入限制",
+        "与本地技能 frontmatter 字段集对照，仅 MCP 通道忽略这些字段" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields,
+        cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_modelstudio_custom_skill_package a cc:Skill ;
     rdfs:label "百炼自定义 Skill ZIP 技能包（SKILL.md）" ;
@@ -44225,6 +44233,17 @@ cc:skill_supporting_files_skill_dir_ref a cc:Skill ;
     cc:rel_integrates_with cc:skill_directory_supporting_files ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_symlink_dedupe a cc:Skill ;
+    rdfs:label "技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同" ;
+    rdfs:comment "Official Skills documentation: an enterprise, personal or project skill entry may be a symlink to a directory elsewhere on disk. Claude Code reads SKILL.md from the target and loads the skill once even when several locations point to the same target. Plugin skills handle symlinks differently; this entry records local skill discovery/dedup behavior and does not imply symlink targets bypass workspace trust, path permissions or managed policy." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "skill folder symlink deduplication" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "符号链接去重发生在同名技能位置优先级解析之中" ;
+    cc:rel_integrates_with cc:doc_skill_shared_name_location_precedence_resolution ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_synced_body_cloud_isolated_container a cc:Skill ;
     rdfs:label "同步技能正文按会话形态生效：云会话隔离容器内保留本地行为；Cowork 桌面会话受本机边界约束" ;
     rdfs:comment "同步技能正文行为取决于会话运行位置：云会话在隔离容器中保持本地技能行为；桌面 Cowork 会话正文受本机环境与边界约束。" ;
@@ -44243,6 +44262,19 @@ cc:skill_unused_cost_report_skill_doctor a cc:Capability ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "unused skill cost and usage report" ;
     cc:rel_integrates_with cc:cmd_skill_doctor ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_user_invocable_description_context a cc:Skill ;
+    rdfs:label "user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载" ;
+    rdfs:comment "Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "skill description context loading versus invocation visibility" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "与 disable-model-invocation 的描述上下文差异配对",
+        "补充 user-invocable:false 的上下文加载行为" ;
+    cc:rel_integrates_with cc:skill_invocation_restriction_fields,
+        cc:skill_user_invocable ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_visibility_override_settings a cc:Capability ;
@@ -51474,6 +51506,17 @@ cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md",
         "https://code.claude.com/docs/en/skills.md" .
 
+cc:doc_skill_shared_name_location_precedence_resolution a cc:Skill ;
+    rdfs:label "Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs" ;
+    rdfs:comment "Official skills documentation: when two skills share a directory or file name, their source decides which one `/name` runs. Among enterprise, personal and project skills, enterprise over personal and personal over project; a user skill wins over a bundled skill unless the name is reserved, and over a built-in command locally without replacing its aliases; a skill wins over a `.claude/commands/` file; reserved ship/ship-local/steward names keep the bundled `/ship` or `/steward`; project-root and nested skills both load; enterprise/personal/project skills win over an added-directory skill, which runs under a prefixed name; two added directories resolve in add order; plugin skills load alongside and are namespaced `/plugin-name:skill-name`; a synced claude.ai short name loses to another skill or command and runs only under its full name." ;
+    cc:attribute_concept "skill-shared-name-resolution-precedence" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "skills" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Shared-name resolution applies alongside synced claude.ai skill frontmatter behavior" ;
+    cc:rel_integrates_with cc:skill_synced_frontmatter_session_wide ;
+    cc:source "https://code.claude.com/docs/en/skills.md" .
+
 cc:doc_statusline_config_fields_padding_refresh_hide_vim a cc:Surface ;
     rdfs:label "StatusLine configuration: command, padding, refreshInterval and hideVimModeIndicator" ;
     rdfs:comment "官方 statusline 文档：statusLine 使用 type command 与 command 指向脚本或内联 Shell；padding 控制额外横向字符间距，refreshInterval 以秒为最小 1 的定时刷新补充事件驱动更新，hideVimModeIndicator 在脚本自行渲染 vim.mode 时抑制内置 INSERT 提示。" ;
@@ -55005,6 +55048,21 @@ cc:mem_retention_sweep a cc:Capability ;
     cc:rel_integrates_with cc:session_transcript_storage ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_rules_file_character_budget_by_context_window a cc:MemoryFile ;
+    rdfs:label "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）" ;
+    rdfs:comment "官方 memory 文档：规则文件与 CLAUDE.md 的字符预算随会话上下文窗口分档——200K 上下文窗口为 40,000 字符；1M 上下文窗口在 Claude Opus 4.6 / Sonnet 4.6 上为 200,000 字符，后续模型为 150,000 字符。可用 Bash/Zsh 运行 `wc -m path/to/CLAUDE.md` 打印字符数；超限应裁剪文件，或把部分内容拆入一个或多个规则文件（各规则文件单独计入同一限额）。条目记录公开容量档位与核对命令边界，不建模内部 token 压缩或上下文修剪算法。" ;
+    cc:attribute_area "project-rules" ;
+    cc:attribute_check_command "wc -m path/to/CLAUDE.md" ;
+    cc:attribute_concept "memory-rules-file-character-budget" ;
+    cc:attribute_context_window_budget "{'200K': '40,000 characters', '1M_opus4_6_sonnet4_6': '200,000 characters', '1M_later_models': '150,000 characters'}" ;
+    cc:attribute_ingestion_phase "05-minute cron round487" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_rules_user_level_preferences_file,
+        cc:mem_rules_directory ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_spec_md a cc:MemoryFile ;
     rdfs:label "SPEC.md specification file produced by interview workflow and referenced for review" ;
     rdfs:comment "Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format." ;
@@ -57995,6 +58053,16 @@ cc:setting_ssh_host_commands a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:setting_desktop_ssh_configs ;
     cc:source "https://code.claude.com/docs/en/settings-reference-latest.md" .
 
+cc:setting_strict_plugin_only_customization_skills a cc:SecurityBoundary ;
+    rdfs:label "strictPluginOnlyCustomization.skills: lock the skills customization surface" ;
+    rdfs:comment "Official settings reference: locking the skills surface stops loading skills from ~/.claude/skills/ and .claude/skills/, custom commands from the matching user and project commands directories, skills and commands under --add-dir directories, and skills synced from the claude.ai account. Bundled skills, managed-policy skills, and non-skills-directory plugin skills remain allowed." ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "strictPluginOnlyCustomization.skills" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:setting_strict_plugin_only_customization ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:setting_sync_ai_plugins a cc:Capability ;
     rdfs:label "syncClaudeAiPlugins 与 claude.ai 插件同步开关" ;
     rdfs:comment "false 可来自托管/--settings/用户/项目本地任一来源，覆盖托管 true；项目文件中的 false 被忽略" ;
@@ -58155,6 +58223,17 @@ cc:skill_disable_setting a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_frontmatter_inert_spec_fields_metadata_map a cc:Skill ;
+    rdfs:label "Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃" ;
+    rdfs:comment "Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-11-29T20:13:00Z" ;
+    cc:attribute_topic "Inert Agent Skills license/compatibility fields and metadata non-map dropping" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "Official Skills doc entry anchored to existing Skill frontmatter field group" ;
+    cc:rel_integrates_with cc:skill_frontmatter_fields ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:skill_gemini_custom_command a cc:Skill ;
     rdfs:label "Gemini CLI custom command (reusable prompt shortcut, project or user scope)" ;
     rdfs:comment "自定义命令把常用提示词保存为可复用的斜杠命令快捷方式，分为项目级与用户级；命令 prompt 支持 !{...} Shell 注入与参数替换，TOML 文件位于用户或项目 commands 目录。" ;
@@ -58202,14 +58281,6 @@ cc:skill_synced_frontmatter_session_wide a cc:Skill ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "synced skill frontmatter applies session-wide" ;
     cc:rel_integrates_with cc:fix_claude_ai_synced_skills_org_off_recoverable_trash ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
-cc:skill_user_invocable a cc:Skill ;
-    rdfs:label "技能 frontmatter: user-invocable 菜单可见性" ;
-    rdfs:comment "false 时仅 Claude 可调用：从 / 菜单隐藏且 /name 不运行；用于后台知识类技能；默认 true" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:statusline_setup_agent a cc:Capability ;
@@ -63619,16 +63690,6 @@ cc:skill_directory_supporting_files a cc:Skill ;
     cc:rel_integrates_with cc:skill_frontmatter_fields ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_invocation_restriction_fields a cc:Skill ;
-    rdfs:label "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性" ;
-    rdfs:comment "默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。" ;
-    cc:attribute_area "skills-doc" ;
-    cc:attribute_note "skill invocation restriction frontmatter fields" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "skill invocation restriction frontmatter fields" ;
-    cc:rel_integrates_with cc:skill_user_invocable ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_modelstudio_skills a cc:Skill ;
     rdfs:label "Model Studio Official Agent Skills Collection" ;
     rdfs:comment "The Model Studio skills repository is the official curated and verified Agent Skills collection for Alibaba Cloud Model Studio (DashScope). The core bailian-cli skill remains in the modelstudioai/cli repository; this repository supplies optional first-party extensions and curated third-party skills covering creation, development, design, documentation and testing workflows for compatible AI agents." ;
@@ -63645,6 +63706,14 @@ cc:skill_modelstudio_skills a cc:Skill ;
         "https://help.aliyun.com/zh/model-studio/",
         "https://raw.githubusercontent.com/modelstudioai/skills/main/LICENSE",
         "https://raw.githubusercontent.com/modelstudioai/skills/main/README.md" .
+
+cc:skill_user_invocable a cc:Skill ;
+    rdfs:label "技能 frontmatter: user-invocable 菜单可见性" ;
+    rdfs:comment "false 时仅 Claude 可调用：从 / 菜单隐藏且 /name 不运行；用于后台知识类技能；默认 true" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:surface_antigravity_cli a cc:Surface ;
     rdfs:label "Antigravity CLI (`agy` TUI terminal client)" ;
@@ -64588,17 +64657,6 @@ cc:doc_session_resume_running_background a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:bg_session ;
     cc:source "https://code.claude.com/docs/en/sessions" .
-
-cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
-    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
-    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "strictKnownMarketplaces" ;
-    cc:attribute_type "array of marketplace source objects" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:plugin_marketplace ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_statusline_available_json_fields a cc:Surface ;
     rdfs:label "Statusline stdin JSON fields: model.id/display_name, cwd/workspace.current_dir, project_dir, added_dirs, git_worktree, repo host/owner/name, cost total and duration, context_window.used_percentage; script runs locally without API tokens; event-driven updates plus optional refreshInterval" ;
@@ -66043,6 +66101,16 @@ cc:skill_dataviz_command a cc:Skill ;
     cc:rel_integrates_with cc:glossary_bundled_skills ;
     cc:source "https://code.claude.com/docs/en/commands.md" .
 
+cc:skill_invocation_restriction_fields a cc:Skill ;
+    rdfs:label "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性" ;
+    rdfs:comment "默认人与模型都可调用任意技能；disable-model-invocation: true 阻止模型自动调用；user-invocable 控制该技能是否出现在调用菜单。" ;
+    cc:attribute_area "skills-doc" ;
+    cc:attribute_note "skill invocation restriction frontmatter fields" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "skill invocation restriction frontmatter fields" ;
+    cc:rel_integrates_with cc:skill_user_invocable ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:subagent_resume a cc:Session ;
     rdfs:label "Resumed subagent 可恢复子代理" ;
     rdfs:comment "通过 agent ID 或名称使用 SendMessage 继续先前子代理工作；Explore/Plan 一次性代理不返回 agent ID，不可恢复。" ;
@@ -66577,6 +66645,17 @@ cc:doc_setting_enabled_plugins a cc:Plugin ;
     cc:rel_integrates_with cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:doc_setting_strict_known_marketplaces a cc:PermissionBoundary ;
+    rdfs:label "strictKnownMarketplaces allowlists marketplace sources for add, install and update" ;
+    rdfs:comment "Official settings-reference: the managed array restricts which marketplace sources can be added and used. The policy is enforced on marketplace add and on plugin install, update, refresh and auto-update before network or filesystem operations; an empty array locks every source including the official Anthropic marketplace. This entry records the policy gate only, not marketplace registration." ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "strictKnownMarketplaces" ;
+    cc:attribute_type "array of marketplace source objects" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:plugin_marketplace ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:doc_steward_repository_start_option_modes a cc:CodingAgent ;
     rdfs:label "PR Steward per-repository start options: Manual (@claude steward or watching label), On, On including drafts, Off" ;
     rdfs:comment "Official PR Steward setup: the repository Steward setting has four documented options. Manual (@claude steward) starts when a write-access person comments @claude steward or adds the claude-pr-steward-watching label. On starts Steward on eligible pull requests; On (including drafts) also works on drafts; Off stops new starts while Steward may finish PRs already carrying the watching label. The entry records the documented start modes and the manual write-access trigger boundary against the existing Steward agent anchor." ;
@@ -67010,19 +67089,6 @@ cc:settings_state_dotclaude a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:settings_user ;
     cc:source "https://code.claude.com/docs/en/settings" .
-
-cc:skill_mcp_server_publish a cc:Skill ;
-    rdfs:label "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目" ;
-    rdfs:comment "MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
-    cc:attribute_release "2.1.332" ;
-    cc:attribute_topic "skill-mcp-discovery" ;
-    cc:licenseStatus "official-document-feature-entry" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_integrates_with cc:plugin_subagent ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:skill_reserved_computer_use_macos a cc:Skill ;
     rdfs:label "macOS computer-use 保留 Skill 名称冲突规则" ;
@@ -67653,6 +67719,19 @@ cc:settings_config_dir a cc:Capability ;
     cc:rel_constrained_by cc:doc_debug_clean_config_dir_setting_sources_isolation ;
     cc:rel_integrates_with cc:session_transcript_storage ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:skill_mcp_server_publish a cc:Skill ;
+    rdfs:label "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目" ;
+    rdfs:comment "MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
+    cc:attribute_release "2.1.332" ;
+    cc:attribute_topic "skill-mcp-discovery" ;
+    cc:licenseStatus "official-document-feature-entry" ;
+    cc:note_connects_via "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_integrates_with cc:plugin_subagent ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:team_mailbox a cc:Capability ;
     rdfs:label "Agent mailbox 消息邮箱（JSON 收件箱文件）" ;
@@ -68296,14 +68375,6 @@ cc:settings_project_shared a cc:Capability ;
     cc:rel_integrates_with cc:settings_project_local ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
-cc:skill_frontmatter_fields a cc:Capability ;
-    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
-    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_workflow ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:surface_web a cc:Surface ;
     rdfs:label "Web 浏览器形态" ;
     rdfs:comment "浏览器内无本地环境启动长任务，可处理本地不存在的仓库与并行会话" ;
@@ -68772,6 +68843,14 @@ cc:set_model_picker a cc:Capability ;
     cc:rel_integrates_with cc:model_service_claude ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
+cc:skill_frontmatter_fields a cc:Capability ;
+    rdfs:label "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）" ;
+    rdfs:comment "SKILL.md 顶部 --- 分隔的 YAML 配置；shell 选 bash/powershell；allowed-tools 当轮预授权；disallowed-tools 当轮移除；agent 指定运行子代理；disable-model-invocation 禁止模型自行调用" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:team_task_list a cc:Capability ;
     rdfs:label "共享任务列表（pending/in-progress/completed/依赖阻塞）" ;
     rdfs:comment "团队协作的共享工作项清单；任务有 pending、in progress、completed 三态，依赖未完成时显示 blocked；无 Task 工具的代理改走消息协调" ;
@@ -68976,16 +69055,6 @@ cc:model_qwen_series a cc:ModelService ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
         "https://help.aliyun.com/en/model-studio/qwen-deep-research" .
 
-cc:plugin_manifest a cc:Plugin ;
-    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
-    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_bundles "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_bundles cc:plugin_bundle ;
-    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location ;
-    cc:source "https://code.claude.com/docs/en/plugins" .
-
 cc:sched_desktop a cc:Capability ;
     rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
     rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
@@ -69110,6 +69179,16 @@ cc:mem_memory_md_index a cc:MemoryFile ;
     cc:rel_depends_on cc:mem_auto_memory ;
     cc:rel_integrates_with cc:mem_topic_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:plugin_manifest a cc:Plugin ;
+    rdfs:label "插件清单 .claude-plugin/plugin.json" ;
+    rdfs:comment "JSON 清单定义插件名称、版本、描述等元数据；插件目录聚合 skills、agents、hooks、hooks module、MCP servers 等组件为一体" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_bundles "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:plugin_bundle ;
+    cc:rel_integrates_with cc:doc_plugin_eval_results_report_html_location ;
+    cc:source "https://code.claude.com/docs/en/plugins" .
 
 cc:provider_mantle a cc:ModelService ;
     rdfs:label "Mantle 上游提供商（Amazon Bedrock Mantle 端点）" ;
@@ -70418,16 +70497,6 @@ cc:claude_code_action a cc:CIIntegration ;
     cc:source "https://code.claude.com/docs/en/github-actions",
         "https://context7.com/anthropics/claude-code-action" .
 
-cc:mem_claude_md a cc:Capability ;
-    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
-    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_license ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:repo_adk_python a cc:RepositoryArtifact ;
     rdfs:label "ADK python 源码仓库" ;
     rdfs:comment "google/adk-python ADK Python 核心源码仓库（pip google-adk），官方 Apache-2.0；承载 LlmAgent、工具、Runner、会话服务与评估实现。" ;
@@ -70489,6 +70558,16 @@ cc:hook_lifecycle a cc:Capability ;
     cc:rel_integrates_with cc:entry_2_1_332_hook_missing_end_output_freeze_memory,
         cc:fix_hook_detail_screen_pronoun_label ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:mem_claude_md a cc:Capability ;
+    rdfs:label "CLAUDE.md / AGENTS.md 项目指令记忆" ;
+    rdfs:comment "用户写入的持久化指令；会话启动时按目录层级加载到上下文；可用 AGENTS.md 替代。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_license ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:MemoryContext a owl:Class ;
     rdfs:label "记忆上下文" ;
@@ -70836,6 +70915,18 @@ cc:plugin_marketplace a cc:Plugin ;
         cc:improvement_marketplace_git_address_refusal_plain_error ;
     cc:source "https://code.claude.com/docs/en/plugins" .
 
+cc:tool_artifact a cc:Tool ;
+    rdfs:label "Artifact 制品发布工具" ;
+    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:improvement_artifact_page_design_plan_in_page_title ;
+    cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
+        cc:fix_compacted_cloud_session_artifact_update_refused,
+        cc:tool_schedule_notify ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
@@ -70882,6 +70973,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_agents_md_workaround_cleanup,
         cc:mem_antigravity_skills_discovery,
         cc:mem_at_path_import_depth,
+        cc:mem_claude_md_4mib_skip,
         cc:mem_claude_md_excludes_globs,
         cc:mem_custom_directory,
         cc:mem_env_additional_dirs_claude_md,
@@ -70917,18 +71009,6 @@ cc:MemoryFile a owl:Class ;
         cc:setting_global_config_file,
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
-
-cc:tool_artifact a cc:Tool ;
-    rdfs:label "Artifact 制品发布工具" ;
-    rdfs:comment "将 HTML/Markdown 发布为 claude.ai 私有交互页面；可分享公开链接或组织内共享" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:improvement_artifact_page_design_plan_in_page_title ;
-    cc:rel_integrates_with cc:entry_2_1_332_artifact_classifier_deferred_until_first_use,
-        cc:fix_compacted_cloud_session_artifact_update_refused,
-        cc:tool_schedule_notify ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:plugin_bundle a cc:Plugin ;
     rdfs:label "插件打包单元" ;
@@ -71670,9 +71750,11 @@ cc:Skill a owl:Class ;
         cc:skill_stacked_invocation,
         cc:skill_standard_open_standard,
         cc:skill_supporting_files_skill_dir_ref,
+        cc:skill_symlink_dedupe,
         cc:skill_synced_body_cloud_isolated_container,
         cc:skill_synced_frontmatter_session_wide,
         cc:skill_user_invocable,
+        cc:skill_user_invocable_description_context,
         cc:skill_when_to_use,
         cc:skill_workflow,
         cc:wf_bug_debugging_recipe,
@@ -72036,7 +72118,8 @@ cc:Plugin a owl:Class ;
         cc:setting_disable_command_plugin_sources,
         cc:setting_plugin_configs,
         cc:setting_plugin_suggestion_marketplaces,
-        cc:setting_plugin_trust_message .
+        cc:setting_plugin_trust_message,
+        cc:skill_directory_plugin_skills_dir_origin .
 
 cc:IntegrationArtifact a owl:Class ;
     rdfs:label "集成制品" ;
@@ -73667,8 +73750,10 @@ cc:PermissionBoundary a owl:Class ;
         cc:setting_wsl_inherits_windows_settings,
         cc:settings_managed_non_editable_source,
         cc:skill_allowed_tools_grant_duration,
+        cc:skill_api_upload_frontmatter_allowlist,
         cc:skill_frontmatter_size_limit,
         cc:skill_hook_approval_auto_mode_boundary,
+        cc:skill_mcp_frontmatter_body_restrictions,
         cc:subagent_background_tool_removal_filter,
         cc:subagent_inherited_tool_pool_first_filter,
         cc:team_mailbox_delivery_write_success .

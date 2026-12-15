@@ -100404,6 +100404,103 @@
           "parentheses"
         ]
       }
+    },
+    {
+      "id": "skill_mcp_frontmatter_body_restrictions",
+      "class": "PermissionBoundary",
+      "label": "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: for a skill delivered by an MCP server, Claude Code ignores allowed-tools, disallowed-tools, hooks, model, effort, context, agent, background, shell, paths and metadata frontmatter fields. Injected `!` commands do not run, `@` references are not attached, and `${CLAUDE_PROJECT_DIR}` and `${CLAUDE_SESSION_ID}` are not substituted. This is a channel-specific runtime boundary for MCP skills; it does not block MCP server tools themselves or remove normal MCP approval and trust controls.",
+      "permissions": "MCP 技能不能借 frontmatter 获得本地技能的工具预授权、钩子、模型/上下文切换或动态文件注入能力；实际工具调用仍受 MCP 服务器、权限规则、托管策略和用户确认约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "MCP-delivered skill frontmatter and injected-context restrictions",
+        "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "skill_api_upload_frontmatter_allowlist",
+      "class": "PermissionBoundary",
+      "label": "claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: claude.ai skill uploads, the Skills API, and packaging with package_skill.py from anthropics/skills accept only name, description, license, compatibility, metadata and allowed-tools. A field outside this set, such as argument-hint, causes packaging or upload to fail with a hard error. Claude Code local skills accept the broader documented frontmatter set; this boundary applies to upload/API packaging and does not mean local runtime rejects those fields.",
+      "permissions": "上传/打包校验是发布通道限制；字段是否在本地运行生效仍以 Claude Code Skills 文档和版本为准，不能把 API 允许字段等同于本地全部能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "Skills API and claude.ai upload frontmatter allowlist",
+        "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "skill_directory_plugin_skills_dir_origin",
+      "class": "Plugin",
+      "label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable.",
+      "permissions": "仓库内技能目录插件属于可执行代码分发面；MCP 服务器仍走逐服务器审批，后台 monitors 不加载，托管策略可整体屏蔽。该机制不代表市场分发、签名认证或跨厂商兼容。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/plugins/loading"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "skills-directory plugin origin, trust and managed blocking",
+        "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "skill_symlink_dedupe",
+      "class": "Skill",
+      "label": "技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: an enterprise, personal or project skill entry may be a symlink to a directory elsewhere on disk. Claude Code reads SKILL.md from the target and loads the skill once even when several locations point to the same target. Plugin skills handle symlinks differently; this entry records local skill discovery/dedup behavior and does not imply symlink targets bypass workspace trust, path permissions or managed policy.",
+      "permissions": "符号链接只改变发现与去重方式；目标目录的读取、外部路径导入审批和权限规则仍适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "skill folder symlink deduplication",
+        "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "mem_claude_md_4mib_skip",
+      "class": "MemoryFile",
+      "label": "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically.",
+      "permissions": "文件仍可由用户或工具读取；限制只影响自动注入上下文。记忆召回不是向量检索，超限内容不会因语义相关性自动完整进入上下文。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "CLAUDE.md size skip and on-demand file character budgets",
+        "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "skill_user_invocable_description_context",
+      "class": "Skill",
+      "label": "user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading.",
+      "permissions": "该字段只控制发现、菜单和调用入口；不替代工具权限、托管策略或技能正文内的安全边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
+        "topic": "skill description context loading versus invocation visibility",
+        "provenance_source": "official-doc"
+      }
     }
   ],
   "relations": [
@@ -222161,6 +222258,114 @@
       "target_id": "agent_sdk_typescript",
       "target_label": "Claude Agent SDK (TypeScript)",
       "channel_or_note": "TypeScript Agent SDK 权限边界"
+    },
+    {
+      "source_id": "skill_mcp_frontmatter_body_restrictions",
+      "source_label": "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_mcp_server_publish",
+      "target_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "channel_or_note": "MCP 技能发布通道的字段与注入限制"
+    },
+    {
+      "source_id": "skill_mcp_frontmatter_body_restrictions",
+      "source_label": "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "与本地技能 frontmatter 字段集对照，仅 MCP 通道忽略这些字段"
+    },
+    {
+      "source_id": "skill_api_upload_frontmatter_allowlist",
+      "source_label": "claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "上传/API 打包字段白名单是本地完整字段集的发布通道子集"
+    },
+    {
+      "source_id": "skill_api_upload_frontmatter_allowlist",
+      "source_label": "claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_inert_spec_fields_metadata_map",
+      "target_label": "Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃",
+      "channel_or_note": "license/compatibility/metadata 的接收但不执行语义与上传白名单互补"
+    },
+    {
+      "source_id": "skill_directory_plugin_skills_dir_origin",
+      "source_label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_manifest",
+      "target_label": "插件清单 .claude-plugin/plugin.json",
+      "channel_or_note": "技能目录通过 .claude-plugin/plugin.json 形成插件清单"
+    },
+    {
+      "source_id": "skill_directory_plugin_skills_dir_origin",
+      "source_label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_strict_plugin_only_customization_skills",
+      "target_label": "strictPluginOnlyCustomization.skills: lock the skills customization surface",
+      "channel_or_note": "strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面"
+    },
+    {
+      "source_id": "skill_directory_plugin_skills_dir_origin",
+      "source_label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_strict_known_marketplaces",
+      "target_label": "strictKnownMarketplaces allowlists marketplace sources for add, install and update",
+      "channel_or_note": "strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件"
+    },
+    {
+      "source_id": "skill_symlink_dedupe",
+      "source_label": "技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_skill_shared_name_location_precedence_resolution",
+      "target_label": "Resolve skills that share a name: location precedence enterprise > personal > project; bundled/built-in and added-directory and plugin namespacing rules decide which `/name` runs",
+      "channel_or_note": "符号链接去重发生在同名技能位置优先级解析之中"
+    },
+    {
+      "source_id": "mem_claude_md_4mib_skip",
+      "source_label": "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "CLAUDE.md 自动加载的容量跳过规则"
+    },
+    {
+      "source_id": "mem_claude_md_4mib_skip",
+      "source_label": "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_rules_file_character_budget_by_context_window",
+      "target_label": "规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）",
+      "channel_or_note": "按需加载文件的分档字符预算与 4 MiB 跳过阈值共同构成上下文边界"
+    },
+    {
+      "source_id": "skill_user_invocable_description_context",
+      "source_label": "user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_user_invocable",
+      "target_label": "技能 frontmatter: user-invocable 菜单可见性",
+      "channel_or_note": "补充 user-invocable:false 的上下文加载行为"
+    },
+    {
+      "source_id": "skill_user_invocable_description_context",
+      "source_label": "user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_invocation_restriction_fields",
+      "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
+      "channel_or_note": "与 disable-model-invocation 的描述上下文差异配对"
     }
   ],
   "boundaries": [

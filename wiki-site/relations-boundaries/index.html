@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6623</strong> 个实例、<strong>13527</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6629</strong> 个实例、<strong>13539</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -27422,6 +27422,12 @@
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。</td>
 </tr>
+<tr>
+<td>mem_claude_md_4mib_skip</td>
+<td>CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算</td>
+<td>official-public-docs-derived</td>
+<td>Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="permissionmode">PermissionMode<a class="headerlink" href="#permissionmode" title="Permanent link">&para;</a></h2>
@@ -29037,6 +29043,12 @@
 <td>Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change.</td>
+</tr>
+<tr>
+<td>skill_directory_plugin_skills_dir_origin</td>
+<td>技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载</td>
+<td>official-public-docs-derived</td>
+<td>Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the <code>&lt;name&gt;@skills-dir</code> origin; it can carry agents, hooks and MCP servers. Project <code>.claude/skills/</code> plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable.</td>
 </tr>
 </tbody>
 </table>
@@ -32988,6 +33000,18 @@
 <td>百炼自定义 Skill ZIP 技能包（SKILL.md）</td>
 <td>official-public-docs-derived</td>
 <td>百炼 Skill 是可添加到智能体应用的能力包，分官方 Skill 与自定义 Skill。自定义 Skill 通过 ZIP 上传，根目录必须包含 SKILL.md，整个 ZIP 不超过 10 MB；name 需在当前账号内唯一，description 用于让智能体判断触发条件。上传后系统审查，通过后可添加到智能体；同名重新上传会创建新版本，已添加应用自动使用最新版本。</td>
+</tr>
+<tr>
+<td>skill_symlink_dedupe</td>
+<td>技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同</td>
+<td>official-public-docs-derived</td>
+<td>Official Skills documentation: an enterprise, personal or project skill entry may be a symlink to a directory elsewhere on disk. Claude Code reads SKILL.md from the target and loads the skill once even when several locations point to the same target. Plugin skills handle symlinks differently; this entry records local skill discovery/dedup behavior and does not imply symlink targets bypass workspace trust, path permissions or managed policy.</td>
+</tr>
+<tr>
+<td>skill_user_invocable_description_context</td>
+<td>user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载</td>
+<td>official-public-docs-derived</td>
+<td>Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading.</td>
 </tr>
 </tbody>
 </table>
@@ -118269,6 +118293,78 @@
 <td>集成</td>
 <td>Claude Agent SDK (TypeScript)</td>
 <td>TypeScript Agent SDK 权限边界</td>
+</tr>
+<tr>
+<td>MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效</td>
+<td>集成</td>
+<td>MCP 服务器发布的 Skills（beta）：<code>server:skill</code> 菜单条目</td>
+<td>MCP 技能发布通道的字段与注入限制</td>
+</tr>
+<tr>
+<td>MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效</td>
+<td>集成</td>
+<td>Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）</td>
+<td>与本地技能 frontmatter 字段集对照，仅 MCP 通道忽略这些字段</td>
+</tr>
+<tr>
+<td>claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误</td>
+<td>集成</td>
+<td>Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）</td>
+<td>上传/API 打包字段白名单是本地完整字段集的发布通道子集</td>
+</tr>
+<tr>
+<td>claude.ai 技能上传与 Skills API 打包仅允许六个 frontmatter 字段，额外字段触发硬错误</td>
+<td>集成</td>
+<td>Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃</td>
+<td>license/compatibility/metadata 的接收但不执行语义与上传白名单互补</td>
+</tr>
+<tr>
+<td>技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载</td>
+<td>集成</td>
+<td>插件清单 .claude-plugin/plugin.json</td>
+<td>技能目录通过 .claude-plugin/plugin.json 形成插件清单</td>
+</tr>
+<tr>
+<td>技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载</td>
+<td>集成</td>
+<td>strictPluginOnlyCustomization.skills: lock the skills customization surface</td>
+<td>strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面</td>
+</tr>
+<tr>
+<td>技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载</td>
+<td>集成</td>
+<td>strictKnownMarketplaces allowlists marketplace sources for add, install and update</td>
+<td>strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件</td>
+</tr>
+<tr>
+<td>技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同</td>
+<td>集成</td>
+<td>Resolve skills that share a name: location precedence enterprise &gt; personal &gt; project; bundled/built-in and added-directory and plugin namespacing rules decide which <code>/name</code> runs</td>
+<td>符号链接去重发生在同名技能位置优先级解析之中</td>
+</tr>
+<tr>
+<td>CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算</td>
+<td>集成</td>
+<td>CLAUDE.md / AGENTS.md 项目指令记忆</td>
+<td>CLAUDE.md 自动加载的容量跳过规则</td>
+</tr>
+<tr>
+<td>CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算</td>
+<td>集成</td>
+<td>规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对）</td>
+<td>按需加载文件的分档字符预算与 4 MiB 跳过阈值共同构成上下文边界</td>
+</tr>
+<tr>
+<td>user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载</td>
+<td>集成</td>
+<td>技能 frontmatter: user-invocable 菜单可见性</td>
+<td>补充 user-invocable:false 的上下文加载行为</td>
+</tr>
+<tr>
+<td>user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载</td>
+<td>集成</td>
+<td>技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性</td>
+<td>与 disable-model-invocation 的描述上下文差异配对</td>
 </tr>
 </tbody>
 </table>
