@@ -46896,6 +46896,19 @@ cc:boundary_sdk_messages_sampling_params_not_options_fields a cc:SecurityBoundar
         cc:agent_sdk_typescript ;
     cc:source "https://code.claude.com/docs/en/agent-sdk/configuration" .
 
+cc:boundary_skill_permission_rule_name_matching_matrix a cc:PermissionBoundary ;
+    rdfs:label "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态" ;
+    rdfs:comment "官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。" ;
+    cc:attribute_allow_scope "['allow 规则仅匹配技能自身名称及 Claude 调用时使用的名称，不会因为添加 allow 就放开所有同名或相关技能。', '免确认 claude.ai 同步技能需写保留命名空间，例如 Skill(anthropic-skills:pdf) 或 Skill(anthropic-skills *)；Skill(anthropic *) 不覆盖 anthropic-skills:pdf。']" ;
+    cc:attribute_boundary "这是权限规则匹配与执行边界，不是技能内容安全认证、插件市场认证或许可证授权；技能仍可能通过 allowed-tools、hooks、MCP 或注入内容产生副作用。" ;
+    cc:attribute_matching_matrix "[{'rule': 'Skill(review)', 'also_blocks': '内置 /code-review 经 /review 别名调用'}, {'rule': 'Skill(deploy)', 'also_blocks': '以 apps/web:deploy 列出的嵌套技能'}, {'rule': 'Skill(anthropic-skills:deploy)', 'also_blocks': 'Claude Desktop 将该同步技能作为插件投递时的调用'}, {'rule': 'Skill(deploy:deploy)', 'also_blocks': '同步技能的插件形态'}, {'rule': 'Skill(skill:deploy)', 'also_blocks': '技能无论以别名还是显示名被调用，均按参数形态匹配'}]" ;
+    cc:attribute_provenance_source "official-public-docs" ;
+    cc:attribute_rule_evaluation_order "['deny', 'ask', 'allow']" ;
+    cc:attribute_source_pages "['skills', 'permissions']" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/skills" .
+
 cc:bp_batch_migrate a cc:Capability ;
     rdfs:label "/batch 大规模机械改动拆分工作流" ;
     rdfs:comment "跨多文件的大型机械改动由 /batch 拆为 5–30 个单元并先展示计划；批准后每个单元独立 worktree，分别开 PR 或汇报结果" ;
@@ -74634,6 +74647,7 @@ cc:claude_code_cli a cc:Product ;
         "Claude Code command execution is constrained by the home/disk/system-folder guard",
         "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary",
         "Official Claude Code Skills documentation",
+        "Official Skills and Permissions documentation",
         "Official Skills documentation",
         "Official deep-links.md launch surface / boundary.",
         "Official legal-and-compliance documentation: CLI usage follows the applicable existing commercial agreement.",
@@ -74675,6 +74689,7 @@ cc:claude_code_cli a cc:Product ;
         cc:mcp_protocol ;
     cc:rel_constrained_by cc:boundary_license,
         cc:boundary_permission_sandbox,
+        cc:boundary_skill_permission_rule_name_matching_matrix,
         cc:boundary_trademark,
         cc:doc_analytics_zdr_contribution_metrics_boundary,
         cc:doc_chrome_hipaa_zdr_availability_boundary,
@@ -76938,6 +76953,7 @@ cc:PermissionBoundary a owl:Class ;
     cc:rel_instance_of cc:boundary_bailian_cli_skill_memory_side_effects,
         cc:boundary_gemini_cli_skill_activation_consent,
         cc:boundary_openai_skills_package_limits,
+        cc:boundary_skill_permission_rule_name_matching_matrix,
         cc:cap_fork_subagent_permission_mode_inherited,
         cc:cap_skills_namespace_rule_scope,
         cc:cli_flag_permission_prompt_tool,

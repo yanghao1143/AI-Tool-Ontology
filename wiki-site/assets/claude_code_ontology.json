@@ -107700,6 +107700,57 @@
         ]
       },
       "fetched_at": "2026-12-15"
+    },
+    {
+      "id": "boundary_skill_permission_rule_name_matching_matrix",
+      "class": "PermissionBoundary",
+      "label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Skill 工具的 allow/ask/deny 规则由 Claude Code 执行；模型提示、技能正文或 CLAUDE.md 不能绕过 deny。",
+      "summary": "官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "provenance_source": "official-public-docs",
+        "source_pages": [
+          "skills",
+          "permissions"
+        ],
+        "rule_evaluation_order": [
+          "deny",
+          "ask",
+          "allow"
+        ],
+        "matching_matrix": [
+          {
+            "rule": "Skill(review)",
+            "also_blocks": "内置 /code-review 经 /review 别名调用"
+          },
+          {
+            "rule": "Skill(deploy)",
+            "also_blocks": "以 apps/web:deploy 列出的嵌套技能"
+          },
+          {
+            "rule": "Skill(anthropic-skills:deploy)",
+            "also_blocks": "Claude Desktop 将该同步技能作为插件投递时的调用"
+          },
+          {
+            "rule": "Skill(deploy:deploy)",
+            "also_blocks": "同步技能的插件形态"
+          },
+          {
+            "rule": "Skill(skill:deploy)",
+            "also_blocks": "技能无论以别名还是显示名被调用，均按参数形态匹配"
+          }
+        ],
+        "allow_scope": [
+          "allow 规则仅匹配技能自身名称及 Claude 调用时使用的名称，不会因为添加 allow 就放开所有同名或相关技能。",
+          "免确认 claude.ai 同步技能需写保留命名空间，例如 Skill(anthropic-skills:pdf) 或 Skill(anthropic-skills *)；Skill(anthropic *) 不覆盖 anthropic-skills:pdf。"
+        ],
+        "boundary": "这是权限规则匹配与执行边界，不是技能内容安全认证、插件市场认证或许可证授权；技能仍可能通过 allowed-tools、hooks、MCP 或注入内容产生副作用。"
+      }
     }
   ],
   "relations": [
@@ -234713,6 +234764,24 @@
       "target_id": "repo_gemini_cli_github",
       "target_label": "google-gemini/gemini-cli official GitHub repository",
       "channel_or_note": "Official Gemini CLI repository, PR and preview release."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_skill_permission_rule_name_matching_matrix",
+      "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_skill_permission_rule_name_matching_matrix",
+      "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "channel_or_note": "Official Skills and Permissions documentation"
     }
   ],
   "boundaries": [

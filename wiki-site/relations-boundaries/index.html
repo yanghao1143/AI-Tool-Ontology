@@ -1101,7 +1101,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6831</strong> 个实例、<strong>14080</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6842</strong> 个实例、<strong>14113</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16234,7 +16234,7 @@
 <td>cap_adk_context_compaction</td>
 <td>ADK EventsCompactionConfig automatic context compression</td>
 <td>official-public-docs-derived</td>
-<td>ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。</td>
+<td>ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。 JavaScript v2.6.0 Release 增加 sliding-window event compaction；同一版本公共包还导出 AgentControlledContextCompactor、AnchoredContextCompactor 与 ConsolidateContextTool。</td>
 </tr>
 <tr>
 <td>cap_adk_ambient_agents</td>
@@ -20352,6 +20352,30 @@
 <td>official-public-docs-derived</td>
 <td>Bailian CLI 2.5.0+ 把记忆库 API 包装为终端命令：memory add 可从 messages 抽取或保存 content，并轮询异步抽取；memory search 支持 query 或 messages、top-k、min-score、memory-types、project 与 pro/lite 策略；memory sync 可导入文件或目录；另有 library、rule、entity、node、profile 与 skill export 管理。CLI 2.22.0 起 library/rule/entity/sync 等能力可用。</td>
 </tr>
+<tr>
+<td>cap_openai_responses_websocket_transport</td>
+<td>Agents SDK · Responses WebSocket 共享连接传输</td>
+<td>open-source-sdk-documented-capability</td>
+<td>Responses WebSocket transport helper 把多个 Runner 调用固定到共享 OpenAIProvider、RunConfig 和 WebSocket 连接，支持 ping_interval、ping_timeout 等保活参数。服务端在一条连接上一次处理一个 response，连接限制为 60 分钟；重连后若 store=false 或处于 ZDR 流程，无法恢复未缓存的 previous_response_id，需要用完整输入重建链或改用本地 Session。流式迭代器未排空就退出上下文可能强制关闭共享连接。</td>
+</tr>
+<tr>
+<td>cap_openai_conversation_locked_retry_rollback</td>
+<td>Agents SDK · conversation_locked 自动重试与本地历史回滚</td>
+<td>open-source-sdk-documented-capability</td>
+<td>Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。</td>
+</tr>
+<tr>
+<td>cap_openai_reasoning_item_id_policy</td>
+<td>Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略</td>
+<td>open-source-sdk-documented-capability</td>
+<td>reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。</td>
+</tr>
+<tr>
+<td>env_gemini_google_cloud_project_id_fallback</td>
+<td>Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退</td>
+<td>official-public-changelog-entry</td>
+<td>Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -23123,7 +23147,7 @@
 <td>boundary_gemini_mcp_oauth_issuer_private_network</td>
 <td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
 <td>official-public-docs-derived</td>
-<td>Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。</td>
+<td>Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。 v0.73.0 进一步按 RFC 8414 §3.3 校验 issuer，并要求动态发现的 authorization_endpoint、token_endpoint 与可选 registration_endpoint 与 canonical issuer 同源；拒绝端点 URL 内嵌 userinfo。授权同意弹窗会展示 authorization endpoint origin，显式配置的跨域 token endpoint 也会展示；动态客户端注册在用户同意后执行。前置完整 authorizationUrl/tokenUrl/clientId 的显式多域配置仍保留兼容路径。</td>
 </tr>
 <tr>
 <td>boundary_gemini_mcp_environment_sanitization</td>
@@ -23154,6 +23178,18 @@
 <td>AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook</td>
 <td>official-public-docs-derived</td>
 <td>AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。</td>
+</tr>
+<tr>
+<td>boundary_openai_chatkit_store_vs_agents_session</td>
+<td>ChatKit Store 与 Agents SDK Session 不是同一持久化层</td>
+<td>official-public-docs-derived</td>
+<td>ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。</td>
+</tr>
+<tr>
+<td>boundary_gemini_workspace_env_proxy_tls_isolation</td>
+<td>Gemini CLI 工作区 .env 代理与 TLS 变量隔离</td>
+<td>official-public-source-derived</td>
+<td>Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。</td>
 </tr>
 </tbody>
 </table>
@@ -25627,6 +25663,12 @@
 <td>百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界</td>
 <td>official-public-docs-derived</td>
 <td>官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。</td>
+</tr>
+<tr>
+<td>boundary_skill_permission_rule_name_matching_matrix</td>
+<td>Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态</td>
+<td>proprietary-all-rights-reserved</td>
+<td>官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。</td>
 </tr>
 </tbody>
 </table>
@@ -35561,6 +35603,12 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.347 changelog：在 Bedrock、Vertex、Foundry 上以及 telemetry 关闭时，压缩改进会告知 Claude 哪些技能被截断，使其可以再次加载。该条目记录压缩后的技能截断提示与重载机会，不代表技能正文会自动恢复、技能被持久化、记忆被写入，或具备向量检索/语义召回能力；实际重载仍受技能发现、上下文预算、权限、当前会话状态和版本通道约束。</td>
 </tr>
+<tr>
+<td>memctx_openai_conversations_session</td>
+<td>Agents SDK · OpenAIConversationsSession 服务端会话后端</td>
+<td>open-source-sdk-documented-capability</td>
+<td>OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -40663,6 +40711,12 @@
 <td>2.1.347 修复工作进行中发送的图片无法被工具打开</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.347 changelog 修复子代理和工具无法打开 Claude 正在工作时用户发送的图片。边界：该修复针对运行中会话的图片附件可达性；不代表图片会被持久化为长期记忆、可语义检索，或在所有远端/云会话形态下都有相同附件限制。</td>
+</tr>
+<tr>
+<td>tool_adk_consolidate_context</td>
+<td>ADK consolidate_context 模型可控上下文压缩工具</td>
+<td>official-public-source-derived</td>
+<td>ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。</td>
 </tr>
 </tbody>
 </table>
@@ -125156,6 +125210,204 @@
 <td>受边界约束</td>
 <td>百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界</td>
 <td>CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements.</td>
+</tr>
+<tr>
+<td>class:APISurface</td>
+<td>归类为</td>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:APISurface</td>
+<td>归类为</td>
+<td>OpenAI Conversations API · 会话项检索、分页与删除</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:MemoryContext</td>
+<td>归类为</td>
+<td>Agents SDK · OpenAIConversationsSession 服务端会话后端</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Agents SDK · Responses WebSocket 共享连接传输</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Agents SDK · conversation_locked 自动重试与本地历史回滚</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>ChatKit Store 与 Agents SDK Session 不是同一持久化层</td>
+<td>归类为</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>提供</td>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>提供</td>
+</tr>
+<tr>
+<td>OpenAI Responses API（响应与代理工具调用接入面）</td>
+<td>通信</td>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>通信</td>
+</tr>
+<tr>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>暴露接入面</td>
+<td>OpenAI Conversations API · 会话项检索、分页与删除</td>
+<td>暴露接入面</td>
+</tr>
+<tr>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>受边界约束</td>
+<td>OpenAI API 与商业工作区默认不用于基础模型训练边界</td>
+<td>受边界约束</td>
+</tr>
+<tr>
+<td>OpenAI Conversations API（服务端会话与会话项管理）</td>
+<td>由公开文档说明</td>
+<td>openai/openai-python 官方 Python SDK 仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>OpenAI Conversations API · 会话项检索、分页与删除</td>
+<td>由公开文档说明</td>
+<td>openai/openai-python 官方 Python SDK 仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>Agents SDK · OpenAIConversationsSession 服务端会话后端</td>
+<td>由公开文档说明</td>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>Agents SDK · Responses WebSocket 共享连接传输</td>
+<td>由公开文档说明</td>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>Agents SDK · conversation_locked 自动重试与本地历史回滚</td>
+<td>由公开文档说明</td>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略</td>
+<td>由公开文档说明</td>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>ChatKit Store 与 Agents SDK Session 不是同一持久化层</td>
+<td>由公开文档说明</td>
+<td>openai/openai-agents-python 官方代码仓库</td>
+<td>由公开文档说明</td>
+</tr>
+<tr>
+<td>OpenAI Responses API（响应与代理工具调用接入面）</td>
+<td>暴露能力</td>
+<td>Agents SDK · Responses WebSocket 共享连接传输</td>
+<td>提供能力</td>
+</tr>
+<tr>
+<td>OpenAI Responses API（响应与代理工具调用接入面）</td>
+<td>暴露能力</td>
+<td>Agents SDK · conversation_locked 自动重试与本地历史回滚</td>
+<td>提供能力</td>
+</tr>
+<tr>
+<td>OpenAI Responses API（响应与代理工具调用接入面）</td>
+<td>暴露能力</td>
+<td>Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略</td>
+<td>提供能力</td>
+</tr>
+<tr>
+<td>OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）</td>
+<td>受边界约束</td>
+<td>ChatKit Store 与 Agents SDK Session 不是同一持久化层</td>
+<td>受边界约束</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>归类为</td>
+<td>ADK consolidate_context 模型可控上下文压缩工具</td>
+<td>TBox class membership; official ADK JS package source and v2.6.0 release.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK consolidate_context 模型可控上下文压缩工具</td>
+<td>ADK JS framework exposes this context-compaction tool.</td>
+</tr>
+<tr>
+<td>ADK consolidate_context 模型可控上下文压缩工具</td>
+<td>由公开文档说明</td>
+<td>ADK js 源码仓库</td>
+<td>Official google/adk-js repository and v2.6.0 package distribution.</td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退</td>
+<td>TBox class membership; official v0.73.0 release and PR.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退</td>
+<td>Gemini CLI environment configuration behavior.</td>
+</tr>
+<tr>
+<td>Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and release notes.</td>
+</tr>
+<tr>
+<td>安全与许可边界</td>
+<td>归类为</td>
+<td>Gemini CLI 工作区 .env 代理与 TLS 变量隔离</td>
+<td>TBox class membership; official PR and preview release.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI 工作区 .env 代理与 TLS 变量隔离</td>
+<td>Gemini CLI workspace environment and credential endpoint boundary.</td>
+</tr>
+<tr>
+<td>Gemini CLI 工作区 .env 代理与 TLS 变量隔离</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository, PR and preview release.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态</td>
+<td>Official Skills and Permissions documentation</td>
 </tr>
 </tbody>
 </table>

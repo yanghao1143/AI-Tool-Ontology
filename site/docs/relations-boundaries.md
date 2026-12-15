@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6841** 个实例、**14111** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6842** 个实例、**14113** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4122,6 +4122,7 @@
 | perm_openai_agents_local_shell_approval | Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界 | official-public-docs-derived | 本地 ShellTool 与 ApplyPatchTool 默认 needs_approval=False；此时 SDK 可直接调用应用提供的 executor/editor，SDK 审批不提供沙箱，文件、命令、网络和权限隔离必须由执行器实现。需要审查时设置 needs_approval=True 或返回布尔值的 callable policy；若没有 on_approval，运行会在执行前暂停并通过 result.interruptions 返回待审批请求，再用 RunState 批准或拒绝恢复。on_approval 只在调用需要审批且尚无既有审批决定时触发，仅设置回调不会启用审批。持久审批决定可跨 handoff 中同类型、同名工具，或跨复用同一 RunContextWrapper 的独立运行携带；逐次决定与上下文覆盖的作用域不同。托管 Shell 环境不支持本地 needs_approval/on_approval 设置。 |
 | perm_gemini_cli_policy_engine_rule_matching | Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用 | official-public-docs-derived | Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 |
 | boundary_bailian_cli_skill_memory_side_effects | 百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界 | official-public-docs-derived | 官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。 |
+| boundary_skill_permission_rule_name_matching_matrix | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | proprietary-all-rights-reserved | 官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。 |
 
 ## 模型与托管服务
 
@@ -20780,6 +20781,8 @@
 | 安全与许可边界 | 归类为 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | TBox class membership; official PR and preview release. |
 | Gemini CLI | 受边界约束 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | Gemini CLI workspace environment and credential endpoint boundary. |
 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official Gemini CLI repository, PR and preview release. |
+| class:PermissionBoundary | 归类为 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | TBox class alignment |
+| Claude Code CLI | 受边界约束 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | Official Skills and Permissions documentation |
 
 ## 边界规则
 
