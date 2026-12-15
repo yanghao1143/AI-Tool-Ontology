@@ -46151,9 +46151,11 @@ cc:api_openai_vector_stores a cc:APISurface ;
     rdfs:comment "Vector Stores API 管理平台托管向量知识库：创建与列出向量库、关联与检索文件，供 File Search 工具在代理运行时取回相关文档片段；文件向量化依赖 Embedding 模型服务。向量库属于平台托管知识层，不等于自建向量数据库，也不暴露底层向量存储实现。" ;
     cc:attribute_endpoint "/v1/vector_stores" ;
     cc:licenseStatus "proprietary-cloud-api-surface" ;
+    cc:note_exposes "Vector Stores/Retrieval API 暴露查询改写、过滤、排序和批量摄入控制。" ;
     cc:note_integrates_with "Vector Stores API 暴露托管向量知识库能力",
         "向量库为 File Search 工具提供检索片段来源",
         "向量库文件向量化依赖 Embedding 模型服务" ;
+    cc:rel_exposes cc:cap_openai_vector_retrieval_controls ;
     cc:rel_integrates_with cc:cap_openai_vector_stores,
         cc:model_openai_embedding,
         cc:tool_openai_file_search ;
@@ -46236,6 +46238,20 @@ cc:boundary_bailian_memory_service_authorization a cc:SecurityBoundary ;
         "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
         "https://help.aliyun.com/zh/model-studio/memory/update-memory" .
 
+cc:boundary_chatgpt_improved_memory_regulated_workspace a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界" ;
+    rdfs:comment "Improved Memory 会持续更新更广泛的相关上下文摘要，与普通 Memory 和旧版 saved memories 不同。ChatGPT for Healthcare 与带 Regulated Workspace 的 ChatGPT Enterprise 默认关闭该功能；工作区所有者和管理员可向默认角色或符合条件的自定义角色开放。官方明确该功能不在 BAA 覆盖范围内，使用时不应输入 PHI。Project-only memory 把上下文引用限制在同一项目内：项目内聊天可互相引用，项目外聊天不能引用项目内对话，反之亦然；该限制不改变 BAA 指引。" ;
+    cc:attribute_admin_controls "['make available to default workspace role', 'make available to eligible custom roles']" ;
+    cc:attribute_baa_covered "False" ;
+    cc:attribute_default_disabled_products "['ChatGPT for Healthcare', 'ChatGPT Enterprise with Regulated Workspace']" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phi_warning "PHI should not be entered when using this feature" ;
+    cc:attribute_project_only_memory "{'same_project_references': True, 'cross_project_references': False, 'changes_context_reference_scope': True, 'changes_baa_guidance': False}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
+
 cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
     rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
     rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
@@ -46275,6 +46291,22 @@ cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
     cc:attribute_framework "Gemini Interactions API" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
+
+cc:boundary_openai_agents_session_storage_trust a cc:SecurityBoundary ;
+    rdfs:label "Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界" ;
+    rdfs:comment "SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。" ;
+    cc:attribute_application_responsibilities "['authorize session access', 'restrict database file', 'restrict containing storage', 'restrict backups']" ;
+    cc:attribute_backend "SQLiteSession" ;
+    cc:attribute_created_at_changes_affect_order "False" ;
+    cc:attribute_does_not_authenticate_rows "True" ;
+    cc:attribute_does_not_detect_external_edits_deletes_reorder_replay "True" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_session_id_is_authentication "False" ;
+    cc:attribute_unparsable_rows "skipped without integrity error" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:boundary_openai_codex_skill_path_doc_drift a cc:SecurityBoundary ;
     rdfs:label "Codex Skills 路径与符号链接文档版本漂移边界" ;
@@ -47098,6 +47130,20 @@ cc:cap_bailian_wiki_knowledge_graph a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/rag/concepts" .
 
+cc:cap_chatgpt_plugin_packaging_and_marketplace a cc:Capability ;
+    rdfs:label "ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布" ;
+    rdfs:comment "ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。" ;
+    cc:attribute_codex_entry "Sources > Use plugins" ;
+    cc:attribute_creation_surfaces "['ChatGPT web Plugin Creator', 'ZIP upload', 'GitHub marketplace import']" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_marketplace_sync "daily sync; JSON catalog" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_plugin_components "['Skills', 'connected apps', 'app templates']" ;
+    cc:attribute_sharing_states "['private', 'invited', 'workspace link', 'workspace directory']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex" .
+
 cc:cap_dangerous_rm_variable_target_check a cc:Capability ;
     rdfs:label "危险 rm 检查覆盖变量派生目录与反斜杠目标" ;
     rdfs:comment "Dangerous-rm flags a shell variable followed by a top-level directory, cwd-derived variable, or backslash-only target." ;
@@ -47419,6 +47465,24 @@ cc:cap_openai_agents_run_config a cc:Capability ;
         "https://openai.github.io/openai-agents-python/ref/run_config/",
         "https://openai.github.io/openai-agents-python/running_agents/" .
 
+cc:cap_openai_agents_session_history_merge_limit a cc:Capability ;
+    rdfs:label "Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调" ;
+    rdfs:comment "Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。" ;
+    cc:attribute_callback_inputs "['history copies', 'new_input copies']" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_filter_reorder_saves_old_items_again "False" ;
+    cc:attribute_incompatible_continuation_options "['conversation_id', 'previous_response_id', 'auto_previous_response_id']" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_limit_semantics "up to N most recent items" ;
+    cc:attribute_matching_new_input_may_not_append "True" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_override "RunConfig.session_settings" ;
+    cc:attribute_retrieval_timing "before each run" ;
+    cc:attribute_saved_item_types "['user input', 'assistant response', 'tool calls', 'tool outputs']" ;
+    cc:attribute_split_turn_risk "['function call without reasoning item may be rejected by Responses API', 'missing user message may cause ValueError in session_input_callback']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
     rdfs:comment "Streaming 能力向响应式 UI 推送中间工具使用与 LLM 响应；Runner 按同步、异步或批量方式执行并产出流事件。" ;
@@ -47597,6 +47661,30 @@ cc:cap_openai_tracing a cc:Capability ;
     cc:attribute_framework "OpenAI Agents SDK" ;
     cc:licenseStatus "open-source-sdk-documented-capability" ;
     cc:source "https://openai.github.io/openai-agents-python/tracing/" .
+
+cc:cap_openai_vector_retrieval_controls a cc:Capability ;
+    rdfs:label "OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制" ;
+    rdfs:comment "Retrieval API 基于 vector stores 做语义搜索，返回分块、相似度分数、文件来源和属性。默认最多返回 10 条结果，max_num_results 最高 50；rewrite_query=true 可自动改写查询并在 search_query 返回改写结果。attribute_filter 支持 eq、ne、gt、gte、lt、lte、in、nin 以及 and/or 复合过滤。ranking_options 可选择 ranker、设置 score_threshold，并通过 hybrid_search.embedding_weight 与 text_weight 调整 RRF 语义向量和关键词权重，至少一个权重大于零。每个 vector_store.file 最多 16 个属性键、每个值最多 256 字符；批量创建最多 500 个文件。默认分块为 800 tokens、重叠 400 tokens，max_chunk_size_tokens 范围 100-4096，重叠不得超过块大小一半。删除文件后搜索结果可能在短时间内仍包含该文件，因为移除是最终一致。" ;
+    cc:attribute_chunk_size_range_tokens "[100, 4096]" ;
+    cc:attribute_comparison_operators "['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin']" ;
+    cc:attribute_compound_operators "['and', 'or']" ;
+    cc:attribute_default_chunk_overlap_tokens "400" ;
+    cc:attribute_default_chunk_size_tokens "800" ;
+    cc:attribute_default_max_num_results "10" ;
+    cc:attribute_eventual_consistency "removed files may remain searchable for a short period" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_hybrid_weights "['rrf_embedding_weight', 'rrf_text_weight']" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_max_attribute_keys "16" ;
+    cc:attribute_max_attribute_value_chars "256" ;
+    cc:attribute_max_batch_files "500" ;
+    cc:attribute_max_num_results "50" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_query_rewrite "rewrite_query=true; rewritten query returned in search_query" ;
+    cc:attribute_rankers "['auto', 'default-2024-08-21']" ;
+    cc:attribute_score_threshold_range "[0.0, 1.0]" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://platform.openai.com/docs/guides/retrieval" .
 
 cc:cap_openai_voice_pipeline a cc:Capability ;
     rdfs:label "Agents SDK · Voice Pipeline（语音管线）" ;
@@ -56467,6 +56555,33 @@ cc:memctx_adk_rag_memory_service a cc:MemoryContext ;
     cc:source "https://adk.dev/sessions/memory/",
         "https://google.github.io/adk-docs/sessions/memory/" .
 
+cc:memctx_chatgpt_dot_memory_isolation a cc:MemoryContext ;
+    rdfs:label "ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围" ;
+    rdfs:comment "ChatGPT 的 dot 拥有独立记忆；关闭 ChatGPT Memory 后，dot 不再接收来自 ChatGPT 聊天和文件的新记忆，但仍可记住用户与 dot 直接对话中的细节。在 ChatGPT Work 和 Codex cloud 中，dot 只能引用它为用户发起的聊天。该边界区分 ChatGPT 个人记忆与 dot 自身记忆，不能把 dot 的记忆建模成 ChatGPT 全量历史检索。" ;
+    cc:attribute_chatgpt_memory_off_effect "stops new memories from ChatGPT chats and files" ;
+    cc:attribute_direct_dot_conversations "still remembered" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_memory_owner "dot" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_work_codex_cloud_scope "only chats initiated by dot for the user" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+        "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
+
+cc:memctx_chatgpt_locked_chat_memory_scope a cc:MemoryContext ;
+    rdfs:label "ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界" ;
+    rdfs:comment "Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。" ;
+    cc:attribute_after_permanent_unlock "full conversation may be used if settings and workspace policy allow" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_locked_chat_can_use_regular_memory "True" ;
+    cc:attribute_new_messages_while_locked_personalize_regular_chats "False" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_pre_lock_memories_removed_by_locking "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
+
 cc:memctx_chatgpt_memory a cc:MemoryContext ;
     rdfs:label "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）" ;
     rdfs:comment "ChatGPT Memory 可从过去聊天、已保存记忆、自定义指令、Library 或 Space 中保存的文件、已连接应用（例如 Gmail）等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。已保存记忆与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；删除或更新可能存在传播延迟。关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留；关闭 Reference saved memories 也会关闭 Reference chat history。已删除 saved memory 的日志可能为安全和调试目的保留最多 30 天。临时聊天不创建或更新记忆；保存为常规聊天后才按常规记忆设置处理。" ;
@@ -57568,11 +57683,13 @@ cc:product_chatgpt_business a cc:Product ;
     cc:attribute_seats "['Standard', 'Premium']" ;
     cc:licenseStatus "organization-public-product-entry" ;
     cc:note_constrained_by "",
+        "Business 工作区的插件安装、应用连接和管理员控制受同一授权边界约束。",
         "Business 技能上传受扫描状态和人工审查责任约束。",
         "Business 技能共享、数据使用和管理员控制受官方条款约束。" ;
     cc:note_exposes "Business 工作区可使用符合条件的 ChatGPT Skills 与管理员治理。",
         "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。" ;
-    cc:rel_constrained_by cc:boundary_chatgpt_skills_admin_governance,
+    cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization,
+        cc:boundary_chatgpt_skills_admin_governance,
         cc:boundary_chatgpt_skills_upload_scan,
         cc:boundary_openai_api_data_policy ;
     cc:rel_exposes cc:cap_chatgpt_skills,
@@ -57586,11 +57703,15 @@ cc:product_chatgpt_enterprise a cc:Product ;
     cc:attribute_security_controls "['SSO', 'SCIM', 'domain verification', 'role-based access', 'data retention policy', 'data residency']" ;
     cc:licenseStatus "proprietary-cloud-product-service" ;
     cc:note_constrained_by "",
+        "Enterprise Regulated Workspace 中 Improved Memory 默认关闭且不被 BAA 覆盖。",
         "Enterprise 技能上传受扫描状态和人工审查责任约束。",
-        "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。" ;
+        "Enterprise 技能治理、合规平台和数据驻留按组织配置与条款执行。",
+        "Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。" ;
     cc:note_exposes "Enterprise 工作区可使用 ChatGPT Skills、发布控制与管理员审计字段。",
         "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。" ;
-    cc:rel_constrained_by cc:boundary_chatgpt_skills_admin_governance,
+    cc:rel_constrained_by cc:boundary_chatgpt_improved_memory_regulated_workspace,
+        cc:boundary_chatgpt_plugin_app_authorization,
+        cc:boundary_chatgpt_skills_admin_governance,
         cc:boundary_chatgpt_skills_upload_scan,
         cc:boundary_openai_api_data_policy ;
     cc:rel_exposes cc:cap_chatgpt_skills,
@@ -65782,6 +65903,21 @@ cc:adoption_champion_role a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/champion-kit" .
 
+cc:boundary_chatgpt_plugin_app_authorization a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查" ;
+    rdfs:comment "安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。" ;
+    cc:attribute_app_disable_vs_plugin_uninstall "disabling an app does not necessarily uninstall the plugin" ;
+    cc:attribute_app_template_requires_admin_setup "True" ;
+    cc:attribute_desktop_only_trigger "mcp.json or .mcp.json MCP server declaration, including remote HTTPS URL" ;
+    cc:attribute_evidence_file "candidates/raw/phase32_20261215_1836/evidence.json" ;
+    cc:attribute_ingestion_phase "OpenAI phase32 2026-12-15 18:36" ;
+    cc:attribute_install_does_not_bypass "['provider authorization', 'workspace permissions', 'role access', 'action approval', 'approved domains', 'sync restrictions']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_verified_badge_not "['privacy review', 'security review', 'vendor review', 'official certification of data handling']" ;
+    cc:attribute_verified_badge_scope "quality, reliability and usefulness review" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex" .
+
 cc:cap_openai_agents_model_settings a cc:Capability ;
     rdfs:label "Agents SDK · ModelSettings 模型调用参数" ;
     rdfs:comment "ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。" ;
@@ -67558,9 +67694,17 @@ cc:product_chatgpt_app a cc:Product ;
     cc:attribute_access_boundary "ChatGPT 工作区成员身份与 API Platform 组织成员身份分开管理。" ;
     cc:attribute_product_form "['Web', 'Desktop', 'Mobile']" ;
     cc:licenseStatus "organization-public-product-entry" ;
+    cc:note_constrained_by "插件安装与使用受应用授权、工作区策略和验证审查边界约束。" ;
     cc:note_exposes "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。",
+        "ChatGPT 应用暴露 dot 独立记忆与可见会话范围。",
+        "ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。",
+        "ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。",
         "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" ;
-    cc:rel_exposes cc:cap_openai_plugin_skill_mcp_division,
+    cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization ;
+    cc:rel_exposes cc:cap_chatgpt_plugin_packaging_and_marketplace,
+        cc:cap_openai_plugin_skill_mcp_division,
+        cc:memctx_chatgpt_dot_memory_isolation,
+        cc:memctx_chatgpt_locked_chat_memory_scope,
         cc:memctx_chatgpt_memory ;
     cc:source "https://openai.com/zh-Hans-CN/api/" .
 
@@ -69570,7 +69714,8 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:note_bundles "沙箱代理是 SDK 内隔离运行形态" ;
     cc:note_connects_via "",
         "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
-    cc:note_constrained_by "" ;
+    cc:note_constrained_by "",
+        "Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。" ;
     cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
         "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
@@ -69584,6 +69729,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "Agents SDK 暴露 Runner 执行编排能力。",
         "Agents SDK 暴露 SDK 级默认配置",
         "Agents SDK 暴露 SQLAlchemy 持久会话后端。",
+        "Agents SDK 暴露 Session 历史限制、回调合并和完整轮次保护。",
         "Agents SDK 暴露 Token 用量与成本计量",
         "Agents SDK 暴露代理克隆与浅拷贝能力。",
         "Agents SDK 暴露其他内置会话后端实现。",
@@ -69612,7 +69758,8 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:proto_openai_realtime_transport ;
-    cc:rel_constrained_by cc:boundary_openai_trace_sensitive_data ;
+    cc:rel_constrained_by cc:boundary_openai_agents_session_storage_trust,
+        cc:boundary_openai_trace_sensitive_data ;
     cc:rel_documented_by cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_cookbook ;
@@ -69631,6 +69778,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_agents_results,
         cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
+        cc:cap_openai_agents_session_history_merge_limit,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
         cc:cap_openai_agents_tool_context,
@@ -72713,6 +72861,14 @@ cc:tool_workflow a cc:Tool ;
     cc:rel_integrates_with cc:fix_long_session_freeze_outside_fullscreen ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
+cc:skill_workflow a cc:Skill ;
+    rdfs:label "可复用技能工作流" ;
+    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:MemoryContext a owl:Class ;
     rdfs:label "记忆上下文" ;
     cc:rel_instance_of cc:cap_adk_memory_service_operations,
@@ -72750,6 +72906,8 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_agentscope_reme,
         cc:memctx_bailian_managed_memory_store,
         cc:memctx_bailian_memory_library,
+        cc:memctx_chatgpt_dot_memory_isolation,
+        cc:memctx_chatgpt_locked_chat_memory_scope,
         cc:memctx_chatgpt_memory,
         cc:memctx_openai_agents_alternative_session_backends,
         cc:memctx_openai_agents_context,
@@ -72761,14 +72919,6 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_openai_sandbox_memory,
         cc:memctx_qwen_code_memory_index,
         cc:skill_content_lifecycle_message_persists_permission_clears .
-
-cc:skill_workflow a cc:Skill ;
-    rdfs:label "可复用技能工作流" ;
-    rdfs:comment "提示词封装的重复工作流；经 Skill 工具执行，可声明 allowed-tools、disallowed-tools、hooks" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_plugin_skill ;
-    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:surface_terminal a cc:Surface ;
     rdfs:label "终端 CLI 形态" ;
@@ -76336,6 +76486,8 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_antigravity_browser_actuation_policy,
         cc:boundary_antigravity_local_execution_policy,
         cc:boundary_bailian_memory_service_authorization,
+        cc:boundary_chatgpt_improved_memory_regulated_workspace,
+        cc:boundary_chatgpt_plugin_app_authorization,
         cc:boundary_chatgpt_skills_admin_governance,
         cc:boundary_chatgpt_skills_upload_scan,
         cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
@@ -76344,6 +76496,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
+        cc:boundary_openai_agents_session_storage_trust,
         cc:boundary_openai_api_data_policy,
         cc:boundary_openai_codex_skill_path_doc_drift,
         cc:boundary_openai_compaction_opaque_context_not_retrieval,
@@ -77368,6 +77521,7 @@ cc:Capability a owl:Class ;
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_bash_edit_diff_snapshot_cleanup,
         cc:cap_batch_worktree_hook_support,
+        cc:cap_chatgpt_plugin_packaging_and_marketplace,
         cc:cap_chatgpt_skills,
         cc:cap_chatgpt_workspace_agents,
         cc:cap_chrome_native_host_computer_name_labeling,
@@ -77429,6 +77583,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agents_results,
         cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
+        cc:cap_openai_agents_session_history_merge_limit,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
         cc:cap_openai_agents_tool_context,
@@ -77454,6 +77609,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_structured_outputs,
         cc:cap_openai_tool_use_behavior,
         cc:cap_openai_tracing,
+        cc:cap_openai_vector_retrieval_controls,
         cc:cap_openai_vector_stores,
         cc:cap_openai_voice_pipeline,
         cc:cap_otel_settings_variables_ignored,

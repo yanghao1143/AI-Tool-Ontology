@@ -33925,6 +33925,46 @@
     rdfs:comment "Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there." ;
     :licenseStatus "official-public-docs-derived" .
 
+:memctx_chatgpt_dot_memory_isolation a :MemoryContext ;
+    rdfs:label "ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围" ;
+    rdfs:comment "ChatGPT 的 dot 拥有独立记忆；关闭 ChatGPT Memory 后，dot 不再接收来自 ChatGPT 聊天和文件的新记忆，但仍可记住用户与 dot 直接对话中的细节。在 ChatGPT Work 和 Codex cloud 中，dot 只能引用它为用户发起的聊天。该边界区分 ChatGPT 个人记忆与 dot 自身记忆，不能把 dot 的记忆建模成 ChatGPT 全量历史检索。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_improved_memory_regulated_workspace a :SecurityBoundary ;
+    rdfs:label "ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界" ;
+    rdfs:comment "Improved Memory 会持续更新更广泛的相关上下文摘要，与普通 Memory 和旧版 saved memories 不同。ChatGPT for Healthcare 与带 Regulated Workspace 的 ChatGPT Enterprise 默认关闭该功能；工作区所有者和管理员可向默认角色或符合条件的自定义角色开放。官方明确该功能不在 BAA 覆盖范围内，使用时不应输入 PHI。Project-only memory 把上下文引用限制在同一项目内：项目内聊天可互相引用，项目外聊天不能引用项目内对话，反之亦然；该限制不改变 BAA 指引。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_chatgpt_locked_chat_memory_scope a :MemoryContext ;
+    rdfs:label "ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界" ;
+    rdfs:comment "Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_chatgpt_plugin_packaging_and_marketplace a :Capability ;
+    rdfs:label "ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布" ;
+    rdfs:comment "ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_plugin_app_authorization a :SecurityBoundary ;
+    rdfs:label "ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查" ;
+    rdfs:comment "安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_vector_retrieval_controls a :Capability ;
+    rdfs:label "OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制" ;
+    rdfs:comment "Retrieval API 基于 vector stores 做语义搜索，返回分块、相似度分数、文件来源和属性。默认最多返回 10 条结果，max_num_results 最高 50；rewrite_query=true 可自动改写查询并在 search_query 返回改写结果。attribute_filter 支持 eq、ne、gt、gte、lt、lte、in、nin 以及 and/or 复合过滤。ranking_options 可选择 ranker、设置 score_threshold，并通过 hybrid_search.embedding_weight 与 text_weight 调整 RRF 语义向量和关键词权重，至少一个权重大于零。每个 vector_store.file 最多 16 个属性键、每个值最多 256 字符；批量创建最多 500 个文件。默认分块为 800 tokens、重叠 400 tokens，max_chunk_size_tokens 范围 100-4096，重叠不得超过块大小一半。删除文件后搜索结果可能在短时间内仍包含该文件，因为移除是最终一致。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_session_history_merge_limit a :Capability ;
+    rdfs:label "Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调" ;
+    rdfs:comment "Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_agents_session_storage_trust a :SecurityBoundary ;
+    rdfs:label "Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界" ;
+    rdfs:comment "SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -75636,3 +75676,57 @@
 
 :claude_code_cli :constrained_by :entry_2_1_347_sdk_readonly_shell_syntax_permission ;
     :relationNote "Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands" .
+
+:product_chatgpt_app :exposes :memctx_chatgpt_dot_memory_isolation ;
+    :relationNote "ChatGPT 应用暴露 dot 独立记忆与可见会话范围。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_improved_memory_regulated_workspace ;
+    :relationNote "Enterprise Regulated Workspace 中 Improved Memory 默认关闭且不被 BAA 覆盖。" .
+
+:product_chatgpt_app :exposes :memctx_chatgpt_locked_chat_memory_scope ;
+    :relationNote "ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。" .
+
+:product_chatgpt_app :exposes :cap_chatgpt_plugin_packaging_and_marketplace ;
+    :relationNote "ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。" .
+
+:product_chatgpt_app :constrained_by :boundary_chatgpt_plugin_app_authorization ;
+    :relationNote "插件安装与使用受应用授权、工作区策略和验证审查边界约束。" .
+
+:product_chatgpt_business :constrained_by :boundary_chatgpt_plugin_app_authorization ;
+    :relationNote "Business 工作区的插件安装、应用连接和管理员控制受同一授权边界约束。" .
+
+:product_chatgpt_enterprise :constrained_by :boundary_chatgpt_plugin_app_authorization ;
+    :relationNote "Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。" .
+
+:api_openai_vector_stores :exposes :cap_openai_vector_retrieval_controls ;
+    :relationNote "Vector Stores/Retrieval API 暴露查询改写、过滤、排序和批量摄入控制。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_session_history_merge_limit ;
+    :relationNote "Agents SDK 暴露 Session 历史限制、回调合并和完整轮次保护。" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_agents_session_storage_trust ;
+    :relationNote "Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。" .
+
+:class:MemoryContext :instance_of :memctx_chatgpt_dot_memory_isolation ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_improved_memory_regulated_workspace ;
+    :relationNote "TBox class alignment" .
+
+:class:MemoryContext :instance_of :memctx_chatgpt_locked_chat_memory_scope ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_chatgpt_plugin_packaging_and_marketplace ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_plugin_app_authorization ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_vector_retrieval_controls ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_agents_session_history_merge_limit ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_agents_session_storage_trust ;
+    :relationNote "TBox class alignment" .

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6759** 个实例、**13904** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6767** 个实例、**13922** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3202,6 +3202,9 @@
 | entry_2_1_345_workforce_identity_cloud_login | 2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：面向 Anthropic Enterprise Admin Console 管理的组织，/login 新增 Workforce Identity（Vertex AI）与 Microsoft Entra ID（Foundry）登录，官方称其替代 gcloud 或 az 登录步骤。该条目只记录登录入口和云身份体系；不推断令牌生命周期、角色映射、组织授权结果或云厂商认证的全部细节。Foundry 官方文档仍列出 API key、Microsoft Entra ID 默认凭证链和 Bearer token 三种认证方式。 |
 | entry_2_1_345_otel_canonical_model_cost_context_plugin_event | 2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：OpenTelemetry 新增 canonical_model 属性，用跨提供方一致的名称标识模型；每个请求还增加成本与上下文窗口大小，并新增插件未加载事件。该条目是遥测字段和事件能力，不是模型路由、计费结算或上下文压缩算法；成本字段仍可能是客户端估算，正式账单与口径以监控文档和云/Anthropic 账单为准。 |
 | skill_live_detection_and_plugin_component_reload_boundary | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | official-public-docs-derived | Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there. |
+| cap_chatgpt_plugin_packaging_and_marketplace | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | official-public-docs-derived | ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。 |
+| cap_openai_vector_retrieval_controls | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | official-public-docs-derived | Retrieval API 基于 vector stores 做语义搜索，返回分块、相似度分数、文件来源和属性。默认最多返回 10 条结果，max_num_results 最高 50；rewrite_query=true 可自动改写查询并在 search_query 返回改写结果。attribute_filter 支持 eq、ne、gt、gte、lt、lte、in、nin 以及 and/or 复合过滤。ranking_options 可选择 ranker、设置 score_threshold，并通过 hybrid_search.embedding_weight 与 text_weight 调整 RRF 语义向量和关键词权重，至少一个权重大于零。每个 vector_store.file 最多 16 个属性键、每个值最多 256 字符；批量创建最多 500 个文件。默认分块为 800 tokens、重叠 400 tokens，max_chunk_size_tokens 范围 100-4096，重叠不得超过块大小一半。删除文件后搜索结果可能在短时间内仍包含该文件，因为移除是最终一致。 |
+| cap_openai_agents_session_history_merge_limit | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | official-public-docs-derived | Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。 |
 
 ## 安全与许可边界
 
@@ -3656,6 +3659,9 @@
 | boundary_chatgpt_skills_admin_governance | ChatGPT Skills 管理员治理、数据驻留与外部资源边界 | official-public-docs-derived | Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。 |
 | boundary_openai_sandbox_memory_file_retention | Sandbox Memory 文件保留、敏感内容与跨运行复用边界 | official-public-docs-derived | Sandbox memory 是工作区文件，可能包含对话中的敏感信息；其保留策略跟随沙箱工作区、快照、挂载存储和组织数据政策。它与 SDK Session 的消息历史、Agents API Memory Tool 的路径化笔记不是同一存储：更换沙箱、未保留快照或未挂载存储时，记忆可能无法跨运行读取。 |
 | boundary_openai_compaction_opaque_context_not_retrieval | 上下文压缩不是向量检索、记忆库或完整历史保留边界 | official-public-docs-derived | Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。 |
+| boundary_chatgpt_improved_memory_regulated_workspace | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | official-public-docs-derived | Improved Memory 会持续更新更广泛的相关上下文摘要，与普通 Memory 和旧版 saved memories 不同。ChatGPT for Healthcare 与带 Regulated Workspace 的 ChatGPT Enterprise 默认关闭该功能；工作区所有者和管理员可向默认角色或符合条件的自定义角色开放。官方明确该功能不在 BAA 覆盖范围内，使用时不应输入 PHI。Project-only memory 把上下文引用限制在同一项目内：项目内聊天可互相引用，项目外聊天不能引用项目内对话，反之亦然；该限制不改变 BAA 指引。 |
+| boundary_chatgpt_plugin_app_authorization | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | official-public-docs-derived | 安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。 |
+| boundary_openai_agents_session_storage_trust | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | official-public-docs-derived | SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。 |
 
 ## 模型与托管服务
 
@@ -5319,6 +5325,8 @@
 | mem_auto_memory_write_skip_criteria | Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | official-public-docs-derived | 官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。 |
 | memctx_qwen_code_memory_index | Qwen Code MEMORY.md 索引预算、主题文件与 pinned 保护 | official-public-docs-derived | MEMORY.md 是紧凑索引，而非完整记忆库；其生成正文与加载进提示的部分共享 200 行、25,000 UTF-16 码元上限，超长条目整体跳过（Markdown 链接不会被从中间截断），详情保存在链接的主题文件中。pinned/ 目录存放手工策展、希望自动维护保留的文档；自动抽取与 Dream 清理被要求保持 pinned 记录及其索引条目不变，写入/编辑工具（包括经符号链接解析到 pinned 的路径）被强制拦截，命令行删除也被关闭，用户仍可通过显式 /forget 移除。只有受管记忆根目录顶层的 pinned/ 直接目录受保护，嵌套目录属于普通可写记忆。 |
 | memctx_openai_sandbox_memory | OpenAI Sandbox Agents 文件型记忆（memory_summary/MEMORY.md/rollout summaries） | official-public-docs-derived | Sandbox memory 把既往运行中提炼出的经验保存为沙箱工作区文件，区别于保存消息历史的 SDK Session。默认模式为 read/write，另有 read-only、generate-only、read config、generate config、layout config 等模式。读取采用渐进披露：运行开始时注入 memory_summary.md，相关时搜索 MEMORY.md，需要细节时再打开 rollout summaries。会话关闭后进行两阶段生成：先从对话提取摘要和原始记忆，再整合进 MEMORY.md 与 memory_summary.md。记忆分组优先级为显式 conversation ID、SDK session ID、run group ID、生成的 per-run ID；sandbox session ID 是活工作区标识，不是 memory conversation ID。跨运行复用需要保留同一活沙箱、session state、snapshot 或挂载存储。 |
+| memctx_chatgpt_dot_memory_isolation | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | official-public-docs-derived | ChatGPT 的 dot 拥有独立记忆；关闭 ChatGPT Memory 后，dot 不再接收来自 ChatGPT 聊天和文件的新记忆，但仍可记住用户与 dot 直接对话中的细节。在 ChatGPT Work 和 Codex cloud 中，dot 只能引用它为用户发起的聊天。该边界区分 ChatGPT 个人记忆与 dot 自身记忆，不能把 dot 的记忆建模成 ChatGPT 全量历史检索。 |
+| memctx_chatgpt_locked_chat_memory_scope | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | official-public-docs-derived | Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。 |
 
 ## Skill
 
@@ -20084,6 +20092,24 @@
 | Claude Code CLI | 暴露能力 | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | Claude Code documents and exposes this behavior |
 | Claude Code CLI | 受边界约束 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | Claude Code command execution is constrained by the home/disk/system-folder guard |
 | Claude Code CLI | 受边界约束 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | ChatGPT 应用暴露 dot 独立记忆与可见会话范围。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | Enterprise Regulated Workspace 中 Improved Memory 默认关闭且不被 BAA 覆盖。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | 插件安装与使用受应用授权、工作区策略和验证审查边界约束。 |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | Business 工作区的插件安装、应用连接和管理员控制受同一授权边界约束。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 暴露能力 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | Vector Stores/Retrieval API 暴露查询改写、过滤、排序和批量摄入控制。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | Agents SDK 暴露 Session 历史限制、回调合并和完整轮次保护。 |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。 |
+| 记忆上下文 | 归类为 | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | TBox class alignment |
+| 安全与许可边界 | 归类为 | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | TBox class alignment |
+| 记忆上下文 | 归类为 | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | TBox class alignment |
+| 能力项 | 归类为 | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | TBox class alignment |
+| 安全与许可边界 | 归类为 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | TBox class alignment |
+| 能力项 | 归类为 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | TBox class alignment |
+| 能力项 | 归类为 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | TBox class alignment |
+| 安全与许可边界 | 归类为 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | TBox class alignment |
 
 ## 边界规则
 
