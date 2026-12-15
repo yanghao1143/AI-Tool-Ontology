@@ -102671,7 +102671,9 @@
         "https://help.aliyun.com/zh/model-studio/memory/update-memory",
         "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
         "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
-        "https://help.aliyun.com/zh/model-studio/memory/manage-memory"
+        "https://help.aliyun.com/zh/model-studio/memory/manage-memory",
+        "https://help.aliyun.com/zh/model-studio/memory-library",
+        "https://help.aliyun.com/zh/model-studio/memory/get-skill-export"
       ],
       "attributes": {
         "base_url_pattern": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/",
@@ -102830,7 +102832,8 @@
       "sources": [
         "https://help.aliyun.com/zh/model-studio/memory/concepts",
         "https://help.aliyun.com/zh/model-studio/memory/quickstart",
-        "https://help.aliyun.com/zh/model-studio/memory/api-overview/"
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
+        "https://help.aliyun.com/zh/model-studio/memory-library"
       ],
       "attributes": {
         "memory_types": {
@@ -108682,6 +108685,111 @@
         "tamper_detection": false,
         "replay_protection": false,
         "session_id_authentication": false
+      }
+    },
+    {
+      "id": "cap_bailian_memory_rule_audit_channels",
+      "class": "Capability",
+      "label": "百炼记忆库规则、画像模板、观测审计与服务渠道",
+      "license_status": "official-public-docs-derived",
+      "summary": "百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory-library",
+        "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference"
+      ],
+      "attributes": {
+        "memory_types": [
+          "observation",
+          "user_profile",
+          "skill"
+        ],
+        "default_fact_rule_ttl_days": 180,
+        "max_fact_rules_per_library": 50,
+        "max_profile_rules_per_library": 50,
+        "pro_min_score_default": 0.3,
+        "console_channels": [
+          "Playground",
+          "记忆库",
+          "记忆观测",
+          "记忆审计",
+          "服务渠道",
+          "用量"
+        ]
+      }
+    },
+    {
+      "id": "api_bailian_memory_profile_skill_export",
+      "class": "APISurface",
+      "label": "百炼记忆库画像模板与技能记忆导出 API",
+      "license_status": "official-public-docs-derived",
+      "summary": "记忆库 API 基础路径为 https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/，使用 Authorization: Bearer $DASHSCOPE_API_KEY。画像侧提供 CreateProfileSchema、ListProfileSchemas、GetProfileSchema、UpdateProfileSchema、GetUserProfile；AddMemory 传入 profile_schema 后自动抽取结构化画像，再通过 GetUserProfile 读取。技能侧 GetSkillExport 为 GET /skill/export/{memory_node_id}，返回 memory_node_id、content、timestamp、created_at、updated_at、memory_type、status、project_id、skill_name、skill_description、skill_tags、meta_data 等字段。记忆节点类型为 observation 或 skill；assistant tool_calls 与 tool 消息仅用于技能抽取，其他抽取类型会过滤工具消息。账号级限流为全部接口总计 3000 QPM、add 接口 120 QPM、search 接口 300 QPM。API 参考称生成的记忆片段与用户画像暂无失效日期；默认事实规则的 180 天有效期属于规则配置，实际过期、抽取与计费语义以官方规则、限制和计费页面为准。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
+        "https://help.aliyun.com/zh/model-studio/memory/get-skill-export",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
+        "https://help.aliyun.com/zh/model-studio/memory-library"
+      ],
+      "attributes": {
+        "base_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/",
+        "profile_endpoints": [
+          "POST /profile_schemas",
+          "GET /profile_schemas",
+          "GET /profile_schemas/{profile_schema_id}",
+          "PATCH /profile_schemas/{profile_schema_id}",
+          "GET /profile_schemas/{profile_schema_id}/user_profile"
+        ],
+        "skill_export_endpoint": "GET /skill/export/{memory_node_id}",
+        "rate_limits_qpm": {
+          "all": 3000,
+          "add": 120,
+          "search": 300
+        }
+      }
+    },
+    {
+      "id": "memctx_agentscope_inference_context",
+      "class": "MemoryContext",
+      "label": "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果",
+      "license_status": "official-public-docs-derived",
+      "summary": "AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。",
+      "sources": [
+        "https://docs.agentscope.io/en/versions/1.0.21/basic-concepts/context-and-memory",
+        "https://docs.agentscope.io/versions/1.0.21/en/building-blocks/context-and-memory"
+      ],
+      "attributes": {
+        "context_components": [
+          "system_instructions",
+          "current_user_message",
+          "selected_short_term_history",
+          "retrieved_long_term_memory",
+          "tool_results"
+        ],
+        "short_term_backends": [
+          "InMemoryMemory",
+          "RedisMemory",
+          "AsyncSQLAlchemyMemory"
+        ],
+        "long_term_abstraction": "LongTermMemoryBase"
+      }
+    },
+    {
+      "id": "boundary_qwen_code_skill_frontmatter_compat",
+      "class": "SecurityBoundary",
+      "label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "supported_hook_scopes": [
+          "project",
+          "user",
+          "bundled"
+        ],
+        "unsupported_hook_scope": "extension-provided skills",
+        "resume_requires_model_tool_call_record": true,
+        "argument_filename_sanitization": "non-[A-Za-z0-9._-] characters replaced with underscore"
       }
     }
   ],
@@ -236416,6 +236524,87 @@
       "target_id": "repo_openai_agents_python",
       "target_label": "openai/openai-agents-python 官方代码仓库",
       "channel_or_note": "Python Agents SDK 官方仓库与文档。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_bailian_memory_rule_audit_channels",
+      "target_label": "百炼记忆库规则、画像模板、观测审计与服务渠道",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_bailian_memory_profile_skill_export",
+      "target_label": "百炼记忆库画像模板与技能记忆导出 API",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_agentscope_inference_context",
+      "target_label": "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "target_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_rule_audit_channels",
+      "target_label": "百炼记忆库规则、画像模板、观测审计与服务渠道",
+      "channel_or_note": "Model Studio exposes memory rule configuration, audit/observation and service channels."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_memory_profile_skill_export",
+      "target_label": "百炼记忆库画像模板与技能记忆导出 API",
+      "channel_or_note": "Model Studio exposes profile schema and skill-memory export REST endpoints."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "target_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "channel_or_note": "Qwen Code skill field compatibility, extension hook and argument-file collision boundary."
+    },
+    {
+      "source_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "source_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code official skills documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_inference_context",
+      "source_label": "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official context and memory documentation."
     }
   ],
   "instance_relations": [
@@ -364149,6 +364338,87 @@
       "target_id": "repo_openai_agents_python",
       "target_label": "openai/openai-agents-python 官方代码仓库",
       "channel_or_note": "Python Agents SDK 官方仓库与文档。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_bailian_memory_rule_audit_channels",
+      "target_label": "百炼记忆库规则、画像模板、观测审计与服务渠道",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_bailian_memory_profile_skill_export",
+      "target_label": "百炼记忆库画像模板与技能记忆导出 API",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_agentscope_inference_context",
+      "target_label": "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "target_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_rule_audit_channels",
+      "target_label": "百炼记忆库规则、画像模板、观测审计与服务渠道",
+      "channel_or_note": "Model Studio exposes memory rule configuration, audit/observation and service channels."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_memory_profile_skill_export",
+      "target_label": "百炼记忆库画像模板与技能记忆导出 API",
+      "channel_or_note": "Model Studio exposes profile schema and skill-memory export REST endpoints."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "target_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "channel_or_note": "Qwen Code skill field compatibility, extension hook and argument-file collision boundary."
+    },
+    {
+      "source_id": "boundary_qwen_code_skill_frontmatter_compat",
+      "source_label": "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code official skills documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_inference_context",
+      "source_label": "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official context and memory documentation."
     }
   ],
   "derived_relations": [
@@ -372604,8 +372874,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6878,
-    "relations": 14191,
+    "instances": 6882,
+    "relations": 14200,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,

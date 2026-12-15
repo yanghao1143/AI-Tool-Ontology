@@ -34440,6 +34440,106 @@
     rdfs:comment "Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary." ;
     :licenseStatus "official-public-docs-derived" .
 
+:cap_chatgpt_library_file_storage a :Capability ;
+    rdfs:label "ChatGPT Library/Space 文件库、存储配额与连接应用来源" ;
+    rdfs:comment "ChatGPT Library/Space 自动保存符合条件的上传与生成文件，支持浏览、搜索、筛选、下载、分享和从库中添加到聊天；Library 存储配额与每日附件/消息限制分开计算。单文件上限为 512MB；文本和文档为 200 万 token（电子表格除外），CSV/电子表格约 50MB，图片 20MB。套餐存储配额为 Free 512MB、Go 4GB、Plus/Business 20GB、Enterprise/Edu/ChatGPT for Healthcare 25GB/用户、Pro 100GB。Google Drive、Box、Dropbox、SharePoint、OneDrive 等连接文件仍保留在原服务，按原账号权限、工作区管理员动作授权和只读/写入能力访问。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_library_retention_automation a :SecurityBoundary ;
+    rdfs:label "ChatGPT Library 文件保留、临时聊天、锁定聊天与自动引用边界" ;
+    rdfs:comment "临时聊天期间上传的文件不会保存到 Library/Space；聊天保存为常规聊天后，符合条件的文件才可能按功能和存储余量保存。ChatGPT Health 上传文件不保存。删除聊天不会删除已独立保存到 Library 的文件；删除 Library 文件会从使用该文件的项目中移除，但聊天内容可能仍保留。Trash 通常可恢复 30 天，OpenAI 系统在删除后 30 天内安排永久删除，已去标识化/解除账号关联或法律安全保留义务除外。Enterprise、Edu、Healthcare 工作区按保留策略执行，打开项目、下载文件或把同一文件加入其他聊天不会重置保留期。锁定聊天中的文件在解锁前对 Library/Space 隐藏；HIPAA 合规工作区不能自动引用 Library 文件且管理员不能开启。关闭自动引用不影响手动浏览、搜索、打开或附加文件。连接服务文件不能从 ChatGPT 删除；合规管理员可通过 Library 专用 Compliance API 导出和删除。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_chatgpt_project_memory_settings a :Capability ;
+    rdfs:label "ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围" ;
+    rdfs:comment "项目可在创建时选择默认记忆或仅项目记忆，之后可在项目设置中修改，变更可能需要数小时生效。默认记忆会引用已保存记忆和项目内聊天；Enterprise/Edu 项目即使使用默认记忆，项目聊天也不能引用项目外聊天，项目外聊天也不能引用项目内聊天。Business 共享项目在分享时自动设为仅项目记忆；共享项目不能切换回默认记忆，也不能访问成员项目外的上下文、自定义指令或记忆。项目记忆不提供类似个人记忆的记忆列表，停止使用某条对话可删除该聊天或在允许时移动到其他项目。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_project_memory_scope a :SecurityBoundary ;
+    rdfs:label "ChatGPT 仅项目记忆的跨项目引用、指令覆盖与 Work 可用性边界" ;
+    rdfs:comment "仅项目记忆下，项目聊天不引用既往保存记忆；项目内聊天可互相引用，但不能引用一般 ChatGPT 对话或其他项目，项目外聊天也不能引用该项目对话；ChatGPT Work 在该项目中不可用。切换为仅项目记忆后，项目信息会从项目外使用的记忆中移除，但项目聊天和文件仍保留在项目内并可继续提供上下文。项目指令只在项目内生效并覆盖全局自定义指令。临时聊天不能直接加入项目；保存为常规聊天后才遵循常规个性化和模型改进设置。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_chatgpt_temporary_chat_personalization a :SecurityBoundary ;
+    rdfs:label "ChatGPT 临时聊天个性化、记忆写入与历史引用边界" ;
+    rdfs:comment "临时聊天默认开启个性化；用户可在开始前选择 Personalized 或 Unpersonalized，选择会按账号或工作区记住。个性化临时聊天可使用现有记忆和自定义指令，但不会创建或更新记忆，也不提供跨聊天历史引用；账号和工作区限制仍然适用。临时聊天中的文件不保存到 Library/Space；只有保存为常规聊天后，符合条件的文件和对话才按常规设置处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_codex_goal_mode a :Capability ;
+    rdfs:label "Codex Goal Mode 持久目标、完成标准与暂停恢复" ;
+    rdfs:comment "Goal mode 让 Codex 围绕跨多步任务的持久目标工作；目标文本同时作为起始提示和完成标准，Codex 据此决定下一步和任务是否完成。可在 Codex app、IDE 扩展和 CLI 中用 /goal 启动；若命令未出现，需要在 config.toml 设置 features.goals=true，或运行 codex features enable goals。App 中可暂停、恢复、编辑或清除目标，也可在目标开始后继续发送约束性后续消息；目标难以预先定义时可先用 /plan 梳理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_codex_goal_mode_completion_criteria a :SecurityBoundary ;
+    rdfs:label "Codex Goal Mode 完成标准由用户定义且不保证任务成功" ;
+    rdfs:comment "Goal mode 的完成判断依赖用户写出的具体结果、可测量目标或测试标准；官方示例包括 strict mode 编译且无显式 any、页面交互时间低于阈值。目标模式不保证任务必然成功、测试通过、外部系统状态正确或副作用幂等；后续消息仍可改变约束，长任务断连前应暂停目标，恢复后继续核对实际状态。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_codex_record_replay a :Skill ;
+    rdfs:label "Codex Record & Replay：演示工作流并生成可复用技能" ;
+    rdfs:comment "Record & Replay 是 macOS Codex app 的功能，符合条件的用户可演示一次工作流，并将其转换为可复用 skill；适用于重复性高或难以用文字描述的流程。官方发布说明未在该段给出完整套餐、地区、版本或跨平台支持，不能外推为所有 Codex 表面或账号均可用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_codex_local_memories a :MemoryContext ;
+    rdfs:label "Codex 本地记忆文件、生成时机与 memories_v2 存储迁移" ;
+    rdfs:comment "本地 Codex 客户端使用独立本地记忆存储，区别于 ChatGPT web 的 ChatGPT Memory。启用后，Codex 从符合条件的历史聊天生成记忆文件；活动或短生命周期会话会被跳过，生成字段会脱敏，记忆在后台更新而非每轮结束立即写入，会话空闲足够时间后才生成；剩余速率低于配置阈值时可跳过后台生成。新 Codex home 默认使用 $CODEX_HOME/memories_v2/；若旧 $CODEX_HOME/memories/ 已存在则继续使用，memories.version 可显式选择，memories.dual_write=false 时全新 profile 也保持 v1。迁移期间新聊天可读取旧目录并写入两个目录。/memories 可按当前聊天控制是否使用已有记忆或贡献未来记忆；常见配置包括 memories.generate_memories、memories.use_memories、memories.disable_on_external_context、memories.min_rate_limit_remaining_percent、memories.extract_model、memories.consolidation_model。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_codex_local_memory_controls a :SecurityBoundary ;
+    rdfs:label "Codex 本地记忆默认关闭、外部上下文排除、共享目录与重置边界" ;
+    rdfs:comment "Codex 本地记忆默认关闭；ChatGPT desktop 可在 Settings > Personalization 启用 Enable Codex memories，CLI 可设置 [features] memories=true。/memories 只影响当前聊天，不改变全局设置。使用 MCP 工具、web search 或 tool search 等外部上下文的聊天默认不进入记忆生成；旧键 memories.no_memories_if_mcp_or_web_search 仍作为别名接受。记忆文件可能包含敏感信息，即使生成字段经过脱敏，共享 Codex home 或生成产物前仍需审查。Delete Codex memories 会重置所选机器的记忆存储，并在 Computer History 可用时一并清除。ChatGPT web 使用 ChatGPT Memory 设置，不使用本地 Codex 记忆存储或本地控制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_computer_history a :MemoryContext ;
+    rdfs:label "ChatGPT/Codex Computer History 交互事件流与本地记忆时间线" ;
+    rdfs:comment "Computer History 把允许的应用和网站活动转换为记忆与时间线，供 ChatGPT 和 Codex 引用；事件包括点击、输入、键盘快捷键、应用切换，以及 macOS 无障碍能力暴露的文本和其他上下文。它可帮助识别文件、Slack 对话、Google Doc 等更适合的来源并直接读取，也可从重复工作流建议 skill 或 automation。临时事件文件保存在 Mac App Group 中，最多保留 48 小时；生成的 Markdown 记忆文件位于 $CODEX_HOME/memories/extensions/skysight/，用户可在时间线中查看、在 Finder 中显示或删除。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_computer_history_privacy a :SecurityBoundary ;
+    rdfs:label "Computer History 授权、敏感内容、本地文件与提示注入边界" ;
+    rdfs:comment "Computer History 默认关闭；Business/Enterprise 需管理员显式授予角色访问，成员仍需单独 opt-in，管理员批准不等于自动开启。它需要 Memories，不支持 API key 或 Amazon Bedrock。功能不记录截图、麦克风输入或系统音频，隐私模式网页浏览永不收录；可按应用和网站设置 include/exclude，暂停后已在进行的摘要可能继续完成。清除历史会删除相关交互事件和由其生成的记忆，且不可恢复。事件在 OpenAI 服务器处理以生成记忆，处理后不长期保留（法律要求除外），官方称不用于训练；但未来聊天引用记忆或事件时，相关聊天内容仍按 ChatGPT 数据控制处理。本地记忆文件未由 Computer History 加密，同一 macOS 用户的其他程序可能访问；来自应用或网站的内容还可能带来提示注入风险。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_agents_js_memory_session a :MemoryContext ;
+    rdfs:label "Agents SDK TypeScript MemorySession 进程内会话" ;
+    rdfs:comment "TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_agents_session_transaction_aware_history a :Capability ;
+    rdfs:label "Agents SDK 会话历史事务、幂等操作与 RunContext 路由" ;
+    rdfs:comment "TypeScript SDK 提供可选的 SessionHistoryTransactionAwareSession 接口，通过 applyHistoryTransaction(operationId, transaction) 原子记录历史变更；事务类型包括 append_items 和 replace_suffix，后者仅在预期历史后缀仍匹配时替换。operationId 与历史变更应在同一后端事务中持久化：相同 operationId 重复提交且事务内容相同时必须幂等，相同 ID 用于不同内容或预期后缀已变化时必须失败且不修改历史。RunContextAwareSession 可在 acceptsRunContext=true 时接收活动 RunContext，用于租户路由、元数据或存储选择；Python 侧要求 get_items、add_items、pop_item、clear_session 四个方法都显式声明兼容的 wrapper 参数，通用 **kwargs 不满足签名检查。OpenAIResponsesCompactionSession 不向底层 session 转发 run context，多上下文作用域应每个作用域保留一个压缩包装器。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:boundary_openai_agents_output_guardrail_history_ownership a :SecurityBoundary ;
+    rdfs:label "Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界" ;
+    rdfs:comment "当输出护栏拒绝终止性函数工具结果时，Runner 不会把原始被拒结果加入新的会话历史；SDK 会为可识别的 function call/result 对保存 replay-safe placeholder，并省略无法证明当前响应归属的模糊后缀。该保护不撤销外部工具副作用，也不删除应用在会话管道之外存储的数据。旧 RunState 快照缺少、无效或归属模糊时会 fail closed；应从安全输入开始新运行，不能通过重放原始 item 绕过归属检查。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:boundary_openai_encrypted_session_integrity a :SecurityBoundary ;
+    rdfs:label "EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序" ;
+    rdfs:comment "EncryptedSession 是叠加在任意底层 Session 上的透明加密与 TTL 包装器；官方 Python 文档明确它不验证已存储会话历史的完整性或顺序，并接受未加密 item。它不能替代防篡改、防重放、行级授权或备份保护。session_id 只选择会话历史，不认证用户；应用仍需自行授权访问、保护数据库文件、存储和备份，并在需要篡改检测时使用存储控制或自定义 Session 实现。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_bailian_memory_rule_audit_channels a :Capability ;
+    rdfs:label "百炼记忆库规则、画像模板、观测审计与服务渠道" ;
+    rdfs:comment "百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_bailian_memory_profile_skill_export a :APISurface ;
+    rdfs:label "百炼记忆库画像模板与技能记忆导出 API" ;
+    rdfs:comment "记忆库 API 基础路径为 https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/，使用 Authorization: Bearer $DASHSCOPE_API_KEY。画像侧提供 CreateProfileSchema、ListProfileSchemas、GetProfileSchema、UpdateProfileSchema、GetUserProfile；AddMemory 传入 profile_schema 后自动抽取结构化画像，再通过 GetUserProfile 读取。技能侧 GetSkillExport 为 GET /skill/export/{memory_node_id}，返回 memory_node_id、content、timestamp、created_at、updated_at、memory_type、status、project_id、skill_name、skill_description、skill_tags、meta_data 等字段。记忆节点类型为 observation 或 skill；assistant tool_calls 与 tool 消息仅用于技能抽取，其他抽取类型会过滤工具消息。账号级限流为全部接口总计 3000 QPM、add 接口 120 QPM、search 接口 300 QPM。API 参考称生成的记忆片段与用户画像暂无失效日期；默认事实规则的 180 天有效期属于规则配置，实际过期、抽取与计费语义以官方规则、限制和计费页面为准。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_agentscope_inference_context a :MemoryContext ;
+    rdfs:label "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果" ;
+    rdfs:comment "AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_qwen_code_skill_frontmatter_compat a :SecurityBoundary ;
+    rdfs:label "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界" ;
+    rdfs:comment "Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -76904,3 +77004,138 @@
 
 :class:PermissionBoundary :instance_of :entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary ;
     :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_chatgpt_library_file_storage ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_library_retention_automation ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_chatgpt_project_memory_settings ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_project_memory_scope ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_chatgpt_temporary_chat_personalization ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_codex_goal_mode ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_codex_goal_mode_completion_criteria ;
+    :relationNote "TBox class alignment" .
+
+:class:Skill :instance_of :skill_codex_record_replay ;
+    :relationNote "TBox class alignment" .
+
+:class:MemoryContext :instance_of :memctx_openai_codex_local_memories ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_codex_local_memory_controls ;
+    :relationNote "TBox class alignment" .
+
+:class:MemoryContext :instance_of :memctx_openai_computer_history ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_computer_history_privacy ;
+    :relationNote "TBox class alignment" .
+
+:class:MemoryContext :instance_of :memctx_openai_agents_js_memory_session ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_agents_session_transaction_aware_history ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_agents_output_guardrail_history_ownership ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_encrypted_session_integrity ;
+    :relationNote "TBox class alignment" .
+
+:product_chatgpt_app :exposes :cap_chatgpt_library_file_storage ;
+    :relationNote "ChatGPT 官方帮助中心记录的文件库/项目记忆能力。" .
+
+:product_chatgpt_app :exposes :cap_chatgpt_project_memory_settings ;
+    :relationNote "ChatGPT 官方帮助中心记录的文件库/项目记忆能力。" .
+
+:product_chatgpt_app :constrained_by :boundary_chatgpt_library_retention_automation ;
+    :relationNote "ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。" .
+
+:product_chatgpt_app :constrained_by :boundary_chatgpt_project_memory_scope ;
+    :relationNote "ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。" .
+
+:product_chatgpt_app :constrained_by :boundary_chatgpt_temporary_chat_personalization ;
+    :relationNote "ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。" .
+
+:product_openai_codex :exposes :cap_codex_goal_mode ;
+    :relationNote "Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。" .
+
+:product_openai_codex :exposes :skill_codex_record_replay ;
+    :relationNote "Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。" .
+
+:product_openai_codex :exposes :memctx_openai_codex_local_memories ;
+    :relationNote "Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。" .
+
+:product_openai_codex :exposes :memctx_openai_computer_history ;
+    :relationNote "Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。" .
+
+:product_openai_codex :constrained_by :boundary_codex_goal_mode_completion_criteria ;
+    :relationNote "Codex 官方文档记录的完成标准、记忆控制与隐私边界。" .
+
+:product_openai_codex :constrained_by :boundary_openai_codex_local_memory_controls ;
+    :relationNote "Codex 官方文档记录的完成标准、记忆控制与隐私边界。" .
+
+:product_openai_codex :constrained_by :boundary_openai_computer_history_privacy ;
+    :relationNote "Codex 官方文档记录的完成标准、记忆控制与隐私边界。" .
+
+:product_openai_agents_sdk :exposes :memctx_openai_agents_js_memory_session ;
+    :relationNote "OpenAI Agents SDK 官方文档记录的会话记忆/历史事务能力。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_agents_session_transaction_aware_history ;
+    :relationNote "OpenAI Agents SDK 官方文档记录的会话记忆/历史事务能力。" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_agents_output_guardrail_history_ownership ;
+    :relationNote "OpenAI Agents SDK 官方文档记录的历史归属、加密与完整性边界。" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_encrypted_session_integrity ;
+    :relationNote "OpenAI Agents SDK 官方文档记录的历史归属、加密与完整性边界。" .
+
+:memctx_openai_agents_js_memory_session :documented_by :repo_openai_agents_js ;
+    :relationNote "TypeScript/JavaScript Agents SDK 官方仓库与文档。" .
+
+:cap_openai_agents_session_transaction_aware_history :documented_by :repo_openai_agents_js ;
+    :relationNote "TypeScript/JavaScript Agents SDK 官方仓库与文档。" .
+
+:boundary_openai_agents_output_guardrail_history_ownership :documented_by :repo_openai_agents_js ;
+    :relationNote "TypeScript/JavaScript Agents SDK 官方仓库与文档。" .
+
+:boundary_openai_encrypted_session_integrity :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方仓库与文档。" .
+
+:class:Capability :instance_of :cap_bailian_memory_rule_audit_channels ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:class:APISurface :instance_of :api_bailian_memory_profile_skill_export ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:class:MemoryContext :instance_of :memctx_agentscope_inference_context ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:class:SecurityBoundary :instance_of :boundary_qwen_code_skill_frontmatter_compat ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_model_studio :exposes :cap_bailian_memory_rule_audit_channels ;
+    :relationNote "Model Studio exposes memory rule configuration, audit/observation and service channels." .
+
+:product_model_studio :exposes_surface :api_bailian_memory_profile_skill_export ;
+    :relationNote "Model Studio exposes profile schema and skill-memory export REST endpoints." .
+
+:product_qwen_code_cli :constrained_by :boundary_qwen_code_skill_frontmatter_compat ;
+    :relationNote "Qwen Code skill field compatibility, extension hook and argument-file collision boundary." .
+
+:boundary_qwen_code_skill_frontmatter_compat :documented_by :repo_qwen_code_github ;
+    :relationNote "Qwen Code official skills documentation and repository." .
+
+:memctx_agentscope_inference_context :documented_by :repo_agentscope_github ;
+    :relationNote "AgentScope official context and memory documentation." .

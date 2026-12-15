@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6878** 个实例、**14191** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6882** 个实例、**14200** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3249,6 +3249,7 @@
 | cap_chatgpt_project_memory_settings | ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围 | official-public-docs-derived | 项目可在创建时选择默认记忆或仅项目记忆，之后可在项目设置中修改，变更可能需要数小时生效。默认记忆会引用已保存记忆和项目内聊天；Enterprise/Edu 项目即使使用默认记忆，项目聊天也不能引用项目外聊天，项目外聊天也不能引用项目内聊天。Business 共享项目在分享时自动设为仅项目记忆；共享项目不能切换回默认记忆，也不能访问成员项目外的上下文、自定义指令或记忆。项目记忆不提供类似个人记忆的记忆列表，停止使用某条对话可删除该聊天或在允许时移动到其他项目。 |
 | cap_codex_goal_mode | Codex Goal Mode 持久目标、完成标准与暂停恢复 | official-public-docs-derived | Goal mode 让 Codex 围绕跨多步任务的持久目标工作；目标文本同时作为起始提示和完成标准，Codex 据此决定下一步和任务是否完成。可在 Codex app、IDE 扩展和 CLI 中用 /goal 启动；若命令未出现，需要在 config.toml 设置 features.goals=true，或运行 codex features enable goals。App 中可暂停、恢复、编辑或清除目标，也可在目标开始后继续发送约束性后续消息；目标难以预先定义时可先用 /plan 梳理。 |
 | cap_openai_agents_session_transaction_aware_history | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | open-source-sdk-documented-capability | TypeScript SDK 提供可选的 SessionHistoryTransactionAwareSession 接口，通过 applyHistoryTransaction(operationId, transaction) 原子记录历史变更；事务类型包括 append_items 和 replace_suffix，后者仅在预期历史后缀仍匹配时替换。operationId 与历史变更应在同一后端事务中持久化：相同 operationId 重复提交且事务内容相同时必须幂等，相同 ID 用于不同内容或预期后缀已变化时必须失败且不修改历史。RunContextAwareSession 可在 acceptsRunContext=true 时接收活动 RunContext，用于租户路由、元数据或存储选择；Python 侧要求 get_items、add_items、pop_item、clear_session 四个方法都显式声明兼容的 wrapper 参数，通用 **kwargs 不满足签名检查。OpenAIResponsesCompactionSession 不向底层 session 转发 run context，多上下文作用域应每个作用域保留一个压缩包装器。 |
+| cap_bailian_memory_rule_audit_channels | 百炼记忆库规则、画像模板、观测审计与服务渠道 | official-public-docs-derived | 百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。 |
 
 ## 安全与许可边界
 
@@ -3732,6 +3733,7 @@
 | boundary_openai_computer_history_privacy | Computer History 授权、敏感内容、本地文件与提示注入边界 | official-public-docs-derived | Computer History 默认关闭；Business/Enterprise 需管理员显式授予角色访问，成员仍需单独 opt-in，管理员批准不等于自动开启。它需要 Memories，不支持 API key 或 Amazon Bedrock。功能不记录截图、麦克风输入或系统音频，隐私模式网页浏览永不收录；可按应用和网站设置 include/exclude，暂停后已在进行的摘要可能继续完成。清除历史会删除相关交互事件和由其生成的记忆，且不可恢复。事件在 OpenAI 服务器处理以生成记忆，处理后不长期保留（法律要求除外），官方称不用于训练；但未来聊天引用记忆或事件时，相关聊天内容仍按 ChatGPT 数据控制处理。本地记忆文件未由 Computer History 加密，同一 macOS 用户的其他程序可能访问；来自应用或网站的内容还可能带来提示注入风险。 |
 | boundary_openai_agents_output_guardrail_history_ownership | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | open-source-sdk-documented-capability | 当输出护栏拒绝终止性函数工具结果时，Runner 不会把原始被拒结果加入新的会话历史；SDK 会为可识别的 function call/result 对保存 replay-safe placeholder，并省略无法证明当前响应归属的模糊后缀。该保护不撤销外部工具副作用，也不删除应用在会话管道之外存储的数据。旧 RunState 快照缺少、无效或归属模糊时会 fail closed；应从安全输入开始新运行，不能通过重放原始 item 绕过归属检查。 |
 | boundary_openai_encrypted_session_integrity | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | open-source-sdk-documented-capability | EncryptedSession 是叠加在任意底层 Session 上的透明加密与 TTL 包装器；官方 Python 文档明确它不验证已存储会话历史的完整性或顺序，并接受未加密 item。它不能替代防篡改、防重放、行级授权或备份保护。session_id 只选择会话历史，不认证用户；应用仍需自行授权访问、保护数据库文件、存储和备份，并在需要篡改检测时使用存储控制或自定义 Session 实现。 |
+| boundary_qwen_code_skill_frontmatter_compat | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | official-public-docs-derived | Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。 |
 
 ## 权限与操作边界
 
@@ -5837,6 +5839,7 @@
 | memctx_openai_codex_local_memories | Codex 本地记忆文件、生成时机与 memories_v2 存储迁移 | official-public-docs-derived | 本地 Codex 客户端使用独立本地记忆存储，区别于 ChatGPT web 的 ChatGPT Memory。启用后，Codex 从符合条件的历史聊天生成记忆文件；活动或短生命周期会话会被跳过，生成字段会脱敏，记忆在后台更新而非每轮结束立即写入，会话空闲足够时间后才生成；剩余速率低于配置阈值时可跳过后台生成。新 Codex home 默认使用 $CODEX_HOME/memories_v2/；若旧 $CODEX_HOME/memories/ 已存在则继续使用，memories.version 可显式选择，memories.dual_write=false 时全新 profile 也保持 v1。迁移期间新聊天可读取旧目录并写入两个目录。/memories 可按当前聊天控制是否使用已有记忆或贡献未来记忆；常见配置包括 memories.generate_memories、memories.use_memories、memories.disable_on_external_context、memories.min_rate_limit_remaining_percent、memories.extract_model、memories.consolidation_model。 |
 | memctx_openai_computer_history | ChatGPT/Codex Computer History 交互事件流与本地记忆时间线 | official-public-docs-derived | Computer History 把允许的应用和网站活动转换为记忆与时间线，供 ChatGPT 和 Codex 引用；事件包括点击、输入、键盘快捷键、应用切换，以及 macOS 无障碍能力暴露的文本和其他上下文。它可帮助识别文件、Slack 对话、Google Doc 等更适合的来源并直接读取，也可从重复工作流建议 skill 或 automation。临时事件文件保存在 Mac App Group 中，最多保留 48 小时；生成的 Markdown 记忆文件位于 $CODEX_HOME/memories/extensions/skysight/，用户可在时间线中查看、在 Finder 中显示或删除。 |
 | memctx_openai_agents_js_memory_session | Agents SDK TypeScript MemorySession 进程内会话 | open-source-sdk-documented-capability | TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。 |
+| memctx_agentscope_inference_context | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | official-public-docs-derived | AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。 |
 
 ## Skill
 
@@ -20895,6 +20898,15 @@
 | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | 由公开文档说明 | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库与文档。 |
 | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | 由公开文档说明 | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库与文档。 |
 | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方仓库与文档。 |
+| class:Capability | 归类为 | 百炼记忆库规则、画像模板、观测审计与服务渠道 | TBox class membership; official public documentation. |
+| class:APISurface | 归类为 | 百炼记忆库画像模板与技能记忆导出 API | TBox class membership; official public documentation. |
+| class:MemoryContext | 归类为 | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | TBox class membership; official public documentation. |
+| class:SecurityBoundary | 归类为 | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | TBox class membership; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼记忆库规则、画像模板、观测审计与服务渠道 | Model Studio exposes memory rule configuration, audit/observation and service channels. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼记忆库画像模板与技能记忆导出 API | Model Studio exposes profile schema and skill-memory export REST endpoints. |
+| Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | Qwen Code skill field compatibility, extension hook and argument-file collision boundary. |
+| Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code official skills documentation and repository. |
+| AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official context and memory documentation. |
 
 ## 边界规则
 

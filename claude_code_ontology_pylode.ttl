@@ -41025,6 +41025,18 @@ cc:mem_topic_file_frontmatter_contract a cc:MemoryFile ;
         cc:mem_topic_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:memctx_agentscope_inference_context a cc:MemoryContext ;
+    rdfs:label "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果" ;
+    rdfs:comment "AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。" ;
+    cc:attribute_context_components "['system_instructions', 'current_user_message', 'selected_short_term_history', 'retrieved_long_term_memory', 'tool_results']" ;
+    cc:attribute_long_term_abstraction "LongTermMemoryBase" ;
+    cc:attribute_short_term_backends "['InMemoryMemory', 'RedisMemory', 'AsyncSQLAlchemyMemory']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope official context and memory documentation." ;
+    cc:rel_documented_by cc:repo_agentscope_github ;
+    cc:source "https://docs.agentscope.io/en/versions/1.0.21/basic-concepts/context-and-memory",
+        "https://docs.agentscope.io/versions/1.0.21/en/building-blocks/context-and-memory" .
+
 cc:memctx_agentscope_java_workspace_memory a cc:MemoryContext ;
     rdfs:label "AgentScope Java Harness 工作区双层文件记忆与预算注入" ;
     rdfs:comment "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 后台合并默认每 30 分钟节流，MEMORY.md 上限 4000 tokens，每日日志保留 90 天、会话 JSONL 保留 180 天；memory_search 最多 30 条命中，memory_get 支持行范围读取。合并结果未完整写入并确认前不会替换旧 MEMORY.md，watermark 也不前进。" ;
@@ -41101,7 +41113,8 @@ cc:memctx_bailian_memory_library a cc:MemoryContext ;
     cc:attribute_retrieval "语义检索；Pro 开启 Rerank，Lite 关闭 Rerank" ;
     cc:attribute_sharing "开放 API，可接入任意应用，也支持多应用共享同一记忆库" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
+    cc:source "https://help.aliyun.com/zh/model-studio/memory-library",
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
         "https://help.aliyun.com/zh/model-studio/memory/concepts",
         "https://help.aliyun.com/zh/model-studio/memory/quickstart" .
 
@@ -46489,6 +46502,19 @@ cc:api_bailian_knowledge_chat a cc:APISurface ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/rag-knowledge-qa" .
 
+cc:api_bailian_memory_profile_skill_export a cc:APISurface ;
+    rdfs:label "百炼记忆库画像模板与技能记忆导出 API" ;
+    rdfs:comment "记忆库 API 基础路径为 https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/，使用 Authorization: Bearer $DASHSCOPE_API_KEY。画像侧提供 CreateProfileSchema、ListProfileSchemas、GetProfileSchema、UpdateProfileSchema、GetUserProfile；AddMemory 传入 profile_schema 后自动抽取结构化画像，再通过 GetUserProfile 读取。技能侧 GetSkillExport 为 GET /skill/export/{memory_node_id}，返回 memory_node_id、content、timestamp、created_at、updated_at、memory_type、status、project_id、skill_name、skill_description、skill_tags、meta_data 等字段。记忆节点类型为 observation 或 skill；assistant tool_calls 与 tool 消息仅用于技能抽取，其他抽取类型会过滤工具消息。账号级限流为全部接口总计 3000 QPM、add 接口 120 QPM、search 接口 300 QPM。API 参考称生成的记忆片段与用户画像暂无失效日期；默认事实规则的 180 天有效期属于规则配置，实际过期、抽取与计费语义以官方规则、限制和计费页面为准。" ;
+    cc:attribute_base_url "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/" ;
+    cc:attribute_profile_endpoints "['POST /profile_schemas', 'GET /profile_schemas', 'GET /profile_schemas/{profile_schema_id}', 'PATCH /profile_schemas/{profile_schema_id}', 'GET /profile_schemas/{profile_schema_id}/user_profile']" ;
+    cc:attribute_rate_limits_qpm "{'all': 3000, 'add': 120, 'search': 300}" ;
+    cc:attribute_skill_export_endpoint "GET /skill/export/{memory_node_id}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
+        "https://help.aliyun.com/zh/model-studio/memory-library",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
+        "https://help.aliyun.com/zh/model-studio/memory/get-skill-export" .
+
 cc:api_gemini_openai_compatible a cc:APISurface ;
     rdfs:label "Gemini API OpenAI 兼容接入面" ;
     rdfs:comment "Gemini API 提供 OpenAI 兼容端点 base_url https://generativelanguage.googleapis.com/v1beta/openai/，可用 OpenAI 官方 SDK 调用兼容 Gemini 模型；属托管 API 接入面，兼容不等于同许可证或同服务条款。" ;
@@ -47139,6 +47165,18 @@ cc:boundary_qwen_code_shared_skill_directory_trust a cc:SecurityBoundary ;
     cc:attribute_symlinks "symlinked skill folders are followed; target may be anywhere on disk" ;
     cc:attribute_trust_gate "allowedTools and hooks are not gated by project folder trust for skills.directories entries" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
+
+cc:boundary_qwen_code_skill_frontmatter_compat a cc:SecurityBoundary ;
+    rdfs:label "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界" ;
+    rdfs:comment "Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。" ;
+    cc:attribute_argument_filename_sanitization "non-[A-Za-z0-9._-] characters replaced with underscore" ;
+    cc:attribute_resume_requires_model_tool_call_record "True" ;
+    cc:attribute_supported_hook_scopes "['project', 'user', 'bundled']" ;
+    cc:attribute_unsupported_hook_scope "extension-provided skills" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Qwen Code official skills documentation and repository." ;
+    cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
 
 cc:boundary_qwen_code_skill_hook_fail_open a cc:SecurityBoundary ;
@@ -47979,6 +48017,19 @@ cc:cap_bailian_memory_library_write_forget a cc:Capability ;
         "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
         "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
         "https://help.aliyun.com/zh/model-studio/memory/update-memory" .
+
+cc:cap_bailian_memory_rule_audit_channels a cc:Capability ;
+    rdfs:label "百炼记忆库规则、画像模板、观测审计与服务渠道" ;
+    rdfs:comment "百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。" ;
+    cc:attribute_console_channels "['Playground', '记忆库', '记忆观测', '记忆审计', '服务渠道', '用量']" ;
+    cc:attribute_default_fact_rule_ttl_days "180" ;
+    cc:attribute_max_fact_rules_per_library "50" ;
+    cc:attribute_max_profile_rules_per_library "50" ;
+    cc:attribute_memory_types "['observation', 'user_profile', 'skill']" ;
+    cc:attribute_pro_min_score_default "0.3" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
+        "https://help.aliyun.com/zh/model-studio/memory-library" .
 
 cc:cap_bailian_wiki_knowledge_graph a cc:Capability ;
     rdfs:label "百炼 Wiki Page 独立索引与本体知识图谱（图谱不参与检索）" ;
@@ -62396,10 +62447,12 @@ cc:api_bailian_memory_library_service a cc:APISurface ;
     cc:attribute_type_extraction_rule "写入时由 project_id 对应的记忆规则决定抽取为 observation 或 skill；传入 profile_schema 时额外抽取用户画像" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference",
+        "https://help.aliyun.com/zh/model-studio/memory-library",
         "https://help.aliyun.com/zh/model-studio/memory/add-memory",
         "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
         "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
         "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/get-skill-export",
         "https://help.aliyun.com/zh/model-studio/memory/list-memory",
         "https://help.aliyun.com/zh/model-studio/memory/manage-memory",
         "https://help.aliyun.com/zh/model-studio/memory/quickstart",
@@ -66395,11 +66448,13 @@ cc:product_model_studio a cc:Product ;
     cc:note_constrained_by "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion.",
         "Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries." ;
     cc:note_exposes "Model Studio / Bailian official product documentation.",
+        "Model Studio exposes memory rule configuration, audit/observation and service channels.",
         "Model Studio exposes memory write, extraction, update and deletion operations.",
         "Model Studio exposes semantic memory search and list retrieval." ;
     cc:note_exposes_surface "",
         "Knowledge API (formerly RAG API) is a DashScope-gateway HTTPS REST surface.",
         "Knowledge QA chat API is a Model Studio HTTP/SSE surface.",
+        "Model Studio exposes profile schema and skill-memory export REST endpoints.",
         "Model Studio exposes the built-in Memory Store REST API.",
         "Model Studio exposes the standalone Memory Library REST API." ;
     cc:note_integrates_with "",
@@ -66415,12 +66470,14 @@ cc:product_model_studio a cc:Product ;
         cc:cap_bailian_managed_memory_runtime,
         cc:cap_bailian_memory_library_semantic_recall,
         cc:cap_bailian_memory_library_write_forget,
+        cc:cap_bailian_memory_rule_audit_channels,
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_modelstudio_custom_skill_runtime ;
     cc:rel_exposes_surface cc:api_bailian_builtin_memory_store,
         cc:api_bailian_knowledge_api,
         cc:api_bailian_knowledge_chat,
         cc:api_bailian_memory_library_service,
+        cc:api_bailian_memory_profile_skill_export,
         cc:api_dashscope_native_http,
         cc:api_model_studio_anthropic_compat,
         cc:api_model_studio_managed_agents,
@@ -70722,6 +70779,7 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
         "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
     cc:note_constrained_by "",
         "Qwen Code official docs define this trust/compatibility boundary.",
+        "Qwen Code skill field compatibility, extension hook and argument-file collision boundary.",
         "Qwen Code skill hook execution and trust boundary.",
         "Qwen Code skills.directories personal-skill trust boundary." ;
     cc:note_documented_by "Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。" ;
@@ -70742,6 +70800,7 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
         cc:boundary_qwen_code_extension_compat,
         cc:boundary_qwen_code_hook_trust,
         cc:boundary_qwen_code_shared_skill_directory_trust,
+        cc:boundary_qwen_code_skill_frontmatter_compat,
         cc:boundary_qwen_code_skill_hook_fail_open ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:rel_exposes cc:cap_qwen_code_agent_teams_shared_state,
@@ -72210,19 +72269,6 @@ cc:perm_workspace_trust a cc:PermissionMode ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:repo_agentscope_github a cc:RepositoryArtifact ;
-    rdfs:label "agentscope-ai/agentscope Official GitHub Repository" ;
-    rdfs:comment "AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。" ;
-    cc:attribute_host "GitHub" ;
-    cc:attribute_language "Python" ;
-    cc:attribute_organization "agentscope-ai" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "agentscope" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository" ;
-    cc:source "https://github.com/agentscope-ai/agentscope",
-        "https://pypi.org/project/agentscope/2.0.8/",
-        "https://raw.githubusercontent.com/agentscope-ai/agentscope/main/LICENSE" .
-
 cc:repo_openai_agents_python a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-agents-python 官方代码仓库" ;
     rdfs:comment "openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。" ;
@@ -72477,6 +72523,19 @@ cc:otel_assistant_response_event a cc:IntegrationArtifact ;
         cc:doc_otel_plugin_loaded_event,
         cc:doc_otel_skill_activated_event ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:repo_agentscope_github a cc:RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope Official GitHub Repository" ;
+    rdfs:comment "AgentScope 多代理框架与 Runtime 的官方 GitHub 仓库，承载 ReAct 代理、工具管理、上下文压缩与记忆、事件总线、权限与人在回路、中间件、代理服务（多租户多会话）、团队编排与持久化等源码。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_organization "agentscope-ai" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "agentscope" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository" ;
+    cc:source "https://github.com/agentscope-ai/agentscope",
+        "https://pypi.org/project/agentscope/2.0.8/",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope/main/LICENSE" .
 
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
@@ -74341,20 +74400,6 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:rel_integrates_with cc:perm_plan ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:repo_qwen_code_github a cc:RepositoryArtifact ;
-    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
-    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
-    cc:attribute_host "GitHub" ;
-    cc:attribute_organization "QwenLM" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "qwen-code" ;
-    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
-    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
-    cc:rel_documented_by cc:product_qwen_code_cli ;
-    cc:source "https://github.com/QwenLM/qwen-code",
-        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
-        "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
-
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
     cc:rel_instance_of cc:change_skill_shell_command_send_now_background,
@@ -74407,6 +74452,20 @@ cc:hook_pre_tool_use a cc:HookEvent ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_agent_message ;
     cc:source "https://code.claude.com/docs/en/hooks" .
+
+cc:repo_qwen_code_github a cc:RepositoryArtifact ;
+    rdfs:label "QwenLM/qwen-code Official GitHub Repository" ;
+    rdfs:comment "QwenLM/qwen-code 是 Qwen Code 开源终端编程代理的官方 GitHub 仓库；CLI 由 Qwen3-Coder 系列模型驱动，覆盖终端、IDE、无头 CI 与 SDK 形态。仓库制品与托管模型服务分开建模。" ;
+    cc:attribute_host "GitHub" ;
+    cc:attribute_organization "QwenLM" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "qwen-code" ;
+    cc:licenseStatus "open-source-cli-agent-project-repository-verify-license" ;
+    cc:note_documented_by "qwen-code 仓库条目反向对应 Qwen Code CLI 产品形态。" ;
+    cc:rel_documented_by cc:product_qwen_code_cli ;
+    cc:source "https://github.com/QwenLM/qwen-code",
+        "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
+        "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
 
 cc:agent_sdk_typescript a cc:AgentSDK ;
     rdfs:label "Claude Agent SDK (TypeScript)" ;
@@ -74625,6 +74684,7 @@ cc:APISurface a owl:Class ;
         cc:api_bailian_knowledge_api,
         cc:api_bailian_knowledge_chat,
         cc:api_bailian_memory_library_service,
+        cc:api_bailian_memory_profile_skill_export,
         cc:api_dashscope_native_http,
         cc:api_gateway_spend_limit_reached_error_code,
         cc:api_gemini_interactions,
@@ -74827,6 +74887,7 @@ cc:MemoryContext a owl:Class ;
         cc:mem_concurrent_memory_write_overwrite_guard,
         cc:mem_import_parser_code_span_html_comment_strip,
         cc:memctx_adk_rag_memory_service,
+        cc:memctx_agentscope_inference_context,
         cc:memctx_agentscope_java_workspace_memory,
         cc:memctx_agentscope_long_term_memory,
         cc:memctx_agentscope_message_store,
@@ -78908,6 +78969,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_qwen_code_extension_compat,
         cc:boundary_qwen_code_hook_trust,
         cc:boundary_qwen_code_shared_skill_directory_trust,
+        cc:boundary_qwen_code_skill_frontmatter_compat,
         cc:boundary_qwen_code_skill_hook_fail_open,
         cc:boundary_qwenpaw_security_controls,
         cc:boundary_sdk_messages_sampling_params_not_options_fields,
@@ -79449,6 +79511,7 @@ cc:Capability a owl:Class ;
         cc:cap_bailian_managed_memory_runtime,
         cc:cap_bailian_memory_library_semantic_recall,
         cc:cap_bailian_memory_library_write_forget,
+        cc:cap_bailian_memory_rule_audit_channels,
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_bash_edit_diff_snapshot_cleanup,
         cc:cap_batch_worktree_hook_support,
