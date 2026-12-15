@@ -109119,6 +109119,142 @@
         "observed_subject": "session wait time for a runner",
         "boundary": "timing metric only; no queue ordering, priority, SLA, credential, or isolation inference"
       }
+    },
+    {
+      "id": "cap_gemini_cli_skill_progressive_disclosure",
+      "class": "Capability",
+      "label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/using-agent-skills.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "component": "Gemini CLI Agent Skills",
+        "mechanism": "metadata discovery -> body activation -> resource loading"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "boundary_gemini_skill_secret_scope",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "boundary_type": "secrets, third-party Skill review, least scope"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "cap_gemini_extension_manifest_runtime_policy",
+      "class": "Capability",
+      "label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/extensions/reference.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "component": "Gemini CLI extensions",
+        "mechanism": "manifest merge, settings precedence, sensitive setting storage, update-change detection"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "perm_gemini_cli_sandbox",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/sandbox.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/sandbox.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "boundary_type": "workspace filesystem, process isolation, IDE companion relay"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "tool_adk_skill_registry_search",
+      "class": "Tool",
+      "label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "license_status": "official-public-docs-derived",
+      "summary": "The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded.",
+      "sources": [
+        "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "tool": "search_skills",
+        "retrieval_stage": "metadata discovery"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "tool_adk_skill_registry_load",
+      "class": "Tool",
+      "label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "license_status": "official-public-docs-derived",
+      "summary": "load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store.",
+      "sources": [
+        "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "tool": "load_skill",
+        "retrieval_stage": "remote payload load and session cache"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "boundary_adk_session_state_serialization",
+      "class": "PermissionBoundary",
+      "label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation.",
+      "sources": [
+        "https://google.github.io/adk-docs/sessions/state/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/state.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "boundary_type": "serializable state, key prefixes, persistence backend"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "cap_adk_google_search_grounding_metadata",
+      "class": "Capability",
+      "label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "license_status": "official-public-docs-derived",
+      "summary": "When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources.",
+      "sources": [
+        "https://google.github.io/adk-docs/grounding/google_search_grounding/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/grounding/google_search_grounding.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "component": "Google Search grounding",
+        "mechanism": "context injection, grounding chunks, support citations, search entry point"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
     }
   ],
   "relations": [
@@ -237149,6 +237285,312 @@
       "target_id": "doc_self_hosted_runner_health_metrics",
       "target_label": "Runner /healthz 与 /metrics 健康和指标端点",
       "channel_or_note": "Runner /healthz 与 /metrics 健康指标分组"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_gemini_cli_agent_skills",
+      "source_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "source_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_skill_secret_scope",
+      "target_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_skill_secret_scope",
+      "target_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_gemini_skill_secret_scope",
+      "source_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_gemini_extension",
+      "source_label": "Gemini CLI extension package (prompts, MCP servers, custom commands)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_extension_manifest_runtime_policy",
+      "source_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_gemini_cli_sandbox",
+      "target_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_gemini_cli_sandbox",
+      "target_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "perm_gemini_cli_sandbox",
+      "source_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_adk_skill_registry_search",
+      "target_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_adk_skill_registry",
+      "target_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_adk_skill_registry_load",
+      "target_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_adk_skill_registry",
+      "target_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_adk_state_scratchpad",
+      "source_label": "ADK session.state per-conversation mutable scratchpad",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_adk_session_state_serialization",
+      "source_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_google_search_grounding_metadata",
+      "target_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_google_search",
+      "source_label": "ADK Google Search grounding tool",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_adk_google_search_grounding_metadata",
+      "target_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_google_search_grounding_metadata",
+      "source_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_skill_registry",
+      "source_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_skill_registry",
+      "source_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_adk_python",
+      "target_label": "ADK python 源码仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_files_retrieval",
+      "source_label": "ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_files_retrieval",
+      "source_label": "ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "model_gemini_embedding",
+      "target_label": "Gemini Embedding model family",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_knowledge_engine",
+      "source_label": "ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
     }
   ],
   "boundaries": [

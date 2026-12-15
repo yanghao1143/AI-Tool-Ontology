@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6898** 个实例、**14224** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6906** 个实例、**14258** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3256,6 +3256,9 @@
 | entry_2_1_346_otel_error_status_request_settings_tool_names | 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | official-public-changelog-entry | 官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。 |
 | entry_2_1_346_cc_entrypoint_gateway_user_metadata | 2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段 | official-public-changelog-entry | 官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。 |
 | entry_2_1_346_mcp_tool_list_changed_reconnect_boundary | 2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见 | official-public-changelog-entry | 官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。 |
+| cap_gemini_cli_skill_progressive_disclosure | Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget | official-public-docs-derived | Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation. |
+| cap_gemini_extension_manifest_runtime_policy | Gemini CLI extension manifest fields, settings precedence and update-consent boundary | official-public-docs-derived | The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not. |
+| cap_adk_google_search_grounding_metadata | ADK Google Search grounding chunks, support citations and search-entry metadata | official-public-docs-derived | When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources. |
 
 ## 安全与许可边界
 
@@ -4159,6 +4162,9 @@
 | entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | official-public-docs-derived | Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary. |
 | mem_rule_paths_glob_expansion_budget | Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files. | proprietary-all-rights-reserved | Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing. |
 | entry_2_1_345_vscode_recent_terminal_tools_permission_boundary | 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。 |
+| boundary_gemini_skill_secret_scope | Gemini CLI Skill authoring and third-party review secret/scope boundary | official-public-docs-derived | Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI. |
+| perm_gemini_cli_sandbox | Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary | official-public-docs-derived | Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification. |
+| boundary_adk_session_state_serialization | ADK session.state serializable value, prefix scope and persistence boundary | official-public-docs-derived | ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation. |
 
 ## 模型与托管服务
 
@@ -6718,6 +6724,8 @@
 | tool_adk_consolidate_context | ADK consolidate_context 模型可控上下文压缩工具 | official-public-source-derived | ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。 |
 | entry_2_1_347_vscode_mention_diff_paste_browser_fixes | 2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复 | official-public-changelog-entry | 官方 changelog 2.1.347：@-mention 文件时可能漏掉未保存更改；发送消息前重绕代码可能删除已输入但未保存的文本；proposed diff 在立即保存、文件变化或慢速 format on save 时可能丢失编辑；@browser 打开或选择的 Chrome 标签无法使用，/clear 会关闭该标签（除非用户选择了页面）；search.followSymlinks 关闭且文件夹很大时，@-mention 建议可能漏文件或把精确名称排低；行首粘贴代码可能丢失首行缩进。以上均为 VS Code 编辑、引用和浏览器集成的正确性修复，不改变文件权限、审批或沙箱边界。 |
 | entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。 |
+| tool_adk_skill_registry_search | ADK Skill Registry search_skills: remote Skill metadata discovery | official-public-docs-derived | The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded. |
+| tool_adk_skill_registry_load | ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | official-public-docs-derived | load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store. |
 
 ## 关系清单
 
@@ -20947,6 +20955,40 @@
 | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展表面 |
 | 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | 受边界约束 | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 权限边界约束对应 VS Code 本地上下文工具 |
 | 2.1.346 Runner session_queue_wait_seconds 排队等待指标 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | Runner /healthz 与 /metrics 健康指标分组 |
+| TBox 类 | 归类为 | Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget |  |
+| Gemini CLI | 暴露能力 | Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget |  |
+| Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包） | 集成 | Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget |  |
+| Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository |  |
+| TBox 类 | 归类为 | Gemini CLI Skill authoring and third-party review secret/scope boundary |  |
+| Gemini CLI | 受边界约束 | Gemini CLI Skill authoring and third-party review secret/scope boundary |  |
+| Gemini CLI Skill authoring and third-party review secret/scope boundary | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository |  |
+| TBox 类 | 归类为 | Gemini CLI extension manifest fields, settings precedence and update-consent boundary |  |
+| Gemini CLI | 暴露能力 | Gemini CLI extension manifest fields, settings precedence and update-consent boundary |  |
+| Gemini CLI extension package (prompts, MCP servers, custom commands) | 集成 | Gemini CLI extension manifest fields, settings precedence and update-consent boundary |  |
+| Gemini CLI extension manifest fields, settings precedence and update-consent boundary | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository |  |
+| TBox 类 | 归类为 | Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary |  |
+| Gemini CLI | 受边界约束 | Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary |  |
+| Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository |  |
+| TBox 类 | 归类为 | ADK Skill Registry search_skills: remote Skill metadata discovery |  |
+| ADK Skill Registry search_skills: remote Skill metadata discovery | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| ADK Skill Registry search_skills: remote Skill metadata discovery | 集成 | Google Agent Development Kit (ADK) |  |
+| ADK Skill Registry search_skills: remote Skill metadata discovery | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| TBox 类 | 归类为 | ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache |  |
+| ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills |  |
+| ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | 集成 | Google Agent Development Kit (ADK) |  |
+| ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| TBox 类 | 归类为 | ADK session.state serializable value, prefix scope and persistence boundary |  |
+| ADK session.state per-conversation mutable scratchpad | 集成 | ADK session.state serializable value, prefix scope and persistence boundary |  |
+| ADK Session Service (session state) | 受边界约束 | ADK session.state serializable value, prefix scope and persistence boundary |  |
+| ADK session.state serializable value, prefix scope and persistence boundary | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| TBox 类 | 归类为 | ADK Google Search grounding chunks, support citations and search-entry metadata |  |
+| ADK Google Search grounding tool | 集成 | ADK Google Search grounding chunks, support citations and search-entry metadata |  |
+| ADK Google Search grounding chunks, support citations and search-entry metadata | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills | 集成 | Google Agent Development Kit (ADK) |  |
+| ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills | 捆绑 | ADK python 源码仓库 |  |
+| ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | 集成 | Google Agent Development Kit (ADK) |  |
+| ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | 集成 | Gemini Embedding model family |  |
+| ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | 集成 | Google Agent Development Kit (ADK) |  |
 
 ## 边界规则
 

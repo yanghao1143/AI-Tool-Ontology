@@ -41645,10 +41645,12 @@ cc:plugin_gemini_extension a cc:Plugin ;
     cc:licenseStatus "official-documentation-extension" ;
     cc:note_bundles "扩展目录可捆绑 commands 子目录中的自定义命令。" ;
     cc:note_connects_via "扩展可声明捆绑的 MCP 服务器以接入外部工具。" ;
-    cc:note_integrates_with "扩展由 Gemini CLI 加载并在其会话内生效。" ;
+    cc:note_integrates_with "",
+        "扩展由 Gemini CLI 加载并在其会话内生效。" ;
     cc:rel_bundles cc:skill_gemini_custom_command ;
     cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:rel_integrates_with cc:cap_gemini_extension_manifest_runtime_policy,
+        cc:product_gemini_cli ;
     cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md" .
 
@@ -42405,7 +42407,9 @@ cc:session_adk_state_scratchpad a cc:Session ;
     cc:attribute_state_field "session.state" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_depends_on "Session state persistence depends on the Session Service" ;
+    cc:note_integrates_with "" ;
     cc:rel_depends_on cc:agent_adk_session_service ;
+    cc:rel_integrates_with cc:boundary_adk_session_state_serialization ;
     cc:source "https://google.github.io/adk-docs/sessions/state/" .
 
 cc:session_antigravity_conversation_mgmt a cc:Session ;
@@ -44966,7 +44970,9 @@ cc:skill_gemini_cli_agent_skills a cc:Skill ;
     cc:attribute_standard "Agent Skills open standard" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "" ;
+    cc:note_integrates_with "" ;
     cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:rel_integrates_with cc:cap_gemini_cli_skill_progressive_disclosure ;
     cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md" .
 
@@ -45356,6 +45362,36 @@ cc:tool_adk_prebuilt_search_codeexec a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:agent_google_adk ;
     cc:source "https://google.github.io/adk-docs/" .
+
+cc:tool_adk_skill_registry_load a cc:Tool ;
+    rdfs:label "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache" ;
+    rdfs:comment "load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_retrieval_stage "remote payload load and session cache" ;
+    cc:attribute_tool "load_skill" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:rel_integrates_with cc:agent_google_adk,
+        cc:integration_adk_skill_registry ;
+    cc:source "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
+
+cc:tool_adk_skill_registry_search a cc:Tool ;
+    rdfs:label "ADK Skill Registry search_skills: remote Skill metadata discovery" ;
+    rdfs:comment "The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded." ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_retrieval_stage "metadata discovery" ;
+    cc:attribute_tool "search_skills" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:rel_integrates_with cc:agent_google_adk,
+        cc:integration_adk_skill_registry ;
+    cc:source "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
 
 cc:tool_artifact_recent_reopen_ctrl_bracket a cc:Capability ;
     rdfs:label "最近 Artifact 快捷键重开（Ctrl+]）" ;
@@ -47097,6 +47133,18 @@ cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
 
+cc:boundary_gemini_skill_secret_scope a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI Skill authoring and third-party review secret/scope boundary" ;
+    rdfs:comment "Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI." ;
+    cc:attribute_boundary_type "secrets, third-party Skill review, least scope" ;
+    cc:attribute_vendor "Google Gemini" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md" .
+
 cc:boundary_gemini_workspace_env_proxy_tls_isolation a cc:SecurityBoundary ;
     rdfs:label "Gemini CLI 工作区 .env 代理与 TLS 变量隔离" ;
     rdfs:comment "Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。" ;
@@ -47616,6 +47664,18 @@ cc:cap_adk_event_loop a cc:Capability ;
     cc:attribute_layer "Runtime" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/runtime/event-loop" .
+
+cc:cap_adk_google_search_grounding_metadata a cc:Capability ;
+    rdfs:label "ADK Google Search grounding chunks, support citations and search-entry metadata" ;
+    rdfs:comment "When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources." ;
+    cc:attribute_component "Google Search grounding" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_mechanism "context injection, grounding chunks, support citations, search entry point" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://google.github.io/adk-docs/grounding/google_search_grounding/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/grounding/google_search_grounding.md" .
 
 cc:cap_adk_human_input a cc:Capability ;
     rdfs:label "ADK human-in-the-loop input node" ;
@@ -57738,7 +57798,9 @@ cc:integration_adk_knowledge_engine a cc:IntegrationArtifact ;
     cc:attribute_framework "ADK" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_bundles "集成模块随 ADK 官方运行时源码仓库发布" ;
+    cc:note_integrates_with "" ;
     cc:rel_bundles cc:repo_adk_python ;
+    cc:rel_integrates_with cc:agent_google_adk ;
     cc:source "https://adk.dev/integrations/knowledge-engine/",
         "https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-quickstart",
         "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/knowledge-engine.md" .
@@ -59255,6 +59317,17 @@ cc:perm_gemini_cli_policy_engine_rule_matching a cc:PermissionBoundary ;
         "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md" .
+
+cc:perm_gemini_cli_sandbox a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary" ;
+    rdfs:comment "Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification." ;
+    cc:attribute_boundary_type "workspace filesystem, process isolation, IDE companion relay" ;
+    cc:attribute_vendor "Google Gemini" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/sandbox.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/sandbox.md" .
 
 cc:perm_gemini_extension_policy_engine a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI 扩展 Policy Engine 层级与禁止自动批准" ;
@@ -62018,6 +62091,9 @@ cc:tool_adk_files_retrieval a cc:Tool ;
     cc:attribute_scope "local filesystem RAG retrieval" ;
     cc:attribute_tool "FilesRetrieval" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:agent_google_adk,
+        cc:model_gemini_embedding ;
     cc:source "https://google.github.io/adk-docs/integrations/filesretrieval/",
         "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/filesretrieval.md" .
 
@@ -62028,6 +62104,8 @@ cc:tool_adk_google_search a cc:Tool ;
     cc:attribute_languages "['Python', 'TypeScript', 'Java']" ;
     cc:attribute_tool_kind "google-search-grounding" ;
     cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:cap_adk_google_search_grounding_metadata ;
     cc:source "https://google.github.io/adk-docs/grounding/google_search_grounding/",
         "https://google.github.io/adk-docs/integrations/google-search/" .
 
@@ -62801,6 +62879,17 @@ cc:approvals_custom_classifier a cc:CIIntegration ;
     cc:rel_integrates_with cc:doc_claude_approvals_check ;
     cc:source "https://code.claude.com/docs/en/approvals-classifiers.md" .
 
+cc:boundary_adk_session_state_serialization a cc:PermissionBoundary ;
+    rdfs:label "ADK session.state serializable value, prefix scope and persistence boundary" ;
+    rdfs:comment "ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation." ;
+    cc:attribute_boundary_type "serializable state, key prefixes, persistence backend" ;
+    cc:attribute_framework "ADK" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://google.github.io/adk-docs/sessions/state/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/state.md" .
+
 cc:boundary_chatgpt_skills_admin_governance a cc:SecurityBoundary ;
     rdfs:label "ChatGPT Skills 管理员治理、数据驻留与外部资源边界" ;
     rdfs:comment "Enterprise/Edu 管理员可控制技能的创建、使用、上传、分享、发布和安装，并在 Admin Skills 页面查看所有者、访问范围、用户数、近 30 天调用、创建和更新时间。合规平台、数据驻留、外部资源条款以及技能数据是否用于模型改进，需按组织计划、区域和官方条款分别判断；官方文章称 Business 计划下共享给技能的数据默认不用于模型改进。" ;
@@ -62912,6 +63001,19 @@ cc:cap_chatgpt_workspace_agents a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://developers.openai.com/cookbook/examples/chatgpt/workspace_agents" .
 
+cc:cap_gemini_cli_skill_progressive_disclosure a cc:Capability ;
+    rdfs:label "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget" ;
+    rdfs:comment "Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation." ;
+    cc:attribute_component "Gemini CLI Agent Skills" ;
+    cc:attribute_mechanism "metadata discovery -> body activation -> resource loading" ;
+    cc:attribute_vendor "Google Gemini" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/using-agent-skills.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md" .
+
 cc:cap_gemini_document_understanding a cc:Capability ;
     rdfs:label "Gemini Document Understanding（PDF 多模态文档理解）" ;
     rdfs:comment "Document Understanding 使用原生视觉理解 PDF 中的文本、图片、图表、表格与版式，支持信息抽取、分类、问答、摘要和版式转写。单请求可处理多份 PDF，组合大小与页数仍受模型上下文窗口约束；PDF 文件上限为 50MB 或 1000 页，每页约折算 258 tokens。较大文件或多轮复用建议经 Files API 上传，上传文件保存 48 小时。" ;
@@ -62921,6 +63023,19 @@ cc:cap_gemini_document_understanding a cc:Capability ;
     cc:attribute_pdf_limit "50MB or 1000 pages" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://ai.google.dev/gemini-api/docs/document-processing" .
+
+cc:cap_gemini_extension_manifest_runtime_policy a cc:Capability ;
+    rdfs:label "Gemini CLI extension manifest fields, settings precedence and update-consent boundary" ;
+    rdfs:comment "The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not." ;
+    cc:attribute_component "Gemini CLI extensions" ;
+    cc:attribute_mechanism "manifest merge, settings precedence, sensitive setting storage, update-change detection" ;
+    cc:attribute_vendor "Google Gemini" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/extensions/reference.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md" .
 
 cc:cap_gemini_function_calling a cc:Capability ;
     rdfs:label "Gemini Function Calling（工具调用能力）" ;
@@ -65424,21 +65539,6 @@ cc:integration_adk_reflect_retry a cc:IntegrationArtifact ;
         "https://github.com/google/adk-python/tree/main/contributing/samples/plugins/plugin_reflect_tool_retry/basic",
         "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/reflect-and-retry.md" .
 
-cc:integration_adk_skill_registry a cc:IntegrationArtifact ;
-    rdfs:label "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills" ;
-    rdfs:comment "Google Cloud Skill Registry integration lets ADK agents dynamically search, discover and fetch remote Skills from a central catalog on demand, loading only the system instructions and tools required by the current prompt to preserve context window; dynamically loaded skills are cached in session state or isolated sandbox." ;
-    cc:attribute_cloud "Google Cloud" ;
-    cc:attribute_collision_handling "registry skills with names duplicate to locally loaded skills are filtered" ;
-    cc:attribute_extension "remote-skill-registry" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_language_support "Python v1.27.0; Preview" ;
-    cc:attribute_network_boundary "sandboxed agents without outbound access to Vertex AI endpoints cannot reach registry; fallback is local filesystem skills" ;
-    cc:attribute_prerequisites "['Google Cloud project', 'Skill Registry API enabled', 'application-default credentials', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION']" ;
-    cc:attribute_tools "['search_skills', 'load_skill']" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://adk.dev/integrations/skills-registry/",
-        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
-
 cc:integration_adk_unstructured_transform a cc:IntegrationArtifact ;
     rdfs:label "ADK Unstructured Transform MCP tool: parse heterogeneous documents into clean, chunked, embedding-ready output" ;
     rdfs:comment "The Unstructured Transform MCP tool for ADK supports RAG ingestion: it parses mixed document collections into clean, chunked, embedding-ready output for vector stores and retrieval pipelines, and lets document Q&A agents fetch and parse contracts, reports or papers on demand before answering grounded in the parsed content. Connected through the ADK MCP toolset layer; Python and JavaScript support per official ADK integration documentation." ;
@@ -65606,15 +65706,6 @@ cc:mod_test_kit_no_session_network a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_plugin_eval ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/test.md" .
-
-cc:model_gemini_embedding a cc:ModelService ;
-    rdfs:label "Gemini Embedding model family" ;
-    rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
-    cc:attribute_media "embedding" ;
-    cc:licenseStatus "proprietary-cloud-model-service" ;
-    cc:note_depends_on "Embedding models served under Gemini model service" ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
 
 cc:model_gemini_live_translate a cc:ModelService ;
     rdfs:label "Gemini Live Translate real-time speech-to-speech translation model" ;
@@ -68806,6 +68897,15 @@ cc:mem_project_instructions_mode a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_agents_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:model_gemini_embedding a cc:ModelService ;
+    rdfs:label "Gemini Embedding model family" ;
+    rdfs:comment "Gemini Embedding 与 Embedding 2 嵌入模型，将文本、图片、视频、音频、PDF 映射到统一嵌入空间，用于语义搜索与 RAG。" ;
+    cc:attribute_media "embedding" ;
+    cc:licenseStatus "proprietary-cloud-model-service" ;
+    cc:note_depends_on "Embedding models served under Gemini model service" ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:source "https://ai.google.dev/gemini-api/docs/models?hl=en" .
+
 cc:model_gte_rerank_v2_hosted a cc:ModelService ;
     rdfs:label "GTE-Rerank-v2 托管多语言文本重排序模型（Model Studio / DashScope，gte-rerank-v2）" ;
     rdfs:comment "Model Studio / DashScope 托管的 gte-rerank-v2 通义实验室多语言文本统一排序模型：给定 Query 与候选文档，按语义相关性从高到低排序，用于语义检索与 RAG 提升文本检索效果；属商业托管 API 服务，与开放权重仓库分开建模。" ;
@@ -70817,6 +70917,25 @@ cc:hook_worktree_create a cc:HookEvent ;
     cc:rel_integrates_with cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/hooks" .
 
+cc:integration_adk_skill_registry a cc:IntegrationArtifact ;
+    rdfs:label "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills" ;
+    rdfs:comment "Google Cloud Skill Registry integration lets ADK agents dynamically search, discover and fetch remote Skills from a central catalog on demand, loading only the system instructions and tools required by the current prompt to preserve context window; dynamically loaded skills are cached in session state or isolated sandbox." ;
+    cc:attribute_cloud "Google Cloud" ;
+    cc:attribute_collision_handling "registry skills with names duplicate to locally loaded skills are filtered" ;
+    cc:attribute_extension "remote-skill-registry" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_language_support "Python v1.27.0; Preview" ;
+    cc:attribute_network_boundary "sandboxed agents without outbound access to Vertex AI endpoints cannot reach registry; fallback is local filesystem skills" ;
+    cc:attribute_prerequisites "['Google Cloud project', 'Skill Registry API enabled', 'application-default credentials', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION']" ;
+    cc:attribute_tools "['search_skills', 'load_skill']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_bundles "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_bundles cc:repo_adk_python ;
+    cc:rel_integrates_with cc:agent_google_adk ;
+    cc:source "https://adk.dev/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
+
 cc:managed_agents a cc:Product ;
     rdfs:label "Managed Agents 托管代理" ;
     rdfs:comment "Anthropic 托管的代理 harness，运行代理循环；会话位于 Anthropic 托管云沙箱或自托管沙箱；可经语言 SDK、ant CLI 或 REST API 调用。" ;
@@ -71258,8 +71377,10 @@ cc:agent_adk_session_service a cc:AgentSDK ;
     cc:attribute_component "session-service" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_constrained_by "" ;
     cc:note_depends_on "",
         "Session Service is a component of the Google ADK" ;
+    cc:rel_constrained_by cc:boundary_adk_session_state_serialization ;
     cc:rel_depends_on cc:agent_google_adk,
         cc:cap_adk_session_schema_migration ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
@@ -73224,19 +73345,6 @@ cc:model_qwen_series a cc:ModelService ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
         "https://help.aliyun.com/en/model-studio/qwen-deep-research" .
 
-cc:repo_adk_docs_github a cc:RepositoryArtifact ;
-    rdfs:label "google/adk-docs official ADK documentation source repository" ;
-    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "google/adk-docs" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
-    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:source "https://github.com/google/adk-docs",
-        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
-
 cc:repo_agentscope_java_github a cc:RepositoryArtifact ;
     rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
     rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
@@ -73662,6 +73770,19 @@ cc:plugin_mod_hooks_module a cc:Capability ;
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
 
+cc:repo_adk_docs_github a cc:RepositoryArtifact ;
+    rdfs:label "google/adk-docs official ADK documentation source repository" ;
+    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "google/adk-docs" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:source "https://github.com/google/adk-docs",
+        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
+
 cc:tool_lsp a cc:Tool ;
     rdfs:label "LSP 语言服务器工具" ;
     rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
@@ -73834,8 +73955,10 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:boundary_gemini_cli_skill_activation_consent,
         cc:boundary_gemini_mcp_environment_sanitization,
         cc:boundary_gemini_mcp_oauth_issuer_private_network,
+        cc:boundary_gemini_skill_secret_scope,
         cc:boundary_gemini_workspace_env_proxy_tls_isolation,
         cc:perm_gemini_cli_policy_engine_rule_matching,
+        cc:perm_gemini_cli_sandbox,
         cc:perm_gemini_extension_policy_engine,
         cc:perm_gemini_extension_update_consent,
         cc:perm_gemini_shell_passthrough,
@@ -73851,6 +73974,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:cap_gemini_cli_extension_update_detection,
         cc:cap_gemini_cli_skill_authoring_structure,
         cc:cap_gemini_cli_skill_discovery_management,
+        cc:cap_gemini_cli_skill_progressive_disclosure,
+        cc:cap_gemini_extension_manifest_runtime_policy,
         cc:cap_gemini_mcp_tool_filtering_schema_normalization,
         cc:cap_gemini_token_caching,
         cc:env_gemini_google_cloud_project_id_fallback,
@@ -74022,159 +74147,6 @@ cc:tool_shell a cc:Capability ;
     cc:rel_exposes cc:cap_git_workflow ;
     cc:rel_integrates_with cc:git_for_windows ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
-
-cc:agent_google_adk a cc:AgentSDK ;
-    rdfs:label "Google Agent Development Kit (ADK)" ;
-    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
-    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
-    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
-    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary.",
-        "ADK workflow continuation is gated by tool confirmation" ;
-    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
-    cc:note_exposes "",
-        "ADK JS framework exposes this context-compaction tool.",
-        "ADK exposes automatic context compression",
-        "ADK exposes built-in OTel-compatible observability signals.",
-        "ADK exposes deferred scheduling for Gemini batch workloads.",
-        "ADK exposes event-triggered ambient agents",
-        "ADK exposes graceful run cancellation and abort-signal propagation.",
-        "ADK exposes model-side context caching",
-        "ADK exposes session- and user-scoped versioned artifact storage.",
-        "ADK exposes the Visual Builder graphical authoring capability through its web interface.",
-        "ADK exposes the documented Managed Agents runtime capability.",
-        "ADK exposes the documented runtime or framework capability.",
-        "ADK framework exposes this documented capability.",
-        "ADK framework exposes this documented capability/tool.",
-        "ADK framework exposes this documented runtime capability.",
-        "ADK framework exposes this documented workflow capability.",
-        "ADK 提供内置代理评估能力。",
-        "ADK 框架暴露多代理层级组合能力。",
-        "ADK 框架暴露部署目标能力。" ;
-    cc:note_exposes_surface "ADK framework exposes the REST API server runtime surface." ;
-    cc:note_implements "ADK 框架由 Go SDK 实现。",
-        "ADK 框架由 Java SDK 实现。",
-        "ADK 框架由 Kotlin SDK 实现。",
-        "ADK 框架由 Python SDK 实现。",
-        "ADK 框架由 TypeScript SDK 实现。" ;
-    cc:note_integrates_with "",
-        "ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复",
-        "ADK agent integrates the official integration artifact",
-        "ADK agents integrate the Google Search grounding tool.",
-        "ADK agents integrate the built-in code execution tool.",
-        "ADK integrates MCP external connectors",
-        "ADK integrates OpenAPI-generated REST tools",
-        "ADK loads workflow-lifecycle plugins through callback hooks.",
-        "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
-    cc:rel_connects_via cc:proto_a2a ;
-    cc:rel_constrained_by cc:boundary_adk_guardrails,
-        cc:perm_adk_tool_confirmation ;
-    cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
-        cc:cap_adk_agent_as_mcp_server,
-        cc:cap_adk_agent_config,
-        cc:cap_adk_agent_optimization,
-        cc:cap_adk_agent_routing,
-        cc:cap_adk_ambient_agents,
-        cc:cap_adk_artifacts,
-        cc:cap_adk_builtin_evaluation,
-        cc:cap_adk_cancel_runs,
-        cc:cap_adk_context_caching,
-        cc:cap_adk_context_compaction,
-        cc:cap_adk_custom_metrics,
-        cc:cap_adk_deferred_scheduling,
-        cc:cap_adk_deployment_targets,
-        cc:cap_adk_dynamic_workflow,
-        cc:cap_adk_environment_simulation,
-        cc:cap_adk_evaluation_criteria,
-        cc:cap_adk_event_loop,
-        cc:cap_adk_human_input,
-        cc:cap_adk_live_agent_tools,
-        cc:cap_adk_live_graph_workflow,
-        cc:cap_adk_live_voice_agents,
-        cc:cap_adk_live_voice_architectures,
-        cc:cap_adk_logging,
-        cc:cap_adk_managed_agents,
-        cc:cap_adk_memory_retrieval_tools,
-        cc:cap_adk_memory_service_operations,
-        cc:cap_adk_metrics,
-        cc:cap_adk_model_routing,
-        cc:cap_adk_multi_agent,
-        cc:cap_adk_observability,
-        cc:cap_adk_planner,
-        cc:cap_adk_resumable_runs,
-        cc:cap_adk_retry_timeout,
-        cc:cap_adk_runtime_config,
-        cc:cap_adk_service_registration,
-        cc:cap_adk_session_schema_migration,
-        cc:cap_adk_skill_frontmatter_validation,
-        cc:cap_adk_skill_progressive_disclosure,
-        cc:cap_adk_user_simulation,
-        cc:cap_adk_visual_builder,
-        cc:context_adk_memory,
-        cc:mem_adk_inmemory_memory_service,
-        cc:mem_adk_memory_bank,
-        cc:memctx_adk_rag_memory_service,
-        cc:session_adk_state_scope_prefixes,
-        cc:tool_adk_consolidate_context,
-        cc:tool_adk_load_skill,
-        cc:tool_adk_search_skills ;
-    cc:rel_exposes_surface cc:api_adk_rest_server ;
-    cc:rel_implements cc:sdk_impl_adk_go,
-        cc:sdk_impl_adk_java,
-        cc:sdk_impl_adk_kotlin,
-        cc:sdk_impl_adk_python,
-        cc:sdk_impl_adk_typescript ;
-    cc:rel_integrates_with cc:channel_vertex_agent_platform,
-        cc:integration_adk_a2ui,
-        cc:integration_adk_agent_identity,
-        cc:integration_adk_agent_registry,
-        cc:integration_adk_agent_runtime_code_exec,
-        cc:integration_adk_api_registry,
-        cc:integration_adk_apigee_api_hub,
-        cc:integration_adk_application_integration,
-        cc:integration_adk_atr_guardrail,
-        cc:integration_adk_bigquery_agent_analytics,
-        cc:integration_adk_bigquery_tools,
-        cc:integration_adk_bigtable,
-        cc:integration_adk_cloud_trace,
-        cc:integration_adk_dapr_plugin,
-        cc:integration_adk_data_agents,
-        cc:integration_adk_enterprise_web_search,
-        cc:integration_adk_environment_toolset,
-        cc:integration_adk_eventarc,
-        cc:integration_adk_express_mode,
-        cc:integration_adk_firestore_session_service,
-        cc:integration_adk_gcs,
-        cc:integration_adk_github_mcp,
-        cc:integration_adk_gitlab_mcp,
-        cc:integration_adk_gke_code_executor,
-        cc:integration_adk_google_apps_toolsets,
-        cc:integration_adk_google_developer_knowledge,
-        cc:integration_adk_google_maps,
-        cc:integration_adk_huggingface_mcp,
-        cc:integration_adk_knowledge_engine,
-        cc:integration_adk_mcp_toolbox_databases,
-        cc:integration_adk_mcp_tools,
-        cc:integration_adk_model_armor,
-        cc:integration_adk_model_consult,
-        cc:integration_adk_parameter_manager,
-        cc:integration_adk_pubsub,
-        cc:integration_adk_reflect_retry,
-        cc:integration_adk_restate_plugin,
-        cc:integration_adk_secret_manager,
-        cc:integration_adk_skill_registry,
-        cc:integration_adk_spanner,
-        cc:integration_adk_temporal_plugin,
-        cc:integration_adk_unstructured_transform,
-        cc:integration_adk_virustotal,
-        cc:plugin_adk_plugins,
-        cc:tool_adk_code_execution,
-        cc:tool_adk_computer_use,
-        cc:tool_adk_files_retrieval,
-        cc:tool_adk_google_search,
-        cc:tool_adk_openapi_toolset,
-        cc:tool_adk_vertex_agent_search ;
-    cc:source "https://google.github.io/adk-docs/" .
 
 cc:cap_skills_hooks_memory a cc:Capability ;
     rdfs:label "Skills、Hooks、Memory 与插件" ;
@@ -74440,6 +74412,159 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
 
+cc:agent_google_adk a cc:AgentSDK ;
+    rdfs:label "Google Agent Development Kit (ADK)" ;
+    rdfs:comment "Google ADK 是模块化 AI 代理开发与部署框架，提供 LlmAgent、工作流编排、工具生态、多代理组合、内置评估与会话管理；虽为 Gemini 与 Google 生态优化，但模型无关、部署无关，并兼容其他框架。" ;
+    cc:licenseStatus "open-source-agent-framework-verify-repository-license" ;
+    cc:note_connects_via "ADK 多代理组合与代理间协作可接入 A2A 协议边界。" ;
+    cc:note_constrained_by "ADK agents operate under the documented safety and guardrail boundary.",
+        "ADK workflow continuation is gated by tool confirmation" ;
+    cc:note_depends_on "ADK 代理可配置 Gemini 模型；框架本身模型无关。" ;
+    cc:note_exposes "",
+        "ADK JS framework exposes this context-compaction tool.",
+        "ADK exposes automatic context compression",
+        "ADK exposes built-in OTel-compatible observability signals.",
+        "ADK exposes deferred scheduling for Gemini batch workloads.",
+        "ADK exposes event-triggered ambient agents",
+        "ADK exposes graceful run cancellation and abort-signal propagation.",
+        "ADK exposes model-side context caching",
+        "ADK exposes session- and user-scoped versioned artifact storage.",
+        "ADK exposes the Visual Builder graphical authoring capability through its web interface.",
+        "ADK exposes the documented Managed Agents runtime capability.",
+        "ADK exposes the documented runtime or framework capability.",
+        "ADK framework exposes this documented capability.",
+        "ADK framework exposes this documented capability/tool.",
+        "ADK framework exposes this documented runtime capability.",
+        "ADK framework exposes this documented workflow capability.",
+        "ADK 提供内置代理评估能力。",
+        "ADK 框架暴露多代理层级组合能力。",
+        "ADK 框架暴露部署目标能力。" ;
+    cc:note_exposes_surface "ADK framework exposes the REST API server runtime surface." ;
+    cc:note_implements "ADK 框架由 Go SDK 实现。",
+        "ADK 框架由 Java SDK 实现。",
+        "ADK 框架由 Kotlin SDK 实现。",
+        "ADK 框架由 Python SDK 实现。",
+        "ADK 框架由 TypeScript SDK 实现。" ;
+    cc:note_integrates_with "",
+        "ADK Runner 注册 Restate 插件实现持久化执行与崩溃恢复",
+        "ADK agent integrates the official integration artifact",
+        "ADK agents integrate the Google Search grounding tool.",
+        "ADK agents integrate the built-in code execution tool.",
+        "ADK integrates MCP external connectors",
+        "ADK integrates OpenAPI-generated REST tools",
+        "ADK loads workflow-lifecycle plugins through callback hooks.",
+        "ADK 代理可部署到 Vertex AI Agent Engine、Cloud Run 或 Docker。" ;
+    cc:rel_connects_via cc:proto_a2a ;
+    cc:rel_constrained_by cc:boundary_adk_guardrails,
+        cc:perm_adk_tool_confirmation ;
+    cc:rel_depends_on cc:model_gemini_series ;
+    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+        cc:cap_adk_agent_as_mcp_server,
+        cc:cap_adk_agent_config,
+        cc:cap_adk_agent_optimization,
+        cc:cap_adk_agent_routing,
+        cc:cap_adk_ambient_agents,
+        cc:cap_adk_artifacts,
+        cc:cap_adk_builtin_evaluation,
+        cc:cap_adk_cancel_runs,
+        cc:cap_adk_context_caching,
+        cc:cap_adk_context_compaction,
+        cc:cap_adk_custom_metrics,
+        cc:cap_adk_deferred_scheduling,
+        cc:cap_adk_deployment_targets,
+        cc:cap_adk_dynamic_workflow,
+        cc:cap_adk_environment_simulation,
+        cc:cap_adk_evaluation_criteria,
+        cc:cap_adk_event_loop,
+        cc:cap_adk_human_input,
+        cc:cap_adk_live_agent_tools,
+        cc:cap_adk_live_graph_workflow,
+        cc:cap_adk_live_voice_agents,
+        cc:cap_adk_live_voice_architectures,
+        cc:cap_adk_logging,
+        cc:cap_adk_managed_agents,
+        cc:cap_adk_memory_retrieval_tools,
+        cc:cap_adk_memory_service_operations,
+        cc:cap_adk_metrics,
+        cc:cap_adk_model_routing,
+        cc:cap_adk_multi_agent,
+        cc:cap_adk_observability,
+        cc:cap_adk_planner,
+        cc:cap_adk_resumable_runs,
+        cc:cap_adk_retry_timeout,
+        cc:cap_adk_runtime_config,
+        cc:cap_adk_service_registration,
+        cc:cap_adk_session_schema_migration,
+        cc:cap_adk_skill_frontmatter_validation,
+        cc:cap_adk_skill_progressive_disclosure,
+        cc:cap_adk_user_simulation,
+        cc:cap_adk_visual_builder,
+        cc:context_adk_memory,
+        cc:mem_adk_inmemory_memory_service,
+        cc:mem_adk_memory_bank,
+        cc:memctx_adk_rag_memory_service,
+        cc:session_adk_state_scope_prefixes,
+        cc:tool_adk_consolidate_context,
+        cc:tool_adk_load_skill,
+        cc:tool_adk_search_skills ;
+    cc:rel_exposes_surface cc:api_adk_rest_server ;
+    cc:rel_implements cc:sdk_impl_adk_go,
+        cc:sdk_impl_adk_java,
+        cc:sdk_impl_adk_kotlin,
+        cc:sdk_impl_adk_python,
+        cc:sdk_impl_adk_typescript ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform,
+        cc:integration_adk_a2ui,
+        cc:integration_adk_agent_identity,
+        cc:integration_adk_agent_registry,
+        cc:integration_adk_agent_runtime_code_exec,
+        cc:integration_adk_api_registry,
+        cc:integration_adk_apigee_api_hub,
+        cc:integration_adk_application_integration,
+        cc:integration_adk_atr_guardrail,
+        cc:integration_adk_bigquery_agent_analytics,
+        cc:integration_adk_bigquery_tools,
+        cc:integration_adk_bigtable,
+        cc:integration_adk_cloud_trace,
+        cc:integration_adk_dapr_plugin,
+        cc:integration_adk_data_agents,
+        cc:integration_adk_enterprise_web_search,
+        cc:integration_adk_environment_toolset,
+        cc:integration_adk_eventarc,
+        cc:integration_adk_express_mode,
+        cc:integration_adk_firestore_session_service,
+        cc:integration_adk_gcs,
+        cc:integration_adk_github_mcp,
+        cc:integration_adk_gitlab_mcp,
+        cc:integration_adk_gke_code_executor,
+        cc:integration_adk_google_apps_toolsets,
+        cc:integration_adk_google_developer_knowledge,
+        cc:integration_adk_google_maps,
+        cc:integration_adk_huggingface_mcp,
+        cc:integration_adk_knowledge_engine,
+        cc:integration_adk_mcp_toolbox_databases,
+        cc:integration_adk_mcp_tools,
+        cc:integration_adk_model_armor,
+        cc:integration_adk_model_consult,
+        cc:integration_adk_parameter_manager,
+        cc:integration_adk_pubsub,
+        cc:integration_adk_reflect_retry,
+        cc:integration_adk_restate_plugin,
+        cc:integration_adk_secret_manager,
+        cc:integration_adk_skill_registry,
+        cc:integration_adk_spanner,
+        cc:integration_adk_temporal_plugin,
+        cc:integration_adk_unstructured_transform,
+        cc:integration_adk_virustotal,
+        cc:plugin_adk_plugins,
+        cc:tool_adk_code_execution,
+        cc:tool_adk_computer_use,
+        cc:tool_adk_files_retrieval,
+        cc:tool_adk_google_search,
+        cc:tool_adk_openapi_toolset,
+        cc:tool_adk_vertex_agent_search ;
+    cc:source "https://google.github.io/adk-docs/" .
+
 cc:mem_auto_memory a cc:Capability ;
     rdfs:label "Auto Memory 自动记忆" ;
     rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
@@ -74495,16 +74620,6 @@ cc:mod_render_site_interface_layout a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
-
-cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
-    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
-    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "google-gemini/gemini-cli" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "official-open-source-repository-verify-license" ;
-    cc:source "https://github.com/google-gemini/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -74628,6 +74743,16 @@ cc:feat_auto_mode_default_start a cc:PermissionMode ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:perm_plan ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
+    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "google-gemini/gemini-cli" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-open-source-repository-verify-license" ;
+    cc:source "https://github.com/google-gemini/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:PluginSkill a owl:Class ;
     rdfs:label "插件技能" ;
@@ -74826,19 +74951,6 @@ cc:ctx_session_transcript a cc:Capability ;
     cc:rel_connects_via cc:mem_claude_md ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:repo_adk_python a cc:RepositoryArtifact ;
-    rdfs:label "ADK python 源码仓库" ;
-    rdfs:comment "google/adk-python ADK Python 核心源码仓库（pip google-adk），官方 Apache-2.0；承载 LlmAgent、工具、Runner、会话服务与评估实现。" ;
-    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
-    cc:note_documented_by "" ;
-    cc:note_implements "" ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:rel_implements cc:sdk_impl_adk_python ;
-    cc:source "http://google.github.io/adk-docs/contributing-guide/",
-        "https://github.com/google/adk-python",
-        "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-python/main/README.md" .
-
 cc:session_checkpoint a cc:Session ;
     rdfs:label "检查点回溯 Checkpointing" ;
     rdfs:comment "单会话内基于检查点的回退机制；区别于 --fork-session 的跨进程分支复制" ;
@@ -74897,6 +75009,19 @@ cc:mem_claude_md a cc:Capability ;
     cc:rel_constrained_by cc:boundary_license ;
     cc:rel_exposes cc:ctx_session_transcript ;
     cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:repo_adk_python a cc:RepositoryArtifact ;
+    rdfs:label "ADK python 源码仓库" ;
+    rdfs:comment "google/adk-python ADK Python 核心源码仓库（pip google-adk），官方 Apache-2.0；承载 LlmAgent、工具、Runner、会话服务与评估实现。" ;
+    cc:licenseStatus "official-open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "" ;
+    cc:note_implements "" ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:rel_implements cc:sdk_impl_adk_python ;
+    cc:source "http://google.github.io/adk-docs/contributing-guide/",
+        "https://github.com/google/adk-python",
+        "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-python/main/README.md" .
 
 cc:surface_desktop a cc:Surface ;
     rdfs:label "桌面应用" ;
@@ -77838,8 +77963,10 @@ cc:Surface a owl:Class ;
 
 cc:PermissionBoundary a owl:Class ;
     rdfs:label "权限边界" ;
-    cc:rel_instance_of cc:boundary_bailian_cli_skill_memory_side_effects,
+    cc:rel_instance_of cc:boundary_adk_session_state_serialization,
+        cc:boundary_bailian_cli_skill_memory_side_effects,
         cc:boundary_gemini_cli_skill_activation_consent,
+        cc:boundary_gemini_skill_secret_scope,
         cc:boundary_openai_skills_package_limits,
         cc:boundary_skill_permission_rule_name_matching_matrix,
         cc:cap_fork_subagent_permission_mode_inherited,
@@ -78188,6 +78315,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_gemini_cli_enterprise_policy,
         cc:perm_gemini_cli_policy_engine_rule_matching,
+        cc:perm_gemini_cli_sandbox,
         cc:perm_gemini_extension_policy_engine,
         cc:perm_gemini_extension_update_consent,
         cc:perm_gemini_shell_passthrough,
@@ -78573,6 +78701,8 @@ cc:Tool a owl:Class ;
         cc:tool_adk_openapi_toolset,
         cc:tool_adk_prebuilt_search_codeexec,
         cc:tool_adk_search_skills,
+        cc:tool_adk_skill_registry_load,
+        cc:tool_adk_skill_registry_search,
         cc:tool_adk_vertex_agent_search,
         cc:tool_agent,
         cc:tool_antigravity_browser_subagent,
@@ -79686,6 +79816,7 @@ cc:Capability a owl:Class ;
         cc:cap_adk_environment_simulation,
         cc:cap_adk_evaluation_criteria,
         cc:cap_adk_event_loop,
+        cc:cap_adk_google_search_grounding_metadata,
         cc:cap_adk_graph_data_handling,
         cc:cap_adk_graph_routes,
         cc:cap_adk_graph_workflow,
@@ -79783,7 +79914,9 @@ cc:Capability a owl:Class ;
         cc:cap_gemini_cli_release_channels,
         cc:cap_gemini_cli_skill_authoring_structure,
         cc:cap_gemini_cli_skill_discovery_management,
+        cc:cap_gemini_cli_skill_progressive_disclosure,
         cc:cap_gemini_document_understanding,
+        cc:cap_gemini_extension_manifest_runtime_policy,
         cc:cap_gemini_function_calling,
         cc:cap_gemini_headless,
         cc:cap_gemini_mcp_tool_filtering_schema_normalization,
