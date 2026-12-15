@@ -101263,6 +101263,352 @@
         ],
         "affected_scope": "whole session tool discovery"
       }
+    },
+    {
+      "id": "api_bailian_memory_library_service",
+      "class": "APISurface",
+      "label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "全部接口仅支持 HTTPS；业务空间专属域名只接受同一业务空间的 API Key。记忆实体以 user_id 隔离，项目维度可用 project_id/project_ids 二级隔离；删除记忆节点不可逆。",
+      "summary": "百炼独立 Memory 服务提供记忆写入、异步抽取、列表、语义搜索、更新和删除接口；服务地址为业务空间专属域名，Python SDK agentscope-runtime 通过 MEMORY_SERVICE_ENDPOINT 指向该地址。该服务与 Managed Agents 的 Memory Store 分开管理，不能把二者当成同一存储或同一挂载机制。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
+        "https://help.aliyun.com/zh/model-studio/memory/quickstart",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
+        "https://help.aliyun.com/zh/model-studio/memory/list-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/search-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/update-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/delete-memory"
+      ],
+      "attributes": {
+        "base_url_pattern": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/",
+        "auth": "Authorization: Bearer $DASHSCOPE_API_KEY",
+        "content_type": "application/json; charset=UTF-8",
+        "methods": {
+          "POST /add": "同步写入或抽取记忆；custom_content 与 messages 至少传一个",
+          "POST /add-async": "异步提交抽取任务，返回 event_id，通过 GetEvent 查询状态",
+          "GET /memory_nodes": "按 user_id、记忆库、项目和分页参数列出记忆节点",
+          "POST /memory_nodes/search": "基于对话消息做语义相似度检索",
+          "PATCH /memory_nodes/{memory_node_id}": "更新指定记忆节点；skill 类型需同时提供 skill_name、skill_description、skill_tags",
+          "DELETE /memory_nodes/{memory_node_id}": "删除指定记忆节点，删除后不可恢复"
+        },
+        "sdk": "agentscope-runtime.tools.modelstudio_memory; MEMORY_SERVICE_ENDPOINT 不带末尾斜杠",
+        "billing": "记忆库于 2026-08-20 商业化计费；Add/Search 区分 Pro 与 Lite 策略版本",
+        "separation_from_managed_agents": "quickstart 明确本页使用独立 Memory 服务，与 Managed Agents 的 Memory Store 分开管理"
+      }
+    },
+    {
+      "id": "cap_bailian_memory_library_write_forget",
+      "class": "Capability",
+      "label": "百炼记忆库写入、技能抽取、更新与删除（含异步事件）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "user_id 是子用户隔离键；project_id/project_ids 是二级隔离。API Key 必须属于目标业务空间。删除操作不可逆；自定义内容写入后不再基于 messages 抽取。",
+      "summary": "AddMemory 可从 user/assistant/tool 消息或 custom_content 写入记忆，系统自动抽取事实；assistant tool_calls 与 tool 消息仅用于 skill 抽取，其他抽取类型会过滤工具消息。异步 AddMemory 支持多项目并行抽取、技能抽取和用户画像抽取，任务状态包括 PENDING、RUNNING、SUCCEEDED、FAILED、UNRECORDED。UpdateMemory 可增量更新元数据，DeleteMemory 按节点 ID 删除。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/add-memory-async",
+        "https://help.aliyun.com/zh/model-studio/memory/update-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/delete-memory"
+      ],
+      "attributes": {
+        "input": {
+          "messages": "对话消息；role 支持 user/assistant/tool；content 可为文本或 text/image_url 多模态数组",
+          "custom_content": "直接保存的自定义内容；与 messages 至少传一个；异步接口不能与 project_ids 同时传入",
+          "user_id": "必填，子用户 ID，用于隔离记忆",
+          "memory_library_id": "可选；不传使用默认记忆库",
+          "project_id": "可选；与 project_ids 互斥",
+          "project_ids": "可选；异步接口最多 5 个项目，与 project_id 互斥",
+          "profile_schema": "可选；用户画像模板 ID；profile_only 模式必须同时提供 profile_schema 与 messages",
+          "extract_mode": "profile_only 表示仅抽取用户画像",
+          "meta_data": "自定义元信息；更新时为增量合并"
+        },
+        "tool_call_extraction": "OpenAI 格式 tool_calls 仅用于 skill 抽取；工具消息仅用于 skill 抽取，其他抽取类型会过滤",
+        "sync_response_events": [
+          "ADD",
+          "UPDATE",
+          "DELETE"
+        ],
+        "async_response": {
+          "event_id": "任务事件 ID",
+          "statuses": [
+            "PENDING",
+            "RUNNING",
+            "SUCCEEDED",
+            "FAILED",
+            "UNRECORDED"
+          ],
+          "resource_types": [
+            "observation",
+            "skill",
+            "user_profile",
+            "custom_observation",
+            "custom_skill"
+          ]
+        },
+        "update_constraints": "skill 节点更新必须同时传 skill_name、skill_description、skill_tags；meta_data 未指定的键保持不变",
+        "delete_constraints": "DELETE 路径参数 memory_node_id 必填；memory_library_id 可选，不传按默认记忆库解析；删除后不可恢复",
+        "sync_timeout_note": "官方说明同步接口适合 efficient 模式；intelligent 模式下可能超时，当前主推异步添加"
+      }
+    },
+    {
+      "id": "cap_bailian_memory_library_semantic_recall",
+      "class": "Capability",
+      "label": "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异",
+      "license_status": "official-public-docs-derived",
+      "permissions": "检索仍受业务空间 API Key、user_id、memory_library_id 与 project 隔离约束；min_score 仅 Pro 生效，Lite 不使用该参数。",
+      "summary": "SearchMemory 根据对话消息做相似度检索，返回记忆节点、分数、时间、元数据、记忆类型、状态和多模态资源等字段。可按 observation/skill 类型过滤，并用 project_id/project_ids 做项目隔离。Pro 开启 Rerank 二次精排，Lite 关闭 Rerank；请求未传 plan_version 时默认 Pro。检索结果需要业务侧注入 Prompt，官方示例中的提醒事实不会自动创建定时任务。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory/search-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/list-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/concepts",
+        "https://help.aliyun.com/zh/model-studio/memory/quickstart"
+      ],
+      "attributes": {
+        "endpoint": "POST /api/v2/apps/memory/memory_nodes/search",
+        "required_input": [
+          "messages",
+          "user_id"
+        ],
+        "optional_input": {
+          "memory_library_id": "记忆库 ID",
+          "project_id": "项目 ID；与 project_ids 互斥",
+          "project_ids": "多个项目 ID；与 project_id 互斥",
+          "top_k": "最大召回数量，默认 10",
+          "min_score": "最小分数阈值，默认 0.3；仅 plan_version=pro 时生效",
+          "memory_types": "可选 observation、skill；默认 [\"observation\"]",
+          "plan_version": "pro 或 lite，默认 pro；不区分大小写，其他值报错"
+        },
+        "response_fields": [
+          "memory_node_id",
+          "content",
+          "timestamp",
+          "created_at",
+          "updated_at",
+          "media_desc",
+          "meta_data",
+          "memory_type",
+          "status",
+          "score",
+          "project_id",
+          "multimodal_medias"
+        ],
+        "rerank": {
+          "pro": "开启 Rerank，对初步检索结果二次精排",
+          "lite": "关闭 Rerank，跳过重排序步骤"
+        },
+        "list_api": "GET /memory_nodes 支持 user_id、memory_library_id、project_id、page_num、page_size；page_num 默认 1，page_size 默认 10",
+        "threshold_guidance": "核心概念页给出相似度阈值 0.0~1.0、建议 0.5~0.7；搜索接口默认 min_score 为 0.3，二者适用口径不同",
+        "prompt_injection": "检索结果需由应用注入 Prompt；记忆本身不会自动执行提醒、定时任务或其他外部动作"
+      }
+    },
+    {
+      "id": "memctx_bailian_memory_library",
+      "class": "MemoryContext",
+      "label": "百炼独立记忆库：跨会话事实、技能与画像记忆容器",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记忆库可被多个应用共享，但访问仍受业务空间、API Key、记忆库 ID、user_id 与项目维度约束；实体 ID 通常用 user_id 标识。",
+      "summary": "记忆库是为大模型提供跨会话长期记忆的服务，自动从对话提取关键信息并持久化，后续基于语义检索相关记忆并注入上下文。内容包括事实记忆、用户画像和技能记忆；它是独立 Memory 服务，不是 Qwen Code 的 QWEN.md 文件，也不等同于 Managed Agents 的内置文件记忆。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory/concepts",
+        "https://help.aliyun.com/zh/model-studio/memory/quickstart",
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/"
+      ],
+      "attributes": {
+        "memory_types": {
+          "fact": "从对话自动提取的关键事件和信息",
+          "user_profile": "基于自定义模板提取的结构化用户属性",
+          "skill": "可复用做法或技能相关记忆；工具消息仅在技能抽取中使用"
+        },
+        "isolation": [
+          "memory_library_id",
+          "user_id",
+          "project_id/project_ids"
+        ],
+        "sharing": "开放 API，可接入任意应用，也支持多应用共享同一记忆库",
+        "retrieval": "语义检索；Pro 开启 Rerank，Lite 关闭 Rerank",
+        "not_equal_to": [
+          "Qwen Code QWEN.md / AGENTS.md 本地 Markdown 上下文文件",
+          "Managed Agents /mnt/memory 文件树或 agentstudio_memory 挂载资源"
+        ]
+      }
+    },
+    {
+      "id": "boundary_bailian_memory_service_authorization",
+      "class": "SecurityBoundary",
+      "label": "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档明确的访问与数据边界；不代表记忆内容经过额外加密、审计或合规认证，未公开的后端实现不纳入推断。",
+      "summary": "记忆库 API 仅通过 HTTPS 提供，业务空间专属域名只支持该业务空间所属 API Key；user_id 与 project 维度用于记忆隔离。DeleteMemory 删除指定节点且不可恢复，更新接口对 skill 节点有额外字段要求。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory/api-overview/",
+        "https://help.aliyun.com/zh/model-studio/memory/delete-memory",
+        "https://help.aliyun.com/zh/model-studio/memory/update-memory"
+      ],
+      "attributes": {
+        "transport": "HTTPS only; HTTP not supported",
+        "workspace_domain_scope": "业务空间专属域名仅支持该业务空间所属 API Key",
+        "identity_isolation": "user_id 为子用户隔离维度；project_id/project_ids 为二级隔离",
+        "deletion": "DELETE 后不可恢复",
+        "skill_update_requirement": "skill 类型节点更新必须提供 skill_name、skill_description、skill_tags"
+      }
+    },
+    {
+      "id": "cap_qwen_code_appserver_persistent_runtime",
+      "class": "Capability",
+      "label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方页面只说明权限控制是运行时组成；未在该页给出 AppServer 的独立审批、沙箱或网络边界细节，不能推断为免权限确认。",
+      "summary": "Qwen Code 1.0 页面将 AppServer 描述为持久运行时：把任务作为会话管理，每个会话保留独立执行状态；预加载代理配置并按作用域复用工具连接，以减少重复初始化并支持跨会话连续交互。终端 TUI、Headless 与 ACP 是入口，Agent Loop、上下文管理、任务编排、工具执行、权限控制和模型/环境连接位于同一运行时架构。",
+      "sources": [
+        "https://qwen.ai/qwencode"
+      ],
+      "attributes": {
+        "entry_points": [
+          "Terminal TUI",
+          "Headless",
+          "ACP"
+        ],
+        "session_state": "tasks and execution state are managed as sessions",
+        "reuse": "preloaded agent configuration and scoped reuse of tool connections",
+        "architecture_separation": "model reasoning / Agent Loop 与 workspace / sandbox / tool execution 通过工具接口连接，生命周期分离",
+        "version_note": "页面同时列出 Main 0.30.0 Stable 与 Preview 1.0；该页未给出具体发布日期"
+      }
+    },
+    {
+      "id": "cap_qwen_code_code_mode_scripted_tooling",
+      "class": "Capability",
+      "label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方概览页未给出 CodeMode 的独立权限规则；不能据此推断脚本内工具调用绕过权限、沙箱或审批。",
+      "summary": "CodeMode 把多个工具调用组合进脚本，支持循环、并行执行和条件判断，并把关键结果返回给模型；官方列出的适用场景是批量查询、过滤和聚合。",
+      "sources": [
+        "https://qwen.ai/qwencode"
+      ],
+      "attributes": {
+        "input": "模型生成的工具调用脚本与循环、并行、条件控制结构",
+        "output": "关键结果返回给模型，而非完整工具原始输出的无差别堆积",
+        "use_cases": [
+          "batch queries",
+          "filtering",
+          "aggregation"
+        ]
+      }
+    },
+    {
+      "id": "cap_qwen_code_agent_teams_shared_state",
+      "class": "Capability",
+      "label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方概览页未说明团队成员之间的消息审批、文件锁或权限继承细节；这些边界需以 Qwen Code 具体版本文档为准。",
+      "summary": "Agent Teams 启用后把子任务划分给多个代理；消息和共享任务用于在模块之间同步进度与结果。该节点只记录官方页面给出的协作机制，不把它等同于 AgentScope AgentTeams 仓库或 Claude Code Agent Teams。",
+      "sources": [
+        "https://qwen.ai/qwencode"
+      ],
+      "attributes": {
+        "trigger": "Agent Teams enabled",
+        "coordination": "subtask division; messages and shared tasks sync progress and results",
+        "not_equivalent_to": [
+          "AgentScope AgentTeams",
+          "Claude Code Agent Teams"
+        ]
+      }
+    },
+    {
+      "id": "cap_qwen_code_dynamic_workflows",
+      "class": "Capability",
+      "label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方概览页未给出工作流的独立权限、超时、重试或审批规则；不能推断工作流可绕过工具权限。",
+      "summary": "Dynamic workflows 支持分阶段执行、并行工作和结果聚合；官方示例是按既定顺序运行代码检查与文档任务，并可在下一次任务中复用。",
+      "sources": [
+        "https://qwen.ai/qwencode"
+      ],
+      "attributes": {
+        "execution_shape": [
+          "staged execution",
+          "parallel work",
+          "result aggregation"
+        ],
+        "example": "code checks and documentation tasks in a defined sequence",
+        "reuse": "workflow can be reused for the next task"
+      }
+    },
+    {
+      "id": "cap_qwen_code_goal_verification_loop",
+      "class": "Capability",
+      "label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Goal 只定义目标、范围和执行限制；官方页面未说明其可覆盖权限确认、沙箱或人工审批。",
+      "summary": "Goal 用于定义目标、范围和执行限制。代理根据验证结果持续推进，直到目标达成、达到限制或遇到阻塞才停止。该机制是任务完成判定与停止条件，不是 AGI 已实现的证明。",
+      "sources": [
+        "https://qwen.ai/qwencode"
+      ],
+      "attributes": {
+        "inputs": [
+          "objective",
+          "scope",
+          "execution limits"
+        ],
+        "continuation_signal": "verification results",
+        "stop_conditions": [
+          "goal met",
+          "limit reached",
+          "blocker encountered"
+        ],
+        "agi_boundary": "官方页面仅描述目标驱动的代理执行循环，未给出可验证的 AGI 定义或通用智能保证"
+      }
+    },
+    {
+      "id": "cap_qwen_mm_omni_long_video_memory",
+      "class": "Capability",
+      "label": "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方博客只说明插件能力；未在该页给出记忆存储位置、保留期限、删除机制或跨设备同步边界，不能推断为云端向量库或自动跨会话同步。",
+      "summary": "Qwen3.8-Omni-Flash 官方博客将 omni-memory 列为 Qwen-MM-Plugins 插件，用于为长视频中的人物、对话、声音和事件建立记忆。它是多模态视频记忆能力，不等同于百炼记忆库 API，也不证明其内部检索算法或持久化实现。",
+      "sources": [
+        "https://qwen.ai/blog?id=qwen3.8-omni-flash",
+        "https://github.com/QwenLM/Qwen-MM-Plugins"
+      ],
+      "attributes": {
+        "plugin": "omni-memory",
+        "memory_objects": [
+          "people",
+          "dialogue",
+          "sounds",
+          "events"
+        ],
+        "input_modality": "long-form video and associated audio",
+        "not_documented": [
+          "storage backend",
+          "retention",
+          "deletion API",
+          "cross-device sync",
+          "vector index implementation"
+        ]
+      }
+    },
+    {
+      "id": "cap_qwen_mm_omni_skill_creator",
+      "class": "Capability",
+      "label": "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md",
+      "license_status": "official-public-docs-derived",
+      "permissions": "生成的 Skill.md 仍是代理指令与知识包；官方博客未说明生成内容的安全扫描、签名、审核或自动安装权限，不能把生成成功等同于技能已通过安全认证。",
+      "summary": "omni-skill-creator 可把教学视频、屏幕录制或操作演示转换为可复用的 Agent Skill.md 文件。它解决的是技能内容生成与复用，不改变 Qwen Code 或其他宿主 harness 的技能发现、权限、信任和执行边界。",
+      "sources": [
+        "https://qwen.ai/blog?id=qwen3.8-omni-flash",
+        "https://github.com/QwenLM/Qwen-MM-Plugins"
+      ],
+      "attributes": {
+        "plugin": "omni-skill-creator",
+        "inputs": [
+          "instructional videos",
+          "screen recordings",
+          "operation demonstrations"
+        ],
+        "output": "reusable Agent Skill.md file",
+        "runtime_boundary": "skill activation, tool permissions and trust remain governed by the host agent harness"
+      }
     }
   ],
   "relations": [
@@ -223758,6 +224104,258 @@
       "target_id": "mcp_protocol",
       "target_label": "Model Context Protocol (MCP)",
       "channel_or_note": "MCP 工具列表与 list_changed 协议机制"
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_memory_library_service",
+      "target_label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "channel_or_note": "Model Studio exposes the standalone Memory Library REST API."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_library_write_forget",
+      "target_label": "百炼记忆库写入、技能抽取、更新与删除（含异步事件）",
+      "channel_or_note": "Model Studio exposes memory write, extraction, update and deletion operations."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_library_semantic_recall",
+      "target_label": "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异",
+      "channel_or_note": "Model Studio exposes semantic memory search and list retrieval."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_bailian_memory_service_authorization",
+      "target_label": "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界",
+      "channel_or_note": "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_appserver_persistent_runtime",
+      "target_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "channel_or_note": "Qwen Code exposes a persistent AppServer session runtime."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "target_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "channel_or_note": "Qwen Code exposes CodeMode scripted tool orchestration."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_agent_teams_shared_state",
+      "target_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "channel_or_note": "Qwen Code exposes Agent Teams subtask coordination and shared task state."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_dynamic_workflows",
+      "target_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "channel_or_note": "Qwen Code exposes reusable staged, parallel and aggregated dynamic workflows."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_goal_verification_loop",
+      "target_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "channel_or_note": "Qwen Code exposes goal-scoped verification and stop-condition handling."
+    },
+    {
+      "source_id": "cap_qwen_code_appserver_persistent_runtime",
+      "source_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code runtime architecture is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "source_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code CodeMode is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_agent_teams_shared_state",
+      "source_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Agent Teams is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_dynamic_workflows",
+      "source_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code dynamic workflows are documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_goal_verification_loop",
+      "source_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Goal behavior is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_mm_omni_long_video_memory",
+      "source_label": "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_mm_plugins_github",
+      "target_label": "QwenLM/Qwen-MM-Plugins Official GitHub Repository",
+      "channel_or_note": "Qwen-MM-Plugins omni-memory is documented by the official plugin repository and Qwen blog."
+    },
+    {
+      "source_id": "cap_qwen_mm_omni_skill_creator",
+      "source_label": "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_mm_plugins_github",
+      "target_label": "QwenLM/Qwen-MM-Plugins Official GitHub Repository",
+      "channel_or_note": "Qwen-MM-Plugins omni-skill-creator is documented by the official plugin repository and Qwen blog."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_bailian_memory_library_service",
+      "target_label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_memory_library_write_forget",
+      "target_label": "百炼记忆库写入、技能抽取、更新与删除（含异步事件）",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_memory_library_semantic_recall",
+      "target_label": "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_bailian_memory_library",
+      "target_label": "百炼独立记忆库：跨会话事实、技能与画像记忆容器",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_bailian_memory_service_authorization",
+      "target_label": "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_appserver_persistent_runtime",
+      "target_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "target_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_agent_teams_shared_state",
+      "target_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_dynamic_workflows",
+      "target_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_goal_verification_loop",
+      "target_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_mm_omni_long_video_memory",
+      "target_label": "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_mm_omni_skill_creator",
+      "target_label": "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md",
+      "channel_or_note": "TBox classification edge"
     }
   ],
   "instance_relations": [
@@ -346253,6 +346851,258 @@
       "target_id": "mcp_protocol",
       "target_label": "Model Context Protocol (MCP)",
       "channel_or_note": "MCP 工具列表与 list_changed 协议机制"
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_memory_library_service",
+      "target_label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "channel_or_note": "Model Studio exposes the standalone Memory Library REST API."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_library_write_forget",
+      "target_label": "百炼记忆库写入、技能抽取、更新与删除（含异步事件）",
+      "channel_or_note": "Model Studio exposes memory write, extraction, update and deletion operations."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_memory_library_semantic_recall",
+      "target_label": "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异",
+      "channel_or_note": "Model Studio exposes semantic memory search and list retrieval."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_bailian_memory_service_authorization",
+      "target_label": "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界",
+      "channel_or_note": "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_appserver_persistent_runtime",
+      "target_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "channel_or_note": "Qwen Code exposes a persistent AppServer session runtime."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "target_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "channel_or_note": "Qwen Code exposes CodeMode scripted tool orchestration."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_agent_teams_shared_state",
+      "target_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "channel_or_note": "Qwen Code exposes Agent Teams subtask coordination and shared task state."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_dynamic_workflows",
+      "target_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "channel_or_note": "Qwen Code exposes reusable staged, parallel and aggregated dynamic workflows."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_goal_verification_loop",
+      "target_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "channel_or_note": "Qwen Code exposes goal-scoped verification and stop-condition handling."
+    },
+    {
+      "source_id": "cap_qwen_code_appserver_persistent_runtime",
+      "source_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code runtime architecture is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "source_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code CodeMode is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_agent_teams_shared_state",
+      "source_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Agent Teams is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_dynamic_workflows",
+      "source_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code dynamic workflows are documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_code_goal_verification_loop",
+      "source_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Goal behavior is documented by the official source repository and product page."
+    },
+    {
+      "source_id": "cap_qwen_mm_omni_long_video_memory",
+      "source_label": "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_mm_plugins_github",
+      "target_label": "QwenLM/Qwen-MM-Plugins Official GitHub Repository",
+      "channel_or_note": "Qwen-MM-Plugins omni-memory is documented by the official plugin repository and Qwen blog."
+    },
+    {
+      "source_id": "cap_qwen_mm_omni_skill_creator",
+      "source_label": "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_mm_plugins_github",
+      "target_label": "QwenLM/Qwen-MM-Plugins Official GitHub Repository",
+      "channel_or_note": "Qwen-MM-Plugins omni-skill-creator is documented by the official plugin repository and Qwen blog."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_bailian_memory_library_service",
+      "target_label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_memory_library_write_forget",
+      "target_label": "百炼记忆库写入、技能抽取、更新与删除（含异步事件）",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_memory_library_semantic_recall",
+      "target_label": "百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_bailian_memory_library",
+      "target_label": "百炼独立记忆库：跨会话事实、技能与画像记忆容器",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_bailian_memory_service_authorization",
+      "target_label": "百炼记忆库 API 的业务空间、API Key 与删除不可逆边界",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_appserver_persistent_runtime",
+      "target_label": "Qwen Code AppServer：持久会话、执行状态与工具连接复用",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_code_mode_scripted_tooling",
+      "target_label": "Qwen Code CodeMode：用脚本组合工具调用",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_agent_teams_shared_state",
+      "target_label": "Qwen Code Agent Teams：子任务分派与共享任务状态",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_dynamic_workflows",
+      "target_label": "Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_goal_verification_loop",
+      "target_label": "Qwen Code Goal：目标、范围、执行限制与验证停止条件",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_mm_omni_long_video_memory",
+      "target_label": "Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆",
+      "channel_or_note": "TBox classification edge"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_mm_omni_skill_creator",
+      "target_label": "Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md",
+      "channel_or_note": "TBox classification edge"
     }
   ],
   "derived_relations": [
@@ -354708,8 +355558,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6652,
-    "relations": 13609,
+    "instances": 6664,
+    "relations": 13637,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,

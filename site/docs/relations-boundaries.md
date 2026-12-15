@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6652** 个实例、**13609** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6664** 个实例、**13637** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3156,6 +3156,15 @@
 | skill_sync_check_interval_upload_and_local_edit_boundary | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | official-public-docs-derived | Official Skills documentation: synced skills are downloaded from the user's claude.ai account; Claude Code never uploads local skills. In an active session it checks for changes about every 10 minutes, and in an idle session about every 40 minutes; terminal sync was added in v2.1.273. Local edits to a synced skill can be overwritten on the next sync. To preserve a local copy, move it out of the synced skills directory or disable sync. `CLAUDE_CODE_SYNC_SKILLS` and `syncClaudeAiSkills` control enablement; local file edits do not become account-side persistence unless the documented save path is used. |
 | entry_2_1_347_managed_oidc_device_signin | 2.1.347 托管 inferenceIdpOidc 设备管理企业登录 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在托管设置中配置 inferenceIdpOidc 与 ANTHROPIC_BASE_URL 后，用户可通过身份提供商的设备管理流程登录，无需 apiKeyHelper 脚本。该条目只记录公开配置入口与认证路径；不推断 IdP 内部协议、令牌生命周期、claim 映射或组织授权结果。 |
 | entry_2_1_347_mcp_first_tool_list_truncation_stale_tools | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当 HTTP MCP 服务器首次返回的工具列表被截断，或工具列表在 Claude Code 加载期间发生变化时，曾导致整个会话缺少工具或工具信息过期；该版本修复这一工具发现一致性问题。MCP 官方文档另记录 list_changed 动态刷新、失败发现重试和缓存行为；本条目不表示工具执行权限、工具语义或向量检索能力发生变化。 |
+| cap_bailian_memory_library_write_forget | 百炼记忆库写入、技能抽取、更新与删除（含异步事件） | official-public-docs-derived | AddMemory 可从 user/assistant/tool 消息或 custom_content 写入记忆，系统自动抽取事实；assistant tool_calls 与 tool 消息仅用于 skill 抽取，其他抽取类型会过滤工具消息。异步 AddMemory 支持多项目并行抽取、技能抽取和用户画像抽取，任务状态包括 PENDING、RUNNING、SUCCEEDED、FAILED、UNRECORDED。UpdateMemory 可增量更新元数据，DeleteMemory 按节点 ID 删除。 |
+| cap_bailian_memory_library_semantic_recall | 百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异 | official-public-docs-derived | SearchMemory 根据对话消息做相似度检索，返回记忆节点、分数、时间、元数据、记忆类型、状态和多模态资源等字段。可按 observation/skill 类型过滤，并用 project_id/project_ids 做项目隔离。Pro 开启 Rerank 二次精排，Lite 关闭 Rerank；请求未传 plan_version 时默认 Pro。检索结果需要业务侧注入 Prompt，官方示例中的提醒事实不会自动创建定时任务。 |
+| cap_qwen_code_appserver_persistent_runtime | Qwen Code AppServer：持久会话、执行状态与工具连接复用 | official-public-docs-derived | Qwen Code 1.0 页面将 AppServer 描述为持久运行时：把任务作为会话管理，每个会话保留独立执行状态；预加载代理配置并按作用域复用工具连接，以减少重复初始化并支持跨会话连续交互。终端 TUI、Headless 与 ACP 是入口，Agent Loop、上下文管理、任务编排、工具执行、权限控制和模型/环境连接位于同一运行时架构。 |
+| cap_qwen_code_code_mode_scripted_tooling | Qwen Code CodeMode：用脚本组合工具调用 | official-public-docs-derived | CodeMode 把多个工具调用组合进脚本，支持循环、并行执行和条件判断，并把关键结果返回给模型；官方列出的适用场景是批量查询、过滤和聚合。 |
+| cap_qwen_code_agent_teams_shared_state | Qwen Code Agent Teams：子任务分派与共享任务状态 | official-public-docs-derived | Agent Teams 启用后把子任务划分给多个代理；消息和共享任务用于在模块之间同步进度与结果。该节点只记录官方页面给出的协作机制，不把它等同于 AgentScope AgentTeams 仓库或 Claude Code Agent Teams。 |
+| cap_qwen_code_dynamic_workflows | Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流 | official-public-docs-derived | Dynamic workflows 支持分阶段执行、并行工作和结果聚合；官方示例是按既定顺序运行代码检查与文档任务，并可在下一次任务中复用。 |
+| cap_qwen_code_goal_verification_loop | Qwen Code Goal：目标、范围、执行限制与验证停止条件 | official-public-docs-derived | Goal 用于定义目标、范围和执行限制。代理根据验证结果持续推进，直到目标达成、达到限制或遇到阻塞才停止。该机制是任务完成判定与停止条件，不是 AGI 已实现的证明。 |
+| cap_qwen_mm_omni_long_video_memory | Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆 | official-public-docs-derived | Qwen3.8-Omni-Flash 官方博客将 omni-memory 列为 Qwen-MM-Plugins 插件，用于为长视频中的人物、对话、声音和事件建立记忆。它是多模态视频记忆能力，不等同于百炼记忆库 API，也不证明其内部检索算法或持久化实现。 |
+| cap_qwen_mm_omni_skill_creator | Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md | official-public-docs-derived | omni-skill-creator 可把教学视频、屏幕录制或操作演示转换为可复用的 Agent Skill.md 文件。它解决的是技能内容生成与复用，不改变 Qwen Code 或其他宿主 harness 的技能发现、权限、信任和执行边界。 |
 
 ## 安全与许可边界
 
@@ -3593,6 +3602,7 @@
 | fix_335_macos_sandbox_nice5_zsh_background_job_permission | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
 | entry_2_1_347_rm_home_system_directory_guard | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | official-public-changelog-entry | Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。 |
 | entry_2_1_347_session_account_org_switch_confirmation | 2.1.347 跨账户或组织继续会话前确认 | official-public-changelog-entry | Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。 |
+| boundary_bailian_memory_service_authorization | 百炼记忆库 API 的业务空间、API Key 与删除不可逆边界 | official-public-docs-derived | 记忆库 API 仅通过 HTTPS 提供，业务空间专属域名只支持该业务空间所属 API Key；user_id 与 project 维度用于记忆隔离。DeleteMemory 删除指定节点且不可恢复，更新接口对 skill 节点有额外字段要求。 |
 
 ## 模型与托管服务
 
@@ -5238,6 +5248,7 @@
 | memctx_openai_memory_search_result | OpenAI Memory Tool 行级搜索结果与笔记列表元数据 | official-public-docs-derived | Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。 |
 | cap_adk_memory_service_operations | ADK MemoryService 写入、搜索与可选方法边界 | official-public-docs-derived | ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。 |
 | memctx_adk_rag_memory_service | ADK VertexAiRagMemoryService 向量检索记忆 | official-public-docs-derived | VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。 |
+| memctx_bailian_memory_library | 百炼独立记忆库：跨会话事实、技能与画像记忆容器 | official-public-docs-derived | 记忆库是为大模型提供跨会话长期记忆的服务，自动从对话提取关键信息并持久化，后续基于语义检索相关记忆并注入上下文。内容包括事实记忆、用户画像和技能记忆；它是独立 Memory 服务，不是 Qwen Code 的 QWEN.md 文件，也不等同于 Managed Agents 的内置文件记忆。 |
 
 ## Skill
 
@@ -19698,6 +19709,34 @@
 | class:Capability | 归类为 | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 类层级：Capability |
 | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 集成 | MCP 外部工具与上下文接入 | MCP 工具发现与上下文接入 |
 | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 集成 | Model Context Protocol (MCP) | MCP 工具列表与 list_changed 协议机制 |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime） | Model Studio exposes the standalone Memory Library REST API. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼记忆库写入、技能抽取、更新与删除（含异步事件） | Model Studio exposes memory write, extraction, update and deletion operations. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异 | Model Studio exposes semantic memory search and list retrieval. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼记忆库 API 的业务空间、API Key 与删除不可逆边界 | Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code AppServer：持久会话、执行状态与工具连接复用 | Qwen Code exposes a persistent AppServer session runtime. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code CodeMode：用脚本组合工具调用 | Qwen Code exposes CodeMode scripted tool orchestration. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code Agent Teams：子任务分派与共享任务状态 | Qwen Code exposes Agent Teams subtask coordination and shared task state. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流 | Qwen Code exposes reusable staged, parallel and aggregated dynamic workflows. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code Goal：目标、范围、执行限制与验证停止条件 | Qwen Code exposes goal-scoped verification and stop-condition handling. |
+| Qwen Code AppServer：持久会话、执行状态与工具连接复用 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code runtime architecture is documented by the official source repository and product page. |
+| Qwen Code CodeMode：用脚本组合工具调用 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code CodeMode is documented by the official source repository and product page. |
+| Qwen Code Agent Teams：子任务分派与共享任务状态 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code Agent Teams is documented by the official source repository and product page. |
+| Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code dynamic workflows are documented by the official source repository and product page. |
+| Qwen Code Goal：目标、范围、执行限制与验证停止条件 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code Goal behavior is documented by the official source repository and product page. |
+| Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆 | documented_by | QwenLM/Qwen-MM-Plugins Official GitHub Repository | Qwen-MM-Plugins omni-memory is documented by the official plugin repository and Qwen blog. |
+| Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md | documented_by | QwenLM/Qwen-MM-Plugins Official GitHub Repository | Qwen-MM-Plugins omni-skill-creator is documented by the official plugin repository and Qwen blog. |
+| class:APISurface | 归类为 | 百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime） | TBox classification edge |
+| class:Capability | 归类为 | 百炼记忆库写入、技能抽取、更新与删除（含异步事件） | TBox classification edge |
+| class:Capability | 归类为 | 百炼记忆库语义召回、类型过滤与 Pro/Lite 重排差异 | TBox classification edge |
+| class:MemoryContext | 归类为 | 百炼独立记忆库：跨会话事实、技能与画像记忆容器 | TBox classification edge |
+| class:SecurityBoundary | 归类为 | 百炼记忆库 API 的业务空间、API Key 与删除不可逆边界 | TBox classification edge |
+| class:Capability | 归类为 | Qwen Code AppServer：持久会话、执行状态与工具连接复用 | TBox classification edge |
+| class:Capability | 归类为 | Qwen Code CodeMode：用脚本组合工具调用 | TBox classification edge |
+| class:Capability | 归类为 | Qwen Code Agent Teams：子任务分派与共享任务状态 | TBox classification edge |
+| class:Capability | 归类为 | Qwen Code Dynamic workflows：分阶段、并行与结果聚合的可复用工作流 | TBox classification edge |
+| class:Capability | 归类为 | Qwen Code Goal：目标、范围、执行限制与验证停止条件 | TBox classification edge |
+| class:Capability | 归类为 | Qwen-MM-Plugins omni-memory：长视频人物、对话、声音与事件记忆 | TBox classification edge |
+| class:Capability | 归类为 | Qwen-MM-Plugins omni-skill-creator：从操作演示生成 Agent Skill.md | TBox classification edge |
 
 ## 边界规则
 
