@@ -40882,12 +40882,13 @@ cc:mem_topic_file_frontmatter_contract a cc:MemoryFile ;
 
 cc:memctx_agentscope_java_workspace_memory a cc:MemoryContext ;
     rdfs:label "AgentScope Java Harness 工作区双层文件记忆与预算注入" ;
-    rdfs:comment "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。" ;
+    rdfs:comment "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 后台合并默认每 30 分钟节流，MEMORY.md 上限 4000 tokens，每日日志保留 90 天、会话 JSONL 保留 180 天；memory_search 最多 30 条命中，memory_get 支持行范围读取。合并结果未完整写入并确认前不会替换旧 MEMORY.md，watermark 也不前进。" ;
     cc:attribute_default_injection_budget_tokens "8000" ;
     cc:attribute_isolation_scopes "['SESSION', 'USER', 'AGENT', 'GLOBAL']" ;
     cc:attribute_layers "{'curated_index': 'MEMORY.md', 'daily_append_log': 'memory/YYYY-MM-DD.md', 'session_logs': 'agents/<agentId>/sessions/<sessionId>.log.jsonl'}" ;
     cc:attribute_multi_replica_note "default JsonFileAgentStateStore is single-machine; distributed Redis/MySQL store required for multi-replica" ;
     cc:attribute_overflow_behavior "character truncation with memory_search hint" ;
+    cc:attribute_pipeline_defaults "{'flush_triggers': ['end of call()', 'before compaction when flushBeforeCompact=true', 'context-length overflow safety net'], 'compaction': {'triggerMessages': 50, 'keepMessages': 20, 'triggerTokens': 0, 'keepTokens': -1}, 'memory_config': {'consolidationMaxTokens': 4000, 'consolidationMinGap': '30m', 'dailyFileRetentionDays': 90, 'sessionRetentionDays': 180}, 'memory_search_max_hits': 30, 'memory_get': 'line-range reads', 'consolidation_commit_gate': 'complete non-empty in-target write confirmed before watermark advances; failure preserves old MEMORY.md and watermark'}" ;
     cc:attribute_read_path "framework injects MEMORY.md; agent can use memory_search/memory_get; session_search/session_history query raw logs" ;
     cc:attribute_state_separation "AgentStateStore holds per-(userId,sessionId) runtime resume state outside workspace" ;
     cc:attribute_write_path "MemoryFlushMiddleware extracts facts before compaction; throttled background merge/dedup rewrites MEMORY.md" ;
@@ -46734,6 +46735,19 @@ cc:boundary_qwen_code_hook_trust a cc:SecurityBoundary ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/" .
 
+cc:boundary_qwen_code_shared_skill_directory_trust a cc:SecurityBoundary ;
+    rdfs:label "Qwen Code 共享技能目录的个人技能信任边界" ;
+    rdfs:comment "Qwen Code 支持把其他代理的技能目录加入 skills.directories，例如 ~/.claude/skills；路径必须是绝对路径或 ~ 前缀，相对路径按工作目录解析。这些目录作为个人技能加载，因此 allowedTools 和 hooks 不受项目文件夹信任门控；官方建议只指向受控目录。符号链接的技能目录会被跟随，目标可位于磁盘任意位置。" ;
+    cc:attribute_configuration "skills.directories" ;
+    cc:attribute_example "[\"~/.claude/skills\"]" ;
+    cc:attribute_loading_scope "personal skills" ;
+    cc:attribute_path_resolution "absolute or ~-prefixed; relative path resolves against working directory, not project root" ;
+    cc:attribute_risk_control "only add directories controlled by the user; do not treat shared third-party skill folders as trusted project code" ;
+    cc:attribute_symlinks "symlinked skill folders are followed; target may be anywhere on disk" ;
+    cc:attribute_trust_gate "allowedTools and hooks are not gated by project folder trust for skills.directories entries" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/" .
+
 cc:boundary_qwen_code_skill_hook_fail_open a cc:SecurityBoundary ;
     rdfs:label "Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界" ;
     rdfs:comment "官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。" ;
@@ -47223,6 +47237,24 @@ cc:cap_adk_visual_builder a cc:Capability ;
     cc:attribute_supported_components "['root agent', 'LLM agent', 'sequential agent', 'loop agent', 'parallel agent', 'prebuilt tools', 'custom tools', 'callbacks']" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://google.github.io/adk-docs/visual-builder/" .
+
+cc:cap_agentscope_java_memory_pipeline a cc:Capability ;
+    rdfs:label "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线" ;
+    rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。" ;
+    cc:attribute_agent_memory_tools "{'memory_search': 'keyword scan over MEMORY.md and memory/*.md; up to 30 hits', 'memory_get': 'read a specific line range from a memory file'}" ;
+    cc:attribute_compaction_defaults "{'triggerMessages': 50, 'keepMessages': 20, 'triggerTokens': 0, 'keepTokens': -1, 'flushBeforeCompact': True, 'offloadBeforeCompact': True, 'overflow_retry': 'forced compaction and retry only when compaction is configured'}" ;
+    cc:attribute_consolidation_commit_gate "['complete output, not cut off by model output limit', 'text-only and non-empty body', 'within consolidationMaxTokens target', 'write confirmation before watermark advances', 'truncation, tool-call output, over-target body, model error, or cancellation leaves existing MEMORY.md and watermark untouched']" ;
+    cc:attribute_flush_triggers "['end of every call() by default; flushTrigger can be ALWAYS/NEVER/THROTTLED(Duration)', 'before compaction when flushBeforeCompact=true (default)', 'overflow safety net when context_length_exceeded occurs and compaction is configured']" ;
+    cc:attribute_memory_config_defaults "{'consolidationMaxTokens': 4000, 'consolidationMinGap': '30 minutes', 'dailyFileRetentionDays': 90, 'sessionRetentionDays': 180, 'flushTrigger': 'ALWAYS', 'model_override': 'MemoryConfig.model; defaults to agent primary model'}" ;
+    cc:attribute_merge_call_isolation "consolidation uses budget-only auxiliary boundary: no parent conversation history, tools, or task projection; it does not recursively trigger compaction" ;
+    cc:attribute_retention_actions "['daily logs older than 90 days move to memory/archive/', 'session JSONL older than 180 days are pruned', 'consolidation skips LLM request when no new daily ledger entries since last successful consolidation']" ;
+    cc:attribute_retrieval_type "keyword/file retrieval for workspace memory; not embedding or vector search" ;
+    cc:attribute_three_llm_calls "[{'operation': 'flush', 'writes': 'memory/YYYY-MM-DD.md append-only', 'default_prompt': 'MemoryFlushManager.DEFAULT_FLUSH_PROMPT', 'config': 'MemoryConfig.flushPrompt'}, {'operation': 'consolidation', 'writes': 'MEMORY.md full rewrite', 'default_prompt': 'MemoryConsolidator.DEFAULT_CONSOLIDATION_PROMPT', 'config': 'MemoryConfig.consolidationPrompt'}, {'operation': 'compaction_summary', 'writes': 'injected summary in current context', 'default_prompt': 'CompactionConfig.DEFAULT_SUMMARY_PROMPT', 'config': 'CompactionConfig.summaryPrompt'}]" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "AgentScope Java official memory and workspace documentation." ;
+    cc:rel_documented_by cc:repo_agentscope_java_github ;
+    cc:source "https://java.agentscope.io/v2/en/docs/harness/memory",
+        "https://java.agentscope.io/v2/en/docs/harness/workspace" .
 
 cc:cap_antigravity_automation a cc:Capability ;
     rdfs:label "Antigravity `/automation` 定时后台自动化（sidecar 配置与作用域权限）" ;
@@ -48093,16 +48125,18 @@ cc:cap_qwen_code_appserver_persistent_runtime a cc:Capability ;
 
 cc:cap_qwen_code_auto_memory a cc:Capability ;
     rdfs:label "Qwen Code 自动记忆后台抽取与 /remember" ;
-    rdfs:comment "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。" ;
+    rdfs:comment "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。 1.x 文档另记录 autoMemoryEnabled/autoMemoryUserScopeEnabled 与无头模式环境变量控制。" ;
     cc:attribute_branch_sharing "same checkout branches share; each worktree isolated" ;
     cc:attribute_categories "['about you', 'feedback', 'project context', 'external references']" ;
     cc:attribute_channel_relay_extraction "disabled" ;
     cc:attribute_manual_write "/remember" ;
     cc:attribute_storage "~/.qwen/projects/<project>/memory/*.md" ;
+    cc:attribute_versioned_controls_1x_docs "{'source': 'https://qwenlm.github.io/qwen-code-docs/1.x/en/users/context-memory/', 'settings': {'autoMemoryEnabled': 'master switch; omitted defaults to true in interactive sessions', 'autoMemoryUserScopeEnabled': 'controls user scope; omitted defaults to true in interactive sessions', 'restart_required': True}, 'headless': {'default': 'automatic memory is off in --print and other headless runs', 'enable_env': 'QWEN_MEMORY_HEADLESS=1', 'scope_overrides': ['QWEN_MEMORY_PROJECT', 'QWEN_MEMORY_USER']}, 'management': '/memory shows overview; /memory manage opens automatic-memory file management when enabled'}" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "Qwen Code documentation source repository (docs/content)." ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
-    cc:source "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/" .
+    cc:source "https://qwenlm.github.io/qwen-code-docs/1.x/en/users/context-memory/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/" .
 
 cc:cap_qwen_code_channel_session_scope a cc:Capability ;
     rdfs:label "Qwen Code 频道会话作用域" ;
@@ -65889,6 +65923,8 @@ cc:sdk_impl_agentscope_java a cc:SDKImplementation ;
     cc:attribute_license "Apache-2.0" ;
     cc:attribute_package "io.agentscope:agentscope-harness" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
+    cc:note_exposes "AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation." ;
+    cc:rel_exposes cc:cap_agentscope_java_memory_pipeline ;
     cc:source "https://github.com/agentscope-ai/agentscope-java",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
@@ -69624,7 +69660,8 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
         "Qwen Code 支持 MCP 工具接入（兼容协议边界另计）" ;
     cc:note_constrained_by "",
         "Qwen Code official docs define this trust/compatibility boundary.",
-        "Qwen Code skill hook execution and trust boundary." ;
+        "Qwen Code skill hook execution and trust boundary.",
+        "Qwen Code skills.directories personal-skill trust boundary." ;
     cc:note_documented_by "Qwen Code CLI 由官方 QwenLM/qwen-code 仓库承载。" ;
     cc:note_exposes "",
         "Qwen Code /learn and Auto Skill curation.",
@@ -69641,6 +69678,7 @@ cc:product_qwen_code_cli a cc:CodingAgent ;
     cc:rel_constrained_by cc:boundary_qwen_code_channel_pairing,
         cc:boundary_qwen_code_extension_compat,
         cc:boundary_qwen_code_hook_trust,
+        cc:boundary_qwen_code_shared_skill_directory_trust,
         cc:boundary_qwen_code_skill_hook_fail_open ;
     cc:rel_documented_by cc:repo_qwen_code_github ;
     cc:rel_exposes cc:cap_qwen_code_agent_teams_shared_state,
@@ -69676,22 +69714,6 @@ cc:proto_anthropic_messages a cc:APISurface ;
     cc:source "https://api-docs.deepseek.com/",
         "https://platform.kimi.com/docs/api/overview",
         "https://platform.minimaxi.com/docs/api-reference/api-overview" .
-
-cc:repo_agentscope_java_github a cc:RepositoryArtifact ;
-    rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
-    rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
-    cc:attribute_framework "AgentScope" ;
-    cc:attribute_language "Java" ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "https://github.com/agentscope-ai/agentscope-java" ;
-    cc:licenseStatus "open-source-repository-verify-apache-2-0" ;
-    cc:note_documented_by "AgentScope framework documentation anchors this language repository." ;
-    cc:note_implements "Repository source implements the AgentScope language SDK." ;
-    cc:rel_documented_by cc:agent_sdk_agentscope ;
-    cc:rel_implements cc:sdk_impl_agentscope_java ;
-    cc:source "https://github.com/agentscope-ai/agentscope-java",
-        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
-        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
 
 cc:repo_openai_openapi a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-openapi 官方 OpenAPI 规范仓库" ;
@@ -70462,6 +70484,22 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:tool_openai_agents_mcp ;
     cc:source "https://openai.github.io/openai-agents-js/",
         "https://openai.github.io/openai-agents-python/" .
+
+cc:repo_agentscope_java_github a cc:RepositoryArtifact ;
+    rdfs:label "agentscope-ai/agentscope-java Official GitHub Repository" ;
+    rdfs:comment "agentscope-ai/agentscope-java 是 AgentScope Java 实现官方源码仓库；README 徽章与仓库 LICENSE 标注 Apache-2.0，承载 Java 代理运行时和模型扩展模块集成。" ;
+    cc:attribute_framework "AgentScope" ;
+    cc:attribute_language "Java" ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "https://github.com/agentscope-ai/agentscope-java" ;
+    cc:licenseStatus "open-source-repository-verify-apache-2-0" ;
+    cc:note_documented_by "AgentScope framework documentation anchors this language repository." ;
+    cc:note_implements "Repository source implements the AgentScope language SDK." ;
+    cc:rel_documented_by cc:agent_sdk_agentscope ;
+    cc:rel_implements cc:sdk_impl_agentscope_java ;
+    cc:source "https://github.com/agentscope-ai/agentscope-java",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/LICENSE",
+        "https://raw.githubusercontent.com/agentscope-ai/agentscope-java/main/README.md" .
 
 cc:settings_cloud_session_scope a cc:Capability ;
     rdfs:label "云会话设置可达范围" ;
@@ -77201,6 +77239,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_qwen_code_channel_pairing,
         cc:boundary_qwen_code_extension_compat,
         cc:boundary_qwen_code_hook_trust,
+        cc:boundary_qwen_code_shared_skill_directory_trust,
         cc:boundary_qwen_code_skill_hook_fail_open,
         cc:boundary_qwenpaw_security_controls,
         cc:boundary_sdk_messages_sampling_params_not_options_fields,
@@ -78188,6 +78227,7 @@ cc:Capability a owl:Class ;
         cc:cap_agent_panel_escape_deselects_row,
         cc:cap_agent_panel_keyboard_cursor_follow,
         cc:cap_agents_json_file_and_empty_prompt,
+        cc:cap_agentscope_java_memory_pipeline,
         cc:cap_agentscope_java_workspace_evolution,
         cc:cap_agentscope_long_term_memory,
         cc:cap_agentscope_message_memory,
