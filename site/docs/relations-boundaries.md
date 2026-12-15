@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6906** 个实例、**14258** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6907** 个实例、**14259** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -6023,6 +6023,7 @@
 | skill_claude_api_latency_optimize | `/claude-api latency-optimize` | proprietary-all-rights-reserved | `/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319. |
 | skill_claude_api_build_eval | `/claude-api build-eval` | proprietary-all-rights-reserved | `/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259. |
 | skill_claude_api_preserved_thinking_migration | `/claude-api preserved-thinking-migration` | proprietary-all-rights-reserved | `/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282. |
+| skill_added_dir_commands_agents_watch_restart | 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。 |
 
 ## Surface
 
@@ -20989,6 +20990,7 @@
 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | 集成 | Google Agent Development Kit (ADK) |  |
 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | 集成 | Gemini Embedding model family |  |
 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | 集成 | Google Agent Development Kit (ADK) |  |
+| 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | 集成 | --add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents | 附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目 |
 
 ## 边界规则
 

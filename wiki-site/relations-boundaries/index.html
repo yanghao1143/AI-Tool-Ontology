@@ -1101,7 +1101,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6898</strong> 个实例、<strong>14224</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6907</strong> 个实例、<strong>14259</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -20502,6 +20502,24 @@
 <td>official-public-changelog-entry</td>
 <td>官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。</td>
 </tr>
+<tr>
+<td>cap_gemini_cli_skill_progressive_disclosure</td>
+<td>Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation.</td>
+</tr>
+<tr>
+<td>cap_gemini_extension_manifest_runtime_policy</td>
+<td>Gemini CLI extension manifest fields, settings precedence and update-consent boundary</td>
+<td>official-public-docs-derived</td>
+<td>The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not.</td>
+</tr>
+<tr>
+<td>cap_adk_google_search_grounding_metadata</td>
+<td>ADK Google Search grounding chunks, support citations and search-entry metadata</td>
+<td>official-public-docs-derived</td>
+<td>When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -25885,6 +25903,24 @@
 <td>2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则</td>
 <td>official-public-changelog-entry</td>
 <td>官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。</td>
+</tr>
+<tr>
+<td>boundary_gemini_skill_secret_scope</td>
+<td>Gemini CLI Skill authoring and third-party review secret/scope boundary</td>
+<td>official-public-docs-derived</td>
+<td>Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI.</td>
+</tr>
+<tr>
+<td>perm_gemini_cli_sandbox</td>
+<td>Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification.</td>
+</tr>
+<tr>
+<td>boundary_adk_session_state_serialization</td>
+<td>ADK session.state serializable value, prefix scope and persistence boundary</td>
+<td>official-public-docs-derived</td>
+<td>ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation.</td>
 </tr>
 </tbody>
 </table>
@@ -36864,6 +36900,12 @@
 <td>proprietary-all-rights-reserved</td>
 <td><code>/claude-api preserved-thinking-migration</code>: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282.</td>
 </tr>
+<tr>
+<td>skill_added_dir_commands_agents_watch_restart</td>
+<td>附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话</td>
+<td>official-public-documentation-entry</td>
+<td>通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="surface">Surface<a class="headerlink" href="#surface" title="Permanent link">&para;</a></h2>
@@ -41035,6 +41077,18 @@
 <td>2.1.345 VS Code 最近终端命令输出与打开标签页工具</td>
 <td>official-public-changelog-entry</td>
 <td>官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。</td>
+</tr>
+<tr>
+<td>tool_adk_skill_registry_search</td>
+<td>ADK Skill Registry search_skills: remote Skill metadata discovery</td>
+<td>official-public-docs-derived</td>
+<td>The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded.</td>
+</tr>
+<tr>
+<td>tool_adk_skill_registry_load</td>
+<td>ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache</td>
+<td>official-public-docs-derived</td>
+<td>load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store.</td>
 </tr>
 </tbody>
 </table>
@@ -126392,6 +126446,216 @@
 <td>集成</td>
 <td>Runner /healthz 与 /metrics 健康和指标端点</td>
 <td>Runner /healthz 与 /metrics 健康指标分组</td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）</td>
+<td>集成</td>
+<td>Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>Gemini CLI Skill authoring and third-party review secret/scope boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI Skill authoring and third-party review secret/scope boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI Skill authoring and third-party review secret/scope boundary</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>Gemini CLI extension manifest fields, settings precedence and update-consent boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI extension manifest fields, settings precedence and update-consent boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI extension package (prompts, MCP servers, custom commands)</td>
+<td>集成</td>
+<td>Gemini CLI extension manifest fields, settings precedence and update-consent boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI extension manifest fields, settings precedence and update-consent boundary</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary</td>
+<td>由公开文档说明</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>ADK Skill Registry search_skills: remote Skill metadata discovery</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry search_skills: remote Skill metadata discovery</td>
+<td>集成</td>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry search_skills: remote Skill metadata discovery</td>
+<td>集成</td>
+<td>Google Agent Development Kit (ADK)</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry search_skills: remote Skill metadata discovery</td>
+<td>由公开文档说明</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache</td>
+<td>集成</td>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache</td>
+<td>集成</td>
+<td>Google Agent Development Kit (ADK)</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache</td>
+<td>由公开文档说明</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>ADK session.state serializable value, prefix scope and persistence boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK session.state per-conversation mutable scratchpad</td>
+<td>集成</td>
+<td>ADK session.state serializable value, prefix scope and persistence boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Session Service (session state)</td>
+<td>受边界约束</td>
+<td>ADK session.state serializable value, prefix scope and persistence boundary</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK session.state serializable value, prefix scope and persistence boundary</td>
+<td>由公开文档说明</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>TBox 类</td>
+<td>归类为</td>
+<td>ADK Google Search grounding chunks, support citations and search-entry metadata</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Google Search grounding tool</td>
+<td>集成</td>
+<td>ADK Google Search grounding chunks, support citations and search-entry metadata</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Google Search grounding chunks, support citations and search-entry metadata</td>
+<td>由公开文档说明</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td>集成</td>
+<td>Google Agent Development Kit (ADK)</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td>捆绑</td>
+<td>ADK python 源码仓库</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings</td>
+<td>集成</td>
+<td>Google Agent Development Kit (ADK)</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings</td>
+<td>集成</td>
+<td>Gemini Embedding model family</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus</td>
+<td>集成</td>
+<td>Google Agent Development Kit (ADK)</td>
+<td></td>
+</tr>
+<tr>
+<td>附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话</td>
+<td>集成</td>
+<td>--add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents</td>
+<td>附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目</td>
 </tr>
 </tbody>
 </table>
