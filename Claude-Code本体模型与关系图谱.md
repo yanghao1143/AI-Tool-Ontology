@@ -6595,6 +6595,10 @@
 | cap_openai_healthcare_model_config | 能力项 | OpenAI API 医疗保健模型配置（Healthcare Model Configurations） | official-public-documentation | Healthcare model configurations 面向临床研究与证据综合等医疗场景定制 OpenAI 模型：组合医疗专用指令与可信临床搜索；在开启网络搜索时可检索专用医疗索引，用于回答临床问题、跨研究比较发现并附引用地总结医学证据。配置经 Responses API 向 API 组织开放，无需 ChatGPT for Healthcare 或 Enterprise 工作区；所选模型 ID（如 gpt-6.2-astra-healthcare）填入 Responses 请求的 model 字段。该配置不替代专业医疗判断；启用配置本身不授权使用受保护健康信息（PHI），处理 PHI 前组织须与 OpenAI 签署适用的 BAA 并满足账户与工具配置要求。 |
 | tool_openai_healthcare_clinical_search_index | 工具 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | official-public-documentation | 医疗保健模型配置在开启网络搜索时使用的专用医疗索引：区别于通用 Web 搜索结果，面向临床问题、研究发现比较与附引用的医学证据总结；可在关闭实时联网访问的情况下配合该医疗索引使用。索引为 Responses API 下医疗配置的检索组件，其覆盖范围、可用性与 PHI 处理要求以官方文档为准。 |
 | entry_2_1_336_resumed_mcp_rc_p_sdk_compacted_usage_memory | 能力项 | 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | official-public-changelog-entry | 2.1.336 changelog improvement: memory use reduced across resumed terminal sessions, sessions with many MCP servers or Remote Control enabled, longer claude -p and Agent SDK sessions, compacted conversations and the /usage view. Boundary: records the public runtime paths covered by the memory improvement only; does not infer internal cache eviction, process scheduling or heap layout, and does not change usage limits or session persistence rules. |
+| skill_frontmatter_parse_fallback | 技能 | 技能 frontmatter 解析失败与未知字段回退 | official-public-documentation-entry | 官方 Skills 文档规定：frontmatter 仅在文件首行就是 --- 时解析；字段名必须与文档完全一致，未识别字段被忽略且不报错；YAML 无法解析时技能仍会加载，但所有 frontmatter 字段按未设置处理。 |
+| skill_disable_model_invocation_preload_scheduled_boundary | 技能 | disable-model-invocation 的预载与定时触发边界 | official-public-documentation-entry | disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。 |
+| doc_sdk_skill_allowlist_exact_names | 代理 SDK | Agent SDK skills 选项精确白名单与派发旁路 | official-public-documentation-entry | Claude Agent SDK 的 skills 选项接受 "all"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。 |
+| mem_auto_memory_file_read_recall_not_vector | 记忆上下文 | Auto Memory 召回路径：索引加载与主题文件按需读取 | session-context-management | Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -19984,6 +19988,14 @@
 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Dedicated healthcare index exposed under the Responses API healthcare configuration. |
 | OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected. |
 | 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | 集成 | /usage peak memory and speed improved with many recent sessions | changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor |
+| class:Skill | 归类为 | 技能 frontmatter 解析失败与未知字段回退 | 类层级：Skill |
+| 技能 frontmatter 解析失败与未知字段回退 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | frontmatter 解析与字段集 |
+| class:Skill | 归类为 | disable-model-invocation 的预载与定时触发边界 | 类层级：Skill |
+| disable-model-invocation 的预载与定时触发边界 | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | 调用限制字段的触发范围补充 |
+| class:AgentSDK | 归类为 | Agent SDK skills 选项精确白名单与派发旁路 | 类层级：AgentSDK |
+| Agent SDK skills 选项精确白名单与派发旁路 | 集成 | SDK 技能/命令/记忆自动加载 | SDK 技能加载与白名单控制 |
+| class:MemoryContext | 归类为 | Auto Memory 召回路径：索引加载与主题文件按需读取 | 类层级：MemoryContext |
+| Auto Memory 召回路径：索引加载与主题文件按需读取 | 集成 | 按需记忆回读（文件工具触发） | 主题文件按需读取的召回路径 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

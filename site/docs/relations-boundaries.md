@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：**26** 个类、**6552** 个实例、**13384** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6556** 个实例、**13392** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -347,6 +347,7 @@
 | entry_2_1_334_fix_agent_sdk_libc_mismatch_cwd_nonexist | cwd 不存在时 Agent SDK 不再归咎于 libc 版本不匹配 | official-public-changelog-entry | 2.1.334 changelog：修复 Agent SDK 在工作目录不存在时报错归咎为 libc 不匹配的问题；记录 SDK 启动目录错误诊断边界。 |
 | entry_2_1_334_fix_agent_team_teammate_lead_approval | Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | official-public-changelog-entry | 2.1.334 changelog Fixed：agent team 队友状态在同回合先前工具调用被先应答时，不再误显示等待 Lead 批准；只记录团队批准状态显示边界，不建模内部调度队列。 |
 | entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
+| doc_sdk_skill_allowlist_exact_names | Agent SDK skills 选项精确白名单与派发旁路 | official-public-documentation-entry | Claude Agent SDK 的 skills 选项接受 "all"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。 |
 
 ## 模型 Client SDK
 
@@ -5144,6 +5145,31 @@
 | entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
 | entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
 
+## 记忆上下文
+
+| ID | 名称 | 许可证状态 | 摘要 |
+| --- | --- | --- | --- |
+| doc_large_codebase_layered_claude_md | Monorepo layered CLAUDE.md: root repository rules plus per-package on-demand conventions and claudeMdExcludes | official-public-docs-derived | Official large-codebase docs: root CLAUDE.md holds repository-wide standards while per-subdirectory CLAUDE.md files add stack/package conventions and load on demand. Path-scoped .claude/rules provide a central alternative; claudeMdExcludes skips selected files by path or glob for packages never worked in. Project .claude/settings.json is not inherited from parent directories the way CLAUDE.md files are. |
+| doc_context_window_compaction_survivors | Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | official-document-derived-entry | Official context-window documentation: after compaction, the system prompt and output style still apply; project-root CLAUDE.md and unscoped rules are reinjected from disk; auto memory is reinjected from disk; skill descriptions are rebuilt from current skills and reinjected; a Git status snapshot present at session start is read fresh from the repository. The entry records what survives rather than transcript message contents. |
+| doc_team_teammate_independent_context_window | Agent Teams teammate independent context window and inherited project context | official-public-docs-derived | 每个队友有独立上下文窗口；启动时像普通会话加载 CLAUDE.md、MCP 服务器和技能，并接收主会话派发提示；主会话历史不复制给队友。 |
+| doc_prompt_cache_mid_session_model_switch_invalidation | 会话中途切换模型使下一次请求以未缓存全量对话重新计算 | proprietary-all-rights-reserved | 官方提示缓存文档：每个模型有独立提示缓存；会话中途切换模型后，下一次请求在新模型下按未缓存状态重新计算完整对话。自动模型 fallback 也属于模型切换；本条只记录公开失效边界，不推断缓存前缀构造或服务端存储细节。 |
+| entry_2_1_332_prompt_too_long_extra_compaction_retry | One additional compaction attempt continues a turn after repeated auto-compaction failures | configuration-documentation | 重复自动压缩失败后，上下文限制处再尝试一次压缩即可继续回合，不再直接以 Prompt is too long 结束。记录公开压缩重试行为边界，不推断模型摘要内部策略或上下文压缩算法。 |
+| doc_memory_files_context_not_enforced_config | CLAUDE.md and auto memory are context, not enforced configuration; blocking an action requires a PreToolUse hook | official-public-docs-derived | Official memory documentation: Claude treats CLAUDE.md files and auto memory as context; they are not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead. The entry records this documented context-versus-enforcement boundary; settings permission rules remain the client-enforced layer separate from memory instructions. |
+| doc_context_timeline_preload_claude_md_memory_mcp_skills | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 | official-public-document | 时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加 |
+| doc_context_compaction_reread_up_to_five_files_after_summary | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 | official-public-document | 长会话压缩后，Claude Code 在摘要之后重读至多五个文件；压缩保留内容与重读文件边界分开建模 |
+| fix_memory_dir_outside_block_reads | A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction | official-public-docs-derived | Official changelog: under permissions.blockReadsOutsideWorkingDirectories, a memory directory chosen by a repository's settings is no longer loaded into the prompt, recalled, indexed, or used by memory extraction when it sits outside the working directory. Boundary: memory directory read scope; memory file contents excluded. |
+| skill_content_lifecycle_message_persists_permission_clears | 技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除 | official-public-documentation-entry | 技能被调用时渲染后的 SKILL.md 内容作为单条消息进入会话并在后续回合保留；该持久性针对指令而非权限：allowed-tools 授权在下一条消息发出时清除。 |
+| doc_compaction_large_file_reference_only_and_compact_hook_reinject | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | official-public-docs-derived | 长会话压缩后重读至多五个最近修改文件；超过 5,000 tokens 的文件仅以路径参考（Referenced file）形式返回，不回带文件内容。路径前置规则与子目录嵌套 CLAUDE.md 按需重载，压缩阶段随其余历史被摘要带走；匹配 compact 来源的 SessionStart hook 会再次运行，并把输出加入压缩后的上下文。 |
+| context_adk_memory | ADK MemoryService long-term knowledge context | official-documentation-capability | ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。 |
+| memctx_openai_agents_context | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | open-source-sdk-documented-capability | Context Management 区分两类上下文：代理代码在工具函数、移交回调与生命周期钩子中使用的本地运行上下文，以及模型生成响应时可见的上下文；本地代码上下文由 RunContextWrapper 的 context 属性承载。 |
+| memctx_openai_agents_sqlalchemy_session | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | open-source-sdk-documented-capability | SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。 |
+| memctx_openai_responses_compaction_session | Agents SDK · Responses Compaction Session（历史压缩会话包装器） | open-source-sdk-documented-capability | OpenAIResponsesCompactionSession 包装底层会话后端，使用 Responses API responses.compact 压缩已存历史；可按阈值自动压缩，压缩模式 previous_response_id 依赖响应链保留的响应 ID，input 模式在响应链不可用时由当前会话项重建压缩请求；压缩失败时包装器尝试恢复原历史。 |
+| memctx_openai_agents_alternative_session_backends | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | open-source-sdk-documented-capability | 除 SQLAlchemy 后端外，SDK 内置 SQLite、Async SQLite、Redis、MongoDB、Dapr state store、Advanced SQLite 与 EncryptedSession 等会话实现；EncryptedSession 是叠加在底层后端之上的加密与 TTL 包装器，另有 OpenAI Conversations API 托管历史会话实现。 |
+| memctx_agentscope_reme | AgentScope ReMe File-Native Agent Memory Workspace | apache-2.0-open-source-repository-verify-license | ReMe 是 AgentScope 生态的本地优先代理记忆系统，把对话与资源整理为可读、可编辑、可搜索并通过 wikilink 互联的 Markdown 记忆；提供 BM25、可选嵌入与链接扩展检索，并通过 CLI、HTTP、MCP 或 Python API 供多个代理共享同一记忆工作区。 |
+| entry_2_1_333_compaction_attachments_not_reattached | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | official-public-changelog-entry | 2.1.333 changelog：会话压缩后，先前上传的文件、下载产物与已保存的工具结果不再自动重新挂载到上下文；Claude 需要时可再次读取。属压缩上下文保留边界，与从磁盘重新注入的规则、记忆文件分开建模。 |
+| mem_adk_memory_bank | ADK Memory Bank persistent memory store | official-documentation-memory | ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。 |
+| mem_auto_memory_file_read_recall_not_vector | Auto Memory 召回路径：索引加载与主题文件按需读取 | session-context-management | Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。 |
+
 ## Skill
 
 | ID | 名称 | 许可证状态 | 摘要 |
@@ -5291,6 +5317,8 @@
 | entry_2_1_336_dataviz_simulated_value_label_on_chart | dataviz 内置技能把虚构数值绘制的图表在图面上标注为模拟数据，并保持柱端标签仅一个数字 | official-public-changelog-entry | 2.1.336 changelog：bundled dataviz 技能更新，把由虚构数值绘制的图表在图面上标注为 simulated，并保持柱条末端标签只显示一个数字；边界：记录技能公开展示约定，不推断绘图内部渲染实现。 |
 | entry_2_1_336_fix_claude_api_skill_history_editing_check_400 | Fixed the /claude-api skill stating a request failing the history-editing check might or might not return a 400, instead of tying it to the account | official-public-changelog-entry | 2.1.336 changelog fix: the claude-api skill wording around the history-editing check clarifies that a failing request may or may not return 400, decoupled from the account. Boundary: skill documentation wording only. |
 | entry_2_1_336_fix_skill_disable_model_invocation_refused_terminal | Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | official-public-changelog-entry | 2.1.336 changelog fix: skills marked disable-model-invocation: true are no longer refused in the terminal when requested from a message sent while Claude is working. Boundary: skill model-invocation flag terminal behavior. |
+| skill_frontmatter_parse_fallback | 技能 frontmatter 解析失败与未知字段回退 | official-public-documentation-entry | 官方 Skills 文档规定：frontmatter 仅在文件首行就是 --- 时解析；字段名必须与文档完全一致，未识别字段被忽略且不报错；YAML 无法解析时技能仍会加载，但所有 frontmatter 字段按未设置处理。 |
+| skill_disable_model_invocation_preload_scheduled_boundary | disable-model-invocation 的预载与定时触发边界 | official-public-documentation-entry | disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。 |
 
 ## Surface
 
@@ -19370,6 +19398,14 @@
 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | 集成 | OpenAI Responses API（响应与代理工具调用接入面） | Dedicated healthcare index exposed under the Responses API healthcare configuration. |
 | OpenAI Web Search Tool（托管网页搜索） | 集成 | OpenAI 医疗保健专用临床搜索索引（Healthcare Clinical Search Index） | Web search routes to the dedicated healthcare clinical index when a healthcare configuration is selected. |
 | 2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage | 集成 | /usage 在多历史会话场景的峰值内存与速度改进 | changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor |
+| class:Skill | 归类为 | 技能 frontmatter 解析失败与未知字段回退 | 类层级：Skill |
+| 技能 frontmatter 解析失败与未知字段回退 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | frontmatter 解析与字段集 |
+| class:Skill | 归类为 | disable-model-invocation 的预载与定时触发边界 | 类层级：Skill |
+| disable-model-invocation 的预载与定时触发边界 | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | 调用限制字段的触发范围补充 |
+| class:AgentSDK | 归类为 | Agent SDK skills 选项精确白名单与派发旁路 | 类层级：AgentSDK |
+| Agent SDK skills 选项精确白名单与派发旁路 | 集成 | SDK 技能/命令/记忆自动加载 | SDK 技能加载与白名单控制 |
+| class:MemoryContext | 归类为 | Auto Memory 召回路径：索引加载与主题文件按需读取 | 类层级：MemoryContext |
+| Auto Memory 召回路径：索引加载与主题文件按需读取 | 集成 | 按需记忆回读（文件工具触发） | 主题文件按需读取的召回路径 |
 
 ## 边界规则
 

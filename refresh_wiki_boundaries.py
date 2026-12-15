@@ -24,6 +24,7 @@ SECTIONS = [
     ("PermissionMode", "PermissionMode"),
     ("Plugin", "Plugin"),
     ("Session", "Session"),
+    ("MemoryContext", "记忆上下文"),
     ("Skill", "Skill"),
     ("Surface", "Surface"),
     ("Tool", "Tool"),
@@ -35,13 +36,14 @@ def esc(value):
 
 
 data = json.loads(ONTOLOGY.read_text(encoding="utf-8"))
+tbox = json.loads((ROOT / "tbox_definition.json").read_text(encoding="utf-8"))
 instances = {item["id"]: item for item in data["instances"]}
 classes = sorted({item["class"] for item in data["instances"]})
 
 lines = [
     "# 实例、关系与边界",
     "",
-    f"本体当前规模：**{len(classes)}** 个类、**{len(data['instances'])}** 个实例、**{len(data['relations'])}** 条关系、**{len(data['boundaries'])}** 条边界规则。",
+    f"本体当前规模：TBox **{len(tbox['classes'])}** 个类（其中已实例化 **{len(classes)}** 个）、**{len(data['instances'])}** 个实例、**{len(data['relations'])}** 条关系、**{len(data['boundaries'])}** 条边界规则。",
     "",
     "> TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。",
     "",

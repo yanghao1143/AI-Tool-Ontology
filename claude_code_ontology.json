@@ -98782,6 +98782,75 @@
         "concept": "resumed_mcp_rc_p_sdk_compacted_usage_memory",
         "scope": "performance improvement; grouped under session-memory capability anchors"
       }
+    },
+    {
+      "id": "skill_frontmatter_parse_fallback",
+      "class": "Skill",
+      "label": "技能 frontmatter 解析失败与未知字段回退",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "仅记录 SKILL.md frontmatter 的解析边界；字段不被识别或 YAML 解析失败时，不代表技能内容被拒绝执行，实际工具授权仍由权限规则与组织策略决定。",
+      "summary": "官方 Skills 文档规定：frontmatter 仅在文件首行就是 --- 时解析；字段名必须与文档完全一致，未识别字段被忽略且不报错；YAML 无法解析时技能仍会加载，但所有 frontmatter 字段按未设置处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "round": "692",
+        "phase": "30",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "skill_disable_model_invocation_preload_scheduled_boundary",
+      "class": "Skill",
+      "label": "disable-model-invocation 的预载与定时触发边界",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "该字段只限制模型自动调用、子代理预载和以技能为提示的会话级定时触发；用户直接输入 /name 仍可调用，技能内工具授权继续受 allowed-tools、托管策略和普通权限规则约束。",
+      "summary": "disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "round": "692",
+        "phase": "30",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_sdk_skill_allowlist_exact_names",
+      "class": "AgentSDK",
+      "label": "Agent SDK skills 选项精确白名单与派发旁路",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "skills 白名单限制模型可见技能与 Skill 工具调用；不限制子代理、按名称派发命令，也不删除磁盘上的 SKILL.md；未列入的技能仍可通过 Read/Bash 等文件工具被读取。",
+      "summary": "Claude Agent SDK 的 skills 选项接受 \"all\"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "round": "692",
+        "phase": "30",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "mem_auto_memory_file_read_recall_not_vector",
+      "class": "MemoryContext",
+      "label": "Auto Memory 召回路径：索引加载与主题文件按需读取",
+      "license_status": "session-context-management",
+      "permissions": "该节点只描述官方记忆机制页给出的文件索引与按需读取路径；不能据此推断存在向量数据库、语义嵌入检索或跨设备记忆同步。",
+      "summary": "Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "round": "692",
+        "phase": "30",
+        "source_channel": "official-public-docs",
+        "retrieval_model": "file-index-plus-on-demand-file-read"
+      }
     }
   ],
   "relations": [
@@ -219252,6 +219321,78 @@
       "target_id": "improvement_usage_memory_many_sessions",
       "target_label": "/usage peak memory and speed improved with many recent sessions",
       "channel_or_note": "changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_frontmatter_parse_fallback",
+      "target_label": "技能 frontmatter 解析失败与未知字段回退",
+      "channel_or_note": "类层级：Skill"
+    },
+    {
+      "source_id": "skill_frontmatter_parse_fallback",
+      "source_label": "技能 frontmatter 解析失败与未知字段回退",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "frontmatter 解析与字段集"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_disable_model_invocation_preload_scheduled_boundary",
+      "target_label": "disable-model-invocation 的预载与定时触发边界",
+      "channel_or_note": "类层级：Skill"
+    },
+    {
+      "source_id": "skill_disable_model_invocation_preload_scheduled_boundary",
+      "source_label": "disable-model-invocation 的预载与定时触发边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_invocation_restriction_fields",
+      "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
+      "channel_or_note": "调用限制字段的触发范围补充"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_skill_allowlist_exact_names",
+      "target_label": "Agent SDK skills 选项精确白名单与派发旁路",
+      "channel_or_note": "类层级：AgentSDK"
+    },
+    {
+      "source_id": "doc_sdk_skill_allowlist_exact_names",
+      "source_label": "Agent SDK skills 选项精确白名单与派发旁路",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "SDK 技能加载与白名单控制"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_auto_memory_file_read_recall_not_vector",
+      "target_label": "Auto Memory 召回路径：索引加载与主题文件按需读取",
+      "channel_or_note": "类层级：MemoryContext"
+    },
+    {
+      "source_id": "mem_auto_memory_file_read_recall_not_vector",
+      "source_label": "Auto Memory 召回路径：索引加载与主题文件按需读取",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_on_demand_recall",
+      "target_label": "按需记忆回读（文件工具触发）",
+      "channel_or_note": "主题文件按需读取的召回路径"
     }
   ],
   "boundaries": [

@@ -32890,6 +32890,26 @@
     rdfs:comment "2.1.336 changelog improvement: memory use reduced across resumed terminal sessions, sessions with many MCP servers or Remote Control enabled, longer claude -p and Agent SDK sessions, compacted conversations and the /usage view. Boundary: records the public runtime paths covered by the memory improvement only; does not infer internal cache eviction, process scheduling or heap layout, and does not change usage limits or session persistence rules." ;
     :licenseStatus "official-public-changelog-entry" .
 
+:skill_frontmatter_parse_fallback a :Skill ;
+    rdfs:label "技能 frontmatter 解析失败与未知字段回退" ;
+    rdfs:comment "官方 Skills 文档规定：frontmatter 仅在文件首行就是 --- 时解析；字段名必须与文档完全一致，未识别字段被忽略且不报错；YAML 无法解析时技能仍会加载，但所有 frontmatter 字段按未设置处理。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:skill_disable_model_invocation_preload_scheduled_boundary a :Skill ;
+    rdfs:label "disable-model-invocation 的预载与定时触发边界" ;
+    rdfs:comment "disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:doc_sdk_skill_allowlist_exact_names a :AgentSDK ;
+    rdfs:label "Agent SDK skills 选项精确白名单与派发旁路" ;
+    rdfs:comment "Claude Agent SDK 的 skills 选项接受 \"all\"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:mem_auto_memory_file_read_recall_not_vector a :MemoryContext ;
+    rdfs:label "Auto Memory 召回路径：索引加载与主题文件按需读取" ;
+    rdfs:comment "Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。" ;
+    :licenseStatus "session-context-management" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -73041,3 +73061,27 @@
 
 :entry_2_1_336_resumed_mcp_rc_p_sdk_compacted_usage_memory :integrates_with :improvement_usage_memory_many_sessions ;
     :relationNote "changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor" .
+
+:class:Skill :instance_of :skill_frontmatter_parse_fallback ;
+    :relationNote "类层级：Skill" .
+
+:skill_frontmatter_parse_fallback :integrates_with :skill_frontmatter_fields ;
+    :relationNote "frontmatter 解析与字段集" .
+
+:class:Skill :instance_of :skill_disable_model_invocation_preload_scheduled_boundary ;
+    :relationNote "类层级：Skill" .
+
+:skill_disable_model_invocation_preload_scheduled_boundary :integrates_with :skill_invocation_restriction_fields ;
+    :relationNote "调用限制字段的触发范围补充" .
+
+:class:AgentSDK :instance_of :doc_sdk_skill_allowlist_exact_names ;
+    :relationNote "类层级：AgentSDK" .
+
+:doc_sdk_skill_allowlist_exact_names :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "SDK 技能加载与白名单控制" .
+
+:class:MemoryContext :instance_of :mem_auto_memory_file_read_recall_not_vector ;
+    :relationNote "类层级：MemoryContext" .
+
+:mem_auto_memory_file_read_recall_not_vector :integrates_with :mem_on_demand_recall ;
+    :relationNote "主题文件按需读取的召回路径" .
