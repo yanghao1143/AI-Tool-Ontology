@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6860** 个实例、**14153** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6862** 个实例、**14155** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4136,6 +4136,7 @@
 | perm_gemini_cli_policy_engine_rule_matching | Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用 | official-public-docs-derived | Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 |
 | boundary_bailian_cli_skill_memory_side_effects | 百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界 | official-public-docs-derived | 官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。 |
 | boundary_skill_permission_rule_name_matching_matrix | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | proprietary-all-rights-reserved | 官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。 |
+| entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | official-public-docs-derived | Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary. |
 
 ## 模型与托管服务
 
@@ -4992,6 +4993,7 @@
 | mem_topic_file_frontmatter_contract | Auto Memory 主题文件 frontmatter 契约：type 与 modified | official-public-docs-derived | 官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。 |
 | mem_agents_md_availability_and_import_approval_diff | AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | official-public-docs-derived | 官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。 |
 | mem_rules_project_exclusion_before_v211211 | 规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除 | official-public-docs-derived | Official memory documentation states that rules without a paths frontmatter load at launch with the same priority as .claude/CLAUDE.md. Path-scoped rules and rules in nested .claude/rules/ directories load on demand. Before v2.1.211, those on-demand rules still loaded even when project was excluded from --setting-sources; from v2.1.211 onward, project rules are skipped when the project source is excluded. This is a context-retrieval/loading boundary, not a vector-memory or semantic-recall mechanism. |
+| mem_memory_index_over_limit_write_error | MEMORY.md 超读限后的写入成功、改写错误与下次加载截断 | official-public-docs-derived | Official Memory documentation: MEMORY.md is loaded only up to the first 200 lines or 25KB, whichever comes first. Near the limit Claude Code reminds Claude to shorten the index; if the file is over the limit, the write still succeeds, but Claude Code returns an error telling Claude to rewrite the index because everything past the limit is dropped on the next load. This is an index-loading and write-feedback boundary, not deletion of topic files and not vector/semantic retrieval. |
 
 ## PermissionMode
 
@@ -20839,6 +20841,8 @@
 | Gemini CLI | 暴露能力 | Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令 | Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。 |
 | Gemini CLI | 暴露能力 | Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录 | Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。 |
 | Gemini CLI | 暴露能力 | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。 |
+| class:MemoryFile | 归类为 | MEMORY.md 超读限后的写入成功、改写错误与下次加载截断 | TBox class alignment |
+| class:PermissionBoundary | 归类为 | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | TBox class alignment |
 
 ## 边界规则
 

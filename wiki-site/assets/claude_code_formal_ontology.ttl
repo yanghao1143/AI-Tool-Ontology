@@ -28577,6 +28577,21 @@ cc:entry_2_1_345_hook_context_model_context_window a cc:HookEvent ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/hooks" .
 
+cc:entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary a cc:PermissionBoundary ;
+    rdfs:label "2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器" ;
+    rdfs:comment "Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary." ;
+    cc:attribute_behavior_after_2_1_345 "auto-allow cannot approve commands in Auto Mode" ;
+    cc:attribute_behavior_before_2_1_345 "auto-allow approvals could skip the classifier" ;
+    cc:attribute_ingestion_phase "30-minute parallel cron 2026-12-15" ;
+    cc:attribute_permission_mode "auto" ;
+    cc:attribute_setting_key "sandbox.autoAllowBashIfSandboxed" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/permission-modes",
+        "https://code.claude.com/docs/en/sandbox-setup",
+        "https://code.claude.com/docs/en/settings-reference" .
+
 cc:entry_2_1_345_web_fetch_allow_rules_skip_ask a cc:PermissionBoundary ;
     rdfs:label "托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取" ;
     rdfs:comment "Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。" ;
@@ -40954,6 +40969,19 @@ cc:mem_managed_claude_md_content_key a cc:MemoryFile ;
     cc:rel_integrates_with cc:mem_policy_scope_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_memory_index_over_limit_write_error a cc:MemoryFile ;
+    rdfs:label "MEMORY.md 超读限后的写入成功、改写错误与下次加载截断" ;
+    rdfs:comment "Official Memory documentation: MEMORY.md is loaded only up to the first 200 lines or 25KB, whichever comes first. Near the limit Claude Code reminds Claude to shorten the index; if the file is over the limit, the write still succeeds, but Claude Code returns an error telling Claude to rewrite the index because everything past the limit is dropped on the next load. This is an index-loading and write-feedback boundary, not deletion of topic files and not vector/semantic retrieval." ;
+    cc:attribute_applies_to "MEMORY.md index only; topic files are read on demand" ;
+    cc:attribute_ingestion_phase "30-minute parallel cron 2026-12-15" ;
+    cc:attribute_next_load_behavior "content past the limit is dropped and an error requests index rewrite" ;
+    cc:attribute_read_limit_bytes "25600" ;
+    cc:attribute_read_limit_lines "200" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:attribute_write_behavior "write still succeeds when over limit" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_rules_project_exclusion_before_v211211 a cc:MemoryFile ;
     rdfs:label "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除" ;
     rdfs:comment "Official memory documentation states that rules without a paths frontmatter load at launch with the same priority as .claude/CLAUDE.md. Path-scoped rules and rules in nested .claude/rules/ directories load on demand. Before v2.1.211, those on-demand rules still loaded even when project was excluded from --setting-sources; from v2.1.211 onward, project rules are skipped when the project source is excluded. This is a context-retrieval/loading boundary, not a vector-memory or semantic-recall mechanism." ;
@@ -43700,7 +43728,8 @@ cc:setting_sandbox_auto_allow_bash a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_sandbox_filesystem_isolation ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
+    cc:source "https://code.claude.com/docs/en/sandbox-setup",
+        "https://code.claude.com/docs/en/settings-reference" .
 
 cc:setting_sandbox_bwrap_path a cc:IntegrationArtifact ;
     rdfs:label "sandbox.bwrapPath: managed absolute path to a bubblewrap binary outside PATH" ;
@@ -74871,6 +74900,7 @@ cc:MemoryFile a owl:Class ;
         cc:mem_loaded_file_choice_setting,
         cc:mem_local_md,
         cc:mem_managed_claude_md_content_key,
+        cc:mem_memory_index_over_limit_write_error,
         cc:mem_memory_md_index,
         cc:mem_path_scoped_rules,
         cc:mem_policy_scope_file,
@@ -77540,6 +77570,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_336_managed_no_inject_anthropic_base_url,
         cc:entry_2_1_336_permission_prompt_warn_before_worktree_removal,
         cc:entry_2_1_336_setting_allowed_admin_console_org_uuids,
+        cc:entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary,
         cc:entry_2_1_345_web_fetch_allow_rules_skip_ask,
         cc:entry_2_1_346_sandbox_allow_new_repositories,
         cc:entry_2_1_347_auto_mode_user_decline_override,

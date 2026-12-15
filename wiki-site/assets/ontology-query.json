@@ -27723,7 +27723,8 @@
       "license_status": "official-public-docs-derived",
       "summary": "沙箱内 Bash 命令可跳过权限提示；无法在沙箱内运行的命令仍走常规权限流，deny 规则与内容范围 ask 规则继续适用。",
       "sources": [
-        "https://code.claude.com/docs/en/settings-reference"
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/sandbox-setup"
       ],
       "attributes": {
         "setting_key": "sandbox.autoAllowBashIfSandboxed",
@@ -108262,6 +108263,46 @@
         "migration_field": "migratedTo",
         "migration_requirement": "new repository must have at least one release",
         "related_consent_id": "perm_gemini_extension_update_consent"
+      }
+    },
+    {
+      "id": "mem_memory_index_over_limit_write_error",
+      "class": "MemoryFile",
+      "label": "MEMORY.md 超读限后的写入成功、改写错误与下次加载截断",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Memory documentation: MEMORY.md is loaded only up to the first 200 lines or 25KB, whichever comes first. Near the limit Claude Code reminds Claude to shorten the index; if the file is over the limit, the write still succeeds, but Claude Code returns an error telling Claude to rewrite the index because everything past the limit is dropped on the next load. This is an index-loading and write-feedback boundary, not deletion of topic files and not vector/semantic retrieval.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "30-minute parallel cron 2026-12-15",
+        "source_channel": "official-public-docs",
+        "read_limit_lines": 200,
+        "read_limit_bytes": 25600,
+        "write_behavior": "write still succeeds when over limit",
+        "next_load_behavior": "content past the limit is dropped and an error requests index rewrite",
+        "applies_to": "MEMORY.md index only; topic files are read on demand"
+      }
+    },
+    {
+      "id": "entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary",
+      "class": "PermissionBoundary",
+      "label": "2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary.",
+      "sources": [
+        "https://code.claude.com/docs/en/sandbox-setup",
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/permission-modes"
+      ],
+      "attributes": {
+        "ingestion_phase": "30-minute parallel cron 2026-12-15",
+        "source_channel": "official-public-docs",
+        "version": "2.1.345",
+        "setting_key": "sandbox.autoAllowBashIfSandboxed",
+        "permission_mode": "auto",
+        "behavior_after_2_1_345": "auto-allow cannot approve commands in Auto Mode",
+        "behavior_before_2_1_345": "auto-allow approvals could skip the classifier"
       }
     }
   ],
@@ -235654,6 +235695,24 @@
       "target_id": "cap_gemini_cli_extension_update_detection",
       "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
       "channel_or_note": "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_memory_index_over_limit_write_error",
+      "target_label": "MEMORY.md 超读限后的写入成功、改写错误与下次加载截断",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary",
+      "target_label": "2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器",
+      "channel_or_note": "TBox class alignment"
     }
   ],
   "instance_relations": [
@@ -363045,6 +363104,24 @@
       "target_id": "cap_gemini_cli_extension_update_detection",
       "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
       "channel_or_note": "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_memory_index_over_limit_write_error",
+      "target_label": "MEMORY.md 超读限后的写入成功、改写错误与下次加载截断",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary",
+      "target_label": "2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器",
+      "channel_or_note": "TBox class alignment"
     }
   ],
   "derived_relations": [
@@ -371500,8 +371577,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6860,
-    "relations": 14153,
+    "instances": 6862,
+    "relations": 14155,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
