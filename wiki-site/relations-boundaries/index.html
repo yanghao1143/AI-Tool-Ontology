@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6629</strong> 个实例、<strong>13539</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6652</strong> 个实例、<strong>13609</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16194,7 +16194,7 @@
 <td>cap_adk_context_compaction</td>
 <td>ADK EventsCompactionConfig automatic context compression</td>
 <td>official-public-docs-derived</td>
-<td>ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows.</td>
+<td>ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。</td>
 </tr>
 <tr>
 <td>cap_adk_ambient_agents</td>
@@ -19814,6 +19814,72 @@
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。</td>
 </tr>
+<tr>
+<td>cap_openai_skills_version_pointers</td>
+<td>OpenAI Skills 版本指针、固定引用与删除规则</td>
+<td>official-public-docs-derived</td>
+<td>Skills API 用 default_version 表示未显式指定版本时使用的版本，latest_version 跟踪最新上传；skill_reference.version 可传具体版本字符串（如 "2"）或 "latest"。创建新版本后可能短暂返回 404，应在挂载到容器或 Live session 前用 GET /v1/skills/{skill_id}/versions/{version} 轮询确认。默认版本不能直接删除，需先把另一个版本设为默认；删除最后一个剩余版本会删除整个 Skill，删除 Skill 会级联删除全部版本。OpenAI 还维护可按 ID 引用的一方 curated skills，例如 openai-spreadsheets；这只表示官方列出的技能引用方式，不代表所有技能均为官方维护、认证或许可兼容。</td>
+</tr>
+<tr>
+<td>cap_openai_plugin_skill_mcp_division</td>
+<td>OpenAI 插件技能与 MCP 服务器的职责分层</td>
+<td>official-public-docs-derived</td>
+<td>OpenAI 插件中的 Skill 是工作流层：告诉模型何时调用工具、调用顺序、如何处理不完整结果、最终输出格式，并可包含 references、scripts、assets；MCP 服务器提供实时数据、认证、授权和受控动作。技能可以在没有 MCP 服务器时独立存在；若技能依赖 MCP 工具，需在 agents/openai.yaml 中声明 dependencies.tools，依赖只让工具可用，不能替代清晰的工作流指令。插件清单通过 skills 字段指向技能目录。ChatGPT 中可用 @skill-creator，Codex 中可用 $skill-creator 创建技能。</td>
+</tr>
+<tr>
+<td>cap_gemini_cli_skill_discovery_management</td>
+<td>Gemini CLI Skills 发现层级、同名优先级与管理命令</td>
+<td>official-public-docs-derived</td>
+<td>发现顺序从低到高为 built-in、extension、user（~/.gemini/skills 或 ~/.agents/skills）、workspace（.gemini/skills 或 .agents/skills）。同名技能使用更高优先级位置的版本；同一层中 .agents/skills 别名优先于 .gemini/skills。会话内可用 /skills list [all] [nodesc]、/skills link、/skills disable、/skills enable、/skills reload/refresh；终端可用 gemini skills list/install/uninstall/link。/skills disable 与 enable 默认作用于 user，--scope workspace 可切换。</td>
+</tr>
+<tr>
+<td>cap_gemini_cli_skill_authoring_structure</td>
+<td>Gemini CLI 技能目录结构、frontmatter 与安装方式</td>
+<td>official-public-docs-derived</td>
+<td>SKILL.md 是唯一必需文件，YAML frontmatter 至少包含 name 与 description；推荐 scripts、references、assets 目录。name 是技能唯一标识并应与目录名匹配，description 是模型判断何时触发的关键信息。可通过内置 skill-creator 生成脚手架，也可用 gemini skills install 从 Git 仓库或本地 .skill 包安装、gemini skills link 链接本地开发目录；核心包提供 init_skill.cjs、validate_skill.cjs、package_skill.cjs。</td>
+</tr>
+<tr>
+<td>cap_gemini_cli_extension_manifest_runtime</td>
+<td>Gemini CLI 扩展组件、清单与敏感环境变量隔离</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI 扩展可打包 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置通过系统 keychain 存储，并作为声明的环境变量注入 MCP/扩展进程；宿主环境变量默认被过滤，只有 settings 中显式声明的 envVar 和少量标准安全变量可访问。</td>
+</tr>
+<tr>
+<td>cap_adk_memory_retrieval_tools</td>
+<td>ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索</td>
+<td>official-public-docs-derived</td>
+<td>ADK 提供两种内置记忆召回方式：preload_memory 在每轮开始自动检索，类似回调；load_memory 由代理判断需要时调用。自定义工具可通过 ToolContext.search_memory（或各语言对应上下文 API）查询。写入侧可在 after-agent 回调中调用 add_session_to_memory，也可用 add_events_to_memory/add_memory 写入指定事件或显式事实。标准 adk web/api_server 配置一次框架 MemoryService；在代理代码中可额外实例化第二个 MemoryService，供自定义工具查询独立知识库。</td>
+</tr>
+<tr>
+<td>cap_adk_skill_frontmatter_validation</td>
+<td>ADK Skill frontmatter 与目录名校验</td>
+<td>official-public-docs-derived</td>
+<td>ADK 从文件系统加载技能时校验：name 长度不超过 64 字符，必须为小写 kebab-case（a-z、0-9、连字符），不得有前导、尾随或连续连字符；description 不能为空且长度不超过 1024 字符；目录名必须与 frontmatter 中的 name 一致，否则加载失败。</td>
+</tr>
+<tr>
+<td>cap_adk_skill_progressive_disclosure</td>
+<td>ADK Skill L1/L2/L3 渐进披露与 SkillToolset</td>
+<td>official-public-docs-derived</td>
+<td>ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。</td>
+</tr>
+<tr>
+<td>skill_sync_check_interval_upload_and_local_edit_boundary</td>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>official-public-docs-derived</td>
+<td>Official Skills documentation: synced skills are downloaded from the user's claude.ai account; Claude Code never uploads local skills. In an active session it checks for changes about every 10 minutes, and in an idle session about every 40 minutes; terminal sync was added in v2.1.273. Local edits to a synced skill can be overwritten on the next sync. To preserve a local copy, move it out of the synced skills directory or disable sync. <code>CLAUDE_CODE_SYNC_SKILLS</code> and <code>syncClaudeAiSkills</code> control enablement; local file edits do not become account-side persistence unless the documented save path is used.</td>
+</tr>
+<tr>
+<td>entry_2_1_347_managed_oidc_device_signin</td>
+<td>2.1.347 托管 inferenceIdpOidc 设备管理企业登录</td>
+<td>official-public-changelog-entry</td>
+<td>Claude Code 2.1.347 changelog：在托管设置中配置 inferenceIdpOidc 与 ANTHROPIC_BASE_URL 后，用户可通过身份提供商的设备管理流程登录，无需 apiKeyHelper 脚本。该条目只记录公开配置入口与认证路径；不推断 IdP 内部协议、令牌生命周期、claim 映射或组织授权结果。</td>
+</tr>
+<tr>
+<td>entry_2_1_347_mcp_first_tool_list_truncation_stale_tools</td>
+<td>2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期</td>
+<td>official-public-changelog-entry</td>
+<td>Claude Code 2.1.347 changelog：当 HTTP MCP 服务器首次返回的工具列表被截断，或工具列表在 Claude Code 加载期间发生变化时，曾导致整个会话缺少工具或工具信息过期；该版本修复这一工具发现一致性问题。MCP 官方文档另记录 list_changed 动态刷新、失败发现重试和缓存行为；本条目不表示工具执行权限、工具语义或向量检索能力发生变化。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -22412,6 +22478,12 @@
 <td>2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查</td>
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。</td>
+</tr>
+<tr>
+<td>entry_2_1_347_session_account_org_switch_confirmation</td>
+<td>2.1.347 跨账户或组织继续会话前确认</td>
+<td>official-public-changelog-entry</td>
+<td>Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。</td>
 </tr>
 </tbody>
 </table>
@@ -27276,7 +27348,7 @@
 <td>mem_gemini_md</td>
 <td>GEMINI.md project context file</td>
 <td>capability-derived</td>
-<td>GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。</td>
+<td>GEMINI.md 是 Gemini CLI 的默认项目上下文文件；CLI 按全局 ~/.gemini/GEMINI.md、工作区及父目录、工具访问文件/目录时的 JIT 祖先目录扫描，拼接全部找到的文件并随每次请求发送。/memory show 查看拼接结果，/memory reload 强制重新扫描；@file.md 支持相对/绝对路径导入，context.fileName 可配置一个或多个上下文文件名。</td>
 </tr>
 <tr>
 <td>entry_2_1_332_memory_frontmatter_inline_hash_truncation</td>
@@ -28724,7 +28796,7 @@
 <td>plugin_gemini_extension</td>
 <td>Gemini CLI extension package (prompts, MCP servers, custom commands)</td>
 <td>official-documentation-extension</td>
-<td>Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。</td>
+<td>Gemini CLI 扩展把 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理打包分发；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置可存入系统 keychain，并仅把显式声明的环境变量注入扩展/MCP 进程；宿主环境变量默认被过滤。</td>
 </tr>
 <tr>
 <td>entry_2_1_331_plugin_install_marketplace_hang_managed_approval</td>
@@ -30387,7 +30459,7 @@
 <td>session_gemini_checkpoint</td>
 <td>Gemini CLI checkpointing (session save/resume)</td>
 <td>capability-derived</td>
-<td>Gemini CLI 检查点机制，保存并可恢复对话会话状态。</td>
+<td>Gemini CLI 在批准 write_file/replace 等修改文件系统的工具前自动创建检查点：影子 Git 仓库位于 ~/.gemini/history/<project_hash>，保存项目完整文件状态；同时保存完整对话历史和待执行工具调用，对话/工具调用 JSON 通常位于 ~/.gemini/tmp/<project_hash>/checkpoints。/restore 会还原文件、恢复对话并重新提出原工具调用。该功能默认关闭；0.11.0 起 --checkpointing 命令行标志移除，只能通过 settings.json 的 general.checkpointing.enabled 开启。</td>
 </tr>
 <tr>
 <td>entry_2_1_332_resumed_session_missing_early_messages_notice</td>
@@ -31877,6 +31949,18 @@
 <td>official-public-changelog-entry</td>
 <td>2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice.</td>
 </tr>
+<tr>
+<td>session_gemini_cli_session_history_retention</td>
+<td>Gemini CLI 会话历史、恢复与保留策略</td>
+<td>official-public-docs-derived</td>
+<td>会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index\|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。</td>
+</tr>
+<tr>
+<td>session_gemini_cli_manual_chat_checkpoints</td>
+<td>Gemini CLI 手动聊天检查点与命名分支恢复</td>
+<td>official-public-docs-derived</td>
+<td>除文件修改前的自动文件检查点外，Gemini CLI 支持在会话内保存命名分支点：/resume save <name>、/resume list、/resume resume <name>。/chat 是兼容别名，/resume checkpoints 在迁移期仍受支持。该机制用于会话分支恢复，不等同于文件系统快照或 Git 版本控制。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_8">记忆上下文<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
@@ -31960,7 +32044,7 @@
 <td>context_adk_memory</td>
 <td>ADK MemoryService long-term knowledge context</td>
 <td>official-documentation-capability</td>
-<td>ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。</td>
+<td>ADK MemoryService 管理可搜索的长期知识存档；Session/State 是单次会话的短期历史与临时状态，Memory 可跨多个过去会话或外部来源。BaseMemoryService 提供 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供。搜索结果为 MemoryEntry，包含 content 及可选 id、author、timestamp、custom_metadata。</td>
 </tr>
 <tr>
 <td>memctx_openai_agents_context</td>
@@ -32002,7 +32086,7 @@
 <td>mem_adk_memory_bank</td>
 <td>ADK Memory Bank persistent memory store</td>
 <td>official-documentation-memory</td>
-<td>ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。</td>
+<td>VertexAiMemoryBankService 连接托管 Memory Bank：会话结束后可把事件发送给 Memory Bank 生成记忆，代理也可通过 search_memory 检索。add_memory 默认直接创建独立 MemoryEntry；当 custom_metadata.enable_consolidation=true 时改用 memories.generate，将新条目与既有相关记忆整合。使用前需要 Google Cloud 项目、Agent Platform API、Agent Runtime、认证和 GOOGLE_CLOUD_PROJECT/GOOGLE_CLOUD_LOCATION；不把代理部署到 Agent Runtime 也可使用 Memory Bank。</td>
 </tr>
 <tr>
 <td>mem_auto_memory_file_read_recall_not_vector</td>
@@ -32014,7 +32098,7 @@
 <td>memctx_openai_agents_memory_tool</td>
 <td>Agents API Memory Tool（路径化文本笔记与版本并发控制）</td>
 <td>official-public-docs-derived</td>
-<td>memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。</td>
+<td>memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息。工具 instructions 会替换该会话的默认记忆指引，而不是追加；需要相同指引的新会话必须再次传入。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。</td>
 </tr>
 <tr>
 <td>memctx_openai_agents_history_tool</td>
@@ -32099,6 +32183,24 @@
 <td>2.1.347 修复 claude purge 误称删除 worktree 共享记忆</td>
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。</td>
+</tr>
+<tr>
+<td>memctx_openai_memory_search_result</td>
+<td>OpenAI Memory Tool 行级搜索结果与笔记列表元数据</td>
+<td>official-public-docs-derived</td>
+<td>Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。</td>
+</tr>
+<tr>
+<td>cap_adk_memory_service_operations</td>
+<td>ADK MemoryService 写入、搜索与可选方法边界</td>
+<td>official-public-docs-derived</td>
+<td>ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。</td>
+</tr>
+<tr>
+<td>memctx_adk_rag_memory_service</td>
+<td>ADK VertexAiRagMemoryService 向量检索记忆</td>
+<td>official-public-docs-derived</td>
+<td>VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。</td>
 </tr>
 </tbody>
 </table>
@@ -32255,7 +32357,7 @@
 <td>skill_arg_indexed</td>
 <td>技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式</td>
 <td>configuration-documentation</td>
-<td>按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串</td>
+<td>按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains <code>$ARGUMENTS[1]</code>, it is passed literally. A literal dollar sign is written as <code>\$</code>; <code>${CLAUDE_*}</code> environment-variable substitution still follows the documented environment expansion rules.</td>
 </tr>
 <tr>
 <td>feat_commit_verify_skill_pre_commit</td>
@@ -32783,7 +32885,7 @@
 <td>skill_adk_agent_skill</td>
 <td>ADK Agent Skill packaged instructions, resources and tools</td>
 <td>official-documentation-capability</td>
-<td>ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。</td>
+<td>ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。</td>
 </tr>
 <tr>
 <td>skill_frontmatter_display_text_sanitization</td>
@@ -33012,6 +33114,12 @@
 <td>user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载</td>
 <td>official-public-docs-derived</td>
 <td>Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading.</td>
+</tr>
+<tr>
+<td>skill_gemini_cli_agent_skills</td>
+<td>Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI Agent Skills 基于 Agent Skills 开放标准。会话开始时扫描发现层级，把所有启用技能的 name/description 注入系统提示；模型识别匹配任务后调用 activate_skill，用户确认后 SKILL.md 正文与目录结构加入对话历史，技能目录同时加入允许文件路径以读取 bundled assets。技能是按需专业知识，区别于每次请求都加载的 GEMINI.md 持久上下文。</td>
 </tr>
 </tbody>
 </table>
@@ -36097,7 +36205,7 @@
 <td>tool_gemini_memory</td>
 <td>Gemini CLI save_memory tool</td>
 <td>capability-derived</td>
-<td>Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。</td>
+<td>Gemini CLI 的记忆能力通过 write_file/replace 直接编辑 Markdown 文件：共享项目指令写入仓库 GEMINI.md，私有项目笔记写入每项目私有记忆目录，跨项目个人偏好写入全局 ~/.gemini/GEMINI.md；保存的事实在后续会话经层级上下文自动加载。它是文件型上下文记忆，不是独立向量库、embedding 检索或完整会话历史存储。</td>
 </tr>
 <tr>
 <td>tool_openai_agents_mcp</td>
@@ -118365,6 +118473,426 @@
 <td>集成</td>
 <td>技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性</td>
 <td>与 disable-model-invocation 的描述上下文差异配对</td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>OpenAI Skills 版本指针、固定引用与删除规则</td>
+<td></td>
+</tr>
+<tr>
+<td>权限边界</td>
+<td>归类为</td>
+<td>OpenAI Skills 包校验、大小限制与提示注入安全边界</td>
+<td></td>
+</tr>
+<tr>
+<td>记忆上下文</td>
+<td>归类为</td>
+<td>OpenAI Memory Tool 行级搜索结果与笔记列表元数据</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>OpenAI 插件技能与 MCP 服务器的职责分层</td>
+<td></td>
+</tr>
+<tr>
+<td>OpenAI Skills API（版本化技能包上传与引用）</td>
+<td>暴露能力</td>
+<td>OpenAI Skills 版本指针、固定引用与删除规则</td>
+<td>OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。</td>
+</tr>
+<tr>
+<td>OpenAI Skills API（版本化技能包上传与引用）</td>
+<td>受边界约束</td>
+<td>OpenAI Skills 包校验、大小限制与提示注入安全边界</td>
+<td>OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。</td>
+</tr>
+<tr>
+<td>OpenAI Agents API Memory &amp; History Stores</td>
+<td>暴露能力</td>
+<td>OpenAI Memory Tool 行级搜索结果与笔记列表元数据</td>
+<td>OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。</td>
+</tr>
+<tr>
+<td>ChatGPT 消费级应用（Web / 桌面 / 移动）</td>
+<td>暴露能力</td>
+<td>OpenAI 插件技能与 MCP 服务器的职责分层</td>
+<td>OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。</td>
+</tr>
+<tr>
+<td>OpenAI Codex Agent Surfaces</td>
+<td>暴露能力</td>
+<td>OpenAI 插件技能与 MCP 服务器的职责分层</td>
+<td>OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。</td>
+</tr>
+<tr>
+<td>技能</td>
+<td>归类为</td>
+<td>Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>Gemini CLI Skills 发现层级、同名优先级与管理命令</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI Skills 发现层级、同名优先级与管理命令</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI Skills 发现层级、同名优先级与管理命令</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>权限边界</td>
+<td>归类为</td>
+<td>Gemini CLI 技能安装与激活同意边界</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI 技能安装与激活同意边界</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI 技能安装与激活同意边界</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>Gemini CLI 技能目录结构、frontmatter 与安装方式</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI 技能目录结构、frontmatter 与安装方式</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI 技能目录结构、frontmatter 与安装方式</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>会话</td>
+<td>归类为</td>
+<td>Gemini CLI 会话历史、恢复与保留策略</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI 会话历史、恢复与保留策略</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI 会话历史、恢复与保留策略</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>会话</td>
+<td>归类为</td>
+<td>Gemini CLI 手动聊天检查点与命名分支恢复</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI 手动聊天检查点与命名分支恢复</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI 手动聊天检查点与命名分支恢复</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>Gemini CLI 扩展组件、清单与敏感环境变量隔离</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI 扩展组件、清单与敏感环境变量隔离</td>
+<td></td>
+</tr>
+<tr>
+<td>Gemini CLI 扩展组件、清单与敏感环境变量隔离</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td></td>
+</tr>
+<tr>
+<td>记忆上下文</td>
+<td>归类为</td>
+<td>ADK MemoryService 写入、搜索与可选方法边界</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK MemoryService 写入、搜索与可选方法边界</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK MemoryService 写入、搜索与可选方法边界</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>记忆上下文</td>
+<td>归类为</td>
+<td>ADK VertexAiRagMemoryService 向量检索记忆</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK VertexAiRagMemoryService 向量检索记忆</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK VertexAiRagMemoryService 向量检索记忆</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>ADK Skill frontmatter 与目录名校验</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK Skill frontmatter 与目录名校验</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill frontmatter 与目录名校验</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>能力项</td>
+<td>归类为</td>
+<td>ADK Skill L1/L2/L3 渐进披露与 SkillToolset</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK Skill L1/L2/L3 渐进披露与 SkillToolset</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Skill L1/L2/L3 渐进披露与 SkillToolset</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK MemoryService long-term knowledge context</td>
+<td></td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK Memory Bank persistent memory store</td>
+<td></td>
+</tr>
+<tr>
+<td>ADK Agent Skill packaged instructions, resources and tools</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td></td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Skill/command 名称字符校验与插件目录名消毒</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>技能注入命令失败、权限拒绝与 Hook 触发边界</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>context: fork 技能的后台执行、等待、排队与检查点边界</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>Skill/command 名称字符校验与插件目录名消毒</td>
+<td>Official Claude Code Skills documentation</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>技能注入命令失败、权限拒绝与 Hook 触发边界</td>
+<td>Official Claude Code Skills documentation</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>受边界约束</td>
+<td>context: fork 技能的后台执行、等待、排队与检查点边界</td>
+<td>Official Claude Code Skills documentation</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>Official Claude Code Skills and environment documentation</td>
+</tr>
+<tr>
+<td>Skill/command 名称字符校验与插件目录名消毒</td>
+<td>集成</td>
+<td>Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）</td>
+<td>Skill naming and frontmatter loading validation</td>
+</tr>
+<tr>
+<td>技能注入命令失败、权限拒绝与 Hook 触发边界</td>
+<td>集成</td>
+<td>动态上下文注入：!<code>&lt;command&gt;</code> 在技能内容发送前运行 shell，输出替换占位符</td>
+<td>Inline injected-command execution and approval boundary</td>
+</tr>
+<tr>
+<td>context: fork 技能的后台执行、等待、排队与检查点边界</td>
+<td>集成</td>
+<td>Subagent preloads named skills; a skill can run in isolated fork context</td>
+<td>Forked skill execution semantics refine the existing context-fork entry</td>
+</tr>
+<tr>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>集成</td>
+<td>CLAUDE_CODE_SYNC_SKILLS</td>
+<td>Sync interval and upload boundary refine CLAUDE_CODE_SYNC_SKILLS</td>
+</tr>
+<tr>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>集成</td>
+<td>syncClaudeAiSkills 技能同步例外键</td>
+<td>syncClaudeAiSkills setting controls account skill sync</td>
+</tr>
+<tr>
+<td>同步技能检查间隔、只下载不上传与本地编辑覆盖边界</td>
+<td>集成</td>
+<td>同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存</td>
+<td>Local edit overwrite and non-persistence are separate but related sync boundaries</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>2.1.347 跨账户或组织继续会话前确认</td>
+<td>类层级：SecurityBoundary</td>
+</tr>
+<tr>
+<td>2.1.347 跨账户或组织继续会话前确认</td>
+<td>集成</td>
+<td>会话恢复 Resume/Continue</td>
+<td>跨账户/组织继续会话的身份确认；挂载到会话恢复/继续锚点</td>
+</tr>
+<tr>
+<td>2.1.347 跨账户或组织继续会话前确认</td>
+<td>集成</td>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>账户身份切换与凭证解析顺序共同构成认证边界</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>2.1.347 托管 inferenceIdpOidc 设备管理企业登录</td>
+<td>类层级：Capability</td>
+</tr>
+<tr>
+<td>2.1.347 托管 inferenceIdpOidc 设备管理企业登录</td>
+<td>集成</td>
+<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>托管 IdP 设备登录是凭证解析链中的企业认证入口</td>
+</tr>
+<tr>
+<td>2.1.347 托管 inferenceIdpOidc 设备管理企业登录</td>
+<td>集成</td>
+<td>managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources</td>
+<td>inferenceIdpOidc 属于管理员交付的托管设置来源</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期</td>
+<td>类层级：Capability</td>
+</tr>
+<tr>
+<td>2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期</td>
+<td>集成</td>
+<td>MCP 外部工具与上下文接入</td>
+<td>MCP 工具发现与上下文接入</td>
+</tr>
+<tr>
+<td>2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期</td>
+<td>集成</td>
+<td>Model Context Protocol (MCP)</td>
+<td>MCP 工具列表与 list_changed 协议机制</td>
 </tr>
 </tbody>
 </table>

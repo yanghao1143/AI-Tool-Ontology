@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6629** 个实例、**13539** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6652** 个实例、**13609** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2541,7 +2541,7 @@
 | doc_cache_gateway_cache_control_marker_boundary | Gateway cache_control marker propagation boundary | official-public-docs-derived | 官方 prompt-caching 参考：请求经过 LLM 网关时，cache_control 标记是否被原样保留决定系统块与对话缓存。网关原样转发标记时，系统块与对话按提供商端点规则缓存；若网关以 400 且错误名指向 cache_control 拒绝标记请求，Claude Code 会把标记从系统块移到最后一条对话消息并保留到退出，系统块按未缓存输入计费、对话仍可缓存；若网关成功响应但删除标记，整段对话历史每轮都按未缓存输入计费，把块形式系统内容转成纯字符串的网关也会同样丢掉标记。兼容不等于官方认证或相同服务条款。 |
 | fix_hook_tool_nontext_scalar_output_api400 | 工具/Hook 对象与标量非文本结果触发 API 400 的会话恢复修复 | official-public-docs-derived | 工具或 Hook 返回对象、数字、布尔值而非文本时，原先会导致 API 400；修复覆盖 resumed sessions，避免恢复会话沿旧路径再次把非文本结果变成请求错误。边界：只记录公开 changelog 的输出类型契约与修复范围，不推断内部序列化实现。 |
 | cap_adk_context_caching | ADK Context Caching model-side context reuse | official-public-docs-derived | ADK Context Caching caches reusable long instructions or large datasets on a supporting generative model, including Gemini 2.0 and newer models, so the data need not be resent on every agent request. ContextCacheConfig is experimental and its API or behavior may change. |
-| cap_adk_context_compaction | ADK EventsCompactionConfig automatic context compression | official-public-docs-derived | ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows. |
+| cap_adk_context_compaction | ADK EventsCompactionConfig automatic context compression | official-public-docs-derived | ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 |
 | cap_adk_ambient_agents | ADK event-triggered ambient agents | official-public-docs-derived | Ambient ADK agents run in response to an event or newly available data rather than human input. Because they run without human interaction, their outputs must be routed to a notification channel; the /run endpoint can create sessions automatically and connect an external HTTP client. |
 | cap_openai_agents_repl | Agents SDK · REPL 交互终端演示循环 | open-source-sdk-documented-capability | run_demo_loop 提供终端内快速、交互式的代理行为测试：循环读取用户输入并在轮次之间保留对话历史；默认采用流式模式展示代理输出。 |
 | cap_openai_agents_testing | Agents SDK · 与提供方无关的确定性测试工具集 | open-source-sdk-documented-capability | SDK 提供确定性、提供方无关的测试工具，覆盖代理工作流、沙箱会话、Realtime 会话与语音管线；工具在内存中运行，不发起模型、沙箱提供方或 Realtime API 请求，并记录 SDK 自身管理的规范化交互。示例配方在单次运行中关闭追踪，避免测试活动上传到默认追踪处理器。 |
@@ -3145,6 +3145,17 @@
 | skill_listing_description_eviction_least_used | 技能列表描述预算溢出时按最少调用优先丢弃 | official-public-documentation-entry | 官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。 |
 | entry_2_1_347_sessionstart_env_duplicate_resume_compact | 2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败 | official-public-changelog-entry | Claude Code 2.1.347 changelog：SessionStart Hook 向 CLAUDE_ENV_FILE 追加环境变量时，在 resume 或 compaction 后重复追加相同行，可能使每条 Bash 命令失败；该问题已修复。Hook 仍应按官方要求追加 export 语句并避免重复写入。这是 Hook 环境文件写入修复，不是记忆并发写冲突、CRDT 或事务保证。 |
 | entry_2_1_347_artifact_title_search | 2.1.347 Artifact 工具支持按标题搜索产物 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。 |
+| cap_openai_skills_version_pointers | OpenAI Skills 版本指针、固定引用与删除规则 | official-public-docs-derived | Skills API 用 default_version 表示未显式指定版本时使用的版本，latest_version 跟踪最新上传；skill_reference.version 可传具体版本字符串（如 "2"）或 "latest"。创建新版本后可能短暂返回 404，应在挂载到容器或 Live session 前用 GET /v1/skills/{skill_id}/versions/{version} 轮询确认。默认版本不能直接删除，需先把另一个版本设为默认；删除最后一个剩余版本会删除整个 Skill，删除 Skill 会级联删除全部版本。OpenAI 还维护可按 ID 引用的一方 curated skills，例如 openai-spreadsheets；这只表示官方列出的技能引用方式，不代表所有技能均为官方维护、认证或许可兼容。 |
+| cap_openai_plugin_skill_mcp_division | OpenAI 插件技能与 MCP 服务器的职责分层 | official-public-docs-derived | OpenAI 插件中的 Skill 是工作流层：告诉模型何时调用工具、调用顺序、如何处理不完整结果、最终输出格式，并可包含 references、scripts、assets；MCP 服务器提供实时数据、认证、授权和受控动作。技能可以在没有 MCP 服务器时独立存在；若技能依赖 MCP 工具，需在 agents/openai.yaml 中声明 dependencies.tools，依赖只让工具可用，不能替代清晰的工作流指令。插件清单通过 skills 字段指向技能目录。ChatGPT 中可用 @skill-creator，Codex 中可用 $skill-creator 创建技能。 |
+| cap_gemini_cli_skill_discovery_management | Gemini CLI Skills 发现层级、同名优先级与管理命令 | official-public-docs-derived | 发现顺序从低到高为 built-in、extension、user（~/.gemini/skills 或 ~/.agents/skills）、workspace（.gemini/skills 或 .agents/skills）。同名技能使用更高优先级位置的版本；同一层中 .agents/skills 别名优先于 .gemini/skills。会话内可用 /skills list [all] [nodesc]、/skills link、/skills disable、/skills enable、/skills reload/refresh；终端可用 gemini skills list/install/uninstall/link。/skills disable 与 enable 默认作用于 user，--scope workspace 可切换。 |
+| cap_gemini_cli_skill_authoring_structure | Gemini CLI 技能目录结构、frontmatter 与安装方式 | official-public-docs-derived | SKILL.md 是唯一必需文件，YAML frontmatter 至少包含 name 与 description；推荐 scripts、references、assets 目录。name 是技能唯一标识并应与目录名匹配，description 是模型判断何时触发的关键信息。可通过内置 skill-creator 生成脚手架，也可用 gemini skills install 从 Git 仓库或本地 .skill 包安装、gemini skills link 链接本地开发目录；核心包提供 init_skill.cjs、validate_skill.cjs、package_skill.cjs。 |
+| cap_gemini_cli_extension_manifest_runtime | Gemini CLI 扩展组件、清单与敏感环境变量隔离 | official-public-docs-derived | Gemini CLI 扩展可打包 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置通过系统 keychain 存储，并作为声明的环境变量注入 MCP/扩展进程；宿主环境变量默认被过滤，只有 settings 中显式声明的 envVar 和少量标准安全变量可访问。 |
+| cap_adk_memory_retrieval_tools | ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索 | official-public-docs-derived | ADK 提供两种内置记忆召回方式：preload_memory 在每轮开始自动检索，类似回调；load_memory 由代理判断需要时调用。自定义工具可通过 ToolContext.search_memory（或各语言对应上下文 API）查询。写入侧可在 after-agent 回调中调用 add_session_to_memory，也可用 add_events_to_memory/add_memory 写入指定事件或显式事实。标准 adk web/api_server 配置一次框架 MemoryService；在代理代码中可额外实例化第二个 MemoryService，供自定义工具查询独立知识库。 |
+| cap_adk_skill_frontmatter_validation | ADK Skill frontmatter 与目录名校验 | official-public-docs-derived | ADK 从文件系统加载技能时校验：name 长度不超过 64 字符，必须为小写 kebab-case（a-z、0-9、连字符），不得有前导、尾随或连续连字符；description 不能为空且长度不超过 1024 字符；目录名必须与 frontmatter 中的 name 一致，否则加载失败。 |
+| cap_adk_skill_progressive_disclosure | ADK Skill L1/L2/L3 渐进披露与 SkillToolset | official-public-docs-derived | ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。 |
+| skill_sync_check_interval_upload_and_local_edit_boundary | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | official-public-docs-derived | Official Skills documentation: synced skills are downloaded from the user's claude.ai account; Claude Code never uploads local skills. In an active session it checks for changes about every 10 minutes, and in an idle session about every 40 minutes; terminal sync was added in v2.1.273. Local edits to a synced skill can be overwritten on the next sync. To preserve a local copy, move it out of the synced skills directory or disable sync. `CLAUDE_CODE_SYNC_SKILLS` and `syncClaudeAiSkills` control enablement; local file edits do not become account-side persistence unless the documented save path is used. |
+| entry_2_1_347_managed_oidc_device_signin | 2.1.347 托管 inferenceIdpOidc 设备管理企业登录 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在托管设置中配置 inferenceIdpOidc 与 ANTHROPIC_BASE_URL 后，用户可通过身份提供商的设备管理流程登录，无需 apiKeyHelper 脚本。该条目只记录公开配置入口与认证路径；不推断 IdP 内部协议、令牌生命周期、claim 映射或组织授权结果。 |
+| entry_2_1_347_mcp_first_tool_list_truncation_stale_tools | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当 HTTP MCP 服务器首次返回的工具列表被截断，或工具列表在 Claude Code 加载期间发生变化时，曾导致整个会话缺少工具或工具信息过期；该版本修复这一工具发现一致性问题。MCP 官方文档另记录 list_changed 动态刷新、失败发现重试和缓存行为；本条目不表示工具执行权限、工具语义或向量检索能力发生变化。 |
 
 ## 安全与许可边界
 
@@ -3581,6 +3592,7 @@
 | fix_335_sandboxed_git_certificate_blank_lines_extra_ca | macOS 沙箱 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时不再对每个 HTTPS 主机失败 | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱中的 Git 在 NODE_EXTRA_CA_CERTS 证书含空行时此前对每个 HTTPS 主机都失败；本条目记录该沙箱 Git 证书信任边界的解析修正，不记录证书内容。 |
 | fix_335_macos_sandbox_nice5_zsh_background_job_permission | macOS 沙箱中 zsh 后台任务不再逐个打印 nice(5) operation not permitted | official-public-changelog-entry | 2.1.335 Fixed：macOS 沙箱内一条 zsh 命令的每个后台作业不再打印 “nice(5) failed: operation not permitted”。属既有沙箱资源限制与后台进程错误提示的边界修正细化。 |
 | entry_2_1_347_rm_home_system_directory_guard | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | official-public-changelog-entry | Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。 |
+| entry_2_1_347_session_account_org_switch_confirmation | 2.1.347 跨账户或组织继续会话前确认 | official-public-changelog-entry | Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。 |
 
 ## 模型与托管服务
 
@@ -4405,7 +4417,7 @@
 | mem_spec_md | SPEC.md specification file produced by interview workflow and referenced for review | configuration-documentation | Official best-practices workflow: Claude can interview the user until answers form a spec, then write it to SPEC.md. Once SPEC.md exists, a fresh session builds from the written definition of done; a reviewer can compare the rate-limiter diff against SPEC.md, verify requirements and edge-case tests, and report correctness gaps while skipping style. The entry records the documented repository specification file, not an internal memory format. |
 | glossary_claude_directory | .claude directory: project-scoped settings, hooks, skills, subagents, rules and auto memory | official-public-docs-derived | 术语表定义：项目根 `.claude/` 目录存放 Claude Code 读取的项目级配置——settings、hooks、skills、subagents、rules 与 auto memory；用户级默认配置位于 `~/.claude/`。 |
 | entry_2_1_332_vscode_compaction_summary_own_prompt_history | [VSCode] Fixed the compaction summary showing as your own prompt, and in Rewind and prompt history, after reloading, resuming or forking a compacted conversation | official-public-changelog-entry | 压缩摘要在重载、恢复或 Fork 压缩会话后不再在 Rewind 与提示历史中显示为用户自身提示。 |
-| mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。 |
+| mem_gemini_md | GEMINI.md project context file | capability-derived | GEMINI.md 是 Gemini CLI 的默认项目上下文文件；CLI 按全局 ~/.gemini/GEMINI.md、工作区及父目录、工具访问文件/目录时的 JIT 祖先目录扫描，拼接全部找到的文件并随每次请求发送。/memory show 查看拼接结果，/memory reload 强制重新扫描；@file.md 支持相对/绝对路径导入，context.fileName 可配置一个或多个上下文文件名。 |
 | entry_2_1_332_memory_frontmatter_inline_hash_truncation | 记忆文件 frontmatter 值在内联 # 处不再被静默截断 | official-documentation-entry | 修复保存记忆文件时，frontmatter 值在内联 # 字符处被静默截断的问题。 |
 | entry_2_1_330_claudemd_memory_html_comment_link_reference_drop | CLAUDE.md and memory files keep link refs beside HTML comment (2.1.330) | proprietary-all-rights-reserved | 含 HTML 注释的 CLAUDE.md 与记忆文件中的链接引用定义不再被丢弃。 |
 | doc_rules_user_level_preferences_file | User-level rules files preferences.md and workflows.md under ~/.claude/rules/ apply across every project | official-public-docs-derived | Official memory documentation: personal rules live in ~/.claude/rules/ and apply to every project on the machine; the tree names preferences.md for personal coding preferences and workflows.md for preferred workflows. User-level rules load before project rules, so a project rule appears later in context; the two sets do not override each other. The entry hangs off the existing rules-directory anchor. |
@@ -4652,7 +4664,7 @@
 | entry_2_1_325_marketplace_ref_full_commit_id_pin_branch_tag | 市场引用接受分支/标签上任意提交的完整 ID 钉选；旧版本客户端无法克隆此类钉选则停止加载 | official-document-derived-entry | marketplace 引用可接受分支或标签上任意提交的完整 ID 作为钉选；该版本之前的客户端无法克隆此类钉选，被这样钉选的市场在旧客户端停止加载。 |
 | entry_2_1_331_plugin_autoupdate_dependency_plugins_named_separately | Plugin auto-update notice names newly installed dependency plugins separately from updated plugins | changelog-derived | 官方 changelog 2.1.331：插件自动更新提示把新安装为依赖的插件与被更新插件分别命名；条目记录市场更新通知展示边界。 |
 | entry_2_1_331_plugin_install_marketplace_hang_managed_approval_unsolicitable | plugin install and marketplace add hang with no output when managed settings need an approval that cannot be asked | changelog-derived | 官方 changelog 2.1.331：claude plugin install、marketplace add 等命令在托管设置需要无法询问的审批时挂起且无输出。条目记录市场命令审批等待边界，不记录内部审批通道。 |
-| plugin_gemini_extension | Gemini CLI extension package (prompts, MCP servers, custom commands) | official-documentation-extension | Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。 |
+| plugin_gemini_extension | Gemini CLI extension package (prompts, MCP servers, custom commands) | official-documentation-extension | Gemini CLI 扩展把 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理打包分发；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置可存入系统 keychain，并仅把显式声明的环境变量注入扩展/MCP 进程；宿主环境变量默认被过滤。 |
 | entry_2_1_331_plugin_install_marketplace_hang_managed_approval | 托管设置需要无法询问的审批时 plugin install / marketplace add 不再挂起 | changelog-derived | 官方 changelog 2.1.331：claude plugin install、marketplace add 等命令在托管设置要求审批而无法弹出询问时曾无输出挂起；修复该挂起。边界：命令与托管设置审批交互，不收录审批服务内部。 |
 | entry_2_1_330_plugin_install_concurrent_list_missing | 并发运行多个 claude plugin 命令时已安装插件列表不再缺失 | changelog-derived | 官方 changelog 2.1.330：多个 claude plugin 命令同时运行时，插件曾从已安装列表中消失；修复并发列表一致性。边界：插件安装列表行为，不收录插件目录内部结构。 |
 | env_plugin_git_timeout_ms | CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS 插件市场 Git 超时 | configuration-documentation | 官方 changelog 2.1.329：插件市场默认 Git 超时由 30 秒调整为 120 秒，可用该变量配置。边界：只约束市场仓库克隆/拉取超时，不改变插件安装范围、信任规则或市场清单结构。 |
@@ -4932,7 +4944,7 @@
 | entry_2_1_332_fixed_claude_md_and_rules_files_being_sent_to_the_model_a_second_time_ | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there | official-public-changelog-entry | Fixed CLAUDE.md and rules files being sent to the model a second time, in most cases, after a session moves into a worktree under .claude/worktrees with EnterWorktree or is resumed there |
 | entry_2_1_332_fixed_resuming_a_session_and_stats_freezing_for_seconds_when_a_transcr | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines | official-public-changelog-entry | Fixed resuming a session and /stats freezing for seconds when a transcript holds many damaged lines |
 | entry_2_1_332_fixed_keys_lagging_for_seconds_while_stats_reads_large_session_transcr | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr | official-public-changelog-entry | Fixed keys lagging for seconds while /stats reads large session transcripts, also after the dialog is closed, and with debug logging on while a language server floods its stderr |
-| session_gemini_checkpoint | Gemini CLI checkpointing (session save/resume) | capability-derived | Gemini CLI 检查点机制，保存并可恢复对话会话状态。 |
+| session_gemini_checkpoint | Gemini CLI checkpointing (session save/resume) | capability-derived | Gemini CLI 在批准 write_file/replace 等修改文件系统的工具前自动创建检查点：影子 Git 仓库位于 ~/.gemini/history/<project_hash>，保存项目完整文件状态；同时保存完整对话历史和待执行工具调用，对话/工具调用 JSON 通常位于 ~/.gemini/tmp/<project_hash>/checkpoints。/restore 会还原文件、恢复对话并重新提出原工具调用。该功能默认关闭；0.11.0 起 --checkpointing 命令行标志移除，只能通过 settings.json 的 general.checkpointing.enabled 开启。 |
 | entry_2_1_332_resumed_session_missing_early_messages_notice | 恢复会话早期消息未加载时 VS Code/Desktop Code tab 提示（2.1.332） | official-changelog-documented | 恢复会话早期消息未被加载时，VS Code 与桌面 Code tab 给出提示，与终端既有提示一致。 |
 | entry_2_1_332_compaction_summary_output_limit_retry | 压缩摘要超输出上限时三次截断后最后一次请求更短摘要（2.1.332） | official-changelog-documented | 压缩摘要越过输出限制时，三次截断回复后最后一次尝试请求更短摘要。 |
 | entry_2_1_332_rewind_large_tracked_file_rewrite_freeze | 大跟踪文件被重写后打开 rewind 点的长冻结修复（2.1.332） | official-changelog-documented | 修复大型被跟踪文件被重写后打开 rewind 检查点时的长时间冻结。 |
@@ -5181,6 +5193,8 @@
 | entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error | 分支名含 # 时云会话 Changes 面板只显示 Claude 编辑或报错的修复 | official-public-changelog-entry | 2.1.336 changelog fix: cloud session Changes pane showing only Claude edits or an error when the branch name contains `#` now renders correctly. Boundary: Changes pane branch-name handling; not internal diff computation. |
 | entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload | 云会话重载后已回退消息又返回的修复 | official-public-changelog-entry | 2.1.336 changelog fix: most rewound messages no longer come back after reloading a cloud session when sent while Claude was waiting. Boundary: rewind session persistence; not internal checkpoint storage format. |
 | entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off | Fixed a resumed conversation sometimes missing its last messages after a crash or kill in Anthropic API sessions without feature flags, such as with telemetry off | official-public-changelog-entry | 2.1.336 changelog fix: resumed conversation retains its last messages after crash or kill in Anthropic API sessions without loaded feature flags, including telemetry-off sessions. Boundary: last-message persistence on resume; distinct from early-messages load notice. |
+| session_gemini_cli_session_history_retention | Gemini CLI 会话历史、恢复与保留策略 | official-public-docs-derived | 会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index\|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 |
+| session_gemini_cli_manual_chat_checkpoints | Gemini CLI 手动聊天检查点与命名分支恢复 | official-public-docs-derived | 除文件修改前的自动文件检查点外，Gemini CLI 支持在会话内保存命名分支点：/resume save <name>、/resume list、/resume resume <name>。/chat 是兼容别名，/resume checkpoints 在迁移期仍受支持。该机制用于会话分支恢复，不等同于文件系统快照或 Git 版本控制。 |
 
 ## 记忆上下文
 
@@ -5197,16 +5211,16 @@
 | fix_memory_dir_outside_block_reads | A memory directory chosen by repository settings outside the working directory is not loaded, recalled, indexed or used by memory extraction | official-public-docs-derived | Official changelog: under permissions.blockReadsOutsideWorkingDirectories, a memory directory chosen by a repository's settings is no longer loaded into the prompt, recalled, indexed, or used by memory extraction when it sits outside the working directory. Boundary: memory directory read scope; memory file contents excluded. |
 | skill_content_lifecycle_message_persists_permission_clears | 技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除 | official-public-documentation-entry | 技能被调用时渲染后的 SKILL.md 内容作为单条消息进入会话并在后续回合保留；该持久性针对指令而非权限：allowed-tools 授权在下一条消息发出时清除。 |
 | doc_compaction_large_file_reference_only_and_compact_hook_reinject | 压缩后大文件仅路径参考与 compact 来源 SessionStart hook 重注入边界 | official-public-docs-derived | 长会话压缩后重读至多五个最近修改文件；超过 5,000 tokens 的文件仅以路径参考（Referenced file）形式返回，不回带文件内容。路径前置规则与子目录嵌套 CLAUDE.md 按需重载，压缩阶段随其余历史被摘要带走；匹配 compact 来源的 SessionStart hook 会再次运行，并把输出加入压缩后的上下文。 |
-| context_adk_memory | ADK MemoryService long-term knowledge context | official-documentation-capability | ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。 |
+| context_adk_memory | ADK MemoryService long-term knowledge context | official-documentation-capability | ADK MemoryService 管理可搜索的长期知识存档；Session/State 是单次会话的短期历史与临时状态，Memory 可跨多个过去会话或外部来源。BaseMemoryService 提供 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供。搜索结果为 MemoryEntry，包含 content 及可选 id、author、timestamp、custom_metadata。 |
 | memctx_openai_agents_context | Agents SDK · Context Management（本地运行上下文与模型可见上下文） | open-source-sdk-documented-capability | Context Management 区分两类上下文：代理代码在工具函数、移交回调与生命周期钩子中使用的本地运行上下文，以及模型生成响应时可见的上下文；本地代码上下文由 RunContextWrapper 的 context 属性承载。 |
 | memctx_openai_agents_sqlalchemy_session | Agents SDK · SQLAlchemy Session（关系数据库持久会话后端） | open-source-sdk-documented-capability | SQLAlchemy 持久会话后端（SQLAlchemySession）为 Agents SDK Sessions 提供基于关系数据库的历史与记忆存储，与会话恢复、历史检索与合并控制配合使用。 |
 | memctx_openai_responses_compaction_session | Agents SDK · Responses Compaction Session（历史压缩会话包装器） | open-source-sdk-documented-capability | OpenAIResponsesCompactionSession 包装底层会话后端，使用 Responses API responses.compact 压缩已存历史；可按阈值自动压缩，压缩模式 previous_response_id 依赖响应链保留的响应 ID，input 模式在响应链不可用时由当前会话项重建压缩请求；压缩失败时包装器尝试恢复原历史。 |
 | memctx_openai_agents_alternative_session_backends | Agents SDK · 内置会话后端集合（SQLite / Redis / MongoDB / Dapr / 加密包装等） | open-source-sdk-documented-capability | 除 SQLAlchemy 后端外，SDK 内置 SQLite、Async SQLite、Redis、MongoDB、Dapr state store、Advanced SQLite 与 EncryptedSession 等会话实现；EncryptedSession 是叠加在底层后端之上的加密与 TTL 包装器，另有 OpenAI Conversations API 托管历史会话实现。 |
 | memctx_agentscope_reme | AgentScope ReMe File-Native Agent Memory Workspace | apache-2.0-open-source-repository-verify-license | ReMe 是 AgentScope 生态的本地优先代理记忆系统，把对话与资源整理为可读、可编辑、可搜索并通过 wikilink 互联的 Markdown 记忆；提供 BM25、可选嵌入与链接扩展检索，并通过 CLI、HTTP、MCP 或 Python API 供多个代理共享同一记忆工作区。 |
 | entry_2_1_333_compaction_attachments_not_reattached | 压缩后不再重新挂载上传文件、下载与已保存工具结果；需要时再次读取 | official-public-changelog-entry | 2.1.333 changelog：会话压缩后，先前上传的文件、下载产物与已保存的工具结果不再自动重新挂载到上下文；Claude 需要时可再次读取。属压缩上下文保留边界，与从磁盘重新注入的规则、记忆文件分开建模。 |
-| mem_adk_memory_bank | ADK Memory Bank persistent memory store | official-documentation-memory | ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。 |
+| mem_adk_memory_bank | ADK Memory Bank persistent memory store | official-documentation-memory | VertexAiMemoryBankService 连接托管 Memory Bank：会话结束后可把事件发送给 Memory Bank 生成记忆，代理也可通过 search_memory 检索。add_memory 默认直接创建独立 MemoryEntry；当 custom_metadata.enable_consolidation=true 时改用 memories.generate，将新条目与既有相关记忆整合。使用前需要 Google Cloud 项目、Agent Platform API、Agent Runtime、认证和 GOOGLE_CLOUD_PROJECT/GOOGLE_CLOUD_LOCATION；不把代理部署到 Agent Runtime 也可使用 Memory Bank。 |
 | mem_auto_memory_file_read_recall_not_vector | Auto Memory 召回路径：索引加载与主题文件按需读取 | session-context-management | Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。 |
-| memctx_openai_agents_memory_tool | Agents API Memory Tool（路径化文本笔记与版本并发控制） | official-public-docs-derived | memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。 |
+| memctx_openai_agents_memory_tool | Agents API Memory Tool（路径化文本笔记与版本并发控制） | official-public-docs-derived | memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息。工具 instructions 会替换该会话的默认记忆指引，而不是追加；需要相同指引的新会话必须再次传入。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。 |
 | memctx_openai_agents_history_tool | Agents API History Tool（跨会话原始消息检索） | official-public-docs-derived | history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。 |
 | memctx_chatgpt_memory | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | official-public-docs-derived | ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。 |
 | mem_import_parser_code_span_html_comment_strip | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | official-public-docs-derived | Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation. |
@@ -5221,6 +5235,9 @@
 | mem_auto_memory_machine_local_boundary | Auto memory 为机器本地存储：不跨机器或云环境共享 | official-public-docs-derived | 官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。 |
 | entry_2_1_347_compact_continue_last_task_without_ask | 2.1.347 修复压缩后被要求继续上一任务且不再询问 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /compact 后或压缩恰在新提示前发生时，Claude 被指示继续上一任务并询问“nothing”的问题。压缩仍以摘要替换历史，并按既有机制重读根 CLAUDE.md 与相关指令；该修复不代表完整会话历史保留、向量检索或语义记忆召回。 |
 | entry_2_1_347_purge_worktree_memory_kept_warning | 2.1.347 修复 claude purge 误称删除 worktree 共享记忆 | official-public-changelog-entry | Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。 |
+| memctx_openai_memory_search_result | OpenAI Memory Tool 行级搜索结果与笔记列表元数据 | official-public-docs-derived | Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。 |
+| cap_adk_memory_service_operations | ADK MemoryService 写入、搜索与可选方法边界 | official-public-docs-derived | ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。 |
+| memctx_adk_rag_memory_service | ADK VertexAiRagMemoryService 向量检索记忆 | official-public-docs-derived | VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。 |
 
 ## Skill
 
@@ -5249,7 +5266,7 @@
 | skill_context_fork | 技能 frontmatter: context=fork 子代理上下文运行 | configuration-documentation | 设为 fork 时在 fork 子代理上下文中运行；配合 agent 字段指定子代理类型 |
 | skill_background_flag | 技能 frontmatter: background 后台等待开关 | configuration-documentation | 仅与 context=fork 配合；false 时在调用技能的回合等待 fork 子代理结果，而非后台运行；默认 true |
 | skill_hooks_reg | 技能 frontmatter: hooks 技能注册钩子 | configuration-documentation | 技能被调用时注册并在会话剩余期间运行的 Hooks；once 选项与技能 Hooks 限制见 Hooks 文档 |
-| skill_arg_indexed | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | configuration-documentation | 按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 |
+| skill_arg_indexed | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | configuration-documentation | 按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules. |
 | feat_commit_verify_skill_pre_commit | 提交前运行名为 verify 的项目/用户技能；纯文档或纯测试提交除外 | changelog-derived | 当项目或用户技能中存在名为 verify 的技能时，Claude 在提交前运行该技能；纯文档提交与纯测试提交不触发这一前置检查。 |
 | skill_mcp_server_publish | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | official-document-feature-entry | MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。 |
 | skill_reserved_computer_use_macos | macOS computer-use 保留 Skill 名称冲突规则 | official-document-feature-entry | 开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。 |
@@ -5337,7 +5354,7 @@
 | doc_skill_distribution_scopes | 技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署 | official-public-documentation-entry | 官方 Skills 文档按受众区分三种分发范围：项目技能把 .claude/skills/ 提交进版本控制；插件在插件内创建 skills/ 目录；组织级技能通过托管设置部署。边界：该条目只记录分发位置与作用域，不声明许可证或跨组织认证。 |
 | doc_skill_visual_output_html_pattern | 技能脚本生成交互式 HTML 可视化：目录树、文件计数侧边栏与文件类型条形图 | official-public-documentation-entry | Skills 可捆绑任意语言脚本，生成在浏览器打开的交互式 HTML 输出。官方代码库示例包含可折叠目录树、文件大小与按文件类型着色；侧边栏汇总文件数、目录数、总大小与文件类型数量，条形图按大小展示前八类文件。脚本路径经 ${CLAUDE_SKILL_DIR} 解析；此条目不记录脚本内部算法。 |
 | doc_bundled_run_verify_recipe_skills | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | official-public-documentation-entry | /run 启动并驱动应用观察改动；/verify 构建并运行应用确认代码改动有效，不回退到测试或类型检查；/run-skill-generator 记录可用的安装命令、环境变量与启动脚本，并落到 .claude/skills/run-<name>/。缺少现成配方时，/verify 可把可行记录写入仓库根目录或 monorepo 触及包目录下的 .claude/skills/verify/SKILL.md。 |
-| skill_adk_agent_skill | ADK Agent Skill packaged instructions, resources and tools | official-documentation-capability | ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。 |
+| skill_adk_agent_skill | ADK Agent Skill packaged instructions, resources and tools | official-documentation-capability | ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。 |
 | skill_frontmatter_display_text_sanitization | Skill frontmatter 展示文本消毒：去除控制字符并转义尖括号 | official-public-docs-derived | Official Skills documentation: Claude Code sanitizes display text supplied by a synced skill, such as its description. Control characters are removed; in Claude-facing text such as the description, angle brackets are escaped so the text cannot imitate Claude Code's internal formatting. Boundary: this records the public sanitization behavior only, not any internal parser or renderer implementation. |
 | skill_frontmatter_yaml_parse_coercion_rules | Skill frontmatter YAML 解析规则：未知字段忽略、布尔值兼容写法与坏 YAML 空字段加载 | official-public-docs-derived | Official Skills documentation: a frontmatter field name must match the documented table exactly; an unrecognized field is ignored without reporting an error. Boolean fields accept yes, no, on, off, 1 and 0 in any letter case, in addition to true and false. If the YAML between the opening and closing markers does not parse, the skill still loads with no fields set. Boundary: public parsing rules only; no internal parser code or algorithm detail is recorded. |
 | skill_frontmatter_inert_spec_fields_metadata_map | Skill Agent Skills 规格惰性字段：license/compatibility 仅接收不执行；metadata 非映射值丢弃 | official-public-docs-derived | Official Skills documentation: license records the license covering the skill and compatibility records intended product or prerequisite environment requirements; both are part of the Agent Skills spec, and Claude Code accepts the fields but does not act on their contents. metadata is a free-form YAML map for the author's own tooling; Claude Code does not act on it, and a value that is not a map is dropped. Boundary: this does not infer license compatibility or validate package licenses from these fields. |
@@ -5376,6 +5393,7 @@
 | skill_modelstudio_custom_skill_package | 百炼自定义 Skill ZIP 技能包（SKILL.md） | official-public-docs-derived | 百炼 Skill 是可添加到智能体应用的能力包，分官方 Skill 与自定义 Skill。自定义 Skill 通过 ZIP 上传，根目录必须包含 SKILL.md，整个 ZIP 不超过 10 MB；name 需在当前账号内唯一，description 用于让智能体判断触发条件。上传后系统审查，通过后可添加到智能体；同名重新上传会创建新版本，已添加应用自动使用最新版本。 |
 | skill_symlink_dedupe | 技能目录符号链接去重：多个位置指向同一目标时只加载一次；插件技能符号链接规则不同 | official-public-docs-derived | Official Skills documentation: an enterprise, personal or project skill entry may be a symlink to a directory elsewhere on disk. Claude Code reads SKILL.md from the target and loads the skill once even when several locations point to the same target. Plugin skills handle symlinks differently; this entry records local skill discovery/dedup behavior and does not imply symlink targets bypass workspace trust, path permissions or managed policy. |
 | skill_user_invocable_description_context | user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载 | official-public-docs-derived | Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading. |
+| skill_gemini_cli_agent_skills | Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包） | official-public-docs-derived | Gemini CLI Agent Skills 基于 Agent Skills 开放标准。会话开始时扫描发现层级，把所有启用技能的 name/description 注入系统提示；模型识别匹配任务后调用 activate_skill，用户确认后 SKILL.md 正文与目录结构加入对话历史，技能目录同时加入允许文件路径以读取 bundled assets。技能是按需专业知识，区别于每次请求都加载的 GEMINI.md 持久上下文。 |
 
 ## Surface
 
@@ -5895,7 +5913,7 @@
 | tool_gemini_shell | Gemini CLI run_shell_command tool | capability-derived | Gemini CLI Shell 执行内置工具 run_shell_command；命令执行受可信文件夹与沙箱策略约束。 |
 | tool_gemini_web_fetch | Gemini CLI web_fetch tool | capability-derived | Gemini CLI Web Fetch 内置工具 web_fetch，用于抓取网页内容。 |
 | tool_gemini_web_search | Gemini CLI google_web_search tool | capability-derived | Gemini CLI Web Search 内置工具 google_web_search，提供 Google Search grounding。 |
-| tool_gemini_memory | Gemini CLI save_memory tool | capability-derived | Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。 |
+| tool_gemini_memory | Gemini CLI save_memory tool | capability-derived | Gemini CLI 的记忆能力通过 write_file/replace 直接编辑 Markdown 文件：共享项目指令写入仓库 GEMINI.md，私有项目笔记写入每项目私有记忆目录，跨项目个人偏好写入全局 ~/.gemini/GEMINI.md；保存的事实在后续会话经层级上下文自动加载。它是文件型上下文记忆，不是独立向量库、embedding 检索或完整会话历史存储。 |
 | tool_openai_agents_mcp | Agents SDK · MCP Server Tool Calling | apache-2.0-verify-package-metadata | Agents SDK 内置 MCP 服务器工具集成，与函数工具并列向代理暴露远程 MCP 工具；代理通过标准化工具 API 请求外部数据或动作。 |
 | entry_2_1_332_mcp_task_handle_id_over_128_malformed_reply | MCP malformed task handle fixed when server task ID exceeds 128 characters | official-document-derived-entry | MCP 工具调用此前在服务器任务 ID 长于 128 字符时报 “malformed task handle”；修复后超长任务句柄被干净拒绝，1,024 字符以内的 ID 可正常工作。仅记录官方公开修复行为与句柄长度边界，不含内部协议实现细节。 |
 | entry_2_1_332_web_search_empty_duplicate_allowed_blocked_domains | Web search no longer fails on empty or duplicated allowed/blocked domain list | official-document-derived-entry | 当 Claude 的允许或屏蔽域名列表为空或存在重复项时，网络搜索此前会返回 API 错误；修复后空列表与重复域名可被正常校验处理。记录搜索工具的域名过滤配置边界。 |
@@ -19610,6 +19628,76 @@
 | CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算 | 集成 | 规则 / CLAUDE.md 文件字符预算（按上下文窗口分档，wc -m 核对） | 按需加载文件的分档字符预算与 4 MiB 跳过阈值共同构成上下文边界 |
 | user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载 | 集成 | 技能 frontmatter: user-invocable 菜单可见性 | 补充 user-invocable:false 的上下文加载行为 |
 | user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载 | 集成 | 技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性 | 与 disable-model-invocation 的描述上下文差异配对 |
+| 能力项 | 归类为 | OpenAI Skills 版本指针、固定引用与删除规则 |  |
+| 权限边界 | 归类为 | OpenAI Skills 包校验、大小限制与提示注入安全边界 |  |
+| 记忆上下文 | 归类为 | OpenAI Memory Tool 行级搜索结果与笔记列表元数据 |  |
+| 能力项 | 归类为 | OpenAI 插件技能与 MCP 服务器的职责分层 |  |
+| OpenAI Skills API（版本化技能包上传与引用） | 暴露能力 | OpenAI Skills 版本指针、固定引用与删除规则 | OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。 |
+| OpenAI Skills API（版本化技能包上传与引用） | 受边界约束 | OpenAI Skills 包校验、大小限制与提示注入安全边界 | OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。 |
+| OpenAI Agents API Memory & History Stores | 暴露能力 | OpenAI Memory Tool 行级搜索结果与笔记列表元数据 | OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | OpenAI 插件技能与 MCP 服务器的职责分层 | OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。 |
+| OpenAI Codex Agent Surfaces | 暴露能力 | OpenAI 插件技能与 MCP 服务器的职责分层 | OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。 |
+| 技能 | 归类为 | Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包） |  |
+| Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包） | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 能力项 | 归类为 | Gemini CLI Skills 发现层级、同名优先级与管理命令 |  |
+| Gemini CLI | 暴露能力 | Gemini CLI Skills 发现层级、同名优先级与管理命令 |  |
+| Gemini CLI Skills 发现层级、同名优先级与管理命令 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 权限边界 | 归类为 | Gemini CLI 技能安装与激活同意边界 |  |
+| Gemini CLI | 受边界约束 | Gemini CLI 技能安装与激活同意边界 |  |
+| Gemini CLI 技能安装与激活同意边界 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 能力项 | 归类为 | Gemini CLI 技能目录结构、frontmatter 与安装方式 |  |
+| Gemini CLI | 暴露能力 | Gemini CLI 技能目录结构、frontmatter 与安装方式 |  |
+| Gemini CLI 技能目录结构、frontmatter 与安装方式 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 会话 | 归类为 | Gemini CLI 会话历史、恢复与保留策略 |  |
+| Gemini CLI | 暴露能力 | Gemini CLI 会话历史、恢复与保留策略 |  |
+| Gemini CLI 会话历史、恢复与保留策略 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 会话 | 归类为 | Gemini CLI 手动聊天检查点与命名分支恢复 |  |
+| Gemini CLI | 暴露能力 | Gemini CLI 手动聊天检查点与命名分支恢复 |  |
+| Gemini CLI 手动聊天检查点与命名分支恢复 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 能力项 | 归类为 | Gemini CLI 扩展组件、清单与敏感环境变量隔离 |  |
+| Gemini CLI | 暴露能力 | Gemini CLI 扩展组件、清单与敏感环境变量隔离 |  |
+| Gemini CLI 扩展组件、清单与敏感环境变量隔离 | documented_by | google-gemini/gemini-cli official GitHub repository |  |
+| 记忆上下文 | 归类为 | ADK MemoryService 写入、搜索与可选方法边界 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK MemoryService 写入、搜索与可选方法边界 |  |
+| ADK MemoryService 写入、搜索与可选方法边界 | documented_by | google/adk-docs official ADK documentation source repository |  |
+| 能力项 | 归类为 | ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索 |  |
+| ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索 | documented_by | google/adk-docs official ADK documentation source repository |  |
+| 记忆上下文 | 归类为 | ADK VertexAiRagMemoryService 向量检索记忆 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK VertexAiRagMemoryService 向量检索记忆 |  |
+| ADK VertexAiRagMemoryService 向量检索记忆 | documented_by | google/adk-docs official ADK documentation source repository |  |
+| 能力项 | 归类为 | ADK Skill frontmatter 与目录名校验 |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Skill frontmatter 与目录名校验 |  |
+| ADK Skill frontmatter 与目录名校验 | documented_by | google/adk-docs official ADK documentation source repository |  |
+| 能力项 | 归类为 | ADK Skill L1/L2/L3 渐进披露与 SkillToolset |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Skill L1/L2/L3 渐进披露与 SkillToolset |  |
+| ADK Skill L1/L2/L3 渐进披露与 SkillToolset | documented_by | google/adk-docs official ADK documentation source repository |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK MemoryService long-term knowledge context |  |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK Memory Bank persistent memory store |  |
+| ADK Agent Skill packaged instructions, resources and tools | documented_by | google/adk-docs official ADK documentation source repository |  |
+| class:PermissionBoundary | 归类为 | Skill/command 名称字符校验与插件目录名消毒 | TBox class alignment |
+| class:PermissionBoundary | 归类为 | 技能注入命令失败、权限拒绝与 Hook 触发边界 | TBox class alignment |
+| class:PermissionBoundary | 归类为 | context: fork 技能的后台执行、等待、排队与检查点边界 | TBox class alignment |
+| class:Capability | 归类为 | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | TBox class alignment |
+| Claude Code CLI | 受边界约束 | Skill/command 名称字符校验与插件目录名消毒 | Official Claude Code Skills documentation |
+| Claude Code CLI | 受边界约束 | 技能注入命令失败、权限拒绝与 Hook 触发边界 | Official Claude Code Skills documentation |
+| Claude Code CLI | 受边界约束 | context: fork 技能的后台执行、等待、排队与检查点边界 | Official Claude Code Skills documentation |
+| Claude Code CLI | 暴露能力 | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | Official Claude Code Skills and environment documentation |
+| Skill/command 名称字符校验与插件目录名消毒 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Skill naming and frontmatter loading validation |
+| 技能注入命令失败、权限拒绝与 Hook 触发边界 | 集成 | 动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符 | Inline injected-command execution and approval boundary |
+| context: fork 技能的后台执行、等待、排队与检查点边界 | 集成 | Subagent preloads named skills; a skill can run in isolated fork context | Forked skill execution semantics refine the existing context-fork entry |
+| 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | 集成 | CLAUDE_CODE_SYNC_SKILLS | Sync interval and upload boundary refine CLAUDE_CODE_SYNC_SKILLS |
+| 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | 集成 | syncClaudeAiSkills 技能同步例外键 | syncClaudeAiSkills setting controls account skill sync |
+| 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | 集成 | 同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存 | Local edit overwrite and non-persistence are separate but related sync boundaries |
+| class:SecurityBoundary | 归类为 | 2.1.347 跨账户或组织继续会话前确认 | 类层级：SecurityBoundary |
+| 2.1.347 跨账户或组织继续会话前确认 | 集成 | 会话恢复 Resume/Continue | 跨账户/组织继续会话的身份确认；挂载到会话恢复/继续锚点 |
+| 2.1.347 跨账户或组织继续会话前确认 | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | 账户身份切换与凭证解析顺序共同构成认证边界 |
+| class:Capability | 归类为 | 2.1.347 托管 inferenceIdpOidc 设备管理企业登录 | 类层级：Capability |
+| 2.1.347 托管 inferenceIdpOidc 设备管理企业登录 | 集成 | Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth | 托管 IdP 设备登录是凭证解析链中的企业认证入口 |
+| 2.1.347 托管 inferenceIdpOidc 设备管理企业登录 | 集成 | managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources | inferenceIdpOidc 属于管理员交付的托管设置来源 |
+| class:Capability | 归类为 | 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 类层级：Capability |
+| 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 集成 | MCP 外部工具与上下文接入 | MCP 工具发现与上下文接入 |
+| 2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期 | 集成 | Model Context Protocol (MCP) | MCP 工具列表与 list_changed 协议机制 |
 
 ## 边界规则
 

@@ -5780,7 +5780,7 @@
       "class": "Skill",
       "label": "技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式",
       "license_status": "configuration-documentation",
-      "summary": "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串",
+      "summary": "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules.",
       "sources": [
         "https://code.claude.com/docs/en/skills"
       ]
@@ -49770,12 +49770,20 @@
       "class": "Tool",
       "label": "Gemini CLI save_memory tool",
       "license_status": "capability-derived",
-      "summary": "Gemini CLI Memory 内置工具 save_memory，用于保存可跨会话使用的记忆事实。",
+      "summary": "Gemini CLI 的记忆能力通过 write_file/replace 直接编辑 Markdown 文件：共享项目指令写入仓库 GEMINI.md，私有项目笔记写入每项目私有记忆目录，跨项目个人偏好写入全局 ~/.gemini/GEMINI.md；保存的事实在后续会话经层级上下文自动加载。它是文件型上下文记忆，不是独立向量库、embedding 检索或完整会话历史存储。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/memory.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md"
       ],
       "attributes": {
-        "builtin": "save_memory"
+        "builtin": "save_memory",
+        "write_mechanism": "write_file or replace Markdown files",
+        "routing": {
+          "shared_project_instructions": "repository GEMINI.md",
+          "private_project_notes": "per-project private memory folder",
+          "cross_project_preferences": "~/.gemini/GEMINI.md"
+        },
+        "retrieval": "hierarchical context loading in future sessions; no vector retrieval claimed"
       }
     },
     {
@@ -49783,13 +49791,25 @@
       "class": "MemoryFile",
       "label": "GEMINI.md project context file",
       "license_status": "capability-derived",
-      "summary": "GEMINI.md 项目上下文文件，为 Gemini CLI 提供持久项目指令与上下文；层级与加载规则以官方文档为准。",
+      "summary": "GEMINI.md 是 Gemini CLI 的默认项目上下文文件；CLI 按全局 ~/.gemini/GEMINI.md、工作区及父目录、工具访问文件/目录时的 JIT 祖先目录扫描，拼接全部找到的文件并随每次请求发送。/memory show 查看拼接结果，/memory reload 强制重新扫描；@file.md 支持相对/绝对路径导入，context.fileName 可配置一个或多个上下文文件名。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/gemini-md.md"
       ],
       "attributes": {
         "kind": "project-context-file",
-        "filename": "GEMINI.md"
+        "filename": "GEMINI.md",
+        "loading_order": [
+          "global ~/.gemini/GEMINI.md",
+          "configured workspace directories and parents",
+          "JIT scan from accessed file/directory to trusted root"
+        ],
+        "commands": [
+          "/memory show",
+          "/memory reload"
+        ],
+        "import_syntax": "@file.md with relative or absolute paths",
+        "config_key": "context.fileName",
+        "default_filename": "GEMINI.md"
       }
     },
     {
@@ -49797,12 +49817,22 @@
       "class": "Session",
       "label": "Gemini CLI checkpointing (session save/resume)",
       "license_status": "capability-derived",
-      "summary": "Gemini CLI 检查点机制，保存并可恢复对话会话状态。",
+      "summary": "Gemini CLI 在批准 write_file/replace 等修改文件系统的工具前自动创建检查点：影子 Git 仓库位于 ~/.gemini/history/<project_hash>，保存项目完整文件状态；同时保存完整对话历史和待执行工具调用，对话/工具调用 JSON 通常位于 ~/.gemini/tmp/<project_hash>/checkpoints。/restore 会还原文件、恢复对话并重新提出原工具调用。该功能默认关闭；0.11.0 起 --checkpointing 命令行标志移除，只能通过 settings.json 的 general.checkpointing.enabled 开启。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/checkpointing.md"
       ],
       "attributes": {
-        "feature": "checkpointing"
+        "feature": "checkpointing",
+        "default_enabled": false,
+        "enable_config": "general.checkpointing.enabled",
+        "removed_cli_flag": "--checkpointing removed in 0.11.0",
+        "shadow_git_path": "~/.gemini/history/<project_hash>",
+        "conversation_toolcall_path": "~/.gemini/tmp/<project_hash>/checkpoints",
+        "restore_effects": [
+          "project files reverted",
+          "conversation history restored",
+          "original tool call re-proposed"
+        ]
       }
     },
     {
@@ -49810,12 +49840,35 @@
       "class": "PermissionBoundary",
       "label": "Gemini CLI Trusted Folders policy",
       "license_status": "organization-public-ecosystem-entry",
-      "summary": "Trusted Folders 按文件夹控制代理执行策略；未受信任目录的工具与 Shell 访问受约束。",
+      "summary": "Trusted Folders 默认关闭；启用后首次在某文件夹运行时可选择信任当前文件夹、信任父目录或不信任，决定保存到 ~/.gemini/trustedFolders.json。未信任工作区进入 restricted safe mode：忽略工作区 settings、.env、扩展安装/更新/卸载、工具自动接受、本地设置指定的自动记忆加载和 MCP 连接，也不加载自定义命令。Headless/CI 下无法交互，未信任且启用该功能时抛出 FatalUntrustedWorkspaceError；可用 --skip-trust 或 GEMINI_CLI_TRUST_WORKSPACE=true 仅在当前会话绕过。macOS Seatbelt 沙箱内不能读写信任文件，信任决策在沙箱启动前解析。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md"
       ],
       "attributes": {
-        "boundary": "folder-level execution policy"
+        "boundary": "folder-level execution policy",
+        "default_enabled": false,
+        "trust_file": "~/.gemini/trustedFolders.json",
+        "untrusted_disables": [
+          "workspace settings",
+          ".env files",
+          "extension management",
+          "tool auto-acceptance",
+          "automatic memory loading from local settings",
+          "MCP servers",
+          "custom commands"
+        ],
+        "headless_bypass": [
+          "--skip-trust",
+          "GEMINI_CLI_TRUST_WORKSPACE=true"
+        ],
+        "sandbox_order": "trust resolved before macOS Seatbelt sandbox starts",
+        "discovery_categories": [
+          "commands",
+          "MCP servers",
+          "hooks",
+          "skills",
+          "setting overrides"
+        ]
       }
     },
     {
@@ -60753,9 +60806,10 @@
       "label": "Gemini CLI extension package (prompts, MCP servers, custom commands)",
       "license_status": "official-documentation-extension",
       "permissions": "扩展内声明的 MCP 服务器、命令与上下文文件受 CLI Trusted Folders 与策略约束；扩展分发与许可以作者发布为准。",
-      "summary": "Gemini CLI 扩展把提示词、MCP 服务器与自定义命令打包到同一目录，由 gemini-extension.json 清单声明；可按用户级或工作区作用域启用，启动时从 ~/.gemini/extensions 加载。",
+      "summary": "Gemini CLI 扩展把 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理打包分发；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置可存入系统 keychain，并仅把显式声明的环境变量注入扩展/MCP 进程；宿主环境变量默认被过滤。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/extensions/"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md"
       ],
       "attributes": {
         "region": "international",
@@ -60763,7 +60817,18 @@
         "scope": [
           "user",
           "workspace"
-        ]
+        ],
+        "components": [
+          "MCP servers",
+          "custom commands",
+          "GEMINI.md context",
+          "Agent Skills",
+          "hooks",
+          "themes",
+          "sub-agents"
+        ],
+        "sensitive_settings": "system keychain; explicit envVar injection only",
+        "host_env_default": "filtered unless explicitly declared in settings"
       }
     },
     {
@@ -69991,13 +70056,33 @@
       "class": "MemoryContext",
       "label": "ADK MemoryService long-term knowledge context",
       "license_status": "official-documentation-capability",
-      "summary": "ADK MemoryService 区分单次会话的短期 Session/State 与可检索的长期知识存档；支持把完成会话、事件增量或显式 MemoryEntry 写入长期知识库，并由代理通过搜索工具召回相关片段。部分写入方法并非所有服务实现都提供，使用前需核对所选实现。",
+      "summary": "ADK MemoryService 管理可搜索的长期知识存档；Session/State 是单次会话的短期历史与临时状态，Memory 可跨多个过去会话或外部来源。BaseMemoryService 提供 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供。搜索结果为 MemoryEntry，包含 content 及可选 id、author、timestamp、custom_metadata。",
       "sources": [
-        "https://adk.dev/sessions/memory/"
+        "https://adk.dev/sessions/memory/",
+        "https://adk.dev/sessions/"
       ],
       "attributes": {
         "framework": "ADK",
-        "memory_scope": "long-term-knowledge"
+        "memory_scope": "long-term-knowledge",
+        "short_term": "Session events and session.state",
+        "long_term": "searchable MemoryService archive",
+        "write_methods": [
+          "add_session_to_memory",
+          "add_events_to_memory",
+          "add_memory"
+        ],
+        "search_method": "search_memory",
+        "optional_methods": [
+          "add_events_to_memory",
+          "add_memory"
+        ],
+        "response_fields": [
+          "content",
+          "id",
+          "author",
+          "timestamp",
+          "custom_metadata"
+        ]
       }
     },
     {
@@ -70024,16 +70109,29 @@
       "class": "Skill",
       "label": "ADK Agent Skill packaged instructions, resources and tools",
       "license_status": "official-documentation-capability",
-      "summary": "ADK Agent Skill 是代理可按需加载的自包含功能单元，封装任务所需指令、资源与工具；SkillToolset 可向代理开放一个或多个 Skill，技能可在代码中定义或从文件系统加载。TypeScript 与 Kotlin 中的 Skills 特性为实验性。",
+      "summary": "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。",
       "sources": [
-        "https://adk.dev/skills/"
+        "https://adk.dev/skills/",
+        "https://google.github.io/adk-docs/skills/"
       ],
       "attributes": {
         "framework": "ADK",
         "experimental_languages": [
           "TypeScript",
           "Kotlin"
-        ]
+        ],
+        "layers": {
+          "L1": "frontmatter name/description",
+          "L2": "SKILL.md instructions",
+          "L3": "references/assets/scripts"
+        },
+        "toolset": "SkillToolset",
+        "loading": "code-defined or filesystem source",
+        "experimental": [
+          "TypeScript",
+          "Kotlin"
+        ],
+        "go_inline_source": "not provided; implement skill.Source"
       }
     },
     {
@@ -71479,13 +71577,32 @@
       "class": "Capability",
       "label": "ADK EventsCompactionConfig automatic context compression",
       "license_status": "official-public-docs-derived",
-      "summary": "ADK context compression is governed by EventsCompactionConfig rules. Token-based compaction is checked before a model call in SingleFlow by CompactionRequestProcessor and checked again in the Runner, reducing processing latency as session context grows.",
+      "summary": "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。",
       "sources": [
+        "https://adk.dev/context/compaction/",
         "https://google.github.io/adk-docs/context/compaction/"
       ],
       "attributes": {
         "framework": "ADK",
-        "configuration": "EventsCompactionConfig"
+        "configuration": "EventsCompactionConfig",
+        "strategies": [
+          "token-based",
+          "sliding-window/turn-based"
+        ],
+        "priority": "token-based compaction takes precedence when both configured",
+        "token_fields": [
+          "token_threshold",
+          "event_retention_size"
+        ],
+        "window_fields": [
+          "compaction_interval",
+          "overlap_size"
+        ],
+        "check_points": [
+          "before model call in SingleFlow",
+          "after each invocation in Runner"
+        ],
+        "summarizer": "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer"
       }
     },
     {
@@ -92905,14 +93022,26 @@
       "class": "MemoryContext",
       "label": "ADK Memory Bank persistent memory store",
       "license_status": "official-documentation-memory",
-      "summary": "ADK MemoryService 的 Memory Bank 持久记忆存储：可通过 add_memory 直接写入记忆，也支持 RAG 记忆检索；与会话级临时状态分开，属于长期知识记忆上下文。",
+      "summary": "VertexAiMemoryBankService 连接托管 Memory Bank：会话结束后可把事件发送给 Memory Bank 生成记忆，代理也可通过 search_memory 检索。add_memory 默认直接创建独立 MemoryEntry；当 custom_metadata.enable_consolidation=true 时改用 memories.generate，将新条目与既有相关记忆整合。使用前需要 Google Cloud 项目、Agent Platform API、Agent Runtime、认证和 GOOGLE_CLOUD_PROJECT/GOOGLE_CLOUD_LOCATION；不把代理部署到 Agent Runtime 也可使用 Memory Bank。",
       "sources": [
+        "https://adk.dev/sessions/memory/",
         "https://google.github.io/adk-docs/sessions/memory/"
       ],
       "attributes": {
         "framework": "ADK",
         "scope": "long-term memory",
-        "store": "Memory Bank"
+        "store": "Memory Bank",
+        "backend": "Vertex AI Agent Platform Memory Bank",
+        "direct_write": "add_memory -> memories.create by default",
+        "consolidation": "custom_metadata.enable_consolidation=true -> memories.generate",
+        "requirements": [
+          "Google Cloud project",
+          "Agent Platform API",
+          "Agent Runtime",
+          "application-default credentials",
+          "project/location environment variables"
+        ],
+        "deployment_required": false
       }
     },
     {
@@ -98935,7 +99064,9 @@
       "summary": "OpenAI Skills API 支持以 multipart 目录上传或上传含单个顶层文件夹的 .zip；上传技能使用版本化 bundle。托管 shell 可通过 skill_id/version 的 skill_reference 引用，也可在容器环境 skills 数组中内联 base64 zip。",
       "sources": [
         "https://platform.openai.com/docs/guides/tools-skills",
-        "https://openai.github.io/openai-agents-python/tools/"
+        "https://openai.github.io/openai-agents-python/tools/",
+        "https://developers.openai.com/api/docs/guides/agents/skills",
+        "https://platform.openai.com/docs/api-reference/skills"
       ],
       "attributes": {
         "endpoint": "POST /v1/skills",
@@ -98983,7 +99114,7 @@
       "label": "Agents API Memory Tool（路径化文本笔记与版本并发控制）",
       "license_status": "official-public-docs-derived",
       "permissions": "笔记内容、路径、revision、并发冲突和保留策略由应用与 OpenAI 服务端控制；不要把笔记当作不可变审计日志。",
-      "summary": "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。",
+      "summary": "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息。工具 instructions 会替换该会话的默认记忆指引，而不是追加；需要相同指引的新会话必须再次传入。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。",
       "sources": [
         "https://developers.openai.com/api/docs/guides/agents/memory-and-history",
         "https://platform.openai.com/docs/guides/agents/memory-and-history"
@@ -100500,6 +100631,637 @@
         "provenance_timestamp": "2026-12-15T08:27:38.525373Z",
         "topic": "skill description context loading versus invocation visibility",
         "provenance_source": "official-doc"
+      }
+    },
+    {
+      "id": "cap_openai_skills_version_pointers",
+      "class": "Capability",
+      "label": "OpenAI Skills 版本指针、固定引用与删除规则",
+      "license_status": "official-public-docs-derived",
+      "permissions": "版本可用性、默认版本切换、删除与级联范围以 OpenAI 官方 API 文档和账户策略为准；本节点不表示第三方技能经过官方认证。",
+      "summary": "Skills API 用 default_version 表示未显式指定版本时使用的版本，latest_version 跟踪最新上传；skill_reference.version 可传具体版本字符串（如 \"2\"）或 \"latest\"。创建新版本后可能短暂返回 404，应在挂载到容器或 Live session 前用 GET /v1/skills/{skill_id}/versions/{version} 轮询确认。默认版本不能直接删除，需先把另一个版本设为默认；删除最后一个剩余版本会删除整个 Skill，删除 Skill 会级联删除全部版本。OpenAI 还维护可按 ID 引用的一方 curated skills，例如 openai-spreadsheets；这只表示官方列出的技能引用方式，不代表所有技能均为官方维护、认证或许可兼容。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/skills",
+        "https://platform.openai.com/docs/api-reference/skills"
+      ],
+      "attributes": {
+        "version_pointers": [
+          "default_version",
+          "latest_version"
+        ],
+        "reference_versions": [
+          "specific version string",
+          "latest"
+        ],
+        "new_version_readiness": "possible transient 404; poll version GET with backoff and timeout",
+        "deletion_rules": [
+          "default version cannot be deleted until another default is set",
+          "deleting the last remaining version deletes the skill",
+          "deleting a skill cascades to all versions"
+        ],
+        "curated_example": "openai-spreadsheets"
+      }
+    },
+    {
+      "id": "boundary_openai_skills_package_limits",
+      "class": "PermissionBoundary",
+      "label": "OpenAI Skills 包校验、大小限制与提示注入安全边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能可影响模型规划、工具选择、命令执行和数据访问；官方要求在使用前审查技能及其支持文件，不能把技能目录开放给终端用户任意选择，高影响动作仍需显式批准和策略检查。",
+      "summary": "OpenAI Skills 包要求 SKILL.md/skill.md 文件名匹配不区分大小写，每个技能包恰好允许一个清单文件；frontmatter 校验遵循 Agent Skills specification。官方公布的上传限制为 ZIP 最大 50 MB、每个技能版本最多 500 个文件、解压后单文件最大 25 MB。官方同时提示技能可能引入提示注入驱动的数据外泄、未授权命令执行等风险；技能是指令和资源包，不是权限豁免，也不代表 OpenAI 对第三方技能的安全认证、许可证背书或跨厂商兼容保证。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/skills"
+      ],
+      "attributes": {
+        "manifest_rules": [
+          "case-insensitive SKILL.md/skill.md matching",
+          "exactly one manifest file per skill bundle",
+          "frontmatter validation follows Agent Skills specification"
+        ],
+        "limits": {
+          "max_zip_upload_mb": 50,
+          "max_files_per_skill_version": 500,
+          "max_uncompressed_file_size_mb": 25
+        },
+        "security_warnings": [
+          "prompt-injection-driven data exfiltration",
+          "unauthorized command execution",
+          "review skills and supporting files before use",
+          "gate high-impact actions behind explicit approval and policy checks"
+        ]
+      }
+    },
+    {
+      "id": "memctx_openai_memory_search_result",
+      "class": "MemoryContext",
+      "label": "OpenAI Memory Tool 行级搜索结果与笔记列表元数据",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记忆存储可由代理和应用编辑；应用应按官方 revision/expected_revision 规则处理并发更新与删除，不能把搜索命中解释为完整历史或向量语义召回。",
+      "summary": "Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/memory-and-history"
+      ],
+      "attributes": {
+        "list_response_fields": [
+          "id",
+          "path",
+          "revision",
+          "has_more",
+          "last_id"
+        ],
+        "read_response_fields": [
+          "id",
+          "path",
+          "content",
+          "revision"
+        ],
+        "search_result_shape": {
+          "grouping": "by note path",
+          "matches": "line number and line text pairs",
+          "counts": [
+            "match_count",
+            "returned_files"
+          ]
+        },
+        "retrieval_boundary": "path/content and line-level matching; not evidence of vector semantic retrieval"
+      }
+    },
+    {
+      "id": "cap_openai_plugin_skill_mcp_division",
+      "class": "Capability",
+      "label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "license_status": "official-public-docs-derived",
+      "permissions": "MCP 服务器负责实时数据、认证、授权和受控动作；技能只提供工作流指令、示例、模板和资源，不替代服务器端权限、认证或工具执行约束。",
+      "summary": "OpenAI 插件中的 Skill 是工作流层：告诉模型何时调用工具、调用顺序、如何处理不完整结果、最终输出格式，并可包含 references、scripts、assets；MCP 服务器提供实时数据、认证、授权和受控动作。技能可以在没有 MCP 服务器时独立存在；若技能依赖 MCP 工具，需在 agents/openai.yaml 中声明 dependencies.tools，依赖只让工具可用，不能替代清晰的工作流指令。插件清单通过 skills 字段指向技能目录。ChatGPT 中可用 @skill-creator，Codex 中可用 $skill-creator 创建技能。",
+      "sources": [
+        "https://developers.openai.com/plugins/build/skills"
+      ],
+      "attributes": {
+        "skill_layer": [
+          "tool sequence",
+          "decision points",
+          "output requirements",
+          "examples",
+          "templates",
+          "supporting resources"
+        ],
+        "mcp_layer": [
+          "live data",
+          "authentication",
+          "authorization",
+          "controlled actions"
+        ],
+        "dependency_file": "agents/openai.yaml",
+        "plugin_manifest_field": "skills",
+        "creator_commands": {
+          "chatgpt": "@skill-creator",
+          "codex": "$skill-creator"
+        }
+      }
+    },
+    {
+      "id": "skill_gemini_cli_agent_skills",
+      "class": "Skill",
+      "label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI Agent Skills 基于 Agent Skills 开放标准。会话开始时扫描发现层级，把所有启用技能的 name/description 注入系统提示；模型识别匹配任务后调用 activate_skill，用户确认后 SKILL.md 正文与目录结构加入对话历史，技能目录同时加入允许文件路径以读取 bundled assets。技能是按需专业知识，区别于每次请求都加载的 GEMINI.md 持久上下文。",
+      "permissions": "激活确认 UI 展示技能名称、用途和将获得访问权的目录；远程安装也需确认。技能可包含脚本和资源，但其文件、Shell、网络与工具执行仍受 Trusted Folders、沙箱和权限策略约束；官方文档未把技能激活描述为任意命令免审或跨厂商认证。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md"
+      ],
+      "attributes": {
+        "standard": "Agent Skills open standard",
+        "discovery_injection": "name and description in system prompt at session start",
+        "activation_tool": "activate_skill",
+        "consent": "user confirmation before injection and directory access",
+        "post_approval": "SKILL.md body and folder structure added to conversation history; directory added to allowed file paths",
+        "context_difference": "on-demand expertise versus persistent GEMINI.md background"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_skill_discovery_management",
+      "class": "Capability",
+      "label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "license_status": "official-public-docs-derived",
+      "summary": "发现顺序从低到高为 built-in、extension、user（~/.gemini/skills 或 ~/.agents/skills）、workspace（.gemini/skills 或 .agents/skills）。同名技能使用更高优先级位置的版本；同一层中 .agents/skills 别名优先于 .gemini/skills。会话内可用 /skills list [all] [nodesc]、/skills link、/skills disable、/skills enable、/skills reload/refresh；终端可用 gemini skills list/install/uninstall/link。/skills disable 与 enable 默认作用于 user，--scope workspace 可切换。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md"
+      ],
+      "attributes": {
+        "precedence_low_to_high": [
+          "built-in",
+          "extension",
+          "user",
+          "workspace"
+        ],
+        "user_paths": [
+          "~/.gemini/skills",
+          "~/.agents/skills"
+        ],
+        "workspace_paths": [
+          ".gemini/skills",
+          ".agents/skills"
+        ],
+        "same_name_rule": "higher-precedence location wins; .agents alias wins within same tier",
+        "session_commands": [
+          "/skills list",
+          "/skills link",
+          "/skills disable",
+          "/skills enable",
+          "/skills reload",
+          "/skills refresh"
+        ],
+        "terminal_commands": [
+          "gemini skills list",
+          "gemini skills install",
+          "gemini skills uninstall",
+          "gemini skills link"
+        ],
+        "default_scope": "user"
+      }
+    },
+    {
+      "id": "boundary_gemini_cli_skill_activation_consent",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI 技能安装与激活同意边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "从远程 URL 安装技能时需确认来源；每次会话触发技能时，代理必须请求激活许可并获得其资源目录访问权限。未信任工作区不会加载本地技能等项目配置；技能本身不构成沙箱豁免、开源许可证明、官方认证或跨厂商兼容保证。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md"
+      ],
+      "attributes": {
+        "install_consent": "remote URL source confirmation",
+        "activation_consent": "permission to activate and access skill resources",
+        "untrusted_workspace": "local skills and other project configurations are not loaded",
+        "not_equivalent_to": "sandbox exemption, license grant, official certification, or cross-vendor compatibility"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_skill_authoring_structure",
+      "class": "Capability",
+      "label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "license_status": "official-public-docs-derived",
+      "summary": "SKILL.md 是唯一必需文件，YAML frontmatter 至少包含 name 与 description；推荐 scripts、references、assets 目录。name 是技能唯一标识并应与目录名匹配，description 是模型判断何时触发的关键信息。可通过内置 skill-creator 生成脚手架，也可用 gemini skills install 从 Git 仓库或本地 .skill 包安装、gemini skills link 链接本地开发目录；核心包提供 init_skill.cjs、validate_skill.cjs、package_skill.cjs。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/creating-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md"
+      ],
+      "attributes": {
+        "required_file": "SKILL.md",
+        "required_frontmatter": [
+          "name",
+          "description"
+        ],
+        "recommended_dirs": [
+          "scripts",
+          "references",
+          "assets"
+        ],
+        "creation": "skill-creator meta-skill",
+        "install_sources": [
+          "Git repository",
+          "local directory",
+          ".skill package"
+        ],
+        "dev_scripts": [
+          "init_skill.cjs",
+          "validate_skill.cjs",
+          "package_skill.cjs"
+        ]
+      }
+    },
+    {
+      "id": "session_gemini_cli_session_history_retention",
+      "class": "Session",
+      "label": "Gemini CLI 会话历史、恢复与保留策略",
+      "license_status": "official-public-docs-derived",
+      "summary": "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md"
+      ],
+      "attributes": {
+        "storage_path": "~/.gemini/tmp/<project_hash>/chats/",
+        "saved_data": [
+          "prompts",
+          "model responses",
+          "tool inputs and outputs",
+          "token usage",
+          "thoughts/reasoning summaries when available"
+        ],
+        "resume_methods": [
+          "--resume",
+          "--resume <index>",
+          "--resume <UUID>",
+          "/resume"
+        ],
+        "default_retention": "30d",
+        "retention_config": [
+          "enabled",
+          "maxAge",
+          "maxCount",
+          "minRetention"
+        ],
+        "turn_limit_config": "model.maxSessionTurns",
+        "turn_limit_behavior": {
+          "interactive": "stops sending requests and requires new session",
+          "non_interactive": "exits with error"
+        }
+      }
+    },
+    {
+      "id": "session_gemini_cli_manual_chat_checkpoints",
+      "class": "Session",
+      "label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "license_status": "official-public-docs-derived",
+      "summary": "除文件修改前的自动文件检查点外，Gemini CLI 支持在会话内保存命名分支点：/resume save <name>、/resume list、/resume resume <name>。/chat 是兼容别名，/resume checkpoints 在迁移期仍受支持。该机制用于会话分支恢复，不等同于文件系统快照或 Git 版本控制。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/checkpointing.md"
+      ],
+      "attributes": {
+        "commands": [
+          "/resume save <name>",
+          "/resume list",
+          "/resume resume <name>"
+        ],
+        "aliases": [
+          "/chat",
+          "/resume checkpoints"
+        ],
+        "scope": "named conversation branch point",
+        "not_equivalent_to": "file checkpoint or Git version control"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_manifest_runtime",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 扩展可打包 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置通过系统 keychain 存储，并作为声明的环境变量注入 MCP/扩展进程；宿主环境变量默认被过滤，只有 settings 中显式声明的 envVar 和少量标准安全变量可访问。",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md"
+      ],
+      "attributes": {
+        "manifest": "gemini-extension.json",
+        "components": [
+          "MCP servers",
+          "custom commands",
+          "GEMINI.md",
+          "Agent Skills",
+          "hooks",
+          "themes",
+          "sub-agents"
+        ],
+        "sensitive_storage": "system keychain",
+        "env_injection": "explicit settings.envVar plus small set of standard safe variables",
+        "host_env_default": "filtered"
+      }
+    },
+    {
+      "id": "cap_adk_memory_service_operations",
+      "class": "MemoryContext",
+      "label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK MemoryService 是可搜索的长期知识存档；Session 与 session.state 只覆盖当前会话的事件和临时数据，Memory 可跨会话或纳入外部来源。BaseMemoryService 定义 add_session_to_memory、add_events_to_memory、add_memory 与 search_memory；add_events_to_memory 和 add_memory 并非每个实现都提供，依赖前需核对具体服务。search_memory 返回 MemoryEntry 列表，条目含 content 及可选 id、author、timestamp、custom_metadata。",
+      "sources": [
+        "https://adk.dev/sessions/memory/",
+        "https://adk.dev/sessions/"
+      ],
+      "attributes": {
+        "session_scope": "current conversation events and state",
+        "memory_scope": "cross-session or external searchable knowledge",
+        "methods": [
+          "add_session_to_memory",
+          "add_events_to_memory",
+          "add_memory",
+          "search_memory"
+        ],
+        "optional_methods": [
+          "add_events_to_memory",
+          "add_memory"
+        ],
+        "entry_fields": [
+          "content",
+          "id",
+          "author",
+          "timestamp",
+          "custom_metadata"
+        ]
+      }
+    },
+    {
+      "id": "cap_adk_memory_retrieval_tools",
+      "class": "Capability",
+      "label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK 提供两种内置记忆召回方式：preload_memory 在每轮开始自动检索，类似回调；load_memory 由代理判断需要时调用。自定义工具可通过 ToolContext.search_memory（或各语言对应上下文 API）查询。写入侧可在 after-agent 回调中调用 add_session_to_memory，也可用 add_events_to_memory/add_memory 写入指定事件或显式事实。标准 adk web/api_server 配置一次框架 MemoryService；在代理代码中可额外实例化第二个 MemoryService，供自定义工具查询独立知识库。",
+      "sources": [
+        "https://adk.dev/sessions/memory/"
+      ],
+      "attributes": {
+        "preload_memory": "automatic retrieval at beginning of each turn",
+        "load_memory": "model-decided retrieval",
+        "custom_tool_search": "ToolContext.search_memory / language-specific context API",
+        "write_callbacks": [
+          "add_session_to_memory",
+          "add_events_to_memory",
+          "add_memory"
+        ],
+        "standard_runtime_services": "one framework-configured MemoryService",
+        "additional_services": "possible inside custom tool code"
+      }
+    },
+    {
+      "id": "memctx_adk_rag_memory_service",
+      "class": "MemoryContext",
+      "label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "license_status": "official-public-docs-derived",
+      "summary": "VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。",
+      "sources": [
+        "https://adk.dev/sessions/memory/",
+        "https://google.github.io/adk-docs/sessions/memory/"
+      ],
+      "attributes": {
+        "backend": "Vertex AI Knowledge Engine",
+        "retrieval": "vector similarity over full conversation corpus",
+        "config": [
+          "rag_corpus",
+          "similarity_top_k",
+          "vector_distance_threshold"
+        ],
+        "contrast": "Memory Bank extracts and consolidates memories; RAG memory stores raw transcripts",
+        "dependencies": [
+          "Google Cloud project",
+          "Knowledge Engine",
+          "Agent Platform SDK",
+          "authentication"
+        ]
+      }
+    },
+    {
+      "id": "cap_adk_skill_frontmatter_validation",
+      "class": "Capability",
+      "label": "ADK Skill frontmatter 与目录名校验",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK 从文件系统加载技能时校验：name 长度不超过 64 字符，必须为小写 kebab-case（a-z、0-9、连字符），不得有前导、尾随或连续连字符；description 不能为空且长度不超过 1024 字符；目录名必须与 frontmatter 中的 name 一致，否则加载失败。",
+      "sources": [
+        "https://adk.dev/skills/"
+      ],
+      "attributes": {
+        "name_max_length": 64,
+        "name_pattern": "lowercase kebab-case: a-z, 0-9, hyphen; no leading/trailing/consecutive hyphens",
+        "description_required": true,
+        "description_max_length": 1024,
+        "directory_name_must_match_name": true,
+        "mismatch_effect": "loading fails"
+      }
+    },
+    {
+      "id": "cap_adk_skill_progressive_disclosure",
+      "class": "Capability",
+      "label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。",
+      "sources": [
+        "https://adk.dev/skills/"
+      ],
+      "attributes": {
+        "layers": {
+          "L1": "metadata",
+          "L2": "instructions",
+          "L3": "resources"
+        },
+        "resource_dirs": [
+          "references",
+          "assets",
+          "scripts"
+        ],
+        "default_instruction": "use Load Skill before following skill instructions",
+        "supported_languages": [
+          "Python",
+          "TypeScript",
+          "Go",
+          "Java",
+          "Kotlin"
+        ],
+        "experimental": [
+          "TypeScript",
+          "Kotlin"
+        ],
+        "go_inline_source": "custom skill.Source implementation required"
+      }
+    },
+    {
+      "id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "class": "PermissionBoundary",
+      "label": "Skill/command 名称字符校验与插件目录名消毒",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: local skill and command names must use lowercase ASCII letters, digits, hyphens and underscores, and cannot start or end with a hyphen or underscore. Zero-width characters, private-use characters, unassigned code points, directional formatting characters, no-break spaces, and `<`/`>` are rejected even when they are otherwise valid Unicode. Plugin folder names follow the same rule; an invalid plugin folder name is sanitized to hyphens, and the skill frontmatter name is hidden and cannot be invoked by name. Claude Code reports the issue through the `[names]` debug view and a startup notice. This records name-loading and invocation validation, not skill-content safety or model reasoning quality.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "validation_scope": [
+          "local skill/command names",
+          "plugin folder names"
+        ],
+        "allowed_base_characters": [
+          "lowercase ASCII letters",
+          "digits",
+          "hyphen",
+          "underscore"
+        ],
+        "rejected_unicode_categories": [
+          "zero-width characters",
+          "private-use characters",
+          "unassigned code points",
+          "directional formatting characters",
+          "no-break spaces",
+          "angle brackets"
+        ],
+        "plugin_failure_mode": "invalid folder name is sanitized to hyphens; frontmatter name is hidden and not invocable by name",
+        "diagnostics": [
+          "[names] debug view",
+          "startup notice"
+        ]
+      }
+    },
+    {
+      "id": "skill_injected_command_failure_and_permission_semantics",
+      "class": "PermissionBoundary",
+      "label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: an inline `!` command runs before the skill body is sent to Claude. If the injected command fails, the skill does not run; exit code 1 is treated as a search or comparison command and does not abort the skill. If permission is denied, the skill does not run; in auto mode a denial does not abort the skill and Claude is instructed to run the command itself. PreToolUse hooks do not fire for injected commands, while PreSkillShellCommand hooks do. A forked skill without the shell tool cannot execute the injected command and the skill does not run. This records command preprocessing, approval and hook semantics, not shell implementation details.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "execution_order": "inline ! command executes before skill body is sent",
+        "failure_default": "non-search/comparison failure aborts skill invocation",
+        "exit_code_1_semantics": "treated as search or comparison command; does not abort",
+        "permission_denied": "skill does not run; auto mode instructs Claude to run the command itself",
+        "hook_surface": {
+          "PreToolUse": "does not fire for injected commands",
+          "PreSkillShellCommand": "fires for injected commands"
+        },
+        "forked_skill_without_shell_tool": "injected command cannot execute and skill does not run"
+      }
+    },
+    {
+      "id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "class": "PermissionBoundary",
+      "label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: `context: fork` runs the skill in a subagent without the parent conversation history and with a narrower tool set. It starts in the background by default; in VS Code, `-p`, and the Agent SDK, Claude Code waits for completion. If background tasks are disabled, it runs in the foreground. When the same skill is already running, a new invocation is queued; scheduled prompts wait for the running instance rather than starting another. A workflow agent that calls a forked skill runs it as a workflow agent rather than as a background task. File changes made by a forked skill are not included in the conversation checkpoints, so `/rewind` does not restore them. This records context, execution and checkpoint boundaries only.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "context_isolation": "forked skill does not receive parent conversation history",
+        "default_execution": "background",
+        "wait_surfaces": [
+          "VS Code",
+          "-p",
+          "Agent SDK"
+        ],
+        "foreground_condition": "background tasks disabled",
+        "same_skill_concurrency": "new invocation is queued; scheduled prompts wait for running instance",
+        "workflow_agent_mapping": "workflow agent invocation, not background task",
+        "checkpoint_boundary": "forked-skill file changes are outside conversation checkpoints and are not restored by /rewind"
+      }
+    },
+    {
+      "id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "class": "Capability",
+      "label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation: synced skills are downloaded from the user's claude.ai account; Claude Code never uploads local skills. In an active session it checks for changes about every 10 minutes, and in an idle session about every 40 minutes; terminal sync was added in v2.1.273. Local edits to a synced skill can be overwritten on the next sync. To preserve a local copy, move it out of the synced skills directory or disable sync. `CLAUDE_CODE_SYNC_SKILLS` and `syncClaudeAiSkills` control enablement; local file edits do not become account-side persistence unless the documented save path is used.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/env-vars"
+      ],
+      "attributes": {
+        "direction": "download from claude.ai account; no upload of local skills",
+        "active_check_interval_minutes": 10,
+        "idle_check_interval_minutes": 40,
+        "terminal_sync_version": "2.1.273",
+        "local_edit_risk": "next sync may overwrite local edits",
+        "preservation_options": [
+          "move copy out of synced skills directory",
+          "disable sync"
+        ],
+        "enablement": [
+          "CLAUDE_CODE_SYNC_SKILLS",
+          "syncClaudeAiSkills"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 跨账户或组织继续会话前确认",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：VS Code 与后台会话中，若对话继续时使用的账户或组织与会话启动时不同，会在继续前弹出确认（该能力处于逐步推出阶段）。该边界只约束会话身份切换，不替代组织策略、OAuth 授权、服务端访问控制或审计。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron round697",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "affected_surfaces": [
+          "VS Code",
+          "background sessions"
+        ],
+        "rollout": "rolling out",
+        "boundary_type": "session identity switch confirmation"
+      }
+    },
+    {
+      "id": "entry_2_1_347_managed_oidc_device_signin",
+      "class": "Capability",
+      "label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：在托管设置中配置 inferenceIdpOidc 与 ANTHROPIC_BASE_URL 后，用户可通过身份提供商的设备管理流程登录，无需 apiKeyHelper 脚本。该条目只记录公开配置入口与认证路径；不推断 IdP 内部协议、令牌生命周期、claim 映射或组织授权结果。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron round697",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "managed_settings": [
+          "inferenceIdpOidc",
+          "ANTHROPIC_BASE_URL"
+        ],
+        "authentication_method": "device management / identity provider sign-in",
+        "replaces_or_avoids": "apiKeyHelper script"
+      }
+    },
+    {
+      "id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "class": "Capability",
+      "label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：当 HTTP MCP 服务器首次返回的工具列表被截断，或工具列表在 Claude Code 加载期间发生变化时，曾导致整个会话缺少工具或工具信息过期；该版本修复这一工具发现一致性问题。MCP 官方文档另记录 list_changed 动态刷新、失败发现重试和缓存行为；本条目不表示工具执行权限、工具语义或向量检索能力发生变化。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron round697",
+        "source_channel": "official-public-changelog-and-docs",
+        "version": "2.1.347",
+        "affected_transport": "HTTP MCP server",
+        "failure_modes": [
+          "first tool list cut off",
+          "tools changed while Claude Code was loading them"
+        ],
+        "affected_scope": "whole session tool discovery"
       }
     }
   ],
@@ -222366,6 +223128,636 @@
       "target_id": "skill_invocation_restriction_fields",
       "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
       "channel_or_note": "与 disable-model-invocation 的描述上下文差异配对"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_skills_version_pointers",
+      "target_label": "OpenAI Skills 版本指针、固定引用与删除规则",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_skills_package_limits",
+      "target_label": "OpenAI Skills 包校验、大小限制与提示注入安全边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_memory_search_result",
+      "target_label": "OpenAI Memory Tool 行级搜索结果与笔记列表元数据",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_skills",
+      "source_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_version_pointers",
+      "target_label": "OpenAI Skills 版本指针、固定引用与删除规则",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "api_openai_skills",
+      "source_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_skills_package_limits",
+      "target_label": "OpenAI Skills 包校验、大小限制与提示注入安全边界",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "api_openai_agents_memory_history",
+      "source_label": "OpenAI Agents API Memory & History Stores",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_memory_search_result",
+      "target_label": "OpenAI Memory Tool 行级搜索结果与笔记列表元数据",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "product_chatgpt_app",
+      "source_label": "ChatGPT 消费级应用（Web / 桌面 / 移动）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "技能",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_gemini_cli_agent_skills",
+      "target_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_gemini_cli_agent_skills",
+      "source_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_discovery_management",
+      "target_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_discovery_management",
+      "target_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_discovery_management",
+      "source_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_cli_skill_activation_consent",
+      "target_label": "Gemini CLI 技能安装与激活同意边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_cli_skill_activation_consent",
+      "target_label": "Gemini CLI 技能安装与激活同意边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_gemini_cli_skill_activation_consent",
+      "source_label": "Gemini CLI 技能安装与激活同意边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_authoring_structure",
+      "target_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_authoring_structure",
+      "target_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_authoring_structure",
+      "source_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_gemini_cli_session_history_retention",
+      "target_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_gemini_cli_session_history_retention",
+      "target_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_gemini_cli_session_history_retention",
+      "source_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_gemini_cli_manual_chat_checkpoints",
+      "target_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_gemini_cli_manual_chat_checkpoints",
+      "target_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_gemini_cli_manual_chat_checkpoints",
+      "source_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_extension_manifest_runtime",
+      "target_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_extension_manifest_runtime",
+      "target_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_extension_manifest_runtime",
+      "source_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_memory_service_operations",
+      "target_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_memory_service_operations",
+      "target_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_memory_service_operations",
+      "source_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_memory_retrieval_tools",
+      "target_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_memory_retrieval_tools",
+      "target_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_memory_retrieval_tools",
+      "source_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_adk_rag_memory_service",
+      "target_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_adk_rag_memory_service",
+      "target_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "memctx_adk_rag_memory_service",
+      "source_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_skill_frontmatter_validation",
+      "target_label": "ADK Skill frontmatter 与目录名校验",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_skill_frontmatter_validation",
+      "target_label": "ADK Skill frontmatter 与目录名校验",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_skill_frontmatter_validation",
+      "source_label": "ADK Skill frontmatter 与目录名校验",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_skill_progressive_disclosure",
+      "target_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_skill_progressive_disclosure",
+      "target_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_skill_progressive_disclosure",
+      "source_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "context_adk_memory",
+      "target_label": "ADK MemoryService long-term knowledge context",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "mem_adk_memory_bank",
+      "target_label": "ADK Memory Bank persistent memory store",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_adk_agent_skill",
+      "source_label": "ADK Agent Skill packaged instructions, resources and tools",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_injected_command_failure_and_permission_semantics",
+      "target_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "target_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_injected_command_failure_and_permission_semantics",
+      "target_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "target_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Official Claude Code Skills and environment documentation"
+    },
+    {
+      "source_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "source_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "Skill naming and frontmatter loading validation"
+    },
+    {
+      "source_id": "skill_injected_command_failure_and_permission_semantics",
+      "source_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_injected_dynamic_context_command",
+      "target_label": "动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符",
+      "channel_or_note": "Inline injected-command execution and approval boundary"
+    },
+    {
+      "source_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "source_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_preloaded_skill_context_fork",
+      "target_label": "Subagent preloads named skills; a skill can run in isolated fork context",
+      "channel_or_note": "Forked skill execution semantics refine the existing context-fork entry"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_sync_skills",
+      "target_label": "CLAUDE_CODE_SYNC_SKILLS",
+      "channel_or_note": "Sync interval and upload boundary refine CLAUDE_CODE_SYNC_SKILLS"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_sync_skills",
+      "target_label": "syncClaudeAiSkills 技能同步例外键",
+      "channel_or_note": "syncClaudeAiSkills setting controls account skill sync"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "target_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "channel_or_note": "Local edit overwrite and non-persistence are separate but related sync boundaries"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "target_label": "2.1.347 跨账户或组织继续会话前确认",
+      "channel_or_note": "类层级：SecurityBoundary"
+    },
+    {
+      "source_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "source_label": "2.1.347 跨账户或组织继续会话前确认",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "跨账户/组织继续会话的身份确认；挂载到会话恢复/继续锚点"
+    },
+    {
+      "source_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "source_label": "2.1.347 跨账户或组织继续会话前确认",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_auth_credential_resolution_order",
+      "target_label": "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth",
+      "channel_or_note": "账户身份切换与凭证解析顺序共同构成认证边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_managed_oidc_device_signin",
+      "target_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "entry_2_1_347_managed_oidc_device_signin",
+      "source_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_auth_credential_resolution_order",
+      "target_label": "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth",
+      "channel_or_note": "托管 IdP 设备登录是凭证解析链中的企业认证入口"
+    },
+    {
+      "source_id": "entry_2_1_347_managed_oidc_device_signin",
+      "source_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_managed_sources_behavior",
+      "target_label": "managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources",
+      "channel_or_note": "inferenceIdpOidc 属于管理员交付的托管设置来源"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "target_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "source_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "MCP 工具发现与上下文接入"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "source_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 工具列表与 list_changed 协议机制"
     }
   ],
   "instance_relations": [
@@ -344231,6 +345623,636 @@
       "target_id": "skill_invocation_restriction_fields",
       "target_label": "技能调用方控制：disable-model-invocation 禁止模型自动调用；user-invocable 控制菜单可见性",
       "channel_or_note": "与 disable-model-invocation 的描述上下文差异配对"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_skills_version_pointers",
+      "target_label": "OpenAI Skills 版本指针、固定引用与删除规则",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_skills_package_limits",
+      "target_label": "OpenAI Skills 包校验、大小限制与提示注入安全边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_memory_search_result",
+      "target_label": "OpenAI Memory Tool 行级搜索结果与笔记列表元数据",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "api_openai_skills",
+      "source_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_version_pointers",
+      "target_label": "OpenAI Skills 版本指针、固定引用与删除规则",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "api_openai_skills",
+      "source_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_skills_package_limits",
+      "target_label": "OpenAI Skills 包校验、大小限制与提示注入安全边界",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "api_openai_agents_memory_history",
+      "source_label": "OpenAI Agents API Memory & History Stores",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_memory_search_result",
+      "target_label": "OpenAI Memory Tool 行级搜索结果与笔记列表元数据",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "product_chatgpt_app",
+      "source_label": "ChatGPT 消费级应用（Web / 桌面 / 移动）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "product_openai_codex",
+      "source_label": "OpenAI Codex Agent Surfaces",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_plugin_skill_mcp_division",
+      "target_label": "OpenAI 插件技能与 MCP 服务器的职责分层",
+      "channel_or_note": "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "技能",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_gemini_cli_agent_skills",
+      "target_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_gemini_cli_agent_skills",
+      "source_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_discovery_management",
+      "target_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_discovery_management",
+      "target_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_discovery_management",
+      "source_label": "Gemini CLI Skills 发现层级、同名优先级与管理命令",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_cli_skill_activation_consent",
+      "target_label": "Gemini CLI 技能安装与激活同意边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_cli_skill_activation_consent",
+      "target_label": "Gemini CLI 技能安装与激活同意边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_gemini_cli_skill_activation_consent",
+      "source_label": "Gemini CLI 技能安装与激活同意边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_authoring_structure",
+      "target_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_authoring_structure",
+      "target_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_authoring_structure",
+      "source_label": "Gemini CLI 技能目录结构、frontmatter 与安装方式",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_gemini_cli_session_history_retention",
+      "target_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_gemini_cli_session_history_retention",
+      "target_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_gemini_cli_session_history_retention",
+      "source_label": "Gemini CLI 会话历史、恢复与保留策略",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "session_gemini_cli_manual_chat_checkpoints",
+      "target_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_gemini_cli_manual_chat_checkpoints",
+      "target_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_gemini_cli_manual_chat_checkpoints",
+      "source_label": "Gemini CLI 手动聊天检查点与命名分支恢复",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_extension_manifest_runtime",
+      "target_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_extension_manifest_runtime",
+      "target_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_extension_manifest_runtime",
+      "source_label": "Gemini CLI 扩展组件、清单与敏感环境变量隔离",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_memory_service_operations",
+      "target_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_memory_service_operations",
+      "target_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_memory_service_operations",
+      "source_label": "ADK MemoryService 写入、搜索与可选方法边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_memory_retrieval_tools",
+      "target_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_memory_retrieval_tools",
+      "target_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_memory_retrieval_tools",
+      "source_label": "ADK 记忆召回工具：preload_memory、load_memory 与工具上下文搜索",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_adk_rag_memory_service",
+      "target_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_adk_rag_memory_service",
+      "target_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "memctx_adk_rag_memory_service",
+      "source_label": "ADK VertexAiRagMemoryService 向量检索记忆",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_skill_frontmatter_validation",
+      "target_label": "ADK Skill frontmatter 与目录名校验",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_skill_frontmatter_validation",
+      "target_label": "ADK Skill frontmatter 与目录名校验",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_skill_frontmatter_validation",
+      "source_label": "ADK Skill frontmatter 与目录名校验",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_skill_progressive_disclosure",
+      "target_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_adk_skill_progressive_disclosure",
+      "target_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_skill_progressive_disclosure",
+      "source_label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "context_adk_memory",
+      "target_label": "ADK MemoryService long-term knowledge context",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "mem_adk_memory_bank",
+      "target_label": "ADK Memory Bank persistent memory store",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_adk_agent_skill",
+      "source_label": "ADK Agent Skill packaged instructions, resources and tools",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_injected_command_failure_and_permission_semantics",
+      "target_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "target_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_injected_command_failure_and_permission_semantics",
+      "target_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "target_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "channel_or_note": "Official Claude Code Skills documentation"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Official Claude Code Skills and environment documentation"
+    },
+    {
+      "source_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "source_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_frontmatter_fields",
+      "target_label": "Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等）",
+      "channel_or_note": "Skill naming and frontmatter loading validation"
+    },
+    {
+      "source_id": "skill_injected_command_failure_and_permission_semantics",
+      "source_label": "技能注入命令失败、权限拒绝与 Hook 触发边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_injected_dynamic_context_command",
+      "target_label": "动态上下文注入：!`<command>` 在技能内容发送前运行 shell，输出替换占位符",
+      "channel_or_note": "Inline injected-command execution and approval boundary"
+    },
+    {
+      "source_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "source_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_preloaded_skill_context_fork",
+      "target_label": "Subagent preloads named skills; a skill can run in isolated fork context",
+      "channel_or_note": "Forked skill execution semantics refine the existing context-fork entry"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_sync_skills",
+      "target_label": "CLAUDE_CODE_SYNC_SKILLS",
+      "channel_or_note": "Sync interval and upload boundary refine CLAUDE_CODE_SYNC_SKILLS"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_sync_skills",
+      "target_label": "syncClaudeAiSkills 技能同步例外键",
+      "channel_or_note": "syncClaudeAiSkills setting controls account skill sync"
+    },
+    {
+      "source_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "source_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_synced_account_skills_folder_local_write_not_persisted",
+      "target_label": "同步账号技能文件夹的 Write/Edit 结果：本地改动不会保存到账号，并提示如何保存",
+      "channel_or_note": "Local edit overwrite and non-persistence are separate but related sync boundaries"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "target_label": "2.1.347 跨账户或组织继续会话前确认",
+      "channel_or_note": "类层级：SecurityBoundary"
+    },
+    {
+      "source_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "source_label": "2.1.347 跨账户或组织继续会话前确认",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "跨账户/组织继续会话的身份确认；挂载到会话恢复/继续锚点"
+    },
+    {
+      "source_id": "entry_2_1_347_session_account_org_switch_confirmation",
+      "source_label": "2.1.347 跨账户或组织继续会话前确认",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_auth_credential_resolution_order",
+      "target_label": "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth",
+      "channel_or_note": "账户身份切换与凭证解析顺序共同构成认证边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_managed_oidc_device_signin",
+      "target_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "entry_2_1_347_managed_oidc_device_signin",
+      "source_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_auth_credential_resolution_order",
+      "target_label": "Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth",
+      "channel_or_note": "托管 IdP 设备登录是凭证解析链中的企业认证入口"
+    },
+    {
+      "source_id": "entry_2_1_347_managed_oidc_device_signin",
+      "source_label": "2.1.347 托管 inferenceIdpOidc 设备管理企业登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_managed_sources_behavior",
+      "target_label": "managedSourcesBehavior: first-wins versus merge combination of admin-delivered managed settings sources",
+      "channel_or_note": "inferenceIdpOidc 属于管理员交付的托管设置来源"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "target_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "source_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "MCP 工具发现与上下文接入"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_first_tool_list_truncation_stale_tools",
+      "source_label": "2.1.347 修复 MCP 首次工具列表截断或加载期间变更导致整会话工具缺失/过期",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 工具列表与 list_changed 协议机制"
     }
   ],
   "derived_relations": [
@@ -352686,17 +354708,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6629,
-    "relations": 13539,
+    "instances": 6652,
+    "relations": 13609,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13239,
+    "warnings": 13270,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13239
+  "reasoner_warning_count": 13270
 }
