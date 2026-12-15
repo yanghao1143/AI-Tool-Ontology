@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6844** 个实例、**14117** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6845** 个实例、**14119** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3708,6 +3708,7 @@
 | boundary_openai_chatkit_store_vs_agents_session | ChatKit Store 与 Agents SDK Session 不是同一持久化层 | official-public-docs-derived | ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。 |
 | boundary_gemini_workspace_env_proxy_tls_isolation | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | official-public-source-derived | Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。 |
 | boundary_bailian_builtin_memory_store_lifecycle | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
+| entry_2_1_347_linux_seccomp_personality_startup_crash | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。 |
 
 ## 权限与操作边界
 
@@ -20788,6 +20789,8 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | Model Studio exposes the built-in Memory Store REST API. |
 | class:SecurityBoundary | 归类为 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | TBox classification edge; official public documentation. |
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries. |
+| class:SecurityBoundary | 归类为 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | 类层级：SecurityBoundary |
+| Claude Code CLI | 受边界约束 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | Claude Code Linux 启动与沙箱/容器系统调用兼容性边界 |
 
 ## 边界规则
 

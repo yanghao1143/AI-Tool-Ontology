@@ -6889,6 +6889,9 @@
 | boundary_gemini_workspace_env_proxy_tls_isolation | 安全与许可边界 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | official-public-source-derived | Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。 |
 | tool_adk_consolidate_context | 工具 | ADK consolidate_context 模型可控上下文压缩工具 | official-public-source-derived | ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。 |
 | boundary_skill_permission_rule_name_matching_matrix | 权限边界 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | proprietary-all-rights-reserved | 官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。 |
+| api_bailian_builtin_memory_store | 接入面 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | official-public-docs-derived | 内置记忆是独立于会话管理的跨会话文件树资源，通过 AgentStudio Endpoint 的 /memory_stores 系列接口管理：Memory Store 支持创建、查询、更新、归档；Memory 支持在库内按以 / 开头的路径创建、读取、更新、删除和列表；每次创建、修改、删除自动产生 Memory Version，可按 memory_id、operation、创建时间过滤并查看版本，也可对指定版本正文执行 redact 擦除。文件正文为 UTF-8 文本，单文件最大 102400 bytes；更新可携带 content_sha256 作为乐观锁，路径冲突、条件更新冲突或向已归档记忆库写入会返回 409。列表支持 path_prefix、depth 与 view=basic/full，但不支持按正文关键词搜索；该文件树 API 与 provider=agentstudio_memory 的百炼记忆库语义检索服务是两套机制。 |
+| boundary_bailian_builtin_memory_store_lifecycle | 安全与许可边界 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
+| entry_2_1_347_linux_seccomp_personality_startup_crash | 安全与许可边界 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21007,6 +21010,12 @@
 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official Gemini CLI repository, PR and preview release. |
 | class:PermissionBoundary | 归类为 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | TBox class alignment |
 | Claude Code CLI | 受边界约束 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | Official Skills and Permissions documentation |
+| class:APISurface | 归类为 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | Model Studio exposes the built-in Memory Store REST API. |
+| class:SecurityBoundary | 归类为 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries. |
+| class:SecurityBoundary | 归类为 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | 类层级：SecurityBoundary |
+| Claude Code CLI | 受边界约束 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | Claude Code Linux 启动与沙箱/容器系统调用兼容性边界 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
