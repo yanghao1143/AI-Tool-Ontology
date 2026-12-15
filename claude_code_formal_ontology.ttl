@@ -28651,22 +28651,6 @@ cc:entry_2_1_346_sandbox_allow_new_repositories a cc:PermissionBoundary ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings-reference" .
 
-cc:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission a cc:PermissionBoundary ;
-    rdfs:label "2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则" ;
-    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用和 Claude Code GitHub Actions 中，含 `$`、括号等 shell 语法的只读 Bash 命令也需要应用权限或 Bash allow 规则。该变化针对变量展开、命令替换或结构改写等实际命令文本，不等于所有 shell 语法都被禁止；交互式会话仍按当前权限模式、审批和沙箱规则执行。" ;
-    cc:attribute_change_type "breaking" ;
-    cc:attribute_ingestion_phase "05-minute cron round698" ;
-    cc:attribute_shell_syntax_examples "['$', 'brackets']" ;
-    cc:attribute_source_channel "official-public-changelog" ;
-    cc:attribute_surfaces "['Agent SDK apps', 'Claude Code GitHub Actions']" ;
-    cc:attribute_version "2.1.347" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界" ;
-    cc:rel_integrates_with cc:doc_perm_bash_wrappers_strip ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk",
-        "https://code.claude.com/docs/en/changelog",
-        "https://code.claude.com/docs/en/permissions" .
-
 cc:entry_2_1_347_artifact_title_search a cc:Capability ;
     rdfs:label "2.1.347 Artifact 工具支持按标题搜索产物" ;
     rdfs:comment "Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。" ;
@@ -28956,41 +28940,6 @@ cc:entry_2_1_347_rewind_running_agents_and_restore_exit_status a cc:Session ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/checkpointing",
         "https://code.claude.com/docs/en/sessions" .
-
-cc:entry_2_1_347_rm_home_system_directory_guard a cc:SecurityBoundary ;
-    rdfs:label "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查" ;
-    rdfs:comment "Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。" ;
-    cc:attribute_exclusions "['self-hosted runners', 'temporary config folder']" ;
-    cc:attribute_ingestion_phase "10-minute cron round696" ;
-    cc:attribute_platforms "['macOS', 'Linux', 'WSL']" ;
-    cc:attribute_protected_targets "['home folder', 'whole disk', 'top-level system folder']" ;
-    cc:attribute_source_channel "official-public-changelog" ;
-    cc:attribute_version "2.1.347" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "危险 rm 目标检查体系",
-        "脚本/包装器场景的危险命令防护" ;
-    cc:rel_integrates_with cc:cap_dangerous_rm_variable_target_check,
-        cc:fix_dangerous_rm_shell_wrapper_permission_bypass ;
-    cc:source "https://code.claude.com/docs/en/changelog",
-        "https://code.claude.com/docs/en/permissions" .
-
-cc:entry_2_1_347_sdk_readonly_shell_syntax_permission a cc:PermissionBoundary ;
-    rdfs:label "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权" ;
-    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用与 Claude Code GitHub Actions 中，含 $ 或括号等 shell 语法的只读 Bash 命令，也需要应用权限或 Bash allow 规则。只读属性不自动等于免审批；该边界只描述权限匹配变化，不代表命令本身安全。" ;
-    cc:attribute_affected_surfaces "['Agent SDK applications', 'Claude Code GitHub Actions']" ;
-    cc:attribute_change_type "breaking" ;
-    cc:attribute_ingestion_phase "10-minute cron round696" ;
-    cc:attribute_shell_syntax_examples "['$', 'parentheses']" ;
-    cc:attribute_source_channel "official-public-changelog" ;
-    cc:attribute_version "2.1.347" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "Python Agent SDK 权限边界",
-        "TypeScript Agent SDK 权限边界" ;
-    cc:rel_integrates_with cc:agent_sdk_python,
-        cc:agent_sdk_typescript ;
-    cc:source "https://code.claude.com/docs/en/agent-sdk",
-        "https://code.claude.com/docs/en/changelog",
-        "https://code.claude.com/docs/en/permissions" .
 
 cc:entry_2_1_347_session_account_org_switch_confirmation a cc:SecurityBoundary ;
     rdfs:label "2.1.347 跨账户或组织继续会话前确认" ;
@@ -40468,9 +40417,14 @@ cc:mem_auto_memory_write_skip_criteria a cc:MemoryContext ;
 
 cc:mem_claude_md_4mib_skip a cc:MemoryFile ;
     rdfs:label "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算" ;
-    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically." ;
+    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically. Official Memory troubleshooting also states that a CLAUDE.md in a working-directory subdirectory does not appear under Memory files in `/context all` because it loads on demand; when it loads, a Loaded line with its path appears in the terminal. To test it, create the file from the shell rather than asking Claude to write it, then ask Claude to read a file in that subdirectory. Conflicting instructions across CLAUDE.md files may be selected arbitrarily, so instructions should be specific; if commit or pull-request rules conflict with Claude Code’s built-in guidance, turn off the relevant built-in rule. The InstructionsLoaded hook can log which CLAUDE.md and rules files loaded, when they loaded, and why." ;
+    cc:attribute_conflict_handling "make instructions specific; disable conflicting built-in commit/PR guidance" ;
+    cc:attribute_diagnostic_hook "InstructionsLoaded logs loaded files, timing and reason" ;
+    cc:attribute_loaded_indicator "terminal Loaded line with file path" ;
+    cc:attribute_on_demand_subdir_listing "not shown in /context all Memory files until loaded" ;
     cc:attribute_provenance_source "official-doc" ;
     cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_testing_method "create file from shell, then ask Claude to read a file in the subdirectory" ;
     cc:attribute_topic "CLAUDE.md size skip and on-demand file character budgets" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "CLAUDE.md 自动加载的容量跳过规则",
@@ -44565,9 +44519,16 @@ cc:skill_synced_body_cloud_isolated_container a cc:Skill ;
 
 cc:skill_unused_cost_report_skill_doctor a cc:Capability ;
     rdfs:label "未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭" ;
-    rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。" ;
+    rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 Official Skills documentation adds that the report covers skills in the current session except bundled skills and enterprise skills; it flags skills that have never been invoked and says where to turn them off, with highest-context-cost skills prioritized. It also lists plugins not used recently. In an interactive session the report opens in the /plugin manager’s Stats tab; in non-interactive `-p` mode it is printed as text. When run over Remote Control from a phone or browser, Claude Code replies that skill usage reports are unavailable on that connection." ;
+    cc:attribute_additional_output "plugins not used recently" ;
     cc:attribute_area "skills-doc" ;
+    cc:attribute_coverage_exclusions "['bundled skills', 'enterprise skills']" ;
+    cc:attribute_flagged_signal "never invoked in the current session" ;
+    cc:attribute_interactive_surface "/plugin manager Stats tab" ;
+    cc:attribute_noninteractive_surface "text output in -p mode" ;
     cc:attribute_note "unused skill cost and usage report" ;
+    cc:attribute_prioritization "highest context cost first" ;
+    cc:attribute_remote_control_boundary "skill usage reports unavailable over phone/browser Remote Control connection" ;
     cc:licenseStatus "official-public-documentation-entry" ;
     cc:note_integrates_with "unused skill cost and usage report" ;
     cc:rel_integrates_with cc:cmd_skill_doctor ;
@@ -53948,6 +53909,48 @@ cc:entry_2_1_336_fix_windows_junction_folder_shell_command_refused a cc:Permissi
     cc:rel_integrates_with cc:doc_sandbox_network_isolation ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_345_cryptanalysis_classifier_model_switch a cc:Capability ;
+    rdfs:label "2.1.345 密码分析安全标记触发的自动模型切换" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：当安全防护将消息标记为 cryptanalysis（密码分析）时，自动模型切换会把 Fable 5.2 切到 Fable 5.1、Opus 5.5 切到 Opus 5。该机制是安全分类触发的内容型回退，不等同于模型过载或不可用时的 fallbackModel 链；官方模型文档另列 Fable、Opus 5.5 等在 cybersecurity/biology 分类下的回退路径。" ;
+    cc:attribute_distinct_from "availability-based fallbackModel chain" ;
+    cc:attribute_ingestion_phase "10-minute cron round703" ;
+    cc:attribute_mechanism "content/safety classifier triggered automatic model switching" ;
+    cc:attribute_model_mappings "{'Fable 5.2': 'Fable 5.1', 'Opus 5.5': 'Opus 5'}" ;
+    cc:attribute_source_channel "official-public-docs-and-changelog" ;
+    cc:attribute_trigger "safeguard classifier flag: cryptanalysis" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-docs-and-changelog" ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/model-config" .
+
+cc:entry_2_1_345_otel_canonical_model_cost_context_plugin_event a cc:Capability ;
+    rdfs:label "2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：OpenTelemetry 新增 canonical_model 属性，用跨提供方一致的名称标识模型；每个请求还增加成本与上下文窗口大小，并新增插件未加载事件。该条目是遥测字段和事件能力，不是模型路由、计费结算或上下文压缩算法；成本字段仍可能是客户端估算，正式账单与口径以监控文档和云/Anthropic 账单为准。" ;
+    cc:attribute_ingestion_phase "10-minute cron round703" ;
+    cc:attribute_mechanism "OpenTelemetry request attribution and plugin load observability" ;
+    cc:attribute_source_channel "official-public-docs-and-changelog" ;
+    cc:attribute_telemetry_attributes "['canonical_model', 'request cost', 'context window size']" ;
+    cc:attribute_telemetry_events "['plugin did not load']" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-docs-and-changelog" ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/monitoring-usage" .
+
+cc:entry_2_1_345_workforce_identity_cloud_login a cc:Capability ;
+    rdfs:label "2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：面向 Anthropic Enterprise Admin Console 管理的组织，/login 新增 Workforce Identity（Vertex AI）与 Microsoft Entra ID（Foundry）登录，官方称其替代 gcloud 或 az 登录步骤。该条目只记录登录入口和云身份体系；不推断令牌生命周期、角色映射、组织授权结果或云厂商认证的全部细节。Foundry 官方文档仍列出 API key、Microsoft Entra ID 默认凭证链和 Bearer token 三种认证方式。" ;
+    cc:attribute_ingestion_phase "10-minute cron round703" ;
+    cc:attribute_login_command "/login" ;
+    cc:attribute_providers "['Google Cloud Agent Platform / Vertex AI Workforce Identity', 'Microsoft Foundry / Microsoft Entra ID']" ;
+    cc:attribute_replaces_or_avoids "['gcloud login step', 'az login step']" ;
+    cc:attribute_scope "Enterprise Admin Console managed organizations" ;
+    cc:attribute_source_channel "official-public-docs-and-changelog" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-docs-and-changelog" ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/google-vertex-ai",
+        "https://code.claude.com/docs/en/microsoft-foundry" .
+
 cc:entry_2_1_347_connector_web_saved_files_local_privacy a cc:SecurityBoundary ;
     rdfs:label "2.1.347 连接器/Web 保存文件的本地读取权限与下载标记" ;
     rdfs:comment "Official Claude Code changelog 2.1.347: files Claude saves from connectors and the web while signed in to Claude can be read only by the user on macOS and Linux; macOS and Windows mark them as downloaded. This records local file privacy and download metadata, not connector OAuth scope, cloud sharing permission or server-side retention." ;
@@ -53971,6 +53974,20 @@ cc:entry_2_1_347_desktop_api_key_console_session_copy_approval a cc:PermissionBo
     cc:note_integrates_with "/desktop 会话移交" ;
     cc:rel_integrates_with cc:chan_desktop_handoff ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_enterprise_console_signin_expiry_warning a cc:PermissionBoundary ;
+    rdfs:label "2.1.347 Enterprise Admin Console 登录到期前 7 天警告" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Enterprise Admin Console 登录到期前最后 7 天会出现警告，触发位置包括启动时、claude -p 的 stderr，以及 claude auth status 中的日期。它是企业控制台登录生命周期提醒；与 claude.ai 登录在到期前 3 天启动警告、claude -p 文本输出在剩余不足 10 天时写 stderr 的阈值和凭证范围不同，不能合并为同一条到期规则。" ;
+    cc:attribute_credential_scope "Enterprise Admin Console sign-in" ;
+    cc:attribute_distinct_from "claude.ai login expiry warning thresholds" ;
+    cc:attribute_ingestion_phase "10-minute cron round703" ;
+    cc:attribute_source_channel "official-public-docs-and-changelog" ;
+    cc:attribute_surfaces "['startup', 'claude -p stderr', 'claude auth status date']" ;
+    cc:attribute_version "2.1.347" ;
+    cc:attribute_warning_window_days "7" ;
+    cc:licenseStatus "official-public-docs-and-changelog" ;
+    cc:source "https://code.claude.com/docs/en/authentication",
+        "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_347_eval_builder_beta a cc:Capability ;
     rdfs:label "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改" ;
@@ -54072,6 +54089,25 @@ cc:entry_2_1_347_remote_control_message_rename_off_behavior a cc:Capability ;
         cc:session_naming ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:entry_2_1_347_rm_home_system_directory_guard a cc:SecurityBoundary ;
+    rdfs:label "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。" ;
+    cc:attribute_exclusions "['self-hosted runners', 'temporary config folder']" ;
+    cc:attribute_ingestion_phase "10-minute cron round696" ;
+    cc:attribute_merge_note "merged duplicate English and Chinese changelog entries; same 2.1.347 guard" ;
+    cc:attribute_platforms "['macOS', 'Linux', 'WSL']" ;
+    cc:attribute_protected_targets "['home folder', 'whole disk', 'top-level system folder']" ;
+    cc:attribute_script_context "also refused inside a script" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "危险 rm 目标检查体系",
+        "脚本/包装器场景的危险命令防护" ;
+    cc:rel_integrates_with cc:cap_dangerous_rm_variable_target_check,
+        cc:fix_dangerous_rm_shell_wrapper_permission_bypass ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions" .
+
 cc:entry_2_1_347_runner_low_memory_healthz_connected_last_error a cc:Capability ;
     rdfs:label "2.1.347 Runner 低内存日志/指标与 `/healthz` 的 connected、last_error 状态字段" ;
     rdfs:comment "Official Claude Code changelog 2.1.347: the self-hosted runner adds a log warning and two /metrics gauges for low memory on Linux; GET /healthz includes connected and last_error fields that show why a runner is not polling. These are operational health and observability fields." ;
@@ -54097,6 +54133,28 @@ cc:entry_2_1_347_runner_secret_rotation_without_restart a cc:Capability ;
     cc:rel_integrates_with cc:cli_cmd_self_hosted_runner,
         cc:doc_self_hosted_environments_quickstart ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_sdk_readonly_shell_syntax_permission a cc:PermissionBoundary ;
+    rdfs:label "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用与 Claude Code GitHub Actions 中，含 $ 或括号等 shell 语法的只读 Bash 命令，也需要应用权限或 Bash allow 规则。只读属性不自动等于免审批；该边界只描述权限匹配变化，不代表命令本身安全。" ;
+    cc:attribute_affected_surfaces "['Agent SDK applications', 'Claude Code GitHub Actions']" ;
+    cc:attribute_change_type "breaking" ;
+    cc:attribute_ingestion_phase "10-minute cron round696" ;
+    cc:attribute_merge_note "merged three concurrent 2.1.347 changelog entries for the same shell-syntax Bash permission boundary" ;
+    cc:attribute_required_authorization "['app permission', 'Bash allow rule']" ;
+    cc:attribute_shell_syntax_examples "['$', 'brackets', 'parentheses']" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界",
+        "Python Agent SDK 权限边界",
+        "TypeScript Agent SDK 权限边界" ;
+    cc:rel_integrates_with cc:agent_sdk_python,
+        cc:agent_sdk_typescript,
+        cc:doc_perm_bash_wrappers_strip ;
+    cc:source "https://code.claude.com/docs/en/agent-sdk",
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions" .
 
 cc:entry_2_1_347_tls_ca_usage_constraint a cc:SecurityBoundary ;
     rdfs:label "2.1.347 破坏性 TLS 校验：非 CA 或用途受限的根/中间证书被拒绝" ;
@@ -59459,6 +59517,20 @@ cc:setting_required_minimum_version a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:settings_managed_non_editable_source ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
+cc:setting_sandbox_allow_managed_excluded_commands_only a cc:PermissionBoundary ;
+    rdfs:label "sandbox.allowManagedExcludedCommandsOnly：仅管理员可配置沙箱命令豁免" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：托管设置 sandbox.allowManagedExcludedCommandsOnly 开启后，只有管理员可以排除沙箱命令；普通开发者不能自行扩展 sandbox.excludedCommands。它收窄的是豁免命令的配置权，不改变沙箱本身的文件系统、网络或进程隔离，也不代表所有命令都会被拒绝。" ;
+    cc:attribute_affected_setting "sandbox.excludedCommands" ;
+    cc:attribute_behavior "only administrators can exclude commands from the sandbox" ;
+    cc:attribute_boundary_note "configuration authority for sandbox exemptions; not a replacement for OS sandbox enforcement" ;
+    cc:attribute_ingestion_phase "10-minute cron round703" ;
+    cc:attribute_setting "sandbox.allowManagedExcludedCommandsOnly" ;
+    cc:attribute_setting_scope "managed settings" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.345" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:setting_sandbox_allow_nested_user_namespaces a cc:SecurityBoundary ;
     rdfs:label "sandbox.allowNestedUserNamespaces: permit Linux/WSL2 user-namespace creation with explicit loss of boundary reliance" ;
     rdfs:comment "Official settings-reference: allowNestedUserNamespaces lets Chromium/Electron sandboxes, nested bubblewrap and unshare create namespaces on Linux and WSL2. Enabling it turns off a security boundary: sandboxed code can end up outside the sandbox, and protected paths or credential-files entries must not be relied on to stop a malicious command. Project/local true values are ignored; a subprocess env-scrub setting also ignores true from every source." ;
@@ -59761,6 +59833,22 @@ cc:skill_listing_description_eviction_least_used a cc:Capability ;
         cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/settings-reference",
         "https://code.claude.com/docs/en/skills" .
+
+cc:skill_live_detection_and_plugin_component_reload_boundary a cc:Capability ;
+    rdfs:label "技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载" ;
+    rdfs:comment "Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there." ;
+    cc:attribute_added_dir_unwatched_components "['.claude/commands/', '.claude/agents/']" ;
+    cc:attribute_excluded_mode "bare mode" ;
+    cc:attribute_ingestion_phase "20-minute cron 2026-12-15" ;
+    cc:attribute_live_detection_scope "SKILL.md text" ;
+    cc:attribute_mod_exception "a mod module file may reload on its own" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_plugin_components_requiring_reload "['.mcp.json', 'agents/', 'output-styles/', 'hooks/']" ;
+    cc:attribute_remediation_commands "['/reload-skills', '/reload-plugins', 'session restart for added-dir commands/agents']" ;
+    cc:attribute_watched_skill_locations "['~/.claude/skills/', 'project .claude/skills/', '.claude/skills/ inside --add-dir']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/skills#edit-a-skill-during-a-session" .
 
 cc:skill_mcp_server_unsupported_local_features a cc:PluginSkill ;
     rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
@@ -73156,6 +73244,8 @@ cc:claude_code_cli a cc:Product ;
     cc:note_bundles "" ;
     cc:note_connects_via "" ;
     cc:note_constrained_by "",
+        "Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands",
+        "Claude Code command execution is constrained by the home/disk/system-folder guard",
         "Official Chrome documentation: HIPAA default-off/BAA exclusion and ZDR forced-policy boundary",
         "Official Claude Code Skills documentation",
         "Official Skills documentation",
@@ -73165,19 +73255,25 @@ cc:claude_code_cli a cc:Product ;
         "Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage.",
         "Official sandbox troubleshooting documentation",
         "TLS 证书 CA 用途校验",
+        "企业控制台登录到期提醒属于认证生命周期边界",
         "嵌套模型访问的版本兼容边界",
+        "托管设置限制普通开发者配置沙箱命令豁免",
         "插件市场/清理的凭证保留提示",
         "连接器/Web 下载文件的本地隐私边界" ;
     cc:note_depends_on "" ;
     cc:note_exposes "",
+        "Claude Code documents and exposes this behavior",
         "Claude Code exposes source-specific skill removal and unloading behavior",
         "OTel HTTP 导出能力",
+        "OTel 模型规范化、成本/上下文与插件加载遥测能力",
         "Official Claude Code Skills and environment documentation",
         "Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI.",
         "Official eval-builder workflow",
         "Official prompt-library documentation: public tagged prompt reference collection mounted on the Claude Code CLI.",
         "Remote Control 命令行为",
         "Runner 可观测性状态",
+        "企业云身份 /login 登录能力",
+        "安全分类触发的模型切换能力",
         "文档读取输入限制",
         "自托管 Runner 密钥轮换能力" ;
     cc:note_exposes_surface "" ;
@@ -73198,9 +73294,13 @@ cc:claude_code_cli a cc:Product ;
         cc:doc_legal_commercial_agreement_baseline_boundary,
         cc:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata,
         cc:entry_2_1_347_connector_web_saved_files_local_privacy,
+        cc:entry_2_1_347_enterprise_console_signin_expiry_warning,
         cc:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning,
+        cc:entry_2_1_347_rm_home_system_directory_guard,
         cc:entry_2_1_347_runner_nested_model_access_old_claude_refusal,
+        cc:entry_2_1_347_sdk_readonly_shell_syntax_permission,
         cc:entry_2_1_347_tls_ca_usage_constraint,
+        cc:setting_sandbox_allow_managed_excluded_commands_only,
         cc:skill_context_fork_execution_wait_checkpoint_boundary,
         cc:skill_injected_command_failure_and_permission_semantics,
         cc:skill_name_character_validation_and_plugin_folder_sanitization,
@@ -73222,6 +73322,9 @@ cc:claude_code_cli a cc:Product ;
         cc:doc_prompt_library_collection,
         cc:doc_runtime_error_reference_surface_scope,
         cc:doc_terminal_os7501_session_status_protocol,
+        cc:entry_2_1_345_cryptanalysis_classifier_model_switch,
+        cc:entry_2_1_345_otel_canonical_model_cost_context_plugin_event,
+        cc:entry_2_1_345_workforce_identity_cloud_login,
         cc:entry_2_1_347_otel_http_export_retry_ipv6_userinfo,
         cc:entry_2_1_347_pdf_long_document_and_file_search_limits,
         cc:entry_2_1_347_remote_control_message_rename_off_behavior,
@@ -73231,6 +73334,7 @@ cc:claude_code_cli a cc:Product ;
         cc:feat_plugin_install_json_status_fields,
         cc:feat_runner_start_dir,
         cc:feat_signin_link_full,
+        cc:skill_live_detection_and_plugin_component_reload_boundary,
         cc:skill_removal_distribution_lifecycle,
         cc:skill_sync_check_interval_upload_and_local_edit_boundary ;
     cc:rel_exposes_surface cc:doc_claude_code_interface_list ;
@@ -75686,9 +75790,9 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_336_setting_allowed_admin_console_org_uuids,
         cc:entry_2_1_345_web_fetch_allow_rules_skip_ask,
         cc:entry_2_1_346_sandbox_allow_new_repositories,
-        cc:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission,
         cc:entry_2_1_347_bash_xargs_allow_rule_breaking,
         cc:entry_2_1_347_desktop_api_key_console_session_copy_approval,
+        cc:entry_2_1_347_enterprise_console_signin_expiry_warning,
         cc:entry_2_1_347_mcp_skills_cloud_beta,
         cc:entry_2_1_347_sdk_readonly_shell_syntax_permission,
         cc:entry_2_1_347_vscode_background_account_org_switch_confirmation,
@@ -75791,6 +75895,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:setting_project_mcp_servers_enabled,
         cc:setting_required_maximum_version,
         cc:setting_required_minimum_version,
+        cc:setting_sandbox_allow_managed_excluded_commands_only,
         cc:setting_vscode_initial_permission_mode,
         cc:setting_wsl_inherits_windows_settings,
         cc:settings_managed_non_editable_source,
@@ -78582,6 +78687,9 @@ cc:Capability a owl:Class ;
         cc:entry_2_1_336_team_enterprise_monthly_spend_limit_terminal_warning,
         cc:entry_2_1_336_web_outputs_show_earlier_files_older_files,
         cc:entry_2_1_336_windows_bash_fix_applies_team_enterprise_api,
+        cc:entry_2_1_345_cryptanalysis_classifier_model_switch,
+        cc:entry_2_1_345_otel_canonical_model_cost_context_plugin_event,
+        cc:entry_2_1_345_workforce_identity_cloud_login,
         cc:entry_2_1_346_background_mcp_tool_result_file_offload,
         cc:entry_2_1_346_otel_log_system_prompts,
         cc:entry_2_1_347_artifact_title_search,
@@ -79647,6 +79755,7 @@ cc:Capability a owl:Class ;
         cc:skill_disable_setting,
         cc:skill_frontmatter_fields,
         cc:skill_listing_description_eviction_least_used,
+        cc:skill_live_detection_and_plugin_component_reload_boundary,
         cc:skill_personal_folder_trash_manifest_migration,
         cc:skill_rendered_content_persistence,
         cc:skill_sync_check_interval_upload_and_local_edit_boundary,

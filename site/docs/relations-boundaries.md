@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6754** 个实例、**13891** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6759** 个实例、**13904** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -2379,7 +2379,7 @@
 | cli_cmd_mcp | claude mcp MCP 服务器配置命令（login/logout/add/list/remove 子命令分组） | configuration-documentation | 配置 Model Context Protocol 服务器；父命令分组各 MCP 管理子命令，具体 OAuth 登录与登出由子命令条目承载 |
 | doc_powershell_shell_selection_settings_hooks_skills | PowerShell 选用位置：settings defaultShell、命令 Hook shell 与技能配置 | official-doc-derived | 官方 tools-reference：三处配置决定 PowerShell 的使用：settings.json 的 defaultShell: powershell 路由交互式 ! 命令（需先启用 PowerShell 工具）；单个命令 Hook 的 shell: powershell 直接派生 PowerShell；技能内对应 shell 选择随技能配置生效。 |
 | skill_visibility_override_settings | skillOverrides 设置在不编辑 SKILL.md 的前提下覆盖技能可见性；/skills 菜单写入该设置 | official-public-documentation-entry | skillOverrides 设置从配置层控制技能可见性，适用于不便修改的共享仓库内技能；/skills 菜单高亮选择后写入该覆盖项。 |
-| skill_unused_cost_report_skill_doctor | 未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭 | official-public-documentation-entry | 技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 |
+| skill_unused_cost_report_skill_doctor | 未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭 | official-public-documentation-entry | 技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 Official Skills documentation adds that the report covers skills in the current session except bundled skills and enterprise skills; it flags skills that have never been invoked and says where to turn them off, with highest-context-cost skills prioritized. It also lists plugins not used recently. In an interactive session the report opens in the /plugin manager’s Stats tab; in non-interactive `-p` mode it is printed as text. When run over Remote Control from a phone or browser, Claude Code replies that skill usage reports are unavailable on that connection. |
 | env_custom_model_option_name | ANTHROPIC_CUSTOM_MODEL_OPTION_NAME：/model 选择器自定义模型条目的显示名称 | configuration-documentation | 官方 env-vars 文档：自定义模型选项在 /model 选择器条目的显示名称；未设置时按 Claude Code 识别到的模型 ID 回退为模型名，否则显示模型 ID。availableModels 白名单仍对该条目生效。 |
 | env_custom_model_option_description | ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION：/model 选择器自定义模型条目的显示描述 | configuration-documentation | 官方 env-vars 文档：自定义模型选项在 /model 选择器条目的显示描述；未设置时描述默认为 `Custom model ( )`。 |
 | env_custom_model_option_capabilities | ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES：自定义模型声明的能力列表 | configuration-documentation | 官方 env-vars 文档：逗号分隔的自定义模型支持能力列表（例如 `effort,thinking`），用于 /model 选择器展示与能力适配；仅记录公开配置入口，不推断模型内部实现。 |
@@ -3198,6 +3198,10 @@
 | cap_openai_codex_skill_invocation_policy | Codex Skills 显式调用、隐式调用与关闭策略 | official-public-docs-derived | Codex 支持通过 /skills 或 $ 提及显式调用技能；隐式调用依据技能 description 与用户请求匹配。agents/openai.yaml 中的 policy.allow_implicit_invocation: false 只关闭隐式调用，显式 $skill 仍可使用。~/.codex/config.toml 中 [[skills.config]] enabled=false 的配置需要重启 Codex 后生效。 |
 | cap_chatgpt_skills | ChatGPT Skills 创建、安装、分享与调用能力 | official-public-docs-derived | ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。 |
 | cap_openai_responses_server_side_compaction | Responses API 服务端上下文压缩（context_management/compact_threshold） | official-public-docs-derived | Responses API 可在 Responses create 请求中通过 context_management 与 compact_threshold 启用服务端压缩；渲染 token 达到阈值时触发，响应流返回加密 compaction item。官方称 store=false 时该机制为 ZDR-friendly。compaction item 不面向人类解释，后续应按顺序重放输出项；若存在 configuration_update，压缩后会立即生成新的配置更新项；additional_tools 声明会被保存，但独立 compact endpoint 不会恢复这些工具声明。 |
+| entry_2_1_345_cryptanalysis_classifier_model_switch | 2.1.345 密码分析安全标记触发的自动模型切换 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：当安全防护将消息标记为 cryptanalysis（密码分析）时，自动模型切换会把 Fable 5.2 切到 Fable 5.1、Opus 5.5 切到 Opus 5。该机制是安全分类触发的内容型回退，不等同于模型过载或不可用时的 fallbackModel 链；官方模型文档另列 Fable、Opus 5.5 等在 cybersecurity/biology 分类下的回退路径。 |
+| entry_2_1_345_workforce_identity_cloud_login | 2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：面向 Anthropic Enterprise Admin Console 管理的组织，/login 新增 Workforce Identity（Vertex AI）与 Microsoft Entra ID（Foundry）登录，官方称其替代 gcloud 或 az 登录步骤。该条目只记录登录入口和云身份体系；不推断令牌生命周期、角色映射、组织授权结果或云厂商认证的全部细节。Foundry 官方文档仍列出 API key、Microsoft Entra ID 默认凭证链和 Bearer token 三种认证方式。 |
+| entry_2_1_345_otel_canonical_model_cost_context_plugin_event | 2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：OpenTelemetry 新增 canonical_model 属性，用跨提供方一致的名称标识模型；每个请求还增加成本与上下文窗口大小，并新增插件未加载事件。该条目是遥测字段和事件能力，不是模型路由、计费结算或上下文压缩算法；成本字段仍可能是客户端估算，正式账单与口径以监控文档和云/Anthropic 账单为准。 |
+| skill_live_detection_and_plugin_component_reload_boundary | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | official-public-docs-derived | Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there. |
 
 ## 安全与许可边界
 
@@ -4501,7 +4505,7 @@
 | mem_rules_frontmatter_invalid_yaml_strip | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | official-public-docs-derived | Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries. |
 | memctx_qwen_code_qwen_md | Qwen Code QWEN.md / AGENTS.md 指令上下文文件 | official-public-docs-derived | QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。 |
 | entry_2_1_347_config_dir_home_instructions_breaking | 2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令 | official-public-changelog-entry | Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。 |
-| mem_claude_md_4mib_skip | CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算 | official-public-docs-derived | Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically. |
+| mem_claude_md_4mib_skip | CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算 | official-public-docs-derived | Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically. Official Memory troubleshooting also states that a CLAUDE.md in a working-directory subdirectory does not appear under Memory files in `/context all` because it loads on demand; when it loads, a Loaded line with its path appears in the terminal. To test it, create the file from the shell rather than asking Claude to write it, then ask Claude to read a file in that subdirectory. Conflicting instructions across CLAUDE.md files may be selected arbitrarily, so instructions should be specific; if commit or pull-request rules conflict with Claude Code’s built-in guidance, turn off the relevant built-in rule. The InstructionsLoaded hook can log which CLAUDE.md and rules files loaded, when they loaded, and why. |
 | mem_topic_file_frontmatter_contract | Auto Memory 主题文件 frontmatter 契约：type 与 modified | official-public-docs-derived | 官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。 |
 | mem_agents_md_availability_and_import_approval_diff | AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | official-public-docs-derived | 官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。 |
 
@@ -19875,8 +19879,7 @@
 | class:MemoryFile | 归类为 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | TBox 标准类挂载 |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 主题文件 | 主题文件承载 type/modified frontmatter |
 | Auto Memory 主题文件 frontmatter 契约：type 与 modified | 集成 | Auto Memory 自动记忆 | 属于 Auto Memory 文件型记忆机制 |
-| class:PermissionBoundary | 归类为 | 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 类层级：PermissionBoundary |
-| 2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界 |
+| 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | 集成 | Bash 规则匹配前剥离固定命令包装器 | Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界 |
 | class:Tool | 归类为 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 类层级：Tool |
 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | Write 文件创建/覆盖工具 | Write/Edit 写入路径与文件名前缀回归修复 |
 | 2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件 | 集成 | 子代理编排 | 子代理执行文件写入时的路径限制修复 |
@@ -20067,6 +20070,20 @@
 | OpenAI Responses API（响应与代理工具调用接入面） | 暴露接入面 | OpenAI Responses Compact Endpoint（无状态上下文压缩） | Responses API 家族提供独立的无状态压缩端点。 |
 | SecurityBoundary | 归类为 | 上下文压缩不是向量检索、记忆库或完整历史保留边界 |  |
 | OpenAI Responses API（响应与代理工具调用接入面） | 受边界约束 | 上下文压缩不是向量检索、记忆库或完整历史保留边界 | 压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。 |
+| class:Capability | 归类为 | 2.1.345 密码分析安全标记触发的自动模型切换 | 类层级：Capability |
+| class:Capability | 归类为 | 2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录 | 类层级：Capability |
+| class:PermissionBoundary | 归类为 | sandbox.allowManagedExcludedCommandsOnly：仅管理员可配置沙箱命令豁免 | 类层级：PermissionBoundary |
+| class:Capability | 归类为 | 2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件 | 类层级：Capability |
+| class:PermissionBoundary | 归类为 | 2.1.347 Enterprise Admin Console 登录到期前 7 天警告 | 类层级：PermissionBoundary |
+| Claude Code CLI | 暴露能力 | 2.1.345 密码分析安全标记触发的自动模型切换 | 安全分类触发的模型切换能力 |
+| Claude Code CLI | 暴露能力 | 2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录 | 企业云身份 /login 登录能力 |
+| Claude Code CLI | 暴露能力 | 2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件 | OTel 模型规范化、成本/上下文与插件加载遥测能力 |
+| Claude Code CLI | 受边界约束 | 2.1.347 Enterprise Admin Console 登录到期前 7 天警告 | 企业控制台登录到期提醒属于认证生命周期边界 |
+| Claude Code CLI | 受边界约束 | sandbox.allowManagedExcludedCommandsOnly：仅管理员可配置沙箱命令豁免 | 托管设置限制普通开发者配置沙箱命令豁免 |
+| class:Capability | 归类为 | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | TBox class alignment |
+| Claude Code CLI | 暴露能力 | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | Claude Code documents and exposes this behavior |
+| Claude Code CLI | 受边界约束 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | Claude Code command execution is constrained by the home/disk/system-folder guard |
+| Claude Code CLI | 受边界约束 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands |
 
 ## 边界规则
 

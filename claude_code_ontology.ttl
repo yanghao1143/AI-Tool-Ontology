@@ -23337,7 +23337,7 @@
 
 :skill_unused_cost_report_skill_doctor a :Capability ;
     rdfs:label "未使用技能成本报告：/skill-doctor 展示各技能上下文成本与使用频次，供决定关闭" ;
-    rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。" ;
+    rdfs:comment "技能列表中每个技能每回合都占用上下文；/skill-doctor 报告各技能成本与使用频次，交互式会话中报告在界面打开，据此决定关闭哪些技能。 Official Skills documentation adds that the report covers skills in the current session except bundled skills and enterprise skills; it flags skills that have never been invoked and says where to turn them off, with highest-context-cost skills prioritized. It also lists plugins not used recently. In an interactive session the report opens in the /plugin manager’s Stats tab; in non-interactive `-p` mode it is printed as text. When run over Remote Control from a phone or browser, Claude Code replies that skill usage reports are unavailable on that connection." ;
     :licenseStatus "official-public-documentation-entry" .
 
 :skill_distribution_scopes a :Skill ;
@@ -33267,7 +33267,7 @@
 
 :mem_claude_md_4mib_skip a :MemoryFile ;
     rdfs:label "CLAUDE.md 超过 4 MiB 时被跳过；按需加载的子目录文件和规则另有字符预算" ;
-    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically." ;
+    rdfs:comment "Official Memory documentation: Claude Code skips a CLAUDE.md file over 4 MiB. On-demand subdirectory CLAUDE.md files and path-scoped rules have separate per-file character limits: 40,000 characters at a 200K context window, and 200,000 or 150,000 characters at 1M depending on model. Over-limit on-demand files may only inject their beginning and direct Claude to read the remainder. This is a context-loading boundary, not deletion or a guarantee that oversized content is retrieved semantically. Official Memory troubleshooting also states that a CLAUDE.md in a working-directory subdirectory does not appear under Memory files in `/context all` because it loads on demand; when it loads, a Loaded line with its path appears in the terminal. To test it, create the file from the shell rather than asking Claude to write it, then ask Claude to read a file in that subdirectory. Conflicting instructions across CLAUDE.md files may be selected arbitrarily, so instructions should be specific; if commit or pull-request rules conflict with Claude Code’s built-in guidance, turn off the relevant built-in rule. The InstructionsLoaded hook can log which CLAUDE.md and rules files loaded, when they loaded, and why." ;
     :licenseStatus "official-public-docs-derived" .
 
 :skill_user_invocable_description_context a :Skill ;
@@ -33549,11 +33549,6 @@
     rdfs:label "Auto Memory 主题文件 frontmatter 契约：type 与 modified" ;
     rdfs:comment "官方 Memory 文档说明：每个记忆文件以 YAML frontmatter 开头，type 取值为 user、feedback、project、reference，决定 Claude 如何使用该记忆；modified 以 ISO 8601 记录最近更新时间。该契约描述文件型记忆的分类与更新时间，不代表语义向量索引、自动去重或跨会话事务合并。" ;
     :licenseStatus "official-public-docs-derived" .
-
-:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission a :PermissionBoundary ;
-    rdfs:label "2.1.347 破坏性：Agent SDK 应用与 GitHub Actions 中含 shell 语法的只读 Bash 也需权限或 allow 规则" ;
-    rdfs:comment "Claude Code 2.1.347 changelog：Agent SDK 应用和 Claude Code GitHub Actions 中，含 `$`、括号等 shell 语法的只读 Bash 命令也需要应用权限或 Bash allow 规则。该变化针对变量展开、命令替换或结构改写等实际命令文本，不等于所有 shell 语法都被禁止；交互式会话仍按当前权限模式、审批和沙箱规则执行。" ;
-    :licenseStatus "official-public-changelog-entry" .
 
 :entry_2_1_347_subagent_report_markdown_filename_write_fix a :Tool ;
     rdfs:label "2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件" ;
@@ -33898,6 +33893,36 @@
 :boundary_openai_compaction_opaque_context_not_retrieval a :SecurityBoundary ;
     rdfs:label "上下文压缩不是向量检索、记忆库或完整历史保留边界" ;
     rdfs:comment "Responses 压缩用于在上下文窗口内保留可继续执行的规范状态；它不是向量检索、RAG、持久记忆库或会话历史导出机制。加密 compaction item 不面向人类解释，独立 compact endpoint 也不会恢复 additional_tools 声明或 configuration_update。需要审计、检索、长期记忆或完整回放时，应使用会话存储、Memory/History、File Search/Vector Stores 或应用侧日志，而不能把压缩结果当作完整原始记录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_345_cryptanalysis_classifier_model_switch a :Capability ;
+    rdfs:label "2.1.345 密码分析安全标记触发的自动模型切换" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：当安全防护将消息标记为 cryptanalysis（密码分析）时，自动模型切换会把 Fable 5.2 切到 Fable 5.1、Opus 5.5 切到 Opus 5。该机制是安全分类触发的内容型回退，不等同于模型过载或不可用时的 fallbackModel 链；官方模型文档另列 Fable、Opus 5.5 等在 cybersecurity/biology 分类下的回退路径。" ;
+    :licenseStatus "official-public-docs-and-changelog" .
+
+:entry_2_1_345_workforce_identity_cloud_login a :Capability ;
+    rdfs:label "2.1.345 /login 支持 Vertex AI Workforce Identity 与 Foundry Entra ID 登录" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：面向 Anthropic Enterprise Admin Console 管理的组织，/login 新增 Workforce Identity（Vertex AI）与 Microsoft Entra ID（Foundry）登录，官方称其替代 gcloud 或 az 登录步骤。该条目只记录登录入口和云身份体系；不推断令牌生命周期、角色映射、组织授权结果或云厂商认证的全部细节。Foundry 官方文档仍列出 API key、Microsoft Entra ID 默认凭证链和 Bearer token 三种认证方式。" ;
+    :licenseStatus "official-public-docs-and-changelog" .
+
+:setting_sandbox_allow_managed_excluded_commands_only a :PermissionBoundary ;
+    rdfs:label "sandbox.allowManagedExcludedCommandsOnly：仅管理员可配置沙箱命令豁免" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：托管设置 sandbox.allowManagedExcludedCommandsOnly 开启后，只有管理员可以排除沙箱命令；普通开发者不能自行扩展 sandbox.excludedCommands。它收窄的是豁免命令的配置权，不改变沙箱本身的文件系统、网络或进程隔离，也不代表所有命令都会被拒绝。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_otel_canonical_model_cost_context_plugin_event a :Capability ;
+    rdfs:label "2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：OpenTelemetry 新增 canonical_model 属性，用跨提供方一致的名称标识模型；每个请求还增加成本与上下文窗口大小，并新增插件未加载事件。该条目是遥测字段和事件能力，不是模型路由、计费结算或上下文压缩算法；成本字段仍可能是客户端估算，正式账单与口径以监控文档和云/Anthropic 账单为准。" ;
+    :licenseStatus "official-public-docs-and-changelog" .
+
+:entry_2_1_347_enterprise_console_signin_expiry_warning a :PermissionBoundary ;
+    rdfs:label "2.1.347 Enterprise Admin Console 登录到期前 7 天警告" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Enterprise Admin Console 登录到期前最后 7 天会出现警告，触发位置包括启动时、claude -p 的 stderr，以及 claude auth status 中的日期。它是企业控制台登录生命周期提醒；与 claude.ai 登录在到期前 3 天启动警告、claude -p 文本输出在剩余不足 10 天时写 stderr 的阈值和凭证范围不同，不能合并为同一条到期规则。" ;
+    :licenseStatus "official-public-docs-and-changelog" .
+
+:skill_live_detection_and_plugin_component_reload_boundary a :Capability ;
+    rdfs:label "技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载" ;
+    rdfs:comment "Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there." ;
     :licenseStatus "official-public-docs-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
@@ -74997,10 +75022,7 @@
 :mem_topic_file_frontmatter_contract :integrates_with :mem_auto_memory ;
     :relationNote "属于 Auto Memory 文件型记忆机制" .
 
-:class:PermissionBoundary :instance_of :entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission ;
-    :relationNote "类层级：PermissionBoundary" .
-
-:entry_2_1_347_agent_sdk_readonly_bash_shell_syntax_permission :integrates_with :doc_perm_bash_wrappers_strip ;
+:entry_2_1_347_sdk_readonly_shell_syntax_permission :integrates_with :doc_perm_bash_wrappers_strip ;
     :relationNote "Bash 规则按实际命令文本、包装器和 shell 语法匹配；本条补充只读命令中的变量/括号审批边界" .
 
 :class:Tool :instance_of :entry_2_1_347_subagent_report_markdown_filename_write_fix ;
@@ -75572,3 +75594,45 @@
 
 :api_openai_responses :constrained_by :boundary_openai_compaction_opaque_context_not_retrieval ;
     :relationNote "压缩上下文的可解释性、工具声明恢复和历史完整性存在明确边界。" .
+
+:class:Capability :instance_of :entry_2_1_345_cryptanalysis_classifier_model_switch ;
+    :relationNote "类层级：Capability" .
+
+:class:Capability :instance_of :entry_2_1_345_workforce_identity_cloud_login ;
+    :relationNote "类层级：Capability" .
+
+:class:PermissionBoundary :instance_of :setting_sandbox_allow_managed_excluded_commands_only ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:class:Capability :instance_of :entry_2_1_345_otel_canonical_model_cost_context_plugin_event ;
+    :relationNote "类层级：Capability" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_enterprise_console_signin_expiry_warning ;
+    :relationNote "类层级：PermissionBoundary" .
+
+:claude_code_cli :exposes :entry_2_1_345_cryptanalysis_classifier_model_switch ;
+    :relationNote "安全分类触发的模型切换能力" .
+
+:claude_code_cli :exposes :entry_2_1_345_workforce_identity_cloud_login ;
+    :relationNote "企业云身份 /login 登录能力" .
+
+:claude_code_cli :exposes :entry_2_1_345_otel_canonical_model_cost_context_plugin_event ;
+    :relationNote "OTel 模型规范化、成本/上下文与插件加载遥测能力" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_enterprise_console_signin_expiry_warning ;
+    :relationNote "企业控制台登录到期提醒属于认证生命周期边界" .
+
+:claude_code_cli :constrained_by :setting_sandbox_allow_managed_excluded_commands_only ;
+    :relationNote "托管设置限制普通开发者配置沙箱命令豁免" .
+
+:class:Capability :instance_of :skill_live_detection_and_plugin_component_reload_boundary ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :exposes :skill_live_detection_and_plugin_component_reload_boundary ;
+    :relationNote "Claude Code documents and exposes this behavior" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_rm_home_system_directory_guard ;
+    :relationNote "Claude Code command execution is constrained by the home/disk/system-folder guard" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_sdk_readonly_shell_syntax_permission ;
+    :relationNote "Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands" .
