@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6846** 个实例、**14120** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6856** 个实例、**14145** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -631,6 +631,7 @@
 | entry_2_1_336_scheduled_github_trigger_repo_menu_own_repos_first | 定时任务 GitHub trigger 编辑时仓库菜单优先列出任务自身仓库 | official-public-changelog-entry | 2.1.336 changelog：编辑定时任务的 GitHub trigger 时，仓库菜单先列出任务自身仓库，替代下方可能出现的第二个菜单。边界：记录定时触发配置的仓库选择交互锚点。 |
 | entry_2_1_347_code_review_stack_branch_target | 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /code-review with no target reviews only the current branch of a Graphite or git-town stack; to review all changes, use /code-review origin/main...HEAD plus uncommitted changes. This changes review target selection and does not change review permissions, PR creation or repository write scope. |
 | entry_2_1_347_code_review_finding_labels_and_important_removal | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Code Review 中关于安全或 REVIEW.md 的发现会被标注；“Important”标签被移除，因为没有标签的发现即被视为重要。该变化影响评审发现的展示和标签语义，不改变 Code Review 的验证步骤、是否阻断合并或仓库审批策略。 |
+| entry_2_1_347_runner_session_output_read_failure_exit_fix | 2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话 | official-public-changelog-entry | 官方 changelog 2.1.347：自托管 Runner 在读取某个会话输出失败时曾退出并停止其所有会话，该故障隔离问题已修复。该条目属于 Runner 会话生命周期与故障隔离，不代表单个会话输出读取失败具备自动重试、持久化或跨 Runner 迁移保证。 |
 
 ## 核心能力
 
@@ -3236,6 +3237,10 @@
 | cap_openai_reasoning_item_id_policy | Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | open-source-sdk-documented-capability | reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。 |
 | env_gemini_google_cloud_project_id_fallback | Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退 | official-public-changelog-entry | Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。 |
 | entry_2_1_347_vscode_microphone_ready_first_words_lost | VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | official-public-changelog-entry | 2.1.347 changelog [VSCode] 修复：麦克风按钮在录音尚未真正开始时看起来已就绪，用户说出的开头几个词可能丢失。该条目只记录 VS Code 录音启动状态与首词捕获的时序修复；语音音频仍按既有语音听写边界发送至 Anthropic 服务转写，不改变本地/云端处理范围。 |
+| entry_2_1_347_terminal_path_fullscreen_narrow_ui_fixes | 2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复 | official-public-changelog-entry | 官方 changelog 2.1.347 修复：启动时按 Enter 可能误接受全屏提示并重启丢失消息；Windows 上 @./ 等路径列表的 Tab 会关闭列表，Enter/Tab 可能覆盖其他词或选中相似文件；全屏模式复制文本可能带入 @// 菜单后的额外行或漏掉 Jump to bottom 下的文字；窄窗口会截断 /memory 文件名、/model 默认模型并隐藏 Web Search 的 don’t ask again；全屏模式的滚动条、面板关闭按钮和滑块箭头更易点击。这些是终端交互与界面展示修复，不改变权限、上下文检索或记忆召回语义。 |
+| entry_2_1_347_windows_vpn_explorer_network_drive_fixes | 2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复 | official-public-changelog-entry | 官方 changelog 2.1.347：安装 Astrill VPN 时 Windows 启动崩溃已修复；文件夹和文件链接可能打开不可见 Explorer 窗口的问题已修复；映射网络驱动器上的项目启动时间得到改善。该条目只记录 Windows 平台兼容性与性能变化，不代表 VPN、网络盘或 Explorer 行为获得额外安全认证。 |
+| entry_2_1_347_design_sync_disk_inode_diagnostic_fixes | 2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复 | official-public-changelog-entry | 官方 changelog 2.1.347：/design-sync 曾遗漏部分字体、组件和文档，并裁剪部分 toast 与对话框，现已修复；当磁盘不报告剩余空间时，失败命令曾被归因于低 inode，该诊断误判已修复（issue #113387）。后者是错误归因与磁盘容量诊断边界，不代表文件系统容量、inode 配额或沙箱写入限制被取消。 |
+| entry_2_1_347_vscode_new_look_ui_performance_fixes | 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | official-public-changelog-entry | 官方 changelog 2.1.347：新界面中打开的提示下输入文本从第五行起消失，Cursor 侧栏缺少 Session history 和 New session；计划标签打开时计划链接无响应（issue #116606）；长会话打开/切换、Find 以及 @ 后文件列表更新速度改善。该条目是 IDE 界面与性能修复，不代表上下文窗口、语义检索或模型推理能力提升。 |
 
 ## 安全与许可边界
 
@@ -3710,6 +3715,7 @@
 | boundary_gemini_workspace_env_proxy_tls_isolation | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | official-public-source-derived | Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。 |
 | boundary_bailian_builtin_memory_store_lifecycle | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
 | entry_2_1_347_linux_seccomp_personality_startup_crash | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。 |
+| entry_2_1_347_vscode_telemetry_usage_events_privacy_fix | 2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events | official-public-changelog-entry | 官方 changelog 2.1.347：会话正在工作、运行后台任务或使用 Remote Control 时，即使关闭 VS Code 遥测设置仍可能发送 usage events；该问题已修复。该条目只证明 VS Code 遥测开关对这些会话状态的覆盖范围得到修正，不推断所有服务端数据处理、模型请求日志或其他遥测通道均被关闭。 |
 
 ## 权限与操作边界
 
@@ -5746,6 +5752,8 @@
 | entry_2_1_347_channels_pre_tool_list_messages_lost | 2.1.347 修复频道消息在工具列表就绪前发送而丢失 | official-public-changelog-entry | 2.1.347 changelog 修复通过 --channels 发送的消息在终端尚未列出工具时到达会丢失的问题。边界：该修复针对频道消息与工具发现/会话启动之间的时序；不代表频道消息具备持久化、离线重放、幂等消费或跨设备同步保证。 |
 | entry_2_1_347_worktree_resume_stale_desktop_conversation | 2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md | official-public-changelog-entry | 2.1.347 changelog 修复 claude --continue 在 worktree 中打开旧版 Claude Desktop 对话副本、/resume 重复列出已停止后台会话，以及给出旧 CLAUDE.md 的问题。该条目记录 worktree、会话恢复和项目指令文件解析之间的一致性修复；不证明所有历史会话、记忆文件或未提交状态都能跨 worktree 完整恢复。 |
 | session_agentscope_java_agent_state | AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化 | official-public-docs-derived | AgentScope Java 2.0 的 ReActAgent/HarnessAgent 实例只保存不可变配置，会话可变状态位于 AgentState，并按 (userId, sessionId) 寻址。不同用户/会话可并行，同一用户同一会话由逐会话门控串行化。AgentState 包含对话上下文、压缩摘要、权限上下文、Plan Mode、任务列表和工具组激活状态；框架在每次 call() 结束及关闭时写入状态存储，而不是每条消息都写。内置存储包括 InMemoryAgentStateStore、JsonFileAgentStateStore、RedisAgentStateStore 和 MySQLAgentStateStore；JsonFile 为 Harness 默认但仅单机，Redis 等分布式存储用于多副本和跨进程恢复；使用远程或沙箱文件系统时，构建期会拒绝本地状态存储。1.x 的 Memory 接口及实现已 @Deprecated(forRemoval=true)，新代码应使用 AgentState.getContext() 与 AgentStateStore，Memory 仅作为兼容桥接。clearContext 清空模型可见消息缓冲和压缩摘要，但保留权限、工具、任务和 Plan Mode 等非对话状态。 |
+| entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes | 2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复 | official-public-changelog-entry | 官方 changelog 2.1.347：在 Claude 尚未开始执行时按 Stop，消息仍可能运行的问题已修复；Claude Desktop 与 VS Code 会话在 auto mode 提示等待时可能显示为 idle，现已修复；断开的终端会话在发送消息后可能看起来仍在回复，页面现在提示消息会等待重连。该条目记录远程会话状态、取消传播和断连反馈，不保证消息 exactly-once、离线重放或跨设备状态一致。 |
+| entry_2_1_347_vscode_session_history_turn_transcript_fixes | 2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复 | official-public-changelog-entry | 官方 changelog 2.1.347：未回答的问题或权限提示后重开会话可能丢失后续回合；终端中产生的回合在回到面板或 Kill Terminal 后可能消失；/model 可能显示已切回首个模型但提示仍发往其他模型；fork 或 rewind 后子代理可能丢失先前工作并显示 No transcript found。该条目记录会话恢复、终端同步、模型选择显示和 transcript 关联，不代表所有历史消息、未保存输入或子代理外部副作用都能完整恢复。 |
 
 ## 记忆上下文
 
@@ -6668,6 +6676,7 @@
 | entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit | 2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude 删除或覆盖没有 ID 的 Jupyter notebook 单元格时可能改错单元格的问题。边界：这是 NotebookEdit/文件编辑定位的正确性修复；不代表 notebook 单元格、输出、附件或协作冲突具备事务性合并保证。 |
 | entry_2_1_347_image_sent_while_working_open_fix | 2.1.347 修复工作进行中发送的图片无法被工具打开 | official-public-changelog-entry | 2.1.347 changelog 修复子代理和工具无法打开 Claude 正在工作时用户发送的图片。边界：该修复针对运行中会话的图片附件可达性；不代表图片会被持久化为长期记忆、可语义检索，或在所有远端/云会话形态下都有相同附件限制。 |
 | tool_adk_consolidate_context | ADK consolidate_context 模型可控上下文压缩工具 | official-public-source-derived | ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。 |
+| entry_2_1_347_vscode_mention_diff_paste_browser_fixes | 2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复 | official-public-changelog-entry | 官方 changelog 2.1.347：@-mention 文件时可能漏掉未保存更改；发送消息前重绕代码可能删除已输入但未保存的文本；proposed diff 在立即保存、文件变化或慢速 format on save 时可能丢失编辑；@browser 打开或选择的 Chrome 标签无法使用，/clear 会关闭该标签（除非用户选择了页面）；search.followSymlinks 关闭且文件夹很大时，@-mention 建议可能漏文件或把精确名称排低；行首粘贴代码可能丢失首行缩进。以上均为 VS Code 编辑、引用和浏览器集成的正确性修复，不改变文件权限、审批或沙箱边界。 |
 
 ## 关系清单
 
@@ -20793,6 +20802,31 @@
 | class:SecurityBoundary | 归类为 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | 类层级：SecurityBoundary |
 | Claude Code CLI | 受边界约束 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | Claude Code Linux 启动与沙箱/容器系统调用兼容性边界 |
 | VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | 集成 | 语音口述输入 Tap-mode Voice Dictation | VS Code 麦克风就绪状态与实际录音启动时序修复；不改变语音转写、音频传输或权限边界。 |
+| class:Capability | 归类为 | 2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复 | 类层级：能力项 |
+| 2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| Claude Code CLI | 暴露能力 | 2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复 | 官方 changelog 记录的产品表面行为修复/改进 |
+| class:Capability | 归类为 | 2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复 | 类层级：能力项 |
+| 2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| Claude Code CLI | 暴露能力 | 2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复 | 官方 changelog 记录的产品表面行为修复/改进 |
+| class:Capability | 归类为 | 2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复 | 类层级：能力项 |
+| 2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| Claude Code CLI | 暴露能力 | 2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复 | 官方 changelog 记录的产品表面行为修复/改进 |
+| class:Session | 归类为 | 2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复 | 类层级：会话 |
+| 2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| class:CIIntegration | 归类为 | 2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话 | 类层级：流水线集成 |
+| 2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| class:Tool | 归类为 | 2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复 | 类层级：工具 |
+| 2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| class:Session | 归类为 | 2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复 | 类层级：会话 |
+| 2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| class:SecurityBoundary | 归类为 | 2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events | 类层级：安全与许可边界 |
+| 2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| Claude Code IDE / Desktop / Web Surfaces | 受边界约束 | 2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events | VS Code 遥测设置对 usage events 的覆盖边界 |
+| class:Capability | 归类为 | 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | 类层级：能力项 |
+| 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | 官方 changelog 记录的产品表面行为修复/改进 |
+| class:IntegrationArtifact | 归类为 | 2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复 | 类层级：集成制品 |
+| 2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
 
 ## 边界规则
 
