@@ -6806,6 +6806,27 @@
 | entry_2_1_345_otel_canonical_model_cost_context_plugin_event | 能力项 | 2.1.345 OTel canonical_model、请求成本/上下文窗口与插件未加载事件 | official-public-docs-and-changelog | Claude Code 2.1.345 changelog：OpenTelemetry 新增 canonical_model 属性，用跨提供方一致的名称标识模型；每个请求还增加成本与上下文窗口大小，并新增插件未加载事件。该条目是遥测字段和事件能力，不是模型路由、计费结算或上下文压缩算法；成本字段仍可能是客户端估算，正式账单与口径以监控文档和云/Anthropic 账单为准。 |
 | entry_2_1_347_enterprise_console_signin_expiry_warning | 权限边界 | 2.1.347 Enterprise Admin Console 登录到期前 7 天警告 | official-public-docs-and-changelog | Claude Code 2.1.347 changelog：Enterprise Admin Console 登录到期前最后 7 天会出现警告，触发位置包括启动时、claude -p 的 stderr，以及 claude auth status 中的日期。它是企业控制台登录生命周期提醒；与 claude.ai 登录在到期前 3 天启动警告、claude -p 文本输出在剩余不足 10 天时写 stderr 的阈值和凭证范围不同，不能合并为同一条到期规则。 |
 | skill_live_detection_and_plugin_component_reload_boundary | 能力项 | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | official-public-docs-derived | Official Skills documentation: Claude Code watches skill directories for file changes except in bare mode. Add, edit, or remove a skill under ~/.claude/skills/, project .claude/skills/, or a .claude/skills/ inside an --add-dir directory is picked up in the current session; if a new skill does not appear, run /reload-skills. Live change detection covers SKILL.md text. For a skill folder that is also a plugin, changes to .mcp.json, agents/, and output-styles/ require /reload-plugins; hooks also require it except a mod module file when it reloads on its own. An added directory’s .claude/commands/ and .claude/agents/ are not watched, so restart the session after changing files there. |
+| memctx_chatgpt_dot_memory_isolation | 记忆上下文 | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | official-public-docs-derived | ChatGPT 的 dot 拥有独立记忆；关闭 ChatGPT Memory 后，dot 不再接收来自 ChatGPT 聊天和文件的新记忆，但仍可记住用户与 dot 直接对话中的细节。在 ChatGPT Work 和 Codex cloud 中，dot 只能引用它为用户发起的聊天。该边界区分 ChatGPT 个人记忆与 dot 自身记忆，不能把 dot 的记忆建模成 ChatGPT 全量历史检索。 |
+| boundary_chatgpt_improved_memory_regulated_workspace | 安全与许可边界 | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | official-public-docs-derived | Improved Memory 会持续更新更广泛的相关上下文摘要，与普通 Memory 和旧版 saved memories 不同。ChatGPT for Healthcare 与带 Regulated Workspace 的 ChatGPT Enterprise 默认关闭该功能；工作区所有者和管理员可向默认角色或符合条件的自定义角色开放。官方明确该功能不在 BAA 覆盖范围内，使用时不应输入 PHI。Project-only memory 把上下文引用限制在同一项目内：项目内聊天可互相引用，项目外聊天不能引用项目内对话，反之亦然；该限制不改变 BAA 指引。 |
+| memctx_chatgpt_locked_chat_memory_scope | 记忆上下文 | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | official-public-docs-derived | Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。 |
+| cap_chatgpt_plugin_packaging_and_marketplace | 能力项 | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | official-public-docs-derived | ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。 |
+| boundary_chatgpt_plugin_app_authorization | 安全与许可边界 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | official-public-docs-derived | 安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。 |
+| cap_openai_vector_retrieval_controls | 能力项 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | official-public-docs-derived | Retrieval API 基于 vector stores 做语义搜索，返回分块、相似度分数、文件来源和属性。默认最多返回 10 条结果，max_num_results 最高 50；rewrite_query=true 可自动改写查询并在 search_query 返回改写结果。attribute_filter 支持 eq、ne、gt、gte、lt、lte、in、nin 以及 and/or 复合过滤。ranking_options 可选择 ranker、设置 score_threshold，并通过 hybrid_search.embedding_weight 与 text_weight 调整 RRF 语义向量和关键词权重，至少一个权重大于零。每个 vector_store.file 最多 16 个属性键、每个值最多 256 字符；批量创建最多 500 个文件。默认分块为 800 tokens、重叠 400 tokens，max_chunk_size_tokens 范围 100-4096，重叠不得超过块大小一半。删除文件后搜索结果可能在短时间内仍包含该文件，因为移除是最终一致。 |
+| cap_openai_agents_session_history_merge_limit | 能力项 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | official-public-docs-derived | Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。 |
+| boundary_openai_agents_session_storage_trust | 安全与许可边界 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | official-public-docs-derived | SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。 |
+| doc_scheduled_task_jitter_missed_fire_semantics | 能力项 | 会话级定时任务抖动、漏跑与恢复语义 | official-document-derived-entry | 官方定时任务文档：调度器每秒检查到期任务并以低优先级入队，任务在回合之间触发；所有时间按本地时区解释。普通周期任务最晚延迟到下一次间隔的一半且最多 30 分钟，*/5 任务不按普通延迟处理，而在上次运行后 4 分 45 秒启动；整点或半点的一次性任务最多提前 90 秒。错过的触发不补跑：若 Claude 正忙，只在空闲时触发一次；恢复会话后不重放停机期间错过的运行，下一次到期任务仍会应用抖动。后台会话中的自定节奏循环若进程未运行，下一次唤醒到期时会停止。该节点只描述会话级调度，不代表云端持久调度、GitHub Actions 或桌面定时任务。 |
+| mem_claude_md_filesystem_root_skip | 能力项 | CLAUDE.md 父目录遍历跳过文件系统根 | official-document-derived-entry | 官方 Memory 文档说明，Claude Code 从当前工作目录及其上级目录加载 CLAUDE.md 与 CLAUDE.local.md；若从 /app 启动，应使用 /app/CLAUDE.md，因为父目录检查会跳过文件系统根目录 /。该规则只决定指令文件发现与加载顺序，不代表根目录文件被删除、忽略权限或可通过其他路径访问。 |
+| mem_nested_claude_md_bash_read_trigger | 能力项 | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official-document-derived-entry | 官方 Memory 文档说明，当前工作目录下子目录中的 CLAUDE.md 不会在启动时全部加载；当 Claude 读取、写入或编辑该子目录中的另一个文件时，对应 CLAUDE.md 才加载。使用 Bash 执行 cat、head 等读取单个文件的命令也计为读取。该机制是文件访问触发的上下文注入，不是向量检索、语义召回或全仓库指令索引。 |
+| doc_context_compaction_plan_reload | 记忆上下文 | 压缩后计划模式中的 Plan 文件从磁盘重载 | official-document-derived-entry | 官方 Context Window 文档的压缩保留表说明，Claude 在计划模式中写出的计划会在压缩后从磁盘重新加载。该保留项与项目根 CLAUDE.md、自动记忆、技能描述、规则和文件读取等机制分开；它不表示完整对话历史、工具结果、权限状态或所有会话状态都被原样恢复。 |
+| skill_command_file_shadows_bundled_command | 技能 | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official-public-documentation-entry | Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。 |
+| doc_claude_code_official_documentation | 仓库与分发制品 | Claude Code 官方公开文档站 | official-document-derived-entry | Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。 |
+| cap_qwen_code_skill_hook_lifecycle | 能力项 | Qwen Code 技能 Hooks 注册、恢复与信任边界 | official-public-docs-derived | Qwen Code 技能可在 frontmatter 声明 PreToolUse 等 Hook；Hook 在技能被调用时注册并在当前会话剩余时间有效，重复调用幂等。PreToolUse 退出码 2 或输出 hookSpecificOutput.permissionDecision=deny 可阻断工具调用。matcher 省略或为空时匹配所有工具，且 matcher 不锚定，edit 也会匹配 notebook_edit；需要精确匹配应写 ^edit$。模型经 Skill 工具加载的技能，在 --continue/--resume 且正文未变、目录仍受信任等条件下会恢复 allowedTools 与 Hooks；用户用 /<skill-name> 启动的技能作为普通 prompt，不留下工具调用记录，恢复后不会自动重新武装。禁用 Hooks 的会话（disableAllHooks、safe mode、ACP skipHooks）只保留技能正文和 allowedTools，不执行 Hook；bare mode 不发现技能。 |
+| boundary_qwen_code_skill_hook_fail_open | 安全与许可边界 | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | official-public-docs-derived | 官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。 |
+| cap_qwen_code_skill_generation_curator | 能力项 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | official-public-docs-derived | /learn 把 URL、本地目录、文本说明或视频提炼为项目技能，作为普通 agent 轮次运行，写入 .qwen/skills/learned-skill-<name>/SKILL.md，frontmatter 含 source: learned。视频输入支持 mp4/webm/mov/m4v，但需要 OpenAI 兼容提供方上的视频能力模型；YouTube 页面 URL 不是直接视频输入。Auto Skill 仅管理 .qwen/skills/auto-skill-* 且 frontmatter source:auto-skill 的目录；30 天无成功使用或 SKILL.md 编辑会标记 stale，90 天后完整目录移动到 .qwen/archived-skills/，不永久删除。自动维护在受信任工作区最多每 7 天一次，新技能有完整宽限期；pinned 技能排除在 stale/archive 外。/curator 可查看状态、dry-run、立即执行、pin/unpin 和 restore；应用维护、改 pin、恢复归档需要可信工作区且非 safe mode。 |
+| memctx_agentscope_java_workspace_memory | 记忆上下文 | AgentScope Java Harness 工作区双层文件记忆与预算注入 | official-public-docs-derived | AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 |
+| cap_agentscope_java_workspace_evolution | 能力项 | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | official-public-docs-derived | AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。 |
+| fix_tag_memory_recall_default_sonnet_unavailable | 记忆上下文 | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | official-public-changelog-entry | 2.1.286 changelog [Claude Tag] Fixed: memory recall found nothing in organizations that cannot use the default Sonnet model. 该条目说明 Claude Tag 的记忆召回存在模型可用性依赖：当组织无法使用默认 Sonnet 模型时，召回可能表现为无结果；修复后不再因该模型不可用而静默返回空。它不是 embedding 检索、向量数据库或通用记忆服务的能力证明，实际模型策略、回退和权限仍以组织设置与官方文档为准。 |
+| mem_auto_memory_off_runtime_write_stop_fix | 记忆上下文 | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | official-public-changelog-entry | 2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -18023,31 +18044,31 @@
 | class:Capability | 归类为 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | TBox 标准类归属 |
 | Mod OTel 记录名 claude_code.plugin_event：插件向 OpenTelemetry 收集器上报自定义记录 | 集成 | Claude Mods 插件深度行为修改机制 | Mods 机制内的插件遥测记录出口 |
 | class:HookEvent | 归类为 | Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason |  |
-| Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason | 集成 |  |  |
+| Mod session.end event: Mod 插件被关闭、卸载或 Claude Code 重启（如 /tui）时触发；携带 unload reason | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:HookEvent | 归类为 | Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 |  |
-| Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 | 集成 |  |  |
+| Mod session.state event: 会话 busy / waiting / idle 状态事件；$.session.info() 读取当前状态；* 与 session.* Hook 均可监听 | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:HookEvent | 归类为 | Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 |  |
-| Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 | 集成 |  |  |
+| Mod session.load event: /resume、/clear、/branch、/rewind 触发；Mod 可否决；* 与 session.* Hook 均可监听 | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:Capability | 归类为 | Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 |  |
-| Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 | 集成 |  |  |
+| Mods API `$.session.load`：回合之间恢复、清空、分支或回退会话的能力入口 | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:Capability | 归类为 | Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 |  |
-| Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | 集成 |  |  |
+| Mods API `$.ui.render`：Mod 可绘制供其他 Mod 包装、改样式或替换的组件 | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:HookEvent | 归类为 | Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 |  |
-| Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 | 集成 |  |  |
+| Mod ui.key event: 终端中 Hook 可放行、拦截提示词/面板按键，或把按键替换为编辑/移动动作 | 集成 | Claude Mods 插件深度行为修改机制 |  |
 | class:Capability | 归类为 | Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 |  |
-| Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 | 集成 |  |  |
+| Mods API `$.session.append`：Mod 追加的行可携带 name 与 data，经 `$.session.messages({ name })` 读回；命名单行允许无内容 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits |  |
 | class:Capability | 归类为 | Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 |  |
-| Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 集成 |  |  |
+| Mods API `$.session.messages({ id })`：终端会话中的 Mod 可按 ID 读取项目内另一个已保存会话的消息 | 集成 | Mods API `$.session.messages()` transcript list and `$.session.usage()` context-window use and plan limits |  |
 | class:Capability | 归类为 | Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 |  |
-| Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 | 集成 |  |  |
+| Mods API `$.http.stream`：随响应到达逐段读取响应体的流读取入口 | 集成 | Mods API `$.http.fetch`: http/https request resolving to { status, ok, headers, text }; up to five redirects, origin-switch header drop |  |
 | class:Capability | 归类为 | Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 |  |
-| Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 | 集成 |  |  |
+| Mods API 文件比较并设置（compare-and-set）：`$.fs.stat` 返回 version；`$.fs.write`、`$.fs.remove` 接受 ifVersion 条件 | 集成 | Mods API `$.fs`: read, write, exists, stat, list over files and directories; list is non-recursive |  |
 | class:Capability | 归类为 | Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） |  |
-| Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） | 集成 |  |  |
+| Mods API `$.store` 比较并设置：按键版本读取，set/delete 仅在版本停留在该版本时执行（ifVersion） | 集成 | Mods API `$.store`: plugin-private JSON key-value store kept between sessions |  |
 | class:Capability | 归类为 | Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 |  |
-| Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | 集成 |  |  |
+| Mods API 注册返回值 `dispose()`：`$.command.register`、`$.tool.register`、`$.agent.register` 调用返回的清理方法 | 集成 | Mods API `$.command.register`: name, description, argumentHint, immediate and isTextDisplayOnly; taken name throws |  |
 | class:Capability | 归类为 | Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id |  |
-| Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | 集成 |  |  |
+| Mod Ask 渲染位：Mod 可在工具权限提示上方绘制说明；AskUserQuestion 渲染 props 含 tool_use_id | 集成 | AskUserQuestion 多选澄清提问工具 |  |
 | class:Capability | 归类为 | Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口 | TBox 标准类归属 |
 | Mods API `$.model.stream`：模型完成回复按写出片段逐段读取的流式入口 | 集成 | Mods API `$.model.complete` vs `$.model.fork`: standalone prompt request vs conversation repeated with appended prompt | 模型 API 命名空间下的流式完成方法 |
 | class:Capability | 归类为 | Mods API `$.session.waitUntil`：退出前等待插件登记工作（上限约 30 秒） | TBox 标准类归属 |
@@ -20116,50 +20137,50 @@
 | WebFetch proxy answering domain safety check with its own page no longer misreports domain blocked | 集成 | WebFetch 网页内容抓取工具 | 2.1.336 changelog; 05-minute cron round683; official public docs |
 | Cloud scheduled tasks no longer move an hour across daylight-saving transitions | 集成 | 云端定时任务 Cloud Scheduled Tasks | 2.1.336 changelog; 05-minute cron round683; official public docs |
 | Glob speed in large repositories: folder-named patterns search only that folder | 集成 | Glob 文件模式匹配工具 | 2.1.336 changelog; 05-minute cron round683; official public docs |
-| Fixed freeze when an edit/overwrite changed thousands of lines; very long diffs show line counts, ctrl+o shows whole diff | 集成 |  | changelog-2.1.336 |
-| Fixed exiting a worktree session hanging on a blank prompt up to 10 minutes when git was slow or stuck | 集成 |  | changelog-2.1.336 |
-| Fixed subagents and /clear each waiting 30 seconds before first request in folders where git status is very slow | 集成 |  | changelog-2.1.336 |
-| Fixed a background session repeating work after restart: an Esc-stopped turn, Esc-taken-back prompt, or ended turn no longer re-runs | 集成 |  | changelog-2.1.336 |
-| Windows: fixed a script and the programs it ran (e.g. a running rm) continuing after a Bash command was stopped | 集成 |  | changelog-2.1.336 |
-| Fixed Remote Control on a slow connection never receiving a large message (e.g. with pictures) or anything sent after it | 集成 |  | changelog-2.1.336 |
-| Fixed idle Remote Control sessions moving to the top of session lists as just used when Claude Code exited | 集成 |  | changelog-2.1.336 |
-| Fixed a message stopped right after sending sometimes being lost from cloud and SDK sessions | 集成 |  | changelog-2.1.336 |
-| Remote Control: fixed SessionStart hook titles not showing on claude.ai and mobile for new remote-control sessions | 集成 |  | changelog-2.1.336 |
-| Fixed a certificate error during organization IdP sign-in being reported as a network problem | 集成 |  | changelog-2.1.336 |
-| Fixed one cause of background sessions on macOS losing folder access after updates | 集成 |  | changelog-2.1.336 |
-| Fixed a forked subagent being unable to read web pages after it loaded the claude-api skill | 集成 |  | changelog-2.1.336 |
-| Fixed the usage limit message repeating each time a background agent or workflow finished while the session was at its limit | 集成 |  | changelog-2.1.336 |
-| Fixed cloud sessions with very long histories being restarted repeatedly while they resumed | 集成 |  | changelog-2.1.336 |
-| Fixed a resumed session on macOS sometimes finding its scratchpad files gone | 集成 |  | changelog-2.1.336 |
-| Fixed shortened command output sometimes ending in part of a color code (e.g. [38;2;105;120) shown as text | 集成 |  | changelog-2.1.336 |
-| Fixed vim mode ciw and ciW doing nothing on an empty prompt, so the text typed next ran as vim commands | 集成 |  | changelog-2.1.336 |
-| Fixed opening a session from the agents view changing the terminal title when CLAUDE_CODE_DISABLE_TERMINAL_TITLE is set | 集成 |  | changelog-2.1.336 |
-| Fixed a rare case where a session stopped answering prompts without showing an error (regression in 2.1.335) | 集成 |  | changelog-2.1.336 |
-| Windows: fixed shell commands being refused in a folder that is a junction onto a volume with no drive letter | 集成 |  | changelog-2.1.336 |
-| Fixed Stop not ending a turn while Claude was still loading some built-in skills | 集成 |  | changelog-2.1.336 |
-| Fixed most cases of cloud sessions being stopped mid-turn while a mod made many short tool calls in a row | 集成 |  | changelog-2.1.336 |
-| Fixed /passes and the guest pass notice showing the wrong number of used and remaining passes, and appearing with none left | 集成 |  | changelog-2.1.336 |
-| Fixed claude plugin update saying a plugin was at the latest version when its marketplace could not be refreshed | 集成 |  | changelog-2.1.336 |
-| Fixed one-shot claude -p runs started inside a Desktop, cloud or Remote Control session waiting on a background status request before finishing | 集成 |  | changelog-2.1.336 |
-| Fixed your own mods from a marketplace URL with a query not loading in untrusted VS Code folders | 集成 |  | changelog-2.1.336 |
-| Fixed claude -p waiting up to 30 seconds at exit when a plugin npm registry refuses connections or cannot be resolved | 集成 |  | changelog-2.1.336 |
-| Fixed the one-time auto-compact prompt returning at each launch when ~/.claude.json is read-only or reset between runs | 集成 |  | changelog-2.1.336 |
-| Fixed computer use in the desktop app often taking an extra step before Claude could ask to use an app | 集成 |  | changelog-2.1.336 |
-| Fixed claude -p --resume and --continue failing when the session saved name in its file is not text | 集成 |  | changelog-2.1.336 |
-| Fixed a finished tool call running again when its permission answer was repeated in a session whose transcript is over 5 MB | 集成 |  | changelog-2.1.336 |
-| Fixed messages and tool results waiting several seconds when an edited file was on a slow or network drive, or large and changed outside Claude | 集成 |  | changelog-2.1.336 |
-| Fixed typed /mcp__server__prompt commands going out as plain text in headless sessions while the server was still connecting | 集成 |  | changelog-2.1.336 |
-| Fixed /status listing a computer managed settings as skipped when they partly apply beside an organization settings | 集成 |  | changelog-2.1.336 |
-| Fixed computer use asking people to install Claude in Chrome for websites when Claude has another browser | 集成 |  | changelog-2.1.336 |
-| Fixed CLAUDE.md edits being missed by the next message after a /btw asked right after resuming in VS Code or Desktop | 集成 |  | changelog-2.1.336 |
-| Fixed /plugin install, /plugin list and claude plugin list saying a plugin could not load when only part of it did not load | 集成 |  | changelog-2.1.336 |
-| Fixed fullscreen mode sometimes needing a second click on buttons and on links that mods draw | 集成 |  | changelog-2.1.336 |
-| Fixed the /claude-api skill stating a request failing the history-editing check might or might not return a 400, instead of tying it to the account | 集成 |  | changelog-2.1.336 |
-| Fixed a command continuing to run in the background after being reported as stopped when Stop or Esc came right after Send now | 集成 |  | changelog-2.1.336 |
-| Fixed claude -p from the sandboxed Bash tool being refused or delayed for a managed Enterprise Admin Console organization | 集成 |  | changelog-2.1.336 |
-| Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | 集成 |  | changelog-2.1.336 |
-| Fixed a plugin hooks sometimes being dropped after /reload-plugins | 集成 |  | changelog-2.1.336 |
-| Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access | 集成 |  | changelog-2.1.336 |
+| Fixed freeze when an edit/overwrite changed thousands of lines; very long diffs show line counts, ctrl+o shows whole diff | 集成 | 计划模式与 Worktree 工具 | changelog-2.1.336 |
+| Fixed exiting a worktree session hanging on a blank prompt up to 10 minutes when git was slow or stuck | 集成 | ExitWorktree 退出 Worktree 工具 | changelog-2.1.336 |
+| Fixed subagents and /clear each waiting 30 seconds before first request in folders where git status is very slow | 集成 | 上下文清理 Clear | changelog-2.1.336 |
+| Fixed a background session repeating work after restart: an Esc-stopped turn, Esc-taken-back prompt, or ended turn no longer re-runs | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Windows: fixed a script and the programs it ran (e.g. a running rm) continuing after a Bash command was stopped | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | changelog-2.1.336 |
+| Fixed Remote Control on a slow connection never receiving a large message (e.g. with pictures) or anything sent after it | 集成 | Remote Control 跨设备会话遥控 | changelog-2.1.336 |
+| Fixed idle Remote Control sessions moving to the top of session lists as just used when Claude Code exited | 集成 | Remote Control 跨设备会话遥控 | changelog-2.1.336 |
+| Fixed a message stopped right after sending sometimes being lost from cloud and SDK sessions | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Remote Control: fixed SessionStart hook titles not showing on claude.ai and mobile for new remote-control sessions | 集成 | SessionStart 后台运行与等待语义 | changelog-2.1.336 |
+| Fixed a certificate error during organization IdP sign-in being reported as a network problem | 集成 | LLM 网关按提供商配置 base URL：AWS、Bedrock、Vertex、Foundry 端点环境变量 | changelog-2.1.336 |
+| Fixed one cause of background sessions on macOS losing folder access after updates | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed a forked subagent being unable to read web pages after it loaded the claude-api skill | 集成 | SubagentHandback 子代理结果回交工具 | changelog-2.1.336 |
+| Fixed the usage limit message repeating each time a background agent or workflow finished while the session was at its limit | 集成 | Gateway spend-limit client warnings: 75%/95% notice, /usage bar and status-line cap input | changelog-2.1.336 |
+| Fixed cloud sessions with very long histories being restarted repeatedly while they resumed | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed a resumed session on macOS sometimes finding its scratchpad files gone | 集成 | 会话暂存目录（Session scratchpad directory） | changelog-2.1.336 |
+| Fixed shortened command output sometimes ending in part of a color code (e.g. [38;2;105;120) shown as text | 集成 | Bash Shell 命令执行工具 | changelog-2.1.336 |
+| Fixed vim mode ciw and ciW doing nothing on an empty prompt, so the text typed next ran as vim commands | 集成 | 上下文清理 Clear | changelog-2.1.336 |
+| Fixed opening a session from the agents view changing the terminal title when CLAUDE_CODE_DISABLE_TERMINAL_TITLE is set | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed a rare case where a session stopped answering prompts without showing an error (regression in 2.1.335) | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Windows: fixed shell commands being refused in a folder that is a junction onto a volume with no drive letter | 集成 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | changelog-2.1.336 |
+| Fixed Stop not ending a turn while Claude was still loading some built-in skills | 集成 | SubagentHandback 子代理结果回交工具 | changelog-2.1.336 |
+| Fixed most cases of cloud sessions being stopped mid-turn while a mod made many short tool calls in a row | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed /passes and the guest pass notice showing the wrong number of used and remaining passes, and appearing with none left | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed claude plugin update saying a plugin was at the latest version when its marketplace could not be refreshed | 集成 | 插件市场 marketplace.json 目录仓库 | changelog-2.1.336 |
+| Fixed one-shot claude -p runs started inside a Desktop, cloud or Remote Control session waiting on a background status request before finishing | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed your own mods from a marketplace URL with a query not loading in untrusted VS Code folders | 集成 | 插件市场 marketplace.json 目录仓库 | changelog-2.1.336 |
+| Fixed claude -p waiting up to 30 seconds at exit when a plugin npm registry refuses connections or cannot be resolved | 集成 | 插件市场 marketplace.json 目录仓库 | changelog-2.1.336 |
+| Fixed the one-time auto-compact prompt returning at each launch when ~/.claude.json is read-only or reset between runs | 集成 | 压缩、清理与上下文窗口管理 | changelog-2.1.336 |
+| Fixed computer use in the desktop app often taking an extra step before Claude could ask to use an app | 集成 | macOS computer-use 保留 Skill 名称冲突规则 | changelog-2.1.336 |
+| Fixed claude -p --resume and --continue failing when the session saved name in its file is not text | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed a finished tool call running again when its permission answer was repeated in a session whose transcript is over 5 MB | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed messages and tool results waiting several seconds when an edited file was on a slow or network drive, or large and changed outside Claude | 集成 | Background session 后台会话 | changelog-2.1.336 |
+| Fixed typed /mcp__server__prompt commands going out as plain text in headless sessions while the server was still connecting | 集成 | MCP 提示与资源 list-changed 通知刷新修复 | changelog-2.1.336 |
+| Fixed /status listing a computer managed settings as skipped when they partly apply beside an organization settings | 集成 | 启动通知与 /status、doctor 中被忽略的遥测变量清单 | changelog-2.1.336 |
+| Fixed computer use asking people to install Claude in Chrome for websites when Claude has another browser | 集成 | macOS computer-use 保留 Skill 名称冲突规则 | changelog-2.1.336 |
+| Fixed CLAUDE.md edits being missed by the next message after a /btw asked right after resuming in VS Code or Desktop | 集成 | MEMORY.md 记忆索引文件 | changelog-2.1.336 |
+| Fixed /plugin install, /plugin list and claude plugin list saying a plugin could not load when only part of it did not load | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | changelog-2.1.336 |
+| Fixed fullscreen mode sometimes needing a second click on buttons and on links that mods draw | 集成 | Mods API `$.ui.view`：查看指定代理的会话转录，空参数切回主对话；定时器发起的调用被拒（not person-initiated） | changelog-2.1.336 |
+| Fixed the /claude-api skill stating a request failing the history-editing check might or might not return a 400, instead of tying it to the account | 集成 | /dataviz bundled chart and dashboard design skill | changelog-2.1.336 |
+| Fixed a command continuing to run in the background after being reported as stopped when Stop or Esc came right after Send now | 集成 | 无人值守会话后台命令时限与超时提升环境变量 | changelog-2.1.336 |
+| Fixed claude -p from the sandboxed Bash tool being refused or delayed for a managed Enterprise Admin Console organization | 集成 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | changelog-2.1.336 |
+| Fixed skills with disable-model-invocation: true being refused in the terminal when asked for in a message sent while Claude is working | 集成 | /dataviz bundled chart and dashboard design skill | changelog-2.1.336 |
+| Fixed a plugin hooks sometimes being dropped after /reload-plugins | 集成 | plugin validate 的 MCP 服务器检查（静默丢弃/未声明引用/不安全 URL） | changelog-2.1.336 |
+| Fixed Claude often asking to approve commands such as npm install that could not work because managed settings give the sandbox no network access | 集成 | Sandbox network isolation: local proxy, domain allow/deny, non-TCP and proxy-ignore boundaries | changelog-2.1.336 |
 | 旧工具结果在 /clear 及全屏外压缩后仍驻留内存的修复 | 集成 | 上下文压缩 Compact | changelog-2.1.336 |
 | 进程内队友停止后权限提示仍停留的修复 | 集成 | Teammate 独立队友会话 | changelog-2.1.336 |
 | 重复挂载文件覆盖已编辑副本的修复（Remote Control / 云会话） | 受边界约束 | Auto mode no longer stops for approval when the Artifact tool uploads a file attached to the chat in a cloud or Remote Control session | changelog-2.1.336 |
@@ -20715,6 +20736,52 @@
 | Claude Code CLI | 提供能力 | 技能文本热更新与插件组件重载边界：SKILL.md 可热检测，.mcp.json/agents/output-styles/hooks 需重载 | Claude Code documents and exposes this behavior |
 | Claude Code CLI | 受边界约束 | 2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查 | Claude Code command execution is constrained by the home/disk/system-folder guard |
 | Claude Code CLI | 受边界约束 | 2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权 | Agent SDK and GitHub Actions Bash authorization applies to shell-syntax read-only commands |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 提供能力 | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | ChatGPT 应用暴露 dot 独立记忆与可见会话范围。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | Enterprise Regulated Workspace 中 Improved Memory 默认关闭且不被 BAA 覆盖。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 提供能力 | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 提供能力 | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | 插件安装与使用受应用授权、工作区策略和验证审查边界约束。 |
+| ChatGPT Business（原 Team）团队工作区 | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | Business 工作区的插件安装、应用连接和管理员控制受同一授权边界约束。 |
+| ChatGPT Enterprise 企业工作区 | 受边界约束 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | Enterprise/Edu 工作区的插件、应用、同步和角色权限受管理员策略约束。 |
+| OpenAI Vector Stores API（托管向量知识库接入面） | 提供能力 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | Vector Stores/Retrieval API 暴露查询改写、过滤、排序和批量摄入控制。 |
+| OpenAI Agents SDK | 提供能力 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | Agents SDK 暴露 Session 历史限制、回调合并和完整轮次保护。 |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。 |
+| 记忆上下文 | 归类为 | ChatGPT dot 独立记忆与 Work/Codex 云会话可见范围 | TBox class alignment |
+| 安全与许可边界 | 归类为 | ChatGPT Improved Memory 在 Healthcare/Regulated Enterprise 的默认关闭与 BAA/PHI 边界 | TBox class alignment |
+| 记忆上下文 | 归类为 | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | TBox class alignment |
+| 能力项 | 归类为 | ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布 | TBox class alignment |
+| 安全与许可边界 | 归类为 | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | TBox class alignment |
+| 能力项 | 归类为 | OpenAI Retrieval API 语义检索、查询改写、属性过滤、混合排序与批量摄入控制 | TBox class alignment |
+| 能力项 | 归类为 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | TBox class alignment |
+| 安全与许可边界 | 归类为 | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | TBox class alignment |
+| Capability | 归类为 | 会话级定时任务抖动、漏跑与恢复语义 | official documentation incremental leaf; phase30 round704 |
+| Capability | 归类为 | CLAUDE.md 父目录遍历跳过文件系统根 | official documentation incremental leaf; phase30 round704 |
+| Capability | 归类为 | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official documentation incremental leaf; phase30 round704 |
+| MemoryContext | 归类为 | 压缩后计划模式中的 Plan 文件从磁盘重载 | official documentation incremental leaf; phase30 round704 |
+| Skill | 归类为 | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 提供能力 | 会话级定时任务抖动、漏跑与恢复语义 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 提供能力 | CLAUDE.md 父目录遍历跳过文件系统根 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 提供能力 | 子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令 | official documentation incremental leaf; phase30 round704 |
+| Claude Code CLI | 提供能力 | 压缩后计划模式中的 Plan 文件从磁盘重载 | official documentation incremental leaf; phase30 round704 |
+| 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | 由公开文档说明 | Claude Code 官方公开文档站 | official Agent SDK Skills and Skills pages |
+| RepositoryArtifact | 归类为 | Claude Code 官方公开文档站 | official documentation artifact |
+| class:Capability | 归类为 | Qwen Code 技能 Hooks 注册、恢复与信任边界 | TBox classification edge; official public documentation. |
+| class:SecurityBoundary | 归类为 | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | TBox classification edge; official public documentation. |
+| class:MemoryContext | 归类为 | AgentScope Java Harness 工作区双层文件记忆与预算注入 | TBox classification edge; official public documentation. |
+| class:Capability | 归类为 | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | TBox classification edge; official public documentation. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code 技能 Hooks 注册、恢复与信任边界 | Qwen Code official skills documentation. |
+| Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | Qwen Code skill hook execution and trust boundary. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | Qwen Code /learn and Auto Skill curation. |
+| Qwen Code 技能 Hooks 注册、恢复与信任边界 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| Qwen Code /learn 技能生成与 Auto Skill 老化归档 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
+| AgentScope Java Harness 工作区双层文件记忆与预算注入 | 由公开文档说明 | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
+| AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | 由公开文档说明 | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
+| class:MemoryContext | 归类为 | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | 受控 TBox 归类边；Claude Tag 记忆召回模型可用性修复。 |
+| class:MemoryContext | 归类为 | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | 受控 TBox 归类边；Auto Memory 运行时写入停止修复。 |
+| Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

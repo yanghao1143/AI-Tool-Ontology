@@ -34020,6 +34020,16 @@
     rdfs:comment "AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:fix_tag_memory_recall_default_sonnet_unavailable a :MemoryContext ;
+    rdfs:label "Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286）" ;
+    rdfs:comment "2.1.286 changelog [Claude Tag] Fixed: memory recall found nothing in organizations that cannot use the default Sonnet model. 该条目说明 Claude Tag 的记忆召回存在模型可用性依赖：当组织无法使用默认 Sonnet 模型时，召回可能表现为无结果；修复后不再因该模型不可用而静默返回空。它不是 embedding 检索、向量数据库或通用记忆服务的能力证明，实际模型策略、回退和权限仍以组织设置与官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:mem_auto_memory_off_runtime_write_stop_fix a :MemoryContext ;
+    rdfs:label "Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345）" ;
+    rdfs:comment "2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -75857,3 +75867,15 @@
 
 :cap_agentscope_java_workspace_evolution :documented_by :repo_agentscope_java_github ;
     :relationNote "AgentScope Java official documentation and repository." .
+
+:class:MemoryContext :instance_of :fix_tag_memory_recall_default_sonnet_unavailable ;
+    :relationNote "受控 TBox 归类边；Claude Tag 记忆召回模型可用性修复。" .
+
+:class:MemoryContext :instance_of :mem_auto_memory_off_runtime_write_stop_fix ;
+    :relationNote "受控 TBox 归类边；Auto Memory 运行时写入停止修复。" .
+
+:fix_tag_memory_recall_default_sonnet_unavailable :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes." .
+
+:mem_auto_memory_off_runtime_write_stop_fix :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes." .

@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6767</strong> 个实例、<strong>13922</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6780</strong> 个实例、<strong>13950</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -20174,6 +20174,42 @@
 <td>official-public-docs-derived</td>
 <td>Agents SDK 在每次运行前读取 Session 历史并前置到新输入，运行后保存用户输入、助手回复、工具调用和工具输出。SessionSettings(limit=N) 检索最近 N 个条目，RunConfig.session_settings 可按单次运行覆盖；两者都不设置时检索全部可用历史。限制可能切断一轮：Responses API 可能拒绝缺少配套 reasoning item 的 function call，若检索到的历史缺少用户消息，session_input_callback 可能在模型请求前抛出 ValueError。RunConfig.session_input_callback 接收已规范化的 history 与 new_input 副本；过滤或重排历史不会把旧条目重新保存，但若返回的新输入对象与历史条目字段和值匹配，SDK 可能把它识别为历史项而不追加到 Session。</td>
 </tr>
+<tr>
+<td>doc_scheduled_task_jitter_missed_fire_semantics</td>
+<td>会话级定时任务抖动、漏跑与恢复语义</td>
+<td>official-document-derived-entry</td>
+<td>官方定时任务文档：调度器每秒检查到期任务并以低优先级入队，任务在回合之间触发；所有时间按本地时区解释。普通周期任务最晚延迟到下一次间隔的一半且最多 30 分钟，*/5 任务不按普通延迟处理，而在上次运行后 4 分 45 秒启动；整点或半点的一次性任务最多提前 90 秒。错过的触发不补跑：若 Claude 正忙，只在空闲时触发一次；恢复会话后不重放停机期间错过的运行，下一次到期任务仍会应用抖动。后台会话中的自定节奏循环若进程未运行，下一次唤醒到期时会停止。该节点只描述会话级调度，不代表云端持久调度、GitHub Actions 或桌面定时任务。</td>
+</tr>
+<tr>
+<td>mem_claude_md_filesystem_root_skip</td>
+<td>CLAUDE.md 父目录遍历跳过文件系统根</td>
+<td>official-document-derived-entry</td>
+<td>官方 Memory 文档说明，Claude Code 从当前工作目录及其上级目录加载 CLAUDE.md 与 CLAUDE.local.md；若从 /app 启动，应使用 /app/CLAUDE.md，因为父目录检查会跳过文件系统根目录 /。该规则只决定指令文件发现与加载顺序，不代表根目录文件被删除、忽略权限或可通过其他路径访问。</td>
+</tr>
+<tr>
+<td>mem_nested_claude_md_bash_read_trigger</td>
+<td>子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令</td>
+<td>official-document-derived-entry</td>
+<td>官方 Memory 文档说明，当前工作目录下子目录中的 CLAUDE.md 不会在启动时全部加载；当 Claude 读取、写入或编辑该子目录中的另一个文件时，对应 CLAUDE.md 才加载。使用 Bash 执行 cat、head 等读取单个文件的命令也计为读取。该机制是文件访问触发的上下文注入，不是向量检索、语义召回或全仓库指令索引。</td>
+</tr>
+<tr>
+<td>cap_qwen_code_skill_hook_lifecycle</td>
+<td>Qwen Code 技能 Hooks 注册、恢复与信任边界</td>
+<td>official-public-docs-derived</td>
+<td>Qwen Code 技能可在 frontmatter 声明 PreToolUse 等 Hook；Hook 在技能被调用时注册并在当前会话剩余时间有效，重复调用幂等。PreToolUse 退出码 2 或输出 hookSpecificOutput.permissionDecision=deny 可阻断工具调用。matcher 省略或为空时匹配所有工具，且 matcher 不锚定，edit 也会匹配 notebook_edit；需要精确匹配应写 ^edit$。模型经 Skill 工具加载的技能，在 --continue/--resume 且正文未变、目录仍受信任等条件下会恢复 allowedTools 与 Hooks；用户用 /<skill-name> 启动的技能作为普通 prompt，不留下工具调用记录，恢复后不会自动重新武装。禁用 Hooks 的会话（disableAllHooks、safe mode、ACP skipHooks）只保留技能正文和 allowedTools，不执行 Hook；bare mode 不发现技能。</td>
+</tr>
+<tr>
+<td>cap_qwen_code_skill_generation_curator</td>
+<td>Qwen Code /learn 技能生成与 Auto Skill 老化归档</td>
+<td>official-public-docs-derived</td>
+<td>/learn 把 URL、本地目录、文本说明或视频提炼为项目技能，作为普通 agent 轮次运行，写入 .qwen/skills/learned-skill-<name>/SKILL.md，frontmatter 含 source: learned。视频输入支持 mp4/webm/mov/m4v，但需要 OpenAI 兼容提供方上的视频能力模型；YouTube 页面 URL 不是直接视频输入。Auto Skill 仅管理 .qwen/skills/auto-skill-* 且 frontmatter source:auto-skill 的目录；30 天无成功使用或 SKILL.md 编辑会标记 stale，90 天后完整目录移动到 .qwen/archived-skills/，不永久删除。自动维护在受信任工作区最多每 7 天一次，新技能有完整宽限期；pinned 技能排除在 stale/archive 外。/curator 可查看状态、dry-run、立即执行、pin/unpin 和 restore；应用维护、改 pin、恢复归档需要可信工作区且非 safe mode。</td>
+</tr>
+<tr>
+<td>cap_agentscope_java_workspace_evolution</td>
+<td>AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进</td>
+<td>official-public-docs-derived</td>
+<td>AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_5">安全与许可边界<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -22899,6 +22935,12 @@
 <td>official-public-docs-derived</td>
 <td>SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。</td>
 </tr>
+<tr>
+<td>boundary_qwen_code_skill_hook_fail_open</td>
+<td>Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界</td>
+<td>official-public-docs-derived</td>
+<td>官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_6">模型与托管服务<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -25420,6 +25462,12 @@
 <td>openai/sites 官方 ChatGPT Sites 构建与打包工具仓库</td>
 <td>mit-verify-repository-license</td>
 <td>openai/sites 是 OpenAI 官方 JavaScript/TypeScript 工具仓库，为托管于 OpenAI 的 ChatGPT Sites 项目提供脚手架 CLI 与 Vite 打包插件；工作区包含 @openai/create-sites（项目创建 CLI）与 @openai/sites-vite-plugin（打包站点部署元数据与 Drizzle 迁移）。仓库许可证为 MIT；本节点仅记录源码制品，不宣称与托管站点服务条款、计费或数据边界等价。</td>
+</tr>
+<tr>
+<td>doc_claude_code_official_documentation</td>
+<td>Claude Code 官方公开文档站</td>
+<td>official-document-derived-entry</td>
+<td>Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。</td>
 </tr>
 </tbody>
 </table>
@@ -32736,6 +32784,30 @@
 <td>official-public-docs-derived</td>
 <td>Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。</td>
 </tr>
+<tr>
+<td>doc_context_compaction_plan_reload</td>
+<td>压缩后计划模式中的 Plan 文件从磁盘重载</td>
+<td>official-document-derived-entry</td>
+<td>官方 Context Window 文档的压缩保留表说明，Claude 在计划模式中写出的计划会在压缩后从磁盘重新加载。该保留项与项目根 CLAUDE.md、自动记忆、技能描述、规则和文件读取等机制分开；它不表示完整对话历史、工具结果、权限状态或所有会话状态都被原样恢复。</td>
+</tr>
+<tr>
+<td>memctx_agentscope_java_workspace_memory</td>
+<td>AgentScope Java Harness 工作区双层文件记忆与预算注入</td>
+<td>official-public-docs-derived</td>
+<td>AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。</td>
+</tr>
+<tr>
+<td>fix_tag_memory_recall_default_sonnet_unavailable</td>
+<td>Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286）</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.286 changelog [Claude Tag] Fixed: memory recall found nothing in organizations that cannot use the default Sonnet model. 该条目说明 Claude Tag 的记忆召回存在模型可用性依赖：当组织无法使用默认 Sonnet 模型时，召回可能表现为无结果；修复后不再因该模型不可用而静默返回空。它不是 embedding 检索、向量数据库或通用记忆服务的能力证明，实际模型策略、回退和权限仍以组织设置与官方文档为准。</td>
+</tr>
+<tr>
+<td>mem_auto_memory_off_runtime_write_stop_fix</td>
+<td>Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345）</td>
+<td>official-public-changelog-entry</td>
+<td>2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="skill">Skill<a class="headerlink" href="#skill" title="Permanent link">&para;</a></h2>
@@ -33678,6 +33750,12 @@
 <td>ChatGPT Skills（可复用、可分享的工作流技能）</td>
 <td>official-public-docs-derived</td>
 <td>ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。</td>
+</tr>
+<tr>
+<td>skill_command_file_shadows_bundled_command</td>
+<td>同名命令文件覆盖内置技能：.claude/commands 与 bundled skill</td>
+<td>official-public-documentation-entry</td>
+<td>Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。</td>
 </tr>
 </tbody>
 </table>
@@ -38807,7 +38885,7 @@
 <td></td>
 </tr>
 <tr>
-<td>StopFailure 停止失败事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>Hooks 生命周期钩子</td>
 <td></td>
@@ -39095,7 +39173,7 @@
 <td></td>
 </tr>
 <tr>
-<td>TeammateIdle 队友空闲事件</td>
+<td>capability-derived</td>
 <td>委派</td>
 <td>子代理编排</td>
 <td></td>
@@ -39527,7 +39605,7 @@
 <td></td>
 </tr>
 <tr>
-<td>PreCompact 压缩前事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>上下文压缩 Compact</td>
 <td></td>
@@ -41629,7 +41707,7 @@
 <tr>
 <td>项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器</td>
 <td>集成</td>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -42887,7 +42965,7 @@
 <td></td>
 </tr>
 <tr>
-<td>Notification 通知事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>PushNotification 桌面/手机推送通知工具</td>
 <td></td>
@@ -44275,7 +44353,7 @@
 <tr>
 <td>Agent-view Notification hook: agent_needs_input and agent_completed background-session types</td>
 <td>集成</td>
-<td>Notification 通知事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -45353,7 +45431,7 @@
 <td></td>
 </tr>
 <tr>
-<td>PostCompact 压缩后事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>上下文压缩 Compact</td>
 <td></td>
@@ -45617,7 +45695,7 @@
 <td></td>
 </tr>
 <tr>
-<td>ConfigChange 配置变更事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>设置优先级栈（托管 &gt; 命令行 &gt; 项目本地 &gt; 共享项目 &gt; 用户）</td>
 <td></td>
@@ -45905,7 +45983,7 @@
 <td></td>
 </tr>
 <tr>
-<td>TaskCreated 任务创建事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>Task 任务清单工具组</td>
 <td></td>
@@ -47215,7 +47293,7 @@
 <tr>
 <td>Notification 事件 matcher 通知类型枚举</td>
 <td>集成</td>
-<td>Notification 通知事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -48317,7 +48395,7 @@
 <td></td>
 </tr>
 <tr>
-<td>TaskCompleted 任务完成事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>Task 任务清单工具组</td>
 <td></td>
@@ -49429,7 +49507,7 @@
 <tr>
 <td>SubagentStop 的 background_tasks 与 session_crons 按父会话作用域传入</td>
 <td>集成</td>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -49975,7 +50053,7 @@
 <tr>
 <td>设置重载时机：直接编辑触发 ConfigChange；托管策略按计划到达；部分键启动时只读一次</td>
 <td>集成</td>
-<td>ConfigChange 配置变更事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -50135,7 +50213,7 @@
 <td></td>
 </tr>
 <tr>
-<td>SubagentStart 子代理启动事件</td>
+<td>capability-derived</td>
 <td>委派</td>
 <td>子代理编排</td>
 <td></td>
@@ -51691,7 +51769,7 @@
 <tr>
 <td>项目级 SubagentStart/SubagentStop 生命周期钩子与类型匹配器</td>
 <td>集成</td>
-<td>SubagentStart 子代理启动事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -55393,7 +55471,7 @@
 <tr>
 <td>内置 web-fetch 子代理 SubagentStop 钩子仅托管设置生效</td>
 <td>集成</td>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -55463,7 +55541,7 @@
 <td></td>
 </tr>
 <tr>
-<td>Stop 停止事件</td>
+<td>capability-derived</td>
 <td>集成</td>
 <td>Hooks 生命周期钩子</td>
 <td></td>
@@ -55849,7 +55927,7 @@
 <tr>
 <td>preferredNotifChannel: terminal bell, desktop app or disabled notification channel selection</td>
 <td>集成</td>
-<td>Notification 通知事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -55951,7 +56029,7 @@
 <tr>
 <td>Setup 生命周期事件与 init/maintenance 启动标志匹配</td>
 <td>集成</td>
-<td>ConfigChange 配置变更事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -56591,7 +56669,7 @@
 <td></td>
 </tr>
 <tr>
-<td>Stop 停止事件</td>
+<td>capability-derived</td>
 <td>暴露能力</td>
 <td>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP: consecutive Stop or SubagentStop hook block cap</td>
 <td></td>
@@ -57827,7 +57905,7 @@
 <td></td>
 </tr>
 <tr>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td>委派</td>
 <td>子代理编排</td>
 <td></td>
@@ -60661,7 +60739,7 @@
 <tr>
 <td>SubagentStop 输入字段（agent_id/agent_type/transcript/last message）</td>
 <td>集成</td>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -64933,7 +65011,7 @@
 <tr>
 <td>asyncRewake hook with missing script reported once instead of repeated wake notifications</td>
 <td>集成</td>
-<td>Stop 停止事件</td>
+<td>capability-derived</td>
 <td>changelog hook event</td>
 </tr>
 <tr>
@@ -65053,7 +65131,7 @@
 <tr>
 <td>mcp_tool hooks on blocking events wait for the MCP server to connect, up to the MCP connect timeout</td>
 <td>集成</td>
-<td>Stop 停止事件</td>
+<td>capability-derived</td>
 <td>changelog hook/MCP ordering</td>
 </tr>
 <tr>
@@ -66715,19 +66793,19 @@
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>Stop 停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>StopFailure 停止失败事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>Notification 通知事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -66739,49 +66817,49 @@
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>SubagentStart 子代理启动事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>SubagentStop 子代理停止事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>PreCompact 压缩前事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>PostCompact 压缩后事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>ConfigChange 配置变更事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>TeammateIdle 队友空闲事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>TaskCreated 任务创建事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
 <td>class:HookEvent</td>
 <td>归类为</td>
-<td>TaskCompleted 任务完成事件</td>
+<td>capability-derived</td>
 <td></td>
 </tr>
 <tr>
@@ -92689,7 +92767,7 @@
 <tr>
 <td>Mod turn.step 钩子等待中被中断显示为 Interrupted 而非 user-cancel 错误</td>
 <td>集成</td>
-<td>StopFailure 停止失败事件</td>
+<td>capability-derived</td>
 <td>官方 changelog 2.1.332 条目；挂载到既有分组锚点</td>
 </tr>
 <tr>
@@ -95179,37 +95257,37 @@
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称</td>
 <td>集成</td>
-<td>modelPicker 模型选择器列表与替换标志</td>
+<td>set_model_picker</td>
 <td>pinned tier model picker row display name</td>
 </tr>
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_NAME：内置档位模型在 /model 选择器固定行的显示名称</td>
 <td>集成</td>
-<td>Claude Model / Managed Model Channel</td>
+<td>model_service_claude</td>
 <td>pinned tier model picker row display name</td>
 </tr>
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述</td>
 <td>集成</td>
-<td>modelPicker 模型选择器列表与替换标志</td>
+<td>set_model_picker</td>
 <td>pinned tier model picker row display description</td>
 </tr>
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_DESCRIPTION：内置档位模型在 /model 选择器固定行的显示描述</td>
 <td>集成</td>
-<td>Claude Model / Managed Model Channel</td>
+<td>model_service_claude</td>
 <td>pinned tier model picker row display description</td>
 </tr>
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单</td>
 <td>集成</td>
-<td>modelPicker 模型选择器列表与替换标志</td>
+<td>set_model_picker</td>
 <td>pinned tier model supported capabilities list</td>
 </tr>
 <tr>
 <td>ANTHROPIC_DEFAULT_{HAIKU,OPUS,SONNET,FABLE}_MODEL_SUPPORTED_CAPABILITIES：内置档位固定模型逗号分隔的能力清单</td>
 <td>集成</td>
-<td>Claude Model / Managed Model Channel</td>
+<td>model_service_claude</td>
 <td>pinned tier model supported capabilities list</td>
 </tr>
 <tr>
@@ -95287,67 +95365,67 @@
 <tr>
 <td>JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>plugin runs external claude CLI; no bundled copy</td>
 </tr>
 <tr>
 <td>JetBrains 插件不内置 CLI：依赖独立安装的 claude 命令与 PATH/自定义命令配置</td>
 <td>集成</td>
-<td>Claude Code CLI</td>
+<td>claude_code_cli</td>
 <td>plugin runs external claude CLI; no bundled copy</td>
 </tr>
 <tr>
 <td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>builtin ide MCP server transport, ephemeral port, lock-file token</td>
 </tr>
 <tr>
 <td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
 <td>集成</td>
-<td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
+<td>doc_jetbrains_ide_mcp_visible_tool_rpc_filter</td>
 <td>builtin ide MCP server transport, ephemeral port, lock-file token</td>
 </tr>
 <tr>
 <td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>only getDiagnostics visible; internal RPC filtered; no code-exec tool</td>
 </tr>
 <tr>
 <td>IDE MCP 服务器仅 getDiagnostics 对模型可见，其余内部 RPC 在工具列表前过滤</td>
 <td>集成</td>
-<td>JetBrains 通过 getDiagnostics 读取 IDE lint 与语法检查诊断</td>
+<td>doc_jetbrains_diagnostic_sharing_get_diagnostics</td>
 <td>only getDiagnostics visible; internal RPC filtered; no code-exec tool</td>
 </tr>
 <tr>
 <td>IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>bind interface loopback vs all-interfaces; cleartext LAN caveat</td>
 </tr>
 <tr>
 <td>IDE MCP 端口监听网卡绑定：默认 loopback；开放所有网卡时会话流量与令牌经 ws 明文跨局域网</td>
 <td>受边界约束</td>
-<td>内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权</td>
+<td>doc_jetbrains_ide_mcp_server_transport_auth</td>
 <td>bind interface loopback vs all-interfaces; cleartext LAN caveat</td>
 </tr>
 <tr>
 <td>JetBrains Remote Development：插件须安装在远程主机而非本地客户端</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>remote dev plugin installed on remote host, not local client</td>
 </tr>
 <tr>
 <td>acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界</td>
 <td>受边界约束</td>
-<td>acceptEdits 自动接受编辑模式</td>
+<td>perm_accept_edits</td>
 <td>acceptEdits config-file auto-execution risk; prefer Manual mode</td>
 </tr>
 <tr>
 <td>acceptEdits 模式下 JetBrains 可修改被 IDE 自动执行的配置文件，存在权限提示绕过风险边界</td>
 <td>集成</td>
-<td>JetBrains IDE 插件接入面（IntelliJ IDEA / PyCharm / WebStorm 等）</td>
+<td>surface_jetbrains_plugin</td>
 <td>acceptEdits config-file auto-execution risk; prefer Manual mode</td>
 </tr>
 <tr>
@@ -95723,25 +95801,25 @@
 <td>official docs: precedence merge rules anchored to settings precedence grouping</td>
 </tr>
 <tr>
-<td>Code Mode 组织级禁用：托管设置 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0</td>
+<td>perm_code_mode_managed_org_disable</td>
 <td>受边界约束</td>
 <td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
 <td>组织托管策略约束 Code Mode 可用范围</td>
 </tr>
 <tr>
-<td>Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式</td>
+<td>doc_code_mode_subagent_repl_tool_requirement</td>
 <td>集成</td>
 <td>Code Mode 代码模式（实验特性，JS 批量工具调用）</td>
 <td>子代理 Code Mode 能力配合关系</td>
 </tr>
 <tr>
-<td>Code Mode 子代理需在 tools 列表加入 REPL 才能启用代码模式</td>
+<td>doc_code_mode_subagent_repl_tool_requirement</td>
 <td>集成</td>
 <td>REPL JavaScript 执行工具</td>
 <td>REPL 工具是子代理进入 Code Mode 的必需组件</td>
 </tr>
 <tr>
-<td>子代理与后台会话 worktree 周期性清扫清理规则</td>
+<td>doc_worktree_subagent_background_cleanup_sweep</td>
 <td>集成</td>
 <td>Subagent worktree isolation: isolation: worktree gives each parallel agent its own checkout</td>
 <td>隔离子代理 worktree 与后台会话 worktree 的清理复用同一隔离分组</td>
@@ -95893,17 +95971,17 @@
 <tr>
 <td>class:Capability</td>
 <td>归类为</td>
-<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE</td>
+<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker</td>
 <td></td>
 </tr>
 <tr>
 <td>Google Agent Development Kit (ADK)</td>
 <td>暴露能力</td>
-<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE</td>
+<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker</td>
 <td>ADK 框架暴露部署目标能力。</td>
 </tr>
 <tr>
-<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker、GKE</td>
+<td>ADK 部署目标：本地、Vertex Agent Engine、Cloud Run、Docker</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td></td>
@@ -96923,19 +97001,19 @@
 <td>Official legal-and-compliance documentation: usage policy applies; advertised plan limits assume ordinary individual usage.</td>
 </tr>
 <tr>
-<td><code>claude plugin validate</code> 2.1.323：TypeScript hooks 模块类型检查与 engine.create <code>$</code> 名词审计</td>
+<td>feat_plugin_validate_ts_hook_check_and_engine_create_nouns</td>
 <td>集成</td>
 <td><code>claude plugin validate &lt;dir&gt;</code>: offline audit of a Mod's hooks: and calls: lines; default matcher key <code>plugin</code></td>
 <td>校验命令作为插件离线审计宿主表面</td>
 </tr>
 <tr>
-<td><code>claude plugin validate</code> 2.1.323：TypeScript hooks 模块类型检查与 engine.create <code>$</code> 名词审计</td>
+<td>feat_plugin_validate_ts_hook_check_and_engine_create_nouns</td>
 <td>依赖</td>
 <td>Mod：插件钩子模块（JS 函数，可绘制面板并新增命令）</td>
 <td>审计检查插件 hooks 模块；不推断其内部实现</td>
 </tr>
 <tr>
-<td><code>claude plugin validate</code> 2.1.323：TypeScript hooks 模块类型检查与 engine.create <code>$</code> 名词审计</td>
+<td>feat_plugin_validate_ts_hook_check_and_engine_create_nouns</td>
 <td>集成</td>
 <td>Mod engine.create event: Mods API construction hook that can add a namespace</td>
 <td>校验输出纳入该 hook 添加、扣留或替换的 <code>$</code> 名词</td>
@@ -97627,17 +97705,17 @@
 <tr>
 <td>class:Plugin</td>
 <td>归类为</td>
-<td>Plugin install/update <code>--accept-command &lt;sha256&gt;</code>: accept the exact command hash shown by a prior <code>--json</code> run instead of <code>-y</code></td>
+<td>feat_plugin_install_accept_command_hash</td>
 <td>Official TBox class membership edge.</td>
 </tr>
 <tr>
 <td>Claude Code CLI</td>
 <td>暴露能力</td>
-<td>Plugin install/update <code>--accept-command &lt;sha256&gt;</code>: accept the exact command hash shown by a prior <code>--json</code> run instead of <code>-y</code></td>
+<td>feat_plugin_install_accept_command_hash</td>
 <td>Official changelog: CLI plugin install/update approval flag mounted on Claude Code CLI.</td>
 </tr>
 <tr>
-<td>Plugin install/update <code>--accept-command &lt;sha256&gt;</code>: accept the exact command hash shown by a prior <code>--json</code> run instead of <code>-y</code></td>
+<td>feat_plugin_install_accept_command_hash</td>
 <td>集成</td>
 <td>claude plugin install --json commandPrinted and commandFailed install-result status fields</td>
 <td>The accepted hash corresponds to the command printed by the prior plugin install --json run.</td>
@@ -101509,7 +101587,7 @@
 <tr>
 <td>ConfigChange hooks log local settings edits only; they do not fire on server-managed refresh, MDM profile or registry policy changes, and cannot block a policy_settings change</td>
 <td>集成</td>
-<td>ConfigChange 配置变更事件</td>
+<td>capability-derived</td>
 <td>official Claude Code server-managed settings and managed-settings public documentation</td>
 </tr>
 <tr>
@@ -101995,7 +102073,7 @@
 <tr>
 <td>class:APISurface</td>
 <td>归类为</td>
-<td>Model Studio OpenAI Responses-Compatible Endpoint (/compatible-mode/v1/responses)</td>
+<td>APISurface</td>
 <td></td>
 </tr>
 <tr>
@@ -102805,7 +102883,7 @@
 <tr>
 <td>Stored claude.ai login expiry warning, /login renewal, and expired-credential fallback boundary</td>
 <td>集成</td>
-<td>Authentication credential resolution order: provider, Bearer token, API key, helper, OAuth token, profile/federation, login OAuth</td>
+<td>Authentication credential resolution order</td>
 <td>login expiry lifecycle sits beside the documented credential resolution chain</td>
 </tr>
 <tr>
@@ -102925,17 +103003,17 @@
 <tr>
 <td>class:Capability</td>
 <td>归类为</td>
-<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>Capability</td>
 <td>归类为定时任务运行条件能力</td>
 </tr>
 <tr>
-<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>doc_desktop_scheduled_task_local_runtime_conditions</td>
 <td>集成</td>
 <td>桌面本地定时任务 Desktop Scheduled Tasks</td>
 <td>Official local Desktop task runtime conditions mounted to the existing desktop scheduled-task anchor</td>
 </tr>
 <tr>
-<td>Desktop local scheduled task runtime conditions: version, minute check, fresh session and deterministic stagger</td>
+<td>doc_desktop_scheduled_task_local_runtime_conditions</td>
 <td>集成</td>
 <td>桌面本地定时任务漏跑补跑：七天内仅补最近一次</td>
 <td>Awake/running conditions complement the existing seven-day single catch-up rule</td>
@@ -102943,23 +103021,23 @@
 <tr>
 <td>class:PermissionBoundary</td>
 <td>归类为</td>
-<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>PermissionBoundary</td>
 <td>归类为计费与使用额度权限边界</td>
 </tr>
 <tr>
 <td>Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests</td>
 <td>受边界约束</td>
-<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>Claude Ship agent usage-credit billing boundary</td>
 <td>Ship trio agents run under organization usage-credit billing and agent-disablement stop-charge rules</td>
 </tr>
 <tr>
-<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>doc_ship_agent_usage_credit_billing_boundary</td>
 <td>集成</td>
 <td>Code Review billed to organization through usage credits, not the PR developer</td>
 <td>Ship-wide usage-credit boundary complements the existing Code Review-only billing entry</td>
 </tr>
 <tr>
-<td>Claude Ship agent usage-credit billing: separate plan usage, Approvals classifier and review charges, and disable-agent stop-charge boundary</td>
+<td>doc_ship_agent_usage_credit_billing_boundary</td>
 <td>集成</td>
 <td>Approvals policy spend limits: organization usage credits, Code Review reviews and classifier runs</td>
 <td>Approvals classifier and review charges are recorded beside the existing policy spend-limit boundary</td>
@@ -102967,23 +103045,23 @@
 <tr>
 <td>class:SecurityBoundary</td>
 <td>归类为</td>
-<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>SecurityBoundary</td>
 <td>归类为代理关闭顺序与命令范围安全边界</td>
 </tr>
 <tr>
 <td>Claude Ship: Code Review, PR Steward and Claude Approvals agent trio for GitHub pull requests</td>
 <td>受边界约束</td>
-<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>Claude Ship agent turn-off order boundary</td>
 <td>Trio agent disablement follows the documented Approvals-first order and preserves command scope</td>
 </tr>
 <tr>
-<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>doc_ship_agent_turnoff_order_boundary</td>
 <td>集成</td>
 <td>PR Steward 代理（GitHub PR 检查、冲突与评审反馈修复）</td>
 <td>PR Steward is disabled after Approvals and before Code Review in the documented order</td>
 </tr>
 <tr>
-<td>Claude Ship agent turn-off order: disable Approvals before Code Review; /ship and /steward commands remain unless separately disabled</td>
+<td>doc_ship_agent_turnoff_order_boundary</td>
 <td>集成</td>
 <td>Code Review 托管自动 PR 评审服务（无需维护工作流文件）</td>
 <td>Code Review is the last agent in the documented turn-off sequence</td>
@@ -104591,153 +104669,153 @@
 <td></td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_3_5_HAIKU Vertex Agent Platform Claude 3.5 Haiku 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_3_5_HAIKU</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_3_5_SONNET Vertex Agent Platform Claude 3.5 Sonnet 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_3_5_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_3_7_SONNET Vertex Agent Platform Claude 3.7 Sonnet 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_3_7_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_0_OPUS Vertex Agent Platform Claude Opus 4 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_0_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_0_SONNET Vertex Agent Platform Claude Sonnet 4 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_0_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_1_OPUS Vertex Agent Platform Claude Opus 4.1 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_1_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_5_OPUS Vertex Agent Platform Claude Opus 4.5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_5_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_5_SONNET Vertex Agent Platform Claude Sonnet 4.5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_5_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_6_OPUS Vertex Agent Platform Claude Opus 4.6 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_6_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_6_SONNET Vertex Agent Platform Claude Sonnet 4.6 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_6_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_7_OPUS Vertex Agent Platform Claude Opus 4.7 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_7_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_4_8_OPUS Vertex Agent Platform Claude Opus 4.8 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_4_8_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_5_5_OPUS Vertex Agent Platform Claude Opus 5.5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_5_5_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_5_OPUS Vertex Agent Platform Claude Opus 5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_5_OPUS</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_5_SONNET Vertex Agent Platform Claude Sonnet 5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_5_SONNET</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_FABLE_5 Vertex Agent Platform Claude Fable 5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_FABLE_5</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_FABLE_5_1 Vertex Agent Platform Claude Fable 5.1 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_FABLE_5_1</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_FABLE_5_2 Vertex Agent Platform Claude Fable 5.2 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_FABLE_5_2</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_HAIKU_4_5 Vertex Agent Platform Claude Haiku 4.5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_HAIKU_4_5</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>VERTEX_REGION_CLAUDE_HAIKU_5_5 Vertex Agent Platform Claude Haiku 5.5 区域覆盖变量</td>
+<td>VERTEX_REGION_CLAUDE_HAIKU_5_5</td>
 <td>集成</td>
 <td>Vertex AI / Gemini Enterprise Agent Platform</td>
 <td>官方 env-vars 文档；Vertex Agent Platform 模型区域路由配置</td>
 </tr>
 <tr>
-<td>CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS 后台 Worker 报到间隔秒数（已退役/no-op）</td>
+<td>CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS</td>
 <td>受边界约束</td>
-<td>提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关</td>
+<td>第三方提供商认证切换环境变量分组</td>
 <td>官方 env-vars 文档；退役环境变量边界，不表示当前可用配置</td>
 </tr>
 <tr>
-<td>CLAUDE_CODE_CONNECT_TIMEOUT_MS 连接阶段独立超时（已退役/no-op）</td>
+<td>CLAUDE_CODE_CONNECT_TIMEOUT_MS</td>
 <td>受边界约束</td>
-<td>提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关</td>
+<td>第三方提供商认证切换环境变量分组</td>
 <td>官方 env-vars 文档；退役环境变量边界，不表示当前可用配置</td>
 </tr>
 <tr>
-<td>CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE Opus 4.7 fast mode 开关（已退役）</td>
+<td>CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE</td>
 <td>受边界约束</td>
-<td>提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关</td>
+<td>第三方提供商认证切换环境变量分组</td>
 <td>官方 env-vars 文档；退役环境变量边界，不表示当前可用配置</td>
 </tr>
 <tr>
-<td>CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE Opus 4.6 fast mode 覆盖（已退役/no-op）</td>
+<td>CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE</td>
 <td>受边界约束</td>
-<td>提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关</td>
+<td>第三方提供商认证切换环境变量分组</td>
 <td>官方 env-vars 文档；退役环境变量边界，不表示当前可用配置</td>
 </tr>
 <tr>
-<td>CLAUDE_SUBAGENT_BG_SHELL_MAX_MS 子代理后台 Shell 时长上限（已退役/no-op）</td>
+<td>CLAUDE_SUBAGENT_BG_SHELL_MAX_MS</td>
 <td>受边界约束</td>
-<td>提供商认证切换环境变量：Bedrock、Mantle、AWS Platform、Google Cloud、Vertex 与 Foundry 开关</td>
+<td>第三方提供商认证切换环境变量分组</td>
 <td>官方 env-vars 文档；退役环境变量边界，不表示当前可用配置</td>
 </tr>
 <tr>
@@ -106177,7 +106255,7 @@
 <tr>
 <td>HookEvent</td>
 <td>归类为</td>
-<td>Mod prompt.edit event: 提示词编辑事件，Mod Hook 可在提示词输入被改写/编辑时介入</td>
+<td>HookEvent</td>
 <td>class:HookEvent</td>
 </tr>
 <tr>
@@ -106189,7 +106267,7 @@
 <tr>
 <td>HookEvent</td>
 <td>归类为</td>
-<td>Mod ui.pointer event: 指针/点击事件节流边界，每秒两次点击，超出由应用丢弃</td>
+<td>HookEvent</td>
 <td>class:HookEvent</td>
 </tr>
 <tr>
@@ -106201,7 +106279,7 @@
 <tr>
 <td>HookEvent</td>
 <td>归类为</td>
-<td>Mod ui.resolve event: Hook 返回值嵌套深度校验豁免集合成员（与 ui.render、异步生成器 Hook 并列）</td>
+<td>HookEvent</td>
 <td>class:HookEvent</td>
 </tr>
 <tr>
@@ -106409,9 +106487,9 @@
 <td>Alibaba Cloud Model Studio / Qwen 官方提供托管 Qwen4-Max 旗舰模型服务。</td>
 </tr>
 <tr>
-<td>Qwen Model Service on DashScope / Model Studio</td>
+<td>model_qwen_series</td>
 <td>集成</td>
-<td>Qwen4-Max Hosted Flagship Multimodal Model (Model Studio / DashScope, qwen4-max)</td>
+<td>Qwen Model Service on DashScope / Model Studio</td>
 <td>Qwen4-Max 作为托管旗舰模型接入 DashScope / Model Studio Qwen 模型服务通道。</td>
 </tr>
 <tr>
@@ -107341,7 +107419,7 @@
 <tr>
 <td>Mods API <code>$.process.hookEnv</code>：返回钩子进程环境变量记录，供 <code>$.process.run</code> 的 <code>env</code> 复用</td>
 <td>集成</td>
-<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, no shell; spawn output withhold after exit is not undone</td>
+<td>Mods API <code>$.process.run</code> and <code>$.process.spawn</code>: argument-list command, stream output</td>
 <td>official docs reference; mounted to existing TBox group</td>
 </tr>
 <tr>
@@ -107437,7 +107515,7 @@
 <tr>
 <td>Mods API <code>$.plugin.root</code>：当前 Mod 自身所在插件目录（只读标识字段）</td>
 <td>集成</td>
-<td>Mods API <code>$.plugin.name</code>：当前 Mod 自身名称标识</td>
+<td>Mods API <code>$.config.list</code>：列举当前 Mod 可读写的 /config 配置项清单</td>
 <td>same plugin identity namespace; root directory paired with name field</td>
 </tr>
 <tr>
@@ -108217,13 +108295,13 @@
 <tr>
 <td>Mod ui.message event：Client/Svg 绘制区域经第二个文件向自身 Hooks 投递数据时触发的界面消息事件</td>
 <td>集成</td>
-<td>Claude Mods 插件深度行为修改机制</td>
+<td>Mods feature group</td>
 <td>挂载既有 feat_mods 分组</td>
 </tr>
 <tr>
 <td>Mod ui.fault event：Client/Svg 绘制区域加载、绘制或运行失败时送达 Hooks 的界面故障事件</td>
 <td>集成</td>
-<td>Claude Mods 插件深度行为修改机制</td>
+<td>Mods feature group</td>
 <td>挂载既有 feat_mods 分组</td>
 </tr>
 <tr>
@@ -108355,7 +108433,7 @@
 <tr>
 <td>Mod ui.select event: Select 元素 onSelect 控件交互事件（与 ui.press、ui.input 并列）</td>
 <td>集成</td>
-<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间（resolve/invalidate/open/close/panes/place/focus/scroll/toast/notify/status/log/notice/ask/copy/selection/blit/view）</td>
+<td>Mods API <code>$.ui</code>：界面绘制与交互命名空间</td>
 <td>official docs Mod reference; mounted to existing $.ui namespace anchor</td>
 </tr>
 <tr>
@@ -110455,7 +110533,7 @@
 <tr>
 <td>自动压缩模型默认窗口调整为接近 400K（多数当前 1M 模型；-p 与 SDK 运行同步）</td>
 <td>集成</td>
-<td>按模型保存自动压缩窗口</td>
+<td>/autocompact 压缩窗口按模型分别保存；切模型时各自保留设置</td>
 <td>20-minute cron round472；official changelog 2.1.334 Changed entry</td>
 </tr>
 <tr>
@@ -110467,7 +110545,7 @@
 <tr>
 <td>托管 PostToolUse Hook：工具无法使用改写时返回错误，并保留工具自身输出形状</td>
 <td>集成</td>
-<td>PostToolUse / PostToolUseFailure / PostToolBatch</td>
+<td>PostToolUse Hook 事件</td>
 <td>20-minute cron round472；official changelog 2.1.334 Changed entry</td>
 </tr>
 <tr>
@@ -111565,7 +111643,7 @@
 <tr>
 <td>mTLS 客户端证书在单次临时 HTTP 400 证书错误后不再切换到磁盘上过期或不可用的证书文件</td>
 <td>集成</td>
-<td>mTLS certificate/key reload happens on qualifying connection failure or settings apply, not by file watching</td>
+<td>Agent SDK / mTLS 客户端证书与私钥加载边界</td>
 <td>官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；既有 mTLS 证书加载边界锚点</td>
 </tr>
 <tr>
@@ -111607,7 +111685,7 @@
 <tr>
 <td>云会话可添加的仓库列表在账号连接后可包含 GitHub Enterprise Server 仓库</td>
 <td>集成</td>
-<td>GitHub Enterprise Server support: cloud sessions, Code Review, Claude Security, Teleport, marketplaces and Actions supported; contribution metrics and GitHub MCP server not supported</td>
+<td>GitHub Enterprise Server 支持矩阵</td>
 <td>官方 changelog 2.1.334 行为条目；关系挂既有锚点节点；GHES 支持矩阵锚点</td>
 </tr>
 <tr>
@@ -113161,19 +113239,19 @@
 <tr>
 <td>三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟</td>
 <td>集成</td>
-<td>云端定时任务 Cloud Scheduled Tasks</td>
+<td>sched_cloud</td>
 <td>官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点</td>
 </tr>
 <tr>
 <td>三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟</td>
 <td>集成</td>
-<td>桌面本地定时任务 Desktop Scheduled Tasks</td>
+<td>sched_desktop</td>
 <td>官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点</td>
 </tr>
 <tr>
 <td>三调度器定时任务最小间隔边界：Cloud 1 小时；Desktop 表单 1 小时下限、Claude 设定时 1 分钟；/loop 1 分钟</td>
 <td>集成</td>
-<td>CLI 会话内 /loop 轮询</td>
+<td>sched_loop</td>
 <td>官方 scheduled-tasks 比较表最小间隔行挂载到既有调度器锚点</td>
 </tr>
 <tr>
@@ -113647,13 +113725,13 @@
 <tr>
 <td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
 <td>集成</td>
-<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td>env_cc_mcp_startup_wait_ms</td>
 <td></td>
 </tr>
 <tr>
 <td>MCP_TIMEOUT：MCP 服务器启动超时（默认 30000 ms / 30 秒）</td>
 <td>集成</td>
-<td>Model Context Protocol (MCP)</td>
+<td>mcp_protocol</td>
 <td></td>
 </tr>
 <tr>
@@ -113671,13 +113749,13 @@
 <tr>
 <td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
 <td>集成</td>
-<td>CLAUDE_CODE_MCP_STARTUP_WAIT_MS MCP 启动等待毫秒</td>
+<td>env_cc_mcp_startup_wait_ms</td>
 <td></td>
 </tr>
 <tr>
 <td>MCP_CONNECTION_NONBLOCKING：启动不等 MCP 服务器连接完成即进入首次查询</td>
 <td>集成</td>
-<td>Model Context Protocol (MCP)</td>
+<td>mcp_protocol</td>
 <td></td>
 </tr>
 <tr>
@@ -113695,13 +113773,13 @@
 <tr>
 <td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
 <td>集成</td>
-<td>关闭遥测（DISABLE_TELEMETRY / DO_NOT_TRACK）时付费计划上 Remote Control 不可用的修复</td>
+<td>entry_2_1_332_remote_control_unavailable_when_telemetry_off</td>
 <td></td>
 </tr>
 <tr>
 <td>DO_NOT_TRACK：遥测退出开关，与 DISABLE_TELEMETRY 等效</td>
 <td>集成</td>
-<td>Telemetry remains disabled until CLAUDE_CODE_ENABLE_TELEMETRY=1 and an exporter is selected</td>
+<td>doc_otel_telemetry_enable_and_exporter_selection</td>
 <td></td>
 </tr>
 <tr>
@@ -113719,13 +113797,13 @@
 <tr>
 <td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
 <td>集成</td>
-<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td>doc_network_https_proxy_variable</td>
 <td></td>
 </tr>
 <tr>
 <td>HTTP_PROXY：标准出站 HTTP 代理服务器配置</td>
 <td>集成</td>
-<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td>doc_network_proxy_exclusion_socks_basicauth_boundary</td>
 <td></td>
 </tr>
 <tr>
@@ -113743,13 +113821,13 @@
 <tr>
 <td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
 <td>集成</td>
-<td>代理排除清单格式、SOCKS 不支持与代理 URL 基本认证凭证边界</td>
+<td>doc_network_proxy_exclusion_socks_basicauth_boundary</td>
 <td></td>
 </tr>
 <tr>
 <td>NO_PROXY：直连域名与 IP 清单，绕过代理</td>
 <td>集成</td>
-<td>HTTPS_PROXY 环境变量：标准出站代理配置与小写回退顺序</td>
+<td>doc_network_https_proxy_variable</td>
 <td></td>
 </tr>
 <tr>
@@ -113767,7 +113845,7 @@
 <tr>
 <td>MAX_STRUCTURED_OUTPUT_RETRIES：结构化输出校验失败重试次数</td>
 <td>集成</td>
-<td>Workflow agent schema: self-contradiction checked before start; validation retries before failure</td>
+<td>doc_workflow_structured_schema_contradiction_and_retries</td>
 <td></td>
 </tr>
 <tr>
@@ -114589,13 +114667,13 @@
 <tr>
 <td>规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段</td>
 <td>集成</td>
-<td>.claude/rules/ 模块化规则文件目录</td>
+<td>mem_rules_directory</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>规则/技能/命令/代理/输出样式在 Windows 换行下不再忽略头部 paths、name 字段</td>
 <td>集成</td>
-<td>Output style: session-wide role, tone and response format</td>
+<td>doc_output_style_role_tone_format</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114607,19 +114685,19 @@
 <tr>
 <td>Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节</td>
 <td>集成</td>
-<td>Edit 定向编辑工具</td>
+<td>tool_edit</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节</td>
 <td>集成</td>
-<td>NotebookEdit Jupyter 单元格编辑工具</td>
+<td>tool_notebook_edit</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>Edit 与 NotebookEdit 拒绝奇数字节的 UTF-16LE 文件，不再静默丢末字节</td>
 <td>集成</td>
-<td>Non-UTF-8 Edit/Write encoding refusal and U+FFFD guard</td>
+<td>doc_non_utf8_edit_write_encoding_guard</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114631,13 +114709,13 @@
 <tr>
 <td>Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束</td>
 <td>集成</td>
-<td>Mod session.compact event：对话即将被压缩；Hook 可返回 <code>{ skip: reason }</code> 请求跳过压缩</td>
+<td>doc_mod_event_session_compact</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>Mod session.compact Hook 替换自动压缩后，SessionStart 加载转圈不再挂到回合结束</td>
 <td>集成</td>
-<td>上下文压缩 Compact</td>
+<td>session_compact</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114649,7 +114727,7 @@
 <tr>
 <td>队友运行长命令或 MCP 调用时视图不再空白</td>
 <td>集成</td>
-<td>Teammate 独立队友会话</td>
+<td>team_teammate</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114661,13 +114739,13 @@
 <tr>
 <td>云会话 /compact 后不再丢失最后状态与一行摘要</td>
 <td>集成</td>
-<td>上下文压缩 Compact</td>
+<td>session_compact</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>云会话 /compact 后不再丢失最后状态与一行摘要</td>
 <td>集成</td>
-<td>SessionSummaryEntry session metadata with sessionId, mtime and data</td>
+<td>doc_sdk_session_summary_entry</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114679,7 +114757,7 @@
 <tr>
 <td>批量删除关联任务后已删除任务不再复活</td>
 <td>集成</td>
-<td>Task 任务清单工具组</td>
+<td>tool_task</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -114691,13 +114769,13 @@
 <tr>
 <td>后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用</td>
 <td>集成</td>
-<td>Model Context Protocol (MCP)</td>
+<td>mcp_protocol</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
 <td>后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用</td>
 <td>集成</td>
-<td>子代理把大型读取隔离在主会话上下文之外</td>
+<td>doc_context_window_subagent_isolates_large_reads</td>
 <td>2.1.334 changelog 修复条目挂载既有锚点</td>
 </tr>
 <tr>
@@ -115085,7 +115163,7 @@
 <td></td>
 </tr>
 <tr>
-<td>Alibaba Cloud Model Studio · Qwen</td>
+<td>Alibaba Cloud (阿里巴巴)</td>
 <td>提供</td>
 <td>QwenWork（千问办公）AI 办公助手产品</td>
 <td></td>
@@ -115609,19 +115687,19 @@
 <tr>
 <td>Computer use 审批过期窗口：空闲 2 小时（剪贴板与系统快捷键 30 分钟），审批后 24 小时强制到期</td>
 <td>受边界约束</td>
-<td>Computer use 按会话审批应用（Approve apps per session）</td>
+<td>computer-use 按会话审批应用边界</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
 <td>Bitbucket Cloud 来源归一化：ssh.bitbucket.org / bitbucket.org 会话来源、--teleport 匹配与 OTel 仓库属性</td>
 <td>经由协议连通</td>
-<td>--teleport 会话迁移（云端/移动端拉回终端）</td>
+<td>--teleport 会话迁移通道</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
 <td>自托管 runner --git-ssh-rewrite 覆盖 bitbucket.org 来源主机</td>
 <td>依赖</td>
-<td>--git-ssh-rewrite Runner 克隆前 Git SSH 主机改写（SSH-only 主机）</td>
+<td>runner Git SSH 重写配置</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
@@ -115633,7 +115711,7 @@
 <tr>
 <td>Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后</td>
 <td>依赖</td>
-<td>PostToolUse / PostToolUseFailure / PostToolBatch</td>
+<td>PostToolUse 工具后钩子事件</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
@@ -115645,13 +115723,13 @@
 <tr>
 <td>无头首次启动拉取的插件延后加载：后续启动或 SDK 重载时才可能加载</td>
 <td>依赖</td>
-<td>claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）</td>
+<td>/claude-api 技能与 SDK 命令体系</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
 <td>宿主应用断开连接：告知代理应用工具不可用，继续推进而非逐个重试</td>
 <td>依赖</td>
-<td>claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）</td>
+<td>/claude-api 技能与 SDK 命令体系</td>
 <td>2.1.335 changelog; maps to existing parent anchor</td>
 </tr>
 <tr>
@@ -117313,7 +117391,7 @@
 <tr>
 <td>Claude Tag：自托管 Runner 失败重启期间，线程内未被标记的回复改投下一 Runner</td>
 <td>集成</td>
-<td>Claude Tag admin settings organize access into four tabs: Bundles, Connectors, Skills and plugins, and Channels</td>
+<td>Claude Tag 管理四类标签页</td>
 <td>2.1.334 changelog; 10-minute cron round634</td>
 </tr>
 <tr>
@@ -118135,7 +118213,7 @@
 <tr>
 <td>2.1.336 内存占用改进：恢复的终端会话、多 MCP / Remote Control、长 claude -p 与 Agent SDK 会话、压缩后对话与 /usage</td>
 <td>集成</td>
-<td>/usage 在多历史会话场景的峰值内存与速度改进</td>
+<td>/usage peak memory and speed improved with many recent sessions</td>
 <td>changelog-2.1.336 performance improvement; mounted to existing session-memory capability anchor</td>
 </tr>
 <tr>
@@ -118751,61 +118829,61 @@
 <td>Agent SDK skills official documentation</td>
 </tr>
 <tr>
-<td><code>/eval-builder</code> beta：基于历史 PR 评测 <code>/code-review</code> 并验证 REVIEW.md 修改</td>
+<td>entry_2_1_347_eval_builder_beta</td>
 <td>集成</td>
 <td>skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比</td>
 <td>两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。</td>
 </tr>
 <tr>
-<td><code>/eval-builder</code> beta：基于历史 PR 评测 <code>/code-review</code> 并验证 REVIEW.md 修改</td>
+<td>entry_2_1_347_eval_builder_beta</td>
 <td>集成</td>
 <td>REVIEW.md 代码评审指导文件</td>
 <td>eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。</td>
 </tr>
 <tr>
-<td>auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次</td>
+<td>entry_2_1_347_auto_mode_blocked_action_quick_approval</td>
 <td>集成</td>
 <td>服务端分类器默认自动模式（auto mode server-side classifier）</td>
 <td>auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。</td>
 </tr>
 <tr>
-<td>macOS 沙箱 <code>sandbox.allowNewRepositories</code>：允许沙箱命令克隆或创建 Git 仓库</td>
+<td>entry_2_1_346_sandbox_allow_new_repositories</td>
 <td>集成</td>
 <td>Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives</td>
 <td>macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。</td>
 </tr>
 <tr>
-<td><code>OTEL_LOG_SYSTEM_PROMPTS</code>：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示</td>
+<td>entry_2_1_346_otel_log_system_prompts</td>
 <td>集成</td>
 <td>OpenTelemetry user_prompt prompt_text 字段</td>
 <td>同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。</td>
 </tr>
 <tr>
-<td>托管设置 <code>permissions.webFetchAllowRulesSkipAsk</code>：允许规则命中的站点免询问抓取</td>
+<td>entry_2_1_345_web_fetch_allow_rules_skip_ask</td>
 <td>集成</td>
 <td>WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单</td>
 <td>WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。</td>
 </tr>
 <tr>
-<td>工具、权限与 Stop Hook 输入新增 <code>model</code> 与 <code>context_window.context_window_size</code></td>
+<td>entry_2_1_345_hook_context_model_context_window</td>
 <td>集成</td>
 <td>SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields</td>
 <td>在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。</td>
 </tr>
 <tr>
-<td>工具、权限与 Stop Hook 输入新增 <code>model</code> 与 <code>context_window.context_window_size</code></td>
+<td>entry_2_1_345_hook_context_model_context_window</td>
 <td>集成</td>
 <td>Automatic compaction runs near the context limit; a full window does not end the session</td>
 <td>上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。</td>
 </tr>
 <tr>
-<td>Auto memory 为机器本地存储：不跨机器或云环境共享</td>
+<td>mem_auto_memory_machine_local_boundary</td>
 <td>集成</td>
 <td>默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享</td>
 <td>同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。</td>
 </tr>
 <tr>
-<td>Auto memory 为机器本地存储：不跨机器或云环境共享</td>
+<td>mem_auto_memory_machine_local_boundary</td>
 <td>集成</td>
 <td>记忆保留与 transcript 清理扫描</td>
 <td>记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。</td>
@@ -121365,6 +121443,174 @@
 <td>归类为</td>
 <td>Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界</td>
 <td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>会话级定时任务抖动、漏跑与恢复语义</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>CLAUDE.md 父目录遍历跳过文件系统根</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>MemoryContext</td>
+<td>归类为</td>
+<td>压缩后计划模式中的 Plan 文件从磁盘重载</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>归类为</td>
+<td>同名命令文件覆盖内置技能：.claude/commands 与 bundled skill</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>会话级定时任务抖动、漏跑与恢复语义</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>CLAUDE.md 父目录遍历跳过文件系统根</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>子目录 CLAUDE.md 的按需读取触发：文件工具与计为读取的 Bash 命令</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>暴露能力</td>
+<td>压缩后计划模式中的 Plan 文件从磁盘重载</td>
+<td>official documentation incremental leaf; phase30 round704</td>
+</tr>
+<tr>
+<td>同名命令文件覆盖内置技能：.claude/commands 与 bundled skill</td>
+<td>documented_by</td>
+<td>Claude Code 官方公开文档站</td>
+<td>official Agent SDK Skills and Skills pages</td>
+</tr>
+<tr>
+<td>RepositoryArtifact</td>
+<td>归类为</td>
+<td>Claude Code 官方公开文档站</td>
+<td>official documentation artifact</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Qwen Code 技能 Hooks 注册、恢复与信任边界</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>class:SecurityBoundary</td>
+<td>归类为</td>
+<td>Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Qwen Code /learn 技能生成与 Auto Skill 老化归档</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>class:MemoryContext</td>
+<td>归类为</td>
+<td>AgentScope Java Harness 工作区双层文件记忆与预算注入</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进</td>
+<td>TBox classification edge; official public documentation.</td>
+</tr>
+<tr>
+<td>Qwen Code CLI（开源编程代理终端）</td>
+<td>暴露能力</td>
+<td>Qwen Code 技能 Hooks 注册、恢复与信任边界</td>
+<td>Qwen Code official skills documentation.</td>
+</tr>
+<tr>
+<td>Qwen Code CLI（开源编程代理终端）</td>
+<td>受边界约束</td>
+<td>Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界</td>
+<td>Qwen Code skill hook execution and trust boundary.</td>
+</tr>
+<tr>
+<td>Qwen Code CLI（开源编程代理终端）</td>
+<td>暴露能力</td>
+<td>Qwen Code /learn 技能生成与 Auto Skill 老化归档</td>
+<td>Qwen Code /learn and Auto Skill curation.</td>
+</tr>
+<tr>
+<td>Qwen Code 技能 Hooks 注册、恢复与信任边界</td>
+<td>documented_by</td>
+<td>QwenLM/qwen-code Official GitHub Repository</td>
+<td>Qwen Code official documentation and source repository.</td>
+</tr>
+<tr>
+<td>Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界</td>
+<td>documented_by</td>
+<td>QwenLM/qwen-code Official GitHub Repository</td>
+<td>Qwen Code official documentation and source repository.</td>
+</tr>
+<tr>
+<td>Qwen Code /learn 技能生成与 Auto Skill 老化归档</td>
+<td>documented_by</td>
+<td>QwenLM/qwen-code Official GitHub Repository</td>
+<td>Qwen Code official documentation and source repository.</td>
+</tr>
+<tr>
+<td>AgentScope Java Harness 工作区双层文件记忆与预算注入</td>
+<td>documented_by</td>
+<td>agentscope-ai/agentscope-java Official GitHub Repository</td>
+<td>AgentScope Java official documentation and repository.</td>
+</tr>
+<tr>
+<td>AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进</td>
+<td>documented_by</td>
+<td>agentscope-ai/agentscope-java Official GitHub Repository</td>
+<td>AgentScope Java official documentation and repository.</td>
+</tr>
+<tr>
+<td>class:MemoryContext</td>
+<td>归类为</td>
+<td>Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286）</td>
+<td>受控 TBox 归类边；Claude Tag 记忆召回模型可用性修复。</td>
+</tr>
+<tr>
+<td>class:MemoryContext</td>
+<td>归类为</td>
+<td>Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345）</td>
+<td>受控 TBox 归类边；Auto Memory 运行时写入停止修复。</td>
+</tr>
+<tr>
+<td>Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286）</td>
+<td>documented_by</td>
+<td>Claude Code 官方公开文档站</td>
+<td>Official Claude Code changelog; mechanism details are recorded in instance summary/attributes.</td>
+</tr>
+<tr>
+<td>Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345）</td>
+<td>documented_by</td>
+<td>Claude Code 官方公开文档站</td>
+<td>Official Claude Code changelog; mechanism details are recorded in instance summary/attributes.</td>
 </tr>
 </tbody>
 </table>

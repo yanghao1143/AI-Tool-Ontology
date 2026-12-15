@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6778** 个实例、**13946** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6780** 个实例、**13950** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5337,6 +5337,8 @@
 | memctx_chatgpt_locked_chat_memory_scope | ChatGPT 锁定聊天的记忆写入与解锁后历史使用边界 | official-public-docs-derived | Memory 开启时，锁定聊天可以使用常规 Memory 中的相关信息；但在聊天处于锁定状态期间发送的新消息不会个性化常规聊天。锁定不会删除锁定前已经记住的信息；永久解锁后，若设置和工作区策略允许，完整对话可用于常规 Memory。 |
 | doc_context_compaction_plan_reload | 压缩后计划模式中的 Plan 文件从磁盘重载 | official-document-derived-entry | 官方 Context Window 文档的压缩保留表说明，Claude 在计划模式中写出的计划会在压缩后从磁盘重新加载。该保留项与项目根 CLAUDE.md、自动记忆、技能描述、规则和文件读取等机制分开；它不表示完整对话历史、工具结果、权限状态或所有会话状态都被原样恢复。 |
 | memctx_agentscope_java_workspace_memory | AgentScope Java Harness 工作区双层文件记忆与预算注入 | official-public-docs-derived | AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 |
+| fix_tag_memory_recall_default_sonnet_unavailable | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | official-public-changelog-entry | 2.1.286 changelog [Claude Tag] Fixed: memory recall found nothing in organizations that cannot use the default Sonnet model. 该条目说明 Claude Tag 的记忆召回存在模型可用性依赖：当组织无法使用默认 Sonnet 模型时，召回可能表现为无结果；修复后不再因该模型不可用而静默返回空。它不是 embedding 检索、向量数据库或通用记忆服务的能力证明，实际模型策略、回退和权限仍以组织设置与官方文档为准。 |
+| mem_auto_memory_off_runtime_write_stop_fix | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | official-public-changelog-entry | 2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。 |
 
 ## Skill
 
@@ -20145,6 +20147,10 @@
 | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | documented_by | QwenLM/qwen-code Official GitHub Repository | Qwen Code official documentation and source repository. |
 | AgentScope Java Harness 工作区双层文件记忆与预算注入 | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
 | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
+| class:MemoryContext | 归类为 | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | 受控 TBox 归类边；Claude Tag 记忆召回模型可用性修复。 |
+| class:MemoryContext | 归类为 | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | 受控 TBox 归类边；Auto Memory 运行时写入停止修复。 |
+| Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 
 ## 边界规则
 
