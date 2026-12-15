@@ -99221,6 +99221,474 @@
         "concept": "claude-tag-channel-memory-isolation",
         "source_channel": "official-public-changelog"
       }
+    },
+    {
+      "id": "skill_qwen_code_agent_skills",
+      "class": "Skill",
+      "label": "Qwen Code Agent Skills（SKILL.md 技能包）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能正文是给模型的指令；hooks 才是确定性执行边界。扩展提供的技能不支持技能级 hooks，需使用扩展自身 manifest 级 hooks。项目技能 hooks 与 allowedTools 还要求目录信任。",
+      "summary": "Qwen Code 的技能由包含 SKILL.md 的目录组成，可附带脚本、模板和参考文件；模型依据 name 与 description 自主发现并在相关时调用，用户也可用 /<skill-name> 显式调用。个人技能位于 ~/.qwen/skills 与 ~/.agents/skills，项目技能位于 .qwen/skills 与 .agents/skills；同名时 .qwen 优先。扩展技能带 owner 前缀，例如 my-first-extension:code-analyzer。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/"
+      ],
+      "attributes": {
+        "discovery": "model-invoked by description; explicit slash invocation supported",
+        "locations": [
+          "~/.qwen/skills",
+          "~/.agents/skills",
+          ".qwen/skills",
+          ".agents/skills",
+          "extension skills/"
+        ],
+        "extension_namespace": "<extension-name>:<skill-name>",
+        "frontmatter_required": [
+          "name",
+          "description"
+        ],
+        "optional_fields": [
+          "priority",
+          "paths",
+          "user-invocable",
+          "disable-model-invocation",
+          "hooks"
+        ],
+        "body_loading": "only name/description are listed; full SKILL.md body loads when invoked"
+      }
+    },
+    {
+      "id": "cap_qwen_code_skill_discovery",
+      "class": "Capability",
+      "label": "Qwen Code Skills 目录发现、paths 门控与优先级",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
+      "summary": "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "path_gate": "model discovery only; user invocation remains available",
+        "activation_persistence": "stays active for the rest of the session after a matching file is touched",
+        "reset": "new session or skill cache refresh resets path activation",
+        "priority_effect": "/skills listing order only; omitted/invalid treated as unset"
+      }
+    },
+    {
+      "id": "cap_qwen_code_skill_invocation_controls",
+      "class": "Capability",
+      "label": "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation",
+      "license_status": "official-public-docs-derived",
+      "permissions": "该边界是 Qwen Code 的技能可见性与调用入口控制，不等同于操作系统权限、沙箱隔离或许可证授权。",
+      "summary": "user-invocable: false 会把技能从 /<skill-name> 与 /skills 选择器隐藏，但模型仍可调用；disable-model-invocation: true 会对模型隐藏技能，但用户仍可通过斜杠命令手动调用。两者同时设置时，普通用户和模型调用路径都不可达。扩展技能还可通过 skills.disabled 与 skills.enabled 控制，启用时使用带 owner 前缀的名称。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/"
+      ],
+      "attributes": {
+        "user_invocable_default": true,
+        "disable_model_invocation_default": false,
+        "combined_fields": "both true means unreachable through normal user/model invocation paths",
+        "extension_toggle": "skills.disabled blocks; skills.enabled opts back in under prefixed name only"
+      }
+    },
+    {
+      "id": "cap_qwen_code_save_memory",
+      "class": "Capability",
+      "label": "Qwen Code save_memory：追加式 Markdown 事实记忆",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记忆文件可由用户手动查看和编辑；不要把密钥、Token 等凭证写入记忆。",
+      "summary": "save_memory 只接收必填字符串 fact，把事实追加到用户主目录上下文文件，默认 ~/.qwen/QWEN.md，并放在 ## Qwen Added Memories 段；后续会话把该文件作为上下文加载。官方明确它适合简洁、重要事实，不适合大量数据或对话历史；它不是向量库、embedding 语义检索或完整会话转录。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/developers/tools/memory/"
+      ],
+      "attributes": {
+        "input": {
+          "fact": "string, required; clear self-contained natural-language statement"
+        },
+        "storage": "plain-text Markdown context file; default ~/.qwen/QWEN.md",
+        "configurable_filename": "contextFileName",
+        "recall_mechanism": "file is loaded as context in later sessions; no vector retrieval documented",
+        "not_for": [
+          "large datasets",
+          "conversation history"
+        ]
+      }
+    },
+    {
+      "id": "memctx_qwen_code_qwen_md",
+      "class": "MemoryFile",
+      "label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
+      "license_status": "official-public-docs-derived",
+      "permissions": "QWEN.md 是指令上下文，不是记忆检索索引；项目级文件可能随 Git 共享，个人本地文件应避免提交。",
+      "summary": "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "loading": "extension context file concatenated into every request while extension is active",
+        "cost_note": "official measured example: nine extensions’ context files accounted for 9,989 tokens, 21% of pre-conversation request content",
+        "skill_listing_cost": "84 skills averaged about 55 tokens each in the same measured session",
+        "related_files": [
+          "QWEN.md",
+          "AGENTS.md",
+          ".qwen/QWEN.local.md"
+        ]
+      }
+    },
+    {
+      "id": "cap_qwen_code_context_file_loading",
+      "class": "Capability",
+      "label": "Qwen Code 上下文文件与技能正文的按需加载差异",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
+      "summary": "扩展 QWEN.md 进入每次请求的系统提示；技能在未调用时通常只暴露名称和描述，调用后才加载正文。paths 门控的技能在匹配文件被触达前甚至不会出现在模型可用列表中。该机制用于控制上下文成本和相关性，不代表技能脚本获得额外权限。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/",
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "always_loaded": "QWEN.md extension context",
+        "on_demand_loaded": "SKILL.md body and supporting files",
+        "gated_listing": "paths-gated skills remain hidden until a matching file is touched"
+      }
+    },
+    {
+      "id": "cap_agentscope_message_memory",
+      "class": "Capability",
+      "label": "AgentScope 消息记忆与 mark 过滤能力",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Tablestore、Redis 等持久化后端的访问凭证、网络权限和云服务条款由对应基础设施负责；记忆模块本身不保证业务级加密或合规。",
+      "summary": "AgentScope 记忆模块负责存储 Msg 对象，并用 mark 字符串对消息分类、过滤和检索；ReActAgent 可用 hint 标记管理一次性提示，记忆压缩算法在 Agent 层实现，而不是记忆存储层内置。内置实现包括 InMemoryMemory、AsyncSQLAlchemyMemory、RedisMemory 和 TablestoreMemory。",
+      "sources": [
+        "https://doc.agentscope.io/tutorial/task_memory.html"
+      ],
+      "attributes": {
+        "stored_object": "Msg",
+        "mark_operations": [
+          "get_memory(mark/exclude_mark)",
+          "delete_by_mark",
+          "update_messages_mark"
+        ],
+        "compression": "memory module provides storage/management; compression implemented at agent level",
+        "backends": [
+          "in-memory",
+          "SQLAlchemy/SQLite/PostgreSQL/MySQL",
+          "Redis",
+          "Alibaba Cloud Tablestore"
+        ]
+      }
+    },
+    {
+      "id": "memctx_agentscope_message_store",
+      "class": "MemoryContext",
+      "label": "AgentScope 会话消息存储与压缩摘要",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
+      "summary": "消息记忆保存会话中的 Msg；get_memory 可按 mark 或 exclude_mark 过滤，update_compressed_summary 保存的压缩摘要会附加在返回消息头部。delete、clear、size 等方法管理消息生命周期。它是会话状态与消息历史，不等同于长期事实记忆或向量知识库。",
+      "sources": [
+        "https://doc.agentscope.io/tutorial/task_memory.html"
+      ],
+      "attributes": {
+        "methods": [
+          "add",
+          "delete",
+          "delete_by_mark",
+          "size",
+          "clear",
+          "get_memory",
+          "update_messages_mark",
+          "update_compressed_summary"
+        ],
+        "summary_position": "attached to head of returned messages when update_compressed_summary was used"
+      }
+    },
+    {
+      "id": "cap_agentscope_long_term_memory",
+      "class": "Capability",
+      "label": "AgentScope 长期记忆：agent_control / static_control / both",
+      "license_status": "official-public-docs-derived",
+      "permissions": "agent_control 的实际效果依赖模型工具调用、系统提示和记忆后端；官方提示该模式可能需要额外系统提示。",
+      "summary": "AgentScope 提供 LongTermMemoryBase 与 Mem0LongTermMemory、ReMePersonalLongTermMemory 等实现。static_control 由开发者显式调用 record/retrieve；agent_control 会把 record_to_memory 与 retrieve_from_memory 注册到 Agent 工具集，由模型自主记录和检索；both 同时启用。Mem0 实现支持向量存储与检索，ReMe 提供个人记忆管理和检索接口。",
+      "sources": [
+        "https://doc.agentscope.io/tutorial/task_long_term_memory.html"
+      ],
+      "attributes": {
+        "modes": [
+          "agent_control",
+          "static_control",
+          "both"
+        ],
+        "static_methods": [
+          "record",
+          "retrieve"
+        ],
+        "agent_tools": [
+          "record_to_memory",
+          "retrieve_from_memory"
+        ],
+        "implementations": [
+          "Mem0LongTermMemory",
+          "ReMePersonalLongTermMemory"
+        ],
+        "input": "message list for record/retrieve; ReMe tool interface also accepts thinking/content or keywords"
+      }
+    },
+    {
+      "id": "memctx_agentscope_long_term_memory",
+      "class": "MemoryContext",
+      "label": "AgentScope 跨会话长期记忆上下文",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
+      "summary": "长期记忆用于跨会话保存和召回用户偏好、事实等信息；示例中清空短期消息记忆后，Agent 仍可通过 retrieve 获得此前偏好。它与短期消息存储分离，具体索引、向量库、抽取规则和保留策略由所选实现及后端决定。",
+      "sources": [
+        "https://doc.agentscope.io/tutorial/task_long_term_memory.html"
+      ],
+      "attributes": {
+        "separation_from_short_term": true,
+        "example_backend": "Mem0 with DashScope embedding model",
+        "retrieval": "semantic/vector retrieval depends on selected long-term memory implementation"
+      }
+    },
+    {
+      "id": "cap_agentscope_rag_retrieval",
+      "class": "Capability",
+      "label": "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入",
+      "license_status": "official-public-docs-derived",
+      "permissions": "generic 模式可能在不需要检索时也执行检索；agentic 模式对模型推理和工具调用能力要求更高。",
+      "summary": "AgentScope RAG 由 Reader 读取和分块、Knowledge 负责检索与更新算法、Store 负责向量数据库交互组成。agentic 模式把 retrieve_knowledge 注册为工具，模型决定是否检索、如何改写 query，并可在 ReAct 过程中多轮检索；generic 模式在每次 reply 开始时检索，并把结果附加到用户消息提示中。",
+      "sources": [
+        "https://doc.agentscope.io/tutorial/task_rag.html"
+      ],
+      "attributes": {
+        "components": [
+          "Reader",
+          "Knowledge",
+          "Store"
+        ],
+        "reader_examples": [
+          "TextReader",
+          "PDFReader",
+          "ImageReader",
+          "WordReader",
+          "ExcelReader",
+          "PowerPointReader"
+        ],
+        "knowledge_methods": [
+          "add_documents",
+          "retrieve",
+          "retrieve_knowledge"
+        ],
+        "agentic_trigger": "model decides retrieval and query rewriting inside ReAct",
+        "generic_trigger": "retrieve at beginning of each reply and attach to user message",
+        "retrieve_inputs": [
+          "query",
+          "limit",
+          "score_threshold"
+        ]
+      }
+    },
+    {
+      "id": "cap_bailian_agent2_knowledge_retrieval",
+      "class": "Capability",
+      "label": "百炼 Agent 2.0 知识检索服务关联与调用策略",
+      "license_status": "official-public-docs-derived",
+      "permissions": "替换关联只改变应用与检索服务的关系，不删除知识检索服务或知识库本身；检索服务修改后需发布。",
+      "summary": "Agent 2.0 通过关联知识检索服务使用知识库；一个应用同时只能关联一个知识检索服务，关联其他服务会替换原服务。调用方式分为智能调用（模型根据问题和上下文判断是否检索）与必定调用（首次推理前先检索一次）；多轮改写开启时，模型结合当前问题和对话上下文生成检索问题，关闭时使用当前输入原文。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/new-single-agent-application"
+      ],
+      "attributes": {
+        "association_limit": "one knowledge retrieval service per application",
+        "call_modes": [
+          "智能调用",
+          "必定调用"
+        ],
+        "query_rewrite": "on/off; model-generated rewrite only in smart/agentic flow",
+        "filtering": "kb_search_configs can filter by knowledge base and document tags per request"
+      }
+    },
+    {
+      "id": "cap_bailian_agent2_memory_configuration",
+      "class": "Capability",
+      "label": "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置",
+      "license_status": "official-public-docs-derived",
+      "permissions": "实体 ID 是业务侧用户隔离键，不是云账号 UID；记忆库需先开通并发布应用，记忆服务按量计费。",
+      "summary": "Agent 2.0 短期记忆可设置 0–30 轮上下文，0 表示不传递多轮记录；长期记忆可挂载记忆库，每个应用最多 8 个不同记忆库。挂载配置包括实体 ID（4–64 字符，同库相同实体 ID 共享记忆）、读写/只读权限、使用说明、事实记忆与技能记忆抽取规则（两类合计最多 5 条）以及每库一个用户画像模板。在线调用可按请求传入 entity_id。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/new-single-agent-application"
+      ],
+      "attributes": {
+        "short_term_turns": "0-30",
+        "max_memory_libraries_per_app": 8,
+        "entity_id": "4-64 characters; same library + entity_id shares memory",
+        "access": [
+          "read_write",
+          "read_only"
+        ],
+        "memory_types": [
+          "fact memory",
+          "skill memory",
+          "user profile"
+        ],
+        "rule_limit": "fact + skill extraction rules total at most 5",
+        "profile_limit": "one profile template per library"
+      }
+    },
+    {
+      "id": "cap_bailian_managed_memory_runtime",
+      "class": "Capability",
+      "label": "百炼 Managed Agents 记忆挂载、文件读写与检索写入",
+      "license_status": "official-public-docs-derived",
+      "permissions": "内置记忆的版本、归档、并发条件更新和擦除按 Memory Store API 执行；不要在记忆中保存密钥或 Token，挂载说明不能覆盖平台安全策略。",
+      "summary": "Managed Agents 在创建会话时挂载记忆资源；内置记忆 provider=default 以 /mnt/memory/... 文件树提供，Agent 通过 Glob/Grep/Read/Write/Edit 使用，shell 不能访问记忆路径。百炼记忆库 provider=agentstudio_memory 提供事实记忆、技能记忆和用户画像，无文件路径；只读挂载仅可检索，读写挂载可检索和写入，写入无需在提示词中主动触发。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store"
+      ],
+      "attributes": {
+        "providers": [
+          "default",
+          "agentstudio_memory"
+        ],
+        "mount_time": "session creation only; cannot add/remove/modify after creation",
+        "max_mounts_per_session": 8,
+        "same_provider_per_session": true,
+        "builtin_file_limit_bytes": 102400,
+        "builtin_search": "path prefix/depth/list; no full-text keyword search",
+        "memory_api_error": "403 ServiceNotOpened when memory service is not opened"
+      }
+    },
+    {
+      "id": "memctx_bailian_managed_memory_store",
+      "class": "MemoryContext",
+      "label": "百炼 Managed Agents 跨会话记忆库与内置文件记忆",
+      "license_status": "official-public-docs-derived",
+      "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
+      "summary": "记忆库是独立于会话管理的跨会话持久化挂载资源。内置记忆是带路径、正文和版本的文件树；百炼记忆库由记忆服务存储和检索，数据范围由记忆库与实体 ID 共同决定。同一库与实体 ID 的组合不能重复挂载；同一存储库可挂载到多个会话，内置记忆内容跨会话共享。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store"
+      ],
+      "attributes": {
+        "builtin_memory": "file tree under /mnt/memory; versions retained; archived store becomes read-only for existing sessions",
+        "bailian_memory": "fact memory, skill memory, user profile; no file path",
+        "entity_scoping": "memory_store_id + entity_id",
+        "session_resources": "type=memory_store; provider, access, description, project_ids, profile_schema"
+      }
+    },
+    {
+      "id": "cap_bailian_knowledge_qa_stateless_history",
+      "class": "Capability",
+      "label": "百炼知识问答无状态会话与完整工具历史传递",
+      "license_status": "official-public-docs-derived",
+      "permissions": "完整工具历史会增加输入长度；截断旧 tool 返回时应保留当前轮所需的调用关联。",
+      "summary": "知识问答服务本身不保存对话状态，每次请求需传入完整 messages；检索建议只基于最新一条 user message，官方建议限制最近 10 轮。多轮工具调用场景还应保留 assistant.tool_calls 与对应 tool 消息，tool_call_id 必须使用流式响应原值；只传文本历史会让模型看不到已执行的检索，导致重复检索和答案不一致。旧工具返回可截断以控制上下文长度。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag-knowledge-qa",
+        "https://help.aliyun.com/zh/model-studio/rag/multi-turn-chat"
+      ],
+      "attributes": {
+        "server_state": "none; full messages required per request",
+        "recommended_history": "last 10 turns",
+        "retrieval_input": "latest user message only",
+        "tool_history_required": [
+          "assistant.tool_calls",
+          "matching tool messages"
+        ],
+        "tool_call_id": "must match streaming response exactly; do not fabricate",
+        "response_stream": "SSE events: plan_start/planning/plan_end, tool_calling/tool_return, generation_start/generating/generation_end"
+      }
+    },
+    {
+      "id": "api_bailian_knowledge_chat",
+      "class": "APISurface",
+      "label": "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "API 调用受百炼账号权限、模型可用性、知识库发布状态、配额和计费规则约束；API Key 不应写入客户端仓库或日志。",
+      "summary": "知识问答通过 POST /api/v2/apps/knowledge/chat 调用，使用 Bearer API Key、JSON 请求体和 text/event-stream 响应；input.messages 传完整对话历史，parameters.agent_options.agent_id 指定问答服务，stream=true 时返回规划、工具调用和生成事件。也可通过百炼 CLI bl knowledge chat 调用。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag-knowledge-qa"
+      ],
+      "attributes": {
+        "method": "POST",
+        "path": "/api/v2/apps/knowledge/chat",
+        "auth": "Bearer DASHSCOPE_API_KEY",
+        "content_type": "application/json",
+        "accept": "text/event-stream",
+        "request_fields": [
+          "input.messages",
+          "parameters.agent_options.agent_id",
+          "stream"
+        ],
+        "cli": "bl knowledge chat --message ... --agent-id ..."
+      }
+    },
+    {
+      "id": "cap_bailian_knowledge_studio_agentscope_middleware",
+      "class": "Capability",
+      "label": "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件",
+      "license_status": "official-public-docs-derived",
+      "permissions": "该实践是官方文档示例，不代表所有 AgentScope 版本、部署形态或知识库配置均具有相同字段和行为。",
+      "summary": "官方实践用自定义 AgentScope 中间件调用 Knowledge Studio 知识检索 API：static 模式在 on_system_prompt 阶段以用户消息为 query 检索并注入 system prompt；agentic 模式通过 list_tools 暴露 search_knowledge 工具，由模型自主调用。嵌入、向量存储和检索均在 Knowledge Studio 服务端完成，不需要本地向量库；Knowledge Studio knowledge/chat 与 AgentScope 自建代理是替代关系，不能叠加使用。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/rag/knowledge-as-memory"
+      ],
+      "attributes": {
+        "static_hook": "on_system_prompt",
+        "agentic_hook": "list_tools",
+        "tool_name": "search_knowledge",
+        "server_side": [
+          "embedding",
+          "vector storage",
+          "retrieval"
+        ],
+        "example_runtime": "AgentScope 2.0.4",
+        "persistence": "AgentState can be serialized to Redis; knowledge retrieval itself remains stateless"
+      }
+    },
+    {
+      "id": "skill_modelstudio_custom_skill_package",
+      "class": "Skill",
+      "label": "百炼自定义 Skill ZIP 技能包（SKILL.md）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Skill 上传、存储和管理无独立计费；智能体调用 Skill 时按会话运行时、模型、工具和 MCP 调用计费。自定义 Skill 不自动获得跨账号分发或公开发布能力。",
+      "summary": "百炼 Skill 是可添加到智能体应用的能力包，分官方 Skill 与自定义 Skill。自定义 Skill 通过 ZIP 上传，根目录必须包含 SKILL.md，整个 ZIP 不超过 10 MB；name 需在当前账号内唯一，description 用于让智能体判断触发条件。上传后系统审查，通过后可添加到智能体；同名重新上传会创建新版本，已添加应用自动使用最新版本。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/introduction-to-skill"
+      ],
+      "attributes": {
+        "package_format": "ZIP",
+        "required_file": "SKILL.md at ZIP root",
+        "max_size_mb": 10,
+        "frontmatter": [
+          "name",
+          "description"
+        ],
+        "name_uniqueness": "per current Alibaba Cloud account",
+        "visibility": "current account and business space only; no public release or cross-account sharing",
+        "update": "same-name ZIP upload creates a new version"
+      }
+    },
+    {
+      "id": "cap_modelstudio_custom_skill_runtime",
+      "class": "Capability",
+      "label": "百炼 Skill 自动匹配、挂载与运行时调用",
+      "license_status": "official-public-docs-derived",
+      "permissions": "模型是否调用还受技能挂载、系统提示、意图匹配和 ReAct 轮次上限影响；技能描述不是确定性路由保证。",
+      "summary": "Skill 添加到智能体应用后，智能体在对话中识别匹配任务并自动调用；description 建议包含输入类型、支持操作、触发关键词和不适用场景。Skill 可在应用配置或 Skill 详情页添加，运行时所需鉴权密钥和环境变量通过应用环境配置注入，无需在技能代码中硬编码。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/introduction-to-skill",
+        "https://help.aliyun.com/zh/model-studio/new-single-agent-application"
+      ],
+      "attributes": {
+        "trigger": "model matches user request against Skill description",
+        "addition_paths": [
+          "Skill detail page",
+          "agent application configuration"
+        ],
+        "credential_injection": "application environment variables and auth configuration",
+        "billing": "runtime/model/tool/MCP usage billed separately"
+      }
     }
   ],
   "relations": [
@@ -220078,6 +220546,348 @@
       "target_id": "mem_auto_memory",
       "target_label": "Auto Memory 自动记忆",
       "channel_or_note": "Claude Tag 公共频道的自动记忆召回作用域隔离。"
+    },
+    {
+      "source_id": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_qwen_code_agent_skills",
+      "source_label": "class:Skill",
+      "target_label": "Qwen Code Agent Skills（SKILL.md 技能包）",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_skill_discovery",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code Skills 目录发现、paths 门控与优先级",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_skill_invocation_controls",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_save_memory",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code save_memory：追加式 Markdown 事实记忆",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_context_file_loading",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code 上下文文件与技能正文的按需加载差异",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_message_memory",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope 消息记忆与 mark 过滤能力",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_long_term_memory",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope 长期记忆：agent_control / static_control / both",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_rag_retrieval",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_agent2_knowledge_retrieval",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Agent 2.0 知识检索服务关联与调用策略",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_agent2_memory_configuration",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_managed_memory_runtime",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Managed Agents 记忆挂载、文件读写与检索写入",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_qa_stateless_history",
+      "source_label": "class:Capability",
+      "target_label": "百炼知识问答无状态会话与完整工具历史传递",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_studio_agentscope_middleware",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_modelstudio_custom_skill_runtime",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Skill 自动匹配、挂载与运行时调用",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_qwen_code_qwen_md",
+      "source_label": "class:MemoryFile",
+      "target_label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_agentscope_message_store",
+      "source_label": "class:MemoryContext",
+      "target_label": "AgentScope 会话消息存储与压缩摘要",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_agentscope_long_term_memory",
+      "source_label": "class:MemoryContext",
+      "target_label": "AgentScope 跨会话长期记忆上下文",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_bailian_managed_memory_store",
+      "source_label": "class:MemoryContext",
+      "target_label": "百炼 Managed Agents 跨会话记忆库与内置文件记忆",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_bailian_knowledge_chat",
+      "source_label": "class:APISurface",
+      "target_label": "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_skill_discovery",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code Skills 目录发现、paths 门控与优先级",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_skill_invocation_controls",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_save_memory",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code save_memory：追加式 Markdown 事实记忆",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_context_file_loading",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code 上下文文件与技能正文的按需加载差异",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "skill_qwen_code_agent_skills",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "source_label": "Qwen Code Agent Skills（SKILL.md 技能包）",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Skills documentation and official repository."
+    },
+    {
+      "source_id": "memctx_qwen_code_qwen_md",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "source_label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "QWEN.md context-file behavior is documented in Qwen Code docs/repository."
+    },
+    {
+      "source_id": "cap_agentscope_message_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 消息记忆与 mark 过滤能力",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_message_store",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 会话消息存储与压缩摘要",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "cap_agentscope_long_term_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 长期记忆：agent_control / static_control / both",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_long_term_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 跨会话长期记忆上下文",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "cap_agentscope_rag_retrieval",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_agent2_knowledge_retrieval",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Agent 2.0 知识检索服务关联与调用策略",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_agent2_memory_configuration",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_managed_memory_runtime",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Managed Agents 记忆挂载、文件读写与检索写入",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_qa_stateless_history",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼知识问答无状态会话与完整工具历史传递",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_studio_agentscope_middleware",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_modelstudio_custom_skill_runtime",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Skill 自动匹配、挂载与运行时调用",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_knowledge_chat",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）",
+      "channel_or_note": "Knowledge QA chat API is a Model Studio HTTP/SSE surface."
+    },
+    {
+      "source_id": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_modelstudio_custom_skill_package",
+      "source_label": "Skill",
+      "target_label": "百炼自定义 Skill ZIP 技能包（SKILL.md）",
+      "channel_or_note": "TBox classification edge; official public documentation."
     }
   ],
   "instance_relations": [
@@ -340935,6 +341745,348 @@
       "target_id": "mem_auto_memory",
       "target_label": "Auto Memory 自动记忆",
       "channel_or_note": "Claude Tag 公共频道的自动记忆召回作用域隔离。"
+    },
+    {
+      "source_id": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_qwen_code_agent_skills",
+      "source_label": "class:Skill",
+      "target_label": "Qwen Code Agent Skills（SKILL.md 技能包）",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_skill_discovery",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code Skills 目录发现、paths 门控与优先级",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_skill_invocation_controls",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_save_memory",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code save_memory：追加式 Markdown 事实记忆",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_qwen_code_context_file_loading",
+      "source_label": "class:Capability",
+      "target_label": "Qwen Code 上下文文件与技能正文的按需加载差异",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_message_memory",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope 消息记忆与 mark 过滤能力",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_long_term_memory",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope 长期记忆：agent_control / static_control / both",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_rag_retrieval",
+      "source_label": "class:Capability",
+      "target_label": "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_agent2_knowledge_retrieval",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Agent 2.0 知识检索服务关联与调用策略",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_agent2_memory_configuration",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_managed_memory_runtime",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Managed Agents 记忆挂载、文件读写与检索写入",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_qa_stateless_history",
+      "source_label": "class:Capability",
+      "target_label": "百炼知识问答无状态会话与完整工具历史传递",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_bailian_knowledge_studio_agentscope_middleware",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_modelstudio_custom_skill_runtime",
+      "source_label": "class:Capability",
+      "target_label": "百炼 Skill 自动匹配、挂载与运行时调用",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_qwen_code_qwen_md",
+      "source_label": "class:MemoryFile",
+      "target_label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_agentscope_message_store",
+      "source_label": "class:MemoryContext",
+      "target_label": "AgentScope 会话消息存储与压缩摘要",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_agentscope_long_term_memory",
+      "source_label": "class:MemoryContext",
+      "target_label": "AgentScope 跨会话长期记忆上下文",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_bailian_managed_memory_store",
+      "source_label": "class:MemoryContext",
+      "target_label": "百炼 Managed Agents 跨会话记忆库与内置文件记忆",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_bailian_knowledge_chat",
+      "source_label": "class:APISurface",
+      "target_label": "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_skill_discovery",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code Skills 目录发现、paths 门控与优先级",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_skill_invocation_controls",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code 技能调用控制：user-invocable 与 disable-model-invocation",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_save_memory",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code save_memory：追加式 Markdown 事实记忆",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_context_file_loading",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "target_label": "Qwen Code 上下文文件与技能正文的按需加载差异",
+      "channel_or_note": "Qwen Code official docs describe this runtime capability."
+    },
+    {
+      "source_id": "skill_qwen_code_agent_skills",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "source_label": "Qwen Code Agent Skills（SKILL.md 技能包）",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code Skills documentation and official repository."
+    },
+    {
+      "source_id": "memctx_qwen_code_qwen_md",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "source_label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "QWEN.md context-file behavior is documented in Qwen Code docs/repository."
+    },
+    {
+      "source_id": "cap_agentscope_message_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 消息记忆与 mark 过滤能力",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_message_store",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 会话消息存储与压缩摘要",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "cap_agentscope_long_term_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 长期记忆：agent_control / static_control / both",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "memctx_agentscope_long_term_memory",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope 跨会话长期记忆上下文",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "cap_agentscope_rag_retrieval",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_github",
+      "source_label": "AgentScope RAG：Reader/Knowledge/Store 与 agentic/generic 两种接入",
+      "target_label": "agentscope-ai/agentscope Official GitHub Repository",
+      "channel_or_note": "AgentScope official memory/RAG documentation and repository."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_agent2_knowledge_retrieval",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Agent 2.0 知识检索服务关联与调用策略",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_agent2_memory_configuration",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Agent 2.0 短期记忆、长期记忆库与实体隔离配置",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_managed_memory_runtime",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Managed Agents 记忆挂载、文件读写与检索写入",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_qa_stateless_history",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼知识问答无状态会话与完整工具历史传递",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_bailian_knowledge_studio_agentscope_middleware",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Knowledge Studio 接入 AgentScope：static 注入与 agentic 检索中间件",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_modelstudio_custom_skill_runtime",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼 Skill 自动匹配、挂载与运行时调用",
+      "channel_or_note": "Model Studio / Bailian official product documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "relation": "exposes_surface",
+      "relation_label": "暴露接入面",
+      "target_id": "api_bailian_knowledge_chat",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "target_label": "百炼知识问答 chat API（/api/v2/apps/knowledge/chat，SSE）",
+      "channel_or_note": "Knowledge QA chat API is a Model Studio HTTP/SSE surface."
+    },
+    {
+      "source_id": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_modelstudio_custom_skill_package",
+      "source_label": "Skill",
+      "target_label": "百炼自定义 Skill ZIP 技能包（SKILL.md）",
+      "channel_or_note": "TBox classification edge; official public documentation."
     }
   ],
   "derived_relations": [
@@ -349390,8 +350542,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6570,
-    "relations": 13427,
+    "instances": 6590,
+    "relations": 13465,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
