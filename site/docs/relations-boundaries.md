@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6780** 个实例、**13950** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6799** 个实例、**13988** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3211,6 +3211,12 @@
 | cap_qwen_code_skill_hook_lifecycle | Qwen Code 技能 Hooks 注册、恢复与信任边界 | official-public-docs-derived | Qwen Code 技能可在 frontmatter 声明 PreToolUse 等 Hook；Hook 在技能被调用时注册并在当前会话剩余时间有效，重复调用幂等。PreToolUse 退出码 2 或输出 hookSpecificOutput.permissionDecision=deny 可阻断工具调用。matcher 省略或为空时匹配所有工具，且 matcher 不锚定，edit 也会匹配 notebook_edit；需要精确匹配应写 ^edit$。模型经 Skill 工具加载的技能，在 --continue/--resume 且正文未变、目录仍受信任等条件下会恢复 allowedTools 与 Hooks；用户用 /<skill-name> 启动的技能作为普通 prompt，不留下工具调用记录，恢复后不会自动重新武装。禁用 Hooks 的会话（disableAllHooks、safe mode、ACP skipHooks）只保留技能正文和 allowedTools，不执行 Hook；bare mode 不发现技能。 |
 | cap_qwen_code_skill_generation_curator | Qwen Code /learn 技能生成与 Auto Skill 老化归档 | official-public-docs-derived | /learn 把 URL、本地目录、文本说明或视频提炼为项目技能，作为普通 agent 轮次运行，写入 .qwen/skills/learned-skill-<name>/SKILL.md，frontmatter 含 source: learned。视频输入支持 mp4/webm/mov/m4v，但需要 OpenAI 兼容提供方上的视频能力模型；YouTube 页面 URL 不是直接视频输入。Auto Skill 仅管理 .qwen/skills/auto-skill-* 且 frontmatter source:auto-skill 的目录；30 天无成功使用或 SKILL.md 编辑会标记 stale，90 天后完整目录移动到 .qwen/archived-skills/，不永久删除。自动维护在受信任工作区最多每 7 天一次，新技能有完整宽限期；pinned 技能排除在 stale/archive 外。/curator 可查看状态、dry-run、立即执行、pin/unpin 和 restore；应用维护、改 pin、恢复归档需要可信工作区且非 safe mode。 |
 | cap_agentscope_java_workspace_evolution | AgentScope Java Harness 自学习技能、工具结果卸载与工作区演进 | official-public-docs-derived | AgentScope Java Harness 以工作区作为代理定义和演进的事实源：静态资产包括 AGENTS.md、knowledge/、skills/、subagents/、tools.json；运行时文件包括会话、任务和计划；长期记忆与自学习技能跨会话累积。启用 enableSkillManageTool 后，Agent 可调用 propose_skill 从成功模式起草技能，经可选晋升审批进入 skills/，后台 curator 对 30 天未使用技能标记 stale、90 天归档。工具结果超过默认 80K 字符时，完整输出写入驱逐目录，上下文替换为 head/tail 预览和 read_file 指针。技能有 projectGlobal、skillRepository、workspace、per-user 四层注册，同名技能由高层覆盖；每轮 DynamicSkillMiddleware 只把 name/description 渲染进 available_skills，完整内容由 load_skill_through_path 按需加载。 |
+| setting_vscode_claude_process_wrapper | claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器 | official-public-documentation-derived | VS Code 扩展设置 claudeCode.claudeProcessWrapper 指定用于启动 Claude 进程的可执行文件；存在时内置二进制路径会作为参数传入，也可指向单独安装的 claude 二进制。设置该包装器后，VS Code 终端命令与打开标签上下文不可用；在计划模式恢复等场景中，若使用该包装器，计划模式仅在 VS Code 扩展 2.1.335 或更高版本中由用户切换过计划模式时恢复。它描述进程启动和上下文采集路径，不是权限豁免或沙箱绕过。 |
+| entry_2_1_347_subagent_late_message_stop_restart | 2.1.347 修复停止子代理后迟到消息导致其重启 | official-public-changelog-entry | 2.1.347 changelog 修复用户停止子代理后，来自 Claude 应用的迟到消息会让子代理重启；同时修复 “Send now” 有时会停止子代理而不是移到后台的问题。该条目记录子代理停止、后台消息和发送队列的生命周期边界；不证明消息投递 exactly-once、取消传播或跨进程状态一致。 |
+| entry_2_1_347_ultrareview_cancel_after_start_billing | 2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费 | official-public-changelog-entry | 2.1.347 changelog 修复 /ultrareview 启动时按 Esc 会显示 “cancelled”，但评审仍可能运行并产生费用的问题；修复后取消状态与实际运行/计费边界更一致。该条目只记录取消反馈和计费状态的一致性；不代表所有后台任务都支持即时取消、退款或费用封顶。 |
+| entry_2_1_347_prompt_cache_miss_false_status_report | 2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss | official-public-changelog-entry | 2.1.347 changelog 修复 /cost 和状态栏在 Advisor 给出建议后报告并未发生的 prompt cache miss 的问题。该条目记录缓存命中/未命中统计展示的正确性；不代表缓存命中率可作为模型能力、上下文召回质量或 AGI 水平的指标。 |
+| entry_2_1_347_plan_mode_headless_missing_tool_turn | 2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次 | official-public-changelog-entry | 2.1.347 changelog 修复 claude -p 中计划模式在给出计划前花费轮次寻找不存在工具的问题。边界：该修复针对无头模式下的工具发现与计划流程；不代表计划模式可绕过权限审批、沙箱、托管策略或用户确认。 |
+| entry_2_1_347_worktree_git_hooks_core_hooks_path | 2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude Code 创建 worktree 后，若仓库设置了 core.hooksPath，原有 Git hooks 不再运行的问题。该条目记录 worktree 与 Git 钩子路径继承的兼容性；不代表 Claude Code 会绕过仓库钩子、签名策略或托管 Git 安全控制。 |
 
 ## 安全与许可边界
 
@@ -3669,6 +3675,9 @@
 | boundary_chatgpt_plugin_app_authorization | ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查 | official-public-docs-derived | 安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。 |
 | boundary_openai_agents_session_storage_trust | Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界 | official-public-docs-derived | SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。 |
 | boundary_qwen_code_skill_hook_fail_open | Qwen Code 技能 Hook 配置错误、shell 不兼容与禁用时的 fail-open 边界 | official-public-docs-derived | 官方文档明确给出 fail-open 条件：Hook 命令经平台 shell 执行；POSIX 示例在 Windows cmd.exe 下不会展开 $QWEN_SKILL_ROOT，.sh 也可能不可执行，导致 gate 不运行。命令字符串未正确引用含空格路径时也会拆分失败。Hooks 被全局禁用、安全模式、ACP skipHooks 或 bare mode 时，声明的 gate 不执行；恢复会话时若技能被禁用、路径门控未激活、项目目录失去信任、正文变化或技能已删除/重命名，Hook 也不会恢复。 |
+| setting_sandbox_credentials_preset | sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none） | official-public-documentation-derived | 官方设置参考：v2.1.341+ 的 sandbox.credentials.preset 为字符串，默认 standard，隐藏 ~/.ssh、~/.aws 等常见凭证位置，filesystem.allowRead 可逐项重新开放；none 表示这些位置保持可读。托管设置设为 standard 时，只有托管设置能设置 filesystem.disabled；filesystem.allowManagedReadPathsOnly 开启时，none 也只接受托管设置。部分 Claude Desktop Code 标签会话即使配置 standard 仍可能可读，需要用 sandbox.credentials.files 的 deny 条目或 allowRead 显式配置；该预设不覆盖 Read 工具、未沙箱重试以及沙箱外运行的 Hook、MCP 服务器等路径。 |
+| entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start | 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | official-public-changelog-entry | 2.1.347 changelog 修复 macOS 上网络盘和云盘场景中，通配符 Read 拒绝规则导致沙箱命令启动耗时数分钟的问题。该条目记录沙箱文件规则在高延迟文件系统上的性能边界；不改变通配符 Read 规则的安全语义，也不证明网络盘访问具备本地磁盘的延迟或一致性保证。 |
+| entry_2_1_347_company_cert_ip_restricted_connection_failure | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | official-public-changelog-entry | 2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。 |
 
 ## 模型与托管服务
 
@@ -4435,6 +4444,8 @@
 | entry_2_1_334_fix_sessionend_hook_skipped_archived_cloud_worker | 云端会话归档后，工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog：修复云端会话被归档时，其后台工作进程跳过 SessionEnd 钩子事件的问题；记录会话生命周期钩子触发边界，不推断进程调度或归档内部状态。 |
 | entry_2_1_336_fix_remote_control_sessionstart_hook_title_missing | Remote Control: fixed SessionStart hook titles not showing on claude.ai and mobile for new remote-control sessions | official-public-changelog-entry | 2.1.336 changelog fix: SessionStart hook titles now render on claude.ai and mobile for new Remote Control sessions. Boundary: SessionStart hook surface title display; hook event contract unchanged. |
 | entry_2_1_345_hook_context_model_context_window | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | official-public-changelog-entry | Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。 |
+| entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages | 2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示 | official-public-changelog-entry | 2.1.347 changelog 修复 /clear 后 SessionStart hook 消息不显示，以及 prompt 上 mcp_tool hook 的纯文本消息展示问题。该条目只记录 Hook 输出在特定会话生命周期和消息类型下的可见性修复；不改变 Hook 执行权限、失败阻断语义或 Hook 输出进入上下文的规则。 |
+| entry_2_1_347_watchpaths_large_folder_typing_freeze | 2.1.347 修复 watchPaths 指向超大目录时输入卡顿 | official-public-changelog-entry | 2.1.347 changelog 修复 Hook 的 watchPaths 指向巨大文件夹时，输入卡顿数秒以及启动时键盘输入卡顿的问题。边界：该修复针对文件监听范围和 Hook 执行的性能回归；不代表 watchPaths 能替代文件系统事件、增量索引或大规模仓库的完整变更捕获。 |
 
 ## MemoryFile
 
@@ -4800,6 +4811,7 @@
 | entry_2_1_336_improvement_plugin_options_default_configure_hidden | Improved /plugin: Configure options are hidden for a plugin option whose single choice is already the default, unless the plugin has command hooks | official-public-changelog-entry | 2.1.336 changelog improvement: plugin option Configure UI hides default-valued single-choice options unless the option has command hooks. Boundary: plugin options form presentation; not an option-value semantics change. |
 | skill_directory_plugin_skills_dir_origin | 技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载 | official-public-docs-derived | Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable. |
 | plugin_qwen_code_extensions | Qwen Code Extensions 扩展/插件包系统 | official-public-docs-derived | Qwen Code 扩展把提示词、MCP 服务器、子代理、技能和自定义命令打包为可安装、可分享的格式，通过 qwen extensions CLI 与 /extensions 管理，支持 git URL、本地路径/归档、archive URL、npm 包与市场源，运行时安装支持热重载。可安装 Claude Code Marketplace、Gemini CLI Extensions、Qoder 插件，安装时把各自清单、命令、代理、技能与 MCP 配置转换或保留为 Qwen 格式；也可原生加载 portable Agent Plugins v1 包，不重写 plugin.json、mcp.json 与 SKILL.md。 |
+| entry_2_1_347_enabled_plugins_missing_local_load | 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | official-public-changelog-entry | 2.1.347 changelog 修复用户 enabledPlugins 设置中的插件在计算机上尚未就位时不加载的问题。该条目记录插件声明、本地安装状态与启动加载之间的恢复行为；不代表缺失插件会自动下载、安装、授权或绕过市场/托管策略。 |
 
 ## Session
 
@@ -5282,6 +5294,8 @@
 | session_resume_state_restoration_boundary | 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | official-public-docs-derived | 官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。 |
 | session_vscode_archive_reload_retention | VS Code 会话归档保留、重载恢复与删除前提 | official-public-docs-derived | Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted. |
 | session_qwen_code_overview | Qwen Code Session Overview 会话浏览、重命名与归档 | official-public-docs-derived | Web Shell 的 Session Overview 可浏览会话、返回对话，并管理会话标题与归档。可按会话标题、会话 ID、Git 分支或关联 PR 编号（如 #123）搜索，按状态过滤，并在多工作区时选择工作区。重命名在按 Enter 保存、Escape 取消，编辑器失焦会取消未完成编辑；归档需先勾选且所选会话均空闲并支持归档，确认对话框后执行。 |
+| entry_2_1_347_channels_pre_tool_list_messages_lost | 2.1.347 修复频道消息在工具列表就绪前发送而丢失 | official-public-changelog-entry | 2.1.347 changelog 修复通过 --channels 发送的消息在终端尚未列出工具时到达会丢失的问题。边界：该修复针对频道消息与工具发现/会话启动之间的时序；不代表频道消息具备持久化、离线重放、幂等消费或跨设备同步保证。 |
+| entry_2_1_347_worktree_resume_stale_desktop_conversation | 2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md | official-public-changelog-entry | 2.1.347 changelog 修复 claude --continue 在 worktree 中打开旧版 Claude Desktop 对话副本、/resume 重复列出已停止后台会话，以及给出旧 CLAUDE.md 的问题。该条目记录 worktree、会话恢复和项目指令文件解析之间的一致性修复；不证明所有历史会话、记忆文件或未提交状态都能跨 worktree 完整恢复。 |
 
 ## 记忆上下文
 
@@ -5339,6 +5353,8 @@
 | memctx_agentscope_java_workspace_memory | AgentScope Java Harness 工作区双层文件记忆与预算注入 | official-public-docs-derived | AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 |
 | fix_tag_memory_recall_default_sonnet_unavailable | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | official-public-changelog-entry | 2.1.286 changelog [Claude Tag] Fixed: memory recall found nothing in organizations that cannot use the default Sonnet model. 该条目说明 Claude Tag 的记忆召回存在模型可用性依赖：当组织无法使用默认 Sonnet 模型时，召回可能表现为无结果；修复后不再因该模型不可用而静默返回空。它不是 embedding 检索、向量数据库或通用记忆服务的能力证明，实际模型策略、回退和权限仍以组织设置与官方文档为准。 |
 | mem_auto_memory_off_runtime_write_stop_fix | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | official-public-changelog-entry | 2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。 |
+| entry_2_1_347_effort_gateway_compaction_turn_failure | 2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败 | official-public-changelog-entry | 2.1.347 changelog 修复 /effort 或压缩之后，位于丢弃或改写 effort 设置的网关后的会话每轮失败的问题。该条目记录模型设置经网关/压缩链路传递时的兼容性修复；不证明网关会保留全部模型参数，也不把 effort 档位等同于推理质量、AGI 能力或可验证验收指标。 |
+| entry_2_1_347_compaction_hook_removed_messages_return_resume | 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | official-public-changelog-entry | 2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。 |
 
 ## Skill
 
@@ -6196,6 +6212,8 @@
 | tool_adk_search_skills | ADK search_skills 远程技能目录检索工具 | official-public-docs-derived | 当 SkillToolset 配置 Google Cloud Skill Registry 时，ADK 自动提供 search_skills 工具。代理判断当前指令不足以回答问题时，可传入查询词进行语义或关键词检索，返回技能 frontmatter（名称与描述）列表；与本地已加载技能同名的注册表技能会被过滤，以避免命名空间冲突。使用前需启用 Skill Registry API、配置 Google Cloud 项目与位置、认证并允许访问 Vertex AI 端点；网络不可达时回退到本地文件系统技能。 |
 | tool_adk_load_skill | ADK load_skill 远程技能加载工具 | official-public-docs-derived | load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。 |
 | tool_qwen_code_context_search | Qwen Code context_search 外部记忆按需检索 MCP 工具 | official-public-docs-derived | 除 QWEN.md 与自动记忆外，Qwen Code 可通过 context_search MCP 工具查询外部记忆服务与本地会话索引；与前两者不同，它不会在每轮自动召回或注入，而是由模型按需调用。内置 Mem0 适配器支持 Mem0 Platform V3、PolarDB 与自托管 Mem0 OSS（在 memory.mem0 配置）；任何实现 context_search({query}) 契约的 External Context MCP Profile v1 服务器（stdio 或 HTTP）都可注册，可用 includeTools 仅暴露 context_search。多个后端可同时激活，分别以 mcp__<server>__context_search 暴露，由模型选择；返回的匹配加入上下文并发送给会话配置的模型提供方，调用默认经审批门控；本地索引只保证搜索在本地进行，不保证结果不出本地。 |
+| entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit | 2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude 删除或覆盖没有 ID 的 Jupyter notebook 单元格时可能改错单元格的问题。边界：这是 NotebookEdit/文件编辑定位的正确性修复；不代表 notebook 单元格、输出、附件或协作冲突具备事务性合并保证。 |
+| entry_2_1_347_image_sent_while_working_open_fix | 2.1.347 修复工作进行中发送的图片无法被工具打开 | official-public-changelog-entry | 2.1.347 changelog 修复子代理和工具无法打开 Claude 正在工作时用户发送的图片。边界：该修复针对运行中会话的图片附件可达性；不代表图片会被持久化为长期记忆、可语义检索，或在所有远端/云会话形态下都有相同附件限制。 |
 
 ## 关系清单
 
@@ -20151,6 +20169,44 @@
 | class:MemoryContext | 归类为 | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | 受控 TBox 归类边；Auto Memory 运行时写入停止修复。 |
 | Claude Tag 记忆召回在组织无法使用默认 Sonnet 模型时返回空的修复（2.1.286） | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| class:SecurityBoundary | 归类为 | sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none） | TBox SecurityBoundary 类层级 |
+| Claude Code CLI | 受边界约束 | sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none） | Bash 沙箱凭证文件读取策略；Read 工具与沙箱外执行路径另有边界 |
+| class:Capability | 归类为 | claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器 | TBox Capability 类层级 |
+| VS Code / Cursor 扩展 | 暴露能力 | claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器 | VS Code 扩展启动设置及其终端/标签上下文限制 |
+| 2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答 | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | auto mode 分类器与用户拒绝/回答输入的权限决策修复 |
+| 2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复频道消息在工具列表就绪前发送而丢失 | 集成 | Channels 事件接入通道 | Channels 事件接入与工具列表就绪时序修复 |
+| 2.1.347 修复频道消息在工具列表就绪前发送而丢失 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md | 集成 | 其他工作树与无关项目的恢复位置规则 | worktree 会话恢复位置、重复列表与指令文件版本修复 |
+| 2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除 | 集成 | NotebookEdit Jupyter 单元格编辑工具 | NotebookEdit 按单元格定位编辑的回归修复 |
+| 2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复停止子代理后迟到消息导致其重启 | 集成 | 子代理编排 | 子代理停止、迟到消息与 Send now 后台调度修复 |
+| 2.1.347 修复停止子代理后迟到消息导致其重启 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复工作进行中发送的图片无法被工具打开 | 集成 | 工作流：图片作为上下文输入 | 运行中会话图片附件输入与工具读取修复 |
+| 2.1.347 修复工作进行中发送的图片无法被工具打开 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | 集成 | enabledPlugins maps plugin@marketplace names to per-scope on/off booleans | enabledPlugins 声明与本地插件就位状态的加载修复 |
+| 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示 | 集成 | Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent） | SessionStart 与 mcp_tool Hook 消息展示回归修复 |
+| 2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 watchPaths 指向超大目录时输入卡顿 | 集成 | CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径 | Hook watchPaths 大目录性能与事件顺序修复 |
+| 2.1.347 修复 watchPaths 指向超大目录时输入卡顿 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败 | 集成 | modelSettings 分模型设置（与 effortLevel 联合解析） | effort 设置、网关改写与压缩后请求失败修复 |
+| 2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费 | 集成 | claude ultrareview 非交互代码审查 | UltraReview 取消状态、实际执行与计费一致性修复 |
+| 2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss | 集成 | /usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause | /cost 与状态栏 prompt cache miss 统计修复 |
+| 2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次 | 集成 | Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved | 无头计划模式工具查找与计划生成流程修复 |
+| 2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行 | 集成 | Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic | worktree 创建后 core.hooksPath 与 Git hooks 执行修复 |
+| 2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | 集成 | 上下文压缩 Compact | 压缩 Hook 删除消息与 resume 转录恢复的一致性修复 |
+| 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | 集成 | Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution | 网络/云盘与通配符 Read 规则的沙箱启动性能修复 |
+| 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | 集成 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 企业证书 IP 覆盖范围与连接失败修复 |
+| 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 
 ## 边界规则
 

@@ -105895,6 +105895,376 @@
         "ingestion_phase": "45-minute cron",
         "ingested_at": "2026-12-15T10:52:14.727821+00:00"
       }
+    },
+    {
+      "id": "setting_sandbox_credentials_preset",
+      "class": "SecurityBoundary",
+      "label": "sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none）",
+      "license_status": "official-public-documentation-derived",
+      "permissions": "仅控制沙箱内 Bash 命令对常见凭证文件的读取；不限制 Read 工具、未沙箱重试、沙箱外 Hook/MCP 或用户显式 allowRead。",
+      "summary": "官方设置参考：v2.1.341+ 的 sandbox.credentials.preset 为字符串，默认 standard，隐藏 ~/.ssh、~/.aws 等常见凭证位置，filesystem.allowRead 可逐项重新开放；none 表示这些位置保持可读。托管设置设为 standard 时，只有托管设置能设置 filesystem.disabled；filesystem.allowManagedReadPathsOnly 开启时，none 也只接受托管设置。部分 Claude Desktop Code 标签会话即使配置 standard 仍可能可读，需要用 sandbox.credentials.files 的 deny 条目或 allowRead 显式配置；该预设不覆盖 Read 工具、未沙箱重试以及沙箱外运行的 Hook、MCP 服务器等路径。",
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/sandbox-reference",
+        "https://code.claude.com/docs/en/sandbox-admin-config"
+      ],
+      "attributes": {
+        "setting_key": "sandbox.credentials.preset",
+        "scope": "User or managed",
+        "type": "string",
+        "default": "standard",
+        "introduced_version": "2.1.341",
+        "values": [
+          "standard",
+          "none"
+        ],
+        "managed_lock": "standard can be locked by managed settings; when allowManagedReadPathsOnly is enabled, none is honored only from managed settings",
+        "desktop_exception": "some Claude Desktop Code-tab sessions may leave credential locations readable even when preset is standard",
+        "ingestion_phase": "10-minute cron phase; post-2.1.347 official docs audit"
+      }
+    },
+    {
+      "id": "setting_vscode_claude_process_wrapper",
+      "class": "Capability",
+      "label": "claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器",
+      "license_status": "official-public-documentation-derived",
+      "permissions": "启动配置与编辑器上下文接入边界；不授予额外文件、网络、命令或审批权限。",
+      "summary": "VS Code 扩展设置 claudeCode.claudeProcessWrapper 指定用于启动 Claude 进程的可执行文件；存在时内置二进制路径会作为参数传入，也可指向单独安装的 claude 二进制。设置该包装器后，VS Code 终端命令与打开标签上下文不可用；在计划模式恢复等场景中，若使用该包装器，计划模式仅在 VS Code 扩展 2.1.335 或更高版本中由用户切换过计划模式时恢复。它描述进程启动和上下文采集路径，不是权限豁免或沙箱绕过。",
+      "sources": [
+        "https://code.claude.com/docs/en/vs-code-settings",
+        "https://code.claude.com/docs/en/vs-code-troubleshooting"
+      ],
+      "attributes": {
+        "setting_key": "claudeCode.claudeProcessWrapper",
+        "host": "VS Code extension",
+        "purpose": "executable used to launch the Claude process; bundled binary path is passed as an argument when present",
+        "context_boundary": "terminal commands and open tabs are unavailable when a process wrapper is set",
+        "plan_mode_restoration": "with wrapper configured, plan mode restoration requires the VS Code extension version 2.1.335+ and a plan-mode switch in that version",
+        "ingestion_phase": "10-minute cron phase; post-2.1.347 official docs audit"
+      }
+    },
+    {
+      "id": "entry_2_1_347_auto_mode_user_decline_override",
+      "class": "PermissionBoundary",
+      "label": "2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 auto mode 在决定允许动作时忽略用户表达的问题：覆盖运行中的子代理、终端中拒绝提示或计划，以及网关后回答 Claude 问题等场景。该条目只记录用户明确输入对自动权限判断的修正路径；不证明分类器在所有场景下都能理解自然语言，也不改变显式 deny 规则、托管策略或沙箱边界。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "auto-mode-user-decline-override-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_channels_pre_tool_list_messages_lost",
+      "class": "Session",
+      "label": "2.1.347 修复频道消息在工具列表就绪前发送而丢失",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复通过 --channels 发送的消息在终端尚未列出工具时到达会丢失的问题。边界：该修复针对频道消息与工具发现/会话启动之间的时序；不代表频道消息具备持久化、离线重放、幂等消费或跨设备同步保证。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "channel-message-before-tool-list-loss-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_worktree_resume_stale_desktop_conversation",
+      "class": "Session",
+      "label": "2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 claude --continue 在 worktree 中打开旧版 Claude Desktop 对话副本、/resume 重复列出已停止后台会话，以及给出旧 CLAUDE.md 的问题。该条目记录 worktree、会话恢复和项目指令文件解析之间的一致性修复；不证明所有历史会话、记忆文件或未提交状态都能跨 worktree 完整恢复。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "worktree-resume-stale-conversation-claude-md-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit",
+      "class": "Tool",
+      "label": "2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 Claude 删除或覆盖没有 ID 的 Jupyter notebook 单元格时可能改错单元格的问题。边界：这是 NotebookEdit/文件编辑定位的正确性修复；不代表 notebook 单元格、输出、附件或协作冲突具备事务性合并保证。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "jupyter-cell-id-missing-wrong-cell-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_subagent_late_message_stop_restart",
+      "class": "Capability",
+      "label": "2.1.347 修复停止子代理后迟到消息导致其重启",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复用户停止子代理后，来自 Claude 应用的迟到消息会让子代理重启；同时修复 “Send now” 有时会停止子代理而不是移到后台的问题。该条目记录子代理停止、后台消息和发送队列的生命周期边界；不证明消息投递 exactly-once、取消传播或跨进程状态一致。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "subagent-late-message-stop-restart-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_image_sent_while_working_open_fix",
+      "class": "Tool",
+      "label": "2.1.347 修复工作进行中发送的图片无法被工具打开",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复子代理和工具无法打开 Claude 正在工作时用户发送的图片。边界：该修复针对运行中会话的图片附件可达性；不代表图片会被持久化为长期记忆、可语义检索，或在所有远端/云会话形态下都有相同附件限制。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "image-attachment-while-working-open-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_enabled_plugins_missing_local_load",
+      "class": "Plugin",
+      "label": "2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复用户 enabledPlugins 设置中的插件在计算机上尚未就位时不加载的问题。该条目记录插件声明、本地安装状态与启动加载之间的恢复行为；不代表缺失插件会自动下载、安装、授权或绕过市场/托管策略。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "enabled-plugins-missing-local-load-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages",
+      "class": "HookEvent",
+      "label": "2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 /clear 后 SessionStart hook 消息不显示，以及 prompt 上 mcp_tool hook 的纯文本消息展示问题。该条目只记录 Hook 输出在特定会话生命周期和消息类型下的可见性修复；不改变 Hook 执行权限、失败阻断语义或 Hook 输出进入上下文的规则。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "sessionstart-clear-mcp-tool-hook-message-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_watchpaths_large_folder_typing_freeze",
+      "class": "HookEvent",
+      "label": "2.1.347 修复 watchPaths 指向超大目录时输入卡顿",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 Hook 的 watchPaths 指向巨大文件夹时，输入卡顿数秒以及启动时键盘输入卡顿的问题。边界：该修复针对文件监听范围和 Hook 执行的性能回归；不代表 watchPaths 能替代文件系统事件、增量索引或大规模仓库的完整变更捕获。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "watchpaths-large-folder-typing-freeze-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_effort_gateway_compaction_turn_failure",
+      "class": "MemoryContext",
+      "label": "2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 /effort 或压缩之后，位于丢弃或改写 effort 设置的网关后的会话每轮失败的问题。该条目记录模型设置经网关/压缩链路传递时的兼容性修复；不证明网关会保留全部模型参数，也不把 effort 档位等同于推理质量、AGI 能力或可验证验收指标。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "effort-gateway-compaction-turn-failure-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_ultrareview_cancel_after_start_billing",
+      "class": "Capability",
+      "label": "2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 /ultrareview 启动时按 Esc 会显示 “cancelled”，但评审仍可能运行并产生费用的问题；修复后取消状态与实际运行/计费边界更一致。该条目只记录取消反馈和计费状态的一致性；不代表所有后台任务都支持即时取消、退款或费用封顶。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "ultrareview-cancel-billing-state-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_prompt_cache_miss_false_status_report",
+      "class": "Capability",
+      "label": "2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 /cost 和状态栏在 Advisor 给出建议后报告并未发生的 prompt cache miss 的问题。该条目记录缓存命中/未命中统计展示的正确性；不代表缓存命中率可作为模型能力、上下文召回质量或 AGI 水平的指标。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "false-prompt-cache-miss-status-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_plan_mode_headless_missing_tool_turn",
+      "class": "Capability",
+      "label": "2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 claude -p 中计划模式在给出计划前花费轮次寻找不存在工具的问题。边界：该修复针对无头模式下的工具发现与计划流程；不代表计划模式可绕过权限审批、沙箱、托管策略或用户确认。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "headless-plan-mode-missing-tool-turn-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_worktree_git_hooks_core_hooks_path",
+      "class": "Capability",
+      "label": "2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 Claude Code 创建 worktree 后，若仓库设置了 core.hooksPath，原有 Git hooks 不再运行的问题。该条目记录 worktree 与 Git 钩子路径继承的兼容性；不代表 Claude Code 会绕过仓库钩子、签名策略或托管 Git 安全控制。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "worktree-git-hooks-core-hookspath-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_compaction_hook_removed_messages_return_resume",
+      "class": "MemoryContext",
+      "label": "2.1.347 修复压缩 Hook 删除的消息在 resume 时返回",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "compaction-hook-removed-messages-return-on-resume-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 macOS 上网络盘和云盘场景中，通配符 Read 拒绝规则导致沙箱命令启动耗时数分钟的问题。该条目记录沙箱文件规则在高延迟文件系统上的性能边界；不改变通配符 Read 规则的安全语义，也不证明网络盘访问具备本地磁盘的延迟或一致性保证。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "sandbox-network-drive-wildcard-read-slow-start-fix"
+      }
+    },
+    {
+      "id": "entry_2_1_347_company_cert_ip_restricted_connection_failure",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 修复公司证书限制 IP 范围时连接失败的诊断",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。",
+      "permissions": "仅记录官方 changelog 公开的版本修复范围；不公开内部实现、未发布算法或绕过方式。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "706",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "company-cert-ip-restriction-connection-fix"
+      }
     }
   ],
   "relations": [
@@ -231456,6 +231826,348 @@
       "source_label": "Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345）",
       "relation": "documented_by",
       "relation_label": "由公开文档说明",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "setting_sandbox_credentials_preset",
+      "target_label": "sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none）",
+      "channel_or_note": "TBox SecurityBoundary 类层级"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "setting_sandbox_credentials_preset",
+      "target_label": "sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none）",
+      "channel_or_note": "Bash 沙箱凭证文件读取策略；Read 工具与沙箱外执行路径另有边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "setting_vscode_claude_process_wrapper",
+      "target_label": "claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器",
+      "channel_or_note": "TBox Capability 类层级"
+    },
+    {
+      "source_id": "surface_vscode",
+      "source_label": "VS Code / Cursor 扩展",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "setting_vscode_claude_process_wrapper",
+      "target_label": "claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器",
+      "channel_or_note": "VS Code 扩展启动设置及其终端/标签上下文限制"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_user_decline_override",
+      "source_label": "2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_server_classifier_default",
+      "target_label": "服务端分类器默认自动模式（auto mode server-side classifier）",
+      "channel_or_note": "auto mode 分类器与用户拒绝/回答输入的权限决策修复"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_user_decline_override",
+      "source_label": "2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_channels_pre_tool_list_messages_lost",
+      "source_label": "2.1.347 修复频道消息在工具列表就绪前发送而丢失",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "Channels 事件接入与工具列表就绪时序修复"
+    },
+    {
+      "source_id": "entry_2_1_347_channels_pre_tool_list_messages_lost",
+      "source_label": "2.1.347 修复频道消息在工具列表就绪前发送而丢失",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_resume_stale_desktop_conversation",
+      "source_label": "2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_session_resume_worktree_project_behavior",
+      "target_label": "其他工作树与无关项目的恢复位置规则",
+      "channel_or_note": "worktree 会话恢复位置、重复列表与指令文件版本修复"
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_resume_stale_desktop_conversation",
+      "source_label": "2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit",
+      "source_label": "2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "tool_notebook_edit",
+      "target_label": "NotebookEdit Jupyter 单元格编辑工具",
+      "channel_or_note": "NotebookEdit 按单元格定位编辑的回归修复"
+    },
+    {
+      "source_id": "entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit",
+      "source_label": "2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_subagent_late_message_stop_restart",
+      "source_label": "2.1.347 修复停止子代理后迟到消息导致其重启",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "子代理停止、迟到消息与 Send now 后台调度修复"
+    },
+    {
+      "source_id": "entry_2_1_347_subagent_late_message_stop_restart",
+      "source_label": "2.1.347 修复停止子代理后迟到消息导致其重启",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_image_sent_while_working_open_fix",
+      "source_label": "2.1.347 修复工作进行中发送的图片无法被工具打开",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "wf_image_context",
+      "target_label": "工作流：图片作为上下文输入",
+      "channel_or_note": "运行中会话图片附件输入与工具读取修复"
+    },
+    {
+      "source_id": "entry_2_1_347_image_sent_while_working_open_fix",
+      "source_label": "2.1.347 修复工作进行中发送的图片无法被工具打开",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_enabled_plugins_missing_local_load",
+      "source_label": "2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_setting_enabled_plugins",
+      "target_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "channel_or_note": "enabledPlugins 声明与本地插件就位状态的加载修复"
+    },
+    {
+      "source_id": "entry_2_1_347_enabled_plugins_missing_local_load",
+      "source_label": "2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages",
+      "source_label": "2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "hook_event_handler_type_support_matrix",
+      "target_label": "Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent）",
+      "channel_or_note": "SessionStart 与 mcp_tool Hook 消息展示回归修复"
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages",
+      "source_label": "2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_watchpaths_large_folder_typing_freeze",
+      "source_label": "2.1.347 修复 watchPaths 指向超大目录时输入卡顿",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_334_fix_cwdchanged_watchpaths_hook_order",
+      "target_label": "CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径",
+      "channel_or_note": "Hook watchPaths 大目录性能与事件顺序修复"
+    },
+    {
+      "source_id": "entry_2_1_347_watchpaths_large_folder_typing_freeze",
+      "source_label": "2.1.347 修复 watchPaths 指向超大目录时输入卡顿",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_effort_gateway_compaction_turn_failure",
+      "source_label": "2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "set_model_settings",
+      "target_label": "modelSettings 分模型设置（与 effortLevel 联合解析）",
+      "channel_or_note": "effort 设置、网关改写与压缩后请求失败修复"
+    },
+    {
+      "source_id": "entry_2_1_347_effort_gateway_compaction_turn_failure",
+      "source_label": "2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_ultrareview_cancel_after_start_billing",
+      "source_label": "2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cli_cmd_ultrareview",
+      "target_label": "claude ultrareview 非交互代码审查",
+      "channel_or_note": "UltraReview 取消状态、实际执行与计费一致性修复"
+    },
+    {
+      "source_id": "entry_2_1_347_ultrareview_cancel_after_start_billing",
+      "source_label": "2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_prompt_cache_miss_false_status_report",
+      "source_label": "2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_cache_performance_usage_hit_ratio_miss_warm_status",
+      "target_label": "/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause",
+      "channel_or_note": "/cost 与状态栏 prompt cache miss 统计修复"
+    },
+    {
+      "source_id": "entry_2_1_347_prompt_cache_miss_false_status_report",
+      "source_label": "2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_plan_mode_headless_missing_tool_turn",
+      "source_label": "2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_perm_p_mode_read_plan_approval",
+      "target_label": "Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved",
+      "channel_or_note": "无头计划模式工具查找与计划生成流程修复"
+    },
+    {
+      "source_id": "entry_2_1_347_plan_mode_headless_missing_tool_turn",
+      "source_label": "2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_git_hooks_core_hooks_path",
+      "source_label": "2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_worktree_non_git_vcs_hook_boundary",
+      "target_label": "Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic",
+      "channel_or_note": "worktree 创建后 core.hooksPath 与 Git hooks 执行修复"
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_git_hooks_core_hooks_path",
+      "source_label": "2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_hook_removed_messages_return_resume",
+      "source_label": "2.1.347 修复压缩 Hook 删除的消息在 resume 时返回",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "压缩 Hook 删除消息与 resume 转录恢复的一致性修复"
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_hook_removed_messages_return_resume",
+      "source_label": "2.1.347 修复压缩 Hook 删除的消息在 resume 时返回",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start",
+      "source_label": "2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sandbox_fail_if_unavailable",
+      "target_label": "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution",
+      "channel_or_note": "网络/云盘与通配符 Read 规则的沙箱启动性能修复"
+    },
+    {
+      "source_id": "entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start",
+      "source_label": "2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_company_cert_ip_restricted_connection_failure",
+      "source_label": "2.1.347 修复公司证书限制 IP 范围时连接失败的诊断",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "env_cert_store_trust",
+      "target_label": "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）",
+      "channel_or_note": "企业证书 IP 覆盖范围与连接失败修复"
+    },
+    {
+      "source_id": "entry_2_1_347_company_cert_ip_restricted_connection_failure",
+      "source_label": "2.1.347 修复公司证书限制 IP 范围时连接失败的诊断",
+      "relation": "documented_by",
+      "relation_label": "documented by",
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
@@ -357023,6 +357735,348 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "setting_sandbox_credentials_preset",
+      "target_label": "sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none）",
+      "channel_or_note": "TBox SecurityBoundary 类层级"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "setting_sandbox_credentials_preset",
+      "target_label": "sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none）",
+      "channel_or_note": "Bash 沙箱凭证文件读取策略；Read 工具与沙箱外执行路径另有边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "setting_vscode_claude_process_wrapper",
+      "target_label": "claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器",
+      "channel_or_note": "TBox Capability 类层级"
+    },
+    {
+      "source_id": "surface_vscode",
+      "source_label": "VS Code / Cursor 扩展",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "setting_vscode_claude_process_wrapper",
+      "target_label": "claudeCode.claudeProcessWrapper：VS Code 扩展启动 Claude 进程的可执行包装器",
+      "channel_or_note": "VS Code 扩展启动设置及其终端/标签上下文限制"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_user_decline_override",
+      "source_label": "2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "feat_server_classifier_default",
+      "target_label": "服务端分类器默认自动模式（auto mode server-side classifier）",
+      "channel_or_note": "auto mode 分类器与用户拒绝/回答输入的权限决策修复"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_user_decline_override",
+      "source_label": "2.1.347 修复 auto mode 决策时忽略用户明确拒绝/回答",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_channels_pre_tool_list_messages_lost",
+      "source_label": "2.1.347 修复频道消息在工具列表就绪前发送而丢失",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "chan_channels",
+      "target_label": "Channels 事件接入通道",
+      "channel_or_note": "Channels 事件接入与工具列表就绪时序修复"
+    },
+    {
+      "source_id": "entry_2_1_347_channels_pre_tool_list_messages_lost",
+      "source_label": "2.1.347 修复频道消息在工具列表就绪前发送而丢失",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_resume_stale_desktop_conversation",
+      "source_label": "2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_session_resume_worktree_project_behavior",
+      "target_label": "其他工作树与无关项目的恢复位置规则",
+      "channel_or_note": "worktree 会话恢复位置、重复列表与指令文件版本修复"
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_resume_stale_desktop_conversation",
+      "source_label": "2.1.347 修复 worktree 中 continue/resume 打开旧 Desktop 会话或旧 CLAUDE.md",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit",
+      "source_label": "2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "tool_notebook_edit",
+      "target_label": "NotebookEdit Jupyter 单元格编辑工具",
+      "channel_or_note": "NotebookEdit 按单元格定位编辑的回归修复"
+    },
+    {
+      "source_id": "entry_2_1_347_jupyter_missing_cell_ids_wrong_cell_edit",
+      "source_label": "2.1.347 修复无 ID 的 Jupyter 单元格被错误覆盖或删除",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_subagent_late_message_stop_restart",
+      "source_label": "2.1.347 修复停止子代理后迟到消息导致其重启",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "子代理停止、迟到消息与 Send now 后台调度修复"
+    },
+    {
+      "source_id": "entry_2_1_347_subagent_late_message_stop_restart",
+      "source_label": "2.1.347 修复停止子代理后迟到消息导致其重启",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_image_sent_while_working_open_fix",
+      "source_label": "2.1.347 修复工作进行中发送的图片无法被工具打开",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "wf_image_context",
+      "target_label": "工作流：图片作为上下文输入",
+      "channel_or_note": "运行中会话图片附件输入与工具读取修复"
+    },
+    {
+      "source_id": "entry_2_1_347_image_sent_while_working_open_fix",
+      "source_label": "2.1.347 修复工作进行中发送的图片无法被工具打开",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_enabled_plugins_missing_local_load",
+      "source_label": "2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_setting_enabled_plugins",
+      "target_label": "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans",
+      "channel_or_note": "enabledPlugins 声明与本地插件就位状态的加载修复"
+    },
+    {
+      "source_id": "entry_2_1_347_enabled_plugins_missing_local_load",
+      "source_label": "2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages",
+      "source_label": "2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "hook_event_handler_type_support_matrix",
+      "target_label": "Hook 事件与处理器类型支持矩阵（command/http/mcp_tool/prompt/agent）",
+      "channel_or_note": "SessionStart 与 mcp_tool Hook 消息展示回归修复"
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages",
+      "source_label": "2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_watchpaths_large_folder_typing_freeze",
+      "source_label": "2.1.347 修复 watchPaths 指向超大目录时输入卡顿",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_334_fix_cwdchanged_watchpaths_hook_order",
+      "target_label": "CwdChanged/FileChanged Hook 的 HTTP watchPaths 不再被忽略，且慢 Hook 不覆盖后到路径",
+      "channel_or_note": "Hook watchPaths 大目录性能与事件顺序修复"
+    },
+    {
+      "source_id": "entry_2_1_347_watchpaths_large_folder_typing_freeze",
+      "source_label": "2.1.347 修复 watchPaths 指向超大目录时输入卡顿",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_effort_gateway_compaction_turn_failure",
+      "source_label": "2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "set_model_settings",
+      "target_label": "modelSettings 分模型设置（与 effortLevel 联合解析）",
+      "channel_or_note": "effort 设置、网关改写与压缩后请求失败修复"
+    },
+    {
+      "source_id": "entry_2_1_347_effort_gateway_compaction_turn_failure",
+      "source_label": "2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_ultrareview_cancel_after_start_billing",
+      "source_label": "2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cli_cmd_ultrareview",
+      "target_label": "claude ultrareview 非交互代码审查",
+      "channel_or_note": "UltraReview 取消状态、实际执行与计费一致性修复"
+    },
+    {
+      "source_id": "entry_2_1_347_ultrareview_cancel_after_start_billing",
+      "source_label": "2.1.347 修复 /ultrareview 启动后取消仍可能运行并计费",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_prompt_cache_miss_false_status_report",
+      "source_label": "2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_cache_performance_usage_hit_ratio_miss_warm_status",
+      "target_label": "/usage Prompt cache line: hit ratio, miss count and warm status with likely miss cause",
+      "channel_or_note": "/cost 与状态栏 prompt cache miss 统计修复"
+    },
+    {
+      "source_id": "entry_2_1_347_prompt_cache_miss_false_status_report",
+      "source_label": "2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_plan_mode_headless_missing_tool_turn",
+      "source_label": "2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_perm_p_mode_read_plan_approval",
+      "target_label": "Plan mode: reads and classifier-approved commands; edits blocked until a plan is approved",
+      "channel_or_note": "无头计划模式工具查找与计划生成流程修复"
+    },
+    {
+      "source_id": "entry_2_1_347_plan_mode_headless_missing_tool_turn",
+      "source_label": "2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_git_hooks_core_hooks_path",
+      "source_label": "2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_worktree_non_git_vcs_hook_boundary",
+      "target_label": "Non-git VCS: WorktreeCreate/WorktreeRemove hooks replace default git worktree logic",
+      "channel_or_note": "worktree 创建后 core.hooksPath 与 Git hooks 执行修复"
+    },
+    {
+      "source_id": "entry_2_1_347_worktree_git_hooks_core_hooks_path",
+      "source_label": "2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_hook_removed_messages_return_resume",
+      "source_label": "2.1.347 修复压缩 Hook 删除的消息在 resume 时返回",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "压缩 Hook 删除消息与 resume 转录恢复的一致性修复"
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_hook_removed_messages_return_resume",
+      "source_label": "2.1.347 修复压缩 Hook 删除的消息在 resume 时返回",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start",
+      "source_label": "2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sandbox_fail_if_unavailable",
+      "target_label": "Sandbox failIfUnavailable: refuse startup instead of falling back to unsandboxed execution",
+      "channel_or_note": "网络/云盘与通配符 Read 规则的沙箱启动性能修复"
+    },
+    {
+      "source_id": "entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start",
+      "source_label": "2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "entry_2_1_347_company_cert_ip_restricted_connection_failure",
+      "source_label": "2.1.347 修复公司证书限制 IP 范围时连接失败的诊断",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "env_cert_store_trust",
+      "target_label": "CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA）",
+      "channel_or_note": "企业证书 IP 覆盖范围与连接失败修复"
+    },
+    {
+      "source_id": "entry_2_1_347_company_cert_ip_restricted_connection_failure",
+      "source_label": "2.1.347 修复公司证书限制 IP 范围时连接失败的诊断",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
     }
   ],
   "derived_relations": [
@@ -365478,17 +366532,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6780,
-    "relations": 13950,
+    "instances": 6799,
+    "relations": 13988,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13437,
+    "warnings": 13471,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13437
+  "reasoner_warning_count": 13471
 }
