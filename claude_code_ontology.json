@@ -99939,6 +99939,471 @@
         "storage": "file",
         "mechanism": "context offload"
       }
+    },
+    {
+      "id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "class": "Capability",
+      "label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "license_status": "official-public-docs-derived",
+      "permissions": "这是 SDK 启动前的输入校验与模型可见性限制；不删除磁盘技能文件，不阻止 Read/Bash 读取，也不限制直接 /name 派发或子代理路径。实际工具执行仍受 SDK 权限、allowedTools 与会话策略约束。",
+      "summary": "Official Agent SDK skills documentation: the skills option accepts exact skill names, \"all\", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare \"*\" or a \":*\" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "skill-allowlist-exact-name-validation",
+        "page": "agent-sdk/skills",
+        "minimum_sdk_versions": {
+          "typescript": "0.3.221",
+          "python": "0.2.129"
+        },
+        "accepted_values": [
+          "exact skill name list",
+          "\"all\"",
+          "[]"
+        ],
+        "invalid_name_rules": [
+          "empty name",
+          "parentheses",
+          "commas",
+          "control characters",
+          "leading/trailing whitespace",
+          "wildcard suffix such as :*",
+          "bare wildcard *"
+        ],
+        "model_visibility": "unlisted skills are not visible to the model and the Skill tool rejects them",
+        "not_restricted_by_allowlist": [
+          "direct /<name> command dispatch",
+          "subagent skill use",
+          "disk file access through Read/Bash"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_unknown_slash_command_fallback",
+      "class": "Capability",
+      "label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仅描述命令解析与结果契约；“作为普通消息送达”不代表命令已执行，也不改变模型后续工具调用所需的权限审批。",
+      "summary": "Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "unknown-slash-command-result-contract",
+        "page": "agent-sdk/skills",
+        "behavior_change_version": "2.1.274",
+        "before_v2_1_274": "Unknown command result without a model turn",
+        "after_v2_1_274": "prompt is delivered as an ordinary message with a note that the command did not run; model turn is consumed",
+        "unavailable_builtin_command": "returns an environment-unavailable result without a model turn"
+      }
+    },
+    {
+      "id": "entry_2_1_347_eval_builder_beta",
+      "class": "Capability",
+      "label": "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "release_status": "beta",
+        "plan_requirement": "paid Claude plans",
+        "command": "/eval-builder",
+        "evaluation_targets": [
+          "/code-review",
+          "REVIEW.md changes"
+        ],
+        "mechanism": "historical pull request replay and REVIEW.md change comparison"
+      }
+    },
+    {
+      "id": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "class": "PermissionMode",
+      "label": "auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "surface": "terminal",
+        "shortcuts": {
+          "always_allow": "ctrl+x y",
+          "allow_once": "ctrl+x o"
+        },
+        "approval_scope": [
+          "always allow",
+          "one-time allow"
+        ],
+        "does_not_override": [
+          "managed policy",
+          "deny rules",
+          "hooks",
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_346_sandbox_allow_new_repositories",
+      "class": "PermissionBoundary",
+      "label": "macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库",
+      "license_status": "official-public-docs-derived",
+      "summary": "Claude Code 2.1.346 changelog 与官方设置参考：macOS 上的 `sandbox.allowNewRepositories` 开启后，沙箱命令可在项目工作目录内克隆或创建 Git 仓库。它是沙箱文件/进程权限的一项扩展，不等于授予任意网络访问、Git 凭据或仓库外写入权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs-and-changelog",
+        "version": "2.1.346",
+        "platform": "macOS",
+        "setting": "sandbox.allowNewRepositories",
+        "allowed_operations": [
+          "clone git repository",
+          "create git repository"
+        ],
+        "scope": "inside working directory"
+      }
+    },
+    {
+      "id": "entry_2_1_346_otel_log_system_prompts",
+      "class": "Capability",
+      "label": "`OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "environment_variable": "OTEL_LOG_SYSTEM_PROMPTS",
+        "default_enabled": false,
+        "surfaces": [
+          "terminal",
+          "Agent SDK"
+        ],
+        "telemetry_content": [
+          "custom system prompts",
+          "appended system prompts"
+        ],
+        "mechanism": "OpenTelemetry trace span content export"
+      }
+    },
+    {
+      "id": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "class": "PermissionBoundary",
+      "label": "托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "setting": "permissions.webFetchAllowRulesSkipAsk",
+        "setting_scope": "managed settings",
+        "affected_tool": "WebFetch",
+        "behavior": "allowed sites skip permission prompt even when broader ask rule exists"
+      }
+    },
+    {
+      "id": "entry_2_1_345_hook_context_model_context_window",
+      "class": "HookEvent",
+      "label": "工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size`",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs-and-changelog",
+        "version": "2.1.345",
+        "input_fields": [
+          "model",
+          "context_window.context_window_size"
+        ],
+        "hook_categories": [
+          "tool hooks",
+          "permission hooks",
+          "Stop hooks"
+        ],
+        "mechanism": "hook input context enrichment"
+      }
+    },
+    {
+      "id": "mem_auto_memory_machine_local_boundary",
+      "class": "MemoryContext",
+      "label": "Auto memory 为机器本地存储：不跨机器或云环境共享",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs",
+        "storage_scope": "machine-local",
+        "shared_within": "same git repository worktrees and subdirectories",
+        "not_shared_across": [
+          "machines",
+          "cloud environments"
+        ],
+        "retrieval_mechanism": "MEMORY.md index plus on-demand topic file reads",
+        "vector_retrieval": false
+      }
+    },
+    {
+      "id": "skill_listing_description_eviction_least_used",
+      "class": "Capability",
+      "label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "license_status": "official-public-documentation-entry",
+      "summary": "官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-docs",
+        "budget_default_fraction": 0.01,
+        "eviction_order": "least-invoked descriptions first",
+        "manual_invocation_boundary": "description eviction does not disable /name invocation"
+      }
+    },
+    {
+      "id": "entry_2_1_347_compact_continue_last_task_without_ask",
+      "class": "MemoryContext",
+      "label": "2.1.347 修复压缩后被要求继续上一任务且不再询问",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：修复 /compact 后或压缩恰在新提示前发生时，Claude 被指示继续上一任务并询问“nothing”的问题。压缩仍以摘要替换历史，并按既有机制重读根 CLAUDE.md 与相关指令；该修复不代表完整会话历史保留、向量检索或语义记忆召回。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "fix_type": "compaction prompt continuation",
+        "retrieval_boundary": "not vector retrieval or full transcript restoration"
+      }
+    },
+    {
+      "id": "entry_2_1_347_config_dir_home_instructions_breaking",
+      "class": "MemoryFile",
+      "label": "2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：设置 CLAUDE_CONFIG_DIR 后，~/.claude 下的指令文件停止自动加载。若要保留用户级 CLAUDE.md，需要在新配置目录的 CLAUDE.md 中加入 @~/.claude/CLAUDE.md，并把 rules 链接到 ~/.claude/rules。该边界针对指令文件加载；CLAUDE_CONFIG_DIR 仍用于迁移设置、会话历史、插件等配置目录。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "change_type": "breaking",
+        "required_migration": [
+          "@~/.claude/CLAUDE.md",
+          "link rules to ~/.claude/rules"
+        ],
+        "affected_scope": "user-level instruction and rules loading"
+      }
+    },
+    {
+      "id": "entry_2_1_347_purge_worktree_memory_kept_warning",
+      "class": "MemoryContext",
+      "label": "2.1.347 修复 claude purge 误称删除 worktree 共享记忆",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：claude purge 不再声称删除其实际保留的记忆，例如 worktree 共享记忆；现在会警告保留内容。Auto memory 按仓库/worktree 共享且为机器本地存储，purge 只清理其覆盖的本地状态或 transcript，不能被理解为删除所有跨 worktree 记忆文件。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "command": "claude purge",
+        "retention_scope": "worktree-shared auto memory is retained and warned"
+      }
+    },
+    {
+      "id": "entry_2_1_347_webfetch_subagent_allow_rule_coverage",
+      "class": "PermissionBoundary",
+      "label": "2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：修复 WebFetch allow 规则未覆盖 Claude 通过子代理读取页面的问题；auto mode 会逐页审查，若 Agent 规则为 ask，子代理路径会询问，在 claude -p 中则失败。该条目记录权限匹配与无头失败语义，不表示 WebFetch 可绕过托管策略、沙箱或网络边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "affected_tool": "WebFetch",
+        "affected_execution_path": "subagent",
+        "headless_behavior": "ask rule fails in claude -p"
+      }
+    },
+    {
+      "id": "entry_2_1_347_sessionstart_env_duplicate_resume_compact",
+      "class": "Capability",
+      "label": "2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：SessionStart Hook 向 CLAUDE_ENV_FILE 追加环境变量时，在 resume 或 compaction 后重复追加相同行，可能使每条 Bash 命令失败；该问题已修复。Hook 仍应按官方要求追加 export 语句并避免重复写入。这是 Hook 环境文件写入修复，不是记忆并发写冲突、CRDT 或事务保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "hook_event": "SessionStart",
+        "env_file": "CLAUDE_ENV_FILE",
+        "failure_mode": "duplicate export lines can fail Bash commands"
+      }
+    },
+    {
+      "id": "entry_2_1_347_artifact_title_search",
+      "class": "Capability",
+      "label": "2.1.347 Artifact 工具支持按标题搜索产物",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：Artifact 工具新增按标题搜索已保存 artifact 的能力。该入口用于检索会话产物，不是 auto memory 召回、向量数据库、embedding 检索或跨会话语义记忆。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "tool": "Artifact",
+        "search_field": "title",
+        "retrieval_boundary": "artifact title search, not memory vector retrieval"
+      }
+    },
+    {
+      "id": "entry_2_1_347_mcp_tasks_fork_subagent_cloud",
+      "class": "IntegrationArtifact",
+      "label": "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：MCP Tasks 长任务可在 fork、VS Code 与 Claude Desktop 子代理中运行，并在 Bedrock、Vertex、Foundry 等云通道的对应应用中可用；CLAUDE_CODE_DISABLE_MCP_TASKS=1 可关闭。任务仍由 MCP server 侧执行，客户端负责接受任务、轮询/通知和获取结果；这不等于本地后台进程、通用 AGI 或跨厂商任务兼容认证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "feature": "MCP Tasks",
+        "execution_surfaces": [
+          "fork",
+          "VS Code subagent",
+          "Claude Desktop subagent",
+          "Bedrock",
+          "Vertex",
+          "Foundry"
+        ],
+        "disable_env": "CLAUDE_CODE_DISABLE_MCP_TASKS"
+      }
+    },
+    {
+      "id": "entry_2_1_347_rm_home_system_directory_guard",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：macOS、Linux 和 WSL 新增检查，即使命令位于脚本中，也拒绝 rm 家目录、整盘或顶层系统目录；self-hosted runner 与临时配置目录不适用该检查。该防护不替代权限模式、沙箱、备份、Git 恢复或管理员策略。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "platforms": [
+          "macOS",
+          "Linux",
+          "WSL"
+        ],
+        "exclusions": [
+          "self-hosted runners",
+          "temporary config folder"
+        ],
+        "protected_targets": [
+          "home folder",
+          "whole disk",
+          "top-level system folder"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_347_bash_xargs_allow_rule_breaking",
+      "class": "PermissionBoundary",
+      "label": "2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：Bash(rm *)、Bash(sed *) 等 allow 规则不再覆盖通过 xargs 运行的同类命令；这些命令会重新询问，在 claude -p 中可能被拒绝。规则匹配按实际执行命令和包装器语义处理，不表示所有 xargs 命令均被禁止。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "change_type": "breaking",
+        "wrapper": "xargs",
+        "headless_behavior": "ask or refuse in claude -p"
+      }
+    },
+    {
+      "id": "entry_2_1_347_sdk_readonly_shell_syntax_permission",
+      "class": "PermissionBoundary",
+      "label": "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：Agent SDK 应用与 Claude Code GitHub Actions 中，含 $ 或括号等 shell 语法的只读 Bash 命令，也需要应用权限或 Bash allow 规则。只读属性不自动等于免审批；该边界只描述权限匹配变化，不代表命令本身安全。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/agent-sdk",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "change_type": "breaking",
+        "affected_surfaces": [
+          "Agent SDK applications",
+          "Claude Code GitHub Actions"
+        ],
+        "shell_syntax_examples": [
+          "$",
+          "parentheses"
+        ]
+      }
     }
   ],
   "relations": [
@@ -221291,6 +221756,411 @@
       "target_id": "session_compact",
       "target_label": "上下文压缩 Compact",
       "channel_or_note": "large tool result context offload"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "target_label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "source_label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "Agent SDK skills official documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_unknown_slash_command_fallback",
+      "target_label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_sdk_unknown_slash_command_fallback",
+      "source_label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "Agent SDK skills official documentation"
+    },
+    {
+      "source_id": "entry_2_1_347_eval_builder_beta",
+      "source_label": "entry_2_1_347_eval_builder_beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_creator_eval_workflow",
+      "target_label": "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比",
+      "channel_or_note": "两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。"
+    },
+    {
+      "source_id": "entry_2_1_347_eval_builder_beta",
+      "source_label": "entry_2_1_347_eval_builder_beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_review_md",
+      "target_label": "REVIEW.md 代码评审指导文件",
+      "channel_or_note": "eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "source_label": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_server_classifier_default",
+      "target_label": "服务端分类器默认自动模式（auto mode server-side classifier）",
+      "channel_or_note": "auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。"
+    },
+    {
+      "source_id": "entry_2_1_346_sandbox_allow_new_repositories",
+      "source_label": "entry_2_1_346_sandbox_allow_new_repositories",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "channel_or_note": "macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_log_system_prompts",
+      "source_label": "entry_2_1_346_otel_log_system_prompts",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_otel_prompt_text",
+      "target_label": "OpenTelemetry user_prompt prompt_text 字段",
+      "channel_or_note": "同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。"
+    },
+    {
+      "source_id": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "source_label": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_webfetch_rule_sandbox_domain_split",
+      "target_label": "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单",
+      "channel_or_note": "WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。"
+    },
+    {
+      "source_id": "entry_2_1_345_hook_context_model_context_window",
+      "source_label": "entry_2_1_345_hook_context_model_context_window",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hook_event_input_shared_fields",
+      "target_label": "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields",
+      "channel_or_note": "在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。"
+    },
+    {
+      "source_id": "entry_2_1_345_hook_context_model_context_window",
+      "source_label": "entry_2_1_345_hook_context_model_context_window",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_context_window_automatic_compaction_before_limit",
+      "target_label": "Automatic compaction runs near the context limit; a full window does not end the session",
+      "channel_or_note": "上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。"
+    },
+    {
+      "source_id": "mem_auto_memory_machine_local_boundary",
+      "source_label": "mem_auto_memory_machine_local_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_memory_default_project_directory_worktree_share",
+      "target_label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
+      "channel_or_note": "同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。"
+    },
+    {
+      "source_id": "mem_auto_memory_machine_local_boundary",
+      "source_label": "mem_auto_memory_machine_local_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_retention_sweep",
+      "target_label": "记忆保留与 transcript 清理扫描",
+      "channel_or_note": "记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_listing_description_eviction_least_used",
+      "target_label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_compact_continue_last_task_without_ask",
+      "target_label": "2.1.347 修复压缩后被要求继续上一任务且不再询问",
+      "channel_or_note": "类层级：MemoryContext"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_config_dir_home_instructions_breaking",
+      "target_label": "2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令",
+      "channel_or_note": "类层级：MemoryFile"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_purge_worktree_memory_kept_warning",
+      "target_label": "2.1.347 修复 claude purge 误称删除 worktree 共享记忆",
+      "channel_or_note": "类层级：MemoryContext"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_webfetch_subagent_allow_rule_coverage",
+      "target_label": "2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面",
+      "channel_or_note": "类层级：PermissionBoundary"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_sessionstart_env_duplicate_resume_compact",
+      "target_label": "2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_artifact_title_search",
+      "target_label": "2.1.347 Artifact 工具支持按标题搜索产物",
+      "channel_or_note": "类层级：Capability"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_mcp_tasks_fork_subagent_cloud",
+      "target_label": "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道",
+      "channel_or_note": "类层级：IntegrationArtifact"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_rm_home_system_directory_guard",
+      "target_label": "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查",
+      "channel_or_note": "类层级：SecurityBoundary"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_bash_xargs_allow_rule_breaking",
+      "target_label": "2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖",
+      "channel_or_note": "类层级：PermissionBoundary"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_sdk_readonly_shell_syntax_permission",
+      "target_label": "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权",
+      "channel_or_note": "类层级：PermissionBoundary"
+    },
+    {
+      "source_id": "skill_listing_description_eviction_least_used",
+      "source_label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_skill_listing_budget_fraction",
+      "target_label": "`skillListingBudgetFraction`: context-window share reserved for the per-turn skill listing",
+      "channel_or_note": "描述淘汰策略与技能列表预算设置相连"
+    },
+    {
+      "source_id": "skill_listing_description_eviction_least_used",
+      "source_label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "技能描述预算作用于 Skill 工具可见列表"
+    },
+    {
+      "source_id": "entry_2_1_347_compact_continue_last_task_without_ask",
+      "source_label": "2.1.347 修复压缩后被要求继续上一任务且不再询问",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_compact",
+      "target_label": "上下文压缩 Compact",
+      "channel_or_note": "压缩后提示词行为属于上下文压缩流程"
+    },
+    {
+      "source_id": "entry_2_1_347_compact_continue_last_task_without_ask",
+      "source_label": "2.1.347 修复压缩后被要求继续上一任务且不再询问",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_compaction_reinject",
+      "target_label": "压缩后指令重读重注入机制",
+      "channel_or_note": "压缩后指令重读机制与本次提示修复相邻"
+    },
+    {
+      "source_id": "entry_2_1_347_config_dir_home_instructions_breaking",
+      "source_label": "2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "settings_config_dir",
+      "target_label": "CLAUDE_CONFIG_DIR 自定义配置目录",
+      "channel_or_note": "CLAUDE_CONFIG_DIR 改变用户级指令加载边界"
+    },
+    {
+      "source_id": "entry_2_1_347_config_dir_home_instructions_breaking",
+      "source_label": "2.1.347 破坏性变更：设置 CLAUDE_CONFIG_DIR 后不再自动加载 ~/.claude 指令",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_context_timeline_preload_claude_md_memory_mcp_skills",
+      "target_label": "时间线显示输入前 CLAUDE.md、自动记忆、MCP 工具名与技能描述先加载进上下文；AGENTS.md 按规则叠加",
+      "channel_or_note": "用户级指令进入会话上下文的加载路径"
+    },
+    {
+      "source_id": "entry_2_1_347_purge_worktree_memory_kept_warning",
+      "source_label": "2.1.347 修复 claude purge 误称删除 worktree 共享记忆",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_purge",
+      "target_label": "会话清理：claude purge / claude rm",
+      "channel_or_note": "purge 命令的保留警告"
+    },
+    {
+      "source_id": "entry_2_1_347_purge_worktree_memory_kept_warning",
+      "source_label": "2.1.347 修复 claude purge 误称删除 worktree 共享记忆",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_scope_user_project",
+      "target_label": "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享",
+      "channel_or_note": "worktree 共享记忆作用域"
+    },
+    {
+      "source_id": "entry_2_1_347_webfetch_subagent_allow_rule_coverage",
+      "source_label": "2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_web_fetch_subagent_deny_rule_managed_only",
+      "target_label": "Deny rule Agent(web-fetch) turns off the built-in web-fetch subagent; ignored under allowManagedPermissionRulesOnly",
+      "channel_or_note": "同一 WebFetch 子代理权限路径的允许规则修复"
+    },
+    {
+      "source_id": "entry_2_1_347_webfetch_subagent_allow_rule_coverage",
+      "source_label": "2.1.347 修复 WebFetch allow 规则不覆盖子代理读取页面",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_webfetch_rule_sandbox_domain_split",
+      "target_label": "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单",
+      "channel_or_note": "WebFetch 规则与沙箱域名清单的区别"
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_env_duplicate_resume_compact",
+      "source_label": "2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_hook_session_start_persist_env_file",
+      "target_label": "SessionStart Hook 通过 CLAUDE_ENV_FILE 持久化会话环境变量",
+      "channel_or_note": "CLAUDE_ENV_FILE 持久化机制的重复写入修复"
+    },
+    {
+      "source_id": "entry_2_1_347_sessionstart_env_duplicate_resume_compact",
+      "source_label": "2.1.347 修复 SessionStart 重复追加 CLAUDE_ENV_FILE 导致 Bash 失败",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_session_start",
+      "target_label": "SessionStart / Setup",
+      "channel_or_note": "SessionStart 事件"
+    },
+    {
+      "source_id": "entry_2_1_347_artifact_title_search",
+      "source_label": "2.1.347 Artifact 工具支持按标题搜索产物",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "Artifact 工具的标题检索能力"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_tasks_fork_subagent_cloud",
+      "source_label": "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_task_cloud_session_availability",
+      "target_label": "MCP Tasks in cloud sessions and supported claude.ai chats",
+      "channel_or_note": "MCP Tasks 云会话可用性扩展到 fork/子代理"
+    },
+    {
+      "source_id": "entry_2_1_347_mcp_tasks_fork_subagent_cloud",
+      "source_label": "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "fork 与子代理执行面"
+    },
+    {
+      "source_id": "entry_2_1_347_rm_home_system_directory_guard",
+      "source_label": "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_dangerous_rm_variable_target_check",
+      "target_label": "危险 rm 检查覆盖变量派生目录与反斜杠目标",
+      "channel_or_note": "危险 rm 目标检查体系"
+    },
+    {
+      "source_id": "entry_2_1_347_rm_home_system_directory_guard",
+      "source_label": "2.1.347 新增拒绝 rm 家目录、整盘和顶层系统目录的检查",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "fix_dangerous_rm_shell_wrapper_permission_bypass",
+      "target_label": "bash -c / sh -c 包装脚本内危险 rm 权限检查绕过修复",
+      "channel_or_note": "脚本/包装器场景的危险命令防护"
+    },
+    {
+      "source_id": "entry_2_1_347_bash_xargs_allow_rule_breaking",
+      "source_label": "2.1.347 破坏性变更：xargs 执行的 rm/sed 不再被原 Bash allow 规则覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_perm_bash_wrappers_strip",
+      "target_label": "Bash 规则匹配前剥离固定命令包装器",
+      "channel_or_note": "Bash 包装器与实际执行命令匹配"
+    },
+    {
+      "source_id": "entry_2_1_347_sdk_readonly_shell_syntax_permission",
+      "source_label": "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_python",
+      "target_label": "Claude Agent SDK (Python wrapper)",
+      "channel_or_note": "Python Agent SDK 权限边界"
+    },
+    {
+      "source_id": "entry_2_1_347_sdk_readonly_shell_syntax_permission",
+      "source_label": "2.1.347 破坏性变更：Agent SDK/GitHub Actions 中含 shell 语法的只读 Bash 需授权",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_sdk_typescript",
+      "target_label": "Claude Agent SDK (TypeScript)",
+      "channel_or_note": "TypeScript Agent SDK 权限边界"
     }
   ],
   "boundaries": [

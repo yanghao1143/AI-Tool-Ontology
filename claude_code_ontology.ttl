@@ -33145,6 +33145,51 @@
     rdfs:comment "2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:doc_sdk_skill_allowlist_exact_name_validation a :Capability ;
+    rdfs:label "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝" ;
+    rdfs:comment "Official Agent SDK skills documentation: the skills option accepts exact skill names, \"all\", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare \"*\" or a \":*\" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sdk_unknown_slash_command_fallback a :Capability ;
+    rdfs:label "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误" ;
+    rdfs:comment "Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_347_eval_builder_beta a :Capability ;
+    rdfs:label "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_auto_mode_blocked_action_quick_approval a :PermissionMode ;
+    rdfs:label "auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_sandbox_allow_new_repositories a :PermissionBoundary ;
+    rdfs:label "macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库" ;
+    rdfs:comment "Claude Code 2.1.346 changelog 与官方设置参考：macOS 上的 `sandbox.allowNewRepositories` 开启后，沙箱命令可在项目工作目录内克隆或创建 Git 仓库。它是沙箱文件/进程权限的一项扩展，不等于授予任意网络访问、Git 凭据或仓库外写入权限。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_346_otel_log_system_prompts a :Capability ;
+    rdfs:label "`OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示" ;
+    rdfs:comment "Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_web_fetch_allow_rules_skip_ask a :PermissionBoundary ;
+    rdfs:label "托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_hook_context_model_context_window a :HookEvent ;
+    rdfs:label "工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size`" ;
+    rdfs:comment "Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:mem_auto_memory_machine_local_boundary a :MemoryContext ;
+    rdfs:label "Auto memory 为机器本地存储：不跨机器或云环境共享" ;
+    rdfs:comment "官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -73590,3 +73635,45 @@
 
 :entry_2_1_346_background_mcp_tool_result_file_offload :integrates_with :session_compact ;
     :relationNote "large tool result context offload" .
+
+:class:Capability :instance_of :doc_sdk_skill_allowlist_exact_name_validation ;
+    :relationNote "" .
+
+:doc_sdk_skill_allowlist_exact_name_validation :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "Agent SDK skills official documentation" .
+
+:class:Capability :instance_of :doc_sdk_unknown_slash_command_fallback ;
+    :relationNote "" .
+
+:doc_sdk_unknown_slash_command_fallback :integrates_with :sdk_cap_skills_memory ;
+    :relationNote "Agent SDK skills official documentation" .
+
+:entry_2_1_347_eval_builder_beta :integrates_with :skill_creator_eval_workflow ;
+    :relationNote "两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。" .
+
+:entry_2_1_347_eval_builder_beta :integrates_with :mem_review_md ;
+    :relationNote "eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。" .
+
+:entry_2_1_347_auto_mode_blocked_action_quick_approval :integrates_with :feat_server_classifier_default ;
+    :relationNote "auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。" .
+
+:entry_2_1_346_sandbox_allow_new_repositories :integrates_with :doc_sandbox_os_enforcement ;
+    :relationNote "macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。" .
+
+:entry_2_1_346_otel_log_system_prompts :integrates_with :feat_otel_prompt_text ;
+    :relationNote "同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。" .
+
+:entry_2_1_345_web_fetch_allow_rules_skip_ask :integrates_with :perm_webfetch_rule_sandbox_domain_split ;
+    :relationNote "WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。" .
+
+:entry_2_1_345_hook_context_model_context_window :integrates_with :doc_sdk_hook_event_input_shared_fields ;
+    :relationNote "在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。" .
+
+:entry_2_1_345_hook_context_model_context_window :integrates_with :doc_context_window_automatic_compaction_before_limit ;
+    :relationNote "上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。" .
+
+:mem_auto_memory_machine_local_boundary :integrates_with :doc_memory_default_project_directory_worktree_share ;
+    :relationNote "同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。" .
+
+:mem_auto_memory_machine_local_boundary :integrates_with :mem_retention_sweep ;
+    :relationNote "记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。" .

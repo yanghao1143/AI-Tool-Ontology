@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6603** 个实例、**13482** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6612** 个实例、**13496** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3138,6 +3138,10 @@
 | skill_personal_folder_trash_manifest_migration | 个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复 | official-public-docs-derived | 官方 Skills 文档：~/.claude/skills 中自建技能消失时，应检查 ~/.claude/skills/.trash/。claude.ai 同步技能下载到独立 synced 子目录，不会移动或删除用户自建文件夹。2.1.280 之前，~/.claude/skills/manifest.json 会导致其中列出的技能文件夹被移动到带时间戳的 .trash 子目录并停止加载；可在 Claude Code 删除前把文件夹移回 ~/.claude/skills/。 |
 | entry_2_1_347_compaction_skill_cut_short_notice | 压缩后告知哪些技能被截断，便于重新加载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。 |
 | entry_2_1_346_background_mcp_tool_result_file_offload | 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | official-public-changelog-entry | 2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。 |
+| doc_sdk_skill_allowlist_exact_name_validation | Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 | official-public-docs-derived | Official Agent SDK skills documentation: the skills option accepts exact skill names, "all", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare "*" or a ":*" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use. |
+| doc_sdk_unknown_slash_command_fallback | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | official-public-docs-derived | Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn. |
+| entry_2_1_347_eval_builder_beta | `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。 |
+| entry_2_1_346_otel_log_system_prompts | `OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示 | official-public-changelog-entry | Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。 |
 
 ## 安全与许可边界
 
@@ -4337,6 +4341,7 @@
 | entry_2_1_335_read_pdf_page_image_hook_timing | Read PDF 页面图像读取时机：调用与等待的 PostToolUse 钩子运行期间读取，不得延后 | official-public-docs | 2.1.335：Read 的 PDF 页面图像应在工具调用及其等待的 PostToolUse 钩子运行期间由钩子与脚本读取，之后不再读取。属既有 PostToolUse 钩子事件与 Read 工具之间的时序边界细化。 |
 | entry_2_1_334_fix_sessionend_hook_skipped_archived_cloud_worker | 云端会话归档后，工作进程不再跳过 SessionEnd Hook | official-public-changelog-entry | 2.1.334 changelog：修复云端会话被归档时，其后台工作进程跳过 SessionEnd 钩子事件的问题；记录会话生命周期钩子触发边界，不推断进程调度或归档内部状态。 |
 | entry_2_1_336_fix_remote_control_sessionstart_hook_title_missing | Remote Control: fixed SessionStart hook titles not showing on claude.ai and mobile for new remote-control sessions | official-public-changelog-entry | 2.1.336 changelog fix: SessionStart hook titles now render on claude.ai and mobile for new Remote Control sessions. Boundary: SessionStart hook surface title display; hook event contract unchanged. |
+| entry_2_1_345_hook_context_model_context_window | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | official-public-changelog-entry | Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。 |
 
 ## MemoryFile
 
@@ -4528,6 +4533,7 @@
 | entry_2_1_302_permission_mode_default_third_party_provider_sdk | claude -p and Agent SDK sessions with no permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto keeps auto | official-public-docs-derived | Official changelog change: claude -p and Agent SDK sessions without an explicit permission mode start in default mode on third-party providers, with telemetry off or on a fresh install; --permission-mode auto retains auto mode. Records the default permission-mode selection boundary; mode semantics follow official permissions documentation. |
 | entry_2_1_330_background_session_permission_mode_wake_after_plan | 后台会话批准计划后不再唤醒回此前权限模式 | changelog-derived | 官方 changelog 2.1.330：后台会话在批准计划后，有时以先前权限模式唤醒；修复权限模式恢复路径。边界：权限模式状态衔接，不收录模式判定内部规则。 |
 | entry_2_1_334_fix_pasted_text_swallowed_key_chord | 等待第二键的按键和弦（如 Ctrl+X）不再吞掉粘贴的文本 | official-public-changelog-entry | 2.1.334 changelog：修复等待第二个按键的和弦组合导致粘贴文本被吞掉的问题；记录终端输入按键与粘贴边界。 |
+| entry_2_1_347_auto_mode_blocked_action_quick_approval | auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。 |
 
 ## Plugin
 
@@ -5205,6 +5211,7 @@
 | mem_auto_memory_over_limit_write_error | MEMORY.md 超 200 行或 25KB 时写入仍成功，但下次加载截断并要求重写索引 | official-public-docs-derived | 官方 Memory 文档：auto memory 启动时加载 MEMORY.md 前 200 行或 25KB，以先到者为准。文件接近限制时，Claude Code 提醒 Claude 缩短索引；若已超限，写入仍会成功，但 Claude Code 返回错误要求重写索引，因为超过限制的内容会在下次加载时被丢弃。该限制只针对 MEMORY.md；超过 4MiB 的 CLAUDE.md 会被跳过，子目录 CLAUDE.md、导入文件和路径规则另有更小的单文件限制。 |
 | mem_concurrent_memory_write_overwrite_guard | 2.1.347 修复未读记忆或其他会话新增 MEMORY.md 行被覆盖 | official-public-changelog-entry | 2.1.347 changelog：修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行。该条目是并发记忆写入冲突修复，不代表官方提供通用多会话 CRDT、事务、锁或全量合并保证；具体并发语义仍以官方文档和运行版本为准。 |
 | mem_auto_memory_go_ahead_persistence | auto memory 可记住用户明确授权的重复动作，如 always push after commit | official-public-changelog-entry | 2.1.345 changelog：auto memory 可再次依据用户要求记住的明确许可行动，例如“always push after you commit”，无需每次询问。该机制记录的是用户对重复动作的记忆与授权意图，不等于绕过权限系统；实际命令、网络、仓库和工具调用仍受权限模式、allow/deny 规则、项目信任和组织策略约束。 |
+| mem_auto_memory_machine_local_boundary | Auto memory 为机器本地存储：不跨机器或云环境共享 | official-public-docs-derived | 官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。 |
 
 ## Skill
 
@@ -19535,6 +19542,20 @@
 | 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | compaction skill budget recovery signal |
 | 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 上下文压缩 Compact | compaction session mechanism |
 | 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | 集成 | 上下文压缩 Compact | large tool result context offload |
+| class:Capability | 归类为 | Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 |  |
+| Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
+| class:Capability | 归类为 | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 |  |
+| Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
+| `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | 集成 | skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | 两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。 |
+| `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | 集成 | REVIEW.md 代码评审指导文件 | eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。 |
+| auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次 | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。 |
+| macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库 | 集成 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。 |
+| `OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示 | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。 |
+| 托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取 | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。 |
+| 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | 在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。 |
+| 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
+| Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
+| Auto memory 为机器本地存储：不跨机器或云环境共享 | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
 
 ## 边界规则
 

@@ -99939,6 +99939,237 @@
         "storage": "file",
         "mechanism": "context offload"
       }
+    },
+    {
+      "id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "class": "Capability",
+      "label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "license_status": "official-public-docs-derived",
+      "permissions": "这是 SDK 启动前的输入校验与模型可见性限制；不删除磁盘技能文件，不阻止 Read/Bash 读取，也不限制直接 /name 派发或子代理路径。实际工具执行仍受 SDK 权限、allowedTools 与会话策略约束。",
+      "summary": "Official Agent SDK skills documentation: the skills option accepts exact skill names, \"all\", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare \"*\" or a \":*\" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "skill-allowlist-exact-name-validation",
+        "page": "agent-sdk/skills",
+        "minimum_sdk_versions": {
+          "typescript": "0.3.221",
+          "python": "0.2.129"
+        },
+        "accepted_values": [
+          "exact skill name list",
+          "\"all\"",
+          "[]"
+        ],
+        "invalid_name_rules": [
+          "empty name",
+          "parentheses",
+          "commas",
+          "control characters",
+          "leading/trailing whitespace",
+          "wildcard suffix such as :*",
+          "bare wildcard *"
+        ],
+        "model_visibility": "unlisted skills are not visible to the model and the Skill tool rejects them",
+        "not_restricted_by_allowlist": [
+          "direct /<name> command dispatch",
+          "subagent skill use",
+          "disk file access through Read/Bash"
+        ]
+      }
+    },
+    {
+      "id": "doc_sdk_unknown_slash_command_fallback",
+      "class": "Capability",
+      "label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仅描述命令解析与结果契约；“作为普通消息送达”不代表命令已执行，也不改变模型后续工具调用所需的权限审批。",
+      "summary": "Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills",
+        "https://code.claude.com/docs/en/agent-sdk/skills.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "unknown-slash-command-result-contract",
+        "page": "agent-sdk/skills",
+        "behavior_change_version": "2.1.274",
+        "before_v2_1_274": "Unknown command result without a model turn",
+        "after_v2_1_274": "prompt is delivered as an ordinary message with a note that the command did not run; model turn is consumed",
+        "unavailable_builtin_command": "returns an environment-unavailable result without a model turn"
+      }
+    },
+    {
+      "id": "entry_2_1_347_eval_builder_beta",
+      "class": "Capability",
+      "label": "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "release_status": "beta",
+        "plan_requirement": "paid Claude plans",
+        "command": "/eval-builder",
+        "evaluation_targets": [
+          "/code-review",
+          "REVIEW.md changes"
+        ],
+        "mechanism": "historical pull request replay and REVIEW.md change comparison"
+      }
+    },
+    {
+      "id": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "class": "PermissionMode",
+      "label": "auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "surface": "terminal",
+        "shortcuts": {
+          "always_allow": "ctrl+x y",
+          "allow_once": "ctrl+x o"
+        },
+        "approval_scope": [
+          "always allow",
+          "one-time allow"
+        ],
+        "does_not_override": [
+          "managed policy",
+          "deny rules",
+          "hooks",
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_346_sandbox_allow_new_repositories",
+      "class": "PermissionBoundary",
+      "label": "macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库",
+      "license_status": "official-public-docs-derived",
+      "summary": "Claude Code 2.1.346 changelog 与官方设置参考：macOS 上的 `sandbox.allowNewRepositories` 开启后，沙箱命令可在项目工作目录内克隆或创建 Git 仓库。它是沙箱文件/进程权限的一项扩展，不等于授予任意网络访问、Git 凭据或仓库外写入权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings-reference"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs-and-changelog",
+        "version": "2.1.346",
+        "platform": "macOS",
+        "setting": "sandbox.allowNewRepositories",
+        "allowed_operations": [
+          "clone git repository",
+          "create git repository"
+        ],
+        "scope": "inside working directory"
+      }
+    },
+    {
+      "id": "entry_2_1_346_otel_log_system_prompts",
+      "class": "Capability",
+      "label": "`OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "environment_variable": "OTEL_LOG_SYSTEM_PROMPTS",
+        "default_enabled": false,
+        "surfaces": [
+          "terminal",
+          "Agent SDK"
+        ],
+        "telemetry_content": [
+          "custom system prompts",
+          "appended system prompts"
+        ],
+        "mechanism": "OpenTelemetry trace span content export"
+      }
+    },
+    {
+      "id": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "class": "PermissionBoundary",
+      "label": "托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "setting": "permissions.webFetchAllowRulesSkipAsk",
+        "setting_scope": "managed settings",
+        "affected_tool": "WebFetch",
+        "behavior": "allowed sites skip permission prompt even when broader ask rule exists"
+      }
+    },
+    {
+      "id": "entry_2_1_345_hook_context_model_context_window",
+      "class": "HookEvent",
+      "label": "工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size`",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs-and-changelog",
+        "version": "2.1.345",
+        "input_fields": [
+          "model",
+          "context_window.context_window_size"
+        ],
+        "hook_categories": [
+          "tool hooks",
+          "permission hooks",
+          "Stop hooks"
+        ],
+        "mechanism": "hook input context enrichment"
+      }
+    },
+    {
+      "id": "mem_auto_memory_machine_local_boundary",
+      "class": "MemoryContext",
+      "label": "Auto memory 为机器本地存储：不跨机器或云环境共享",
+      "license_status": "official-public-docs-derived",
+      "summary": "官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "ingestion_phase": "00-minute cron round696",
+        "source_channel": "official-public-docs",
+        "storage_scope": "machine-local",
+        "shared_within": "same git repository worktrees and subdirectories",
+        "not_shared_across": [
+          "machines",
+          "cloud environments"
+        ],
+        "retrieval_mechanism": "MEMORY.md index plus on-demand topic file reads",
+        "vector_retrieval": false
+      }
     }
   ],
   "relations": [
@@ -221291,6 +221522,132 @@
       "target_id": "session_compact",
       "target_label": "上下文压缩 Compact",
       "channel_or_note": "large tool result context offload"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "target_label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_sdk_skill_allowlist_exact_name_validation",
+      "source_label": "Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "Agent SDK skills official documentation"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "doc_sdk_unknown_slash_command_fallback",
+      "target_label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "doc_sdk_unknown_slash_command_fallback",
+      "source_label": "Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "Agent SDK skills official documentation"
+    },
+    {
+      "source_id": "entry_2_1_347_eval_builder_beta",
+      "source_label": "entry_2_1_347_eval_builder_beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_creator_eval_workflow",
+      "target_label": "skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比",
+      "channel_or_note": "两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。"
+    },
+    {
+      "source_id": "entry_2_1_347_eval_builder_beta",
+      "source_label": "entry_2_1_347_eval_builder_beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_review_md",
+      "target_label": "REVIEW.md 代码评审指导文件",
+      "channel_or_note": "eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。"
+    },
+    {
+      "source_id": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "source_label": "entry_2_1_347_auto_mode_blocked_action_quick_approval",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_server_classifier_default",
+      "target_label": "服务端分类器默认自动模式（auto mode server-side classifier）",
+      "channel_or_note": "auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。"
+    },
+    {
+      "source_id": "entry_2_1_346_sandbox_allow_new_repositories",
+      "source_label": "entry_2_1_346_sandbox_allow_new_repositories",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sandbox_os_enforcement",
+      "target_label": "Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives",
+      "channel_or_note": "macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_log_system_prompts",
+      "source_label": "entry_2_1_346_otel_log_system_prompts",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_otel_prompt_text",
+      "target_label": "OpenTelemetry user_prompt prompt_text 字段",
+      "channel_or_note": "同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。"
+    },
+    {
+      "source_id": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "source_label": "entry_2_1_345_web_fetch_allow_rules_skip_ask",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_webfetch_rule_sandbox_domain_split",
+      "target_label": "WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单",
+      "channel_or_note": "WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。"
+    },
+    {
+      "source_id": "entry_2_1_345_hook_context_model_context_window",
+      "source_label": "entry_2_1_345_hook_context_model_context_window",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_sdk_hook_event_input_shared_fields",
+      "target_label": "SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields",
+      "channel_or_note": "在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。"
+    },
+    {
+      "source_id": "entry_2_1_345_hook_context_model_context_window",
+      "source_label": "entry_2_1_345_hook_context_model_context_window",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_context_window_automatic_compaction_before_limit",
+      "target_label": "Automatic compaction runs near the context limit; a full window does not end the session",
+      "channel_or_note": "上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。"
+    },
+    {
+      "source_id": "mem_auto_memory_machine_local_boundary",
+      "source_label": "mem_auto_memory_machine_local_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_memory_default_project_directory_worktree_share",
+      "target_label": "默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享",
+      "channel_or_note": "同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。"
+    },
+    {
+      "source_id": "mem_auto_memory_machine_local_boundary",
+      "source_label": "mem_auto_memory_machine_local_boundary",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_retention_sweep",
+      "target_label": "记忆保留与 transcript 清理扫描",
+      "channel_or_note": "记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。"
     }
   ],
   "boundaries": [

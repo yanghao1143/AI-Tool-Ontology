@@ -6646,6 +6646,15 @@
 | entry_2_1_347_mcp_skills_cloud_beta | 权限边界 | MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | official-public-changelog-entry | 2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。 |
 | entry_2_1_347_compaction_skill_cut_short_notice | 能力项 | 压缩后告知哪些技能被截断，便于重新加载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 以及关闭 telemetry 的场景中，压缩会告知 Claude 哪些技能被截短，使其可以重新加载。该条目是技能压缩预算之外的恢复信号；不保证完整正文自动恢复，仍可能需要重新调用技能。 |
 | entry_2_1_346_background_mcp_tool_result_file_offload | 能力项 | 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | official-public-changelog-entry | 2.1.346 changelog：后台 MCP 工具结果超过 50,000 字符时会保存到文件，以减少上下文占用；工具可通过配置提高该阈值。该机制是大工具结果的上下文卸载，不是向量检索、语义召回或记忆写入。 |
+| doc_sdk_skill_allowlist_exact_name_validation | 能力项 | Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 | official-public-docs-derived | Official Agent SDK skills documentation: the skills option accepts exact skill names, "all", or []; invalid entries are rejected before the query starts. Rejected forms include an empty name, parentheses, commas, control characters, whitespace-padded names, and wildcard forms such as a bare "*" or a ":*" suffix. The TypeScript SDK throws an Error and the Python SDK raises ValueError; this validation was added in TypeScript SDK 0.3.221 and Python SDK 0.2.129. Unlisted skills are hidden from the model and rejected by the Skill tool, but their files remain on disk and remain reachable through Read/Bash; the allowlist does not restrict direct slash-command dispatch or subagent skill use. |
+| doc_sdk_unknown_slash_command_fallback | 能力项 | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | official-public-docs-derived | Official Agent SDK skills documentation: a /<name> that matches neither a command in the session nor a built-in Claude Code command does not fail the query after v2.1.274. Claude Code sends the prompt to Claude as an ordinary message with a note that the command did not run, so the query spends a model turn and returns Claude’s reply. Before v2.1.274, the result was `Unknown command: /<name>` without a model turn. A built-in command unavailable in the current session, such as /theme, returns an environment-unavailable result without a model turn. |
+| entry_2_1_347_eval_builder_beta | 能力项 | `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`/eval-builder` 在付费 Claude 计划中处于 beta；可在过去的 pull request 上测试 `/code-review`，并查看修改 REVIEW.md 是否带来改善。该能力是评测与迭代工作流，不保证代码评审结果正确，也不替代人工审查。 |
+| entry_2_1_347_auto_mode_blocked_action_quick_approval | 权限模式 | auto mode 拦截动作的快捷批准：Ctrl+X Y 始终允许、Ctrl+X O 仅允许一次 | official-public-changelog-entry | Claude Code 2.1.347 changelog：当 auto mode 阻止某个动作且 Claude 停止等待时，会显示允许该动作的提示；终端命令可按 Ctrl+X Y 始终允许，或按 Ctrl+X O 仅允许一次。该入口是人工批准路径，不绕过托管策略、拒绝规则、Hook、沙箱或其他权限控制。 |
+| entry_2_1_346_sandbox_allow_new_repositories | 权限边界 | macOS 沙箱 `sandbox.allowNewRepositories`：允许沙箱命令克隆或创建 Git 仓库 | official-public-docs-derived | Claude Code 2.1.346 changelog 与官方设置参考：macOS 上的 `sandbox.allowNewRepositories` 开启后，沙箱命令可在项目工作目录内克隆或创建 Git 仓库。它是沙箱文件/进程权限的一项扩展，不等于授予任意网络访问、Git 凭据或仓库外写入权限。 |
+| entry_2_1_346_otel_log_system_prompts | 能力项 | `OTEL_LOG_SYSTEM_PROMPTS`：在终端与 SDK 会话的 OTel span 记录自定义/追加系统提示 | official-public-changelog-entry | Claude Code 2.1.346 changelog：`OTEL_LOG_SYSTEM_PROMPTS` 可把自定义和追加的系统提示放入终端会话与 SDK 会话的 OpenTelemetry trace span；默认关闭。该机制属于遥测内容导出与可观测性，不是记忆召回、向量检索或上下文压缩。 |
+| entry_2_1_345_web_fetch_allow_rules_skip_ask | 权限边界 | 托管设置 `permissions.webFetchAllowRulesSkipAsk`：允许规则命中的站点免询问抓取 | official-public-changelog-entry | Claude Code 2.1.345 changelog：托管设置 `permissions.webFetchAllowRulesSkipAsk` 开启后，Claude 会抓取允许规则覆盖的站点而不再询问，即使另一条规则要求对其他所有站点询问。它只改变 WebFetch 允许站点的审批行为，不代表移除网络限制、托管拒绝规则或其他安全控制。 |
+| entry_2_1_345_hook_context_model_context_window | 钩子事件 | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | official-public-changelog-entry | Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。 |
+| mem_auto_memory_machine_local_boundary | 记忆上下文 | Auto memory 为机器本地存储：不跨机器或云环境共享 | official-public-docs-derived | 官方 Memory 文档：Auto memory 目录是机器本地的；同一 Git 仓库内的所有 worktree 和子目录共享一个自动记忆目录，但文件不会跨机器或云环境共享。记忆通过 MEMORY.md 索引和主题 Markdown 文件按需读取，不是云端向量库或跨设备同步记忆。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20133,6 +20142,20 @@
 | 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 压缩后技能保留预算（每技能前 5000 tokens / 合计 25000） | compaction skill budget recovery signal |
 | 压缩后告知哪些技能被截断，便于重新加载 | 集成 | 上下文压缩 Compact | compaction session mechanism |
 | 后台 MCP 工具结果超过 50,000 字符时落文件以降低上下文占用 | 集成 | 上下文压缩 Compact | large tool result context offload |
+| class:Capability | 归类为 | Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 |  |
+| Agent SDK skills 名单启动前精确名校验：空名、括号/逗号/控制字符、首尾空白、通配后缀均被拒绝 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
+| class:Capability | 归类为 | Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 |  |
+| Agent SDK 未知斜杠命令回退：2.1.274 起作为普通消息送达并提示未执行；不可用内置命令直接返回环境错误 | 集成 | SDK 技能/命令/记忆自动加载 | Agent SDK skills official documentation |
+| entry_2_1_347_eval_builder_beta | 集成 | skill-creator 评测工作流：evals.json 用例、隔离子代理运行、grading.json 评分与 benchmark.json 对比 | 两者都是技能/评审效果评测工作流；eval-builder 面向历史 PR 与 REVIEW.md，skill-creator 面向技能 evals、grading 与 benchmark。 |
+| entry_2_1_347_eval_builder_beta | 集成 | REVIEW.md 代码评审指导文件 | eval-builder 比较 REVIEW.md 修改前后的 /code-review 结果。 |
+| entry_2_1_347_auto_mode_blocked_action_quick_approval | 集成 | 服务端分类器默认自动模式（auto mode server-side classifier） | auto mode 分类器拦截后的人工批准入口；快捷批准不改变分类器、托管策略或拒绝规则。 |
+| entry_2_1_346_sandbox_allow_new_repositories | 集成 | Sandbox OS-level enforcement: macOS Seatbelt and Linux/WSL2 bubblewrap isolation primitives | macOS Seatbelt 沙箱中的 Git 仓库克隆/创建例外；其他文件、网络和凭据约束仍适用。 |
+| entry_2_1_346_otel_log_system_prompts | 集成 | OpenTelemetry user_prompt prompt_text 字段 | 同属 OpenTelemetry 内容字段；本项覆盖自定义/追加系统提示，user_prompt 字段覆盖用户提示文本。 |
+| entry_2_1_345_web_fetch_allow_rules_skip_ask | 集成 | WebFetch 裸规则与 domain 规则区别：domain 规则同时写入沙箱域名清单 | WebFetch 允许规则与沙箱域名清单共同构成抓取审批/网络边界；本项只改变允许站点是否询问。 |
+| entry_2_1_345_hook_context_model_context_window | 集成 | SDK hook input shared fields: session_id, cwd, hook_event_name and subagent agent fields | 在既有 Hook 共享输入字段之外新增模型与上下文窗口大小；具体事件字段以官方 Hook 文档为准。 |
+| entry_2_1_345_hook_context_model_context_window | 集成 | Automatic compaction runs near the context limit; a full window does not end the session | 上下文窗口大小可作为 Hook 决策输入；自动压缩是独立的上下文管理机制。 |
+| mem_auto_memory_machine_local_boundary | 集成 | 默认自动记忆目录 ~/.claude/projects/<project>/memory：同一仓库 worktree 与子目录共享 | 同一仓库 worktree/子目录共享本地记忆目录；跨机器和云环境不共享。 |
+| mem_auto_memory_machine_local_boundary | 集成 | 记忆保留与 transcript 清理扫描 | 记忆文件不随旧 transcript 的 cleanupPeriodDays 清理扫描删除。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
