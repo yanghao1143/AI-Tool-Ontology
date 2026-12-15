@@ -108826,6 +108826,121 @@
         "resume_requires_model_tool_call_record": true,
         "argument_filename_sanitization": "non-[A-Za-z0-9._-] characters replaced with underscore"
       }
+    },
+    {
+      "id": "mem_rule_paths_glob_expansion_budget",
+      "class": "PermissionBoundary",
+      "label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "scope": "paths frontmatter",
+        "budget_patterns": 1000,
+        "budget_bytes": 4194304
+      }
+    },
+    {
+      "id": "skill_description_listing_character_budget",
+      "class": "Capability",
+      "label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "budget": "1% of model context window",
+        "diagnostics": [
+          "/skill-doctor",
+          "/doctor"
+        ]
+      }
+    },
+    {
+      "id": "skill_verify_simplify_precommit_instruction_gate",
+      "class": "Skill",
+      "label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "minimum_version": "2.1.286",
+        "required_sources": [
+          "enterprise",
+          "personal",
+          "project"
+        ],
+        "excluded_sources": [
+          "bundled",
+          "plugin",
+          "claude.ai account"
+        ],
+        "excluded_changes": [
+          "docs",
+          "tests"
+        ]
+      }
+    },
+    {
+      "id": "skill_claude_api_cost_optimize",
+      "class": "Skill",
+      "label": "`/claude-api cost-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.247",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_latency_optimize",
+      "class": "Skill",
+      "label": "`/claude-api latency-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.319",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_build_eval",
+      "class": "Skill",
+      "label": "`/claude-api build-eval`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.259",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_preserved_thinking_migration",
+      "class": "Skill",
+      "label": "`/claude-api preserved-thinking-migration`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.282",
+        "parent_command": "/claude-api"
+      }
     }
   ],
   "relations": [
@@ -236640,6 +236755,78 @@
       "target_id": "repo_agentscope_github",
       "target_label": "agentscope-ai/agentscope Official GitHub Repository",
       "channel_or_note": "AgentScope official context and memory documentation."
+    },
+    {
+      "source_id": "mem_rule_paths_glob_expansion_budget",
+      "source_label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "mem_path_scoped_rules",
+      "target_label": "paths frontmatter 路径作用域规则",
+      "channel_or_note": "Rule `paths` glob matching boundary; official memory docs"
+    },
+    {
+      "source_id": "skill_description_listing_character_budget",
+      "source_label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cmd_skill_doctor",
+      "target_label": "`/skill-doctor`: skill context cost and usage-frequency diagnostics",
+      "channel_or_note": "Skill description listing cost diagnostic"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_bundled_run_verify_recipe_skills",
+      "target_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
+      "channel_or_note": "Verify/simplify skill naming and commit behavior"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "setting_include_git_instructions",
+      "target_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "channel_or_note": "Built-in commit/PR instruction gate"
+    },
+    {
+      "source_id": "skill_claude_api_cost_optimize",
+      "source_label": "`/claude-api cost-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_latency_optimize",
+      "source_label": "`/claude-api latency-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_build_eval",
+      "source_label": "`/claude-api build-eval`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_preserved_thinking_migration",
+      "source_label": "`/claude-api preserved-thinking-migration`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
     }
   ],
   "boundaries": [

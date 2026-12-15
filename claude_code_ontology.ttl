@@ -34540,6 +34540,41 @@
     rdfs:comment "Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:mem_rule_paths_glob_expansion_budget a :PermissionBoundary ;
+    rdfs:label "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files." ;
+    rdfs:comment "Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_description_listing_character_budget a :Capability ;
+    rdfs:label "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first." ;
+    rdfs:comment "Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_verify_simplify_precommit_instruction_gate a :Skill ;
+    rdfs:label "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions." ;
+    rdfs:comment "Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_cost_optimize a :Skill ;
+    rdfs:label "`/claude-api cost-optimize`" ;
+    rdfs:comment "`/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_latency_optimize a :Skill ;
+    rdfs:label "`/claude-api latency-optimize`" ;
+    rdfs:comment "`/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_build_eval a :Skill ;
+    rdfs:label "`/claude-api build-eval`" ;
+    rdfs:comment "`/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_preserved_thinking_migration a :Skill ;
+    rdfs:label "`/claude-api preserved-thinking-migration`" ;
+    rdfs:comment "`/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -77139,3 +77174,27 @@
 
 :memctx_agentscope_inference_context :documented_by :repo_agentscope_github ;
     :relationNote "AgentScope official context and memory documentation." .
+
+:mem_rule_paths_glob_expansion_budget :constrained_by :mem_path_scoped_rules ;
+    :relationNote "Rule `paths` glob matching boundary; official memory docs" .
+
+:skill_description_listing_character_budget :integrates_with :cmd_skill_doctor ;
+    :relationNote "Skill description listing cost diagnostic" .
+
+:skill_verify_simplify_precommit_instruction_gate :integrates_with :doc_bundled_run_verify_recipe_skills ;
+    :relationNote "Verify/simplify skill naming and commit behavior" .
+
+:skill_verify_simplify_precommit_instruction_gate :constrained_by :setting_include_git_instructions ;
+    :relationNote "Built-in commit/PR instruction gate" .
+
+:skill_claude_api_cost_optimize :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_latency_optimize :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_build_eval :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_preserved_thinking_migration :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
