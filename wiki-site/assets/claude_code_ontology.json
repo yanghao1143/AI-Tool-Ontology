@@ -71365,7 +71365,7 @@
       "class": "Skill",
       "label": "ADK Agent Skill packaged instructions, resources and tools",
       "license_status": "official-documentation-capability",
-      "summary": "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。",
+      "summary": "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。 官方文档另注明：Python 支持自 v1.25.0 起以实验性功能提供；scripts/ 目录当前不支持脚本执行，可通过 load_skill_from_dir 从目录加载，或用代码内 Skill、Frontmatter、Resources 定义技能。",
       "sources": [
         "https://adk.dev/skills/",
         "https://google.github.io/adk-docs/skills/"
@@ -71387,7 +71387,16 @@
           "TypeScript",
           "Kotlin"
         ],
-        "go_inline_source": "not provided; implement skill.Source"
+        "go_inline_source": "not provided; implement skill.Source",
+        "python_supported_since": "v1.25.0",
+        "python_status": "experimental",
+        "script_execution_supported": false,
+        "loading_apis": [
+          "load_skill_from_dir",
+          "Skill",
+          "Frontmatter",
+          "Resources"
+        ]
       }
     },
     {
@@ -72833,10 +72842,13 @@
       "class": "Capability",
       "label": "ADK EventsCompactionConfig automatic context compression",
       "license_status": "official-public-docs-derived",
-      "summary": "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。",
+      "summary": "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。 JavaScript v2.6.0 Release 增加 sliding-window event compaction；同一版本公共包还导出 AgentControlledContextCompactor、AnchoredContextCompactor 与 ConsolidateContextTool。",
       "sources": [
         "https://adk.dev/context/compaction/",
-        "https://google.github.io/adk-docs/context/compaction/"
+        "https://google.github.io/adk-docs/context/compaction/",
+        "https://github.com/google/adk-js/releases/tag/main-v2.6.0",
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/context/agent_controlled_context_compactor.js",
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/context/anchored_context_compactor.js"
       ],
       "attributes": {
         "framework": "ADK",
@@ -72858,7 +72870,28 @@
           "before model call in SingleFlow",
           "after each invocation in Runner"
         ],
-        "summarizer": "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer"
+        "summarizer": "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer",
+        "supported_since": {
+          "python": "v1.16.0",
+          "java": "v0.2.0",
+          "javascript": "v2.6.0"
+        },
+        "window_example": {
+          "compaction_interval": 3,
+          "overlap_size": 1,
+          "trigger_points": [
+            3,
+            6,
+            9
+          ]
+        },
+        "summarizer_class": "LlmEventSummarizer",
+        "javascript_release": "https://github.com/google/adk-js/releases/tag/main-v2.6.0",
+        "javascript_compaction_modes": [
+          "sliding-window event compaction",
+          "agent-controlled consolidate_context",
+          "anchored token-threshold compaction"
+        ]
       }
     },
     {
@@ -100713,7 +100746,7 @@
       "label": "Qwen Code Skills 目录发现、paths 门控与优先级",
       "license_status": "official-public-docs-derived",
       "permissions": "官方文档描述的产品能力与边界；具体模型、配额、计费、服务条款和许可证以阿里云/通义官方页面及仓库 LICENSE 为准。",
-      "summary": "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。",
+      "summary": "Qwen Code 启动时从个人、项目和扩展目录发现技能；priority 仅影响 /skills 列表排序，不改变斜杠补全或 /help 顺序。paths 是相对项目根的 picomatch glob，匹配前技能不进入模型可用列表；一旦工具调用触达匹配文件，该技能在当前会话保持激活。paths 只门控模型发现，不阻止用户用 /<skill-name> 或 /skills 面板手动调用。斜杠调用不会解锁模型侧 paths 激活：即使用户通过 /<skill-name> 手动运行技能，模型要自行调用 Skill 工具，仍需先触达匹配文件；paths 与 disable-model-invocation 同时设置时，路径门控没有实际效果，因为模型本就看不到该技能。",
       "sources": [
         "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
       ],
@@ -100721,7 +100754,9 @@
         "path_gate": "model discovery only; user invocation remains available",
         "activation_persistence": "stays active for the rest of the session after a matching file is touched",
         "reset": "new session or skill cache refresh resets path activation",
-        "priority_effect": "/skills listing order only; omitted/invalid treated as unset"
+        "priority_effect": "/skills listing order only; omitted/invalid treated as unset",
+        "slash_invocation_does_not_unlock_model_activation": true,
+        "paths_with_disable_model_invocation": "gate has no effect because model invocation is disabled"
       }
     },
     {
@@ -100771,7 +100806,7 @@
       "label": "Qwen Code QWEN.md / AGENTS.md 指令上下文文件",
       "license_status": "official-public-docs-derived",
       "permissions": "QWEN.md 是指令上下文，不是记忆检索索引；项目级文件可能随 Git 共享，个人本地文件应避免提交。",
-      "summary": "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。",
+      "summary": "QWEN.md 是持久上下文文件；扩展的 QWEN.md 会在扩展激活的每个请求中拼入系统提示，且没有相关性门控或大小限制。官方建议只放始终成立的身份、词汇和硬约束，场景化指引放入技能；技能通常只列出 name/description，正文在调用时加载。Qwen Code 也会读取既有 AGENTS.md。启动时可组合加载 ~/.qwen/QWEN.md、项目根 QWEN.md 与 .qwen/QWEN.local.md；.qwen/QWEN.local.md 在共享项目 QWEN.md 之后加载，可补充或覆盖本地个人指令，但需要用户自行加入 .gitignore。QWEN.md 中的 @path 引用按该 QWEN.md 所在目录解析。",
       "sources": [
         "https://qwenlm.github.io/qwen-code-docs/en/users/extension/getting-started-extensions/",
         "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
@@ -100784,7 +100819,15 @@
           "QWEN.md",
           "AGENTS.md",
           ".qwen/QWEN.local.md"
-        ]
+        ],
+        "load_order": [
+          "~/.qwen/QWEN.md",
+          "QWEN.md",
+          ".qwen/QWEN.local.md"
+        ],
+        "local_override": "loaded after shared project QWEN.md",
+        "reference_resolution": "@path resolves relative to the QWEN.md file",
+        "gitignore_required": ".qwen/QWEN.local.md must be gitignored manually"
       }
     },
     {
@@ -102407,7 +102450,7 @@
       "class": "Capability",
       "label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
       "license_status": "official-public-docs-derived",
-      "summary": "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。",
+      "summary": "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。 Python v1.25.0 实验版的已知限制是 scripts/ 目录暂不执行；L1/L2/L3 分层和 SkillToolset 仍用于元数据发现、正文按需加载与资源访问。",
       "sources": [
         "https://adk.dev/skills/"
       ],
@@ -102434,7 +102477,11 @@
           "TypeScript",
           "Kotlin"
         ],
-        "go_inline_source": "custom skill.Source implementation required"
+        "go_inline_source": "custom skill.Source implementation required",
+        "python_supported_since": "v1.25.0",
+        "python_status": "experimental",
+        "script_execution_supported": false,
+        "inline_code_definition": true
       }
     },
     {
@@ -102654,11 +102701,18 @@
           "GET /profile_schemas/{profile_schema_id}/user_profile": "读取用户画像"
         },
         "rate_limits": {
-          "all_endpoints_qpm": 3000,
+          "all_apis_total_qpm": 3000,
           "add_qpm": 120,
-          "search_qpm": 300
+          "search_qpm": 300,
+          "source": "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference"
         },
-        "retention": "生成的记忆片段与用户画像暂无失效日期"
+        "retention": "generated memory fragments and user profiles currently have no expiration date",
+        "commercialization": {
+          "billing_start": "2026-08-20 10:00 Beijing time",
+          "add_versions": "Pro/Lite differ in memory extraction model quality",
+          "search_versions": "Pro enables Rerank; Lite does not; request without plan_version defaults to Pro",
+          "source": "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference"
+        }
       }
     },
     {
@@ -103791,9 +103845,10 @@
       "class": "PermissionBoundary",
       "label": "Gemini CLI 扩展更新变更同意边界",
       "license_status": "official-public-docs-derived",
-      "summary": "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。",
+      "summary": "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。 v0.73.0 changelog 明确：安装或更新扩展时，同意检查覆盖扩展全部内容、签名、工具与 Hooks；--consent 可跳过确认并直接安装，但不代表跳过内容审查或后续权限边界。",
       "sources": [
-        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md"
       ],
       "attributes": {
         "reconsent_changes": [
@@ -103813,7 +103868,14 @@
           ".gemini-extension-install.json",
           ".env"
         ],
-        "decline_effect": "installed version remains unchanged"
+        "decline_effect": "installed version remains unchanged",
+        "install_consent_coverage_v0_73_0": [
+          "all extension contents",
+          "signatures",
+          "tools",
+          "hooks"
+        ],
+        "consent_flag": "--consent skips confirmation and details during installation"
       }
     },
     {
@@ -104478,9 +104540,10 @@
       "label": "Qwen Code 自动记忆后台抽取与 /remember",
       "license_status": "official-public-docs-derived",
       "permissions": "自动记忆只保存四类有长期价值的信息，不保存全部对话；频道中继消息不触发抽取，避免把非本人发送者的内容写入个人记忆。",
-      "summary": "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。",
+      "summary": "Auto-memory 默认开启，在每轮对话后于后台抽取四类信息：用户画像（角色、背景、工作方式）、反馈（纠正、确认的方法）、项目上下文（进行中的工作、决策、不明显的目标）、外部引用（仪表盘、工单、文档链接）。记忆以纯 Markdown 存于 ~/.qwen/projects/<project>/memory/；同一 checkout 的所有分支共享该记忆目录，每个链接的 git worktree 有独立记忆目录。由频道（GitHub、Telegram、DingTalk 等）中继的消息在该轮结束后不执行抽取也不安排定期清理，但记忆召回不受影响；/remember <text> 可立即写入而无需等待自动抽取。可通过 /memory 面板或 settings 的 memory.enableManagedAutoMemory 开关。 1.x 文档另记录 autoMemoryEnabled/autoMemoryUserScopeEnabled 与无头模式环境变量控制。",
       "sources": [
-        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/"
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/",
+        "https://qwenlm.github.io/qwen-code-docs/1.x/en/users/context-memory/"
       ],
       "attributes": {
         "categories": [
@@ -104492,7 +104555,24 @@
         "storage": "~/.qwen/projects/<project>/memory/*.md",
         "branch_sharing": "same checkout branches share; each worktree isolated",
         "channel_relay_extraction": "disabled",
-        "manual_write": "/remember"
+        "manual_write": "/remember",
+        "versioned_controls_1x_docs": {
+          "source": "https://qwenlm.github.io/qwen-code-docs/1.x/en/users/context-memory/",
+          "settings": {
+            "autoMemoryEnabled": "master switch; omitted defaults to true in interactive sessions",
+            "autoMemoryUserScopeEnabled": "controls user scope; omitted defaults to true in interactive sessions",
+            "restart_required": true
+          },
+          "headless": {
+            "default": "automatic memory is off in --print and other headless runs",
+            "enable_env": "QWEN_MEMORY_HEADLESS=1",
+            "scope_overrides": [
+              "QWEN_MEMORY_PROJECT",
+              "QWEN_MEMORY_USER"
+            ]
+          },
+          "management": "/memory shows overview; /memory manage opens automatic-memory file management when enabled"
+        }
       }
     },
     {
@@ -105782,7 +105862,7 @@
       "label": "AgentScope Java Harness 工作区双层文件记忆与预算注入",
       "license_status": "official-public-docs-derived",
       "permissions": "记忆、会话日志和技能属于工作区文件；多租户隔离由 IsolationScope 与文件系统/KV 命名空间决定。AgentState 是独立运行时状态，不能与长期记忆文件混为一谈；默认本地状态存储为单机，多副本需分布式存储。",
-      "summary": "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。",
+      "summary": "AgentScope Java Harness 把长期记忆分为 MEMORY.md 与 memory/YYYY-MM-DD.md：压缩前 MemoryFlushMiddleware 从对话前缀抽取新事实追加到每日日志，节流后台任务周期性合并去重并重写 MEMORY.md。MEMORY.md 每轮以预算注入 system prompt，默认 maxContextTokens=8000，超预算按字符截断并提示使用 memory_search；Agent 还可调用 memory_search/memory_get 查询旧条目。工作区还保存永不压缩的 JSONL 会话日志，可由 session_search/session_history 查询。记忆写入走配置的文件系统层，本地磁盘是回退层；USER 范围按 userId 隔离，AGENT/GLOBAL/SESSION 范围对应不同共享边界。 后台合并默认每 30 分钟节流，MEMORY.md 上限 4000 tokens，每日日志保留 90 天、会话 JSONL 保留 180 天；memory_search 最多 30 条命中，memory_get 支持行范围读取。合并结果未完整写入并确认前不会替换旧 MEMORY.md，watermark 也不前进。",
       "sources": [
         "https://java.agentscope.io/v2/en/docs/harness/workspace",
         "https://java.agentscope.io/v2/en/docs/harness/memory"
@@ -105804,7 +105884,29 @@
           "GLOBAL"
         ],
         "state_separation": "AgentStateStore holds per-(userId,sessionId) runtime resume state outside workspace",
-        "multi_replica_note": "default JsonFileAgentStateStore is single-machine; distributed Redis/MySQL store required for multi-replica"
+        "multi_replica_note": "default JsonFileAgentStateStore is single-machine; distributed Redis/MySQL store required for multi-replica",
+        "pipeline_defaults": {
+          "flush_triggers": [
+            "end of call()",
+            "before compaction when flushBeforeCompact=true",
+            "context-length overflow safety net"
+          ],
+          "compaction": {
+            "triggerMessages": 50,
+            "keepMessages": 20,
+            "triggerTokens": 0,
+            "keepTokens": -1
+          },
+          "memory_config": {
+            "consolidationMaxTokens": 4000,
+            "consolidationMinGap": "30m",
+            "dailyFileRetentionDays": 90,
+            "sessionRetentionDays": 180
+          },
+          "memory_search_max_hits": 30,
+          "memory_get": "line-range reads",
+          "consolidation_commit_gate": "complete non-empty in-target write confirmed before watermark advances; failure preserves old MEMORY.md and watermark"
+        }
       }
     },
     {
@@ -106540,9 +106642,1639 @@
         "pause_window_write_visibility": "saved RunState does not reveal other writers' session changes",
         "not_vector_retrieval": true
       }
+    },
+    {
+      "id": "cap_agentscope_java_memory_pipeline",
+      "class": "Capability",
+      "label": "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记忆抽取、压缩、后台合并和保留策略由 MemoryConfig/CompactionConfig 控制；flush 与工具结果卸载为异步 fire-and-forget，不阻塞当前 call() 返回。合并结果只有在完整、纯文本、非空、未超 token 目标且写入确认后才替换 MEMORY.md；失败时旧文件与 watermark 均保持不变。memory_search 是对 MEMORY.md 与 memory/*.md 的关键词扫描，不是向量语义检索；语义记忆检索属于百炼等独立记忆服务。",
+      "summary": "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。MemoryConfig 与 CompactionConfig 可通过 .model(...) 指定独立模型执行记忆抽取、合并和上下文压缩；未设置时使用代理主模型。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/harness/memory",
+        "https://java.agentscope.io/v2/en/docs/harness/workspace",
+        "https://java.agentscope.io/llms-full.txt"
+      ],
+      "attributes": {
+        "three_llm_calls": [
+          {
+            "operation": "flush",
+            "writes": "memory/YYYY-MM-DD.md append-only",
+            "default_prompt": "MemoryFlushManager.DEFAULT_FLUSH_PROMPT",
+            "config": "MemoryConfig.flushPrompt"
+          },
+          {
+            "operation": "consolidation",
+            "writes": "MEMORY.md full rewrite",
+            "default_prompt": "MemoryConsolidator.DEFAULT_CONSOLIDATION_PROMPT",
+            "config": "MemoryConfig.consolidationPrompt"
+          },
+          {
+            "operation": "compaction_summary",
+            "writes": "injected summary in current context",
+            "default_prompt": "CompactionConfig.DEFAULT_SUMMARY_PROMPT",
+            "config": "CompactionConfig.summaryPrompt"
+          }
+        ],
+        "flush_triggers": [
+          "end of every call() by default; flushTrigger can be ALWAYS/NEVER/THROTTLED(Duration)",
+          "before compaction when flushBeforeCompact=true (default)",
+          "overflow safety net when context_length_exceeded occurs and compaction is configured"
+        ],
+        "compaction_defaults": {
+          "triggerMessages": 50,
+          "keepMessages": 20,
+          "triggerTokens": 0,
+          "keepTokens": -1,
+          "flushBeforeCompact": true,
+          "offloadBeforeCompact": true,
+          "overflow_retry": "forced compaction and retry only when compaction is configured"
+        },
+        "memory_config_defaults": {
+          "consolidationMaxTokens": 4000,
+          "consolidationMinGap": "30 minutes",
+          "dailyFileRetentionDays": 90,
+          "sessionRetentionDays": 180,
+          "flushTrigger": "ALWAYS",
+          "model_override": "MemoryConfig.model; defaults to agent primary model"
+        },
+        "agent_memory_tools": {
+          "memory_search": "keyword scan over MEMORY.md and memory/*.md; up to 30 hits",
+          "memory_get": "read a specific line range from a memory file"
+        },
+        "consolidation_commit_gate": [
+          "complete output, not cut off by model output limit",
+          "text-only and non-empty body",
+          "within consolidationMaxTokens target",
+          "write confirmation before watermark advances",
+          "truncation, tool-call output, over-target body, model error, or cancellation leaves existing MEMORY.md and watermark untouched"
+        ],
+        "merge_call_isolation": "consolidation uses budget-only auxiliary boundary: no parent conversation history, tools, or task projection; it does not recursively trigger compaction",
+        "retention_actions": [
+          "daily logs older than 90 days move to memory/archive/",
+          "session JSONL older than 180 days are pruned",
+          "consolidation skips LLM request when no new daily ledger entries since last successful consolidation"
+        ],
+        "retrieval_type": "keyword/file retrieval for workspace memory; not embedding or vector search",
+        "dedicated_memory_compaction_model": "MemoryConfig.model/CompactionConfig.model; defaults to primary model",
+        "background_scheduler_interval": "default 6h maintenance tick; opportunistic calls after flush are throttled to a 30-minute minimum gap"
+      }
+    },
+    {
+      "id": "boundary_qwen_code_shared_skill_directory_trust",
+      "class": "SecurityBoundary",
+      "label": "Qwen Code 共享技能目录的个人技能信任边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "通过 skills.directories 引入的其他代理技能目录按个人技能加载；即使该目录由受信项目设置加入，其 allowedTools 与 hooks 也不按项目技能的文件夹信任规则门控。只能指向自己控制的目录；共享目录中的 SKILL.md、脚本或 Hook 可能获得个人技能对应的执行面，不能把“目录由项目配置添加”误认为“目录内容已受项目信任审批”。",
+      "summary": "Qwen Code 支持把其他代理的技能目录加入 skills.directories，例如 ~/.claude/skills；路径必须是绝对路径或 ~ 前缀，相对路径按工作目录解析。这些目录作为个人技能加载，因此 allowedTools 和 hooks 不受项目文件夹信任门控；官方建议只指向受控目录。符号链接的技能目录会被跟随，目标可位于磁盘任意位置。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "configuration": "skills.directories",
+        "example": "[\"~/.claude/skills\"]",
+        "loading_scope": "personal skills",
+        "trust_gate": "allowedTools and hooks are not gated by project folder trust for skills.directories entries",
+        "path_resolution": "absolute or ~-prefixed; relative path resolves against working directory, not project root",
+        "symlinks": "symlinked skill folders are followed; target may be anywhere on disk",
+        "risk_control": "only add directories controlled by the user; do not treat shared third-party skill folders as trusted project code"
+      }
+    },
+    {
+      "id": "perm_gemini_cli_policy_engine_rule_matching",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。",
+      "permissions": "Policy Engine 是工具调用前的策略层；它不替代 Shell 命令解析、沙箱、文件系统权限或 MCP 服务器自身授权。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md"
+      ],
+      "attributes": {
+        "rule_fields": [
+          "toolName",
+          "argsPattern",
+          "commandPrefix",
+          "commandRegex",
+          "modes",
+          "interactive"
+        ],
+        "matching": "first matching rule wins; higher-priority policy overrides lower-priority policy",
+        "deny_effect": "blocks tool call; tool excluded from model memory and tool list",
+        "ask_user_noninteractive": "treated as deny in non-interactive mode",
+        "workspace_policy_default": "disabled; administrator must enable via settings",
+        "extension_policy_tier": "tier 2; cannot grant allow or yolo auto-approval",
+        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks"
+      }
+    },
+    {
+      "id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。 v0.73.0 进一步按 RFC 8414 §3.3 校验 issuer，并要求动态发现的 authorization_endpoint、token_endpoint 与可选 registration_endpoint 与 canonical issuer 同源；拒绝端点 URL 内嵌 userinfo。授权同意弹窗会展示 authorization endpoint origin，显式配置的跨域 token endpoint 也会展示；动态客户端注册在用户同意后执行。前置完整 authorizationUrl/tokenUrl/clientId 的显式多域配置仍保留兼容路径。",
+      "permissions": "OAuth 令牌、issuer、userinfo 与网络可达性由 Gemini CLI 和 MCP 服务器共同约束；客户端校验不能替代服务器端授权。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md",
+        "https://github.com/google-gemini/gemini-cli/pull/30454",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0"
+      ],
+      "attributes": {
+        "issuer_validation": "RFC 9207 issuer validation when metadata or explicit config provides issuer",
+        "failure_modes": [
+          "missing issuer metadata when required",
+          "issuer mismatch",
+          "userinfo validation failure"
+        ],
+        "private_network_default": "blocked unless explicitly allowed",
+        "transport_rule": "non-loopback HTTP requires HTTPS; loopback/link-local addresses have separate restrictions",
+        "not_equivalent_to": "server-side authorization, audit, or trust in MCP tool behavior",
+        "rfc8414_issuer_validation": "metadata.issuer must match queried authorization server URL; path-scoped issuer normalization supported",
+        "endpoint_origin_consistency": "discovered authorization, token and registration endpoints must share canonical issuer origin",
+        "rejected_url_userinfo": true,
+        "consent_origin_display": [
+          "authorization endpoint origin",
+          "distinct explicit token endpoint origin"
+        ],
+        "dynamic_client_registration_order": "after user consent is granted",
+        "explicit_multi_origin_exception": "complete upfront authorizationUrl/tokenUrl/clientId configuration remains compatible, including Google OAuth-style multi-domain setups",
+        "added_version": "v0.73.0"
+      }
+    },
+    {
+      "id": "boundary_gemini_mcp_environment_sanitization",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "license_status": "official-public-docs-derived",
+      "summary": "MCP 服务器继承经过清洗的基础环境；敏感环境变量默认被过滤，只有在服务器配置 env 中显式声明的变量才会注入。扩展提供的 MCP 服务器只获得少量安全变量和扩展 settings 中显式声明的变量；本地 MCP 配置可覆盖扩展服务器配置，但不会因此自动获得完整宿主环境或未声明密钥。",
+      "permissions": "环境变量注入遵循最小暴露；密钥、令牌和宿主路径不应通过未声明的环境变量进入 MCP 进程。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md",
+        "https://google-gemini.github.io/gemini-cli/docs/extensions/index.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md"
+      ],
+      "attributes": {
+        "base_environment": "sanitized",
+        "explicit_env": "server config env or extension settings-declared variables",
+        "extension_env_scope": "small set of safe variables plus explicitly declared settings",
+        "local_override": "can override extension MCP server configuration, but does not broaden host environment by default"
+      }
+    },
+    {
+      "id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "class": "Capability",
+      "label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 支持用 includeTools 白名单和 excludeTools 黑名单过滤 MCP 工具；同时配置时 includeTools 优先。扩展声明的 MCP 服务器不应用扩展侧工具过滤，本地用户配置可定义自己的服务器与过滤规则。工具以 serverName__toolName 的完全限定名暴露；同名工具冲突时后加载者覆盖。Gemini CLI 还会清洗不受支持的 JSON Schema 字段并规范化 schema，以降低模型看到无效参数定义的概率。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md"
+      ],
+      "attributes": {
+        "filters": [
+          "includeTools",
+          "excludeTools"
+        ],
+        "precedence": "includeTools takes precedence when both are configured",
+        "extension_filter_behavior": "tool filtering is ignored for MCP servers defined in extensions",
+        "fully_qualified_name": "serverName__toolName",
+        "collision_behavior": "last loaded tool wins",
+        "schema_handling": "unsupported JSON Schema fields removed and schema normalized"
+      }
+    },
+    {
+      "id": "cap_gemini_acp_session_close",
+      "class": "Capability",
+      "label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 的 ACP 模式通过 JSON-RPC over stdio 与编辑器/IDE 通信，支持 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法；v0.73.0 起增加 session/close 方法和对应能力声明，用于客户端关闭会话时清理代理侧会话状态。session/close 是运行时生命周期清理，不等同于删除本地聊天记录、记忆文件或已保存的会话历史。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md"
+      ],
+      "attributes": {
+        "transport": "JSON-RPC 2.0 over stdio",
+        "methods": [
+          "initialize",
+          "authenticate",
+          "newSession",
+          "loadSession",
+          "prompt",
+          "cancel",
+          "session/close"
+        ],
+        "added_version": "v0.73.0",
+        "scope": "runtime session cleanup; not memory or transcript deletion"
+      }
+    },
+    {
+      "id": "boundary_gemini_acp_filesystem_proxy",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "ACP 模式下，文件系统操作可由编辑器/客户端代理执行；实际可访问的文件和目录由客户端暴露范围与权限检查决定，Gemini CLI 本身不把 ACP 等同于独立沙箱。session/request_permission 返回的 metadata 可帮助客户端识别 MCP 服务器和工具，但元数据展示不构成信任授予，也不能绕过用户确认、策略引擎或服务器端授权。",
+      "permissions": "ACP 客户端、Gemini CLI、MCP 服务器和文件系统代理各自承担授权与审计责任；不能把协议连通视为无条件文件访问。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md"
+      ],
+      "attributes": {
+        "filesystem_access": "proxied through ACP client; only explicitly allowed files/directories should be exposed",
+        "permission_metadata": "server/tool identification metadata; not a trust grant",
+        "not_a_sandbox": "client and server must enforce permissions separately"
+      }
+    },
+    {
+      "id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "class": "Capability",
+      "label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "任务只能使用账号已连接应用、工作区角色、应用权限和审批策略允许的信息与动作；需要审批的动作会暂停任务。套餐、地区、工作区、客户端版本和模型可用性可能变化。",
+      "summary": "ChatGPT Scheduled 支持一次性任务、重复任务、监控任务和基于应用事件的 webhook 任务。事件触发任务在 Work 中运行，支持 Gmail 新邮件（可按发件人或主题过滤）、Slack 新频道消息（每个被监控频道需添加 @ChatGPT）以及授权 github.com 仓库中的受支持 Pull Request 活动。符合条件的 Plus、Pro、Business、Enterprise、Edu 和 ChatGPT for Healthcare 用户可用；Free、Go 与 FedRAMP 工作区不可创建事件触发任务。Enterprise、Edu 和 Healthcare 管理员必须先启用 Allow event-triggered scheduled tasks。活动任务上限为 Free/Go 3、Plus 5、Business/Edu 10、Pro/Enterprise 15；Free 用户只能安排一次性或每日不超过一次的重复任务并使用灵活时间窗，符合条件的付费计划可按小时重复并选择具体时间，实际启动可能提前或延后最多 5 分钟。事件触发任务跨所有事件任务最多 30 次/小时、720 次/天，多个事件可能被合并。定时任务不支持 Voice chats、GPTs 或锁定聊天；在项目中创建的任务不能访问该项目上传或存储的文件。桌面端可显示已有事件任务，但不能创建或编辑触发条件。",
+      "sources": [
+        "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+        "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "task_types": [
+          "one-time",
+          "recurring",
+          "monitoring",
+          "event-triggered webhook"
+        ],
+        "runtime_surface": "ChatGPT Work",
+        "event_sources": {
+          "gmail": [
+            "new message",
+            "sender filter",
+            "subject filter"
+          ],
+          "slack": [
+            "new channel message",
+            "@ChatGPT required in each monitored channel"
+          ],
+          "github": [
+            "supported pull request activity",
+            "authorized github.com repository"
+          ]
+        },
+        "availability": {
+          "plans": [
+            "Plus",
+            "Pro",
+            "Business",
+            "Enterprise",
+            "Edu",
+            "ChatGPT for Healthcare"
+          ],
+          "unavailable_plans": [
+            "Free",
+            "Go"
+          ],
+          "unavailable_workspaces": [
+            "FedRAMP"
+          ],
+          "admin_enablement_required": [
+            "Enterprise",
+            "Edu",
+            "ChatGPT for Healthcare"
+          ]
+        },
+        "active_task_limits": {
+          "Free_and_Go": 3,
+          "Plus": 5,
+          "Business_and_Edu": 10,
+          "Pro_and_Enterprise": 15
+        },
+        "run_limits": {
+          "free_recurring_max": "once per day",
+          "eligible_paid_recurring_max": "once per hour",
+          "exact_time_scheduling_tolerance_minutes": 5,
+          "event_trigger_per_hour": 30,
+          "event_trigger_per_day": 720,
+          "event_batching": true
+        },
+        "unsupported_surfaces": [
+          "Voice chats",
+          "GPTs",
+          "locked chats"
+        ],
+        "project_file_boundary": "a task created in a project cannot access files uploaded or stored in that project",
+        "desktop_capability": "can display existing event-triggered tasks but cannot create or edit trigger conditions"
+      }
+    },
+    {
+      "id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "class": "SecurityBoundary",
+      "label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "共享链接只传递任务标题、指令、计划、原始时区及可选模式/模型；不传递创建者身份、聊天历史、历史结果、保存记忆、自定义指令、附件、连接应用数据或凭证。接收者必须使用自己的账号权限、连接应用和工作区访问。",
+      "summary": "共享定时任务或事件触发任务时，链接包含标题、指令、计划、原始时区，并可能保留所选 ChatGPT 模式或模型；不包含创建者姓名、聊天历史、先前任务结果、保存记忆、自定义指令、附件、连接应用数据或连接应用凭证。原始任务修改不会自动更新共享链接；删除共享链接只会阻止他人打开或调度，不会删除原任务或接收者已创建的独立副本。事件触发任务继续受连接应用权限、工作区应用设置、角色权限和审批要求约束；ChatGPT for Healthcare 中事件触发任务默认关闭且不被 BAA 覆盖，不得用于传输、存储或处理 PHI。Scheduled tasks 已纳入 Compliance API，但共享任务链接及其保存快照当前不在覆盖范围内；个人数据导出也不包含定时任务、共享任务链接及其保存快照。删除关联聊天会暂停任务但不会删除共享链接；删除任务不会删除关联聊天。锁定聊天不支持定时任务，锁定前需删除包括暂停任务在内的关联任务。",
+      "sources": [
+        "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt"
+      ],
+      "fetched_at": "2026-12-15",
+      "attributes": {
+        "shared_snapshot_includes": [
+          "title",
+          "instructions",
+          "schedule",
+          "original time zone",
+          "optional ChatGPT mode or model"
+        ],
+        "shared_snapshot_excludes": [
+          "creator name",
+          "chat history",
+          "previous task results",
+          "saved memories",
+          "custom instructions",
+          "attached files",
+          "connected app data",
+          "connected app credentials"
+        ],
+        "recipient_isolation": "recipients use their own account permissions, connected apps, workspace access and task capacity",
+        "link_lifecycle": {
+          "original_changes_do_not_update_link": true,
+          "delete_link_does_not_delete_original_or_copies": true,
+          "completed_tasks_cannot_be_newly_shared": true,
+          "local_only_tasks_cannot_be_scheduled_from_shared_link": true
+        },
+        "compliance_api": {
+          "scheduled_tasks_included": true,
+          "shared_task_links_and_saved_snapshots_included": false
+        },
+        "data_export": {
+          "scheduled_tasks_included": false,
+          "shared_task_links_included": false,
+          "saved_snapshots_included": false
+        },
+        "healthcare": {
+          "default_off": true,
+          "baa_covered": false,
+          "prohibited_data": "PHI"
+        },
+        "chat_lifecycle": {
+          "delete_chat_pauses_task_but_keeps_share_link": true,
+          "delete_task_does_not_delete_chat": true,
+          "locked_chat_requires_task_deletion_before_locking": true
+        }
+      }
+    },
+    {
+      "id": "cap_qwen_code_skill_identity_settings",
+      "class": "Capability",
+      "label": "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "Qwen Code 校验技能 name 为非空字符串，允许 Unicode 字母/数字以及 _、:、.、-，空白、斜杠、方括号等结构不安全字符会在解析时被拒绝；名称中的冒号不能单独证明它来自扩展。扩展技能注册名为 <extensionName>:<name>，例如 rust:pdf；前缀只在加载时添加，SKILL.md 内仍保留作者填写的名称，裸 /pdf 不是别名，模型调用也必须使用注册名。skills.disabled 与 skills.defaultDisabled 可按裸名或带前缀名匹配，skills.enabled 是授权型配置，只匹配注册名，因此启用扩展技能时应写 rust:pdf。技能参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为 _，rust:pdf 与作者命名的 rust_pdf 可能落到同一个参数文件；priority 只影响 /skills 面板排序，不改变斜杠补全和 /help 的字母序，省略或非法值按未设置处理。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/"
+      ],
+      "attributes": {
+        "name_pattern": "^[\\p{L}\\p{N}_:.-]+$",
+        "extension_registration": "<extensionName>:<name>",
+        "settings_matching": "disabled/defaultDisabled match either spelling; enabled matches registered name only",
+        "argument_filename_sanitization": "characters outside [A-Za-z0-9._-] become _",
+        "priority_effect": "/skills listing only; slash completion and /help remain alphabetical"
+      }
+    },
+    {
+      "id": "session_agentscope_java_agent_state",
+      "class": "Session",
+      "label": "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "AgentScope Java 2.0 的 ReActAgent/HarnessAgent 实例只保存不可变配置，会话可变状态位于 AgentState，并按 (userId, sessionId) 寻址。不同用户/会话可并行，同一用户同一会话由逐会话门控串行化。AgentState 包含对话上下文、压缩摘要、权限上下文、Plan Mode、任务列表和工具组激活状态；框架在每次 call() 结束及关闭时写入状态存储，而不是每条消息都写。内置存储包括 InMemoryAgentStateStore、JsonFileAgentStateStore、RedisAgentStateStore 和 MySQLAgentStateStore；JsonFile 为 Harness 默认但仅单机，Redis 等分布式存储用于多副本和跨进程恢复；使用远程或沙箱文件系统时，构建期会拒绝本地状态存储。1.x 的 Memory 接口及实现已 @Deprecated(forRemoval=true)，新代码应使用 AgentState.getContext() 与 AgentStateStore，Memory 仅作为兼容桥接。clearContext 清空模型可见消息缓冲和压缩摘要，但保留权限、工具、任务和 Plan Mode 等非对话状态。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/building-blocks/context",
+        "https://java.agentscope.io/v2/en/docs/change-log"
+      ],
+      "attributes": {
+        "state_key": "(userId, sessionId)",
+        "persistence_timing": "once per call and on shutdown",
+        "built_in_stores": [
+          "InMemoryAgentStateStore",
+          "JsonFileAgentStateStore",
+          "RedisAgentStateStore",
+          "MySQLAgentStateStore"
+        ],
+        "memory_deprecation": "Memory interface and implementations deprecated for removal in 2.0.0; use AgentState + AgentStateStore",
+        "clear_context_preserves": [
+          "permission context",
+          "tools",
+          "tasks",
+          "plan mode"
+        ]
+      }
+    },
+    {
+      "id": "cap_agentscope_java_permission_engine",
+      "class": "Capability",
+      "label": "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "AgentScope Java 2.0 对每次工具调用执行权限引擎，输出 ALLOW、DENY 或 ASK；规则来自静态 PermissionContextState 或用户接受 ASK 后生成的 suggested rules，规则优先级高于全局模式。权限模式包括 DEFAULT、ACCEPT_EDITS、EXPLORE、BYPASS 和 DONT_ASK：DEFAULT 要求显式规则或用户确认，EXPLORE 只读，BYPASS 允许其余操作但 deny 规则和危险路径检查仍生效，DONT_ASK 会把 ASK 降级为 DENY，适合无人值守/CI。工具自身的 checkPermissions 是基于实际输入的运行时检查，不受模式或规则影响；危险路径如 shell 配置、Git/SSH 配置、凭据文件和 .git/.ssh/.aws/.kube 目录即使在 BYPASS 下也会触发 ASK。ASK 时代理暂停并返回待确认工具调用，调用方通过 ConfirmResult 恢复；权限上下文在加载已有会话槽位时，非空对象会替换旧上下文，传 null 则保留旧上下文。工具拦截器在权限判断之后、最终参数上运行，用于租户、路径和审计等参数级策略，不能替代人工审批。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/building-blocks/permission-system",
+        "https://java.agentscope.io/v2/en/docs/building-blocks/tool"
+      ],
+      "attributes": {
+        "decisions": [
+          "ALLOW",
+          "ASK",
+          "DENY"
+        ],
+        "modes": [
+          "DEFAULT",
+          "ACCEPT_EDITS",
+          "EXPLORE",
+          "BYPASS",
+          "DONT_ASK"
+        ],
+        "non_bypassable": [
+          "deny rules",
+          "dangerous-path checks",
+          "tool runtime checkPermissions"
+        ],
+        "hitl_resume": "ConfirmResult attached to resume message or streamEvents confirmation result",
+        "unattended_behavior": "DONT_ASK demotes ASK to DENY"
+      }
+    },
+    {
+      "id": "boundary_agentscope_java_shell_approval",
+      "class": "SecurityBoundary",
+      "label": "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "AgentScope Java 2.0.4 起，默认校验器下空白名单或被清空的白名单也需要审批；new ShellCommandTool() 没有审批回调时，命令会返回 SecurityError，直到配置允许的可执行文件或提供 approvalCallback。相对可执行文件必须同时停留在当前目录内并匹配白名单；shell 操作符和展开也需要审批，缺少审批回调时会被拒绝。Windows 上参数中的 % 或 ! 会触发审批，带引号命令中的 &、|、<、>、(、)、^ 等字符也可能因 cmd.exe 引号剥离而要求审批。官方明确白名单不是沙箱：被允许的解释器（例如 python3）仍可执行任意代码，不可信脚本应使用隔离沙箱。HarnessAgent 提供工作区感知的 execute/read_file/write_file 等工具，并支持本地、Docker 或云沙箱存储、权限隔离、缓存和 HITL 审批。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/building-blocks/tool",
+        "https://java.agentscope.io/v2/en/docs/change-log"
+      ],
+      "attributes": {
+        "breaking_change_version": "2.0.4",
+        "empty_whitelist": "requires approval; no approval callback means SecurityError",
+        "relative_executable_rule": "must remain within current directory and match whitelist",
+        "windows_special_chars": [
+          "%",
+          "!",
+          "&",
+          "|",
+          "<",
+          ">",
+          "(",
+          ")",
+          "^"
+        ],
+        "sandbox_note": "allowlist is not a sandbox; allowed interpreters can execute arbitrary code"
+      }
+    },
+    {
+      "id": "cap_agentscope_java_skill_marketplaces",
+      "class": "Capability",
+      "label": "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "AgentScope Java Harness 通过 AgentSkillRepository 接入 Git、Nacos、MySQL、classpath 或自定义技能市场；可多次调用 skillRepository 追加来源，后注册的仓库优先。工作区技能分为共享层 workspace/skills/ 与按用户隔离的 <userId>/skills/；同名技能优先级从低到高为 project-global、市场仓库、工作区共享、per-user，未冲突技能仍会保留。DynamicSkillMiddleware 在每次 call() 前重建技能提示，模型初始只看到 name/description；调用内置 load_skill_through_path 后才读取 SKILL.md 或 references/scripts 等资源，并在当前回合激活关联工具组。path 必须是技能目录内的相对资源路径，不能传 .、./、目录或绝对路径。市场技能先物化为 <workspace>/.skills-cache/<source>/<name>/，沙箱模式下再投影到容器；读取 SKILL.md 不要求沙箱，只有执行脚本时才要求文件进入容器。自学习闭环由 propose_skill/skill_manage、审批门、环境/灰度过滤和后台 curator 组成；默认草稿需审批，autoPromote 不建议用于生产。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/harness/skill",
+        "https://java.agentscope.io/v2/en/docs/building-blocks/tool"
+      ],
+      "attributes": {
+        "marketplace_stores": [
+          "Git",
+          "Nacos",
+          "MySQL",
+          "classpath",
+          "custom"
+        ],
+        "priority_low_to_high": [
+          "project-global",
+          "marketplace",
+          "workspace-shared",
+          "per-user"
+        ],
+        "loading_tool": "load_skill_through_path",
+        "script_execution": "marketplace skills materialized to .skills-cache and projected into sandbox",
+        "self_learning_tools": [
+          "propose_skill",
+          "skill_manage"
+        ]
+      }
+    },
+    {
+      "id": "boundary_agentscope_java_v2_api_migration",
+      "class": "SecurityBoundary",
+      "label": "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook",
+      "license_status": "official-public-docs-derived",
+      "permissions": [],
+      "summary": "AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。",
+      "sources": [
+        "https://java.agentscope.io/v2/en/docs/change-log",
+        "https://java.agentscope.io/v2/en/docs/building-blocks/context",
+        "https://java.agentscope.io/v2/en/docs/harness/skill"
+      ],
+      "attributes": {
+        "deprecated_since": "2.0.0",
+        "for_removal": [
+          "Knowledge/RAG APIs",
+          "LongTermMemory APIs",
+          "Memory interface",
+          "SkillBox",
+          "Hook package"
+        ],
+        "replacement": {
+          "rag": "v2 knowledge/document reader/store APIs in progress",
+          "memory": "AgentState + AgentStateStore",
+          "skills": "AgentSkillRepository + DynamicSkillMiddleware",
+          "extensions": "Middleware"
+        },
+        "provider_modules": [
+          "agentscope-extensions-model-dashscope",
+          "agentscope-extensions-model-openai",
+          "agentscope-extensions-model-gemini",
+          "agentscope-extensions-model-anthropic",
+          "agentscope-extensions-model-ollama"
+        ]
+      }
+    },
+    {
+      "id": "entry_2_1_347_compaction_skills_cut_short_reload",
+      "class": "MemoryContext",
+      "label": "2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog：在 Bedrock、Vertex、Foundry 上以及 telemetry 关闭时，压缩改进会告知 Claude 哪些技能被截断，使其可以再次加载。该条目记录压缩后的技能截断提示与重载机会，不代表技能正文会自动恢复、技能被持久化、记忆被写入，或具备向量检索/语义召回能力；实际重载仍受技能发现、上下文预算、权限、当前会话状态和版本通道约束。",
+      "permissions": "仅适用于官方 changelog 明确列出的云通道与 telemetry 条件；不推断本地终端、其他云厂商或开启 telemetry 时行为相同，也不把“可再次加载”解释为绕过技能权限或上下文预算。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "45",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "compaction-skill-cut-short-reload-notice",
+        "retrieval_model": "context-compaction-notice-not-vector-search",
+        "documented_channels": [
+          "Bedrock",
+          "Vertex",
+          "Foundry",
+          "telemetry-off"
+        ]
+      }
+    },
+    {
+      "id": "mem_rules_project_exclusion_before_v211211",
+      "class": "MemoryFile",
+      "label": "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仅记录 CLAUDE.md/rules 的上下文加载与 setting-sources 排除行为；规则不是强制权限层，也不保证模型遵守。",
+      "summary": "Official memory documentation states that rules without a paths frontmatter load at launch with the same priority as .claude/CLAUDE.md. Path-scoped rules and rules in nested .claude/rules/ directories load on demand. Before v2.1.211, those on-demand rules still loaded even when project was excluded from --setting-sources; from v2.1.211 onward, project rules are skipped when the project source is excluded. This is a context-retrieval/loading boundary, not a vector-memory or semantic-recall mechanism.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "20261215-late",
+        "concept": "rules-setting-sources-exclusion-version-boundary",
+        "introduced_version": "2.1.211",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "doc_sdk_skill_filesystem_registration_boundary",
+      "class": "PluginSkill",
+      "label": "Agent SDK 技能注册边界：技能是磁盘文件，SDK 不提供程序化注册 API",
+      "license_status": "official-public-docs-derived",
+      "permissions": "公开 SDK 文档描述的技能发现与注册形态；技能能否被调用仍受 skills 名单、allowedTools、会话权限和文件系统来源约束。",
+      "summary": "Official Agent SDK skills documentation states that unlike subagents, which can be defined through the agents option, skills are created as files on disk and the SDK does not provide a programmatic API for registering them. Skills are discovered through filesystem setting sources; default query options load user and project sources, including ~/.claude/skills/, <cwd>/.claude/skills/, parent-directory skills up to the repository root, and additionalDirectories/add_dirs. Explicit settingSources must include project and user to retain those sources, or plugins can load skills from a specific path.",
+      "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "round": "20261215-late",
+        "concept": "sdk-skill-filesystem-registration",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "cap_bailian_cli_skill_registry",
+      "class": "Capability",
+      "label": "百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能安装可激活未启用的 MCP 服务并可能产生费用；API Key 写入所选 Agent 的本地私有配置。CLI 不覆盖非其管理的同名配置；MCP 注册在 connect 后被修改时，disconnect 会保留配置并报告冲突。",
+      "summary": "Bailian CLI 提供 bl skill search/list/add/update/remove 管理技能注册表。add 可按 --all、--name 或 --code 选择，支持 agent、user/project 范围、固定 skill-version，以及 --with-mcp 控制是否读取 SKILL.md 旁的 mcp-config.json 并激活依赖。list 区分 installed、outdated、not-installed、missing（锁文件存在但目录已删除）和 untracked（目录存在但未被管理）；remove 只移除本地技能，不修改 Registry。bl skill init 用于一次性安装名称以 bailian- 开头的公共 OSS 技能。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/cli/mcp-skill",
+        "https://help.aliyun.com/zh/model-studio/introduction-to-skill"
+      ],
+      "attributes": {
+        "registry_sources": {
+          "oss": "公共 OSS Registry；bl skill init 安装 bailian-* 技能，list/update 可用 --source oss",
+          "cloud": "工作空间 OpenAPI 云端 Skill；默认 list/update 使用 cloud"
+        },
+        "install_scope": [
+          "user",
+          "project"
+        ],
+        "default_scope": "user",
+        "version_pin": "--skill-version 可安装并固定指定版本",
+        "mcp_dependency": {
+          "flag": "--with-mcp",
+          "default": true,
+          "behavior": "读取 SKILL.md 旁 mcp-config.json 并激活未启用的依赖服务；设为 false 时仅安装技能",
+          "cost_note": "激活未启用 MCP 服务可能产生费用"
+        },
+        "install_statuses": [
+          "installed",
+          "outdated",
+          "not-installed",
+          "missing",
+          "untracked"
+        ],
+        "remove_boundary": "bl skill remove 只移除本地已安装技能，不修改 Registry",
+        "agent_targets": [
+          "codex",
+          "claude-code",
+          "cursor",
+          "qoder",
+          "qoderwork",
+          "qwenwork",
+          "qwen-code",
+          "gemini",
+          "opencode",
+          "openclaw",
+          "deepseek-harness",
+          "zcode",
+          "workbuddy",
+          "pi",
+          "all"
+        ],
+        "documentation_version": "CLI 命令明细以 bl 2.14.0 为基准核实"
+      }
+    },
+    {
+      "id": "cap_bailian_cli_memory_operations",
+      "class": "Capability",
+      "label": "百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出",
+      "license_status": "official-public-docs-derived",
+      "permissions": "所有记忆命令必须提供业务空间 ID，且 API Key 属于同一业务空间；检索和写入仍受 user_id、memory_library_id、project_id/project_ids 与记忆规则约束。删除节点、画像模板和技能记忆均有独立影响范围。",
+      "summary": "Bailian CLI 2.5.0+ 把记忆库 API 包装为终端命令：memory add 可从 messages 抽取或保存 content，并轮询异步抽取；memory search 支持 query 或 messages、top-k、min-score、memory-types、project 与 pro/lite 策略；memory sync 可导入文件或目录；另有 library、rule、entity、node、profile 与 skill export 管理。CLI 2.22.0 起 library/rule/entity/sync 等能力可用。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/cli/memory",
+        "https://help.aliyun.com/zh/model-studio/memory/concepts"
+      ],
+      "attributes": {
+        "workspace_required": true,
+        "workspace_priority": [
+          "--workspace-id",
+          "BAILIAN_WORKSPACE_ID",
+          "config workspace_id"
+        ],
+        "rate_limits": {
+          "add_qpm": 120,
+          "search_qpm": 300,
+          "all_endpoints_qpm": 3000,
+          "retry": "HTTP 429 退避重试，两次调用至少间隔 1 秒"
+        },
+        "add": {
+          "input": "messages 或 content 至少一项；同时传入时 content 优先",
+          "messages_limit": 50,
+          "wait_default_seconds": 120,
+          "wait_zero": "仅返回 event_id；event_id 不是 memory_node_id，抽取可能仍在后台运行",
+          "skill_metadata": "--skill-name、--skill-description、--skill-tags 必须同时提供",
+          "profile": "--profile-schema 与 --extract-mode profile_only 配合使用"
+        },
+        "search": {
+          "query_or_messages": "至少一项；同时传入时 messages 优先",
+          "top_k_range": "1-100，默认 10",
+          "min_score_range": "0-1，默认 0.3；仅 pro 策略生效",
+          "memory_types": [
+            "observation",
+            "skill"
+          ],
+          "default_memory_types": [
+            "observation"
+          ],
+          "plan_versions": [
+            "pro",
+            "lite"
+          ],
+          "pro": "开启 Rerank",
+          "lite": "关闭 Rerank，不按 min-score 过滤",
+          "empty_result": "空结果不是错误；刚写入的记忆需先确认异步抽取完成及 user/library/rule/type 一致"
+        },
+        "sync": {
+          "formats": [
+            ".md",
+            ".mdc",
+            ".markdown",
+            ".txt",
+            ".json",
+            ".jsonl"
+          ],
+          "directory_skip": [
+            "符号链接",
+            ".git",
+            "node_modules",
+            ".bailian",
+            "不支持或格式无效文件"
+          ],
+          "extract_false": "默认直接保存正文，长正文分段",
+          "extract_true": "由记忆服务从正文抽取事实",
+          "idempotency": "每次实际执行都会重新提交所选来源的全部导入内容，不是增量同步"
+        },
+        "profile": {
+          "template_lifecycle": "create/list/show/update/delete；模板定义与用户画像值分离",
+          "user_profile_read": "profile get 按 schema 与 user_id 读取已抽取画像",
+          "no_direct_profile_edit": "CLI 不提供直接编辑、删除单个属性值或清空单个用户画像的命令"
+        },
+        "skill_export": {
+          "command": "bl memory skill export --node-id",
+          "text_output": "不含 frontmatter 的技能正文",
+          "json_output": "额外包含 skill_name、skill_description、skill_tags",
+          "install_behavior": "导出不会把技能安装到任何 Agent"
+        }
+      }
+    },
+    {
+      "id": "boundary_bailian_cli_skill_memory_side_effects",
+      "class": "PermissionBoundary",
+      "label": "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能安装和 MCP 连接可能激活计费依赖；本地 Agent 配置由 CLI 按管理范围写入，非 CLI 管理条目不会被覆盖。记忆同步不是幂等增量导入，删除节点或画像模板不会自动删除其他层级数据；高危删除需要显式确认。",
+      "summary": "官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/cli/mcp-skill",
+        "https://help.aliyun.com/zh/model-studio/cli/memory"
+      ],
+      "attributes": {
+        "skill_mcp": {
+          "default_activation": true,
+          "possible_cost": true,
+          "managed_config_conflict": "connect 后被修改的 MCP 注册不会被 disconnect 直接移除，CLI 保留并报告冲突"
+        },
+        "memory_sync": {
+          "not_incremental": true,
+          "partial_write_possible": true,
+          "dry_run_limit": "预览 items 与 summary.planned_adds；planned_adds 不是预计生成的记忆条数",
+          "rerun_check": "先查看逐项回执，并用 memory list/search 核对目标库、用户和规则下的节点"
+        },
+        "delete_scope": {
+          "memory_node": "只删除指定记忆节点；删除后详情仍可能显示 status=delete",
+          "user_profile": "删除节点不删除已抽取的用户画像值或画像模板",
+          "profile_template": "删除模板及属性定义后，所有用户在该模板下的画像将无法访问"
+        },
+        "skill_export": "导出技能记忆节点不等于安装技能，也不保证生成可直接运行的 Agent Skill 包"
+      }
+    },
+    {
+      "id": "api_openai_conversations",
+      "class": "APISurface",
+      "label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "license_status": "proprietary-cloud-api-surface",
+      "summary": "Conversations API 是独立的服务端会话资源管理面：可创建、读取、更新、删除 Conversation，并通过 items 子资源追加、读取、列出和删除会话项。创建会话时最多携带 20 个初始 items；metadata 最多 16 个键值对；删除 Conversation 不会删除其中 items，items 需通过 items 删除接口单独处理。",
+      "permissions": "会话元数据、初始项、分页、include 字段和删除语义以 OpenAI 官方 API 参考与 openai-python 生成代码为准；API 可用不等于开源许可、数据保留承诺或企业数据政策豁免。",
+      "sources": [
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/conversations.py",
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/items.py",
+        "https://developers.openai.com/api/reference/resources/conversations",
+        "https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list"
+      ],
+      "attributes": {
+        "endpoint": "/v1/conversations",
+        "items_endpoint": "/v1/conversations/{conversation_id}/items",
+        "initial_items_limit": 20,
+        "metadata_limit": 16,
+        "conversation_delete_deletes_items": false,
+        "official_sdk": "openai-python"
+      }
+    },
+    {
+      "id": "api_openai_conversation_items",
+      "class": "APISurface",
+      "label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "license_status": "official-public-docs-derived",
+      "summary": "Conversations API items 子资源是服务端保存的原始会话输入/输出项，支持 create、retrieve、list、delete。list 默认按 desc 排序、limit 默认 20、范围 1–100，可用 after 游标分页；include 可按需取回 web search 来源、code interpreter 输出、computer 图像、file search 结果、消息图像与 logprobs、加密 reasoning content 等。删除单个 item 与删除整个 Conversation 的影响范围不同。",
+      "permissions": "include 字段可能返回工具结果、图像、日志概率或加密推理内容；读取、保留、导出和删除取决于组织数据政策、API 权限、存储配置与 ZDR 状态。",
+      "sources": [
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/items.py",
+        "https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list"
+      ],
+      "attributes": {
+        "operations": [
+          "create",
+          "retrieve",
+          "list",
+          "delete"
+        ],
+        "default_order": "desc",
+        "default_limit": 20,
+        "limit_range": [
+          1,
+          100
+        ],
+        "pagination": "cursor after",
+        "include_fields": [
+          "web_search_call.action.sources",
+          "code_interpreter_call.outputs",
+          "computer_call_output.output.image_url",
+          "file_search_call.results",
+          "message.input_image.image_url",
+          "message.output_text.logprobs",
+          "reasoning.encrypted_content"
+        ],
+        "delete_conversation_deletes_items": false
+      }
+    },
+    {
+      "id": "memctx_openai_conversations_session",
+      "class": "MemoryContext",
+      "label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。",
+      "permissions": "会话 ID、客户端凭证、组织/项目隔离和服务端保留由 OpenAI 账户与数据政策约束；SDK 不替代应用层授权、租户隔离或审计。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/",
+        "https://openai.github.io/openai-agents-python/running_agents/"
+      ],
+      "attributes": {
+        "state_owner": "OpenAI server-side",
+        "backend": "Conversations API",
+        "resume_parameter": "conversation_id",
+        "client_injection": true,
+        "incompatible_continuation_options": [
+          "local session",
+          "conversation_id",
+          "previous_response_id",
+          "auto_previous_response_id"
+        ],
+        "not_wrapped_by": "OpenAIResponsesCompactionSession"
+      }
+    },
+    {
+      "id": "cap_openai_responses_websocket_transport",
+      "class": "Capability",
+      "label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "Responses WebSocket transport helper 把多个 Runner 调用固定到共享 OpenAIProvider、RunConfig 和 WebSocket 连接，支持 ping_interval、ping_timeout 等保活参数。服务端在一条连接上一次处理一个 response，连接限制为 60 分钟；重连后若 store=false 或处于 ZDR 流程，无法恢复未缓存的 previous_response_id，需要用完整输入重建链或改用本地 Session。流式迭代器未排空就退出上下文可能强制关闭共享连接。",
+      "permissions": "WebSocket 传输不改变模型调用授权、数据保留、工具执行或网络访问边界；连接生命周期、重连恢复和保活参数以官方文档为准。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/ref/responses_websocket_session/"
+      ],
+      "attributes": {
+        "transport": "Responses API over WebSocket",
+        "one_response_per_connection": true,
+        "connection_limit_minutes": 60,
+        "keepalive_options": [
+          "ping_interval",
+          "ping_timeout"
+        ],
+        "recovery_without_cached_response_id": "full input rebuild or local session",
+        "zdr_or_store_false_recovery": "uncached previous_response_id cannot be recovered after reconnect"
+      }
+    },
+    {
+      "id": "cap_openai_conversation_locked_retry_rollback",
+      "class": "Capability",
+      "label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。",
+      "permissions": "自动重试只处理 SDK 会话跟踪与历史重复，不保证外部工具、支付、退款、消息发送等副作用只执行一次；关键操作仍需业务幂等键、状态查询和人工对账。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "error_code": "conversation_locked",
+        "retry_strategy": "backoff",
+        "server_managed_behavior": "rewind internal conversation-tracker input before retry",
+        "local_session_behavior": "best-effort rollback of recently persisted input items",
+        "business_idempotency_guarantee": false
+      }
+    },
+    {
+      "id": "cap_openai_reasoning_item_id_policy",
+      "class": "Capability",
+      "label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。",
+      "permissions": "省略或保留 reasoning ID 会影响多轮请求的 API 不变量；是否使用需结合 Responses API 版本、store/ZDR 配置和实际请求验证。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/"
+      ],
+      "attributes": {
+        "default": "preserve",
+        "options": [
+          "preserve",
+          "omit"
+        ],
+        "applies_to": "SDK-generated follow-up input",
+        "does_not_rewrite": "user-supplied initial input",
+        "filter_can_reintroduce_ids": true
+      }
+    },
+    {
+      "id": "boundary_openai_chatkit_store_vs_agents_session",
+      "class": "SecurityBoundary",
+      "label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "license_status": "official-public-docs-derived",
+      "summary": "ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。",
+      "permissions": "ChatKit 线程持久化、客户端密钥、租户隔离与 Agents SDK 会话存储需要分别实现和授权；不要把 SDK session ID 当作 ChatKit 线程授权或租户隔离凭证。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "chatkit_persistence_interface": "chatkit.store.Store",
+        "agents_session_examples": [
+          "SQLAlchemySession",
+          "SQLiteSession",
+          "RedisSession",
+          "MongoDBSession"
+        ],
+        "interchangeable": false
+      }
+    },
+    {
+      "id": "env_gemini_google_cloud_project_id_fallback",
+      "class": "Capability",
+      "label": "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。",
+      "sources": [
+        "https://github.com/google-gemini/gemini-cli/pull/30493",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0",
+        "https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx"
+      ],
+      "attributes": {
+        "precedence": [
+          "GOOGLE_CLOUD_PROJECT",
+          "GOOGLE_CLOUD_PROJECT_ID fallback"
+        ],
+        "vertex_ai_validation": "accepts GOOGLE_CLOUD_PROJECT_ID; missing GOOGLE_CLOUD_LOCATION produces targeted guidance",
+        "genai_client_handling": "explicit project/location passed to GoogleGenAI when only GOOGLE_CLOUD_PROJECT_ID is available",
+        "untrusted_workspace_env": "whitelisted and sanitized like GOOGLE_CLOUD_PROJECT",
+        "cloud_shell": "preserves explicit GOOGLE_CLOUD_PROJECT_ID and does not let cloudshell-gca shadow it",
+        "coverage": [
+          "core",
+          "cli",
+          "a2a-server",
+          "sandbox",
+          "telemetry",
+          "about"
+        ],
+        "added_version": "v0.73.0"
+      },
+      "fetched_at": "2026-12-15"
+    },
+    {
+      "id": "boundary_gemini_workspace_env_proxy_tls_isolation",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI 工作区 .env 代理与 TLS 变量隔离",
+      "license_status": "official-public-source-derived",
+      "summary": "Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。",
+      "permissions": "工作区 .env 不能覆盖代理/TLS 与 Google 凭证端点安全配置；用户 shell 和家目录配置仍按既有加载路径生效。",
+      "sources": [
+        "https://github.com/google-gemini/gemini-cli/pull/30711",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.0-preview.1",
+        "https://www.npmjs.com/package/@google/gemini-cli/v/0.74.0-preview.1"
+      ],
+      "attributes": {
+        "release_channel": "preview",
+        "stable_release": "not included in v0.73.0; merged to main and published as v0.74.0-preview.1",
+        "https_required_for": [
+          "url",
+          "httpUrl"
+        ],
+        "host_allowlist_validation": true,
+        "excluded_workspace_env_vars": [
+          "HTTP_PROXY",
+          "HTTPS_PROXY",
+          "ALL_PROXY",
+          "NO_PROXY",
+          "NODE_EXTRA_CA_CERTS",
+          "NODE_TLS_REJECT_UNAUTHORIZED"
+        ],
+        "case_insensitive": true,
+        "allowed_sources": [
+          "user shell",
+          "~/.env",
+          "~/.gemini/.env"
+        ],
+        "not_equivalent_to": "full process environment sandbox or home-directory secret isolation"
+      },
+      "fetched_at": "2026-12-15"
+    },
+    {
+      "id": "tool_adk_consolidate_context",
+      "class": "Tool",
+      "label": "ADK consolidate_context 模型可控上下文压缩工具",
+      "license_status": "official-public-source-derived",
+      "summary": "ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。",
+      "sources": [
+        "https://unpkg.com/@google/adk@2.6.0/dist/esm/tools/consolidate_context_tool.js",
+        "https://unpkg.com/@google/adk@2.6.0/dist/types/tools/consolidate_context_tool.d.ts",
+        "https://github.com/google/adk-js/releases/tag/main-v2.6.0"
+      ],
+      "attributes": {
+        "framework": "Google ADK JavaScript",
+        "added_version": "2.6.0",
+        "tool_name": "consolidate_context",
+        "input_schema": {
+          "detail": "optional string; summarization guidance"
+        },
+        "trigger": "model-initiated request when a subtask is complete and history size should be reduced",
+        "internal_state_keys": [
+          "temp:__adk_internal_consolidate_context",
+          "temp:__adk_internal_consolidate_context_detail",
+          "temp:__adk_internal_consolidate_context_invocation_id",
+          "temp:__adk_internal_consolidate_context_function_call_id"
+        ],
+        "compactor": "AgentControlledContextCompactor",
+        "scope": "current invocation/session event compaction",
+        "not_equivalent_to": [
+          "memory deletion",
+          "persistent memory write",
+          "semantic vector retrieval"
+        ]
+      },
+      "fetched_at": "2026-12-15"
+    },
+    {
+      "id": "boundary_skill_permission_rule_name_matching_matrix",
+      "class": "PermissionBoundary",
+      "label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "license_status": "proprietary-all-rights-reserved",
+      "permissions": "Skill 工具的 allow/ask/deny 规则由 Claude Code 执行；模型提示、技能正文或 CLAUDE.md 不能绕过 deny。",
+      "summary": "官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "provenance_source": "official-public-docs",
+        "source_pages": [
+          "skills",
+          "permissions"
+        ],
+        "rule_evaluation_order": [
+          "deny",
+          "ask",
+          "allow"
+        ],
+        "matching_matrix": [
+          {
+            "rule": "Skill(review)",
+            "also_blocks": "内置 /code-review 经 /review 别名调用"
+          },
+          {
+            "rule": "Skill(deploy)",
+            "also_blocks": "以 apps/web:deploy 列出的嵌套技能"
+          },
+          {
+            "rule": "Skill(anthropic-skills:deploy)",
+            "also_blocks": "Claude Desktop 将该同步技能作为插件投递时的调用"
+          },
+          {
+            "rule": "Skill(deploy:deploy)",
+            "also_blocks": "同步技能的插件形态"
+          },
+          {
+            "rule": "Skill(skill:deploy)",
+            "also_blocks": "技能无论以别名还是显示名被调用，均按参数形态匹配"
+          }
+        ],
+        "allow_scope": [
+          "allow 规则仅匹配技能自身名称及 Claude 调用时使用的名称，不会因为添加 allow 就放开所有同名或相关技能。",
+          "免确认 claude.ai 同步技能需写保留命名空间，例如 Skill(anthropic-skills:pdf) 或 Skill(anthropic-skills *)；Skill(anthropic *) 不覆盖 anthropic-skills:pdf。"
+        ],
+        "boundary": "这是权限规则匹配与执行边界，不是技能内容安全认证、插件市场认证或许可证授权；技能仍可能通过 allowed-tools、hooks、MCP 或注入内容产生副作用。"
+      }
+    },
+    {
+      "id": "api_bailian_builtin_memory_store",
+      "class": "APISurface",
+      "label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "license_status": "official-public-docs-derived",
+      "summary": "内置记忆是独立于会话管理的跨会话文件树资源，通过 AgentStudio Endpoint 的 /memory_stores 系列接口管理：Memory Store 支持创建、查询、更新、归档；Memory 支持在库内按以 / 开头的路径创建、读取、更新、删除和列表；每次创建、修改、删除自动产生 Memory Version，可按 memory_id、operation、创建时间过滤并查看版本，也可对指定版本正文执行 redact 擦除。文件正文为 UTF-8 文本，单文件最大 102400 bytes；更新可携带 content_sha256 作为乐观锁，路径冲突、条件更新冲突或向已归档记忆库写入会返回 409。列表支持 path_prefix、depth 与 view=basic/full，但不支持按正文关键词搜索；该文件树 API 与 provider=agentstudio_memory 的百炼记忆库语义检索服务是两套机制。",
+      "permissions": "调用需完成 Endpoint 与鉴权配置，并使用 DASHSCOPE_API_KEY；官方错误码包括 400 invalid_request_error、401 InvalidApiKey、403 permission_error、404 not_found_error、409 memory_path_conflict_error / memory_precondition_failed_error / memory_store_archived_error、429 rate_limit_error。记忆中不应保存密钥或 Token；挂载说明属于业务自定义内容，不能覆盖平台安全策略。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory-store-api",
+        "https://help.aliyun.com/zh/model-studio/memory-store-create",
+        "https://help.aliyun.com/zh/model-studio/memory-store-update",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-update",
+        "https://help.aliyun.com/zh/model-studio/memory-version-list",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact",
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store"
+      ],
+      "attributes": {
+        "endpoint_base": "$AGENTSTUDIO_URL",
+        "store_id_prefix": "memstore_",
+        "memory_id_prefix": "mem_",
+        "version_id_prefix": "memver_",
+        "file_path_rule": "must start with /; e.g. /notes/project.md",
+        "max_content_bytes": 102400,
+        "optimistic_concurrency": "precondition.content_sha256; conflict returns 409 memory_precondition_failed_error",
+        "version_operations": [
+          "created",
+          "modified",
+          "deleted"
+        ],
+        "version_list_view": "basic excludes content and defaults to 20 items; full returns unredacted content and limits to 20 items",
+        "version_redaction": "POST .../memory_versions/{memory_version_id}/redact; irreversible and idempotent; does not affect current memory",
+        "memory_deletion": "DELETE current file; historical versions remain queryable",
+        "list_capabilities": "path_prefix, depth=0/1, view=basic/full; no full-text keyword search",
+        "archive_behavior": "archive is irreversible; writes and new session bindings are blocked; existing mounts become read-only; list excludes archived unless include_archived=true"
+      }
+    },
+    {
+      "id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "class": "SecurityBoundary",
+      "label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。",
+      "permissions": "该边界仅描述官方文档公开的挂载、归档、版本、并发与文件工具访问约束；不代表后端存储加密、审计、合规认证、备份保留或删除证明，未公开的后端实现不纳入推断。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-update"
+      ],
+      "attributes": {
+        "mount_time": "session creation only; cannot add/remove/modify after creation",
+        "max_mounts_per_session": 8,
+        "provider_mixing": "builtin default and agentstudio_memory cannot be mixed in one session",
+        "archive_effects": [
+          "no writes",
+          "no new session bindings",
+          "existing mounts become read-only",
+          "idempotent archive"
+        ],
+        "version_redaction": "irreversible; idempotent; current memory unaffected",
+        "deleted_file_versions": "historical versions remain available",
+        "file_tool_only": "Glob/Grep/Read/Write/Edit; shell cannot access memory mount path",
+        "secret_warning": "do not store keys or tokens in memory; mount instructions cannot override platform security policy"
+      }
+    },
+    {
+      "id": "entry_2_1_347_linux_seccomp_personality_startup_crash",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "仅记录官方 changelog 公开的 Linux 沙箱/容器兼容性修复；不收录 seccomp 规则、绕过步骤、内核漏洞细节或未公开实现。",
+      "summary": "Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sandboxing.md",
+        "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+      ],
+      "attributes": {
+        "ingestion_phase": "45-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "change_type": "bugfix",
+        "platform": "Linux",
+        "syscall": "personality",
+        "sandbox_related_components": [
+          "seccomp",
+          "bubblewrap",
+          "Linux sandbox",
+          "container hardening"
+        ],
+        "failure_mode": "startup crash when a seccomp profile blocks the personality syscall",
+        "boundary": "修复特定启动崩溃，不等于放宽沙箱、容器权限或允许绕过 seccomp；生产容器仍需按最小权限和官方部署要求评估。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_vscode_microphone_ready_first_words_lost",
+      "class": "Capability",
+      "label": "VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog [VSCode] 修复：麦克风按钮在录音尚未真正开始时看起来已就绪，用户说出的开头几个词可能丢失。该条目只记录 VS Code 录音启动状态与首词捕获的时序修复；语音音频仍按既有语音听写边界发送至 Anthropic 服务转写，不改变本地/云端处理范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "10-minute cron 2026-12-15 late",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "platform": "VS Code",
+        "fix_type": "microphone ready-state timing and first-word capture"
+      }
+    },
+    {
+      "id": "entry_2_1_347_terminal_path_fullscreen_narrow_ui_fixes",
+      "class": "Capability",
+      "label": "2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347 修复：启动时按 Enter 可能误接受全屏提示并重启丢失消息；Windows 上 @./ 等路径列表的 Tab 会关闭列表，Enter/Tab 可能覆盖其他词或选中相似文件；全屏模式复制文本可能带入 @// 菜单后的额外行或漏掉 Jump to bottom 下的文字；窄窗口会截断 /memory 文件名、/model 默认模型并隐藏 Web Search 的 don’t ask again；全屏模式的滚动条、面板关闭按钮和滑块箭头更易点击。这些是终端交互与界面展示修复，不改变权限、上下文检索或记忆召回语义。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          34,
+          43,
+          44,
+          45,
+          59
+        ],
+        "platforms": [
+          "macOS",
+          "Linux",
+          "Windows"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_windows_vpn_explorer_network_drive_fixes",
+      "class": "Capability",
+      "label": "2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：安装 Astrill VPN 时 Windows 启动崩溃已修复；文件夹和文件链接可能打开不可见 Explorer 窗口的问题已修复；映射网络驱动器上的项目启动时间得到改善。该条目只记录 Windows 平台兼容性与性能变化，不代表 VPN、网络盘或 Explorer 行为获得额外安全认证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          54,
+          55,
+          61
+        ],
+        "platforms": [
+          "Windows"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_design_sync_disk_inode_diagnostic_fixes",
+      "class": "Capability",
+      "label": "2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：/design-sync 曾遗漏部分字体、组件和文档，并裁剪部分 toast 与对话框，现已修复；当磁盘不报告剩余空间时，失败命令曾被归因于低 inode，该诊断误判已修复（issue #113387）。后者是错误归因与磁盘容量诊断边界，不代表文件系统容量、inode 配额或沙箱写入限制被取消。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          47,
+          48
+        ],
+        "platforms": [
+          "all platforms"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes",
+      "class": "Session",
+      "label": "2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：在 Claude 尚未开始执行时按 Stop，消息仍可能运行的问题已修复；Claude Desktop 与 VS Code 会话在 auto mode 提示等待时可能显示为 idle，现已修复；断开的终端会话在发送消息后可能看起来仍在回复，页面现在提示消息会等待重连。该条目记录远程会话状态、取消传播和断连反馈，不保证消息 exactly-once、离线重放或跨设备状态一致。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          53,
+          109
+        ],
+        "platforms": [
+          "macOS",
+          "Linux",
+          "Windows",
+          "Claude Desktop",
+          "VS Code"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_runner_session_output_read_failure_exit_fix",
+      "class": "CIIntegration",
+      "label": "2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：自托管 Runner 在读取某个会话输出失败时曾退出并停止其所有会话，该故障隔离问题已修复。该条目属于 Runner 会话生命周期与故障隔离，不代表单个会话输出读取失败具备自动重试、持久化或跨 Runner 迁移保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          83
+        ],
+        "platforms": [
+          "self-hosted runner"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_vscode_mention_diff_paste_browser_fixes",
+      "class": "Tool",
+      "label": "2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：@-mention 文件时可能漏掉未保存更改；发送消息前重绕代码可能删除已输入但未保存的文本；proposed diff 在立即保存、文件变化或慢速 format on save 时可能丢失编辑；@browser 打开或选择的 Chrome 标签无法使用，/clear 会关闭该标签（除非用户选择了页面）；search.followSymlinks 关闭且文件夹很大时，@-mention 建议可能漏文件或把精确名称排低；行首粘贴代码可能丢失首行缩进。以上均为 VS Code 编辑、引用和浏览器集成的正确性修复，不改变文件权限、审批或沙箱边界。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          88,
+          89,
+          90,
+          95,
+          96,
+          97
+        ],
+        "platforms": [
+          "VS Code"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_vscode_session_history_turn_transcript_fixes",
+      "class": "Session",
+      "label": "2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：未回答的问题或权限提示后重开会话可能丢失后续回合；终端中产生的回合在回到面板或 Kill Terminal 后可能消失；/model 可能显示已切回首个模型但提示仍发往其他模型；fork 或 rewind 后子代理可能丢失先前工作并显示 No transcript found。该条目记录会话恢复、终端同步、模型选择显示和 transcript 关联，不代表所有历史消息、未保存输入或子代理外部副作用都能完整恢复。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          91,
+          92,
+          93,
+          94
+        ],
+        "platforms": [
+          "VS Code"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_vscode_telemetry_usage_events_privacy_fix",
+      "class": "SecurityBoundary",
+      "label": "2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：会话正在工作、运行后台任务或使用 Remote Control 时，即使关闭 VS Code 遥测设置仍可能发送 usage events；该问题已修复。该条目只证明 VS Code 遥测开关对这些会话状态的覆盖范围得到修正，不推断所有服务端数据处理、模型请求日志或其他遥测通道均被关闭。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          100
+        ],
+        "platforms": [
+          "VS Code"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_vscode_new_look_ui_performance_fixes",
+      "class": "Capability",
+      "label": "2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：新界面中打开的提示下输入文本从第五行起消失，Cursor 侧栏缺少 Session history 和 New session；计划标签打开时计划链接无响应（issue #116606）；长会话打开/切换、Find 以及 @ 后文件列表更新速度改善。该条目是 IDE 界面与性能修复，不代表上下文窗口、语义检索或模型推理能力提升。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          101,
+          102,
+          103
+        ],
+        "platforms": [
+          "VS Code"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "entry_2_1_347_web_runner_mcp_form_cloud_environment_fixes",
+      "class": "IntegrationArtifact",
+      "label": "2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "官方 changelog 2.1.347：自托管 Runner 上的 Web 会话可能不显示 MCP server 的表单或链接请求，导致 Claude 等待至超时；部分云会话曾提供无法保存的环境设置编辑。该条目记录 Web/Runner 交互与配置持久化边界，不代表 MCP 表单认证、云环境权限或设置同步具备额外保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "15-minute cron phase",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "changelog_bullets": [
+          106,
+          107
+        ],
+        "platforms": [
+          "Claude Code on the web",
+          "self-hosted runner"
+        ],
+        "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_context_compress",
+      "class": "Capability",
+      "label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "license_status": "official-public-docs-derived",
+      "permissions": "压缩只作用于当前会话发送给模型的上下文；不删除底层会话转录，不构成持久记忆写入、跨会话召回或向量检索。摘要的保留范围与保真度由模型生成，官方未承诺无损。",
+      "summary": "Official command reference: `/compress` replaces the entire chat context with a summary, saving tokens for future tasks while retaining a high-level summary of what happened. It is a user-initiated manual context reduction. It is distinct from ADK automatic context compaction (EventsCompactionConfig / consolidate_context) and from `/clear`, which clears active conversation history and starts a new session.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "command": "/compress",
+        "trigger": "user-initiated slash command",
+        "input": "none documented beyond the current chat context",
+        "output_effect": "entire chat context replaced by a high-level summary; future requests use fewer tokens",
+        "not_equivalent_to": [
+          "session transcript deletion",
+          "persistent memory write",
+          "vector retrieval",
+          "ADK automatic compaction"
+        ],
+        "related_session_ids": [
+          "session_gemini_cli_session_history_retention",
+          "session_gemini_checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_lifecycle",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "license_status": "official-public-docs-derived",
+      "permissions": "`--consent` 仅跳过安装确认提示且不展示扩展新增内容细节，不代表跳过内容审查、MCP/工具权限或后续更新同意；enable/disable 与 config 支持 user/workspace 作用域。扩展的工具、钩子与 MCP 仍受 Trusted Folders、策略引擎和更新同意边界约束。",
+      "summary": "Official extension reference and command reference: `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]` installs from a GitHub URL or local path and creates a copy, so `gemini extensions update` is required to pull upstream changes; GitHub installs require git. Other CLI commands are uninstall, list, update [--all], disable/enable with `--scope user|workspace`, link, new [template], validate, and config. In interactive mode `/extensions` exposes config, disable, enable, explore, install, link, list, restart, uninstall and update. `--skip-settings` skips install-time configuration.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "cli_commands": [
+          "install",
+          "uninstall",
+          "list",
+          "update",
+          "disable",
+          "enable",
+          "link",
+          "new",
+          "validate",
+          "config"
+        ],
+        "slash_commands": [
+          "config",
+          "disable",
+          "enable",
+          "explore",
+          "install",
+          "link",
+          "list",
+          "restart",
+          "uninstall",
+          "update"
+        ],
+        "install_flags": [
+          "--ref",
+          "--auto-update",
+          "--pre-release",
+          "--consent",
+          "--skip-settings"
+        ],
+        "scopes": [
+          "user",
+          "workspace"
+        ],
+        "install_copy_semantics": "CLI copies the extension at install; update pulls from source",
+        "related_plugin_id": "plugin_gemini_extension"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_gallery",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "license_status": "official-public-docs-derived",
+      "permissions": "画廊收录是发现/索引机制，不等于官方认证、安全审计、许可证授予或跨厂商兼容保证；第三方扩展的 MCP 服务器、命令、钩子、技能与脚本仍受安装/更新同意、Trusted Folders 与策略引擎约束。",
+      "summary": "Official releasing guide: the Gemini CLI extension gallery automatically indexes public extensions and no issue or email submission is required. To be discovered, the extension must live in a public GitHub repository, carry the `gemini-cli-extension` GitHub topic, and place `gemini-extension.json` at the absolute root of the repository or release archive. The crawler runs daily and an extension appears only after validation; indexing depends on GitHub Code Search, with a documented 24-48 hour delay and manual re-index guidance. The `/extensions explore` interactive command opens the gallery page.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/releasing.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "mechanism": "automatic gallery indexing",
+        "requirements": [
+          "public GitHub repository",
+          "gemini-cli-extension topic",
+          "gemini-extension.json at repository/archive root"
+        ],
+        "crawl_cadence": "daily",
+        "gating": "passes validation before listing",
+        "index_dependency": "GitHub Code Search; 24-48h possible delay",
+        "entry_command": "/extensions explore",
+        "not_equivalent_to": [
+          "official certification",
+          "security audit",
+          "license grant",
+          "compatibility endorsement"
+        ],
+        "related_plugin_id": "plugin_gemini_extension"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_update_detection",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "license_status": "official-public-docs-derived",
+      "permissions": "检测机制只决定是否提示更新；是否应用、变更范围与再次同意由更新同意边界和扩展策略引擎约束。`migratedTo` 是官方仓库迁移字段，不代表对新仓库内容的安全背书；新仓库需至少有一个 release 才会被识别为有效更新源。",
+      "summary": "Official releasing guide: update detection differs by install type. GitHub releases query the GitHub API for the latest release tag and ignore the manifest `version` field for detection; git clones run `git ls-remote` to compare the remote HEAD commit hash with the local HEAD; local extensions compare the `version` field in the source directory manifest with the installed version. The install metadata file `~/.gemini/extensions/<name>/.gemini-extension-install.json` records the install `type`. The `migratedTo` manifest field points to a replacement repository; on update the CLI verifies the new repository and migrates the local installation while settings carry over, provided the new repository has at least one release.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/releasing.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "detection_by_install_type": {
+          "github_releases": "GitHub API latest release tag; manifest version ignored for detection",
+          "git_clone": "git ls-remote compares remote HEAD hash with local HEAD",
+          "local": "compare source manifest version with installed version"
+        },
+        "install_metadata": "~/.gemini/extensions/<name>/.gemini-extension-install.json (field: type)",
+        "migration_field": "migratedTo",
+        "migration_requirement": "new repository must have at least one release",
+        "related_consent_id": "perm_gemini_extension_update_consent"
+      }
     }
   ],
   "relations": [
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_personal_folder_trash_manifest_migration",
+      "target_label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
+      "channel_or_note": "TBox class alignment"
+    },
     {
       "source_id": "doc_analytics_team_enterprise_dashboard",
       "source_label": "Team/Enterprise Claude Code dashboard: usage, contribution metrics, leaderboard and CSV export",
@@ -232626,6 +234358,1302 @@
       "target_id": "memctx_openai_agents_compaction_concurrency_recovery",
       "target_label": "Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界",
       "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_agentscope_java_memory_pipeline",
+      "target_label": "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_agentscope_java_memory_pipeline",
+      "target_label": "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线",
+      "channel_or_note": "AgentScope Java Harness memory pipeline is exposed by the official Java SDK implementation."
+    },
+    {
+      "source_id": "cap_agentscope_java_memory_pipeline",
+      "source_label": "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official memory and workspace documentation."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_qwen_code_shared_skill_directory_trust",
+      "target_label": "Qwen Code 共享技能目录的个人技能信任边界",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_qwen_code_shared_skill_directory_trust",
+      "target_label": "Qwen Code 共享技能目录的个人技能信任边界",
+      "channel_or_note": "Qwen Code skills.directories personal-skill trust boundary."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "skill_personal_folder_trash_manifest_migration",
+      "target_label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
+      "channel_or_note": "Claude Code exposes local skill folder migration, trash recovery and cleanup behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "source_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "source_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_environment_sanitization",
+      "source_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "source_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_acp_session_close",
+      "source_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_acp_filesystem_proxy",
+      "source_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "target_label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "target_label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "product_chatgpt_app",
+      "source_label": "ChatGPT 消费级应用（Web / 桌面 / 移动）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "target_label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "channel_or_note": "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。"
+    },
+    {
+      "source_id": "product_chatgpt_app",
+      "source_label": "ChatGPT 消费级应用（Web / 桌面 / 移动）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "target_label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "channel_or_note": "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。"
+    },
+    {
+      "source_id": "product_chatgpt_pro",
+      "source_label": "ChatGPT Pro（付费订阅计划，独立于 API 计费）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "target_label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "channel_or_note": "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。"
+    },
+    {
+      "source_id": "product_chatgpt_pro",
+      "source_label": "ChatGPT Pro（付费订阅计划，独立于 API 计费）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "target_label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "channel_or_note": "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。"
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "target_label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "channel_or_note": "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。"
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "target_label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "channel_or_note": "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_chatgpt_scheduled_event_tasks",
+      "target_label": "ChatGPT 定时、监控与事件触发任务（Work 自动化）",
+      "channel_or_note": "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_chatgpt_scheduled_task_context_sharing",
+      "target_label": "ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界",
+      "channel_or_note": "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_qwen_code_skill_identity_settings",
+      "target_label": "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_qwen_code_skill_identity_settings",
+      "target_label": "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界",
+      "channel_or_note": "Qwen Code official documentation describes this runtime capability or boundary."
+    },
+    {
+      "source_id": "cap_qwen_code_skill_identity_settings",
+      "source_label": "Qwen Code 技能名语法、扩展 owner 前缀与设置匹配边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code official documentation and source repository."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "session_agentscope_java_agent_state",
+      "target_label": "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "session_agentscope_java_agent_state",
+      "target_label": "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化",
+      "channel_or_note": "AgentScope Java official documentation describes this SDK capability or compatibility boundary."
+    },
+    {
+      "source_id": "session_agentscope_java_agent_state",
+      "source_label": "AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official documentation and repository."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_agentscope_java_permission_engine",
+      "target_label": "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_agentscope_java_permission_engine",
+      "target_label": "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查",
+      "channel_or_note": "AgentScope Java official documentation describes this SDK capability or compatibility boundary."
+    },
+    {
+      "source_id": "cap_agentscope_java_permission_engine",
+      "source_label": "AgentScope Java 权限引擎：ALLOW/ASK/DENY、规则、模式与不可绕过运行时检查",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official documentation and repository."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_agentscope_java_shell_approval",
+      "target_label": "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_agentscope_java_shell_approval",
+      "target_label": "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界",
+      "channel_or_note": "AgentScope Java official documentation describes this SDK capability or compatibility boundary."
+    },
+    {
+      "source_id": "boundary_agentscope_java_shell_approval",
+      "source_label": "AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official documentation and repository."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_agentscope_java_skill_marketplaces",
+      "target_label": "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_agentscope_java_skill_marketplaces",
+      "target_label": "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影",
+      "channel_or_note": "AgentScope Java official documentation describes this SDK capability or compatibility boundary."
+    },
+    {
+      "source_id": "cap_agentscope_java_skill_marketplaces",
+      "source_label": "AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official documentation and repository."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_agentscope_java_v2_api_migration",
+      "target_label": "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "sdk_impl_agentscope_java",
+      "source_label": "AgentScope Java SDK (`io.agentscope:agentscope-harness`)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_agentscope_java_v2_api_migration",
+      "target_label": "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook",
+      "channel_or_note": "AgentScope Java official documentation describes this SDK capability or compatibility boundary."
+    },
+    {
+      "source_id": "boundary_agentscope_java_v2_api_migration",
+      "source_label": "AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_agentscope_java_github",
+      "target_label": "agentscope-ai/agentscope-java Official GitHub Repository",
+      "channel_or_note": "AgentScope Java official documentation and repository."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_compaction_skills_cut_short_reload",
+      "target_label": "2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "entry_2_1_347_compaction_skills_cut_short_reload",
+      "source_label": "2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog and Skills documentation"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_rules_project_exclusion_before_v211211",
+      "target_label": "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "mem_rules_project_exclusion_before_v211211",
+      "source_label": "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_path_scoped_rules",
+      "target_label": "paths frontmatter 路径作用域规则",
+      "channel_or_note": "补充 path-scoped 规则的按需加载、项目来源排除与版本边界。"
+    },
+    {
+      "source_id": "mem_rules_project_exclusion_before_v211211",
+      "source_label": "规则项目来源排除边界：v2.1.211 前 path-scoped 与嵌套 rules 仍按需加载，之后随 project 来源排除",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_rules_frontmatter_invalid_yaml_strip",
+      "target_label": ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除",
+      "channel_or_note": "同一 rules 上下文加载机制的来源排除与 frontmatter 解析边界。"
+    },
+    {
+      "source_id": "class:PluginSkill",
+      "source_label": "class:PluginSkill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sdk_skill_filesystem_registration_boundary",
+      "target_label": "Agent SDK 技能注册边界：技能是磁盘文件，SDK 不提供程序化注册 API",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "doc_sdk_skill_filesystem_registration_boundary",
+      "source_label": "Agent SDK 技能注册边界：技能是磁盘文件，SDK 不提供程序化注册 API",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "sdk_cap_skills_memory",
+      "target_label": "SDK 技能/命令/记忆自动加载",
+      "channel_or_note": "SDK 技能通过文件系统来源发现，而非程序化注册。"
+    },
+    {
+      "source_id": "doc_sdk_skill_filesystem_registration_boundary",
+      "source_label": "Agent SDK 技能注册边界：技能是磁盘文件，SDK 不提供程序化注册 API",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sdk_skills_page",
+      "target_label": "Agent SDK skills: discovery, allowlist, command dispatch, /compact, /clear and tool pre-approval",
+      "channel_or_note": "Agent SDK skills 官方文档中的发现、来源与注册边界。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_bailian_cli_skill_registry",
+      "target_label": "百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_bailian_cli",
+      "source_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_bailian_cli_skill_registry",
+      "target_label": "百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活",
+      "channel_or_note": "Bailian CLI exposes the official skill registry and local installation lifecycle."
+    },
+    {
+      "source_id": "cap_bailian_cli_skill_registry",
+      "source_label": "百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_modelstudio_cli_github",
+      "target_label": "modelstudioai/cli Official GitHub Repository",
+      "channel_or_note": "CLI source repository documents command behavior; cloud service terms remain separate."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_bailian_cli_memory_operations",
+      "target_label": "百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_bailian_cli",
+      "source_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_bailian_cli_memory_operations",
+      "target_label": "百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出",
+      "channel_or_note": "Bailian CLI exposes memory library write, search, sync, profile and skill export operations."
+    },
+    {
+      "source_id": "cap_bailian_cli_memory_operations",
+      "source_label": "百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_modelstudio_cli_github",
+      "target_label": "modelstudioai/cli Official GitHub Repository",
+      "channel_or_note": "CLI source repository documents command behavior; memory API and billing remain separate."
+    },
+    {
+      "source_id": "product_bailian_cli",
+      "source_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "api_bailian_memory_library_service",
+      "target_label": "百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime）",
+      "channel_or_note": "Bailian CLI calls the standalone Model Studio Memory Library API under workspace-scoped credentials."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_bailian_cli_skill_memory_side_effects",
+      "target_label": "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_bailian_cli",
+      "source_label": "Bailian CLI（Model Studio / DashScope 官方命令行代理）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_bailian_cli_skill_memory_side_effects",
+      "target_label": "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界",
+      "channel_or_note": "CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_openai_conversations_session",
+      "target_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "提供"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "communicates_with",
+      "relation_label": "communicates with",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "通信"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "暴露接入面"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": "受边界约束"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_conversation_items",
+      "source_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "memctx_openai_conversations_session",
+      "source_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_responses_websocket_transport",
+      "source_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_conversation_locked_retry_rollback",
+      "source_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_reasoning_item_id_policy",
+      "source_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "source_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "surface_openai_chatkit",
+      "source_label": "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "受边界约束"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "工具",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_adk_consolidate_context",
+      "target_label": "ADK consolidate_context 模型可控上下文压缩工具",
+      "channel_or_note": "TBox class membership; official ADK JS package source and v2.6.0 release."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_adk_consolidate_context",
+      "target_label": "ADK consolidate_context 模型可控上下文压缩工具",
+      "channel_or_note": "ADK JS framework exposes this context-compaction tool."
+    },
+    {
+      "source_id": "tool_adk_consolidate_context",
+      "source_label": "ADK consolidate_context 模型可控上下文压缩工具",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_js",
+      "target_label": "ADK js 源码仓库",
+      "channel_or_note": "Official google/adk-js repository and v2.6.0 package distribution."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "env_gemini_google_cloud_project_id_fallback",
+      "target_label": "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退",
+      "channel_or_note": "TBox class membership; official v0.73.0 release and PR."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "env_gemini_google_cloud_project_id_fallback",
+      "target_label": "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退",
+      "channel_or_note": "Gemini CLI environment configuration behavior."
+    },
+    {
+      "source_id": "env_gemini_google_cloud_project_id_fallback",
+      "source_label": "Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and release notes."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_workspace_env_proxy_tls_isolation",
+      "target_label": "Gemini CLI 工作区 .env 代理与 TLS 变量隔离",
+      "channel_or_note": "TBox class membership; official PR and preview release."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_workspace_env_proxy_tls_isolation",
+      "target_label": "Gemini CLI 工作区 .env 代理与 TLS 变量隔离",
+      "channel_or_note": "Gemini CLI workspace environment and credential endpoint boundary."
+    },
+    {
+      "source_id": "boundary_gemini_workspace_env_proxy_tls_isolation",
+      "source_label": "Gemini CLI 工作区 .env 代理与 TLS 变量隔离",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository, PR and preview release."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_skill_permission_rule_name_matching_matrix",
+      "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_skill_permission_rule_name_matching_matrix",
+      "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
+      "channel_or_note": "Official Skills and Permissions documentation"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "Model Studio exposes the built-in Memory Store REST API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_347_linux_seccomp_personality_startup_crash",
+      "target_label": "2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃",
+      "channel_or_note": "类层级：SecurityBoundary"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "entry_2_1_347_linux_seccomp_personality_startup_crash",
+      "target_label": "2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃",
+      "channel_or_note": "Claude Code Linux 启动与沙箱/容器系统调用兼容性边界"
+    },
+    {
+      "source_id": "entry_2_1_347_vscode_microphone_ready_first_words_lost",
+      "source_label": "VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_voice_dictation",
+      "target_label": "语音口述输入 Tap-mode Voice Dictation",
+      "channel_or_note": "VS Code 麦克风就绪状态与实际录音启动时序修复；不改变语音转写、音频传输或权限边界。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_terminal_path_fullscreen_narrow_ui_fixes",
+      "target_label": "2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复",
+      "channel_or_note": "类层级：能力项"
+    },
+    {
+      "source_id": "entry_2_1_347_terminal_path_fullscreen_narrow_ui_fixes",
+      "source_label": "2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_terminal_path_fullscreen_narrow_ui_fixes",
+      "target_label": "2.1.347 终端路径补全、全屏复制、窄窗口与全屏鼠标交互修复",
+      "channel_or_note": "官方 changelog 记录的产品表面行为修复/改进"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_windows_vpn_explorer_network_drive_fixes",
+      "target_label": "2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复",
+      "channel_or_note": "类层级：能力项"
+    },
+    {
+      "source_id": "entry_2_1_347_windows_vpn_explorer_network_drive_fixes",
+      "source_label": "2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_windows_vpn_explorer_network_drive_fixes",
+      "target_label": "2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复",
+      "channel_or_note": "官方 changelog 记录的产品表面行为修复/改进"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_design_sync_disk_inode_diagnostic_fixes",
+      "target_label": "2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复",
+      "channel_or_note": "类层级：能力项"
+    },
+    {
+      "source_id": "entry_2_1_347_design_sync_disk_inode_diagnostic_fixes",
+      "source_label": "2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_design_sync_disk_inode_diagnostic_fixes",
+      "target_label": "2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复",
+      "channel_or_note": "官方 changelog 记录的产品表面行为修复/改进"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes",
+      "target_label": "2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复",
+      "channel_or_note": "类层级：会话"
+    },
+    {
+      "source_id": "entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes",
+      "source_label": "2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:CIIntegration",
+      "source_label": "class:CIIntegration",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_runner_session_output_read_failure_exit_fix",
+      "target_label": "2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话",
+      "channel_or_note": "类层级：流水线集成"
+    },
+    {
+      "source_id": "entry_2_1_347_runner_session_output_read_failure_exit_fix",
+      "source_label": "2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "class:Tool",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_vscode_mention_diff_paste_browser_fixes",
+      "target_label": "2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复",
+      "channel_or_note": "类层级：工具"
+    },
+    {
+      "source_id": "entry_2_1_347_vscode_mention_diff_paste_browser_fixes",
+      "source_label": "2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_vscode_session_history_turn_transcript_fixes",
+      "target_label": "2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复",
+      "channel_or_note": "类层级：会话"
+    },
+    {
+      "source_id": "entry_2_1_347_vscode_session_history_turn_transcript_fixes",
+      "source_label": "2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_vscode_telemetry_usage_events_privacy_fix",
+      "target_label": "2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events",
+      "channel_or_note": "类层级：安全与许可边界"
+    },
+    {
+      "source_id": "entry_2_1_347_vscode_telemetry_usage_events_privacy_fix",
+      "source_label": "2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "claude_code_ide_extensions",
+      "source_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "entry_2_1_347_vscode_telemetry_usage_events_privacy_fix",
+      "target_label": "2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events",
+      "channel_or_note": "VS Code 遥测设置对 usage events 的覆盖边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_vscode_new_look_ui_performance_fixes",
+      "target_label": "2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复",
+      "channel_or_note": "类层级：能力项"
+    },
+    {
+      "source_id": "entry_2_1_347_vscode_new_look_ui_performance_fixes",
+      "source_label": "2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "claude_code_ide_extensions",
+      "source_label": "Claude Code IDE / Desktop / Web Surfaces",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_vscode_new_look_ui_performance_fixes",
+      "target_label": "2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复",
+      "channel_or_note": "官方 changelog 记录的产品表面行为修复/改进"
+    },
+    {
+      "source_id": "class:IntegrationArtifact",
+      "source_label": "class:IntegrationArtifact",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_web_runner_mcp_form_cloud_environment_fixes",
+      "target_label": "2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复",
+      "channel_or_note": "类层级：集成制品"
+    },
+    {
+      "source_id": "entry_2_1_347_web_runner_mcp_form_cloud_environment_fixes",
+      "source_label": "2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "Gemini CLI 提供用户手动 /compress 上下文压缩能力。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。"
     }
   ],
   "boundaries": [

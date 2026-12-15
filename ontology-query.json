@@ -108120,6 +108120,149 @@
         ],
         "boundary_note": "仅记录官方 changelog 公开的缺陷修复、界面行为或兼容性变化；不推断未公开实现、内部算法、跨版本保证或通用 AGI 能力。"
       }
+    },
+    {
+      "id": "cap_gemini_cli_context_compress",
+      "class": "Capability",
+      "label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "license_status": "official-public-docs-derived",
+      "permissions": "压缩只作用于当前会话发送给模型的上下文；不删除底层会话转录，不构成持久记忆写入、跨会话召回或向量检索。摘要的保留范围与保真度由模型生成，官方未承诺无损。",
+      "summary": "Official command reference: `/compress` replaces the entire chat context with a summary, saving tokens for future tasks while retaining a high-level summary of what happened. It is a user-initiated manual context reduction. It is distinct from ADK automatic context compaction (EventsCompactionConfig / consolidate_context) and from `/clear`, which clears active conversation history and starts a new session.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "command": "/compress",
+        "trigger": "user-initiated slash command",
+        "input": "none documented beyond the current chat context",
+        "output_effect": "entire chat context replaced by a high-level summary; future requests use fewer tokens",
+        "not_equivalent_to": [
+          "session transcript deletion",
+          "persistent memory write",
+          "vector retrieval",
+          "ADK automatic compaction"
+        ],
+        "related_session_ids": [
+          "session_gemini_cli_session_history_retention",
+          "session_gemini_checkpoint"
+        ]
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_lifecycle",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "license_status": "official-public-docs-derived",
+      "permissions": "`--consent` 仅跳过安装确认提示且不展示扩展新增内容细节，不代表跳过内容审查、MCP/工具权限或后续更新同意；enable/disable 与 config 支持 user/workspace 作用域。扩展的工具、钩子与 MCP 仍受 Trusted Folders、策略引擎和更新同意边界约束。",
+      "summary": "Official extension reference and command reference: `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]` installs from a GitHub URL or local path and creates a copy, so `gemini extensions update` is required to pull upstream changes; GitHub installs require git. Other CLI commands are uninstall, list, update [--all], disable/enable with `--scope user|workspace`, link, new [template], validate, and config. In interactive mode `/extensions` exposes config, disable, enable, explore, install, link, list, restart, uninstall and update. `--skip-settings` skips install-time configuration.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "cli_commands": [
+          "install",
+          "uninstall",
+          "list",
+          "update",
+          "disable",
+          "enable",
+          "link",
+          "new",
+          "validate",
+          "config"
+        ],
+        "slash_commands": [
+          "config",
+          "disable",
+          "enable",
+          "explore",
+          "install",
+          "link",
+          "list",
+          "restart",
+          "uninstall",
+          "update"
+        ],
+        "install_flags": [
+          "--ref",
+          "--auto-update",
+          "--pre-release",
+          "--consent",
+          "--skip-settings"
+        ],
+        "scopes": [
+          "user",
+          "workspace"
+        ],
+        "install_copy_semantics": "CLI copies the extension at install; update pulls from source",
+        "related_plugin_id": "plugin_gemini_extension"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_gallery",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "license_status": "official-public-docs-derived",
+      "permissions": "画廊收录是发现/索引机制，不等于官方认证、安全审计、许可证授予或跨厂商兼容保证；第三方扩展的 MCP 服务器、命令、钩子、技能与脚本仍受安装/更新同意、Trusted Folders 与策略引擎约束。",
+      "summary": "Official releasing guide: the Gemini CLI extension gallery automatically indexes public extensions and no issue or email submission is required. To be discovered, the extension must live in a public GitHub repository, carry the `gemini-cli-extension` GitHub topic, and place `gemini-extension.json` at the absolute root of the repository or release archive. The crawler runs daily and an extension appears only after validation; indexing depends on GitHub Code Search, with a documented 24-48 hour delay and manual re-index guidance. The `/extensions explore` interactive command opens the gallery page.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/releasing.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/commands.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "mechanism": "automatic gallery indexing",
+        "requirements": [
+          "public GitHub repository",
+          "gemini-cli-extension topic",
+          "gemini-extension.json at repository/archive root"
+        ],
+        "crawl_cadence": "daily",
+        "gating": "passes validation before listing",
+        "index_dependency": "GitHub Code Search; 24-48h possible delay",
+        "entry_command": "/extensions explore",
+        "not_equivalent_to": [
+          "official certification",
+          "security audit",
+          "license grant",
+          "compatibility endorsement"
+        ],
+        "related_plugin_id": "plugin_gemini_extension"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_extension_update_detection",
+      "class": "Capability",
+      "label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "license_status": "official-public-docs-derived",
+      "permissions": "检测机制只决定是否提示更新；是否应用、变更范围与再次同意由更新同意边界和扩展策略引擎约束。`migratedTo` 是官方仓库迁移字段，不代表对新仓库内容的安全背书；新仓库需至少有一个 release 才会被识别为有效更新源。",
+      "summary": "Official releasing guide: update detection differs by install type. GitHub releases query the GitHub API for the latest release tag and ignore the manifest `version` field for detection; git clones run `git ls-remote` to compare the remote HEAD commit hash with the local HEAD; local extensions compare the `version` field in the source directory manifest with the installed version. The install metadata file `~/.gemini/extensions/<name>/.gemini-extension-install.json` records the install `type`. The `migratedTo` manifest field points to a replacement repository; on update the CLI verifies the new repository and migrates the local installation while settings carry over, provided the new repository has at least one release.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/releasing.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "vendor": "Google Gemini",
+        "product": "Gemini CLI",
+        "detection_by_install_type": {
+          "github_releases": "GitHub API latest release tag; manifest version ignored for detection",
+          "git_clone": "git ls-remote compares remote HEAD hash with local HEAD",
+          "local": "compare source manifest version with installed version"
+        },
+        "install_metadata": "~/.gemini/extensions/<name>/.gemini-extension-install.json (field: type)",
+        "migration_field": "migratedTo",
+        "migration_requirement": "new repository must have at least one release",
+        "related_consent_id": "perm_gemini_extension_update_consent"
+      }
     }
   ],
   "relations": [
@@ -235439,6 +235582,78 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "Gemini CLI 提供用户手动 /compress 上下文压缩能力。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。"
     }
   ],
   "instance_relations": [
@@ -362758,6 +362973,78 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_context_compress",
+      "target_label": "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token",
+      "channel_or_note": "Gemini CLI 提供用户手动 /compress 上下文压缩能力。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_lifecycle",
+      "target_label": "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令",
+      "channel_or_note": "Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_gallery",
+      "target_label": "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录",
+      "channel_or_note": "Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_extension_update_detection",
+      "target_label": "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移",
+      "channel_or_note": "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。"
     }
   ],
   "derived_relations": [
@@ -371213,17 +371500,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6856,
-    "relations": 14150,
+    "instances": 6860,
+    "relations": 14153,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13497,
+    "warnings": 13495,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13497
+  "reasoner_warning_count": 13495
 }

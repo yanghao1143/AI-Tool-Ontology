@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6856** 个实例、**14145** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6860** 个实例、**14153** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3241,6 +3241,10 @@
 | entry_2_1_347_windows_vpn_explorer_network_drive_fixes | 2.1.347 Windows VPN 启动崩溃、资源管理器链接与映射网络盘启动性能修复 | official-public-changelog-entry | 官方 changelog 2.1.347：安装 Astrill VPN 时 Windows 启动崩溃已修复；文件夹和文件链接可能打开不可见 Explorer 窗口的问题已修复；映射网络驱动器上的项目启动时间得到改善。该条目只记录 Windows 平台兼容性与性能变化，不代表 VPN、网络盘或 Explorer 行为获得额外安全认证。 |
 | entry_2_1_347_design_sync_disk_inode_diagnostic_fixes | 2.1.347 design-sync 内容裁剪与低 inode 误报诊断修复 | official-public-changelog-entry | 官方 changelog 2.1.347：/design-sync 曾遗漏部分字体、组件和文档，并裁剪部分 toast 与对话框，现已修复；当磁盘不报告剩余空间时，失败命令曾被归因于低 inode，该诊断误判已修复（issue #113387）。后者是错误归因与磁盘容量诊断边界，不代表文件系统容量、inode 配额或沙箱写入限制被取消。 |
 | entry_2_1_347_vscode_new_look_ui_performance_fixes | 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | official-public-changelog-entry | 官方 changelog 2.1.347：新界面中打开的提示下输入文本从第五行起消失，Cursor 侧栏缺少 Session history 和 New session；计划标签打开时计划链接无响应（issue #116606）；长会话打开/切换、Find 以及 @ 后文件列表更新速度改善。该条目是 IDE 界面与性能修复，不代表上下文窗口、语义检索或模型推理能力提升。 |
+| cap_gemini_cli_context_compress | Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token | official-public-docs-derived | Official command reference: `/compress` replaces the entire chat context with a summary, saving tokens for future tasks while retaining a high-level summary of what happened. It is a user-initiated manual context reduction. It is distinct from ADK automatic context compaction (EventsCompactionConfig / consolidate_context) and from `/clear`, which clears active conversation history and starts a new session. |
+| cap_gemini_cli_extension_lifecycle | Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令 | official-public-docs-derived | Official extension reference and command reference: `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]` installs from a GitHub URL or local path and creates a copy, so `gemini extensions update` is required to pull upstream changes; GitHub installs require git. Other CLI commands are uninstall, list, update [--all], disable/enable with `--scope user\|workspace`, link, new [template], validate, and config. In interactive mode `/extensions` exposes config, disable, enable, explore, install, link, list, restart, uninstall and update. `--skip-settings` skips install-time configuration. |
+| cap_gemini_cli_extension_gallery | Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录 | official-public-docs-derived | Official releasing guide: the Gemini CLI extension gallery automatically indexes public extensions and no issue or email submission is required. To be discovered, the extension must live in a public GitHub repository, carry the `gemini-cli-extension` GitHub topic, and place `gemini-extension.json` at the absolute root of the repository or release archive. The crawler runs daily and an extension appears only after validation; indexing depends on GitHub Code Search, with a documented 24-48 hour delay and manual re-index guidance. The `/extensions explore` interactive command opens the gallery page. |
+| cap_gemini_cli_extension_update_detection | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | official-public-docs-derived | Official releasing guide: update detection differs by install type. GitHub releases query the GitHub API for the latest release tag and ignore the manifest `version` field for detection; git clones run `git ls-remote` to compare the remote HEAD commit hash with the local HEAD; local extensions compare the `version` field in the source directory manifest with the installed version. The install metadata file `~/.gemini/extensions/<name>/.gemini-extension-install.json` records the install `type`. The `migratedTo` manifest field points to a replacement repository; on update the CLI verifies the new repository and migrates the local installation while settings carry over, provided the new repository has at least one release. |
 
 ## 安全与许可边界
 
@@ -20827,6 +20831,14 @@
 | Claude Code IDE / Desktop / Web Surfaces | 暴露能力 | 2.1.347 VS Code 新界面输入、会话历史、计划链接与长会话性能修复 | 官方 changelog 记录的产品表面行为修复/改进 |
 | class:IntegrationArtifact | 归类为 | 2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复 | 类层级：集成制品 |
 | 2.1.347 Web 自托管 Runner MCP 表单/链接与云环境设置保存修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes. |
+| class:Capability | 归类为 | Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token | 受控 TBox 归类边。 |
+| class:Capability | 归类为 | Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令 | 受控 TBox 归类边。 |
+| class:Capability | 归类为 | Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录 | 受控 TBox 归类边。 |
+| class:Capability | 归类为 | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | 受控 TBox 归类边。 |
+| Gemini CLI | 暴露能力 | Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token | Gemini CLI 提供用户手动 /compress 上下文压缩能力。 |
+| Gemini CLI | 暴露能力 | Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令 | Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。 |
+| Gemini CLI | 暴露能力 | Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录 | Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。 |
+| Gemini CLI | 暴露能力 | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。 |
 
 ## 边界规则
 

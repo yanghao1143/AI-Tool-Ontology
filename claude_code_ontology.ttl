@@ -34410,6 +34410,26 @@
     rdfs:comment "官方 changelog 2.1.347：自托管 Runner 上的 Web 会话可能不显示 MCP server 的表单或链接请求，导致 Claude 等待至超时；部分云会话曾提供无法保存的环境设置编辑。该条目记录 Web/Runner 交互与配置持久化边界，不代表 MCP 表单认证、云环境权限或设置同步具备额外保证。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:cap_gemini_cli_context_compress a :Capability ;
+    rdfs:label "Gemini CLI `/compress` 手动上下文压缩：以摘要替换整段聊天上下文以节省 token" ;
+    rdfs:comment "Official command reference: `/compress` replaces the entire chat context with a summary, saving tokens for future tasks while retaining a high-level summary of what happened. It is a user-initiated manual context reduction. It is distinct from ADK automatic context compaction (EventsCompactionConfig / consolidate_context) and from `/clear`, which clears active conversation history and starts a new session." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_extension_lifecycle a :Capability ;
+    rdfs:label "Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令" ;
+    rdfs:comment "Official extension reference and command reference: `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]` installs from a GitHub URL or local path and creates a copy, so `gemini extensions update` is required to pull upstream changes; GitHub installs require git. Other CLI commands are uninstall, list, update [--all], disable/enable with `--scope user|workspace`, link, new [template], validate, and config. In interactive mode `/extensions` exposes config, disable, enable, explore, install, link, list, restart, uninstall and update. `--skip-settings` skips install-time configuration." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_extension_gallery a :Capability ;
+    rdfs:label "Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录" ;
+    rdfs:comment "Official releasing guide: the Gemini CLI extension gallery automatically indexes public extensions and no issue or email submission is required. To be discovered, the extension must live in a public GitHub repository, carry the `gemini-cli-extension` GitHub topic, and place `gemini-extension.json` at the absolute root of the repository or release archive. The crawler runs daily and an extension appears only after validation; indexing depends on GitHub Code Search, with a documented 24-48 hour delay and manual re-index guidance. The `/extensions explore` interactive command opens the gallery page." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_cli_extension_update_detection a :Capability ;
+    rdfs:label "Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移" ;
+    rdfs:comment "Official releasing guide: update detection differs by install type. GitHub releases query the GitHub API for the latest release tag and ignore the manifest `version` field for detection; git clones run `git ls-remote` to compare the remote HEAD commit hash with the local HEAD; local extensions compare the `version` field in the source directory manifest with the installed version. The install metadata file `~/.gemini/extensions/<name>/.gemini-extension-install.json` records the install `type`. The `migratedTo` manifest field points to a replacement repository; on update the CLI verifies the new repository and migrates the local installation while settings carry over, provided the new repository has at least one release." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -76844,3 +76864,27 @@
 
 :entry_2_1_347_web_runner_mcp_form_cloud_environment_fixes :documented_by :doc_claude_code_official_documentation ;
     :relationNote "Official Claude Code changelog; version-specific behavior recorded in instance summary and attributes." .
+
+:class:Capability :instance_of :cap_gemini_cli_context_compress ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:Capability :instance_of :cap_gemini_cli_extension_lifecycle ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:Capability :instance_of :cap_gemini_cli_extension_gallery ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:Capability :instance_of :cap_gemini_cli_extension_update_detection ;
+    :relationNote "受控 TBox 归类边。" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_context_compress ;
+    :relationNote "Gemini CLI 提供用户手动 /compress 上下文压缩能力。" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_extension_lifecycle ;
+    :relationNote "Gemini CLI 提供扩展安装、启停、更新、链接、校验与配置的命令面。" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_extension_gallery ;
+    :relationNote "Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_extension_update_detection ;
+    :relationNote "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。" .
