@@ -34285,6 +34285,41 @@
     rdfs:comment "官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。" ;
     :licenseStatus "official-public-docs-derived" .
 
+:api_openai_conversations a :APISurface ;
+    rdfs:label "OpenAI Conversations API（服务端会话与会话项管理）" ;
+    rdfs:comment "Conversations API 是独立的服务端会话资源管理面：可创建、读取、更新、删除 Conversation，并通过 items 子资源追加、读取、列出和删除会话项。创建会话时最多携带 20 个初始 items；metadata 最多 16 个键值对；删除 Conversation 不会删除其中 items，items 需通过 items 删除接口单独处理。" ;
+    :licenseStatus "proprietary-cloud-api-surface" .
+
+:api_openai_conversation_items a :APISurface ;
+    rdfs:label "OpenAI Conversations API · 会话项检索、分页与删除" ;
+    rdfs:comment "Conversations API items 子资源是服务端保存的原始会话输入/输出项，支持 create、retrieve、list、delete。list 默认按 desc 排序、limit 默认 20、范围 1–100，可用 after 游标分页；include 可按需取回 web search 来源、code interpreter 输出、computer 图像、file search 结果、消息图像与 logprobs、加密 reasoning content 等。删除单个 item 与删除整个 Conversation 的影响范围不同。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_conversations_session a :MemoryContext ;
+    rdfs:label "Agents SDK · OpenAIConversationsSession 服务端会话后端" ;
+    rdfs:comment "OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_responses_websocket_transport a :Capability ;
+    rdfs:label "Agents SDK · Responses WebSocket 共享连接传输" ;
+    rdfs:comment "Responses WebSocket transport helper 把多个 Runner 调用固定到共享 OpenAIProvider、RunConfig 和 WebSocket 连接，支持 ping_interval、ping_timeout 等保活参数。服务端在一条连接上一次处理一个 response，连接限制为 60 分钟；重连后若 store=false 或处于 ZDR 流程，无法恢复未缓存的 previous_response_id，需要用完整输入重建链或改用本地 Session。流式迭代器未排空就退出上下文可能强制关闭共享连接。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_conversation_locked_retry_rollback a :Capability ;
+    rdfs:label "Agents SDK · conversation_locked 自动重试与本地历史回滚" ;
+    rdfs:comment "Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:cap_openai_reasoning_item_id_policy a :Capability ;
+    rdfs:label "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略" ;
+    rdfs:comment "reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。" ;
+    :licenseStatus "open-source-sdk-documented-capability" .
+
+:boundary_openai_chatkit_store_vs_agents_session a :SecurityBoundary ;
+    rdfs:label "ChatKit Store 与 Agents SDK Session 不是同一持久化层" ;
+    rdfs:comment "ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。" ;
+    :licenseStatus "official-public-docs-derived" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -76524,3 +76559,69 @@
 
 :product_bailian_cli :constrained_by :boundary_bailian_cli_skill_memory_side_effects ;
     :relationNote "CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements." .
+
+:class:APISurface :instance_of :api_openai_conversations ;
+    :relationNote "归类为" .
+
+:class:APISurface :instance_of :api_openai_conversation_items ;
+    :relationNote "归类为" .
+
+:class:MemoryContext :instance_of :memctx_openai_conversations_session ;
+    :relationNote "归类为" .
+
+:class:Capability :instance_of :cap_openai_responses_websocket_transport ;
+    :relationNote "归类为" .
+
+:class:Capability :instance_of :cap_openai_conversation_locked_retry_rollback ;
+    :relationNote "归类为" .
+
+:class:Capability :instance_of :cap_openai_reasoning_item_id_policy ;
+    :relationNote "归类为" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_chatkit_store_vs_agents_session ;
+    :relationNote "归类为" .
+
+:vendor_openai :offers :api_openai_conversations ;
+    :relationNote "提供" .
+
+:api_openai_responses :communicates_with :api_openai_conversations ;
+    :relationNote "通信" .
+
+:api_openai_conversations :exposes_surface :api_openai_conversation_items ;
+    :relationNote "暴露接入面" .
+
+:api_openai_conversations :constrained_by :boundary_openai_api_data_policy ;
+    :relationNote "受边界约束" .
+
+:api_openai_conversations :documented_by :repo_openai_python ;
+    :relationNote "由公开文档说明" .
+
+:api_openai_conversation_items :documented_by :repo_openai_python ;
+    :relationNote "由公开文档说明" .
+
+:memctx_openai_conversations_session :documented_by :repo_openai_agents_python ;
+    :relationNote "由公开文档说明" .
+
+:cap_openai_responses_websocket_transport :documented_by :repo_openai_agents_python ;
+    :relationNote "由公开文档说明" .
+
+:cap_openai_conversation_locked_retry_rollback :documented_by :repo_openai_agents_python ;
+    :relationNote "由公开文档说明" .
+
+:cap_openai_reasoning_item_id_policy :documented_by :repo_openai_agents_python ;
+    :relationNote "由公开文档说明" .
+
+:boundary_openai_chatkit_store_vs_agents_session :documented_by :repo_openai_agents_python ;
+    :relationNote "由公开文档说明" .
+
+:api_openai_responses :exposes :cap_openai_responses_websocket_transport ;
+    :relationNote "提供能力" .
+
+:api_openai_responses :exposes :cap_openai_conversation_locked_retry_rollback ;
+    :relationNote "提供能力" .
+
+:api_openai_responses :exposes :cap_openai_reasoning_item_id_policy ;
+    :relationNote "提供能力" .
+
+:surface_openai_chatkit :constrained_by :boundary_openai_chatkit_store_vs_agents_session ;
+    :relationNote "受边界约束" .

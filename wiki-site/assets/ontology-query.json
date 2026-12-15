@@ -107405,6 +107405,174 @@
         },
         "skill_export": "导出技能记忆节点不等于安装技能，也不保证生成可直接运行的 Agent Skill 包"
       }
+    },
+    {
+      "id": "api_openai_conversations",
+      "class": "APISurface",
+      "label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "license_status": "proprietary-cloud-api-surface",
+      "summary": "Conversations API 是独立的服务端会话资源管理面：可创建、读取、更新、删除 Conversation，并通过 items 子资源追加、读取、列出和删除会话项。创建会话时最多携带 20 个初始 items；metadata 最多 16 个键值对；删除 Conversation 不会删除其中 items，items 需通过 items 删除接口单独处理。",
+      "permissions": "会话元数据、初始项、分页、include 字段和删除语义以 OpenAI 官方 API 参考与 openai-python 生成代码为准；API 可用不等于开源许可、数据保留承诺或企业数据政策豁免。",
+      "sources": [
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/conversations.py",
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/items.py",
+        "https://developers.openai.com/api/reference/resources/conversations",
+        "https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list"
+      ],
+      "attributes": {
+        "endpoint": "/v1/conversations",
+        "items_endpoint": "/v1/conversations/{conversation_id}/items",
+        "initial_items_limit": 20,
+        "metadata_limit": 16,
+        "conversation_delete_deletes_items": false,
+        "official_sdk": "openai-python"
+      }
+    },
+    {
+      "id": "api_openai_conversation_items",
+      "class": "APISurface",
+      "label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "license_status": "official-public-docs-derived",
+      "summary": "Conversations API items 子资源是服务端保存的原始会话输入/输出项，支持 create、retrieve、list、delete。list 默认按 desc 排序、limit 默认 20、范围 1–100，可用 after 游标分页；include 可按需取回 web search 来源、code interpreter 输出、computer 图像、file search 结果、消息图像与 logprobs、加密 reasoning content 等。删除单个 item 与删除整个 Conversation 的影响范围不同。",
+      "permissions": "include 字段可能返回工具结果、图像、日志概率或加密推理内容；读取、保留、导出和删除取决于组织数据政策、API 权限、存储配置与 ZDR 状态。",
+      "sources": [
+        "https://raw.githubusercontent.com/openai/openai-python/main/src/openai/resources/conversations/items.py",
+        "https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list"
+      ],
+      "attributes": {
+        "operations": [
+          "create",
+          "retrieve",
+          "list",
+          "delete"
+        ],
+        "default_order": "desc",
+        "default_limit": 20,
+        "limit_range": [
+          1,
+          100
+        ],
+        "pagination": "cursor after",
+        "include_fields": [
+          "web_search_call.action.sources",
+          "code_interpreter_call.outputs",
+          "computer_call_output.output.image_url",
+          "file_search_call.results",
+          "message.input_image.image_url",
+          "message.output_text.logprobs",
+          "reasoning.encrypted_content"
+        ],
+        "delete_conversation_deletes_items": false
+      }
+    },
+    {
+      "id": "memctx_openai_conversations_session",
+      "class": "MemoryContext",
+      "label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。",
+      "permissions": "会话 ID、客户端凭证、组织/项目隔离和服务端保留由 OpenAI 账户与数据政策约束；SDK 不替代应用层授权、租户隔离或审计。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/",
+        "https://openai.github.io/openai-agents-python/running_agents/"
+      ],
+      "attributes": {
+        "state_owner": "OpenAI server-side",
+        "backend": "Conversations API",
+        "resume_parameter": "conversation_id",
+        "client_injection": true,
+        "incompatible_continuation_options": [
+          "local session",
+          "conversation_id",
+          "previous_response_id",
+          "auto_previous_response_id"
+        ],
+        "not_wrapped_by": "OpenAIResponsesCompactionSession"
+      }
+    },
+    {
+      "id": "cap_openai_responses_websocket_transport",
+      "class": "Capability",
+      "label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "Responses WebSocket transport helper 把多个 Runner 调用固定到共享 OpenAIProvider、RunConfig 和 WebSocket 连接，支持 ping_interval、ping_timeout 等保活参数。服务端在一条连接上一次处理一个 response，连接限制为 60 分钟；重连后若 store=false 或处于 ZDR 流程，无法恢复未缓存的 previous_response_id，需要用完整输入重建链或改用本地 Session。流式迭代器未排空就退出上下文可能强制关闭共享连接。",
+      "permissions": "WebSocket 传输不改变模型调用授权、数据保留、工具执行或网络访问边界；连接生命周期、重连恢复和保活参数以官方文档为准。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/ref/responses_websocket_session/"
+      ],
+      "attributes": {
+        "transport": "Responses API over WebSocket",
+        "one_response_per_connection": true,
+        "connection_limit_minutes": 60,
+        "keepalive_options": [
+          "ping_interval",
+          "ping_timeout"
+        ],
+        "recovery_without_cached_response_id": "full input rebuild or local session",
+        "zdr_or_store_false_recovery": "uncached previous_response_id cannot be recovered after reconnect"
+      }
+    },
+    {
+      "id": "cap_openai_conversation_locked_retry_rollback",
+      "class": "Capability",
+      "label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。",
+      "permissions": "自动重试只处理 SDK 会话跟踪与历史重复，不保证外部工具、支付、退款、消息发送等副作用只执行一次；关键操作仍需业务幂等键、状态查询和人工对账。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/",
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "error_code": "conversation_locked",
+        "retry_strategy": "backoff",
+        "server_managed_behavior": "rewind internal conversation-tracker input before retry",
+        "local_session_behavior": "best-effort rollback of recently persisted input items",
+        "business_idempotency_guarantee": false
+      }
+    },
+    {
+      "id": "cap_openai_reasoning_item_id_policy",
+      "class": "Capability",
+      "label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "license_status": "open-source-sdk-documented-capability",
+      "summary": "reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。",
+      "permissions": "省略或保留 reasoning ID 会影响多轮请求的 API 不变量；是否使用需结合 Responses API 版本、store/ZDR 配置和实际请求验证。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/running_agents/"
+      ],
+      "attributes": {
+        "default": "preserve",
+        "options": [
+          "preserve",
+          "omit"
+        ],
+        "applies_to": "SDK-generated follow-up input",
+        "does_not_rewrite": "user-supplied initial input",
+        "filter_can_reintroduce_ids": true
+      }
+    },
+    {
+      "id": "boundary_openai_chatkit_store_vs_agents_session",
+      "class": "SecurityBoundary",
+      "label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "license_status": "official-public-docs-derived",
+      "summary": "ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。",
+      "permissions": "ChatKit 线程持久化、客户端密钥、租户隔离与 Agents SDK 会话存储需要分别实现和授权；不要把 SDK session ID 当作 ChatKit 线程授权或租户隔离凭证。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "chatkit_persistence_interface": "chatkit.store.Store",
+        "agents_session_examples": [
+          "SQLAlchemySession",
+          "SQLiteSession",
+          "RedisSession",
+          "MongoDBSession"
+        ],
+        "interchangeable": false
+      }
     }
   ],
   "relations": [
@@ -234139,6 +234307,204 @@
       "target_id": "boundary_bailian_cli_skill_memory_side_effects",
       "target_label": "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界",
       "channel_or_note": "CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_openai_conversations_session",
+      "target_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "提供"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "communicates_with",
+      "relation_label": "communicates with",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "通信"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "暴露接入面"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": "受边界约束"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_conversation_items",
+      "source_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "memctx_openai_conversations_session",
+      "source_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_responses_websocket_transport",
+      "source_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_conversation_locked_retry_rollback",
+      "source_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_reasoning_item_id_policy",
+      "source_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "source_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "surface_openai_chatkit",
+      "source_label": "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "受边界约束"
     }
   ],
   "instance_relations": [
@@ -360873,6 +361239,204 @@
       "target_id": "boundary_bailian_cli_skill_memory_side_effects",
       "target_label": "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界",
       "channel_or_note": "CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements."
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_openai_conversations_session",
+      "target_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "归类为"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "offers",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "提供"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "communicates_with",
+      "relation_label": "communicates with",
+      "target_id": "api_openai_conversations",
+      "target_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "channel_or_note": "通信"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_openai_conversation_items",
+      "target_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "channel_or_note": "暴露接入面"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_api_data_policy",
+      "target_label": "OpenAI API 与商业工作区默认不用于基础模型训练边界",
+      "channel_or_note": "受边界约束"
+    },
+    {
+      "source_id": "api_openai_conversations",
+      "source_label": "OpenAI Conversations API（服务端会话与会话项管理）",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_conversation_items",
+      "source_label": "OpenAI Conversations API · 会话项检索、分页与删除",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_python",
+      "target_label": "openai/openai-python 官方 Python SDK 仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "memctx_openai_conversations_session",
+      "source_label": "Agents SDK · OpenAIConversationsSession 服务端会话后端",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_responses_websocket_transport",
+      "source_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_conversation_locked_retry_rollback",
+      "source_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "cap_openai_reasoning_item_id_policy",
+      "source_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "source_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_openai_agents_python",
+      "target_label": "openai/openai-agents-python 官方代码仓库",
+      "channel_or_note": "由公开文档说明"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_responses_websocket_transport",
+      "target_label": "Agents SDK · Responses WebSocket 共享连接传输",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_conversation_locked_retry_rollback",
+      "target_label": "Agents SDK · conversation_locked 自动重试与本地历史回滚",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_openai_reasoning_item_id_policy",
+      "target_label": "Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略",
+      "channel_or_note": "提供能力"
+    },
+    {
+      "source_id": "surface_openai_chatkit",
+      "source_label": "OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态）",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_openai_chatkit_store_vs_agents_session",
+      "target_label": "ChatKit Store 与 Agents SDK Session 不是同一持久化层",
+      "channel_or_note": "受边界约束"
     }
   ],
   "derived_relations": [
@@ -369328,8 +369892,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6831,
-    "relations": 14080,
+    "instances": 6838,
+    "relations": 14102,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,

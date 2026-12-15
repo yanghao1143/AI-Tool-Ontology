@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6831** 个实例、**14080** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6838** 个实例、**14102** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3231,6 +3231,9 @@
 | cap_agentscope_java_skill_marketplaces | AgentScope Java 技能市场、四层来源、按需加载与脚本沙箱投影 | official-public-docs-derived | AgentScope Java Harness 通过 AgentSkillRepository 接入 Git、Nacos、MySQL、classpath 或自定义技能市场；可多次调用 skillRepository 追加来源，后注册的仓库优先。工作区技能分为共享层 workspace/skills/ 与按用户隔离的 <userId>/skills/；同名技能优先级从低到高为 project-global、市场仓库、工作区共享、per-user，未冲突技能仍会保留。DynamicSkillMiddleware 在每次 call() 前重建技能提示，模型初始只看到 name/description；调用内置 load_skill_through_path 后才读取 SKILL.md 或 references/scripts 等资源，并在当前回合激活关联工具组。path 必须是技能目录内的相对资源路径，不能传 .、./、目录或绝对路径。市场技能先物化为 <workspace>/.skills-cache/<source>/<name>/，沙箱模式下再投影到容器；读取 SKILL.md 不要求沙箱，只有执行脚本时才要求文件进入容器。自学习闭环由 propose_skill/skill_manage、审批门、环境/灰度过滤和后台 curator 组成；默认草稿需审批，autoPromote 不建议用于生产。 |
 | cap_bailian_cli_skill_registry | 百炼 CLI 技能注册表：OSS/云端来源、安装状态、版本固定与 MCP 依赖激活 | official-public-docs-derived | Bailian CLI 提供 bl skill search/list/add/update/remove 管理技能注册表。add 可按 --all、--name 或 --code 选择，支持 agent、user/project 范围、固定 skill-version，以及 --with-mcp 控制是否读取 SKILL.md 旁的 mcp-config.json 并激活依赖。list 区分 installed、outdated、not-installed、missing（锁文件存在但目录已删除）和 untracked（目录存在但未被管理）；remove 只移除本地技能，不修改 Registry。bl skill init 用于一次性安装名称以 bailian- 开头的公共 OSS 技能。 |
 | cap_bailian_cli_memory_operations | 百炼 CLI 记忆库操作：异步写入、上下文检索、文件导入、画像与技能记忆导出 | official-public-docs-derived | Bailian CLI 2.5.0+ 把记忆库 API 包装为终端命令：memory add 可从 messages 抽取或保存 content，并轮询异步抽取；memory search 支持 query 或 messages、top-k、min-score、memory-types、project 与 pro/lite 策略；memory sync 可导入文件或目录；另有 library、rule、entity、node、profile 与 skill export 管理。CLI 2.22.0 起 library/rule/entity/sync 等能力可用。 |
+| cap_openai_responses_websocket_transport | Agents SDK · Responses WebSocket 共享连接传输 | open-source-sdk-documented-capability | Responses WebSocket transport helper 把多个 Runner 调用固定到共享 OpenAIProvider、RunConfig 和 WebSocket 连接，支持 ping_interval、ping_timeout 等保活参数。服务端在一条连接上一次处理一个 response，连接限制为 60 分钟；重连后若 store=false 或处于 ZDR 流程，无法恢复未缓存的 previous_response_id，需要用完整输入重建链或改用本地 Session。流式迭代器未排空就退出上下文可能强制关闭共享连接。 |
+| cap_openai_conversation_locked_retry_rollback | Agents SDK · conversation_locked 自动重试与本地历史回滚 | open-source-sdk-documented-capability | Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。 |
+| cap_openai_reasoning_item_id_policy | Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | open-source-sdk-documented-capability | reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。 |
 
 ## 安全与许可边界
 
@@ -3701,6 +3704,7 @@
 | boundary_openai_chatgpt_scheduled_task_context_sharing | ChatGPT 定时任务共享快照、记忆/凭证隔离与合规覆盖边界 | official-public-docs-derived | 共享定时任务或事件触发任务时，链接包含标题、指令、计划、原始时区，并可能保留所选 ChatGPT 模式或模型；不包含创建者姓名、聊天历史、先前任务结果、保存记忆、自定义指令、附件、连接应用数据或连接应用凭证。原始任务修改不会自动更新共享链接；删除共享链接只会阻止他人打开或调度，不会删除原任务或接收者已创建的独立副本。事件触发任务继续受连接应用权限、工作区应用设置、角色权限和审批要求约束；ChatGPT for Healthcare 中事件触发任务默认关闭且不被 BAA 覆盖，不得用于传输、存储或处理 PHI。Scheduled tasks 已纳入 Compliance API，但共享任务链接及其保存快照当前不在覆盖范围内；个人数据导出也不包含定时任务、共享任务链接及其保存快照。删除关联聊天会暂停任务但不会删除共享链接；删除任务不会删除关联聊天。锁定聊天不支持定时任务，锁定前需删除包括暂停任务在内的关联任务。 |
 | boundary_agentscope_java_shell_approval | AgentScope Java Shell 工具默认白名单、审批与“白名单不是沙箱”边界 | official-public-docs-derived | AgentScope Java 2.0.4 起，默认校验器下空白名单或被清空的白名单也需要审批；new ShellCommandTool() 没有审批回调时，命令会返回 SecurityError，直到配置允许的可执行文件或提供 approvalCallback。相对可执行文件必须同时停留在当前目录内并匹配白名单；shell 操作符和展开也需要审批，缺少审批回调时会被拒绝。Windows 上参数中的 % 或 ! 会触发审批，带引号命令中的 &、\|、<、>、(、)、^ 等字符也可能因 cmd.exe 引号剥离而要求审批。官方明确白名单不是沙箱：被允许的解释器（例如 python3）仍可执行任意代码，不可信脚本应使用隔离沙箱。HarnessAgent 提供工作区感知的 execute/read_file/write_file 等工具，并支持本地、Docker 或云沙箱存储、权限隔离、缓存和 HITL 审批。 |
 | boundary_agentscope_java_v2_api_migration | AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook | official-public-docs-derived | AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。 |
+| boundary_openai_chatkit_store_vs_agents_session | ChatKit Store 与 Agents SDK Session 不是同一持久化层 | official-public-docs-derived | ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。 |
 
 ## 权限与操作边界
 
@@ -5797,6 +5801,7 @@
 | entry_2_1_347_compaction_hook_removed_messages_return_resume | 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | official-public-changelog-entry | 2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。 |
 | memctx_openai_agents_compaction_concurrency_recovery | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | official-public-docs-derived | OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。 |
 | entry_2_1_347_compaction_skills_cut_short_reload | 2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 上以及 telemetry 关闭时，压缩改进会告知 Claude 哪些技能被截断，使其可以再次加载。该条目记录压缩后的技能截断提示与重载机会，不代表技能正文会自动恢复、技能被持久化、记忆被写入，或具备向量检索/语义召回能力；实际重载仍受技能发现、上下文预算、权限、当前会话状态和版本通道约束。 |
+| memctx_openai_conversations_session | Agents SDK · OpenAIConversationsSession 服务端会话后端 | open-source-sdk-documented-capability | OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。 |
 
 ## Skill
 
@@ -20741,6 +20746,28 @@
 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | 集成 | 百炼独立记忆库服务 API（Memory Library REST / agentscope-runtime） | Bailian CLI calls the standalone Model Studio Memory Library API under workspace-scoped credentials. |
 | class:PermissionBoundary | 归类为 | 百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界 | TBox classification edge; official public documentation. |
 | Bailian CLI（Model Studio / DashScope 官方命令行代理） | 受边界约束 | 百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界 | CLI skill activation, memory import and deletion are constrained by documented side effects and confirmation requirements. |
+| class:APISurface | 归类为 | OpenAI Conversations API（服务端会话与会话项管理） | 归类为 |
+| class:APISurface | 归类为 | OpenAI Conversations API · 会话项检索、分页与删除 | 归类为 |
+| class:MemoryContext | 归类为 | Agents SDK · OpenAIConversationsSession 服务端会话后端 | 归类为 |
+| class:Capability | 归类为 | Agents SDK · Responses WebSocket 共享连接传输 | 归类为 |
+| class:Capability | 归类为 | Agents SDK · conversation_locked 自动重试与本地历史回滚 | 归类为 |
+| class:Capability | 归类为 | Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | 归类为 |
+| class:SecurityBoundary | 归类为 | ChatKit Store 与 Agents SDK Session 不是同一持久化层 | 归类为 |
+| OpenAI | 提供 | OpenAI Conversations API（服务端会话与会话项管理） | 提供 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 通信 | OpenAI Conversations API（服务端会话与会话项管理） | 通信 |
+| OpenAI Conversations API（服务端会话与会话项管理） | 暴露接入面 | OpenAI Conversations API · 会话项检索、分页与删除 | 暴露接入面 |
+| OpenAI Conversations API（服务端会话与会话项管理） | 受边界约束 | OpenAI API 与商业工作区默认不用于基础模型训练边界 | 受边界约束 |
+| OpenAI Conversations API（服务端会话与会话项管理） | 由公开文档说明 | openai/openai-python 官方 Python SDK 仓库 | 由公开文档说明 |
+| OpenAI Conversations API · 会话项检索、分页与删除 | 由公开文档说明 | openai/openai-python 官方 Python SDK 仓库 | 由公开文档说明 |
+| Agents SDK · OpenAIConversationsSession 服务端会话后端 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | 由公开文档说明 |
+| Agents SDK · Responses WebSocket 共享连接传输 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | 由公开文档说明 |
+| Agents SDK · conversation_locked 自动重试与本地历史回滚 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | 由公开文档说明 |
+| Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | 由公开文档说明 |
+| ChatKit Store 与 Agents SDK Session 不是同一持久化层 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | 由公开文档说明 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Agents SDK · Responses WebSocket 共享连接传输 | 提供能力 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Agents SDK · conversation_locked 自动重试与本地历史回滚 | 提供能力 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | 提供能力 |
+| OpenAI ChatKit（嵌入前端的代理聊天组件与会话接入形态） | 受边界约束 | ChatKit Store 与 Agents SDK Session 不是同一持久化层 | 受边界约束 |
 
 ## 边界规则
 
