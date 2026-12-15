@@ -5733,19 +5733,6 @@ cc:doc_mcp_connector_session_reach a cc:Protocol ;
     cc:rel_integrates_with cc:glossary_account_connector ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:doc_mcp_connector_skill_security_scan_boundary a cc:SecurityBoundary ;
-    rdfs:label "连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围" ;
-    rdfs:comment "官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。" ;
-    cc:attribute_area "mcp-security" ;
-    cc:attribute_concept "connector skill server-side security scan scope and trust boundary" ;
-    cc:attribute_policy_location "Organization settings > Plugins & skills > Policy" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "扫描范围依附于 claude.ai 账号连接器定义" ;
-    cc:note_integrates_with "连接器技能扫描策略与直接 MCP 服务器技能开关边界配对" ;
-    cc:rel_constrained_by cc:glossary_account_connector ;
-    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills ;
-    cc:source "https://code.claude.com/docs/en/mcp" .
-
 cc:doc_mcp_declared_elicitation_form_url_modes a cc:Capability ;
     rdfs:label "MCP 连接客户端声明的 elicitation 模式：2026-07-28 及旧版 stdio/SSE/HTTP/WebSocket 配置连接声明 form 与 url 两种模式；其他旧版连接仅声明裸 elicitation 与 form 模式" ;
     rdfs:comment "官方 MCP 文档：客户端连接时发送的 capabilities 告知服务器可请求哪些 elicitation 模式。协议版本 2026-07-28 的连接，以及 2025-11-25 及更早版本下用户配置中的 stdio、SSE、HTTP、WebSocket 服务器连接，声明 `elicitation: {form: {}, url: {}}`，服务器可请求两种模式；该行为要求 Claude Code v2.1.287 或更新。其余旧版本连接（如 claude.ai 连接器）声明裸 `elicitation: {}`，只允许 form 模式；Java MCP SDK 0.17.0 及更早版本可能拒绝同时含 form 与 url 的声明。" ;
@@ -5978,6 +5965,24 @@ cc:doc_mcp_signin_server_entry a cc:PermissionBoundary ;
     cc:rel_constrained_by cc:doc_mcp_project_server_trust_approvals ;
     cc:source "https://code.claude.com/docs/en/mcp",
         "https://code.claude.com/docs/en/mcp-quickstart" .
+
+cc:doc_mcp_skill_plugin_vs_server_distribution a cc:Capability ;
+    rdfs:label "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复" ;
+    rdfs:comment "官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。" ;
+    cc:attribute_decision_rule "generic-content-plugin; account-specific-content-server" ;
+    cc:attribute_duplicate_namespace_risk "True" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_round "698" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Plugin skill directory origin and namespacing",
+        "Plugins bundle skills and MCP servers for generic distribution",
+        "Server-provided skills are distributed through MCP" ;
+    cc:rel_integrates_with cc:plugin_bundle,
+        cc:skill_directory_plugin_skills_dir_origin,
+        cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_mcp_task_author_capability_negotiation a cc:Protocol ;
     rdfs:label "MCP server author task capability negotiation in _meta clientCapabilities" ;
@@ -12565,16 +12570,6 @@ cc:doc_ship_watch_refused_uncommitted_mutating_commands a cc:PermissionBoundary 
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:doc_watch_stopped_reason_classification ;
     cc:source "https://code.claude.com/docs/en/ship-command.md" .
-
-cc:doc_skill_discovery_name_description_on_demand_content a cc:PluginSkill ;
-    rdfs:label "Skill discovery reads name and description; only the chosen skill's full content enters context" ;
-    rdfs:comment "Official large-codebase documentation: when many directories contribute skills, Claude chooses from each discovered skill's name and description; the selected skill's full content then loads into context. Keeping the description list small is a discoverability and context-size boundary." ;
-    cc:attribute_area "skill-discovery-description-on-demand" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_depends_on "" ;
-    cc:rel_depends_on cc:doc_feature_skill_mcp_composition ;
-    cc:source "https://code.claude.com/docs/en/large-codebases.md",
-        "https://code.claude.com/docs/en/skills.md" .
 
 cc:doc_skill_distribution_scopes a cc:Skill ;
     rdfs:label "技能分发作用域：项目技能随版本控制提交、插件 skills/ 目录、托管设置组织级部署" ;
@@ -28845,22 +28840,6 @@ cc:entry_2_1_347_mcp_reauth_clear_authentication_first a cc:SecurityBoundary ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/mcp" .
 
-cc:entry_2_1_347_mcp_skills_cloud_beta a cc:PermissionBoundary ;
-    rdfs:label "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供" ;
-    rdfs:comment "2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。" ;
-    cc:attribute_admin_setting "disableDirectMcpSkills=false" ;
-    cc:attribute_availability "beta on Bedrock, Vertex, Foundry and other clouds" ;
-    cc:attribute_excluded_surface "claude -p" ;
-    cc:attribute_ingestion_phase "45-minute cron round695" ;
-    cc:attribute_source_channel "official-public-changelog" ;
-    cc:attribute_version "2.1.347" ;
-    cc:licenseStatus "official-public-changelog-entry" ;
-    cc:note_integrates_with "MCP skill local feature limits",
-        "managed MCP skill switch and cloud beta channel" ;
-    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills,
-        cc:skill_mcp_server_unsupported_local_features ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:entry_2_1_347_mcp_tasks_fork_subagent_cloud a cc:IntegrationArtifact ;
     rdfs:label "2.1.347 MCP Tasks 支持 fork、VS Code/Desktop 子代理与云通道" ;
     rdfs:comment "Claude Code 2.1.347 changelog：MCP Tasks 长任务可在 fork、VS Code 与 Claude Desktop 子代理中运行，并在 Bedrock、Vertex、Foundry 等云通道的对应应用中可用；CLAUDE_CODE_DISABLE_MCP_TASKS=1 可关闭。任务仍由 MCP server 侧执行，客户端负责接受任务、轮询/通知和获取结果；这不等于本地后台进程、通用 AGI 或跨厂商任务兼容认证。" ;
@@ -40295,16 +40274,6 @@ cc:mcp_roots_list a cc:Protocol ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_integrates_with cc:doc_mcp_roots_list_changed_notification .
 
-cc:mcp_skill_supporting_files_resource_delivery a cc:Skill ;
-    rdfs:label "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill" ;
-    rdfs:comment "Official Skills documentation: MCP servers can provide skills, and Claude reads the skill's supporting files from the server as MCP resources. Because the server supplies the content, local-only skill features do not apply; the documentation lists ignored frontmatter/local behavior such as tool grants, hooks, model, effort, context, agent, background, shell, paths, metadata, commands, @ file references and the listed project/session placeholders. This entry records that availability boundary only, not server internals." ;
-    cc:attribute_delivery "MCP resources" ;
-    cc:attribute_source_server_provided "True" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_mcp_server_publish ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:mcp_status_blocked_policy a cc:Capability ;
     rdfs:label "MCP 状态：被企业托管策略阻止" ;
     rdfs:comment "组织策略封禁该服务器时不发起连接；需管理员确认策略来源" ;
@@ -40412,19 +40381,6 @@ cc:mem_antigravity_skills_discovery a cc:MemoryFile ;
     cc:rel_integrates_with cc:product_antigravity ;
     cc:source "https://antigravity.google/docs/changelog/",
         "https://antigravity.google/docs/skills/" .
-
-cc:mem_auto_memory_file_read_recall_not_vector a cc:MemoryContext ;
-    rdfs:label "Auto Memory 召回路径：索引加载与主题文件按需读取" ;
-    rdfs:comment "Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_phase "30" ;
-    cc:attribute_retrieval_model "file-index-plus-on-demand-file-read" ;
-    cc:attribute_round "692" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "session-context-management" ;
-    cc:note_integrates_with "主题文件按需读取的召回路径" ;
-    cc:rel_integrates_with cc:mem_on_demand_recall ;
-    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_auto_memory_go_ahead_persistence a cc:MemoryContext ;
     rdfs:label "auto memory 可记住用户明确授权的重复动作，如 always push after commit" ;
@@ -44166,22 +44122,6 @@ cc:skill_cowork_cloud_no_local_skills a cc:Skill ;
     cc:rel_integrates_with cc:cap_skills_hooks_memory ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_directory_plugin_skills_dir_origin a cc:Plugin ;
-    rdfs:label "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载" ;
-    rdfs:comment "Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable." ;
-    cc:attribute_provenance_source "official-doc" ;
-    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
-    cc:attribute_topic "skills-directory plugin origin, trust and managed blocking" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件",
-        "strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面",
-        "技能目录通过 .claude-plugin/plugin.json 形成插件清单" ;
-    cc:rel_integrates_with cc:doc_setting_strict_known_marketplaces,
-        cc:plugin_manifest,
-        cc:setting_strict_plugin_only_customization_skills ;
-    cc:source "https://code.claude.com/docs/en/plugins/loading",
-        "https://code.claude.com/docs/en/skills" .
-
 cc:skill_disable_model_invocation_preload_scheduled_boundary a cc:Skill ;
     rdfs:label "disable-model-invocation 的预载与定时触发边界" ;
     rdfs:comment "disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。" ;
@@ -44329,22 +44269,6 @@ cc:skill_injected_command_shell_selection a cc:Tool ;
     cc:note_integrates_with "injected command shell selection and failure" ;
     cc:rel_integrates_with cc:skill_injected_dynamic_context_command ;
     cc:source "https://code.claude.com/docs/en/skills" .
-
-cc:skill_listing_description_eviction_least_used a cc:Capability ;
-    rdfs:label "技能列表描述预算溢出时按最少调用优先丢弃" ;
-    rdfs:comment "官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。" ;
-    cc:attribute_budget_default_fraction "0.01" ;
-    cc:attribute_eviction_order "least-invoked descriptions first" ;
-    cc:attribute_ingestion_phase "10-minute cron round696" ;
-    cc:attribute_manual_invocation_boundary "description eviction does not disable /name invocation" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "技能描述预算作用于 Skill 工具可见列表",
-        "描述淘汰策略与技能列表预算设置相连" ;
-    cc:rel_integrates_with cc:setting_skill_listing_budget_fraction,
-        cc:tool_plugin_skill ;
-    cc:source "https://code.claude.com/docs/en/settings-reference",
-        "https://code.claude.com/docs/en/skills" .
 
 cc:skill_mcp_frontmatter_body_restrictions a cc:PermissionBoundary ;
     rdfs:label "MCP 技能 frontmatter 与动态上下文限制：多个字段被忽略，! 命令、@ 引用和项目变量不生效" ;
@@ -44804,15 +44728,6 @@ cc:tool_qwen_open_computer_use a cc:Tool ;
     cc:rel_connects_via cc:mcp_protocol ;
     cc:rel_documented_by cc:repo_qwen_open_computer_use_github ;
     cc:source "https://github.com/QwenLM/open-computer-use" .
-
-cc:tool_read_mcp_resource a cc:Tool ;
-    rdfs:label "ReadMcpResourceTool MCP 资源读取工具" ;
-    rdfs:comment "按 URI 读取指定 MCP 资源" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mcp_protocol,
-        cc:tool_mcp_resources ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:tool_search_plugins a cc:Tool ;
     rdfs:label "SearchPlugins 插件目录检索工具" ;
@@ -49450,6 +49365,19 @@ cc:doc_mcp_connector_requires_user_interaction a cc:PermissionBoundary ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/managed-mcp" .
 
+cc:doc_mcp_connector_skill_security_scan_boundary a cc:SecurityBoundary ;
+    rdfs:label "连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围" ;
+    rdfs:comment "官方 MCP 文档安全边界：Anthropic 对部分连接器提供的技能进行服务端扫描；在企业组织于 Organization settings > Plugins & skills > Policy 保持技能与插件安全扫描开启时，claude.ai 上添加的第三方 Directory 连接器与自定义连接器所附技能，版本须通过扫描后才加载。其他连接器与服务器（包括经 claude mcp add 添加的 Directory 服务器）所附技能不经过该扫描；技能可引导 Claude 执行代码，服务器也可随时更改技能，仅应接入受信任的服务器。本条目只记录公开扫描范围、例外与信任边界，不收录内部扫描规则、评分或未公开实现。" ;
+    cc:attribute_area "mcp-security" ;
+    cc:attribute_concept "connector skill server-side security scan scope and trust boundary" ;
+    cc:attribute_policy_location "Organization settings > Plugins & skills > Policy" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "扫描范围依附于 claude.ai 账号连接器定义" ;
+    cc:note_integrates_with "连接器技能扫描策略与直接 MCP 服务器技能开关边界配对" ;
+    cc:rel_constrained_by cc:glossary_account_connector ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
 cc:doc_mcp_disable_exclusive_empty_server_map a cc:PermissionBoundary ;
     rdfs:label "Disable-MCP pattern: an empty managed-mcp.json server map loads no user-configured servers" ;
     rdfs:comment "Official managed-MCP documentation: the disable-MCP pattern uses managed-mcp.json with an empty server map so ordinary configured servers do not load; servers that load under exclusive control are excepted by the documented rule." ;
@@ -49483,6 +49411,61 @@ cc:doc_mcp_roots_list_changed_notification a cc:Protocol ;
     cc:attribute_method "notifications/roots/list_changed" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/mcp.md" .
+
+cc:doc_mcp_skill_availability_support_matrix a cc:PermissionBoundary ;
+    rdfs:label "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接" ;
+    rdfs:comment "官方 MCP 文档规定：Pro、Max、Ultra 以 /login 登录时 MCP 技能开启；Team、Enterprise 需 Owner 在 Organization settings > Connectors 开启 Skills over MCP，且 Plugins and skills 设置也必须开启。其他服务器（包括插件服务器）需在最高优先级 admin source 的 managed settings 中把 disableDirectMcpSkills 设为 false；云厂商会话还需该 admin source 覆盖云通道。支持的云厂商包括 Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform、Claude Models on Google Cloud（Anthropic managed）和 Microsoft Foundry，开发者需 v2.1.347 或更高版本及受支持模型/会话类型；claude -p 不提供。API key、Console 登录或长期令牌可开启技能，但 claude.ai connectors 不加载；若组织使用客户管理加密密钥或关闭产品反馈，API key/Console/长期令牌场景也可能关闭。支持 VS Code、本地 Desktop、终端（含 JetBrains IDE）；需要 Fable 或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更新模型，非云通道还需直连 Anthropic 且 feature flag fetching 开启。cloud sessions、claude -p、claude remote-control server mode、GitHub Actions、Agent SDK，以及自定义 ANTHROPIC_BASE_URL、apiKeyHelper、ANTHROPIC_AUTH_TOKEN、Claude apps gateway 或 LLM 网关代理等场景可能不支持或需额外合规确认。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_round "698" ;
+    cc:attribute_source_channel "official-public-docs-and-changelog" ;
+    cc:attribute_supported_surfaces "['VS Code', 'local Desktop', 'terminal', 'JetBrains IDEs']" ;
+    cc:attribute_unsupported_surfaces "['cloud sessions', 'claude -p', 'claude remote-control server mode', 'GitHub Actions', 'Agent SDK']" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "2.1.347 cloud beta and claude -p exclusion",
+        "Managed setting and connector organization controls" ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills,
+        cc:entry_2_1_347_mcp_skills_cloud_beta ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_skill_file_size_and_unsupported_content_limits a cc:SecurityBoundary ;
+    rdfs:label "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载" ;
+    rdfs:comment "官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。" ;
+    cc:attribute_digest "SHA-256" ;
+    cc:attribute_max_skill_kb "400" ;
+    cc:attribute_max_skills_per_server "100" ;
+    cc:attribute_max_text_file_kb "100" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_round "698" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "File limits are separate from connector security scanning coverage",
+        "Skill supporting files are delivered as MCP resources" ;
+    cc:rel_integrates_with cc:doc_mcp_connector_skill_security_scan_boundary,
+        cc:mcp_skill_supporting_files_resource_delivery ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
+
+cc:doc_mcp_skill_permission_rules_version_approval a cc:PermissionBoundary ;
+    rdfs:label "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界" ;
+    rdfs:comment "官方 MCP 文档规定：auto mode 下分类器替代多数提示，并在不读取技能正文的情况下决策；Manual 或 acceptEdits 模式显示审批提示。终端选择 Allow this version 后，在技能文件变化前跳过提示与分类器；删除 /permissions 中对应规则可移除该批准。ask 规则或 Restrict to Always ask 会在每次加载技能时要求批准，即使处于 auto、plan 或 bypassPermissions；plan 模式没有 ask 规则时仍会显示已批准版本提示，但终端 bypass 可用时可无提示加载。直接输入技能命令本身不需要审批。权限规则支持 Skill(mcp__server__*)、Skill(server:skill) 与 deny mcp__server；deny 会阻止技能（含键入命令），但普通 MCP 资源读取仍允许；要阻止技能支撑文件读取，需要 deny ReadMcpResourceTool。per-tool controls 不适用于技能。" ;
+    cc:attribute_approval_modes "['auto', 'manual', 'acceptEdits', 'plan', 'bypassPermissions']" ;
+    cc:attribute_minimum_version "2.1.331" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_round "698" ;
+    cc:attribute_rule_patterns "['Skill(mcp__server__*)', 'Skill(server:skill)', 'deny mcp__server', 'ReadMcpResourceTool']" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files",
+        "Organization managed switch controls direct MCP server skills",
+        "Skill tool permission rules use the standard allow/ask/deny rule model" ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills,
+        cc:glossary_permission_rule,
+        cc:tool_read_mcp_resource ;
+    cc:source "https://code.claude.com/docs/en/mcp" .
 
 cc:doc_mcp_tool_call_timeout a cc:PermissionBoundary ;
     rdfs:label "MCP 工具调用超时边界（per-server timeout / MCP_TOOL_TIMEOUT）" ;
@@ -51965,6 +51948,35 @@ cc:doc_ship_agent_usage_credit_billing_boundary a cc:PermissionBoundary ;
         cc:review_billing_organization_usage_credits ;
     cc:source "https://code.claude.com/docs/en/claude-ship.md" .
 
+cc:doc_skill_compaction_reattach_token_budget a cc:MemoryContext ;
+    rdfs:label "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃" ;
+    rdfs:comment "官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。" ;
+    cc:attribute_combined_budget_tokens "25000" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_per_skill_tokens "5000" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_retrieval_model "context-message-reattachment-not-vector-search" ;
+    cc:attribute_round "698" ;
+    cc:attribute_selection_order "most-recent-invocation-first" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation" ;
+    cc:note_integrates_with "Description discovery is separate from full-body reattachment after compaction",
+        "Skill listing description eviction is a separate budget from body reattachment" ;
+    cc:rel_integrates_with cc:doc_skill_discovery_name_description_on_demand_content,
+        cc:skill_listing_description_eviction_least_used ;
+    cc:source "https://code.claude.com/docs/en/context-window",
+        "https://code.claude.com/docs/en/skills" .
+
+cc:doc_skill_discovery_name_description_on_demand_content a cc:PluginSkill ;
+    rdfs:label "Skill discovery reads name and description; only the chosen skill's full content enters context" ;
+    rdfs:comment "Official large-codebase documentation: when many directories contribute skills, Claude chooses from each discovered skill's name and description; the selected skill's full content then loads into context. Keeping the description list small is a discoverability and context-size boundary." ;
+    cc:attribute_area "skill-discovery-description-on-demand" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_depends_on "" ;
+    cc:rel_depends_on cc:doc_feature_skill_mcp_composition ;
+    cc:source "https://code.claude.com/docs/en/large-codebases.md",
+        "https://code.claude.com/docs/en/skills.md" .
+
 cc:doc_skill_scope_subdir_parent_root_user_enterprise a cc:PermissionBoundary ;
     rdfs:label "Skill scope follows launch directory: subdirectory, ancestors to root, user and enterprise levels" ;
     rdfs:comment "Official large-codebase documentation: starting from a subdirectory exposes skills in that directory, every parent up to the repository root, and user/enterprise levels; starting at the root adds root skills and skills from subdirectories touched during the session. This records filesystem-scope visibility, not plugin installation scope." ;
@@ -53469,6 +53481,36 @@ cc:entry_2_1_347_desktop_api_key_console_session_copy_approval a cc:PermissionBo
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "/desktop 会话移交" ;
     cc:rel_integrates_with cc:chan_desktop_handoff ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_mcp_skills_cloud_beta a cc:PermissionBoundary ;
+    rdfs:label "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供" ;
+    rdfs:comment "2.1.347 changelog：MCP servers 提供的技能在 Bedrock、Vertex、Foundry 及其他云通道以 beta 提供，但 claude -p 中不提供；管理员需在 managed settings 中将 disableDirectMcpSkills 设为 false。既有设置条目记录该开关与 v2.1.331 最低版本，本条目补充云通道、beta 状态和非交互模式排除。" ;
+    cc:attribute_admin_setting "disableDirectMcpSkills=false" ;
+    cc:attribute_availability "beta on Bedrock, Vertex, Foundry and other clouds" ;
+    cc:attribute_excluded_surface "claude -p" ;
+    cc:attribute_ingestion_phase "45-minute cron round695" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "MCP skill local feature limits",
+        "managed MCP skill switch and cloud beta channel" ;
+    cc:rel_integrates_with cc:doc_setting_disable_direct_mcp_skills,
+        cc:skill_mcp_server_unsupported_local_features ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:entry_2_1_347_memory_write_preserve_unread_and_external_lines a cc:MemoryContext ;
+    rdfs:label "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖" ;
+    rdfs:comment "2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。" ;
+    cc:attribute_concept "memory-write-conflict-external-append-fix" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "00" ;
+    cc:attribute_round "698" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.347" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_integrates_with "File-based memory write conflict remains distinct from vector semantic recall" ;
+    cc:rel_integrates_with cc:mem_auto_memory_file_read_recall_not_vector ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:entry_2_1_347_otel_http_export_retry_ipv6_userinfo a cc:Capability ;
@@ -55674,6 +55716,16 @@ cc:mcp_server_shutdown a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mcp_transport_stdio .
 
+cc:mcp_skill_supporting_files_resource_delivery a cc:Skill ;
+    rdfs:label "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill" ;
+    rdfs:comment "Official Skills documentation: MCP servers can provide skills, and Claude reads the skill's supporting files from the server as MCP resources. Because the server supplies the content, local-only skill features do not apply; the documentation lists ignored frontmatter/local behavior such as tool grants, hooks, model, effort, context, agent, background, shell, paths, metadata, commands, @ file references and the listed project/session placeholders. This entry records that availability boundary only, not server internals." ;
+    cc:attribute_delivery "MCP resources" ;
+    cc:attribute_source_server_provided "True" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:mcp_task_poll_ttl_status_fields a cc:IntegrationArtifact ;
     rdfs:label "MCP Tasks：ttlMs、pollIntervalMs 与 statusMessage 任务字段" ;
     rdfs:comment "长任务 tools/call 结果携带 taskId、status、createdAt、lastUpdatedAt、ttlMs；pollIntervalMs 为 tasks/get 轮询间隔，statusMessage 展示最新任务状态；ttlMs 可为 null，Claude 不会仅因 ttlMs 过期丢弃任务。" ;
@@ -55724,6 +55776,19 @@ cc:mem_at_path_import_depth a cc:MemoryFile ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:mem_symlink_import ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_auto_memory_file_read_recall_not_vector a cc:MemoryContext ;
+    rdfs:label "Auto Memory 召回路径：索引加载与主题文件按需读取" ;
+    rdfs:comment "Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_phase "30" ;
+    cc:attribute_retrieval_model "file-index-plus-on-demand-file-read" ;
+    cc:attribute_round "692" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "session-context-management" ;
+    cc:note_integrates_with "主题文件按需读取的召回路径" ;
+    cc:rel_integrates_with cc:mem_on_demand_recall ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_custom_directory a cc:MemoryFile ;
@@ -58985,6 +59050,22 @@ cc:skill_creator_eval_workflow a cc:Capability ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:skill_directory_plugin_skills_dir_origin a cc:Plugin ;
+    rdfs:label "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载" ;
+    rdfs:comment "Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable." ;
+    cc:attribute_provenance_source "official-doc" ;
+    cc:attribute_provenance_timestamp "2026-12-15T08:27:38.525373Z" ;
+    cc:attribute_topic "skills-directory plugin origin, trust and managed blocking" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "strictKnownMarketplaces 未允许 skills-dir 来源时可跳过技能目录插件",
+        "strictPluginOnlyCustomization 可屏蔽技能目录插件的技能/命令等定制面",
+        "技能目录通过 .claude-plugin/plugin.json 形成插件清单" ;
+    cc:rel_integrates_with cc:doc_setting_strict_known_marketplaces,
+        cc:plugin_manifest,
+        cc:setting_strict_plugin_only_customization_skills ;
+    cc:source "https://code.claude.com/docs/en/plugins/loading",
+        "https://code.claude.com/docs/en/skills" .
+
 cc:skill_disable_setting a cc:Capability ;
     rdfs:label "disableBundledSkills 内置技能关闭设置" ;
     rdfs:comment "设置项用于关闭随附的 bundled skills；个别技能依赖动态工作流等特定功能才可用" ;
@@ -59028,6 +59109,22 @@ cc:skill_injected_command_failure_and_permission_semantics a cc:PermissionBounda
     cc:note_integrates_with "Inline injected-command execution and approval boundary" ;
     cc:rel_integrates_with cc:skill_injected_dynamic_context_command ;
     cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_listing_description_eviction_least_used a cc:Capability ;
+    rdfs:label "技能列表描述预算溢出时按最少调用优先丢弃" ;
+    rdfs:comment "官方 Skills 文档：技能列表始终包含全部技能名，但描述受字符预算限制；预算随模型上下文窗口的 1% 缩放。溢出时从调用最少的技能开始丢弃描述，常用技能保留完整描述。/context 的 Skills 行显示裁剪后的列表大小；skillListingBudgetFraction、SLASH_COMMAND_TOOL_CHAR_BUDGET 与 skillOverrides 的 name-only 可调整预算。该机制只影响模型发现所需关键词，不修改 SKILL.md 正文，也不阻止用户手动 /name 调用。" ;
+    cc:attribute_budget_default_fraction "0.01" ;
+    cc:attribute_eviction_order "least-invoked descriptions first" ;
+    cc:attribute_ingestion_phase "10-minute cron round696" ;
+    cc:attribute_manual_invocation_boundary "description eviction does not disable /name invocation" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "技能描述预算作用于 Skill 工具可见列表",
+        "描述淘汰策略与技能列表预算设置相连" ;
+    cc:rel_integrates_with cc:setting_skill_listing_budget_fraction,
+        cc:tool_plugin_skill ;
+    cc:source "https://code.claude.com/docs/en/settings-reference",
+        "https://code.claude.com/docs/en/skills" .
 
 cc:skill_mcp_server_unsupported_local_features a cc:PluginSkill ;
     rdfs:label "MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略" ;
@@ -59615,6 +59712,15 @@ cc:tool_openai_web_search a cc:Tool ;
         cc:tool_openai_healthcare_clinical_search_index ;
     cc:source "https://openai.com/index/new-tools-for-building-agents/",
         "https://openai.github.io/openai-agents-python/tools/" .
+
+cc:tool_read_mcp_resource a cc:Tool ;
+    rdfs:label "ReadMcpResourceTool MCP 资源读取工具" ;
+    rdfs:comment "按 URI 读取指定 MCP 资源" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mcp_protocol,
+        cc:tool_mcp_resources ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:tool_remote_trigger a cc:Tool ;
     rdfs:label "RemoteTrigger 云端定时任务工具" ;
@@ -61495,18 +61601,6 @@ cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
     cc:rel_integrates_with cc:entry_2_1_332_empty_session_background_transcript_load ;
     cc:source "https://code.claude.com/docs/en/claude-directory",
         "https://code.claude.com/docs/en/how-claude-code-works" .
-
-cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
-    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
-    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
-    cc:attribute_minimum_version "2.1.331" ;
-    cc:attribute_scope "Managed" ;
-    cc:attribute_setting_key "disableDirectMcpSkills" ;
-    cc:attribute_type "Boolean" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:skill_mcp_server_publish ;
-    cc:source "https://code.claude.com/docs/en/settings-reference" .
 
 cc:doc_settings_managed_source_status a cc:PermissionBoundary ;
     rdfs:label "组织托管设置来源与 /status 可见性" ;
@@ -65087,7 +65181,9 @@ cc:doc_context_window_compaction_survivors a cc:MemoryContext ;
     rdfs:comment "Official context-window documentation: after compaction, the system prompt and output style still apply; project-root CLAUDE.md and unscoped rules are reinjected from disk; auto memory is reinjected from disk; skill descriptions are rebuilt from current skills and reinjected; a Git status snapshot present at session start is read fresh from the repository. The entry records what survives rather than transcript message contents." ;
     cc:attribute_survivors "['system prompt', 'output style', 'root CLAUDE.md and unscoped rules', 'auto memory', 'rebuilt skill descriptions', 'fresh Git status snapshot']" ;
     cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_constrained_by "Compaction survivor detail: invoked skill bodies are reattached under token budgets" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:doc_skill_compaction_reattach_token_budget ;
     cc:rel_integrates_with cc:mem_compaction_reinject ;
     cc:source "https://code.claude.com/docs/en/context-window.md" .
 
@@ -65733,16 +65829,6 @@ cc:fix_runner_resume_preserves_task_list a cc:CIIntegration ;
     cc:rel_integrates_with cc:claude_code_action,
         cc:tool_task_list ;
     cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:glossary_permission_rule a cc:PermissionMode ;
-    rdfs:label "Permission rule: allow/ask/deny entry matched by tool name and argument pattern" ;
-    rdfs:comment "Official glossary: rules evaluate deny→ask→allow with first match winning; permission rules are fine-grained controls layered above the broader permission mode. Existing rule records cover name wildcards and input-parameter matching." ;
-    cc:attribute_area "glossary-permission-rule" ;
-    cc:attribute_evaluation_order "['deny', 'ask', 'allow']" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:perm_rule_eval_order ;
-    cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:hook_config_change a cc:HookEvent ;
     rdfs:label "ConfigChange 配置变更事件" ;
@@ -67564,6 +67650,18 @@ cc:doc_session_scratchpad_dir a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/claude-directory" .
 
+cc:doc_setting_disable_direct_mcp_skills a cc:PermissionBoundary ;
+    rdfs:label "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors" ;
+    rdfs:comment "Official settings-reference: this managed key controls skills from MCP servers other than claude.ai connectors; connectors use the Owner's Organization settings > Connectors Skills over MCP switch. true hides and loads no direct MCP skills while servers keep their tools; false allows them on eligible Team and Enterprise plans. MCP-server skills require Claude Code v2.1.331 or later." ;
+    cc:attribute_minimum_version "2.1.331" ;
+    cc:attribute_scope "Managed" ;
+    cc:attribute_setting_key "disableDirectMcpSkills" ;
+    cc:attribute_type "Boolean" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:skill_mcp_server_publish ;
+    cc:source "https://code.claude.com/docs/en/settings-reference" .
+
 cc:doc_setting_enabled_plugins a cc:Plugin ;
     rdfs:label "enabledPlugins maps plugin@marketplace names to per-scope on/off booleans" ;
     rdfs:comment "Official settings-reference: enabledPlugins turns individual plugins on or off, keyed by plugin-name@marketplace-name. A plugin with no entry at any scope follows its manifest defaultEnabled value; the /plugin or claude plugin enable command writes this key when a user changes the setting." ;
@@ -67702,6 +67800,16 @@ cc:glossary_bundled_skills a cc:Skill ;
     cc:licenseStatus "official-doc-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_workflow_bundled ;
+    cc:source "https://code.claude.com/docs/en/glossary.md" .
+
+cc:glossary_permission_rule a cc:PermissionMode ;
+    rdfs:label "Permission rule: allow/ask/deny entry matched by tool name and argument pattern" ;
+    rdfs:comment "Official glossary: rules evaluate deny→ask→allow with first match winning; permission rules are fine-grained controls layered above the broader permission mode. Existing rule records cover name wildcards and input-parameter matching." ;
+    cc:attribute_area "glossary-permission-rule" ;
+    cc:attribute_evaluation_order "['deny', 'ask', 'allow']" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:perm_rule_eval_order ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
 
 cc:guide_troubleshooting a cc:Capability ;
@@ -68677,19 +68785,6 @@ cc:settings_config_dir a cc:Capability ;
     cc:rel_integrates_with cc:session_transcript_storage ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
-cc:skill_mcp_server_publish a cc:Skill ;
-    rdfs:label "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目" ;
-    rdfs:comment "MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。" ;
-    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
-    cc:attribute_release "2.1.332" ;
-    cc:attribute_topic "skill-mcp-discovery" ;
-    cc:licenseStatus "official-document-feature-entry" ;
-    cc:note_connects_via "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_integrates_with cc:plugin_subagent ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:team_mailbox a cc:Capability ;
     rdfs:label "Agent mailbox 消息邮箱（JSON 收件箱文件）" ;
     rdfs:comment "代理间消息系统；每个代理邮箱为 ~/.claude/teams/{team}/inboxes/{agent}.json；写入收件箱文件成功才标记已发送；格式不符条目读取时报错并剔除" ;
@@ -69085,6 +69180,25 @@ cc:set_config_menu a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:skill_mcp_server_publish a cc:Skill ;
+    rdfs:label "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目" ;
+    rdfs:comment "MCP 服务器可在 beta 阶段发布 Skills；Claude Code `/` 菜单以 `server:skill` 形式显示，其他 Skills 保持原名称。" ;
+    cc:attribute_provenance_timestamp "2026-11-28T04:37:35.463187+00:00" ;
+    cc:attribute_release "2.1.332" ;
+    cc:attribute_topic "skill-mcp-discovery" ;
+    cc:licenseStatus "official-document-feature-entry" ;
+    cc:note_connects_via "" ;
+    cc:note_constrained_by "MCP skill load approval, version allow rule and deny/ask syntax",
+        "Per-server count, file size, binary and unsupported-folder loading limits",
+        "Plan, cloud, model, feature-flag, session and proxy availability matrix" ;
+    cc:note_integrates_with "" ;
+    cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:doc_mcp_skill_availability_support_matrix,
+        cc:doc_mcp_skill_file_size_and_unsupported_content_limits,
+        cc:doc_mcp_skill_permission_rules_version_approval ;
+    cc:rel_integrates_with cc:plugin_subagent ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:tool_edit a cc:Tool ;
     rdfs:label "Edit 定向编辑工具" ;
@@ -70284,8 +70398,10 @@ cc:mem_memory_md_index a cc:MemoryFile ;
     rdfs:label "MEMORY.md 记忆索引文件" ;
     rdfs:comment "记忆目录索引，每条记忆一行；会话启动加载前 200 行或 25KB；详细笔记拆进主题文件，索引保持精简" ;
     cc:licenseStatus "local-markdown-files" ;
+    cc:note_constrained_by "MEMORY.md writes preserve unread content and lines appended by other sessions" ;
     cc:note_depends_on "" ;
     cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:entry_2_1_347_memory_write_preserve_unread_and_external_lines ;
     cc:rel_depends_on cc:mem_auto_memory ;
     cc:rel_integrates_with cc:mem_topic_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
@@ -71654,6 +71770,7 @@ cc:MemoryContext a owl:Class ;
         cc:doc_large_codebase_layered_claude_md,
         cc:doc_memory_files_context_not_enforced_config,
         cc:doc_prompt_cache_mid_session_model_switch_invalidation,
+        cc:doc_skill_compaction_reattach_token_budget,
         cc:doc_subagent_memory_context_tool_injection,
         cc:doc_team_teammate_independent_context_window,
         cc:entry_2_1_268_tag_public_channel_memory_isolation,
@@ -71661,6 +71778,7 @@ cc:MemoryContext a owl:Class ;
         cc:entry_2_1_332_prompt_too_long_extra_compaction_retry,
         cc:entry_2_1_333_compaction_attachments_not_reattached,
         cc:entry_2_1_347_compact_continue_last_task_without_ask,
+        cc:entry_2_1_347_memory_write_preserve_unread_and_external_lines,
         cc:entry_2_1_347_purge_worktree_memory_kept_warning,
         cc:fix_memory_dir_outside_block_reads,
         cc:mem_adk_memory_bank,
@@ -71957,17 +72075,6 @@ cc:tool_artifact a cc:Tool ;
         cc:tool_schedule_notify ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:plugin_bundle a cc:Plugin ;
-    rdfs:label "插件打包单元" ;
-    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_bundles "" ;
-    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
-        cc:doc_mod_create_self_contained_component,
-        cc:hook_lifecycle,
-        cc:skill_workflow ;
-    cc:source "https://code.claude.com/docs/en/plugins" .
-
 cc:MemoryFile a owl:Class ;
     rdfs:label "记忆文件" ;
     cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
@@ -72051,6 +72158,17 @@ cc:MemoryFile a owl:Class ;
         cc:setting_global_config_file,
         cc:setting_pr_status_footer_enabled,
         cc:settings_state_dotclaude .
+
+cc:plugin_bundle a cc:Plugin ;
+    rdfs:label "插件打包单元" ;
+    rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_bundles "" ;
+    cc:rel_bundles cc:doc_marketplace_manifest_entry_name_source_description,
+        cc:doc_mod_create_self_contained_component,
+        cc:hook_lifecycle,
+        cc:skill_workflow ;
+    cc:source "https://code.claude.com/docs/en/plugins" .
 
 cc:Channel a owl:Class ;
     rdfs:label "通信通道" ;
@@ -74525,6 +74643,8 @@ cc:PermissionBoundary a owl:Class ;
         cc:doc_mcp_server_disable_toggle_panel,
         cc:doc_mcp_server_team_shared,
         cc:doc_mcp_signin_server_entry,
+        cc:doc_mcp_skill_availability_support_matrix,
+        cc:doc_mcp_skill_permission_rules_version_approval,
         cc:doc_mcp_tool_call_timeout,
         cc:doc_mdm_policy_managed_settings_source,
         cc:doc_memory_retention_sweep_boundary,
@@ -75383,6 +75503,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:doc_mcp_connector_skill_security_scan_boundary,
         cc:doc_mcp_proxy_auth_header_boundary,
         cc:doc_mcp_remove_server_local_oauth_boundary,
+        cc:doc_mcp_skill_file_size_and_unsupported_content_limits,
         cc:doc_mod_hooks_worker_crash_unload_boundary,
         cc:doc_mod_interrupt_background_work_fate_table,
         cc:doc_mod_interrupt_queue_drop_boundary,
@@ -76674,6 +76795,7 @@ cc:Capability a owl:Class ;
         cc:doc_mcp_reserved_builtin_server_name_warning,
         cc:doc_mcp_serve_background_output_path,
         cc:doc_mcp_server_scope_hierarchy_precedence,
+        cc:doc_mcp_skill_plugin_vs_server_distribution,
         cc:doc_mcp_task_call_requirements,
         cc:doc_mcp_tool_result_size_override,
         cc:doc_mod_api_agent_call,

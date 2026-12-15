@@ -102207,6 +102207,149 @@
         "mode": "plan mode",
         "trigger": "unclear user request"
       }
+    },
+    {
+      "id": "doc_mcp_skill_permission_rules_version_approval",
+      "class": "PermissionBoundary",
+      "label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "license_status": "official-public-documentation",
+      "summary": "官方 MCP 文档规定：auto mode 下分类器替代多数提示，并在不读取技能正文的情况下决策；Manual 或 acceptEdits 模式显示审批提示。终端选择 Allow this version 后，在技能文件变化前跳过提示与分类器；删除 /permissions 中对应规则可移除该批准。ask 规则或 Restrict to Always ask 会在每次加载技能时要求批准，即使处于 auto、plan 或 bypassPermissions；plan 模式没有 ask 规则时仍会显示已批准版本提示，但终端 bypass 可用时可无提示加载。直接输入技能命令本身不需要审批。权限规则支持 Skill(mcp__server__*)、Skill(server:skill) 与 deny mcp__server；deny 会阻止技能（含键入命令），但普通 MCP 资源读取仍允许；要阻止技能支撑文件读取，需要 deny ReadMcpResourceTool。per-tool controls 不适用于技能。",
+      "permissions": "规则匹配、版本批准缓存和审批模式均以官方文档为准；该节点不表示 MCP 技能获得比普通工具更高的权限，也不表示服务器技能经过 Anthropic 全量安全审计。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-docs",
+        "minimum_version": "2.1.331",
+        "rule_patterns": [
+          "Skill(mcp__server__*)",
+          "Skill(server:skill)",
+          "deny mcp__server",
+          "ReadMcpResourceTool"
+        ],
+        "approval_modes": [
+          "auto",
+          "manual",
+          "acceptEdits",
+          "plan",
+          "bypassPermissions"
+        ]
+      }
+    },
+    {
+      "id": "doc_mcp_skill_availability_support_matrix",
+      "class": "PermissionBoundary",
+      "label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "license_status": "official-public-documentation",
+      "summary": "官方 MCP 文档规定：Pro、Max、Ultra 以 /login 登录时 MCP 技能开启；Team、Enterprise 需 Owner 在 Organization settings > Connectors 开启 Skills over MCP，且 Plugins and skills 设置也必须开启。其他服务器（包括插件服务器）需在最高优先级 admin source 的 managed settings 中把 disableDirectMcpSkills 设为 false；云厂商会话还需该 admin source 覆盖云通道。支持的云厂商包括 Amazon Bedrock、Claude Platform on AWS、Google Cloud Agent Platform、Claude Models on Google Cloud（Anthropic managed）和 Microsoft Foundry，开发者需 v2.1.347 或更高版本及受支持模型/会话类型；claude -p 不提供。API key、Console 登录或长期令牌可开启技能，但 claude.ai connectors 不加载；若组织使用客户管理加密密钥或关闭产品反馈，API key/Console/长期令牌场景也可能关闭。支持 VS Code、本地 Desktop、终端（含 JetBrains IDE）；需要 Fable 或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更新模型，非云通道还需直连 Anthropic 且 feature flag fetching 开启。cloud sessions、claude -p、claude remote-control server mode、GitHub Actions、Agent SDK，以及自定义 ANTHROPIC_BASE_URL、apiKeyHelper、ANTHROPIC_AUTH_TOKEN、Claude apps gateway 或 LLM 网关代理等场景可能不支持或需额外合规确认。",
+      "permissions": "可用性随计划、组织策略、模型、版本、云厂商、网络代理和合规设置变化；公开文档不构成跨厂商兼容认证、许可证授予或安全保证。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-docs-and-changelog",
+        "version": "2.1.347",
+        "supported_surfaces": [
+          "VS Code",
+          "local Desktop",
+          "terminal",
+          "JetBrains IDEs"
+        ],
+        "unsupported_surfaces": [
+          "cloud sessions",
+          "claude -p",
+          "claude remote-control server mode",
+          "GitHub Actions",
+          "Agent SDK"
+        ]
+      }
+    },
+    {
+      "id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "class": "SecurityBoundary",
+      "label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "license_status": "official-public-documentation",
+      "summary": "官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。",
+      "permissions": "限制只约束技能发现、扫描和加载；不代表技能内容可信、无提示注入、无数据外泄或无未授权命令执行风险。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-docs",
+        "max_skills_per_server": 100,
+        "max_text_file_kb": 100,
+        "max_skill_kb": 400,
+        "digest": "SHA-256"
+      }
+    },
+    {
+      "id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "class": "Capability",
+      "label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "license_status": "official-public-documentation",
+      "summary": "官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。",
+      "sources": [
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-docs",
+        "decision_rule": "generic-content-plugin; account-specific-content-server",
+        "duplicate_namespace_risk": true
+      }
+    },
+    {
+      "id": "doc_skill_compaction_reattach_token_budget",
+      "class": "MemoryContext",
+      "label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "license_status": "official-public-documentation",
+      "summary": "官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。",
+      "permissions": "token 预算和截断位置属于上下文管理边界；不能据此推断技能文件被删除、记忆被持久化或模型具备跨会话语义检索能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/context-window"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-docs",
+        "per_skill_tokens": 5000,
+        "combined_budget_tokens": 25000,
+        "selection_order": "most-recent-invocation-first",
+        "retrieval_model": "context-message-reattachment-not-vector-search"
+      }
+    },
+    {
+      "id": "entry_2_1_347_memory_write_preserve_unread_and_external_lines",
+      "class": "MemoryContext",
+      "label": "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。",
+      "permissions": "版本修复范围以 changelog 为准；不公开内部并发控制实现，也不把文件记忆机制建模为向量数据库。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "00",
+        "round": "698",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "concept": "memory-write-conflict-external-append-fix"
+      }
     }
   ],
   "relations": [
@@ -225782,6 +225925,168 @@
       "target_id": "wf_plan_mode_toggle",
       "target_label": "计划模式会话内切换（Shift+Tab）",
       "channel_or_note": "计划模式切换和规划工作流"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_permission_rules_version_approval",
+      "target_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "channel_or_note": "MCP skill load approval, version allow rule and deny/ask syntax"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_permission_rule",
+      "target_label": "Permission rule: allow/ask/deny entry matched by tool name and argument pattern",
+      "channel_or_note": "Skill tool permission rules use the standard allow/ask/deny rule model"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_read_mcp_resource",
+      "target_label": "ReadMcpResourceTool MCP 资源读取工具",
+      "channel_or_note": "Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "Organization managed switch controls direct MCP server skills"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_availability_support_matrix",
+      "target_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "channel_or_note": "Plan, cloud, model, feature-flag, session and proxy availability matrix"
+    },
+    {
+      "source_id": "doc_mcp_skill_availability_support_matrix",
+      "source_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "Managed setting and connector organization controls"
+    },
+    {
+      "source_id": "doc_mcp_skill_availability_support_matrix",
+      "source_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_347_mcp_skills_cloud_beta",
+      "target_label": "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供",
+      "channel_or_note": "2.1.347 cloud beta and claude -p exclusion"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "target_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "channel_or_note": "Per-server count, file size, binary and unsupported-folder loading limits"
+    },
+    {
+      "source_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "source_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_connector_skill_security_scan_boundary",
+      "target_label": "连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围",
+      "channel_or_note": "File limits are separate from connector security scanning coverage"
+    },
+    {
+      "source_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "source_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_skill_supporting_files_resource_delivery",
+      "target_label": "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill",
+      "channel_or_note": "Skill supporting files are delivered as MCP resources"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_mcp_server_publish",
+      "target_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "channel_or_note": "Server-provided skills are distributed through MCP"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Plugins bundle skills and MCP servers for generic distribution"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_directory_plugin_skills_dir_origin",
+      "target_label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "channel_or_note": "Plugin skill directory origin and namespacing"
+    },
+    {
+      "source_id": "doc_context_window_compaction_survivors",
+      "source_label": "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_skill_compaction_reattach_token_budget",
+      "target_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "channel_or_note": "Compaction survivor detail: invoked skill bodies are reattached under token budgets"
+    },
+    {
+      "source_id": "doc_skill_compaction_reattach_token_budget",
+      "source_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_skill_discovery_name_description_on_demand_content",
+      "target_label": "Skill discovery reads name and description; only the chosen skill's full content enters context",
+      "channel_or_note": "Description discovery is separate from full-body reattachment after compaction"
+    },
+    {
+      "source_id": "doc_skill_compaction_reattach_token_budget",
+      "source_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_listing_description_eviction_least_used",
+      "target_label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "channel_or_note": "Skill listing description eviction is a separate budget from body reattachment"
+    },
+    {
+      "source_id": "mem_memory_md_index",
+      "source_label": "MEMORY.md 记忆索引文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "entry_2_1_347_memory_write_preserve_unread_and_external_lines",
+      "target_label": "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖",
+      "channel_or_note": "MEMORY.md writes preserve unread content and lines appended by other sessions"
+    },
+    {
+      "source_id": "entry_2_1_347_memory_write_preserve_unread_and_external_lines",
+      "source_label": "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_auto_memory_file_read_recall_not_vector",
+      "target_label": "Auto Memory 召回路径：索引加载与主题文件按需读取",
+      "channel_or_note": "File-based memory write conflict remains distinct from vector semantic recall"
     }
   ],
   "instance_relations": [
@@ -349357,6 +349662,168 @@
       "target_id": "wf_plan_mode_toggle",
       "target_label": "计划模式会话内切换（Shift+Tab）",
       "channel_or_note": "计划模式切换和规划工作流"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_permission_rules_version_approval",
+      "target_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "channel_or_note": "MCP skill load approval, version allow rule and deny/ask syntax"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "glossary_permission_rule",
+      "target_label": "Permission rule: allow/ask/deny entry matched by tool name and argument pattern",
+      "channel_or_note": "Skill tool permission rules use the standard allow/ask/deny rule model"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_read_mcp_resource",
+      "target_label": "ReadMcpResourceTool MCP 资源读取工具",
+      "channel_or_note": "Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files"
+    },
+    {
+      "source_id": "doc_mcp_skill_permission_rules_version_approval",
+      "source_label": "MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "Organization managed switch controls direct MCP server skills"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_availability_support_matrix",
+      "target_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "channel_or_note": "Plan, cloud, model, feature-flag, session and proxy availability matrix"
+    },
+    {
+      "source_id": "doc_mcp_skill_availability_support_matrix",
+      "source_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_setting_disable_direct_mcp_skills",
+      "target_label": "disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors",
+      "channel_or_note": "Managed setting and connector organization controls"
+    },
+    {
+      "source_id": "doc_mcp_skill_availability_support_matrix",
+      "source_label": "MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_347_mcp_skills_cloud_beta",
+      "target_label": "MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供",
+      "channel_or_note": "2.1.347 cloud beta and claude -p exclusion"
+    },
+    {
+      "source_id": "skill_mcp_server_publish",
+      "source_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "target_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "channel_or_note": "Per-server count, file size, binary and unsupported-folder loading limits"
+    },
+    {
+      "source_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "source_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_connector_skill_security_scan_boundary",
+      "target_label": "连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围",
+      "channel_or_note": "File limits are separate from connector security scanning coverage"
+    },
+    {
+      "source_id": "doc_mcp_skill_file_size_and_unsupported_content_limits",
+      "source_label": "MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_skill_supporting_files_resource_delivery",
+      "target_label": "MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill",
+      "channel_or_note": "Skill supporting files are delivered as MCP resources"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_mcp_server_publish",
+      "target_label": "MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目",
+      "channel_or_note": "Server-provided skills are distributed through MCP"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Plugins bundle skills and MCP servers for generic distribution"
+    },
+    {
+      "source_id": "doc_mcp_skill_plugin_vs_server_distribution",
+      "source_label": "插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_directory_plugin_skills_dir_origin",
+      "target_label": "技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载",
+      "channel_or_note": "Plugin skill directory origin and namespacing"
+    },
+    {
+      "source_id": "doc_context_window_compaction_survivors",
+      "source_label": "Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "doc_skill_compaction_reattach_token_budget",
+      "target_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "channel_or_note": "Compaction survivor detail: invoked skill bodies are reattached under token budgets"
+    },
+    {
+      "source_id": "doc_skill_compaction_reattach_token_budget",
+      "source_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_skill_discovery_name_description_on_demand_content",
+      "target_label": "Skill discovery reads name and description; only the chosen skill's full content enters context",
+      "channel_or_note": "Description discovery is separate from full-body reattachment after compaction"
+    },
+    {
+      "source_id": "doc_skill_compaction_reattach_token_budget",
+      "source_label": "压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_listing_description_eviction_least_used",
+      "target_label": "技能列表描述预算溢出时按最少调用优先丢弃",
+      "channel_or_note": "Skill listing description eviction is a separate budget from body reattachment"
+    },
+    {
+      "source_id": "mem_memory_md_index",
+      "source_label": "MEMORY.md 记忆索引文件",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "entry_2_1_347_memory_write_preserve_unread_and_external_lines",
+      "target_label": "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖",
+      "channel_or_note": "MEMORY.md writes preserve unread content and lines appended by other sessions"
+    },
+    {
+      "source_id": "entry_2_1_347_memory_write_preserve_unread_and_external_lines",
+      "source_label": "2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mem_auto_memory_file_read_recall_not_vector",
+      "target_label": "Auto Memory 召回路径：索引加载与主题文件按需读取",
+      "channel_or_note": "File-based memory write conflict remains distinct from vector semantic recall"
     }
   ],
   "derived_relations": [
@@ -357812,17 +358279,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6694,
-    "relations": 13729,
+    "instances": 6700,
+    "relations": 13747,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13355,
+    "warnings": 13388,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13355
+  "reasoner_warning_count": 13388
 }

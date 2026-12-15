@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6694** 个实例、**13729** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6700** 个实例、**13747** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3179,6 +3179,7 @@
 | entry_2_1_347_cloud_scheduled_task_question_not_completed | 2.1.347 Web 定时任务在 Claude 提问结束时不再误报 completed | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 Web 定时任务在运行以 Claude 提问结束时仍显示 completed 的问题。任务状态需要区分“执行完成”和“等待用户输入”；该修复不表示定时提示已被完整解决，也不表示后续追问无需人工处理。 |
 | entry_2_1_347_otel_llm_request_span_model_response_id | 2.1.347 OTel llm_request span：gen_ai.request.model 去掉 [1m] 标签，gen_ai.response.id 改为消息 ID | official-public-changelog-entry | Claude Code 2.1.347 changelog：OpenTelemetry claude_code.llm_request span 中，gen_ai.request.model 不再带 [1m] 标签；gen_ai.response.id 现在是消息 ID，请求失败时缺失。该变化影响追踪关联、仪表盘和告警规则；除非单独开启提示词、工具参数或响应内容遥测，否则不代表 span 包含正文。 |
 | entry_2_1_347_mods_routine_lines_excluded_from_transcript | 2.1.347 Mods 常规加载/重载行不再进入 transcript，失败仍显示 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Mods 会把 loads、reloads 等常规行排除在 transcript 之外，失败信息仍会显示。该行为减少常规 Mod 生命周期事件对上下文和转录的噪声，不隐藏工具调用、用户消息或失败诊断。 |
+| doc_mcp_skill_plugin_vs_server_distribution | 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | official-public-documentation | 官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。 |
 
 ## 安全与许可边界
 
@@ -3623,6 +3624,7 @@
 | entry_2_1_347_logout_mcp_login_revocation_warning | 2.1.347 登出时提示无法撤销的 MCP 服务器登录 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /logout and claude auth logout warn and name MCP server logins that could not be revoked. Logging out of Claude Code does not guarantee that every MCP server's OAuth session or server-side token has been revoked; some servers may also sign the user out on other computers. |
 | entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | official-public-docs-derived | Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials. |
 | entry_2_1_347_mcp_reauth_clear_authentication_first | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /mcp 中 Re-authenticate 会使部分服务器登出的问题；若要撤销旧 token，应先选择 Clear authentication。官方 MCP 文档同时说明 Clear authentication 会撤销访问并丢弃该服务器的发现缓存条目，下次连接重新获取工具列表。该条目不记录 token 明文，也不保证服务端撤销一定成功。 |
+| doc_mcp_skill_file_size_and_unsupported_content_limits | MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | official-public-documentation | 官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。 |
 
 ## 模型与托管服务
 
@@ -5273,6 +5275,8 @@
 | memctx_adk_rag_memory_service | ADK VertexAiRagMemoryService 向量检索记忆 | official-public-docs-derived | VertexAiRagMemoryService 将完整会话存入 Vertex AI Knowledge Engine，并按向量相似度检索；配置包括 rag_corpus、similarity_top_k 与 vector_distance_threshold。它与 VertexAiMemoryBankService 的差异是：Memory Bank 由 LLM 从对话中抽取并整合记忆，RAG Memory 保留完整会话语料并通过 Knowledge Engine 做向量相似检索。使用该服务需要 Google Cloud 项目、Knowledge Engine、Agent Platform SDK（可选安装 google-adk[gcp]）及相应认证。 |
 | memctx_bailian_memory_library | 百炼独立记忆库：跨会话事实、技能与画像记忆容器 | official-public-docs-derived | 记忆库是为大模型提供跨会话长期记忆的服务，自动从对话提取关键信息并持久化，后续基于语义检索相关记忆并注入上下文。内容包括事实记忆、用户画像和技能记忆；它是独立 Memory 服务，不是 Qwen Code 的 QWEN.md 文件，也不等同于 Managed Agents 的内置文件记忆。 |
 | doc_subagent_memory_context_tool_injection | Subagent memory 启用后的上下文注入、工具授权与关闭边界 | official-public-docs-derived | 官方 Subagents 文档说明：启用 memory 后，子代理系统提示包含记忆读写说明，并加载其记忆目录中 MEMORY.md 的前 200 行或 25KB（以先达到者为准），同时要求在超限时整理索引；Claude Code 会加入 Read、Write、Edit，且这些工具可在记忆目录之外工作，可通过 disallowedTools 移除。该机制是文件索引加按需文件读取，不是向量检索或 embedding 召回。 |
+| doc_skill_compaction_reattach_token_budget | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | official-public-documentation | 官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。 |
+| entry_2_1_347_memory_write_preserve_unread_and_external_lines | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。 |
 
 ## Skill
 
@@ -19855,6 +19859,24 @@
 | class:PermissionMode | 归类为 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | 类层级：PermissionMode |
 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式 Plan | 计划模式权限与审批边界 |
 | 2.1.347 计划模式在需求不明确时更频繁地先询问 | 集成 | 计划模式会话内切换（Shift+Tab） | 计划模式切换和规划工作流 |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | MCP skill load approval, version allow rule and deny/ask syntax |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | Permission rule: allow/ask/deny entry matched by tool name and argument pattern | Skill tool permission rules use the standard allow/ask/deny rule model |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | ReadMcpResourceTool MCP 资源读取工具 | Deny ReadMcpResourceTool blocks MCP resource reads used for skill supporting files |
+| MCP 技能加载审批与 Skill(mcp__server__*) 规则：版本批准、ask/deny 与命令输入边界 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | Organization managed switch controls direct MCP server skills |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | Plan, cloud, model, feature-flag, session and proxy availability matrix |
+| MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | 集成 | disableDirectMcpSkills turns organization MCP-server skills on or off outside connectors | Managed setting and connector organization controls |
+| MCP 技能可用性矩阵：登录计划、云通道、模型/特性开关、不支持会话与代理连接 | 集成 | MCP 技能在 Bedrock/Vertex/Foundry 等云通道处于 beta，且 claude -p 不提供 | 2.1.347 cloud beta and claude -p exclusion |
+| MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | 受边界约束 | MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | Per-server count, file size, binary and unsupported-folder loading limits |
+| MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | 集成 | 连接器技能安全扫描：claude.ai 目录与自定义连接器技能通过扫描后才加载；claude mcp add 接入服务器的技能不在扫描范围 | File limits are separate from connector security scanning coverage |
+| MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | 集成 | MCP-served skill supporting files are fetched as MCP resources; local-only skill features do not apply to the server-provided skill | Skill supporting files are delivered as MCP resources |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | MCP 服务器发布的 Skills（beta）：`server:skill` 菜单条目 | Server-provided skills are distributed through MCP |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | 插件打包单元 | Plugins bundle skills and MCP servers for generic distribution |
+| 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | 集成 | 技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载 | Plugin skill directory origin and namespacing |
+| Compaction preserves system prompt, output style, disk-reinjected rules, memory, rebuilt skill descriptions and fresh Git snapshot | 受边界约束 | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | Compaction survivor detail: invoked skill bodies are reattached under token budgets |
+| 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | 集成 | Skill discovery reads name and description; only the chosen skill's full content enters context | Description discovery is separate from full-body reattachment after compaction |
+| 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | 集成 | 技能列表描述预算溢出时按最少调用优先丢弃 | Skill listing description eviction is a separate budget from body reattachment |
+| MEMORY.md 记忆索引文件 | 受边界约束 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | MEMORY.md writes preserve unread content and lines appended by other sessions |
+| 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | 集成 | Auto Memory 召回路径：索引加载与主题文件按需读取 | File-based memory write conflict remains distinct from vector semantic recall |
 
 ## 边界规则
 
