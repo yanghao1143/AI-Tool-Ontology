@@ -46327,6 +46327,33 @@ cc:api_adk_rest_server a cc:APISurface ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://adk.dev/runtime/api-server/" .
 
+cc:api_bailian_builtin_memory_store a cc:APISurface ;
+    rdfs:label "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API" ;
+    rdfs:comment "内置记忆是独立于会话管理的跨会话文件树资源，通过 AgentStudio Endpoint 的 /memory_stores 系列接口管理：Memory Store 支持创建、查询、更新、归档；Memory 支持在库内按以 / 开头的路径创建、读取、更新、删除和列表；每次创建、修改、删除自动产生 Memory Version，可按 memory_id、operation、创建时间过滤并查看版本，也可对指定版本正文执行 redact 擦除。文件正文为 UTF-8 文本，单文件最大 102400 bytes；更新可携带 content_sha256 作为乐观锁，路径冲突、条件更新冲突或向已归档记忆库写入会返回 409。列表支持 path_prefix、depth 与 view=basic/full，但不支持按正文关键词搜索；该文件树 API 与 provider=agentstudio_memory 的百炼记忆库语义检索服务是两套机制。" ;
+    cc:attribute_archive_behavior "archive is irreversible; writes and new session bindings are blocked; existing mounts become read-only; list excludes archived unless include_archived=true" ;
+    cc:attribute_endpoint_base "$AGENTSTUDIO_URL" ;
+    cc:attribute_file_path_rule "must start with /; e.g. /notes/project.md" ;
+    cc:attribute_list_capabilities "path_prefix, depth=0/1, view=basic/full; no full-text keyword search" ;
+    cc:attribute_max_content_bytes "102400" ;
+    cc:attribute_memory_deletion "DELETE current file; historical versions remain queryable" ;
+    cc:attribute_memory_id_prefix "mem_" ;
+    cc:attribute_optimistic_concurrency "precondition.content_sha256; conflict returns 409 memory_precondition_failed_error" ;
+    cc:attribute_store_id_prefix "memstore_" ;
+    cc:attribute_version_id_prefix "memver_" ;
+    cc:attribute_version_list_view "basic excludes content and defaults to 20 items; full returns unredacted content and limits to 20 items" ;
+    cc:attribute_version_operations "['created', 'modified', 'deleted']" ;
+    cc:attribute_version_redaction "POST .../memory_versions/{memory_version_id}/redact; irreversible and idempotent; does not affect current memory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-store-api",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-store-create",
+        "https://help.aliyun.com/zh/model-studio/memory-store-update",
+        "https://help.aliyun.com/zh/model-studio/memory-update",
+        "https://help.aliyun.com/zh/model-studio/memory-version-list",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact" .
+
 cc:api_bailian_knowledge_api a cc:APISurface ;
     rdfs:label "百炼 Knowledge API（原 RAG API）：DashScope 网关 REST 与三组接口" ;
     rdfs:comment "Knowledge API（原 RAG API）经 DashScope 网关提供 HTTPS REST，使用 Authorization: Bearer <API-Key>，统一 Base URL 为 https://{workspace_id}.cn-beijing.maas.aliyuncs.com（workspace_id 形如 llm-xxxxxxxxxxxx）。三组接口：知识库管理 /api/v1/indices/（知识库 CRUD、文档管理、切片管理、检索）、数据导入 /api/v1/connector/dash/（类目管理、文件上传、数据集配置）、知识问答 /api/v2/apps/knowledge/（SSE 流式）。知识库、文档、切片、检索与数据导入多为 POST，查询知识库列表、文档列表、导入任务状态等少数接口为 GET 并通过 query string 传参；统一 JSON 响应结构与 request_id 排障。它与阿里云 OpenAPI（bailian 2023-12-29，如 CreateIndex、ListIndices、SubmitIndexJob，经阿里云 SDK 或签名机制、AccessKey 鉴权）是两套 API 与鉴权体系。" ;
@@ -46598,6 +46625,24 @@ cc:boundary_antigravity_local_execution_policy a cc:SecurityBoundary ;
         "https://antigravity.google/docs/permissions/",
         "https://antigravity.google/docs/sandbox/",
         "https://antigravity.google/docs/sdk/overview/" .
+
+cc:boundary_bailian_builtin_memory_store_lifecycle a cc:SecurityBoundary ;
+    rdfs:label "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界" ;
+    rdfs:comment "内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。" ;
+    cc:attribute_archive_effects "['no writes', 'no new session bindings', 'existing mounts become read-only', 'idempotent archive']" ;
+    cc:attribute_deleted_file_versions "historical versions remain available" ;
+    cc:attribute_file_tool_only "Glob/Grep/Read/Write/Edit; shell cannot access memory mount path" ;
+    cc:attribute_max_mounts_per_session "8" ;
+    cc:attribute_mount_time "session creation only; cannot add/remove/modify after creation" ;
+    cc:attribute_provider_mixing "builtin default and agentstudio_memory cannot be mixed in one session" ;
+    cc:attribute_secret_warning "do not store keys or tokens in memory; mount instructions cannot override platform security policy" ;
+    cc:attribute_version_redaction "irreversible; idempotent; current memory unaffected" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-update",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact" .
 
 cc:boundary_bailian_cli_skill_memory_side_effects a cc:PermissionBoundary ;
     rdfs:label "百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界" ;
@@ -47382,6 +47427,7 @@ cc:cap_agentscope_java_memory_pipeline a cc:Capability ;
     rdfs:label "AgentScope Java 记忆抽取、压缩、合并与提交门控流水线" ;
     rdfs:comment "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。MemoryConfig 与 CompactionConfig 可通过 .model(...) 指定独立模型执行记忆抽取、合并和上下文压缩；未设置时使用代理主模型。" ;
     cc:attribute_agent_memory_tools "{'memory_search': 'keyword scan over MEMORY.md and memory/*.md; up to 30 hits', 'memory_get': 'read a specific line range from a memory file'}" ;
+    cc:attribute_background_scheduler_interval "default 6h maintenance tick; opportunistic calls after flush are throttled to a 30-minute minimum gap" ;
     cc:attribute_compaction_defaults "{'triggerMessages': 50, 'keepMessages': 20, 'triggerTokens': 0, 'keepTokens': -1, 'flushBeforeCompact': True, 'offloadBeforeCompact': True, 'overflow_retry': 'forced compaction and retry only when compaction is configured'}" ;
     cc:attribute_consolidation_commit_gate "['complete output, not cut off by model output limit', 'text-only and non-empty body', 'within consolidationMaxTokens target', 'write confirmation before watermark advances', 'truncation, tool-call output, over-target body, model error, or cancellation leaves existing MEMORY.md and watermark untouched']" ;
     cc:attribute_dedicated_memory_compaction_model "MemoryConfig.model/CompactionConfig.model; defaults to primary model" ;
@@ -47394,7 +47440,8 @@ cc:cap_agentscope_java_memory_pipeline a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "AgentScope Java official memory and workspace documentation." ;
     cc:rel_documented_by cc:repo_agentscope_java_github ;
-    cc:source "https://java.agentscope.io/v2/en/docs/harness/memory",
+    cc:source "https://java.agentscope.io/llms-full.txt",
+        "https://java.agentscope.io/v2/en/docs/harness/memory",
         "https://java.agentscope.io/v2/en/docs/harness/workspace" .
 
 cc:cap_agentscope_java_permission_engine a cc:Capability ;
@@ -61860,11 +61907,12 @@ cc:api_bailian_memory_library_service a cc:APISurface ;
     cc:attribute_auth "Authorization: Bearer $DASHSCOPE_API_KEY" ;
     cc:attribute_base_url_pattern "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/" ;
     cc:attribute_billing "记忆库于 2026-08-20 商业化计费；Add/Search 区分 Pro 与 Lite 策略版本" ;
+    cc:attribute_commercialization "{'billing_start': '2026-08-20 10:00 Beijing time', 'add_versions': 'Pro/Lite differ in memory extraction model quality', 'search_versions': 'Pro enables Rerank; Lite does not; request without plan_version defaults to Pro', 'source': 'https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference'}" ;
     cc:attribute_content_type "application/json; charset=UTF-8" ;
     cc:attribute_memory_types "['observation', 'skill']" ;
     cc:attribute_methods "{'POST /add': '同步写入或抽取记忆；custom_content 与 messages 至少传一个', 'POST /add-async': '异步提交抽取任务，返回 event_id，通过 GetEvent 查询状态', 'GET /memory_nodes': '按 user_id、记忆库、项目和分页参数列出记忆节点', 'POST /memory_nodes/search': '基于对话消息做语义相似度检索', 'PATCH /memory_nodes/{memory_node_id}': '更新指定记忆节点；skill 类型需同时提供 skill_name、skill_description、skill_tags', 'DELETE /memory_nodes/{memory_node_id}': '删除指定记忆节点，删除后不可恢复'}" ;
-    cc:attribute_rate_limits "{'all_endpoints_qpm': 3000, 'add_qpm': 120, 'search_qpm': 300}" ;
-    cc:attribute_retention "生成的记忆片段与用户画像暂无失效日期" ;
+    cc:attribute_rate_limits "{'all_apis_total_qpm': 3000, 'add_qpm': 120, 'search_qpm': 300, 'source': 'https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference'}" ;
+    cc:attribute_retention "generated memory fragments and user profiles currently have no expiration date" ;
     cc:attribute_sdk "agentscope-runtime.tools.modelstudio_memory; MEMORY_SERVICE_ENDPOINT 不带末尾斜杠" ;
     cc:attribute_separation_from_managed_agents "quickstart 明确本页使用独立 Memory 服务，与 Managed Agents 的 Memory Store 分开管理" ;
     cc:attribute_type_extraction_rule "写入时由 project_id 对应的记忆规则决定抽取为 observation 或 skill；传入 profile_schema 时额外抽取用户画像" ;
@@ -65866,17 +65914,20 @@ cc:product_model_studio a cc:Product ;
     cc:attribute_platform "Model Studio / Bailian" ;
     cc:attribute_vendor "Alibaba Cloud" ;
     cc:licenseStatus "proprietary-cloud-product-service" ;
-    cc:note_constrained_by "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion." ;
+    cc:note_constrained_by "Memory API is constrained by workspace-scoped credentials, user/project isolation and irreversible deletion.",
+        "Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries." ;
     cc:note_exposes "Model Studio / Bailian official product documentation.",
         "Model Studio exposes memory write, extraction, update and deletion operations.",
         "Model Studio exposes semantic memory search and list retrieval." ;
     cc:note_exposes_surface "",
         "Knowledge API (formerly RAG API) is a DashScope-gateway HTTPS REST surface.",
         "Knowledge QA chat API is a Model Studio HTTP/SSE surface.",
+        "Model Studio exposes the built-in Memory Store REST API.",
         "Model Studio exposes the standalone Memory Library REST API." ;
     cc:note_integrates_with "",
         "Model Studio platform connects through the documented DashScope router configuration package." ;
-    cc:rel_constrained_by cc:boundary_bailian_memory_service_authorization ;
+    cc:rel_constrained_by cc:boundary_bailian_builtin_memory_store_lifecycle,
+        cc:boundary_bailian_memory_service_authorization ;
     cc:rel_exposes cc:cap_bailian_agent2_knowledge_retrieval,
         cc:cap_bailian_agent2_memory_configuration,
         cc:cap_bailian_knowledge_ingestion,
@@ -65888,7 +65939,8 @@ cc:product_model_studio a cc:Product ;
         cc:cap_bailian_memory_library_write_forget,
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_modelstudio_custom_skill_runtime ;
-    cc:rel_exposes_surface cc:api_bailian_knowledge_api,
+    cc:rel_exposes_surface cc:api_bailian_builtin_memory_store,
+        cc:api_bailian_knowledge_api,
         cc:api_bailian_knowledge_chat,
         cc:api_bailian_memory_library_service,
         cc:api_dashscope_native_http,
@@ -74044,6 +74096,7 @@ cc:surface_desktop a cc:Surface ;
 cc:APISurface a owl:Class ;
     rdfs:label "接入面" ;
     cc:rel_instance_of cc:api_adk_rest_server,
+        cc:api_bailian_builtin_memory_store,
         cc:api_bailian_knowledge_api,
         cc:api_bailian_knowledge_chat,
         cc:api_bailian_memory_library_service,
@@ -77788,6 +77841,7 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_agentscope_java_v2_api_migration,
         cc:boundary_antigravity_browser_actuation_policy,
         cc:boundary_antigravity_local_execution_policy,
+        cc:boundary_bailian_builtin_memory_store_lifecycle,
         cc:boundary_bailian_memory_service_authorization,
         cc:boundary_chatgpt_improved_memory_regulated_workspace,
         cc:boundary_chatgpt_plugin_app_authorization,

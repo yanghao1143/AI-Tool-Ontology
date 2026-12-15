@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6842** 个实例、**14113** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6844** 个实例、**14117** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3707,6 +3707,7 @@
 | boundary_agentscope_java_v2_api_migration | AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook | official-public-docs-derived | AgentScope Java 2.0 中，Knowledge、KnowledgeRetrievalTools、RAGMode、GenericRAGHook 及对应 builder 方法被标记为 @Deprecated(forRemoval=true)；v2 知识库、文档读取器和 Store API 仍在重写，v1 实现虽可在 2.0 调用，但新代码不应依赖。LongTermMemory、LongTermMemoryMode、LongTermMemoryTools 及相关 builder 方法同样弃用，长期记忆模块正在按 v2 架构重写。Memory 接口及其实现弃用，推荐 AgentState.getContext() 与 AgentStateStore；SkillBox 和 Builder.skillBox 弃用，推荐 AgentSkillRepository 与 DynamicSkillMiddleware；Hook 包整体弃用，推荐 Middleware。模型提供方实现从 agentscope-core 移到独立扩展模块，例如 DashScopeChatModel 需加入 agentscope-extensions-model-dashscope；state 包也发生重构，StateModule、StatePersistence 等旧类型被移除。该边界是版本兼容和迁移风险，不代表安全漏洞或许可证变化。 |
 | boundary_openai_chatkit_store_vs_agents_session | ChatKit Store 与 Agents SDK Session 不是同一持久化层 | official-public-docs-derived | ChatKit Python 服务端若要持久化线程和 item，必须实现 chatkit.store.Store；Agents SDK 的 SQLAlchemySession 等管理的是 SDK 侧对话历史，不是 ChatKit store 的直接替代品。两者的存储模型、线程/item 语义和服务端接入位置不同，不能仅因都叫 session 或 history 就互换。 |
 | boundary_gemini_workspace_env_proxy_tls_isolation | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | official-public-source-derived | Gemini CLI main 分支与 v0.74.0-preview.1 预览版加固 Google 凭证端点和工作区环境变量：GoogleCredentialProvider 对配置的 url/httpUrl 强制 HTTPS 并校验主机白名单；从工作区 .env 与 .gemini/.env 加载时，HTTP_PROXY、HTTPS_PROXY、ALL_PROXY、NO_PROXY、NODE_EXTRA_CA_CERTS、NODE_TLS_REJECT_UNAUTHORIZED 等代理和 Node TLS 变量被大小写不敏感地排除，但用户 shell、家目录 ~/.env 与 ~/.gemini/.env 仍可提供这些变量。该边界防止项目目录中的环境文件篡改代理、证书校验或凭证端点；它不是对用户家目录环境的隔离。 |
+| boundary_bailian_builtin_memory_store_lifecycle | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
 
 ## 权限与操作边界
 
@@ -20783,6 +20784,10 @@
 | Gemini CLI 工作区 .env 代理与 TLS 变量隔离 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official Gemini CLI repository, PR and preview release. |
 | class:PermissionBoundary | 归类为 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | TBox class alignment |
 | Claude Code CLI | 受边界约束 | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | Official Skills and Permissions documentation |
+| class:APISurface | 归类为 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露接入面 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | Model Studio exposes the built-in Memory Store REST API. |
+| class:SecurityBoundary | 归类为 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries. |
 
 ## 边界规则
 

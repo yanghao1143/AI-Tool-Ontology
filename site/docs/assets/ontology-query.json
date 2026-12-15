@@ -102701,11 +102701,18 @@
           "GET /profile_schemas/{profile_schema_id}/user_profile": "读取用户画像"
         },
         "rate_limits": {
-          "all_endpoints_qpm": 3000,
+          "all_apis_total_qpm": 3000,
           "add_qpm": 120,
-          "search_qpm": 300
+          "search_qpm": 300,
+          "source": "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference"
         },
-        "retention": "生成的记忆片段与用户画像暂无失效日期"
+        "retention": "generated memory fragments and user profiles currently have no expiration date",
+        "commercialization": {
+          "billing_start": "2026-08-20 10:00 Beijing time",
+          "add_versions": "Pro/Lite differ in memory extraction model quality",
+          "search_versions": "Pro enables Rerank; Lite does not; request without plan_version defaults to Pro",
+          "source": "https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference"
+        }
       }
     },
     {
@@ -106645,7 +106652,8 @@
       "summary": "AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。MemoryConfig 与 CompactionConfig 可通过 .model(...) 指定独立模型执行记忆抽取、合并和上下文压缩；未设置时使用代理主模型。",
       "sources": [
         "https://java.agentscope.io/v2/en/docs/harness/memory",
-        "https://java.agentscope.io/v2/en/docs/harness/workspace"
+        "https://java.agentscope.io/v2/en/docs/harness/workspace",
+        "https://java.agentscope.io/llms-full.txt"
       ],
       "attributes": {
         "three_llm_calls": [
@@ -106708,7 +106716,8 @@
           "consolidation skips LLM request when no new daily ledger entries since last successful consolidation"
         ],
         "retrieval_type": "keyword/file retrieval for workspace memory; not embedding or vector search",
-        "dedicated_memory_compaction_model": "MemoryConfig.model/CompactionConfig.model; defaults to primary model"
+        "dedicated_memory_compaction_model": "MemoryConfig.model/CompactionConfig.model; defaults to primary model",
+        "background_scheduler_interval": "default 6h maintenance tick; opportunistic calls after flush are throttled to a 30-minute minimum gap"
       }
     },
     {
@@ -107750,6 +107759,74 @@
           "免确认 claude.ai 同步技能需写保留命名空间，例如 Skill(anthropic-skills:pdf) 或 Skill(anthropic-skills *)；Skill(anthropic *) 不覆盖 anthropic-skills:pdf。"
         ],
         "boundary": "这是权限规则匹配与执行边界，不是技能内容安全认证、插件市场认证或许可证授权；技能仍可能通过 allowed-tools、hooks、MCP 或注入内容产生副作用。"
+      }
+    },
+    {
+      "id": "api_bailian_builtin_memory_store",
+      "class": "APISurface",
+      "label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "license_status": "official-public-docs-derived",
+      "summary": "内置记忆是独立于会话管理的跨会话文件树资源，通过 AgentStudio Endpoint 的 /memory_stores 系列接口管理：Memory Store 支持创建、查询、更新、归档；Memory 支持在库内按以 / 开头的路径创建、读取、更新、删除和列表；每次创建、修改、删除自动产生 Memory Version，可按 memory_id、operation、创建时间过滤并查看版本，也可对指定版本正文执行 redact 擦除。文件正文为 UTF-8 文本，单文件最大 102400 bytes；更新可携带 content_sha256 作为乐观锁，路径冲突、条件更新冲突或向已归档记忆库写入会返回 409。列表支持 path_prefix、depth 与 view=basic/full，但不支持按正文关键词搜索；该文件树 API 与 provider=agentstudio_memory 的百炼记忆库语义检索服务是两套机制。",
+      "permissions": "调用需完成 Endpoint 与鉴权配置，并使用 DASHSCOPE_API_KEY；官方错误码包括 400 invalid_request_error、401 InvalidApiKey、403 permission_error、404 not_found_error、409 memory_path_conflict_error / memory_precondition_failed_error / memory_store_archived_error、429 rate_limit_error。记忆中不应保存密钥或 Token；挂载说明属于业务自定义内容，不能覆盖平台安全策略。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/memory-store-api",
+        "https://help.aliyun.com/zh/model-studio/memory-store-create",
+        "https://help.aliyun.com/zh/model-studio/memory-store-update",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-update",
+        "https://help.aliyun.com/zh/model-studio/memory-version-list",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact",
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store"
+      ],
+      "attributes": {
+        "endpoint_base": "$AGENTSTUDIO_URL",
+        "store_id_prefix": "memstore_",
+        "memory_id_prefix": "mem_",
+        "version_id_prefix": "memver_",
+        "file_path_rule": "must start with /; e.g. /notes/project.md",
+        "max_content_bytes": 102400,
+        "optimistic_concurrency": "precondition.content_sha256; conflict returns 409 memory_precondition_failed_error",
+        "version_operations": [
+          "created",
+          "modified",
+          "deleted"
+        ],
+        "version_list_view": "basic excludes content and defaults to 20 items; full returns unredacted content and limits to 20 items",
+        "version_redaction": "POST .../memory_versions/{memory_version_id}/redact; irreversible and idempotent; does not affect current memory",
+        "memory_deletion": "DELETE current file; historical versions remain queryable",
+        "list_capabilities": "path_prefix, depth=0/1, view=basic/full; no full-text keyword search",
+        "archive_behavior": "archive is irreversible; writes and new session bindings are blocked; existing mounts become read-only; list excludes archived unless include_archived=true"
+      }
+    },
+    {
+      "id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "class": "SecurityBoundary",
+      "label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。",
+      "permissions": "该边界仅描述官方文档公开的挂载、归档、版本、并发与文件工具访问约束；不代表后端存储加密、审计、合规认证、备份保留或删除证明，未公开的后端实现不纳入推断。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/managed-agents-memory-store",
+        "https://help.aliyun.com/zh/model-studio/memory-store-archive",
+        "https://help.aliyun.com/zh/model-studio/memory-version-redact",
+        "https://help.aliyun.com/zh/model-studio/memory-create",
+        "https://help.aliyun.com/zh/model-studio/memory-update"
+      ],
+      "attributes": {
+        "mount_time": "session creation only; cannot add/remove/modify after creation",
+        "max_mounts_per_session": 8,
+        "provider_mixing": "builtin default and agentstudio_memory cannot be mixed in one session",
+        "archive_effects": [
+          "no writes",
+          "no new session bindings",
+          "existing mounts become read-only",
+          "idempotent archive"
+        ],
+        "version_redaction": "irreversible; idempotent; current memory unaffected",
+        "deleted_file_versions": "historical versions remain available",
+        "file_tool_only": "Glob/Grep/Read/Write/Edit; shell cannot access memory mount path",
+        "secret_warning": "do not store keys or tokens in memory; mount instructions cannot override platform security policy"
       }
     }
   ],
@@ -234782,6 +234859,42 @@
       "target_id": "boundary_skill_permission_rule_name_matching_matrix",
       "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
       "channel_or_note": "Official Skills and Permissions documentation"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "Model Studio exposes the built-in Memory Store REST API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries."
     }
   ],
   "instance_relations": [
@@ -361813,6 +361926,42 @@
       "target_id": "boundary_skill_permission_rule_name_matching_matrix",
       "target_label": "Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态",
       "channel_or_note": "Official Skills and Permissions documentation"
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "class:APISurface",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes_surface",
+      "relation_label": "exposes surface",
+      "target_id": "api_bailian_builtin_memory_store",
+      "target_label": "百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API",
+      "channel_or_note": "Model Studio exposes the built-in Memory Store REST API."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "boundary_bailian_builtin_memory_store_lifecycle",
+      "target_label": "百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界",
+      "channel_or_note": "Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries."
     }
   ],
   "derived_relations": [
@@ -370268,8 +370417,8 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6842,
-    "relations": 14113,
+    "instances": 6844,
+    "relations": 14117,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
