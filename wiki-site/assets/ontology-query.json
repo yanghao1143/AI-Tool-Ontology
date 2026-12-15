@@ -68257,7 +68257,8 @@
       "license_status": "official-doc-derived",
       "summary": "插件激活时本地运行名为 ide 的内置 MCP 服务器，对 /mcp 隐藏且无需配置；监听操作系统分配的临时、不可配置端口，传输为未加密 ws://；每次 IDE 启动生成随机鉴权令牌写入 ~/.claude/ide/<port>.lock（设置 CLAUDE_CONFIG_DIR 时改写至其 ide/ 子目录），CLI 以 X-Claude-Code-Ide-Authorization 请求头呈现；loopback 下本地攻击者可同时读取流量与锁文件，TLS 在该场景不额外提供防护。",
       "sources": [
-        "https://code.claude.com/docs/en/jetbrains"
+        "https://code.claude.com/docs/en/jetbrains",
+        "https://code.claude.com/docs/en/vs-code-settings"
       ],
       "attributes": {
         "concept": "内置 IDE MCP 服务器（ide）：本地临时端口、ws 明文与锁文件随机令牌鉴权",
@@ -102813,6 +102814,181 @@
           "ended background subagents/workflows as running work"
         ],
         "launch_flags": "see session_resume_unrestored_launch_flags"
+      }
+    },
+    {
+      "id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "class": "PermissionBoundary",
+      "label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation reserves `~/.claude/skills/synced/` for skills downloaded from claude.ai. A user, enterprise, or project skill folder named `synced` in any capitalization is skipped. Outside a plugin, a skill folder or command file named `anthropic-skills`, or starting with `anthropic-skills:`, does not load. This is a source/namespace loading boundary; it does not by itself establish content safety, authentication, or marketplace certification.",
+      "permissions": "保留名用于隔离账号同步技能与本地自定义技能；目录名、命令名和命名空间规则不能被解释为模型能力或许可证授权。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "reserved_names": {
+          "synced": "reserved for claude.ai-downloaded skills; local folder in any capitalization is skipped",
+          "anthropic-skills": "outside plugins, folder/command file named anthropic-skills or prefixed anthropic-skills: does not load"
+        },
+        "boundary_type": "skill-directory-and-command-namespace-loading"
+      }
+    },
+    {
+      "id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "class": "Skill",
+      "label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature.",
+      "permissions": "账号级启用、仓库级提交和用户级插件设置是不同生效路径；云会话中的工具、MCP、钩子和文件访问仍受对应会话权限与托管策略约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "surfaces": [
+          "Cowork",
+          "cloud sessions",
+          "cloud threads in a project"
+        ],
+        "activation_paths": [
+          "claude.ai account enablement",
+          "repository .claude/skills commit"
+        ],
+        "excluded_path": "plugins enabled only in user settings do not load in cloud sessions",
+        "self_hosted_note": "some self-hosted-environment sessions do not load account skills"
+      }
+    },
+    {
+      "id": "skill_removal_distribution_lifecycle",
+      "class": "Skill",
+      "label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory.",
+      "permissions": "删除目录不等于撤销已经进入会话的技能正文；账号同步、插件卸载和托管策略的生效时间不同。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "removal_channels": {
+          "personal_or_project": "delete skill directory; current /skills list drops it; loaded content follows lifecycle",
+          "enterprise": "administrator deletes from managed settings directory",
+          "plugin": "disable or uninstall plugin; unload when change applies or restart",
+          "claude_ai_synced": "disable account skill; local synced copy removed on next sync; manual deletion re-downloads",
+          "bundled": "disableBundledSkills or skillOverrides"
+        }
+      }
+    },
+    {
+      "id": "cap_eval_builder_requirements_scoring",
+      "class": "Capability",
+      "label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official eval-builder documentation: the command requires a Claude subscription; API keys are not supported and `ANTHROPIC_API_KEY` must be removed from shell/settings before starting. It requires Claude Code v2.1.346 or later, telemetry not disabled by the documented settings, and a full Git clone whose history contains bug fixes or reverts. Code-review evals require a session model other than Claude Opus 5, such as Claude Opus 5.5, and native Windows requires Git Bash. It finds up to three pull requests that introduced a bug plus similar healthy pull requests and saves the set under `.claude/code-review/eval/`. Recall counts a known bug as caught when more than half of that pull request’s reviews assign severity important; noise is the average number of comments on healthy pull requests, excluding comments the user labels as real bugs. The command can tune root `REVIEW.md` and report whether score changes exceed chance; merging `REVIEW.md` into the default branch also affects the managed Code Review service.",
+      "permissions": "该能力只评测代码评审规则与模型输出，不证明通用智能、零误报或跨厂商兼容；API key 与遥测限制属于官方文档列出的运行前提。",
+      "sources": [
+        "https://code.claude.com/docs/en/eval-builder"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "command": "/eval-builder",
+        "minimum_version": "2.1.346",
+        "plan_requirement": "Claude subscription; API keys unsupported",
+        "telemetry_requirement": "telemetry must not be disabled by DISABLE_TELEMETRY, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, or related settings",
+        "repository_requirement": "full Git clone with bug-fix or revert history",
+        "code_review_model_requirement": "model other than Claude Opus 5; example Claude Opus 5.5",
+        "windows_requirement": "Git Bash for native Windows code-review evals",
+        "test_set_path": ".claude/code-review/eval/",
+        "max_bug_introducing_prs": 3,
+        "recall_rule": "more than half of a PR’s reviews mark the bug severity important",
+        "noise_rule": "average comments on healthy PRs; user-labeled real bugs excluded",
+        "review_rule_file": "REVIEW.md",
+        "managed_service_note": "merged REVIEW.md is read by managed Code Review service"
+      }
+    },
+    {
+      "id": "session_vscode_archive_reload_retention",
+      "class": "Session",
+      "label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted.",
+      "permissions": "删除会话记录与删除工作区文件是不同动作；归档、恢复和删除不改变已修改文件。",
+      "sources": [
+        "https://code.claude.com/docs/en/vs-code-guide"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "archive_after_days_without_activity": 14,
+        "sidebar_reload_write_window_minutes": 10,
+        "delete_requirements": [
+          "New Look setting",
+          "Claude Code v2.1.339 or later"
+        ],
+        "delete_irreversible": true,
+        "changed_files_remain": true,
+        "retrieval_model": "session list, archive, resume and transcript recovery; not vector semantic recall"
+      }
+    },
+    {
+      "id": "doc_vscode_attach_open_file_context_boundary",
+      "class": "PermissionBoundary",
+      "label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official VS Code guide: the Attach Open File setting controls whether the open file is included in prompt context. With it off, the file stays out unless the user’s message includes text selected from that file; the setting requires Claude Code v2.1.271 or later. This complements Attach Selection, which controls selected text and per-selection removal. A Read deny rule can still prevent selected text or open-file notices from reaching Claude.",
+      "permissions": "上下文附件开关不替代文件读取权限；匹配的 Read deny 规则仍会阻断对应内容。",
+      "sources": [
+        "https://code.claude.com/docs/en/vs-code-guide",
+        "https://code.claude.com/docs/en/vs-code-settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "setting": "Attach Open File",
+        "minimum_version": "2.1.271",
+        "off_behavior": "open file stays out unless message includes selected text from it",
+        "related_setting": "Attach Selection",
+        "permission_override": "Read deny rule prevents selected text/open-file notice from reaching Claude"
+      }
+    },
+    {
+      "id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "class": "SecurityBoundary",
+      "label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official sandbox troubleshooting documentation: Claude Code v2.1.341 and later hide most of `~/.ssh` by default; to let sandboxed commands read SSH keys, add the key file and `~/.ssh/config` to `sandbox.filesystem.allowRead`, while SSH agent sockets are blocked by default and a key file is preferred. On Linux/WSL2 each sandboxed command gets a separate localhost, so a server on localhost may require `sandbox.excludedCommands`; macOS can use `sandbox.network.allowLocalBinding` to open all localhost ports. When the home directory is behind a symlink, deny and allow entries must also use the real path; permission rules use the `//` prefix for real paths. If Git metadata such as HEAD, objects, or refs is renamed or deleted after a sandboxed command, Claude Code may quarantine the folder as `<name>.claude-sandbox-quarantine-<hex>`; the documented recovery is to close sessions, move the metadata out of quarantine, and restore the expected paths. These are operational isolation and recovery boundaries, not a claim that excluded commands are sandboxed.",
+      "permissions": "excludedCommands、SSH key 读取、localhost 放行和真实路径规则都会扩大沙箱命令可访问的文件、网络或凭据范围；配置错误可能让凭据或 Git 元数据暴露给命令。",
+      "sources": [
+        "https://code.claude.com/docs/en/sandbox-troubleshooting"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "round": "702",
+        "ssh_hide_version": "2.1.341",
+        "ssh_allow_read_paths": [
+          "private key file",
+          "~/.ssh/config"
+        ],
+        "ssh_agent_socket_default": "blocked",
+        "linux_wsl_localhost_model": "separate localhost per sandboxed command",
+        "macos_local_binding_setting": "sandbox.network.allowLocalBinding",
+        "symlink_real_path_required": true,
+        "permission_real_path_prefix": "//",
+        "git_quarantine_suffix": ".claude-sandbox-quarantine-<hex>",
+        "excluded_commands_can_reach": "same files, credentials, and hosts as the developer"
       }
     }
   ],
@@ -226992,6 +227168,204 @@
       "target_id": "sched_desktop",
       "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
       "channel_or_note": "桌面本地定时任务在本机运行，仍加载本地技能"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "Official Skills documentation"
+    },
+    {
+      "source_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "source_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "Reserved namespace and name-loading validation are adjacent skill directory rules"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "target_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_web",
+      "target_label": "Web 浏览器形态",
+      "channel_or_note": "Cloud sessions and cloud threads run on the web/cloud surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Cowork sessions run on the desktop surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Account enablement and synced-skill download are separate delivery mechanisms"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "Claude Code exposes source-specific skill removal and unloading behavior"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_content_lifecycle_message_persists_permission_clears",
+      "target_label": "技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除",
+      "channel_or_note": "Deleting or disabling a skill does not erase already-rendered skill content from the conversation"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Synced skills are removed by account disablement and next sync rather than manual directory deletion"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "Official eval-builder workflow"
+    },
+    {
+      "source_id": "cap_eval_builder_requirements_scoring",
+      "source_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_347_eval_builder_beta",
+      "target_label": "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改",
+      "channel_or_note": "Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "session_vscode_archive_reload_retention",
+      "target_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "session_vscode_archive_reload_retention",
+      "source_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code session list, archive, reload and deletion behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_vscode_attach_open_file_context_boundary",
+      "target_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code prompt-context attachment boundary"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_vscode_attach_selection_setting_context",
+      "target_label": "VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择",
+      "channel_or_note": "Open-file and selected-text attachment toggles are adjacent context inclusion controls"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "Official sandbox troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "source_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "channel_or_note": "SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation"
     }
   ],
   "instance_relations": [
@@ -351170,6 +351544,204 @@
       "target_id": "sched_desktop",
       "target_label": "桌面本地定时任务 Desktop Scheduled Tasks",
       "channel_or_note": "桌面本地定时任务在本机运行，仍加载本地技能"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "target_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "channel_or_note": "Official Skills documentation"
+    },
+    {
+      "source_id": "skill_reserved_folder_names_synced_anthropic_skills",
+      "source_label": "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_name_character_validation_and_plugin_folder_sanitization",
+      "target_label": "Skill/command 名称字符校验与插件目录名消毒",
+      "channel_or_note": "Reserved namespace and name-loading validation are adjacent skill directory rules"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "target_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_web",
+      "target_label": "Web 浏览器形态",
+      "channel_or_note": "Cloud sessions and cloud threads run on the web/cloud surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Cowork sessions run on the desktop surface"
+    },
+    {
+      "source_id": "skill_cloud_cowork_account_enablement_and_repo_commit",
+      "source_label": "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Account enablement and synced-skill download are separate delivery mechanisms"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "class:Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "skill_removal_distribution_lifecycle",
+      "target_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "channel_or_note": "Claude Code exposes source-specific skill removal and unloading behavior"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_content_lifecycle_message_persists_permission_clears",
+      "target_label": "技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除",
+      "channel_or_note": "Deleting or disabling a skill does not erase already-rendered skill content from the conversation"
+    },
+    {
+      "source_id": "skill_removal_distribution_lifecycle",
+      "source_label": "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Synced skills are removed by account disablement and next sync rather than manual directory deletion"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_eval_builder_requirements_scoring",
+      "target_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "channel_or_note": "Official eval-builder workflow"
+    },
+    {
+      "source_id": "cap_eval_builder_requirements_scoring",
+      "source_label": "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_347_eval_builder_beta",
+      "target_label": "`/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改",
+      "channel_or_note": "Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "session_vscode_archive_reload_retention",
+      "target_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "session_vscode_archive_reload_retention",
+      "source_label": "VS Code 会话归档保留、重载恢复与删除前提",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code session list, archive, reload and deletion behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_vscode_attach_open_file_context_boundary",
+      "target_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code prompt-context attachment boundary"
+    },
+    {
+      "source_id": "doc_vscode_attach_open_file_context_boundary",
+      "source_label": "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_vscode_attach_selection_setting_context",
+      "target_label": "VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择",
+      "channel_or_note": "Open-file and selected-text attachment toggles are adjacent context inclusion controls"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "class:SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "target_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "channel_or_note": "Official sandbox troubleshooting documentation"
+    },
+    {
+      "source_id": "doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata",
+      "source_label": "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_sandbox_filesystem_isolation",
+      "target_label": "Sandbox filesystem isolation: write/read paths and per-user temp directory",
+      "channel_or_note": "SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation"
     }
   ],
   "derived_relations": [
@@ -359625,17 +360197,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6716,
-    "relations": 13796,
+    "instances": 6723,
+    "relations": 13818,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13412,
+    "warnings": 13435,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13412
+  "reasoner_warning_count": 13435
 }

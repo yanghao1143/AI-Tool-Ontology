@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6716** 个实例、**13796** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6723** 个实例、**13818** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3182,6 +3182,7 @@
 | doc_mcp_skill_plugin_vs_server_distribution | 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | official-public-documentation | 官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。 |
 | cap_gemini_auto_memory_extraction | Gemini CLI Auto Memory 后台抽取与人工审核 | official-public-docs-derived | Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 |
 | cap_gemini_at_file_injection | Gemini CLI @ 文件/目录注入与 Git 感知过滤 | official-public-docs-derived | @<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。 |
+| cap_eval_builder_requirements_scoring | `/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径 | official-public-docs-derived | Official eval-builder documentation: the command requires a Claude subscription; API keys are not supported and `ANTHROPIC_API_KEY` must be removed from shell/settings before starting. It requires Claude Code v2.1.346 or later, telemetry not disabled by the documented settings, and a full Git clone whose history contains bug fixes or reverts. Code-review evals require a session model other than Claude Opus 5, such as Claude Opus 5.5, and native Windows requires Git Bash. It finds up to three pull requests that introduced a bug plus similar healthy pull requests and saves the set under `.claude/code-review/eval/`. Recall counts a known bug as caught when more than half of that pull request’s reviews assign severity important; noise is the average number of comments on healthy pull requests, excluding comments the user labels as real bugs. The command can tune root `REVIEW.md` and report whether score changes exceed chance; merging `REVIEW.md` into the default branch also affects the managed Code Review service. |
 
 ## 安全与许可边界
 
@@ -3627,6 +3628,7 @@
 | entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning | 2.1.347 移除插件市场或 `claude plugin prune` 无法删除保存选项/密钥时告警 | official-public-docs-derived | Official Claude Code changelog 2.1.347: a warning appears when removing a plugin marketplace or running claude plugin prune cannot delete a plugin's saved options or secrets; the warning provides next steps. This is distinct from plugin uninstall's keep-data behavior and does not mean marketplace removal deletes all plugin credentials. |
 | entry_2_1_347_mcp_reauth_clear_authentication_first | 2.1.347 MCP 重新认证修复：旧 token 需先 Clear authentication 再重新授权 | official-public-changelog-entry | Claude Code 2.1.347 changelog：修复 /mcp 中 Re-authenticate 会使部分服务器登出的问题；若要撤销旧 token，应先选择 Clear authentication。官方 MCP 文档同时说明 Clear authentication 会撤销访问并丢弃该服务器的发现缓存条目，下次连接重新获取工具列表。该条目不记录 token 明文，也不保证服务端撤销一定成功。 |
 | doc_mcp_skill_file_size_and_unsupported_content_limits | MCP 技能文件限制：每服务器 100 个、单文本 100KB、单技能 400KB；二进制/归档/dist 内容不加载 | official-public-documentation | 官方 MCP 文档规定：每个服务器最多显示 100 个技能；扫描技能的大小限制为每个文本文件 100KB、每个技能 400KB。PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 及常见依赖锁文件会被跳过；包含归档、WebP 或 OTF 等二进制文件，或文本位于 dist/ 等文件夹中的技能不会加载。服务器需要在技能文件清单中列出每个文件及其 SHA-256 digest（Skills extension 描述）。该节点记录加载/扫描输入边界；Anthropic 不扫描通过 claude mcp add 添加的其他连接器或服务器，服务器可随时更改技能，因此不能把文件大小限制理解为安全审计或许可证合规证明。 |
+| doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata | Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离 | official-public-docs-derived | Official sandbox troubleshooting documentation: Claude Code v2.1.341 and later hide most of `~/.ssh` by default; to let sandboxed commands read SSH keys, add the key file and `~/.ssh/config` to `sandbox.filesystem.allowRead`, while SSH agent sockets are blocked by default and a key file is preferred. On Linux/WSL2 each sandboxed command gets a separate localhost, so a server on localhost may require `sandbox.excludedCommands`; macOS can use `sandbox.network.allowLocalBinding` to open all localhost ports. When the home directory is behind a symlink, deny and allow entries must also use the real path; permission rules use the `//` prefix for real paths. If Git metadata such as HEAD, objects, or refs is renamed or deleted after a sandboxed command, Claude Code may quarantine the folder as `<name>.claude-sandbox-quarantine-<hex>`; the documented recovery is to close sessions, move the metadata out of quarantine, and restore the expected paths. These are operational isolation and recovery boundaries, not a claim that excluded commands are sandboxed. |
 
 ## 模型与托管服务
 
@@ -5236,6 +5238,7 @@
 | session_gemini_manual_chat_checkpoints | Gemini CLI 手动聊天检查点、删除与分享 | official-public-docs-derived | 除文件修改前的自动检查点外，Gemini CLI 支持命名聊天检查点：/chat save <tag> 保存当前会话，/chat list 列出标签，/chat resume <tag> 恢复，/chat delete <tag> 删除，/chat share file.md\|file.json 导出 Markdown 或 JSON。/resume save\|list\|resume 与 /resume checkpoints 为兼容入口。检查点默认位于 ~/.gemini/tmp/<project_hash>/，仅扫描该项目目录；它与自动文件检查点和 /restore 不同。 |
 | session_adk_state_scope_prefixes | ADK session.state 作用域前缀与持久化边界 | official-public-docs-derived | ADK Session 的 state 是可序列化键值草稿本：无前缀键属于当前会话；user: 前缀按 user_id 在同一 app_name 的所有会话间共享；app: 前缀按 app_name 在所有用户和会话间共享；temp: 前缀仅属于当前 invocation，调用结束后丢弃。状态是否跨重启持久化取决于 SessionService：InMemorySessionService 不持久，DatabaseSessionService 与 VertexAiSessionService 持久。VertexAiSessionService 不支持独立读取 user state，调用 get_user_state 会抛出 NotImplementedError，需要通过 list_sessions/get_session 枚举。指令模板使用 {key}，键缺失会报错；{key?} 表示可选；InstructionProvider 可绕过模板注入并原样返回指令。 |
 | session_resume_state_restoration_boundary | 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | official-public-docs-derived | 官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。 |
+| session_vscode_archive_reload_retention | VS Code 会话归档保留、重载恢复与删除前提 | official-public-docs-derived | Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted. |
 
 ## 记忆上下文
 
@@ -5442,6 +5445,8 @@
 | skill_user_invocable_description_context | user-invocable:false 时描述仍进入上下文，完整正文仅在调用时加载 | official-public-docs-derived | Official Skills documentation invocation table: with default settings or user-invocable:false, the skill description is loaded into context and the full skill body loads when invoked; user-invocable:false hides the skill from the slash menu and prevents direct /name execution while still allowing model invocation. By contrast, disable-model-invocation:true removes the description from context and prevents automatic model invocation, while manual /name remains available. This separates menu visibility, model discovery and body loading. |
 | skill_gemini_cli_agent_skills | Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包） | official-public-docs-derived | Gemini CLI Agent Skills 基于 Agent Skills 开放标准。会话开始时扫描发现层级，把所有启用技能的 name/description 注入系统提示；模型识别匹配任务后调用 activate_skill，用户确认后 SKILL.md 正文与目录结构加入对话历史，技能目录同时加入允许文件路径以读取 bundled assets。技能是按需专业知识，区别于每次请求都加载的 GEMINI.md 持久上下文。 |
 | doc_skill_paths_relative_primary_cwd | 技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算 | official-public-docs-derived | 官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。 |
+| skill_cloud_cowork_account_enablement_and_repo_commit | Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | official-public-docs-derived | Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature. |
+| skill_removal_distribution_lifecycle | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | official-public-docs-derived | Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory. |
 
 ## Surface
 
@@ -19938,6 +19943,28 @@
 | 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | 集成 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 状态恢复与启动标志重传是两组不同边界 |
 | Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 云端定时任务属于云端会话，不读取本机 ~/.claude/skills |
 | Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 桌面本地定时任务在本机运行，仍加载本地技能 |
+| class:PermissionBoundary | 归类为 | 技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载 | TBox class alignment |
+| Claude Code CLI | 受边界约束 | 技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载 | Official Skills documentation |
+| 技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载 | 集成 | Skill/command 名称字符校验与插件目录名消毒 | Reserved namespace and name-loading validation are adjacent skill directory rules |
+| class:Skill | 归类为 | Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | TBox class alignment |
+| Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | 集成 | Web 浏览器形态 | Cloud sessions and cloud threads run on the web/cloud surface |
+| Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | 集成 | 桌面应用 | Cowork sessions run on the desktop surface |
+| Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置 | 集成 | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | Account enablement and synced-skill download are separate delivery mechanisms |
+| class:Skill | 归类为 | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | TBox class alignment |
+| Claude Code CLI | 暴露能力 | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | Claude Code exposes source-specific skill removal and unloading behavior |
+| 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | 集成 | 技能生命周期：渲染后的 SKILL.md 作为单条消息进入对话并跨回合保留；allowed-tools 授权在下一回合清除 | Deleting or disabling a skill does not erase already-rendered skill content from the conversation |
+| 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | 集成 | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | Synced skills are removed by account disablement and next sync rather than manual directory deletion |
+| class:Capability | 归类为 | `/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径 | TBox class alignment |
+| Claude Code CLI | 暴露能力 | `/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径 | Official eval-builder workflow |
+| `/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径 | 集成 | `/eval-builder` beta：基于历史 PR 评测 `/code-review` 并验证 REVIEW.md 修改 | Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry |
+| class:Session | 归类为 | VS Code 会话归档保留、重载恢复与删除前提 | TBox class alignment |
+| VS Code 会话归档保留、重载恢复与删除前提 | 集成 | VS Code / Cursor 扩展 | VS Code session list, archive, reload and deletion behavior |
+| class:PermissionBoundary | 归类为 | VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发 | TBox class alignment |
+| VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发 | 集成 | VS Code / Cursor 扩展 | VS Code prompt-context attachment boundary |
+| VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发 | 集成 | VS Code Attach Selection：选中文本自动进入上下文，可关闭或移除单项选择 | Open-file and selected-text attachment toggles are adjacent context inclusion controls |
+| class:SecurityBoundary | 归类为 | Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离 | TBox class alignment |
+| Claude Code CLI | 受边界约束 | Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离 | Official sandbox troubleshooting documentation |
+| Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离 | 集成 | Sandbox filesystem isolation: write/read paths and per-user temp directory | SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation |
 
 ## 边界规则
 

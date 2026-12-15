@@ -2277,7 +2277,7 @@
 
 :set_key_skill_overrides a :Capability ;
     rdfs:label "skillOverrides 技能可见性覆盖键" ;
-    rdfs:comment "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置" ;
+    rdfs:comment "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置\n\n官方 Skills 文档进一步明确：on 同时进入模型技能列表和 /menu；name-only 只保留名称；user-invocable-only 对模型隐藏但用户仍可手动调用；off 同时从模型列表、/menu、Remote Control 客户端和 Agent SDK 调用方的命令列表中隐藏，通过全名调用会返回 skillOverrides 错误。插件技能不受 skillOverrides 影响；托管设置或 --settings 中的别名只能进一步限制，不能放宽，技能自身名称条目优先于别名条目。" ;
     :licenseStatus "configuration-documentation" .
 
 :set_key_sync_skills a :Capability ;
@@ -23287,7 +23287,7 @@
 
 :skill_cowork_cloud_no_local_skills a :Skill ;
     rdfs:label "Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能" ;
-    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。" ;
+    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。\n\n官方 Skills 文档补充：云端会话还可把技能提交到仓库的 .claude/skills/ 作为回退；仅在用户设置中启用的插件不会在云端会话加载。桌面本地定时任务在本机运行，因此仍会加载 ~/.claude/skills/。" ;
     :licenseStatus "official-public-documentation-entry" .
 
 :skill_synced_frontmatter_session_wide a :Skill ;
@@ -33688,6 +33688,61 @@
 :tool_adk_load_skill a :Tool ;
     rdfs:label "ADK load_skill 远程技能加载工具" ;
     rdfs:comment "load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_skill_paths_relative_primary_cwd a :Skill ;
+    rdfs:label "技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算" ;
+    rdfs:comment "官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_agents_md_availability_and_import_approval_diff a :MemoryFile ;
+    rdfs:label "AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异" ;
+    rdfs:comment "官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_auto_memory_write_skip_criteria a :MemoryContext ;
+    rdfs:label "Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存" ;
+    rdfs:comment "官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_resume_state_restoration_boundary a :Session ;
+    rdfs:label "会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件" ;
+    rdfs:comment "官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_reserved_folder_names_synced_anthropic_skills a :PermissionBoundary ;
+    rdfs:label "技能保留目录名 `synced` 与 `anthropic-skills`：本地同名技能/命令不按普通来源加载" ;
+    rdfs:comment "Official Skills documentation reserves `~/.claude/skills/synced/` for skills downloaded from claude.ai. A user, enterprise, or project skill folder named `synced` in any capitalization is skipped. Outside a plugin, a skill folder or command file named `anthropic-skills`, or starting with `anthropic-skills:`, does not load. This is a source/namespace loading boundary; it does not by itself establish content safety, authentication, or marketplace certification." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit a :Skill ;
+    rdfs:label "Cowork/云会话技能启用边界：账号开关、仓库提交与用户级插件设置" ;
+    rdfs:comment "Official Skills documentation says Cowork sessions, cloud sessions, and cloud threads in a project require the skill to be enabled for the user’s claude.ai account; some self-hosted-environment sessions do not load account skills. For cloud sessions, committing the skill to the repository’s `.claude/skills/` is an alternative. Plugins enabled only in user settings do not load in cloud sessions. This records availability and delivery scope, not a guarantee that every cloud runtime supports every local skill feature." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_removal_distribution_lifecycle a :Skill ;
+    rdfs:label "技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能" ;
+    rdfs:comment "Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_eval_builder_requirements_scoring a :Capability ;
+    rdfs:label "`/eval-builder` 前置条件、测试集构造与 recall/noise 评分口径" ;
+    rdfs:comment "Official eval-builder documentation: the command requires a Claude subscription; API keys are not supported and `ANTHROPIC_API_KEY` must be removed from shell/settings before starting. It requires Claude Code v2.1.346 or later, telemetry not disabled by the documented settings, and a full Git clone whose history contains bug fixes or reverts. Code-review evals require a session model other than Claude Opus 5, such as Claude Opus 5.5, and native Windows requires Git Bash. It finds up to three pull requests that introduced a bug plus similar healthy pull requests and saves the set under `.claude/code-review/eval/`. Recall counts a known bug as caught when more than half of that pull request’s reviews assign severity important; noise is the average number of comments on healthy pull requests, excluding comments the user labels as real bugs. The command can tune root `REVIEW.md` and report whether score changes exceed chance; merging `REVIEW.md` into the default branch also affects the managed Code Review service." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:session_vscode_archive_reload_retention a :Session ;
+    rdfs:label "VS Code 会话归档保留、重载恢复与删除前提" ;
+    rdfs:comment "Official VS Code guide: sessions move to Archived sessions by default after 14 days without activity; archived sessions can be restored after turning off filters and expanding the archive. After a reload, an editor-tab conversation returns with its tab, while a sidebar conversation returns only if the user or Claude wrote in it within the last 10 minutes; otherwise it must be resumed. Deleting a session requires the New Look setting and Claude Code v2.1.339 or later; deletion cannot be undone, while files Claude changed remain unchanged. These are UI retention and recovery rules, not semantic memory recall or a guarantee that all transcript data is deleted." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_vscode_attach_open_file_context_boundary a :PermissionBoundary ;
+    rdfs:label "VS Code Attach Open File：打开文件通知默认进入上下文，关闭后仅选中文本可触发" ;
+    rdfs:comment "Official VS Code guide: the Attach Open File setting controls whether the open file is included in prompt context. With it off, the file stays out unless the user’s message includes text selected from that file; the setting requires Claude Code v2.1.271 or later. This complements Attach Selection, which controls selected text and per-selection removal. A Read deny rule can still prevent selected text or open-file notices from reaching Claude." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata a :SecurityBoundary ;
+    rdfs:label "Bash 沙箱排障边界：SSH 凭据、localhost、home 符号链接与 Git 元数据隔离" ;
+    rdfs:comment "Official sandbox troubleshooting documentation: Claude Code v2.1.341 and later hide most of `~/.ssh` by default; to let sandboxed commands read SSH keys, add the key file and `~/.ssh/config` to `sandbox.filesystem.allowRead`, while SSH agent sockets are blocked by default and a key file is preferred. On Linux/WSL2 each sandboxed command gets a separate localhost, so a server on localhost may require `sandbox.excludedCommands`; macOS can use `sandbox.network.allowLocalBinding` to open all localhost ports. When the home directory is behind a symlink, deny and allow entries must also use the real path; permission rules use the `//` prefix for real paths. If Git metadata such as HEAD, objects, or refs is renamed or deleted after a sandboxed command, Claude Code may quarantine the folder as `<name>.claude-sandbox-quarantine-<hex>`; the documented recovery is to close sessions, move the metadata out of quarantine, and restore the expected paths. These are operational isolation and recovery boundaries, not a claim that excluded commands are sandboxed." ;
     :licenseStatus "official-public-docs-derived" .
 
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
@@ -75018,9 +75073,6 @@
 :product_gemini_cli :constrained_by :perm_gemini_extension_policy_engine ;
     :relationNote "Extension policy engine cannot auto-approve tool calls." .
 
-:session_gemini_manual_chat_checkpoints :integrates_with :product_gemini_cli ;
-    :relationNote "Manual chat checkpoints are session management in Gemini CLI." .
-
 :product_gemini_cli :exposes :cap_gemini_at_file_injection ;
     :relationNote "@-path context injection uses read_many_files in Gemini CLI." .
 
@@ -75039,11 +75091,110 @@
 :agent_google_adk :exposes :tool_adk_load_skill ;
     :relationNote "ADK framework exposes this documented capability/tool." .
 
-:session_adk_state_scope_prefixes :depends_on :agent_adk_session_service ;
-    :relationNote "State persistence and session scopes depend on the selected ADK Session Service." .
+:class:Skill :instance_of :doc_skill_paths_relative_primary_cwd ;
+    :relationNote "TBox 标准类挂载" .
 
-:tool_adk_search_skills :integrates_with :integration_adk_skill_registry ;
-    :relationNote "search_skills queries the configured Google Cloud Skill Registry." .
+:class:MemoryFile :instance_of :mem_agents_md_availability_and_import_approval_diff ;
+    :relationNote "TBox 标准类挂载" .
 
-:tool_adk_load_skill :integrates_with :integration_adk_skill_registry ;
-    :relationNote "load_skill fetches and caches a remote registry skill." .
+:class:MemoryContext :instance_of :mem_auto_memory_write_skip_criteria ;
+    :relationNote "TBox 标准类挂载" .
+
+:class:Session :instance_of :session_resume_state_restoration_boundary ;
+    :relationNote "TBox 标准类挂载" .
+
+:doc_skill_paths_relative_primary_cwd :integrates_with :doc_large_codebase_per_directory_skills ;
+    :relationNote "paths 与目录放置共同决定技能作用域；paths 基准为当前主工作目录" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_project_instructions_mode ;
+    :relationNote "版本/会话可用性与 Project instructions 模式共同决定 AGENTS.md 是否加载" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_agents_md_excluded_local_override_variants ;
+    :relationNote "补充 AGENTS.local/override/.agents 排除规则之外的版本与导入审批差异" .
+
+:mem_agents_md_availability_and_import_approval_diff :integrates_with :mem_additional_dir_claude_md ;
+    :relationNote "附加目录中 CLAUDE.md 与 AGENTS.md 的加载差异" .
+
+:mem_auto_memory_write_skip_criteria :integrates_with :mem_auto_memory ;
+    :relationNote "写入筛选是 Auto Memory 机制的一部分" .
+
+:mem_auto_memory_write_skip_criteria :integrates_with :mem_topic_file ;
+    :relationNote "筛选后的事实写入 user/feedback/project/reference 主题文件" .
+
+:session_resume_state_restoration_boundary :integrates_with :session_resume ;
+    :relationNote "恢复状态边界是会话恢复机制的细化" .
+
+:session_resume_state_restoration_boundary :integrates_with :session_resume_unrestored_launch_flags ;
+    :relationNote "状态恢复与启动标志重传是两组不同边界" .
+
+:skill_cowork_cloud_no_local_skills :integrates_with :sched_cloud ;
+    :relationNote "云端定时任务属于云端会话，不读取本机 ~/.claude/skills" .
+
+:skill_cowork_cloud_no_local_skills :integrates_with :sched_desktop ;
+    :relationNote "桌面本地定时任务在本机运行，仍加载本地技能" .
+
+:class:PermissionBoundary :instance_of :skill_reserved_folder_names_synced_anthropic_skills ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :constrained_by :skill_reserved_folder_names_synced_anthropic_skills ;
+    :relationNote "Official Skills documentation" .
+
+:skill_reserved_folder_names_synced_anthropic_skills :integrates_with :skill_name_character_validation_and_plugin_folder_sanitization ;
+    :relationNote "Reserved namespace and name-loading validation are adjacent skill directory rules" .
+
+:class:Skill :instance_of :skill_cloud_cowork_account_enablement_and_repo_commit ;
+    :relationNote "TBox class alignment" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :surface_web ;
+    :relationNote "Cloud sessions and cloud threads run on the web/cloud surface" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :surface_desktop ;
+    :relationNote "Cowork sessions run on the desktop surface" .
+
+:skill_cloud_cowork_account_enablement_and_repo_commit :integrates_with :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Account enablement and synced-skill download are separate delivery mechanisms" .
+
+:class:Skill :instance_of :skill_removal_distribution_lifecycle ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :exposes :skill_removal_distribution_lifecycle ;
+    :relationNote "Claude Code exposes source-specific skill removal and unloading behavior" .
+
+:skill_removal_distribution_lifecycle :integrates_with :skill_content_lifecycle_message_persists_permission_clears ;
+    :relationNote "Deleting or disabling a skill does not erase already-rendered skill content from the conversation" .
+
+:skill_removal_distribution_lifecycle :integrates_with :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Synced skills are removed by account disablement and next sync rather than manual directory deletion" .
+
+:class:Capability :instance_of :cap_eval_builder_requirements_scoring ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :exposes :cap_eval_builder_requirements_scoring ;
+    :relationNote "Official eval-builder workflow" .
+
+:cap_eval_builder_requirements_scoring :integrates_with :entry_2_1_347_eval_builder_beta ;
+    :relationNote "Detailed prerequisites and scoring refine the 2.1.347 beta changelog entry" .
+
+:class:Session :instance_of :session_vscode_archive_reload_retention ;
+    :relationNote "TBox class alignment" .
+
+:session_vscode_archive_reload_retention :integrates_with :surface_vscode ;
+    :relationNote "VS Code session list, archive, reload and deletion behavior" .
+
+:class:PermissionBoundary :instance_of :doc_vscode_attach_open_file_context_boundary ;
+    :relationNote "TBox class alignment" .
+
+:doc_vscode_attach_open_file_context_boundary :integrates_with :surface_vscode ;
+    :relationNote "VS Code prompt-context attachment boundary" .
+
+:doc_vscode_attach_open_file_context_boundary :integrates_with :doc_vscode_attach_selection_setting_context ;
+    :relationNote "Open-file and selected-text attachment toggles are adjacent context inclusion controls" .
+
+:class:SecurityBoundary :instance_of :doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata ;
+    :relationNote "TBox class alignment" .
+
+:claude_code_cli :constrained_by :doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata ;
+    :relationNote "Official sandbox troubleshooting documentation" .
+
+:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata :integrates_with :doc_sandbox_filesystem_isolation ;
+    :relationNote "SSH, localhost, symlink and Git metadata recovery refine filesystem sandbox isolation" .
