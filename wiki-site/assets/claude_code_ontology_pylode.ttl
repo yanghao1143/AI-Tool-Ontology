@@ -46794,6 +46794,54 @@ cc:boundary_chatgpt_improved_memory_regulated_workspace a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
 
+cc:boundary_chatgpt_library_retention_automation a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT Library 文件保留、临时聊天、锁定聊天与自动引用边界" ;
+    rdfs:comment "临时聊天期间上传的文件不会保存到 Library/Space；聊天保存为常规聊天后，符合条件的文件才可能按功能和存储余量保存。ChatGPT Health 上传文件不保存。删除聊天不会删除已独立保存到 Library 的文件；删除 Library 文件会从使用该文件的项目中移除，但聊天内容可能仍保留。Trash 通常可恢复 30 天，OpenAI 系统在删除后 30 天内安排永久删除，已去标识化/解除账号关联或法律安全保留义务除外。Enterprise、Edu、Healthcare 工作区按保留策略执行，打开项目、下载文件或把同一文件加入其他聊天不会重置保留期。锁定聊天中的文件在解锁前对 Library/Space 隐藏；HIPAA 合规工作区不能自动引用 Library 文件且管理员不能开启。关闭自动引用不影响手动浏览、搜索、打开或附加文件。连接服务文件不能从 ChatGPT 删除；合规管理员可通过 Library 专用 Compliance API 导出和删除。" ;
+    cc:attribute_compliance_api_export_delete "True" ;
+    cc:attribute_connected_files_deletable_from_chatgpt "False" ;
+    cc:attribute_delete_chat_deletes_library_file "False" ;
+    cc:attribute_health_files_saved "False" ;
+    cc:attribute_hipaa_auto_reference_disabled "True" ;
+    cc:attribute_locked_chat_files_hidden_until_unlock "True" ;
+    cc:attribute_manual_browse_search_attach_remains "True" ;
+    cc:attribute_permanent_deletion_scheduled_days "30" ;
+    cc:attribute_retention_reset_on_open_download_reuse "False" ;
+    cc:attribute_temporary_chat_files_saved "False" ;
+    cc:attribute_trash_recovery_days "30" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt" .
+
+cc:boundary_chatgpt_project_memory_scope a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT 仅项目记忆的跨项目引用、指令覆盖与 Work 可用性边界" ;
+    rdfs:comment "仅项目记忆下，项目聊天不引用既往保存记忆；项目内聊天可互相引用，但不能引用一般 ChatGPT 对话或其他项目，项目外聊天也不能引用该项目对话；ChatGPT Work 在该项目中不可用。切换为仅项目记忆后，项目信息会从项目外使用的记忆中移除，但项目聊天和文件仍保留在项目内并可继续提供上下文。项目指令只在项目内生效并覆盖全局自定义指令。临时聊天不能直接加入项目；保存为常规聊天后才遵循常规个性化和模型改进设置。" ;
+    cc:attribute_chatgpt_work_available "False" ;
+    cc:attribute_cross_project_chat_references "False" ;
+    cc:attribute_outside_chats_reference_project "False" ;
+    cc:attribute_project_chats_files_remain_in_project "True" ;
+    cc:attribute_project_instructions_override_global_custom_instructions "True" ;
+    cc:attribute_same_project_chat_references "True" ;
+    cc:attribute_saved_memories_referenced "False" ;
+    cc:attribute_switch_removes_project_info_from_outside_memory "True" ;
+    cc:attribute_temporary_chat_addable_to_project "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/10169521-projects-in-chatgpt" .
+
+cc:boundary_chatgpt_temporary_chat_personalization a cc:SecurityBoundary ;
+    rdfs:label "ChatGPT 临时聊天个性化、记忆写入与历史引用边界" ;
+    rdfs:comment "临时聊天默认开启个性化；用户可在开始前选择 Personalized 或 Unpersonalized，选择会按账号或工作区记住。个性化临时聊天可使用现有记忆和自定义指令，但不会创建或更新记忆，也不提供跨聊天历史引用；账号和工作区限制仍然适用。临时聊天中的文件不保存到 Library/Space；只有保存为常规聊天后，符合条件的文件和对话才按常规设置处理。" ;
+    cc:attribute_after_save_regular_settings_apply "True" ;
+    cc:attribute_choice_remembered_by_account_or_workspace "True" ;
+    cc:attribute_cross_chat_history_reference "False" ;
+    cc:attribute_custom_instructions_used_when_personalized "True" ;
+    cc:attribute_existing_memories_used_when_personalized "True" ;
+    cc:attribute_files_saved_while_temporary "False" ;
+    cc:attribute_new_memories_created_or_updated "False" ;
+    cc:attribute_personalization_default "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+        "https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt",
+        "https://help.openai.com/en/articles/8590148-memory-in-chatgpt" .
+
 cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBoundary ;
     rdfs:label "云会话打包上传敏感文件未提交改动排除边界" ;
     rdfs:comment "macOS、Linux 与 WSL 下，打包上传云会话时，凭证或密钥命名文件的未提交改动（.env、Terraform *.tfvars、id_rsa、*.pem）以及 Git 过滤器（如 Git LFS）管理的文件不进入上传包；提示会列出被排除文件，会话从已提交版本开始，或在无提交版本时省略该文件。原生 Windows 会按原样上传已跟踪文件的未提交改动，启动云会话前需暂存或还原不希望上传的编辑；CCR_FORCE_BUNDLE=1 会在原本应从远程克隆时强制打包本地仓库。" ;
@@ -46804,6 +46852,16 @@ cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion a cc:SecurityBound
     cc:attribute_native_windows_behavior "uncommitted tracked changes upload as-is regardless of file name; stash or revert before cloud session" ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web" .
+
+cc:boundary_codex_goal_mode_completion_criteria a cc:SecurityBoundary ;
+    rdfs:label "Codex Goal Mode 完成标准由用户定义且不保证任务成功" ;
+    rdfs:comment "Goal mode 的完成判断依赖用户写出的具体结果、可测量目标或测试标准；官方示例包括 strict mode 编译且无显式 any、页面交互时间低于阈值。目标模式不保证任务必然成功、测试通过、外部系统状态正确或副作用幂等；后续消息仍可改变约束，长任务断连前应暂停目标，恢复后继续核对实际状态。" ;
+    cc:attribute_completion_criteria_source "user-provided outcome, measurable target, or test criteria" ;
+    cc:attribute_external_side_effect_idempotency_guarantee "False" ;
+    cc:attribute_guaranteed_success "False" ;
+    cc:attribute_pause_before_disconnect_recommended "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/prompting" .
 
 cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     rdfs:label "Codex CLI 本地执行与外发数据边界" ;
@@ -46875,6 +46933,20 @@ cc:boundary_openai_agents_cancelled_tool_result_idempotency a cc:SecurityBoundar
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
+cc:boundary_openai_agents_output_guardrail_history_ownership a cc:SecurityBoundary ;
+    rdfs:label "Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界" ;
+    rdfs:comment "当输出护栏拒绝终止性函数工具结果时，Runner 不会把原始被拒结果加入新的会话历史；SDK 会为可识别的 function call/result 对保存 replay-safe placeholder，并省略无法证明当前响应归属的模糊后缀。该保护不撤销外部工具副作用，也不删除应用在会话管道之外存储的数据。旧 RunState 快照缺少、无效或归属模糊时会 fail closed；应从安全输入开始新运行，不能通过重放原始 item 绕过归属检查。" ;
+    cc:attribute_ambiguous_current_response_suffix_omitted "True" ;
+    cc:attribute_external_side_effects_undone "False" ;
+    cc:attribute_invalid_ownership_checkpoint_fails_closed "True" ;
+    cc:attribute_outside_pipeline_data_deleted "False" ;
+    cc:attribute_rejected_raw_result_saved "False" ;
+    cc:attribute_replay_safe_placeholder_for_recognized_pair "True" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_documented_by "TypeScript/JavaScript Agents SDK 官方仓库与文档。" ;
+    cc:rel_documented_by cc:repo_openai_agents_js ;
+    cc:source "https://openai.github.io/openai-agents-js/guides/sessions/" .
+
 cc:boundary_openai_agents_session_storage_trust a cc:SecurityBoundary ;
     rdfs:label "Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界" ;
     rdfs:comment "SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。" ;
@@ -46902,6 +46974,20 @@ cc:boundary_openai_chatkit_store_vs_agents_session a cc:SecurityBoundary ;
     cc:rel_documented_by cc:repo_openai_agents_python ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
+cc:boundary_openai_codex_local_memory_controls a cc:SecurityBoundary ;
+    rdfs:label "Codex 本地记忆默认关闭、外部上下文排除、共享目录与重置边界" ;
+    rdfs:comment "Codex 本地记忆默认关闭；ChatGPT desktop 可在 Settings > Personalization 启用 Enable Codex memories，CLI 可设置 [features] memories=true。/memories 只影响当前聊天，不改变全局设置。使用 MCP 工具、web search 或 tool search 等外部上下文的聊天默认不进入记忆生成；旧键 memories.no_memories_if_mcp_or_web_search 仍作为别名接受。记忆文件可能包含敏感信息，即使生成字段经过脱敏，共享 Codex home 或生成产物前仍需审查。Delete Codex memories 会重置所选机器的记忆存储，并在 Computer History 可用时一并清除。ChatGPT web 使用 ChatGPT Memory 设置，不使用本地 Codex 记忆存储或本地控制。" ;
+    cc:attribute_chat_level_controls_do_not_change_global "True" ;
+    cc:attribute_default_enabled "False" ;
+    cc:attribute_delete_also_clears_computer_history_when_available "True" ;
+    cc:attribute_delete_clears_local_store "True" ;
+    cc:attribute_external_context_excluded_by_default "True" ;
+    cc:attribute_legacy_alias "memories.no_memories_if_mcp_or_web_search" ;
+    cc:attribute_secret_review_required_before_sharing "True" ;
+    cc:attribute_web_uses_local_codex_store "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/customization/memories" .
+
 cc:boundary_openai_codex_skill_path_doc_drift a cc:SecurityBoundary ;
     rdfs:label "Codex Skills 路径与符号链接文档版本漂移边界" ;
     rdfs:comment "当前 Agent Skills 页面描述 .agents/skills、$HOME/.agents/skills、/etc/codex/skills 并说明跟随符号链接目录；旧 Custom skills 页面的搜索摘要曾出现 .codex/skills、~/.codex/skills 以及忽略符号链接目录的说法。两者可能对应不同产品表面、CLI 版本或文档迁移阶段，不能把任一摘要永久当成所有 Codex 版本的固定规则。" ;
@@ -46924,6 +47010,41 @@ cc:boundary_openai_compaction_opaque_context_not_retrieval a cc:SecurityBoundary
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://platform.openai.com/docs/guides/compaction",
         "https://platform.openai.com/docs/guides/conversation-state" .
+
+cc:boundary_openai_computer_history_privacy a cc:SecurityBoundary ;
+    rdfs:label "Computer History 授权、敏感内容、本地文件与提示注入边界" ;
+    rdfs:comment "Computer History 默认关闭；Business/Enterprise 需管理员显式授予角色访问，成员仍需单独 opt-in，管理员批准不等于自动开启。它需要 Memories，不支持 API key 或 Amazon Bedrock。功能不记录截图、麦克风输入或系统音频，隐私模式网页浏览永不收录；可按应用和网站设置 include/exclude，暂停后已在进行的摘要可能继续完成。清除历史会删除相关交互事件和由其生成的记忆，且不可恢复。事件在 OpenAI 服务器处理以生成记忆，处理后不长期保留（法律要求除外），官方称不用于训练；但未来聊天引用记忆或事件时，相关聊天内容仍按 ChatGPT 数据控制处理。本地记忆文件未由 Computer History 加密，同一 macOS 用户的其他程序可能访问；来自应用或网站的内容还可能带来提示注入风险。" ;
+    cc:attribute_admin_grant_required_for_business_enterprise "True" ;
+    cc:attribute_audio_recorded "False" ;
+    cc:attribute_clear_deletes_events_and_generated_memories "True" ;
+    cc:attribute_default_off "True" ;
+    cc:attribute_local_memory_encrypted_by_feature "False" ;
+    cc:attribute_personal_opt_in_required "True" ;
+    cc:attribute_private_browsing_included "False" ;
+    cc:attribute_prompt_injection_risk "True" ;
+    cc:attribute_requires_memories "True" ;
+    cc:attribute_screenshots_recorded "False" ;
+    cc:attribute_server_event_retention_after_processing "not retained except legal requirement" ;
+    cc:attribute_unsupported_surfaces "['API key', 'Amazon Bedrock']" ;
+    cc:attribute_used_for_training "False" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/customization/computer-history" .
+
+cc:boundary_openai_encrypted_session_integrity a cc:SecurityBoundary ;
+    rdfs:label "EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序" ;
+    rdfs:comment "EncryptedSession 是叠加在任意底层 Session 上的透明加密与 TTL 包装器；官方 Python 文档明确它不验证已存储会话历史的完整性或顺序，并接受未加密 item。它不能替代防篡改、防重放、行级授权或备份保护。session_id 只选择会话历史，不认证用户；应用仍需自行授权访问、保护数据库文件、存储和备份，并在需要篡改检测时使用存储控制或自定义 Session 实现。" ;
+    cc:attribute_accepts_unencrypted_items "True" ;
+    cc:attribute_encryption "True" ;
+    cc:attribute_replay_protection "False" ;
+    cc:attribute_session_id_authentication "False" ;
+    cc:attribute_tamper_detection "False" ;
+    cc:attribute_ttl "True" ;
+    cc:attribute_verifies_completeness "False" ;
+    cc:attribute_verifies_order "False" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_documented_by "Python Agents SDK 官方仓库与文档。" ;
+    cc:rel_documented_by cc:repo_openai_agents_python ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:boundary_openai_programmatic_tool_calling a cc:SecurityBoundary ;
     rdfs:label "Programmatic Tool Calling 沙箱、工具授权与重放安全边界" ;
@@ -47868,6 +47989,18 @@ cc:cap_bailian_wiki_knowledge_graph a cc:Capability ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.aliyun.com/zh/model-studio/rag/concepts" .
 
+cc:cap_chatgpt_library_file_storage a cc:Capability ;
+    rdfs:label "ChatGPT Library/Space 文件库、存储配额与连接应用来源" ;
+    rdfs:comment "ChatGPT Library/Space 自动保存符合条件的上传与生成文件，支持浏览、搜索、筛选、下载、分享和从库中添加到聊天；Library 存储配额与每日附件/消息限制分开计算。单文件上限为 512MB；文本和文档为 200 万 token（电子表格除外），CSV/电子表格约 50MB，图片 20MB。套餐存储配额为 Free 512MB、Go 4GB、Plus/Business 20GB、Enterprise/Edu/ChatGPT for Healthcare 25GB/用户、Pro 100GB。Google Drive、Box、Dropbox、SharePoint、OneDrive 等连接文件仍保留在原服务，按原账号权限、工作区管理员动作授权和只读/写入能力访问。" ;
+    cc:attribute_availability "web, iOS, Android; Space replaces Library on eligible Plus/Pro and some workspaces" ;
+    cc:attribute_connected_files_remain_in_original_service "True" ;
+    cc:attribute_connected_sources "['Google Drive', 'Box', 'Dropbox', 'SharePoint', 'OneDrive']" ;
+    cc:attribute_file_limits "{'max_file_mb': 512, 'text_document_tokens': 2000000, 'spreadsheet_exception': True, 'csv_spreadsheet_approx_mb': 50, 'image_mb': 20}" ;
+    cc:attribute_plan_storage_gb "{'Free': 0.5, 'Go': 4, 'Plus': 20, 'Business': 20, 'Enterprise': 25, 'Edu': 25, 'ChatGPT_for_Healthcare': 25, 'Pro': 100}" ;
+    cc:attribute_storage_separate_from_chat_limits "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt" .
+
 cc:cap_chatgpt_plugin_packaging_and_marketplace a cc:Capability ;
     rdfs:label "ChatGPT/Codex 插件打包、安装、GitHub 市场同步与工作区发布" ;
     rdfs:comment "ChatGPT/Codex 插件可打包可复用指令、Skills、连接应用和 app templates；部分插件只包含 Skills，不需要应用连接。插件目录覆盖多个 ChatGPT 套餐，但具体安装和使用取决于套餐、工作区、角色、地区和所含能力。Web 端支持 Plugin Creator、ZIP 上传/新版本上传、GitHub marketplace JSON 目录导入与每日同步；工作区插件默认私有，共享、发布到工作区目录和公开目录是不同动作。Codex 任务视图可通过 Sources > Use plugins 选择已安装插件。" ;
@@ -47881,6 +48014,32 @@ cc:cap_chatgpt_plugin_packaging_and_marketplace a cc:Capability ;
     cc:attribute_sharing_states "['private', 'invited', 'workspace link', 'workspace directory']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex" .
+
+cc:cap_chatgpt_project_memory_settings a cc:Capability ;
+    rdfs:label "ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围" ;
+    rdfs:comment "项目可在创建时选择默认记忆或仅项目记忆，之后可在项目设置中修改，变更可能需要数小时生效。默认记忆会引用已保存记忆和项目内聊天；Enterprise/Edu 项目即使使用默认记忆，项目聊天也不能引用项目外聊天，项目外聊天也不能引用项目内聊天。Business 共享项目在分享时自动设为仅项目记忆；共享项目不能切换回默认记忆，也不能访问成员项目外的上下文、自定义指令或记忆。项目记忆不提供类似个人记忆的记忆列表，停止使用某条对话可删除该聊天或在允许时移动到其他项目。" ;
+    cc:attribute_business_shared_at_share_time "True" ;
+    cc:attribute_change_after_creation "True" ;
+    cc:attribute_change_propagation "may take a few hours" ;
+    cc:attribute_enterprise_edu_default_containment "True" ;
+    cc:attribute_project_memory_list_available "False" ;
+    cc:attribute_settings "['default memory', 'project-only memory']" ;
+    cc:attribute_shared_project_cannot_switch_to_default "True" ;
+    cc:attribute_shared_project_forced_project_only "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/10169521-projects-in-chatgpt" .
+
+cc:cap_codex_goal_mode a cc:Capability ;
+    rdfs:label "Codex Goal Mode 持久目标、完成标准与暂停恢复" ;
+    rdfs:comment "Goal mode 让 Codex 围绕跨多步任务的持久目标工作；目标文本同时作为起始提示和完成标准，Codex 据此决定下一步和任务是否完成。可在 Codex app、IDE 扩展和 CLI 中用 /goal 启动；若命令未出现，需要在 config.toml 设置 features.goals=true，或运行 codex features enable goals。App 中可暂停、恢复、编辑或清除目标，也可在目标开始后继续发送约束性后续消息；目标难以预先定义时可先用 /plan 梳理。" ;
+    cc:attribute_command "/goal" ;
+    cc:attribute_controls "['pause', 'resume', 'edit', 'clear']" ;
+    cc:attribute_feature_flag "features.goals" ;
+    cc:attribute_follow_up_steering "True" ;
+    cc:attribute_planning_fallback "/plan" ;
+    cc:attribute_surfaces "['Codex app', 'IDE extension', 'CLI']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/prompting" .
 
 cc:cap_dangerous_rm_variable_target_check a cc:Capability ;
     rdfs:label "危险 rm 检查覆盖变量派生目录与反斜杠目标" ;
@@ -48312,6 +48471,23 @@ cc:cap_openai_agents_session_history_merge_limit a cc:Capability ;
     cc:attribute_split_turn_risk "['function call without reasoning item may be rejected by Responses API', 'missing user message may cause ValueError in session_input_callback']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
+cc:cap_openai_agents_session_transaction_aware_history a cc:Capability ;
+    rdfs:label "Agents SDK 会话历史事务、幂等操作与 RunContext 路由" ;
+    rdfs:comment "TypeScript SDK 提供可选的 SessionHistoryTransactionAwareSession 接口，通过 applyHistoryTransaction(operationId, transaction) 原子记录历史变更；事务类型包括 append_items 和 replace_suffix，后者仅在预期历史后缀仍匹配时替换。operationId 与历史变更应在同一后端事务中持久化：相同 operationId 重复提交且事务内容相同时必须幂等，相同 ID 用于不同内容或预期后缀已变化时必须失败且不修改历史。RunContextAwareSession 可在 acceptsRunContext=true 时接收活动 RunContext，用于租户路由、元数据或存储选择；Python 侧要求 get_items、add_items、pop_item、clear_session 四个方法都显式声明兼容的 wrapper 参数，通用 **kwargs 不满足签名检查。OpenAIResponsesCompactionSession 不向底层 session 转发 run context，多上下文作用域应每个作用域保留一个压缩包装器。" ;
+    cc:attribute_compaction_forwards_run_context "False" ;
+    cc:attribute_idempotency_key "operationId" ;
+    cc:attribute_python_wrapper_requirement "explicit wrapper parameter on all four history methods; **kwargs insufficient" ;
+    cc:attribute_run_context_interface "RunContextAwareSession" ;
+    cc:attribute_same_id_different_content_fails "True" ;
+    cc:attribute_suffix_mismatch_fails "True" ;
+    cc:attribute_transaction_interface "SessionHistoryTransactionAwareSession" ;
+    cc:attribute_transaction_types "['append_items', 'replace_suffix']" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_documented_by "TypeScript/JavaScript Agents SDK 官方仓库与文档。" ;
+    cc:rel_documented_by cc:repo_openai_agents_js ;
+    cc:source "https://openai.github.io/openai-agents-js/guides/sessions/",
+        "https://openai.github.io/openai-agents-python/sessions/" .
 
 cc:cap_openai_agents_streaming a cc:Capability ;
     rdfs:label "Agents SDK · Streaming（流式中间输出）" ;
@@ -57859,6 +58035,48 @@ cc:memctx_openai_agents_compaction_concurrency_recovery a cc:MemoryContext ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
+cc:memctx_openai_agents_js_memory_session a cc:MemoryContext ;
+    rdfs:label "Agents SDK TypeScript MemorySession 进程内会话" ;
+    rdfs:comment "TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。" ;
+    cc:attribute_constructor_options "['sessionId', 'initialItems', 'logger']" ;
+    cc:attribute_persistence "False" ;
+    cc:attribute_reset_on_process_exit "True" ;
+    cc:attribute_runtime "local process memory" ;
+    cc:attribute_server_backend "OpenAIConversationsSession is separate" ;
+    cc:licenseStatus "open-source-sdk-documented-capability" ;
+    cc:note_documented_by "TypeScript/JavaScript Agents SDK 官方仓库与文档。" ;
+    cc:rel_documented_by cc:repo_openai_agents_js ;
+    cc:source "https://openai.github.io/openai-agents-js/guides/sessions/" .
+
+cc:memctx_openai_codex_local_memories a cc:MemoryContext ;
+    rdfs:label "Codex 本地记忆文件、生成时机与 memories_v2 存储迁移" ;
+    rdfs:comment "本地 Codex 客户端使用独立本地记忆存储，区别于 ChatGPT web 的 ChatGPT Memory。启用后，Codex 从符合条件的历史聊天生成记忆文件；活动或短生命周期会话会被跳过，生成字段会脱敏，记忆在后台更新而非每轮结束立即写入，会话空闲足够时间后才生成；剩余速率低于配置阈值时可跳过后台生成。新 Codex home 默认使用 $CODEX_HOME/memories_v2/；若旧 $CODEX_HOME/memories/ 已存在则继续使用，memories.version 可显式选择，memories.dual_write=false 时全新 profile 也保持 v1。迁移期间新聊天可读取旧目录并写入两个目录。/memories 可按当前聊天控制是否使用已有记忆或贡献未来记忆；常见配置包括 memories.generate_memories、memories.use_memories、memories.disable_on_external_context、memories.min_rate_limit_remaining_percent、memories.extract_model、memories.consolidation_model。" ;
+    cc:attribute_chat_controls "['/memories use existing memories', '/memories contribute to future memories']" ;
+    cc:attribute_config_keys "['memories.generate_memories', 'memories.use_memories', 'memories.disable_on_external_context', 'memories.min_rate_limit_remaining_percent', 'memories.extract_model', 'memories.consolidation_model']" ;
+    cc:attribute_default_v2_dir "$CODEX_HOME/memories_v2/" ;
+    cc:attribute_dual_write_default_for_new_profile "False" ;
+    cc:attribute_generation_timing "background after idle enough; not immediately at chat end" ;
+    cc:attribute_legacy_dir "$CODEX_HOME/memories/" ;
+    cc:attribute_secret_redaction_in_generated_fields "True" ;
+    cc:attribute_skip_active_or_short_sessions "True" ;
+    cc:attribute_storage "local Codex home Markdown/generated memory files" ;
+    cc:attribute_version_setting "memories.version" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/customization/memories" .
+
+cc:memctx_openai_computer_history a cc:MemoryContext ;
+    rdfs:label "ChatGPT/Codex Computer History 交互事件流与本地记忆时间线" ;
+    rdfs:comment "Computer History 把允许的应用和网站活动转换为记忆与时间线，供 ChatGPT 和 Codex 引用；事件包括点击、输入、键盘快捷键、应用切换，以及 macOS 无障碍能力暴露的文本和其他上下文。它可帮助识别文件、Slack 对话、Google Doc 等更适合的来源并直接读取，也可从重复工作流建议 skill 或 automation。临时事件文件保存在 Mac App Group 中，最多保留 48 小时；生成的 Markdown 记忆文件位于 $CODEX_HOME/memories/extensions/skysight/，用户可在时间线中查看、在 Finder 中显示或删除。" ;
+    cc:attribute_event_types "['clicks', 'typing', 'keyboard shortcuts', 'app switches', 'accessibility text/context']" ;
+    cc:attribute_local_memory_dir "$CODEX_HOME/memories/extensions/skysight/" ;
+    cc:attribute_rebuilt_system_not_rename "True" ;
+    cc:attribute_replaces_chronicle_preview "True" ;
+    cc:attribute_source_identification "can identify and read better external sources when available" ;
+    cc:attribute_suggested_outputs "['skill', 'automation']" ;
+    cc:attribute_temporary_event_retention_hours "48" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/codex/customization/computer-history" .
+
 cc:memctx_openai_memory_search_result a cc:MemoryContext ;
     rdfs:label "OpenAI Memory Tool 行级搜索结果与笔记列表元数据" ;
     rdfs:comment "Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。" ;
@@ -59474,19 +59692,6 @@ cc:repo_openagentpack_github a cc:RepositoryArtifact ;
     cc:rel_documented_by cc:product_openagentpack ;
     cc:source "https://github.com/modelstudioai/OpenAgentPack",
         "https://github.com/modelstudioai/OpenAgentPack/blob/main/LICENSE" .
-
-cc:repo_openai_agents_js a cc:RepositoryArtifact ;
-    rdfs:label "openai/openai-agents-js 官方代码仓库" ;
-    rdfs:comment "OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。" ;
-    cc:attribute_framework "OpenAI Agents SDK" ;
-    cc:attribute_language "TypeScript/JavaScript" ;
-    cc:attribute_package "@openai/agents" ;
-    cc:licenseStatus "mit-verify-repository-license" ;
-    cc:note_implements "TS/JS 实现 Agents SDK 组件" ;
-    cc:rel_implements cc:product_openai_agents_sdk ;
-    cc:source "https://github.com/openai/openai-agents-js",
-        "https://openai.github.io/openai-agents-js/",
-        "https://raw.githubusercontent.com/openai/openai-agents-js/main/LICENSE" .
 
 cc:repo_openai_auth_javascript a cc:RepositoryArtifact ;
     rdfs:label "openai/auth-javascript 官方 Sign in with ChatGPT Auth JS/React 仓库" ;
@@ -61128,6 +61333,17 @@ cc:skill_arg_indexed a cc:Skill ;
     rdfs:comment "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules." ;
     cc:licenseStatus "configuration-documentation" ;
     cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_codex_record_replay a cc:Skill ;
+    rdfs:label "Codex Record & Replay：演示工作流并生成可复用技能" ;
+    rdfs:comment "Record & Replay 是 macOS Codex app 的功能，符合条件的用户可演示一次工作流，并将其转换为可复用 skill；适用于重复性高或难以用文字描述的流程。官方发布说明未在该段给出完整套餐、地区、版本或跨平台支持，不能外推为所有 Codex 表面或账号均可用。" ;
+    cc:attribute_cross_platform_claim "False" ;
+    cc:attribute_eligibility "eligible users; exact plan/region/version not specified in cited release-note excerpt" ;
+    cc:attribute_input "demonstrated workflow" ;
+    cc:attribute_output "reusable skill" ;
+    cc:attribute_surface "Codex app for macOS" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://help.openai.com/en/articles/6825453-chatgpt-release-notes" .
 
 cc:skill_command_name_source_precedence a cc:Skill ;
     rdfs:label "Skill command-name source precedence follows the skill layout: frontmatter name, directory name, added-directory name, plugin namespace or synced account name" ;
@@ -69084,17 +69300,24 @@ cc:product_chatgpt_app a cc:Product ;
     cc:attribute_access_boundary "ChatGPT 工作区成员身份与 API Platform 组织成员身份分开管理。" ;
     cc:attribute_product_form "['Web', 'Desktop', 'Mobile']" ;
     cc:licenseStatus "organization-public-product-entry" ;
-    cc:note_constrained_by "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。",
+    cc:note_constrained_by "ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。",
+        "任务共享、记忆/凭证隔离、审批、工作区策略与合规覆盖边界。",
         "插件安装与使用受应用授权、工作区策略和验证审查边界约束。" ;
-    cc:note_exposes "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。",
+    cc:note_exposes "ChatGPT 官方帮助中心记录的文件库/项目记忆能力。",
+        "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。",
         "ChatGPT 应用暴露 dot 独立记忆与可见会话范围。",
         "ChatGPT 应用暴露锁定聊天的记忆写入与解锁后使用规则。",
         "ChatGPT/Codex 暴露插件打包、市场同步和工作区发布能力。",
         "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。",
         "OpenAI 官方帮助中心记录的 ChatGPT 定时/监控/事件触发任务能力。" ;
-    cc:rel_constrained_by cc:boundary_chatgpt_plugin_app_authorization,
+    cc:rel_constrained_by cc:boundary_chatgpt_library_retention_automation,
+        cc:boundary_chatgpt_plugin_app_authorization,
+        cc:boundary_chatgpt_project_memory_scope,
+        cc:boundary_chatgpt_temporary_chat_personalization,
         cc:boundary_openai_chatgpt_scheduled_task_context_sharing ;
-    cc:rel_exposes cc:cap_chatgpt_plugin_packaging_and_marketplace,
+    cc:rel_exposes cc:cap_chatgpt_library_file_storage,
+        cc:cap_chatgpt_plugin_packaging_and_marketplace,
+        cc:cap_chatgpt_project_memory_settings,
         cc:cap_openai_chatgpt_scheduled_event_tasks,
         cc:cap_openai_plugin_skill_mcp_division,
         cc:memctx_chatgpt_dot_memory_isolation,
@@ -69113,11 +69336,13 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:licenseStatus "mixed-product-verify-official-terms" ;
     cc:note_bundles "Codex 产品族包含云端沙箱任务面" ;
     cc:note_connects_via "Codex 可经 MCP 连接外部工具和系统。" ;
-    cc:note_constrained_by "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。",
+    cc:note_constrained_by "Codex 官方文档记录的完成标准、记忆控制与隐私边界。",
+        "Codex 本地执行、外发内容与沙箱审批受该安全边界约束。",
         "技能发现路径和符号链接行为存在文档/版本差异，不能跨版本硬编码。" ;
     cc:note_documented_by "Codex CLI 及配套形态由官方 openai/codex 仓库承载。",
         "官方源码仓库文档锚定对应 API 或 Codex 产品表面；仓库不承载模型权重或服务承诺" ;
     cc:note_exposes "Codex 从仓库、用户、管理员和内置位置发现技能。",
+        "Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。",
         "Codex 技能元数据预算与选中后完整加载机制。",
         "Codex 技能调用入口与隐式匹配开关。",
         "OpenAI 官方公开文档证据；不代表认证、许可或跨厂商兼容。" ;
@@ -69126,14 +69351,21 @@ cc:product_openai_codex a cc:CodingAgent ;
     cc:note_serves_backend_for "Codex 产品调用 OpenAI 模型推理后端。" ;
     cc:rel_bundles cc:product_openai_codex_cloud ;
     cc:rel_connects_via cc:mcp_protocol ;
-    cc:rel_constrained_by cc:boundary_codex_local_execution_data_policy,
-        cc:boundary_openai_codex_skill_path_doc_drift ;
+    cc:rel_constrained_by cc:boundary_codex_goal_mode_completion_criteria,
+        cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_openai_codex_local_memory_controls,
+        cc:boundary_openai_codex_skill_path_doc_drift,
+        cc:boundary_openai_computer_history_privacy ;
     cc:rel_documented_by cc:repo_openai_codex,
         cc:repo_openai_community_plugins ;
-    cc:rel_exposes cc:cap_openai_codex_skill_discovery_paths,
+    cc:rel_exposes cc:cap_codex_goal_mode,
+        cc:cap_openai_codex_skill_discovery_paths,
         cc:cap_openai_codex_skill_initial_context_budget,
         cc:cap_openai_codex_skill_invocation_policy,
-        cc:cap_openai_plugin_skill_mcp_division ;
+        cc:cap_openai_plugin_skill_mcp_division,
+        cc:memctx_openai_codex_local_memories,
+        cc:memctx_openai_computer_history,
+        cc:skill_codex_record_replay ;
     cc:rel_exposes_surface cc:proto_openai_responses ;
     cc:rel_integrates_with cc:ci_openai_codex_action ;
     cc:rel_serves_backend_for cc:model_openai_gpt_codex ;
@@ -70547,6 +70779,19 @@ cc:proto_anthropic_messages a cc:APISurface ;
         "https://platform.kimi.com/docs/api/overview",
         "https://platform.minimaxi.com/docs/api-reference/api-overview" .
 
+cc:repo_openai_agents_js a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-agents-js 官方代码仓库" ;
+    rdfs:comment "OpenAI Agents SDK TypeScript/JavaScript 官方仓库，对应 npm 包 @openai/agents；提供 Agent、Runner、Handoffs、Guardrails、Sessions、Tracing、沙箱代理与实时代理等组件，与 Python Agents SDK 并列。" ;
+    cc:attribute_framework "OpenAI Agents SDK" ;
+    cc:attribute_language "TypeScript/JavaScript" ;
+    cc:attribute_package "@openai/agents" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_implements "TS/JS 实现 Agents SDK 组件" ;
+    cc:rel_implements cc:product_openai_agents_sdk ;
+    cc:source "https://github.com/openai/openai-agents-js",
+        "https://openai.github.io/openai-agents-js/",
+        "https://raw.githubusercontent.com/openai/openai-agents-js/main/LICENSE" .
+
 cc:repo_openai_openapi a cc:RepositoryArtifact ;
     rdfs:label "openai/openai-openapi 官方 OpenAPI 规范仓库" ;
     rdfs:comment "OpenAI 官方 OpenAPI 规范仓库，发布 OpenAI REST API 的机器可读接口契约；SDK 客户端类型模型由该规范生成。" ;
@@ -71210,6 +71455,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
     cc:note_constrained_by "",
         "Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。",
+        "OpenAI Agents SDK 官方文档记录的历史归属、加密与完整性边界。",
         "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge." ;
     cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
         "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
@@ -71237,6 +71483,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "Agents SDK 暴露生命周期回调钩子。",
         "Agents SDK 暴露移交上下文过滤器扩展。",
         "Agents SDK 暴露运行可视化能力。",
+        "OpenAI Agents SDK 官方文档记录的会话记忆/历史事务能力。",
         "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.",
         "SDK 接入 Responses API Computer Use 工具。",
         "SDK 接入托管 Code Interpreter 工具。",
@@ -71255,7 +71502,9 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:proto_openai_realtime_transport ;
     cc:rel_constrained_by cc:boundary_openai_agents_cancelled_tool_result_idempotency,
+        cc:boundary_openai_agents_output_guardrail_history_ownership,
         cc:boundary_openai_agents_session_storage_trust,
+        cc:boundary_openai_encrypted_session_integrity,
         cc:boundary_openai_programmatic_tool_calling,
         cc:boundary_openai_trace_sensitive_data,
         cc:perm_openai_agents_local_shell_approval ;
@@ -71278,6 +71527,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
         cc:cap_openai_agents_session_history_merge_limit,
+        cc:cap_openai_agents_session_transaction_aware_history,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
         cc:cap_openai_agents_tool_context,
@@ -71302,6 +71552,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:memctx_openai_agents_alternative_session_backends,
         cc:memctx_openai_agents_compaction_concurrency_recovery,
         cc:memctx_openai_agents_context,
+        cc:memctx_openai_agents_js_memory_session,
         cc:memctx_openai_agents_sqlalchemy_session,
         cc:memctx_openai_responses_compaction_session,
         cc:session_openai_realtime_runtime_session,
@@ -71675,18 +71926,6 @@ cc:perm_rule_ask a cc:PermissionMode ;
         cc:doc_mcp_connector_requires_user_interaction ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:repo_openai_agents_python a cc:RepositoryArtifact ;
-    rdfs:label "openai/openai-agents-python 官方代码仓库" ;
-    rdfs:comment "openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。" ;
-    cc:attribute_language "Python" ;
-    cc:attribute_package "openai-agents" ;
-    cc:licenseStatus "mit-verify-repository-license" ;
-    cc:note_implements "Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系" ;
-    cc:rel_implements cc:product_openai_agents_sdk ;
-    cc:source "https://github.com/openai/openai-agents-python",
-        "https://openai.github.io/openai-agents-python/",
-        "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE" .
-
 cc:sa_explore a cc:Capability ;
     rdfs:label "Explore 只读探索子代理" ;
     rdfs:comment "快速只读代理，代码库搜索与分析；Write/Edit 被拒；彻底度 quick/medium/very thorough" ;
@@ -71983,6 +72222,18 @@ cc:repo_agentscope_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/agentscope-ai/agentscope",
         "https://pypi.org/project/agentscope/2.0.8/",
         "https://raw.githubusercontent.com/agentscope-ai/agentscope/main/LICENSE" .
+
+cc:repo_openai_agents_python a cc:RepositoryArtifact ;
+    rdfs:label "openai/openai-agents-python 官方代码仓库" ;
+    rdfs:comment "openai/openai-agents-python 是 Python Agents SDK 官方仓库，承载 Agent、Runner、工具、护栏、会话、追踪、沙箱与实时代理实现及示例；PyPI 包名 openai-agents。" ;
+    cc:attribute_language "Python" ;
+    cc:attribute_package "openai-agents" ;
+    cc:licenseStatus "mit-verify-repository-license" ;
+    cc:note_implements "Python Agents SDK 源码仓库实现 OpenAI Agents SDK 组件；与 agents-js 仓库同型关系" ;
+    cc:rel_implements cc:product_openai_agents_sdk ;
+    cc:source "https://github.com/openai/openai-agents-python",
+        "https://openai.github.io/openai-agents-python/",
+        "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE" .
 
 cc:session_clear a cc:Session ;
     rdfs:label "上下文清理 Clear" ;
@@ -74530,6 +74781,14 @@ cc:env_nonstreaming_timeout_retries a cc:Capability ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/env-vars" .
 
+cc:tool_plugin_skill a cc:Capability ;
+    rdfs:label "Skill / Plugin 检索与执行" ;
+    rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
+    cc:licenseStatus "extension-tool" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description ;
+    cc:source "https://code.claude.com/docs/en/tools-reference" .
+
 cc:MemoryContext a owl:Class ;
     rdfs:label "记忆上下文" ;
     cc:rel_instance_of cc:cap_adk_memory_service_operations,
@@ -74581,22 +74840,17 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_openai_agents_compaction_concurrency_recovery,
         cc:memctx_openai_agents_context,
         cc:memctx_openai_agents_history_tool,
+        cc:memctx_openai_agents_js_memory_session,
         cc:memctx_openai_agents_memory_tool,
         cc:memctx_openai_agents_sqlalchemy_session,
+        cc:memctx_openai_codex_local_memories,
+        cc:memctx_openai_computer_history,
         cc:memctx_openai_conversations_session,
         cc:memctx_openai_memory_search_result,
         cc:memctx_openai_responses_compaction_session,
         cc:memctx_openai_sandbox_memory,
         cc:memctx_qwen_code_memory_index,
         cc:skill_content_lifecycle_message_persists_permission_clears .
-
-cc:tool_plugin_skill a cc:Capability ;
-    rdfs:label "Skill / Plugin 检索与执行" ;
-    rdfs:comment "Skill 执行可复用工作流；ListSkills/SearchSkills/ListPlugins/SearchPlugins 检索技能和插件。" ;
-    cc:licenseStatus "extension-tool" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:entry_2_1_332_listplugins_account_scope_description ;
-    cc:source "https://code.claude.com/docs/en/tools-reference" .
 
 cc:settings_managed a cc:Capability ;
     rdfs:label "托管设置 managed-settings.json / MDM / 控制台" ;
@@ -75631,6 +75885,7 @@ cc:Skill a owl:Class ;
         cc:skill_claude_api,
         cc:skill_claude_api_harness_audit,
         cc:skill_cloud_cowork_account_enablement_and_repo_commit,
+        cc:skill_codex_record_replay,
         cc:skill_command_file_shadows_bundled_command,
         cc:skill_command_legacy,
         cc:skill_command_name_position_in_message,
@@ -78119,479 +78374,6 @@ cc:Tool a owl:Class ;
         cc:tool_workflow,
         cc:tool_write .
 
-cc:SecurityBoundary a owl:Class ;
-    rdfs:label "安全与许可边界" ;
-    cc:rel_instance_of cc:boundary_adk_guardrails,
-        cc:boundary_agentscope_java_shell_approval,
-        cc:boundary_agentscope_java_v2_api_migration,
-        cc:boundary_antigravity_browser_actuation_policy,
-        cc:boundary_antigravity_local_execution_policy,
-        cc:boundary_bailian_builtin_memory_store_lifecycle,
-        cc:boundary_bailian_memory_service_authorization,
-        cc:boundary_chatgpt_improved_memory_regulated_workspace,
-        cc:boundary_chatgpt_plugin_app_authorization,
-        cc:boundary_chatgpt_skills_admin_governance,
-        cc:boundary_chatgpt_skills_upload_scan,
-        cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
-        cc:boundary_codex_local_execution_data_policy,
-        cc:boundary_gemini_acp_filesystem_proxy,
-        cc:boundary_gemini_computer_use_runtime_sandbox,
-        cc:boundary_gemini_mcp_environment_sanitization,
-        cc:boundary_gemini_mcp_oauth_issuer_private_network,
-        cc:boundary_gemini_workspace_env_proxy_tls_isolation,
-        cc:boundary_host_identity_vars_ignored_in_config_files,
-        cc:boundary_license,
-        cc:boundary_network,
-        cc:boundary_openai_agents_cancelled_tool_result_idempotency,
-        cc:boundary_openai_agents_session_storage_trust,
-        cc:boundary_openai_api_data_policy,
-        cc:boundary_openai_chatgpt_scheduled_task_context_sharing,
-        cc:boundary_openai_chatkit_store_vs_agents_session,
-        cc:boundary_openai_codex_skill_path_doc_drift,
-        cc:boundary_openai_compaction_opaque_context_not_retrieval,
-        cc:boundary_openai_fence,
-        cc:boundary_openai_programmatic_tool_calling,
-        cc:boundary_openai_sandbox_memory_file_retention,
-        cc:boundary_openai_trace_sensitive_data,
-        cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
-        cc:boundary_permission_sandbox,
-        cc:boundary_qwen_agent_code_interpreter,
-        cc:boundary_qwen_code_channel_pairing,
-        cc:boundary_qwen_code_extension_compat,
-        cc:boundary_qwen_code_hook_trust,
-        cc:boundary_qwen_code_shared_skill_directory_trust,
-        cc:boundary_qwen_code_skill_hook_fail_open,
-        cc:boundary_qwenpaw_security_controls,
-        cc:boundary_sdk_messages_sampling_params_not_options_fields,
-        cc:boundary_trademark,
-        cc:chan_inbound_sender_gate,
-        cc:checkpoint_limits,
-        cc:checkpoint_symlink_hardlink_skip,
-        cc:checkpoint_version_control_boundary,
-        cc:ci_secrets_boundary,
-        cc:closed_attestation,
-        cc:community_leak_event,
-        cc:doc_action_best_practice_credentials,
-        cc:doc_action_default_github_token_commit_trigger_boundary,
-        cc:doc_action_oidc_id_token_write_permission,
-        cc:doc_action_scheduled_workflow_default_branch_activity_boundary,
-        cc:doc_action_troubleshooting_auth_errors,
-        cc:doc_action_uninstall_workflow_secret_app_removal_sequence,
-        cc:doc_admin_builtin_guard_sec_default,
-        cc:doc_advisor_provider_gateway_main_model_requirements,
-        cc:doc_agent_view_launch_flags_carryover,
-        cc:doc_agent_view_preview_local_quota_worktree_limits,
-        cc:doc_agent_view_state_storage_files,
-        cc:doc_analytics_attribution_excluded_generated_files,
-        cc:doc_analytics_zdr_contribution_metrics_boundary,
-        cc:doc_approvals_builtin_protected_file_list,
-        cc:doc_artifact_compliance_activity_feed_boundary,
-        cc:doc_artifact_csp_public_cdn_fonts_boundary,
-        cc:doc_artifact_download_capability_declaration_boundary,
-        cc:doc_artifact_source_type_location_rendered_size_constraint,
-        cc:doc_artifact_viewer_allowlist_sandbox_origin,
-        cc:doc_artifact_viewer_sandbox_origin_allowlist,
-        cc:doc_auth_api_key_helper_timing_boundary,
-        cc:doc_auth_login_expiry_renewal_boundary,
-        cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier,
-        cc:doc_auto_mode_classifier_config_scope_files,
-        cc:doc_auto_mode_trusted_infrastructure_boundary_slots,
-        cc:doc_channel_bot_token_local_env_storage_boundary,
-        cc:doc_channel_inbound_sender_identity_gate,
-        cc:doc_channel_notification_silent_drop_policy,
-        cc:doc_channel_plugin_marketplace_allowlist_boundary,
-        cc:doc_channel_security_boundary,
-        cc:doc_channels_preview_provider_auth_runtime_boundary,
-        cc:doc_checkpoint_not_replacement_for_version_control,
-        cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
-        cc:doc_chrome_file_upload_boundary,
-        cc:doc_chrome_hipaa_zdr_availability_boundary,
-        cc:doc_claude_marketplace_website_vs_addable_catalog,
-        cc:doc_cli_cloud_session_handoff_one_way_boundary,
-        cc:doc_cloud_environment_network_secret,
-        cc:doc_cloud_github_proxy_credential_vm_boundary,
-        cc:doc_cloud_session_delete_permanent_data_boundary,
-        cc:doc_cloud_session_settings_application,
-        cc:doc_cloud_setup_script_network_access_level_boundary,
-        cc:doc_computer_use_hidden_apps,
-        cc:doc_computer_use_safety_trust_boundary,
-        cc:doc_computer_use_stop_any_time,
-        cc:doc_cross_session_inbox_token_boundary,
-        cc:doc_data_feedback_bug_share_transcript_five_year_retention,
-        cc:doc_data_host_managed_provider_metrics_default_boundary,
-        cc:doc_data_metrics_exclude_code_prompts_paths,
-        cc:doc_data_partner_program_org_admin_firstparty_only,
-        cc:doc_data_provider_default_telemetry_matrix,
-        cc:doc_data_retention_consumer_commercial_local_transcript_boundary,
-        cc:doc_data_third_party_provider_feedback_local_archive_boundary,
-        cc:doc_data_training_policy_consumer_commercial_optin_boundary,
-        cc:doc_deep_link_os_handler_registration_platform_terminal,
-        cc:doc_deployment_container_readonly_code_host_sensitive_mount_boundary,
-        cc:doc_deployment_defense_in_depth_layered_controls_proxy_validation,
-        cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface,
-        cc:doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress,
-        cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary,
-        cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
-        cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff,
-        cc:doc_desktop_linux_apt_missing_package_diagnosis,
-        cc:doc_desktop_linux_beta_excluded_features_boundary,
-        cc:doc_desktop_linux_keyring_signin_persistence_boundary,
-        cc:doc_desktop_linux_root_launch_sandbox_boundary,
-        cc:doc_desktop_linux_supported_distro_arch_boundary,
-        cc:doc_desktop_linux_unmet_dependencies_diagnosis,
-        cc:doc_devcontainer_host_secret_skip_permissions_boundary,
-        cc:doc_env_subprocess_scrub,
-        cc:doc_error_beta_field_gateway_header_schema_mismatch,
-        cc:doc_error_image_resize_failure_decode_boundary,
-        cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
-        cc:doc_footer_badge_link_constraints,
-        cc:doc_gateway_ci_unattended_no_service_token_boundary,
-        cc:doc_gateway_client_tls_fingerprint_pin,
-        cc:doc_gateway_developer_credential_per_dev,
-        cc:doc_gateway_jwt_secret_staged_rotation,
-        cc:doc_gateway_no_non_claude_model_route,
-        cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
-        cc:doc_gateway_org_telemetry_content_nonstorage_boundary,
-        cc:doc_gateway_plugin_marketplace_client_direct_boundary,
-        cc:doc_gateway_provider_credential_shared_org,
-        cc:doc_gateway_spend_limit_identity_retention_pii_boundary,
-        cc:doc_gateway_subscription_separate_configuration_boundary,
-        cc:doc_ghes_marketplace_credential_surface_boundary,
-        cc:doc_ghes_network_reachability_boundary,
-        cc:doc_hipaa_anthropic_credential_subprocess_boundary,
-        cc:doc_hipaa_local_session_data_offboarding_boundary,
-        cc:doc_hook_command_runs_full_user_permissions_disclaimer,
-        cc:doc_hook_disable_all_hooks_managed_hierarchy,
-        cc:doc_install_network_storage_executable_lifecycle_boundary,
-        cc:doc_jetbrains_ide_mcp_server_transport_auth,
-        cc:doc_jetbrains_ide_server_network_interface_bind,
-        cc:doc_large_codebase_settings_not_inherited_from_parent,
-        cc:doc_legal_acceptable_use_policy_boundary,
-        cc:doc_legal_authentication_oauth_api_key_purpose,
-        cc:doc_legal_claude_code_name_logo_trademark_boundary,
-        cc:doc_legal_commercial_agreement_baseline_boundary,
-        cc:doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary,
-        cc:doc_legal_customer_offering_unmodified_binary_enduser_credential_boundary,
-        cc:doc_legal_hipaa_baa_configuration,
-        cc:doc_legal_security_vulnerability_reporting_hackerone_boundary,
-        cc:doc_legal_zdr_organization_configuration,
-        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
-        cc:doc_local_app_data_cleanup,
-        cc:doc_lsp_plugin_server_install_boundary,
-        cc:doc_managed_invalid_payload_salvage_boundary,
-        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
-        cc:doc_marketplace_host_size_timeout_redirect_security_boundary,
-        cc:doc_marketplace_reserved_names_and_spelling_boundary,
-        cc:doc_marketplace_untrusted_source_archive_digest,
-        cc:doc_mcp_connector_skill_security_scan_boundary,
-        cc:doc_mcp_proxy_auth_header_boundary,
-        cc:doc_mcp_remove_server_local_oauth_boundary,
-        cc:doc_mcp_skill_file_size_and_unsupported_content_limits,
-        cc:doc_mod_hooks_worker_crash_unload_boundary,
-        cc:doc_mod_interrupt_background_work_fate_table,
-        cc:doc_mod_interrupt_queue_drop_boundary,
-        cc:doc_mod_network_policy_fetch_and_process_gap,
-        cc:doc_mod_reach_permission_secrets_session_boundary,
-        cc:doc_mod_refused_call_result_shapes_per_method,
-        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
-        cc:doc_monitor_websocket_host_deny_boundary,
-        cc:doc_mtls_client_cert_key_reload_on_stale_connection_boundary,
-        cc:doc_network_egress_default_deny,
-        cc:doc_network_proxy_authorization_source,
-        cc:doc_network_proxy_exclusion_socks_basicauth_boundary,
-        cc:doc_network_required_outbound_hosts_policy,
-        cc:doc_non_utf8_edit_write_encoding_guard,
-        cc:doc_otel_content_logging_optin_gates_truncation_boundary,
-        cc:doc_perm_bash_rule_command_text_not_program_boundary,
-        cc:doc_perm_workspace_trust_home_session_only_no_disk,
-        cc:doc_plugin_marketplace_missing_manifest_file,
-        cc:doc_plugin_marketplace_name_tier_classification,
-        cc:doc_plugin_marketplace_ssh_host_key_unknown,
-        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
-        cc:doc_plugin_relevance_marketplace_managed_source_allowlist,
-        cc:doc_plugin_root_windows_git_bash_path_separator,
-        cc:doc_plugin_url_marketplace_relative_source_refused,
-        cc:doc_pr_steward_refused_github_app_requests,
-        cc:doc_pr_steward_security_boundary,
-        cc:doc_pr_steward_session_environment_boundary,
-        cc:doc_process_wrapper_covered_processes_excluded_windows_boundary,
-        cc:doc_project_enforced_thread_daily_cap,
-        cc:doc_project_plan_surface_provider_boundary,
-        cc:doc_project_single_user_thread_ownership_boundary,
-        cc:doc_rc_remote_session_one_per_process_server_mode_boundary,
-        cc:doc_rc_trusted_device_per_client_credential,
-        cc:doc_rc_trusted_devices_manage_enrolled,
-        cc:doc_rc_trusted_devices_team_enterprise,
-        cc:doc_release_manifest_code_signing_boundary,
-        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
-        cc:doc_remote_trusted_devices,
-        cc:doc_routine_personal_account_not_shared_boundary,
-        cc:doc_runner_resumed_subagent_unpushed_changes_notice,
-        cc:doc_sandbox_approach_scope_docker_effort_comparison,
-        cc:doc_sandbox_filesystem_isolation,
-        cc:doc_sandbox_jest_watchman_incompatibility_boundary,
-        cc:doc_sandbox_mask_credentials,
-        cc:doc_sandbox_mask_entry_extract_decode_fields,
-        cc:doc_sandbox_network_isolation,
-        cc:doc_sandbox_os_enforcement,
-        cc:doc_sandbox_protected_paths,
-        cc:doc_sandbox_runtime_denied_config_paths_launch_scan_boundary,
-        cc:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata,
-        cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point,
-        cc:doc_sdk_config_env_option_language_merge_boundary,
-        cc:doc_sdk_cost_usd_client_estimate_boundary,
-        cc:doc_sdk_custom_tool_error_is_error_raw_exception,
-        cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
-        cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy,
-        cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down,
-        cc:doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen,
-        cc:doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline,
-        cc:doc_sdk_hosting_token_cost_dominates_container_infrastructure,
-        cc:doc_sdk_loop_budget_headroom_response_and_subagent_overshoot,
-        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary,
-        cc:doc_sdk_secure_deployment,
-        cc:doc_sdk_session_store_adapter_retention_boundary,
-        cc:doc_sdk_session_store_adapter_retention_lifecycle_boundary,
-        cc:doc_sdk_session_store_append_uuid_deduplication,
-        cc:doc_sdk_session_store_mirror_best_effort,
-        cc:doc_sdk_session_store_optional_delete_cascade,
-        cc:doc_sdk_session_store_retention_adapter_responsibility,
-        cc:doc_sdk_store_mirror_conflicting_persist_checkpoint_options,
-        cc:doc_sdk_stream_cutoff_missing_delta_boundary,
-        cc:doc_sdk_stream_event_subagent_exclusion_boundary,
-        cc:doc_sdk_structured_output_format_annotation_not_enforced,
-        cc:doc_security_cli_shell_scan_runtime_boundary,
-        cc:doc_security_patch_manual_apply_boundary,
-        cc:doc_security_review_independence_nonblocking_defense_boundary,
-        cc:doc_security_trust_center_compliance_reports,
-        cc:doc_self_hosted_act_delegation_chain_identity,
-        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
-        cc:doc_self_hosted_cloud_metadata_endpoint_block_boundary,
-        cc:doc_self_hosted_confine_repo_settings_guard_modes,
-        cc:doc_self_hosted_dedicated_test_environment_admin_token,
-        cc:doc_self_hosted_ephemeral_per_session_container_isolation,
-        cc:doc_self_hosted_host_iam_least_privilege_identity_boundary,
-        cc:doc_self_hosted_lifecycle_hook_git_config_hardening,
-        cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
-        cc:doc_self_hosted_session_token_claims_reference,
-        cc:doc_self_hosted_session_token_decode_token_session_wrapper,
-        cc:doc_self_hosted_session_token_verification_audience_role_expiry,
-        cc:doc_server_managed_configchange_hook_nonblocking_boundary,
-        cc:doc_server_managed_policy_client_side_control_boundary,
-        cc:doc_server_managed_settings_approval_memory,
-        cc:doc_setting_api_key_helper_command,
-        cc:doc_setting_disable_agent_view,
-        cc:doc_setting_otel_headers_helper_command,
-        cc:doc_setting_worktree_background_isolation,
-        cc:doc_settings_sandbox_path_prefix_resolution,
-        cc:doc_share_session_recipient_content_credential_redaction_boundary,
-        cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
-        cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
-        cc:doc_ship_agent_turnoff_order_boundary,
-        cc:doc_ship_host_api_readonly_get_boundary,
-        cc:doc_ship_watch_outside_sandbox_hookspath_push,
-        cc:doc_statusline_local_script_no_api_tokens,
-        cc:doc_stream_cut_missing_delta_and_stop_boundary,
-        cc:doc_team_inprocess_subagents_foreground_boundary,
-        cc:doc_team_lead_fixed_boundary,
-        cc:doc_team_no_nested_teammates_boundary,
-        cc:doc_team_one_team_per_session_boundary,
-        cc:doc_terminal_tmux_passthrough_focus_events,
-        cc:doc_tool_memory_limit_linux_wsl,
-        cc:doc_tool_search_catalog_size_limit,
-        cc:doc_troubleshooting_sandbox_clipboard_command_boundary,
-        cc:doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary,
-        cc:doc_tui_screen_reader_classic_renderer_boundary,
-        cc:doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback,
-        cc:doc_voice_dictation_audio_server_transcription_boundary,
-        cc:doc_voice_dictation_cancel_transcript_discard_prompt_restore,
-        cc:doc_watch_relied_on_file_change_boundary,
-        cc:doc_webfetch_preflight_hostname_only_cache_provider_independent_boundary,
-        cc:doc_workflow_deterministic_timestamps_randomness_boundary,
-        cc:doc_workflow_save_symlink_guard,
-        cc:doc_workspace_trust_key_scoping,
-        cc:doc_worktree_agent_git_lock_lifecycle,
-        cc:doc_worktree_partial_clone_object_fetch_boundary,
-        cc:doc_zdr_backend_disabled_feature_list_boundary,
-        cc:doc_zdr_third_party_external_integration_exclusion,
-        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
-        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled,
-        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
-        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
-        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
-        cc:entry_2_1_289_windows_bash_tmpdir_permission,
-        cc:entry_2_1_310_sandbox_apparmor_user_namespace_warning_linux,
-        cc:entry_2_1_317_foundry_azure_credential_error_cloud_credential_error,
-        cc:entry_2_1_317_gateway_developer_idp_group_daily_record_retention,
-        cc:entry_2_1_317_web_shell_tool_call_email_send_check,
-        cc:entry_2_1_325_account_email_refused_as_client_identity_scripts_fetch_mcp,
-        cc:entry_2_1_325_cloud_session_connection_settings_request_refused,
-        cc:entry_2_1_325_enterworktree_refuse_symlink_worktree_hook_path,
-        cc:entry_2_1_325_sandbox_helper_programs_run_without_tokens_env,
-        cc:entry_2_1_325_sandbox_helpers_without_mtls_passphrase_env,
-        cc:entry_2_1_325_sandbox_refuse_claude_dir_writes_added_dirs,
-        cc:entry_2_1_325_self_hosted_runner_refuse_symlink_session_path,
-        cc:entry_2_1_325_worktree_isolation_refuse_git_maintenance_commands,
-        cc:entry_2_1_327_block_reads_outside_working_dir_bash_scope,
-        cc:entry_2_1_327_gateway_managed_settings_checksum_header,
-        cc:entry_2_1_327_permission_prompt_arrow_no_wrap,
-        cc:entry_2_1_328_deferred_tool_resume_disable_env,
-        cc:entry_2_1_329_gateway_access_control_cidr_startup_notice,
-        cc:entry_2_1_330_backup_claude_json_disk_full_displaced_good,
-        cc:entry_2_1_330_denied_mcp_servers_name_scope_url_scope,
-        cc:entry_2_1_330_exit_worktree_dialog_other_session_use,
-        cc:entry_2_1_330_settings_concurrent_save_changes_lost,
-        cc:entry_2_1_331_proposed_diff_non_ascii_encoding_garble,
-        cc:entry_2_1_331_rtl_marks_saved_as_escape_in_approved_edit_write,
-        cc:entry_2_1_331_sandbox_bash_full_temp_disk_start_failure,
-        cc:entry_2_1_331_windows_fat32_exfat_plugin_write_permission,
-        cc:entry_2_1_331_windows_registry_non_ascii_managed_settings_start_refuse,
-        cc:entry_2_1_332_account_signin_claudeai_plugins_access_scope,
-        cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1,
-        cc:entry_2_1_332_dictation_stop_on_edit_panel_loss,
-        cc:entry_2_1_332_env_empty_string_unset_boundary,
-        cc:entry_2_1_332_gateway_431_header_256kib_groups_fix,
-        cc:entry_2_1_332_helper_command_timeout_hang,
-        cc:entry_2_1_332_linux_sandbox_bash_start_read_denied_dir,
-        cc:entry_2_1_332_mcp_oauth_client_registration_consent_fix,
-        cc:entry_2_1_332_memory_invisible_markup_neutralized,
-        cc:entry_2_1_332_permission_rule_wildcard_long_command_freeze,
-        cc:entry_2_1_332_remote_control_unavailable_when_telemetry_off,
-        cc:entry_2_1_332_retired_model_step_down_warning,
-        cc:entry_2_1_332_self_hosted_runner_oat02_token_prefix,
-        cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
-        cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout,
-        cc:entry_2_1_332_vscode_ntfs_memory_project_output_styles_fork,
-        cc:entry_2_1_333_bedrock_region_prefix_invalid_identifier_error,
-        cc:entry_2_1_334_fix_mtls_stale_cert_after_http400,
-        cc:entry_2_1_334_improved_account_email_check_more_identities,
-        cc:entry_2_1_347_company_cert_ip_restricted_connection_failure,
-        cc:entry_2_1_347_connector_web_saved_files_local_privacy,
-        cc:entry_2_1_347_linux_seccomp_personality_startup_crash,
-        cc:entry_2_1_347_logout_mcp_login_revocation_warning,
-        cc:entry_2_1_347_mcp_reauth_clear_authentication_first,
-        cc:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning,
-        cc:entry_2_1_347_rm_home_system_directory_guard,
-        cc:entry_2_1_347_runner_nested_model_access_old_claude_refusal,
-        cc:entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start,
-        cc:entry_2_1_347_session_account_org_switch_confirmation,
-        cc:entry_2_1_347_tls_ca_usage_constraint,
-        cc:entry_2_1_347_vscode_telemetry_usage_events_privacy_fix,
-        cc:entry_env_settings_absolute_path_shorthand_boundary,
-        cc:entry_gateway_store_postgres_connect_timeout,
-        cc:env_api_force_idle_timeout,
-        cc:env_cc_disable_looped_cert_drop,
-        cc:env_cert_store_trust,
-        cc:env_enable_claudeai_mcp_servers,
-        cc:env_gateway_proxy_is_egress_boundary,
-        cc:env_git_config_passthrough,
-        cc:env_process_wrapper_corporate_launcher,
-        cc:env_registry_url_credential_strip,
-        cc:env_safe_mode_troubleshooting_scope,
-        cc:env_simple_minimal_tools_and_prompt,
-        cc:env_tmpdir_internal_temp_override,
-        cc:env_workload_identity_federation,
-        cc:feat_aws_credential_export_timeout_10m,
-        cc:feat_gateway_allow_cidrs,
-        cc:feat_gateway_internal_networks,
-        cc:feat_managed_hook_urls_default_deny,
-        cc:feat_workload_identity_federation,
-        cc:fix_335_macos_sandbox_nice5_zsh_background_job_permission,
-        cc:fix_335_sandboxed_git_certificate_blank_lines_extra_ca,
-        cc:fix_artifact_database_view_level_as_level_boundary,
-        cc:fix_artifact_policy_not_loadable_proxy_blocked_not_silent,
-        cc:fix_auto_memory_edits_blocked_as_sensitive_subdirectory,
-        cc:fix_background_session_nul_env_var_blocks_helper_programs,
-        cc:fix_bedrock_guardrail_midresponse_thinking,
-        cc:fix_bedrock_vertex_foundry_401_403_names_credential_refresh,
-        cc:fix_dynamodb_kinesis_connection_auth,
-        cc:fix_external_rules_symlink_approval,
-        cc:fix_gateway_missing_available_models_policy,
-        cc:fix_macos_leftover_credentials_json_stale_login_state,
-        cc:fix_managed_mcp_toggle_settings_ignored,
-        cc:fix_managed_sandbox_nested_invalid_value_fails_closed,
-        cc:fix_managed_settings_unreadable_start_warning,
-        cc:fix_mcp_add_managed_plugin_only_refusal,
-        cc:fix_mcp_connector_oauth_registration,
-        cc:fix_mcp_error_credential_value_bearer_basic,
-        cc:fix_mcp_oauth_registration_consent_redirect_uri,
-        cc:fix_mcp_tool_proto_permission_ceiling,
-        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
-        cc:fix_oauth_revoked_login_401_message,
-        cc:fix_percent_encoded_bearer_token_partial_mask,
-        cc:fix_plugin_managed_mcp_signin_description_guard,
-        cc:fix_plugin_org_managed_mcp_signin_tools,
-        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
-        cc:fix_powershell_tool_refuses_drive_root_home_delete,
-        cc:fix_remote_control_policy_disconnect_notice,
-        cc:fix_runner_auth_failed_token_rotated_long_overload,
-        cc:fix_sandbox_excluded_commands_each_part_must_match,
-        cc:fix_sandbox_temp_disk_full_command_start,
-        cc:fix_secret_zero_width_space_key_redaction,
-        cc:fix_skip_auth_custom_authorization_header,
-        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
-        cc:fix_url_password_punctuation_redaction,
-        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
-        cc:fix_virtual_drive_inode_zero_custom_agent_command_style_load,
-        cc:glossary_project_trust,
-        cc:glossary_prompt_injection,
-        cc:glossary_sandboxing,
-        cc:perm_protected_paths,
-        cc:plugin_tier,
-        cc:review_cmek_unavailable_boundary,
-        cc:review_zdr_hipaa_baa_unavailable_boundary,
-        cc:sdk_claude_branding_allowed_terms,
-        cc:sdk_third_party_claude_login_terms_boundary,
-        cc:sdk_third_party_login_terms_boundary,
-        cc:sec_cloud_self_hosted_isolation_responsibility_split,
-        cc:security_gateway_device_user_code_brute_force_resistance,
-        cc:security_gitlab_token_family_secret_redaction,
-        cc:selfhost_environment_secret,
-        cc:setting_deep_link_registration_disabled,
-        cc:setting_desktop_remote_preview_scripts_disabled,
-        cc:setting_http_hook_allowed_env_vars,
-        cc:setting_http_hook_allowed_urls,
-        cc:setting_sandbox_allow_apple_events,
-        cc:setting_sandbox_allow_nested_user_namespaces,
-        cc:setting_sandbox_allow_unsandboxed_retry,
-        cc:setting_sandbox_auto_allow_bash,
-        cc:setting_sandbox_credentials_aws_pairs,
-        cc:setting_sandbox_credentials_env_vars,
-        cc:setting_sandbox_credentials_files,
-        cc:setting_sandbox_credentials_plaintext_inject,
-        cc:setting_sandbox_credentials_preset,
-        cc:setting_sandbox_credentials_sigv4,
-        cc:setting_sandbox_enabled,
-        cc:setting_sandbox_fs_allow_managed_read_only,
-        cc:setting_sandbox_fs_allow_read,
-        cc:setting_sandbox_fs_allow_write,
-        cc:setting_sandbox_fs_deny_read,
-        cc:setting_sandbox_fs_deny_write,
-        cc:setting_sandbox_fs_disabled,
-        cc:setting_sandbox_ignore_violations,
-        cc:setting_sandbox_network_all_unix_sockets,
-        cc:setting_sandbox_network_allow_local_binding,
-        cc:setting_sandbox_network_allow_mach_lookup,
-        cc:setting_sandbox_network_allow_managed_domains_only,
-        cc:setting_sandbox_network_allowed_domains,
-        cc:setting_sandbox_network_allowed_unix_sockets,
-        cc:setting_sandbox_network_denied_domains,
-        cc:setting_sandbox_network_strict_allowlist,
-        cc:setting_sandbox_network_tls_terminate,
-        cc:setting_sandbox_weaker_nested_sandbox,
-        cc:setting_sandbox_weaker_network_isolation,
-        cc:setting_strict_plugin_only_customization,
-        cc:setting_strict_plugin_only_customization_agents,
-        cc:setting_strict_plugin_only_customization_hooks,
-        cc:setting_strict_plugin_only_customization_mcp,
-        cc:setting_strict_plugin_only_customization_skills,
-        cc:setting_webfetch_skip_preflight,
-        cc:team_no_nested_teams_boundary,
-        cc:team_permission_prompt_relay_boundary,
-        cc:team_single_session_boundary,
-        cc:tool_monitor_ws_binary_frame_boundary,
-        cc:workspace_trust_scope .
-
 cc:Session a owl:Class ;
     rdfs:label "会话" ;
     cc:rel_instance_of cc:bg_session,
@@ -79077,6 +78859,487 @@ cc:Session a owl:Class ;
         cc:setting_remote_default_environment_id,
         cc:subagent_resume .
 
+cc:SecurityBoundary a owl:Class ;
+    rdfs:label "安全与许可边界" ;
+    cc:rel_instance_of cc:boundary_adk_guardrails,
+        cc:boundary_agentscope_java_shell_approval,
+        cc:boundary_agentscope_java_v2_api_migration,
+        cc:boundary_antigravity_browser_actuation_policy,
+        cc:boundary_antigravity_local_execution_policy,
+        cc:boundary_bailian_builtin_memory_store_lifecycle,
+        cc:boundary_bailian_memory_service_authorization,
+        cc:boundary_chatgpt_improved_memory_regulated_workspace,
+        cc:boundary_chatgpt_library_retention_automation,
+        cc:boundary_chatgpt_plugin_app_authorization,
+        cc:boundary_chatgpt_project_memory_scope,
+        cc:boundary_chatgpt_skills_admin_governance,
+        cc:boundary_chatgpt_skills_upload_scan,
+        cc:boundary_chatgpt_temporary_chat_personalization,
+        cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
+        cc:boundary_codex_goal_mode_completion_criteria,
+        cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_gemini_acp_filesystem_proxy,
+        cc:boundary_gemini_computer_use_runtime_sandbox,
+        cc:boundary_gemini_mcp_environment_sanitization,
+        cc:boundary_gemini_mcp_oauth_issuer_private_network,
+        cc:boundary_gemini_workspace_env_proxy_tls_isolation,
+        cc:boundary_host_identity_vars_ignored_in_config_files,
+        cc:boundary_license,
+        cc:boundary_network,
+        cc:boundary_openai_agents_cancelled_tool_result_idempotency,
+        cc:boundary_openai_agents_output_guardrail_history_ownership,
+        cc:boundary_openai_agents_session_storage_trust,
+        cc:boundary_openai_api_data_policy,
+        cc:boundary_openai_chatgpt_scheduled_task_context_sharing,
+        cc:boundary_openai_chatkit_store_vs_agents_session,
+        cc:boundary_openai_codex_local_memory_controls,
+        cc:boundary_openai_codex_skill_path_doc_drift,
+        cc:boundary_openai_compaction_opaque_context_not_retrieval,
+        cc:boundary_openai_computer_history_privacy,
+        cc:boundary_openai_encrypted_session_integrity,
+        cc:boundary_openai_fence,
+        cc:boundary_openai_programmatic_tool_calling,
+        cc:boundary_openai_sandbox_memory_file_retention,
+        cc:boundary_openai_trace_sensitive_data,
+        cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
+        cc:boundary_permission_sandbox,
+        cc:boundary_qwen_agent_code_interpreter,
+        cc:boundary_qwen_code_channel_pairing,
+        cc:boundary_qwen_code_extension_compat,
+        cc:boundary_qwen_code_hook_trust,
+        cc:boundary_qwen_code_shared_skill_directory_trust,
+        cc:boundary_qwen_code_skill_hook_fail_open,
+        cc:boundary_qwenpaw_security_controls,
+        cc:boundary_sdk_messages_sampling_params_not_options_fields,
+        cc:boundary_trademark,
+        cc:chan_inbound_sender_gate,
+        cc:checkpoint_limits,
+        cc:checkpoint_symlink_hardlink_skip,
+        cc:checkpoint_version_control_boundary,
+        cc:ci_secrets_boundary,
+        cc:closed_attestation,
+        cc:community_leak_event,
+        cc:doc_action_best_practice_credentials,
+        cc:doc_action_default_github_token_commit_trigger_boundary,
+        cc:doc_action_oidc_id_token_write_permission,
+        cc:doc_action_scheduled_workflow_default_branch_activity_boundary,
+        cc:doc_action_troubleshooting_auth_errors,
+        cc:doc_action_uninstall_workflow_secret_app_removal_sequence,
+        cc:doc_admin_builtin_guard_sec_default,
+        cc:doc_advisor_provider_gateway_main_model_requirements,
+        cc:doc_agent_view_launch_flags_carryover,
+        cc:doc_agent_view_preview_local_quota_worktree_limits,
+        cc:doc_agent_view_state_storage_files,
+        cc:doc_analytics_attribution_excluded_generated_files,
+        cc:doc_analytics_zdr_contribution_metrics_boundary,
+        cc:doc_approvals_builtin_protected_file_list,
+        cc:doc_artifact_compliance_activity_feed_boundary,
+        cc:doc_artifact_csp_public_cdn_fonts_boundary,
+        cc:doc_artifact_download_capability_declaration_boundary,
+        cc:doc_artifact_source_type_location_rendered_size_constraint,
+        cc:doc_artifact_viewer_allowlist_sandbox_origin,
+        cc:doc_artifact_viewer_sandbox_origin_allowlist,
+        cc:doc_auth_api_key_helper_timing_boundary,
+        cc:doc_auth_login_expiry_renewal_boundary,
+        cc:doc_auto_mode_ask_checkpoint_rule_order_before_classifier,
+        cc:doc_auto_mode_classifier_config_scope_files,
+        cc:doc_auto_mode_trusted_infrastructure_boundary_slots,
+        cc:doc_channel_bot_token_local_env_storage_boundary,
+        cc:doc_channel_inbound_sender_identity_gate,
+        cc:doc_channel_notification_silent_drop_policy,
+        cc:doc_channel_plugin_marketplace_allowlist_boundary,
+        cc:doc_channel_security_boundary,
+        cc:doc_channels_preview_provider_auth_runtime_boundary,
+        cc:doc_checkpoint_not_replacement_for_version_control,
+        cc:doc_checkpoint_symlink_hardlink_skipped_on_restore,
+        cc:doc_chrome_file_upload_boundary,
+        cc:doc_chrome_hipaa_zdr_availability_boundary,
+        cc:doc_claude_marketplace_website_vs_addable_catalog,
+        cc:doc_cli_cloud_session_handoff_one_way_boundary,
+        cc:doc_cloud_environment_network_secret,
+        cc:doc_cloud_github_proxy_credential_vm_boundary,
+        cc:doc_cloud_session_delete_permanent_data_boundary,
+        cc:doc_cloud_session_settings_application,
+        cc:doc_cloud_setup_script_network_access_level_boundary,
+        cc:doc_computer_use_hidden_apps,
+        cc:doc_computer_use_safety_trust_boundary,
+        cc:doc_computer_use_stop_any_time,
+        cc:doc_cross_session_inbox_token_boundary,
+        cc:doc_data_feedback_bug_share_transcript_five_year_retention,
+        cc:doc_data_host_managed_provider_metrics_default_boundary,
+        cc:doc_data_metrics_exclude_code_prompts_paths,
+        cc:doc_data_partner_program_org_admin_firstparty_only,
+        cc:doc_data_provider_default_telemetry_matrix,
+        cc:doc_data_retention_consumer_commercial_local_transcript_boundary,
+        cc:doc_data_third_party_provider_feedback_local_archive_boundary,
+        cc:doc_data_training_policy_consumer_commercial_optin_boundary,
+        cc:doc_deep_link_os_handler_registration_platform_terminal,
+        cc:doc_deployment_container_readonly_code_host_sensitive_mount_boundary,
+        cc:doc_deployment_defense_in_depth_layered_controls_proxy_validation,
+        cc:doc_deployment_gvisor_userspace_syscall_intercept_kernel_attack_surface,
+        cc:doc_deployment_multi_tenant_setting_sources_memory_config_dir_cwd_egress,
+        cc:doc_deployment_sandbox_runtime_shared_host_kernel_isolation_boundary,
+        cc:doc_deployment_security_boundary_credential_proxy_outside_agent,
+        cc:doc_deployment_vm_isolation_strength_performance_complexity_tradeoff,
+        cc:doc_desktop_linux_apt_missing_package_diagnosis,
+        cc:doc_desktop_linux_beta_excluded_features_boundary,
+        cc:doc_desktop_linux_keyring_signin_persistence_boundary,
+        cc:doc_desktop_linux_root_launch_sandbox_boundary,
+        cc:doc_desktop_linux_supported_distro_arch_boundary,
+        cc:doc_desktop_linux_unmet_dependencies_diagnosis,
+        cc:doc_devcontainer_host_secret_skip_permissions_boundary,
+        cc:doc_env_subprocess_scrub,
+        cc:doc_error_beta_field_gateway_header_schema_mismatch,
+        cc:doc_error_image_resize_failure_decode_boundary,
+        cc:doc_fast_mode_opus_48_deprecation_removal_boundary,
+        cc:doc_footer_badge_link_constraints,
+        cc:doc_gateway_ci_unattended_no_service_token_boundary,
+        cc:doc_gateway_client_tls_fingerprint_pin,
+        cc:doc_gateway_developer_credential_per_dev,
+        cc:doc_gateway_jwt_secret_staged_rotation,
+        cc:doc_gateway_no_non_claude_model_route,
+        cc:doc_gateway_optional_admin_api_keys_and_group_jwt_boundary,
+        cc:doc_gateway_org_telemetry_content_nonstorage_boundary,
+        cc:doc_gateway_plugin_marketplace_client_direct_boundary,
+        cc:doc_gateway_provider_credential_shared_org,
+        cc:doc_gateway_spend_limit_identity_retention_pii_boundary,
+        cc:doc_gateway_subscription_separate_configuration_boundary,
+        cc:doc_ghes_marketplace_credential_surface_boundary,
+        cc:doc_ghes_network_reachability_boundary,
+        cc:doc_hipaa_anthropic_credential_subprocess_boundary,
+        cc:doc_hipaa_local_session_data_offboarding_boundary,
+        cc:doc_hook_command_runs_full_user_permissions_disclaimer,
+        cc:doc_hook_disable_all_hooks_managed_hierarchy,
+        cc:doc_install_network_storage_executable_lifecycle_boundary,
+        cc:doc_jetbrains_ide_mcp_server_transport_auth,
+        cc:doc_jetbrains_ide_server_network_interface_bind,
+        cc:doc_large_codebase_settings_not_inherited_from_parent,
+        cc:doc_legal_acceptable_use_policy_boundary,
+        cc:doc_legal_authentication_oauth_api_key_purpose,
+        cc:doc_legal_claude_code_name_logo_trademark_boundary,
+        cc:doc_legal_commercial_agreement_baseline_boundary,
+        cc:doc_legal_credential_oauth_subscription_vs_api_key_developer_boundary,
+        cc:doc_legal_customer_offering_unmodified_binary_enduser_credential_boundary,
+        cc:doc_legal_hipaa_baa_configuration,
+        cc:doc_legal_security_vulnerability_reporting_hackerone_boundary,
+        cc:doc_legal_zdr_organization_configuration,
+        cc:doc_llm_gateway_provider_key_server_side_developer_credentials,
+        cc:doc_local_app_data_cleanup,
+        cc:doc_lsp_plugin_server_install_boundary,
+        cc:doc_managed_invalid_payload_salvage_boundary,
+        cc:doc_managed_settings_fetch_cache_expiry_and_withheld_env,
+        cc:doc_marketplace_host_size_timeout_redirect_security_boundary,
+        cc:doc_marketplace_reserved_names_and_spelling_boundary,
+        cc:doc_marketplace_untrusted_source_archive_digest,
+        cc:doc_mcp_connector_skill_security_scan_boundary,
+        cc:doc_mcp_proxy_auth_header_boundary,
+        cc:doc_mcp_remove_server_local_oauth_boundary,
+        cc:doc_mcp_skill_file_size_and_unsupported_content_limits,
+        cc:doc_mod_hooks_worker_crash_unload_boundary,
+        cc:doc_mod_interrupt_background_work_fate_table,
+        cc:doc_mod_interrupt_queue_drop_boundary,
+        cc:doc_mod_network_policy_fetch_and_process_gap,
+        cc:doc_mod_reach_permission_secrets_session_boundary,
+        cc:doc_mod_refused_call_result_shapes_per_method,
+        cc:doc_mod_troubleshoot_load_hook_skip_denial_debug_log,
+        cc:doc_monitor_websocket_host_deny_boundary,
+        cc:doc_mtls_client_cert_key_reload_on_stale_connection_boundary,
+        cc:doc_network_egress_default_deny,
+        cc:doc_network_proxy_authorization_source,
+        cc:doc_network_proxy_exclusion_socks_basicauth_boundary,
+        cc:doc_network_required_outbound_hosts_policy,
+        cc:doc_non_utf8_edit_write_encoding_guard,
+        cc:doc_otel_content_logging_optin_gates_truncation_boundary,
+        cc:doc_perm_bash_rule_command_text_not_program_boundary,
+        cc:doc_perm_workspace_trust_home_session_only_no_disk,
+        cc:doc_plugin_marketplace_missing_manifest_file,
+        cc:doc_plugin_marketplace_name_tier_classification,
+        cc:doc_plugin_marketplace_ssh_host_key_unknown,
+        cc:doc_plugin_relevance_managed_suggestions_enable_policy,
+        cc:doc_plugin_relevance_marketplace_managed_source_allowlist,
+        cc:doc_plugin_root_windows_git_bash_path_separator,
+        cc:doc_plugin_url_marketplace_relative_source_refused,
+        cc:doc_pr_steward_refused_github_app_requests,
+        cc:doc_pr_steward_security_boundary,
+        cc:doc_pr_steward_session_environment_boundary,
+        cc:doc_process_wrapper_covered_processes_excluded_windows_boundary,
+        cc:doc_project_enforced_thread_daily_cap,
+        cc:doc_project_plan_surface_provider_boundary,
+        cc:doc_project_single_user_thread_ownership_boundary,
+        cc:doc_rc_remote_session_one_per_process_server_mode_boundary,
+        cc:doc_rc_trusted_device_per_client_credential,
+        cc:doc_rc_trusted_devices_manage_enrolled,
+        cc:doc_rc_trusted_devices_team_enterprise,
+        cc:doc_release_manifest_code_signing_boundary,
+        cc:doc_remote_control_local_vs_cloud_session_runtime_boundary,
+        cc:doc_remote_trusted_devices,
+        cc:doc_routine_personal_account_not_shared_boundary,
+        cc:doc_runner_resumed_subagent_unpushed_changes_notice,
+        cc:doc_sandbox_approach_scope_docker_effort_comparison,
+        cc:doc_sandbox_filesystem_isolation,
+        cc:doc_sandbox_jest_watchman_incompatibility_boundary,
+        cc:doc_sandbox_mask_credentials,
+        cc:doc_sandbox_mask_entry_extract_decode_fields,
+        cc:doc_sandbox_network_isolation,
+        cc:doc_sandbox_os_enforcement,
+        cc:doc_sandbox_protected_paths,
+        cc:doc_sandbox_runtime_denied_config_paths_launch_scan_boundary,
+        cc:doc_sandbox_troubleshooting_ssh_localhost_symlink_git_metadata,
+        cc:doc_sdk_checkpoint_tool_result_uuid_not_restore_point,
+        cc:doc_sdk_config_env_option_language_merge_boundary,
+        cc:doc_sdk_cost_usd_client_estimate_boundary,
+        cc:doc_sdk_custom_tool_error_is_error_raw_exception,
+        cc:doc_sdk_custom_tool_python_binary_resource_drop_boundary,
+        cc:doc_sdk_hosting_auth_secrets_api_key_inbound_outbound_proxy,
+        cc:doc_sdk_hosting_hybrid_sessionstore_required_spin_down,
+        cc:doc_sdk_hosting_inbound_port_app_subprocess_no_network_listen,
+        cc:doc_sdk_hosting_known_limits_timeout_memory_fanout_subagent_deadline,
+        cc:doc_sdk_hosting_token_cost_dominates_container_infrastructure,
+        cc:doc_sdk_loop_budget_headroom_response_and_subagent_overshoot,
+        cc:doc_sdk_migration_system_prompt_explicit_preset_boundary,
+        cc:doc_sdk_secure_deployment,
+        cc:doc_sdk_session_store_adapter_retention_boundary,
+        cc:doc_sdk_session_store_adapter_retention_lifecycle_boundary,
+        cc:doc_sdk_session_store_append_uuid_deduplication,
+        cc:doc_sdk_session_store_mirror_best_effort,
+        cc:doc_sdk_session_store_optional_delete_cascade,
+        cc:doc_sdk_session_store_retention_adapter_responsibility,
+        cc:doc_sdk_store_mirror_conflicting_persist_checkpoint_options,
+        cc:doc_sdk_stream_cutoff_missing_delta_boundary,
+        cc:doc_sdk_stream_event_subagent_exclusion_boundary,
+        cc:doc_sdk_structured_output_format_annotation_not_enforced,
+        cc:doc_security_cli_shell_scan_runtime_boundary,
+        cc:doc_security_patch_manual_apply_boundary,
+        cc:doc_security_review_independence_nonblocking_defense_boundary,
+        cc:doc_security_trust_center_compliance_reports,
+        cc:doc_self_hosted_act_delegation_chain_identity,
+        cc:doc_self_hosted_ci_session_oauth_refresh_boundary,
+        cc:doc_self_hosted_cloud_metadata_endpoint_block_boundary,
+        cc:doc_self_hosted_confine_repo_settings_guard_modes,
+        cc:doc_self_hosted_dedicated_test_environment_admin_token,
+        cc:doc_self_hosted_ephemeral_per_session_container_isolation,
+        cc:doc_self_hosted_host_iam_least_privilege_identity_boundary,
+        cc:doc_self_hosted_lifecycle_hook_git_config_hardening,
+        cc:doc_self_hosted_session_access_token_jwt_identity_boundary,
+        cc:doc_self_hosted_session_token_claims_reference,
+        cc:doc_self_hosted_session_token_decode_token_session_wrapper,
+        cc:doc_self_hosted_session_token_verification_audience_role_expiry,
+        cc:doc_server_managed_configchange_hook_nonblocking_boundary,
+        cc:doc_server_managed_policy_client_side_control_boundary,
+        cc:doc_server_managed_settings_approval_memory,
+        cc:doc_setting_api_key_helper_command,
+        cc:doc_setting_disable_agent_view,
+        cc:doc_setting_otel_headers_helper_command,
+        cc:doc_setting_worktree_background_isolation,
+        cc:doc_settings_sandbox_path_prefix_resolution,
+        cc:doc_share_session_recipient_content_credential_redaction_boundary,
+        cc:doc_shared_session_recipient_visible_content_nonrealtime_boundary,
+        cc:doc_shared_session_unshareable_uploaded_non_github_code_boundary,
+        cc:doc_ship_agent_turnoff_order_boundary,
+        cc:doc_ship_host_api_readonly_get_boundary,
+        cc:doc_ship_watch_outside_sandbox_hookspath_push,
+        cc:doc_statusline_local_script_no_api_tokens,
+        cc:doc_stream_cut_missing_delta_and_stop_boundary,
+        cc:doc_team_inprocess_subagents_foreground_boundary,
+        cc:doc_team_lead_fixed_boundary,
+        cc:doc_team_no_nested_teammates_boundary,
+        cc:doc_team_one_team_per_session_boundary,
+        cc:doc_terminal_tmux_passthrough_focus_events,
+        cc:doc_tool_memory_limit_linux_wsl,
+        cc:doc_tool_search_catalog_size_limit,
+        cc:doc_troubleshooting_sandbox_clipboard_command_boundary,
+        cc:doc_troubleshooting_ssh_osc52_clipboard_delivery_boundary,
+        cc:doc_tui_screen_reader_classic_renderer_boundary,
+        cc:doc_ultrareview_diff_size_empty_first_commit_no_merge_base_fallback,
+        cc:doc_voice_dictation_audio_server_transcription_boundary,
+        cc:doc_voice_dictation_cancel_transcript_discard_prompt_restore,
+        cc:doc_watch_relied_on_file_change_boundary,
+        cc:doc_webfetch_preflight_hostname_only_cache_provider_independent_boundary,
+        cc:doc_workflow_deterministic_timestamps_randomness_boundary,
+        cc:doc_workflow_save_symlink_guard,
+        cc:doc_workspace_trust_key_scoping,
+        cc:doc_worktree_agent_git_lock_lifecycle,
+        cc:doc_worktree_partial_clone_object_fetch_boundary,
+        cc:doc_zdr_backend_disabled_feature_list_boundary,
+        cc:doc_zdr_third_party_external_integration_exclusion,
+        cc:entry_2_1_269_gateway_internal_networks_managed_setting,
+        cc:entry_2_1_281_web_file_links_outside_working_dir_disabled,
+        cc:entry_2_1_289_code_review_billing_incomplete_timeout,
+        cc:entry_2_1_289_gateway_certificate_client_auth_private_key_jwt,
+        cc:entry_2_1_289_managed_settings_policy_fetch_no_retry,
+        cc:entry_2_1_289_windows_bash_tmpdir_permission,
+        cc:entry_2_1_310_sandbox_apparmor_user_namespace_warning_linux,
+        cc:entry_2_1_317_foundry_azure_credential_error_cloud_credential_error,
+        cc:entry_2_1_317_gateway_developer_idp_group_daily_record_retention,
+        cc:entry_2_1_317_web_shell_tool_call_email_send_check,
+        cc:entry_2_1_325_account_email_refused_as_client_identity_scripts_fetch_mcp,
+        cc:entry_2_1_325_cloud_session_connection_settings_request_refused,
+        cc:entry_2_1_325_enterworktree_refuse_symlink_worktree_hook_path,
+        cc:entry_2_1_325_sandbox_helper_programs_run_without_tokens_env,
+        cc:entry_2_1_325_sandbox_helpers_without_mtls_passphrase_env,
+        cc:entry_2_1_325_sandbox_refuse_claude_dir_writes_added_dirs,
+        cc:entry_2_1_325_self_hosted_runner_refuse_symlink_session_path,
+        cc:entry_2_1_325_worktree_isolation_refuse_git_maintenance_commands,
+        cc:entry_2_1_327_block_reads_outside_working_dir_bash_scope,
+        cc:entry_2_1_327_gateway_managed_settings_checksum_header,
+        cc:entry_2_1_327_permission_prompt_arrow_no_wrap,
+        cc:entry_2_1_328_deferred_tool_resume_disable_env,
+        cc:entry_2_1_329_gateway_access_control_cidr_startup_notice,
+        cc:entry_2_1_330_backup_claude_json_disk_full_displaced_good,
+        cc:entry_2_1_330_denied_mcp_servers_name_scope_url_scope,
+        cc:entry_2_1_330_exit_worktree_dialog_other_session_use,
+        cc:entry_2_1_330_settings_concurrent_save_changes_lost,
+        cc:entry_2_1_331_proposed_diff_non_ascii_encoding_garble,
+        cc:entry_2_1_331_rtl_marks_saved_as_escape_in_approved_edit_write,
+        cc:entry_2_1_331_sandbox_bash_full_temp_disk_start_failure,
+        cc:entry_2_1_331_windows_fat32_exfat_plugin_write_permission,
+        cc:entry_2_1_331_windows_registry_non_ascii_managed_settings_start_refuse,
+        cc:entry_2_1_332_account_signin_claudeai_plugins_access_scope,
+        cc:entry_2_1_332_auth_login_unsaved_credentials_exit_1,
+        cc:entry_2_1_332_dictation_stop_on_edit_panel_loss,
+        cc:entry_2_1_332_env_empty_string_unset_boundary,
+        cc:entry_2_1_332_gateway_431_header_256kib_groups_fix,
+        cc:entry_2_1_332_helper_command_timeout_hang,
+        cc:entry_2_1_332_linux_sandbox_bash_start_read_denied_dir,
+        cc:entry_2_1_332_mcp_oauth_client_registration_consent_fix,
+        cc:entry_2_1_332_memory_invisible_markup_neutralized,
+        cc:entry_2_1_332_permission_rule_wildcard_long_command_freeze,
+        cc:entry_2_1_332_remote_control_unavailable_when_telemetry_off,
+        cc:entry_2_1_332_retired_model_step_down_warning,
+        cc:entry_2_1_332_self_hosted_runner_oat02_token_prefix,
+        cc:entry_2_1_332_selfhosted_oauth_prefix_oat02,
+        cc:entry_2_1_332_ultrareview_symbolic_ref_excluded_local_checkout,
+        cc:entry_2_1_332_vscode_ntfs_memory_project_output_styles_fork,
+        cc:entry_2_1_333_bedrock_region_prefix_invalid_identifier_error,
+        cc:entry_2_1_334_fix_mtls_stale_cert_after_http400,
+        cc:entry_2_1_334_improved_account_email_check_more_identities,
+        cc:entry_2_1_347_company_cert_ip_restricted_connection_failure,
+        cc:entry_2_1_347_connector_web_saved_files_local_privacy,
+        cc:entry_2_1_347_linux_seccomp_personality_startup_crash,
+        cc:entry_2_1_347_logout_mcp_login_revocation_warning,
+        cc:entry_2_1_347_mcp_reauth_clear_authentication_first,
+        cc:entry_2_1_347_plugin_marketplace_prune_saved_secrets_warning,
+        cc:entry_2_1_347_rm_home_system_directory_guard,
+        cc:entry_2_1_347_runner_nested_model_access_old_claude_refusal,
+        cc:entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start,
+        cc:entry_2_1_347_session_account_org_switch_confirmation,
+        cc:entry_2_1_347_tls_ca_usage_constraint,
+        cc:entry_2_1_347_vscode_telemetry_usage_events_privacy_fix,
+        cc:entry_env_settings_absolute_path_shorthand_boundary,
+        cc:entry_gateway_store_postgres_connect_timeout,
+        cc:env_api_force_idle_timeout,
+        cc:env_cc_disable_looped_cert_drop,
+        cc:env_cert_store_trust,
+        cc:env_enable_claudeai_mcp_servers,
+        cc:env_gateway_proxy_is_egress_boundary,
+        cc:env_git_config_passthrough,
+        cc:env_process_wrapper_corporate_launcher,
+        cc:env_registry_url_credential_strip,
+        cc:env_safe_mode_troubleshooting_scope,
+        cc:env_simple_minimal_tools_and_prompt,
+        cc:env_tmpdir_internal_temp_override,
+        cc:env_workload_identity_federation,
+        cc:feat_aws_credential_export_timeout_10m,
+        cc:feat_gateway_allow_cidrs,
+        cc:feat_gateway_internal_networks,
+        cc:feat_managed_hook_urls_default_deny,
+        cc:feat_workload_identity_federation,
+        cc:fix_335_macos_sandbox_nice5_zsh_background_job_permission,
+        cc:fix_335_sandboxed_git_certificate_blank_lines_extra_ca,
+        cc:fix_artifact_database_view_level_as_level_boundary,
+        cc:fix_artifact_policy_not_loadable_proxy_blocked_not_silent,
+        cc:fix_auto_memory_edits_blocked_as_sensitive_subdirectory,
+        cc:fix_background_session_nul_env_var_blocks_helper_programs,
+        cc:fix_bedrock_guardrail_midresponse_thinking,
+        cc:fix_bedrock_vertex_foundry_401_403_names_credential_refresh,
+        cc:fix_dynamodb_kinesis_connection_auth,
+        cc:fix_external_rules_symlink_approval,
+        cc:fix_gateway_missing_available_models_policy,
+        cc:fix_macos_leftover_credentials_json_stale_login_state,
+        cc:fix_managed_mcp_toggle_settings_ignored,
+        cc:fix_managed_sandbox_nested_invalid_value_fails_closed,
+        cc:fix_managed_settings_unreadable_start_warning,
+        cc:fix_mcp_add_managed_plugin_only_refusal,
+        cc:fix_mcp_connector_oauth_registration,
+        cc:fix_mcp_error_credential_value_bearer_basic,
+        cc:fix_mcp_oauth_registration_consent_redirect_uri,
+        cc:fix_mcp_tool_proto_permission_ceiling,
+        cc:fix_mdm_managed_policy_slow_read_timeout_retry,
+        cc:fix_oauth_revoked_login_401_message,
+        cc:fix_percent_encoded_bearer_token_partial_mask,
+        cc:fix_plugin_managed_mcp_signin_description_guard,
+        cc:fix_plugin_org_managed_mcp_signin_tools,
+        cc:fix_plugin_preapproved_tools_managed_rule_boundary,
+        cc:fix_powershell_tool_refuses_drive_root_home_delete,
+        cc:fix_remote_control_policy_disconnect_notice,
+        cc:fix_runner_auth_failed_token_rotated_long_overload,
+        cc:fix_sandbox_excluded_commands_each_part_must_match,
+        cc:fix_sandbox_temp_disk_full_command_start,
+        cc:fix_secret_zero_width_space_key_redaction,
+        cc:fix_skip_auth_custom_authorization_header,
+        cc:fix_ssh_passphrase_new_host_prompt_worktree_teleport,
+        cc:fix_url_password_punctuation_redaction,
+        cc:fix_user_plugin_rewrite_managed_mcp_signin_desc,
+        cc:fix_virtual_drive_inode_zero_custom_agent_command_style_load,
+        cc:glossary_project_trust,
+        cc:glossary_prompt_injection,
+        cc:glossary_sandboxing,
+        cc:perm_protected_paths,
+        cc:plugin_tier,
+        cc:review_cmek_unavailable_boundary,
+        cc:review_zdr_hipaa_baa_unavailable_boundary,
+        cc:sdk_claude_branding_allowed_terms,
+        cc:sdk_third_party_claude_login_terms_boundary,
+        cc:sdk_third_party_login_terms_boundary,
+        cc:sec_cloud_self_hosted_isolation_responsibility_split,
+        cc:security_gateway_device_user_code_brute_force_resistance,
+        cc:security_gitlab_token_family_secret_redaction,
+        cc:selfhost_environment_secret,
+        cc:setting_deep_link_registration_disabled,
+        cc:setting_desktop_remote_preview_scripts_disabled,
+        cc:setting_http_hook_allowed_env_vars,
+        cc:setting_http_hook_allowed_urls,
+        cc:setting_sandbox_allow_apple_events,
+        cc:setting_sandbox_allow_nested_user_namespaces,
+        cc:setting_sandbox_allow_unsandboxed_retry,
+        cc:setting_sandbox_auto_allow_bash,
+        cc:setting_sandbox_credentials_aws_pairs,
+        cc:setting_sandbox_credentials_env_vars,
+        cc:setting_sandbox_credentials_files,
+        cc:setting_sandbox_credentials_plaintext_inject,
+        cc:setting_sandbox_credentials_preset,
+        cc:setting_sandbox_credentials_sigv4,
+        cc:setting_sandbox_enabled,
+        cc:setting_sandbox_fs_allow_managed_read_only,
+        cc:setting_sandbox_fs_allow_read,
+        cc:setting_sandbox_fs_allow_write,
+        cc:setting_sandbox_fs_deny_read,
+        cc:setting_sandbox_fs_deny_write,
+        cc:setting_sandbox_fs_disabled,
+        cc:setting_sandbox_ignore_violations,
+        cc:setting_sandbox_network_all_unix_sockets,
+        cc:setting_sandbox_network_allow_local_binding,
+        cc:setting_sandbox_network_allow_mach_lookup,
+        cc:setting_sandbox_network_allow_managed_domains_only,
+        cc:setting_sandbox_network_allowed_domains,
+        cc:setting_sandbox_network_allowed_unix_sockets,
+        cc:setting_sandbox_network_denied_domains,
+        cc:setting_sandbox_network_strict_allowlist,
+        cc:setting_sandbox_network_tls_terminate,
+        cc:setting_sandbox_weaker_nested_sandbox,
+        cc:setting_sandbox_weaker_network_isolation,
+        cc:setting_strict_plugin_only_customization,
+        cc:setting_strict_plugin_only_customization_agents,
+        cc:setting_strict_plugin_only_customization_hooks,
+        cc:setting_strict_plugin_only_customization_mcp,
+        cc:setting_strict_plugin_only_customization_skills,
+        cc:setting_webfetch_skip_preflight,
+        cc:team_no_nested_teams_boundary,
+        cc:team_permission_prompt_relay_boundary,
+        cc:team_single_session_boundary,
+        cc:tool_monitor_ws_binary_frame_boundary,
+        cc:workspace_trust_scope .
+
 cc:Capability a owl:Class ;
     rdfs:label "能力项" ;
     cc:rel_instance_of cc:action_automation,
@@ -79189,13 +79452,16 @@ cc:Capability a owl:Class ;
         cc:cap_bailian_wiki_knowledge_graph,
         cc:cap_bash_edit_diff_snapshot_cleanup,
         cc:cap_batch_worktree_hook_support,
+        cc:cap_chatgpt_library_file_storage,
         cc:cap_chatgpt_plugin_packaging_and_marketplace,
+        cc:cap_chatgpt_project_memory_settings,
         cc:cap_chatgpt_skills,
         cc:cap_chatgpt_workspace_agents,
         cc:cap_chrome_native_host_computer_name_labeling,
         cc:cap_claude_md_startup_notice_instruction_file_count,
         cc:cap_code_mode,
         cc:cap_codebase_understanding,
+        cc:cap_codex_goal_mode,
         cc:cap_compacted_long_session_resume_speed,
         cc:cap_dangerous_rm_variable_target_check,
         cc:cap_debug_env_variable_ignored_source_naming,
@@ -79258,6 +79524,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_agents_run_config,
         cc:cap_openai_agents_run_execution,
         cc:cap_openai_agents_session_history_merge_limit,
+        cc:cap_openai_agents_session_transaction_aware_history,
         cc:cap_openai_agents_streaming,
         cc:cap_openai_agents_testing,
         cc:cap_openai_agents_tool_context,

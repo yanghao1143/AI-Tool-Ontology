@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6862** 个实例、**14155** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6878** 个实例、**14191** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3245,6 +3245,10 @@
 | cap_gemini_cli_extension_lifecycle | Gemini CLI 扩展生命周期命令面：install/list/enable/disable/update/link/new/validate/config 与 `/extensions` 交互子命令 | official-public-docs-derived | Official extension reference and command reference: `gemini extensions install <source> [--ref <ref>] [--auto-update] [--pre-release] [--consent] [--skip-settings]` installs from a GitHub URL or local path and creates a copy, so `gemini extensions update` is required to pull upstream changes; GitHub installs require git. Other CLI commands are uninstall, list, update [--all], disable/enable with `--scope user\|workspace`, link, new [template], validate, and config. In interactive mode `/extensions` exposes config, disable, enable, explore, install, link, list, restart, uninstall and update. `--skip-settings` skips install-time configuration. |
 | cap_gemini_cli_extension_gallery | Gemini CLI 扩展画廊自动发现：公共仓库 + `gemini-cli-extension` 主题 + 根目录清单，每日爬取并经校验收录 | official-public-docs-derived | Official releasing guide: the Gemini CLI extension gallery automatically indexes public extensions and no issue or email submission is required. To be discovered, the extension must live in a public GitHub repository, carry the `gemini-cli-extension` GitHub topic, and place `gemini-extension.json` at the absolute root of the repository or release archive. The crawler runs daily and an extension appears only after validation; indexing depends on GitHub Code Search, with a documented 24-48 hour delay and manual re-index guidance. The `/extensions explore` interactive command opens the gallery page. |
 | cap_gemini_cli_extension_update_detection | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | official-public-docs-derived | Official releasing guide: update detection differs by install type. GitHub releases query the GitHub API for the latest release tag and ignore the manifest `version` field for detection; git clones run `git ls-remote` to compare the remote HEAD commit hash with the local HEAD; local extensions compare the `version` field in the source directory manifest with the installed version. The install metadata file `~/.gemini/extensions/<name>/.gemini-extension-install.json` records the install `type`. The `migratedTo` manifest field points to a replacement repository; on update the CLI verifies the new repository and migrates the local installation while settings carry over, provided the new repository has at least one release. |
+| cap_chatgpt_library_file_storage | ChatGPT Library/Space 文件库、存储配额与连接应用来源 | official-public-docs-derived | ChatGPT Library/Space 自动保存符合条件的上传与生成文件，支持浏览、搜索、筛选、下载、分享和从库中添加到聊天；Library 存储配额与每日附件/消息限制分开计算。单文件上限为 512MB；文本和文档为 200 万 token（电子表格除外），CSV/电子表格约 50MB，图片 20MB。套餐存储配额为 Free 512MB、Go 4GB、Plus/Business 20GB、Enterprise/Edu/ChatGPT for Healthcare 25GB/用户、Pro 100GB。Google Drive、Box、Dropbox、SharePoint、OneDrive 等连接文件仍保留在原服务，按原账号权限、工作区管理员动作授权和只读/写入能力访问。 |
+| cap_chatgpt_project_memory_settings | ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围 | official-public-docs-derived | 项目可在创建时选择默认记忆或仅项目记忆，之后可在项目设置中修改，变更可能需要数小时生效。默认记忆会引用已保存记忆和项目内聊天；Enterprise/Edu 项目即使使用默认记忆，项目聊天也不能引用项目外聊天，项目外聊天也不能引用项目内聊天。Business 共享项目在分享时自动设为仅项目记忆；共享项目不能切换回默认记忆，也不能访问成员项目外的上下文、自定义指令或记忆。项目记忆不提供类似个人记忆的记忆列表，停止使用某条对话可删除该聊天或在允许时移动到其他项目。 |
+| cap_codex_goal_mode | Codex Goal Mode 持久目标、完成标准与暂停恢复 | official-public-docs-derived | Goal mode 让 Codex 围绕跨多步任务的持久目标工作；目标文本同时作为起始提示和完成标准，Codex 据此决定下一步和任务是否完成。可在 Codex app、IDE 扩展和 CLI 中用 /goal 启动；若命令未出现，需要在 config.toml 设置 features.goals=true，或运行 codex features enable goals。App 中可暂停、恢复、编辑或清除目标，也可在目标开始后继续发送约束性后续消息；目标难以预先定义时可先用 /plan 梳理。 |
+| cap_openai_agents_session_transaction_aware_history | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | open-source-sdk-documented-capability | TypeScript SDK 提供可选的 SessionHistoryTransactionAwareSession 接口，通过 applyHistoryTransaction(operationId, transaction) 原子记录历史变更；事务类型包括 append_items 和 replace_suffix，后者仅在预期历史后缀仍匹配时替换。operationId 与历史变更应在同一后端事务中持久化：相同 operationId 重复提交且事务内容相同时必须幂等，相同 ID 用于不同内容或预期后缀已变化时必须失败且不修改历史。RunContextAwareSession 可在 acceptsRunContext=true 时接收活动 RunContext，用于租户路由、元数据或存储选择；Python 侧要求 get_items、add_items、pop_item、clear_session 四个方法都显式声明兼容的 wrapper 参数，通用 **kwargs 不满足签名检查。OpenAIResponsesCompactionSession 不向底层 session 转发 run context，多上下文作用域应每个作用域保留一个压缩包装器。 |
 
 ## 安全与许可边界
 
@@ -3720,6 +3724,14 @@
 | boundary_bailian_builtin_memory_store_lifecycle | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
 | entry_2_1_347_linux_seccomp_personality_startup_crash | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。 |
 | entry_2_1_347_vscode_telemetry_usage_events_privacy_fix | 2.1.347 关闭 VS Code 遥测后活动、后台与 Remote Control 会话不再发送 usage events | official-public-changelog-entry | 官方 changelog 2.1.347：会话正在工作、运行后台任务或使用 Remote Control 时，即使关闭 VS Code 遥测设置仍可能发送 usage events；该问题已修复。该条目只证明 VS Code 遥测开关对这些会话状态的覆盖范围得到修正，不推断所有服务端数据处理、模型请求日志或其他遥测通道均被关闭。 |
+| boundary_chatgpt_library_retention_automation | ChatGPT Library 文件保留、临时聊天、锁定聊天与自动引用边界 | official-public-docs-derived | 临时聊天期间上传的文件不会保存到 Library/Space；聊天保存为常规聊天后，符合条件的文件才可能按功能和存储余量保存。ChatGPT Health 上传文件不保存。删除聊天不会删除已独立保存到 Library 的文件；删除 Library 文件会从使用该文件的项目中移除，但聊天内容可能仍保留。Trash 通常可恢复 30 天，OpenAI 系统在删除后 30 天内安排永久删除，已去标识化/解除账号关联或法律安全保留义务除外。Enterprise、Edu、Healthcare 工作区按保留策略执行，打开项目、下载文件或把同一文件加入其他聊天不会重置保留期。锁定聊天中的文件在解锁前对 Library/Space 隐藏；HIPAA 合规工作区不能自动引用 Library 文件且管理员不能开启。关闭自动引用不影响手动浏览、搜索、打开或附加文件。连接服务文件不能从 ChatGPT 删除；合规管理员可通过 Library 专用 Compliance API 导出和删除。 |
+| boundary_chatgpt_project_memory_scope | ChatGPT 仅项目记忆的跨项目引用、指令覆盖与 Work 可用性边界 | official-public-docs-derived | 仅项目记忆下，项目聊天不引用既往保存记忆；项目内聊天可互相引用，但不能引用一般 ChatGPT 对话或其他项目，项目外聊天也不能引用该项目对话；ChatGPT Work 在该项目中不可用。切换为仅项目记忆后，项目信息会从项目外使用的记忆中移除，但项目聊天和文件仍保留在项目内并可继续提供上下文。项目指令只在项目内生效并覆盖全局自定义指令。临时聊天不能直接加入项目；保存为常规聊天后才遵循常规个性化和模型改进设置。 |
+| boundary_chatgpt_temporary_chat_personalization | ChatGPT 临时聊天个性化、记忆写入与历史引用边界 | official-public-docs-derived | 临时聊天默认开启个性化；用户可在开始前选择 Personalized 或 Unpersonalized，选择会按账号或工作区记住。个性化临时聊天可使用现有记忆和自定义指令，但不会创建或更新记忆，也不提供跨聊天历史引用；账号和工作区限制仍然适用。临时聊天中的文件不保存到 Library/Space；只有保存为常规聊天后，符合条件的文件和对话才按常规设置处理。 |
+| boundary_codex_goal_mode_completion_criteria | Codex Goal Mode 完成标准由用户定义且不保证任务成功 | official-public-docs-derived | Goal mode 的完成判断依赖用户写出的具体结果、可测量目标或测试标准；官方示例包括 strict mode 编译且无显式 any、页面交互时间低于阈值。目标模式不保证任务必然成功、测试通过、外部系统状态正确或副作用幂等；后续消息仍可改变约束，长任务断连前应暂停目标，恢复后继续核对实际状态。 |
+| boundary_openai_codex_local_memory_controls | Codex 本地记忆默认关闭、外部上下文排除、共享目录与重置边界 | official-public-docs-derived | Codex 本地记忆默认关闭；ChatGPT desktop 可在 Settings > Personalization 启用 Enable Codex memories，CLI 可设置 [features] memories=true。/memories 只影响当前聊天，不改变全局设置。使用 MCP 工具、web search 或 tool search 等外部上下文的聊天默认不进入记忆生成；旧键 memories.no_memories_if_mcp_or_web_search 仍作为别名接受。记忆文件可能包含敏感信息，即使生成字段经过脱敏，共享 Codex home 或生成产物前仍需审查。Delete Codex memories 会重置所选机器的记忆存储，并在 Computer History 可用时一并清除。ChatGPT web 使用 ChatGPT Memory 设置，不使用本地 Codex 记忆存储或本地控制。 |
+| boundary_openai_computer_history_privacy | Computer History 授权、敏感内容、本地文件与提示注入边界 | official-public-docs-derived | Computer History 默认关闭；Business/Enterprise 需管理员显式授予角色访问，成员仍需单独 opt-in，管理员批准不等于自动开启。它需要 Memories，不支持 API key 或 Amazon Bedrock。功能不记录截图、麦克风输入或系统音频，隐私模式网页浏览永不收录；可按应用和网站设置 include/exclude，暂停后已在进行的摘要可能继续完成。清除历史会删除相关交互事件和由其生成的记忆，且不可恢复。事件在 OpenAI 服务器处理以生成记忆，处理后不长期保留（法律要求除外），官方称不用于训练；但未来聊天引用记忆或事件时，相关聊天内容仍按 ChatGPT 数据控制处理。本地记忆文件未由 Computer History 加密，同一 macOS 用户的其他程序可能访问；来自应用或网站的内容还可能带来提示注入风险。 |
+| boundary_openai_agents_output_guardrail_history_ownership | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | open-source-sdk-documented-capability | 当输出护栏拒绝终止性函数工具结果时，Runner 不会把原始被拒结果加入新的会话历史；SDK 会为可识别的 function call/result 对保存 replay-safe placeholder，并省略无法证明当前响应归属的模糊后缀。该保护不撤销外部工具副作用，也不删除应用在会话管道之外存储的数据。旧 RunState 快照缺少、无效或归属模糊时会 fail closed；应从安全输入开始新运行，不能通过重放原始 item 绕过归属检查。 |
+| boundary_openai_encrypted_session_integrity | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | open-source-sdk-documented-capability | EncryptedSession 是叠加在任意底层 Session 上的透明加密与 TTL 包装器；官方 Python 文档明确它不验证已存储会话历史的完整性或顺序，并接受未加密 item。它不能替代防篡改、防重放、行级授权或备份保护。session_id 只选择会话历史，不认证用户；应用仍需自行授权访问、保护数据库文件、存储和备份，并在需要篡改检测时使用存储控制或自定义 Session 实现。 |
 
 ## 权限与操作边界
 
@@ -5822,6 +5834,9 @@
 | memctx_openai_agents_compaction_concurrency_recovery | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | official-public-docs-derived | OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。 |
 | entry_2_1_347_compaction_skills_cut_short_reload | 2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 上以及 telemetry 关闭时，压缩改进会告知 Claude 哪些技能被截断，使其可以再次加载。该条目记录压缩后的技能截断提示与重载机会，不代表技能正文会自动恢复、技能被持久化、记忆被写入，或具备向量检索/语义召回能力；实际重载仍受技能发现、上下文预算、权限、当前会话状态和版本通道约束。 |
 | memctx_openai_conversations_session | Agents SDK · OpenAIConversationsSession 服务端会话后端 | open-source-sdk-documented-capability | OpenAIConversationsSession 是 Agents SDK 的服务端会话后端，通过 Conversations API 同步历史；可传入已有 conversation_id 恢复，也可由 SDK 按需创建，并可注入租户专用 OpenAI client。它与本地 Session 互斥，不能与 conversation_id、previous_response_id 或 auto_previous_response_id 在同一 Runner 调用叠加，也不应与 OpenAIResponsesCompactionSession 包装。 |
+| memctx_openai_codex_local_memories | Codex 本地记忆文件、生成时机与 memories_v2 存储迁移 | official-public-docs-derived | 本地 Codex 客户端使用独立本地记忆存储，区别于 ChatGPT web 的 ChatGPT Memory。启用后，Codex 从符合条件的历史聊天生成记忆文件；活动或短生命周期会话会被跳过，生成字段会脱敏，记忆在后台更新而非每轮结束立即写入，会话空闲足够时间后才生成；剩余速率低于配置阈值时可跳过后台生成。新 Codex home 默认使用 $CODEX_HOME/memories_v2/；若旧 $CODEX_HOME/memories/ 已存在则继续使用，memories.version 可显式选择，memories.dual_write=false 时全新 profile 也保持 v1。迁移期间新聊天可读取旧目录并写入两个目录。/memories 可按当前聊天控制是否使用已有记忆或贡献未来记忆；常见配置包括 memories.generate_memories、memories.use_memories、memories.disable_on_external_context、memories.min_rate_limit_remaining_percent、memories.extract_model、memories.consolidation_model。 |
+| memctx_openai_computer_history | ChatGPT/Codex Computer History 交互事件流与本地记忆时间线 | official-public-docs-derived | Computer History 把允许的应用和网站活动转换为记忆与时间线，供 ChatGPT 和 Codex 引用；事件包括点击、输入、键盘快捷键、应用切换，以及 macOS 无障碍能力暴露的文本和其他上下文。它可帮助识别文件、Slack 对话、Google Doc 等更适合的来源并直接读取，也可从重复工作流建议 skill 或 automation。临时事件文件保存在 Mac App Group 中，最多保留 48 小时；生成的 Markdown 记忆文件位于 $CODEX_HOME/memories/extensions/skysight/，用户可在时间线中查看、在 Finder 中显示或删除。 |
+| memctx_openai_agents_js_memory_session | Agents SDK TypeScript MemorySession 进程内会话 | open-source-sdk-documented-capability | TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。 |
 
 ## Skill
 
@@ -5983,6 +5998,7 @@
 | skill_removal_distribution_lifecycle | 技能删除/停用按来源分流：本地目录、企业托管、插件、账号同步与内置技能 | official-public-docs-derived | Official Skills documentation distinguishes removal by source: personal/project skills are removed by deleting the skill directory, and Claude Code drops them from `/skills` in the current session while already loaded content follows the skill content lifecycle. Enterprise skills are removed by an administrator from the managed settings directory. Plugin skills are disabled or uninstalled, with unloading when the change applies or on restart. claude.ai-synced skills are turned off for the account and removed from `~/.claude/skills/synced/` on the next sync; manually deleting the directory only causes re-download while the account skill remains enabled. Bundled skills use `disableBundledSkills` or `skillOverrides` rather than deleting a user directory. |
 | skill_chatgpt_skills | ChatGPT Skills（可复用、可分享的工作流技能） | official-public-docs-derived | ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。 |
 | skill_command_file_shadows_bundled_command | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official-public-documentation-entry | Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。 |
+| skill_codex_record_replay | Codex Record & Replay：演示工作流并生成可复用技能 | official-public-docs-derived | Record & Replay 是 macOS Codex app 的功能，符合条件的用户可演示一次工作流，并将其转换为可复用 skill；适用于重复性高或难以用文字描述的流程。官方发布说明未在该段给出完整套餐、地区、版本或跨平台支持，不能外推为所有 Codex 表面或账号均可用。 |
 
 ## Surface
 
@@ -20843,6 +20859,42 @@
 | Gemini CLI | 暴露能力 | Gemini CLI 扩展更新检测与仓库迁移：按安装类型比对 release tag / git HEAD / 清单 version，`migratedTo` 自动迁移 | Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。 |
 | class:MemoryFile | 归类为 | MEMORY.md 超读限后的写入成功、改写错误与下次加载截断 | TBox class alignment |
 | class:PermissionBoundary | 归类为 | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | TBox class alignment |
+| class:Capability | 归类为 | ChatGPT Library/Space 文件库、存储配额与连接应用来源 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | ChatGPT Library 文件保留、临时聊天、锁定聊天与自动引用边界 | TBox class alignment |
+| class:Capability | 归类为 | ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | ChatGPT 仅项目记忆的跨项目引用、指令覆盖与 Work 可用性边界 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | ChatGPT 临时聊天个性化、记忆写入与历史引用边界 | TBox class alignment |
+| class:Capability | 归类为 | Codex Goal Mode 持久目标、完成标准与暂停恢复 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | Codex Goal Mode 完成标准由用户定义且不保证任务成功 | TBox class alignment |
+| class:Skill | 归类为 | Codex Record & Replay：演示工作流并生成可复用技能 | TBox class alignment |
+| class:MemoryContext | 归类为 | Codex 本地记忆文件、生成时机与 memories_v2 存储迁移 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | Codex 本地记忆默认关闭、外部上下文排除、共享目录与重置边界 | TBox class alignment |
+| class:MemoryContext | 归类为 | ChatGPT/Codex Computer History 交互事件流与本地记忆时间线 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | Computer History 授权、敏感内容、本地文件与提示注入边界 | TBox class alignment |
+| class:MemoryContext | 归类为 | Agents SDK TypeScript MemorySession 进程内会话 | TBox class alignment |
+| class:Capability | 归类为 | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | TBox class alignment |
+| class:SecurityBoundary | 归类为 | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | TBox class alignment |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | ChatGPT Library/Space 文件库、存储配额与连接应用来源 | ChatGPT 官方帮助中心记录的文件库/项目记忆能力。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 暴露能力 | ChatGPT Projects 默认记忆/仅项目记忆设置与共享项目强制范围 | ChatGPT 官方帮助中心记录的文件库/项目记忆能力。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 受边界约束 | ChatGPT Library 文件保留、临时聊天、锁定聊天与自动引用边界 | ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 受边界约束 | ChatGPT 仅项目记忆的跨项目引用、指令覆盖与 Work 可用性边界 | ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 受边界约束 | ChatGPT 临时聊天个性化、记忆写入与历史引用边界 | ChatGPT 官方帮助中心记录的存储、记忆作用域与临时聊天边界。 |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex Goal Mode 持久目标、完成标准与暂停恢复 | Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。 |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex Record & Replay：演示工作流并生成可复用技能 | Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。 |
+| OpenAI Codex Agent Surfaces | 暴露能力 | Codex 本地记忆文件、生成时机与 memories_v2 存储迁移 | Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。 |
+| OpenAI Codex Agent Surfaces | 暴露能力 | ChatGPT/Codex Computer History 交互事件流与本地记忆时间线 | Codex 官方文档/发布说明记录的目标、技能生成、本地记忆或活动记忆能力。 |
+| OpenAI Codex Agent Surfaces | 受边界约束 | Codex Goal Mode 完成标准由用户定义且不保证任务成功 | Codex 官方文档记录的完成标准、记忆控制与隐私边界。 |
+| OpenAI Codex Agent Surfaces | 受边界约束 | Codex 本地记忆默认关闭、外部上下文排除、共享目录与重置边界 | Codex 官方文档记录的完成标准、记忆控制与隐私边界。 |
+| OpenAI Codex Agent Surfaces | 受边界约束 | Computer History 授权、敏感内容、本地文件与提示注入边界 | Codex 官方文档记录的完成标准、记忆控制与隐私边界。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK TypeScript MemorySession 进程内会话 | OpenAI Agents SDK 官方文档记录的会话记忆/历史事务能力。 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | OpenAI Agents SDK 官方文档记录的会话记忆/历史事务能力。 |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | OpenAI Agents SDK 官方文档记录的历史归属、加密与完整性边界。 |
+| OpenAI Agents SDK | 受边界约束 | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | OpenAI Agents SDK 官方文档记录的历史归属、加密与完整性边界。 |
+| Agents SDK TypeScript MemorySession 进程内会话 | 由公开文档说明 | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库与文档。 |
+| Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | 由公开文档说明 | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库与文档。 |
+| Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | 由公开文档说明 | openai/openai-agents-js 官方代码仓库 | TypeScript/JavaScript Agents SDK 官方仓库与文档。 |
+| EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方仓库与文档。 |
 
 ## 边界规则
 
