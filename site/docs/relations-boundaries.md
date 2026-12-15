@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6825** 个实例、**14063** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6826** 个实例、**14065** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5378,6 +5378,7 @@
 | entry_2_1_347_effort_gateway_compaction_turn_failure | 2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败 | official-public-changelog-entry | 2.1.347 changelog 修复 /effort 或压缩之后，位于丢弃或改写 effort 设置的网关后的会话每轮失败的问题。该条目记录模型设置经网关/压缩链路传递时的兼容性修复；不证明网关会保留全部模型参数，也不把 effort 档位等同于推理质量、AGI 能力或可验证验收指标。 |
 | entry_2_1_347_compaction_hook_removed_messages_return_resume | 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | official-public-changelog-entry | 2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。 |
 | memctx_openai_agents_compaction_concurrency_recovery | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | official-public-docs-derived | OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。 |
+| entry_2_1_347_compaction_skills_cut_short_reload | 2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载 | official-public-changelog-entry | 2.1.347 changelog：在 Bedrock、Vertex、Foundry 上以及 telemetry 关闭时，压缩改进会告知 Claude 哪些技能被截断，使其可以再次加载。该条目记录压缩后的技能截断提示与重载机会，不代表技能正文会自动恢复、技能被持久化、记忆被写入，或具备向量检索/语义召回能力；实际重载仍受技能发现、上下文预算、权限、当前会话状态和版本通道约束。 |
 
 ## Skill
 
@@ -20305,6 +20306,8 @@
 | SecurityBoundary | 归类为 | AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook | TBox class membership; official public documentation. |
 | AgentScope Java SDK (`io.agentscope:agentscope-harness`) | 受边界约束 | AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook | AgentScope Java official documentation describes this SDK capability or compatibility boundary. |
 | AgentScope Java 2.0 弃用与迁移边界：RAG、长期记忆、Memory、SkillBox、Hook | documented_by | agentscope-ai/agentscope-java Official GitHub Repository | AgentScope Java official documentation and repository. |
+| class:MemoryContext | 归类为 | 2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载 | TBox class alignment |
+| 2.1.347 压缩后技能截断提示：Bedrock/Vertex/Foundry 与 telemetry 关闭场景告知哪些技能被截断以便重载 | documented_by | Claude Code 官方公开文档站 | Official changelog and Skills documentation |
 
 ## 边界规则
 
