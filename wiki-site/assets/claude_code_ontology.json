@@ -61952,14 +61952,23 @@
       "label": "Gemini CLI Memport @-import processor for GEMINI.md",
       "license_status": "official-documentation-memory",
       "permissions": "被导入文件的可访问范围受项目目录与 Trusted Folders 约束；导入内容与 GEMINI.md 同属项目上下文，不构成模型权重记忆。",
-      "summary": "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。",
+      "summary": "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 导入处理器支持相对与绝对路径、嵌套导入和导入树调试；循环导入会被检测并阻止，导入路径还要经过允许目录校验，默认最大导入深度为 5 层。Markdown 代码块和行内代码中的 @ 导入会被忽略；引用文件缺失时不会中断整体加载，而是在输出中写入错误注释。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/core/memport.html"
+        "https://google-gemini.github.io/gemini-cli/docs/core/memport.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/memport.md",
+        "https://google-gemini.github.io/gemini-cli/docs/reference/memport.html"
       ],
       "attributes": {
         "region": "international",
         "syntax": "@file.md",
-        "host_file": "GEMINI.md"
+        "host_file": "GEMINI.md",
+        "import_depth_default": 5,
+        "circular_import_detection": true,
+        "path_validation": "validateImportPath(importPath, basePath, allowedDirectories)",
+        "code_region_ignored": true,
+        "missing_file_behavior": "error comment in output",
+        "import_tree": true,
+        "import_tree_purpose": "debugging import hierarchy; limited relevance to LLM consumption"
       }
     },
     {
@@ -102264,7 +102273,7 @@
       "class": "Session",
       "label": "Gemini CLI 会话历史、恢复与保留策略",
       "license_status": "official-public-docs-derived",
-      "summary": "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。",
+      "summary": "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 删除会话时会同时删除实施计划、任务追踪、工具输出和活动日志等关联数据。默认保留 30 天；maxCount 未配置时不限制数量，minRetention 默认 1 天，新于该期限的会话不会被自动清理。model.maxSessionTurns 默认 -1，即不限制轮数。",
       "sources": [
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md"
       ],
@@ -102294,7 +102303,18 @@
         "turn_limit_behavior": {
           "interactive": "stops sending requests and requires new session",
           "non_interactive": "exits with error"
-        }
+        },
+        "deletion_cascade": [
+          "implementation plans",
+          "task trackers",
+          "tool outputs",
+          "activity logs"
+        ],
+        "max_age_default": "30d",
+        "max_count_default": "undefined/unlimited",
+        "min_retention_default": "1d",
+        "max_session_turns_default": -1,
+        "retention_cleanup_behavior": "automatic cleanup; sessions newer than minRetention are never deleted by automatic cleanup"
       }
     },
     {
@@ -103750,7 +103770,7 @@
       "class": "Capability",
       "label": "Gemini CLI Auto Memory 后台抽取与人工审核",
       "license_status": "official-public-docs-derived",
-      "summary": "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。",
+      "summary": "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 多个 CLI 实例通过项目记忆目录中的锁文件协调，确保抽取最多同时运行一次；状态文件记录已处理的会话版本，并对短时间内连续启动做节流。技能更新补丁会先解析并 dry-run，记忆补丁会经过解析、目标允许列表校验，并仅在用户批准后原子应用。",
       "permissions": "候选内容必须经用户审核；自动记忆不直接写入活动上下文。转录摘录可能发送给配置模型，官方要求抽取代理脱敏密钥、令牌和凭证，且不逐字复制大型工具输出。",
       "sources": [
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/auto-memory.md"
@@ -103789,7 +103809,16 @@
           "project GEMINI.md is not auto-extractable",
           "inbox is per project",
           "uses preview Gemini Flash model"
-        ]
+        ],
+        "concurrency_control": {
+          "lock_file": "project memory directory lock coordinates multiple CLI instances",
+          "state_file": "records processed session versions",
+          "throttling": "short back-to-back CLI launches do not repeatedly scan history"
+        },
+        "patch_validation": {
+          "skill_update_patches": "parsed and dry-run before surfaced",
+          "memory_patches": "parsed, target-allowlisted, and applied atomically only after user approval"
+        }
       }
     },
     {
@@ -106749,11 +106778,14 @@
       "class": "PermissionBoundary",
       "label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
       "license_status": "official-public-docs-derived",
-      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。",
+      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 v0.73.0 增强 Shell 策略校验，会检查 shell wrapper variants 与嵌套命令替换；这属于命令执行解析和策略检查的一部分，不代表包装器或嵌套命令一定被放行，具体仍取决于策略规则、审批模式和沙箱边界。",
       "permissions": "Policy Engine 是工具调用前的策略层；它不替代 Shell 命令解析、沙箱、文件系统权限或 MCP 服务器自身授权。",
       "sources": [
         "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
-        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md",
+        "https://github.com/google-gemini/gemini-cli/pull/30451",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0"
       ],
       "attributes": {
         "rule_fields": [
@@ -106769,7 +106801,10 @@
         "ask_user_noninteractive": "treated as deny in non-interactive mode",
         "workspace_policy_default": "disabled; administrator must enable via settings",
         "extension_policy_tier": "tier 2; cannot grant allow or yolo auto-approval",
-        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks"
+        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks",
+        "shell_wrapper_inspection_v0_73_0": true,
+        "nested_command_substitution_inspection_v0_73_0": true,
+        "shell_policy_scope": "wrapper variants and nested command substitutions are inspected during shell command policy validation"
       }
     },
     {
@@ -108790,6 +108825,299 @@
         "unsupported_hook_scope": "extension-provided skills",
         "resume_requires_model_tool_call_record": true,
         "argument_filename_sanitization": "non-[A-Za-z0-9._-] characters replaced with underscore"
+      }
+    },
+    {
+      "id": "mem_rule_paths_glob_expansion_budget",
+      "class": "PermissionBoundary",
+      "label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "scope": "paths frontmatter",
+        "budget_patterns": 1000,
+        "budget_bytes": 4194304
+      }
+    },
+    {
+      "id": "skill_description_listing_character_budget",
+      "class": "Capability",
+      "label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "budget": "1% of model context window",
+        "diagnostics": [
+          "/skill-doctor",
+          "/doctor"
+        ]
+      }
+    },
+    {
+      "id": "skill_verify_simplify_precommit_instruction_gate",
+      "class": "Skill",
+      "label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "minimum_version": "2.1.286",
+        "required_sources": [
+          "enterprise",
+          "personal",
+          "project"
+        ],
+        "excluded_sources": [
+          "bundled",
+          "plugin",
+          "claude.ai account"
+        ],
+        "excluded_changes": [
+          "docs",
+          "tests"
+        ]
+      }
+    },
+    {
+      "id": "skill_claude_api_cost_optimize",
+      "class": "Skill",
+      "label": "`/claude-api cost-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.247",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_latency_optimize",
+      "class": "Skill",
+      "label": "`/claude-api latency-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.319",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_build_eval",
+      "class": "Skill",
+      "label": "`/claude-api build-eval`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.259",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_preserved_thinking_migration",
+      "class": "Skill",
+      "label": "`/claude-api preserved-thinking-migration`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.282",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "class": "Capability",
+      "label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "mcp-tool-search",
+        "behavior": "exact-name match may resolve to another configured MCP server and prompt again"
+      }
+    },
+    {
+      "id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "class": "Session",
+      "label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "workflow-resume",
+        "boundary": "report reused-result count and reuse stop point; retention duration not inferred"
+      }
+    },
+    {
+      "id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "class": "Plugin",
+      "label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "plugin-manifest",
+        "manifest_fields": [
+          "author",
+          "homepage"
+        ],
+        "behavior": "malformed field ignored and noted in plugin UI/list"
+      }
+    },
+    {
+      "id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "class": "Capability",
+      "label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "OTel 遥测字段只受既有遥测导出与内容开关约束；该条目不授予模型、工具、文件系统或网络额外权限，也不代表记录提示正文。",
+      "summary": "官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "telemetry_fields": [
+          "error.type",
+          "request settings",
+          "tool names"
+        ],
+        "failed_turn_status": "error",
+        "boundary": "telemetry field and turn status; not prompt-content logging, memory retrieval, or AGI delivery evidence"
+      }
+    },
+    {
+      "id": "entry_2_1_346_cc_entrypoint_gateway_user_metadata",
+      "class": "Capability",
+      "label": "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "归因字段随网关请求发送；CLAUDE_CODE_ATTRIBUTION_HEADER=0 可省略。它不构成账号身份证明、许可证认证或跨会话身份授权。",
+      "summary": "官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "gateway_field": "metadata.user_id",
+        "entrypoint_field": "cc_entrypoint",
+        "opt_out_environment_variable": "CLAUDE_CODE_ATTRIBUTION_HEADER=0",
+        "boundary": "attribution label only; not identity proof, license certification, or authorization"
+      }
+    },
+    {
+      "id": "entry_2_1_346_mcp_tool_list_changed_reconnect_boundary",
+      "class": "Capability",
+      "label": "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "工具可见性取决于 MCP 通知与连接状态；该边界不授予工具调用权限、文件访问或网络权限，也不把兼容连接建模成官方认证或许可。",
+      "summary": "官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "mcp_notification": "tools.listChanged",
+        "freshness_boundary": "tool additions or changes remain invisible until reconnect",
+        "boundary": "protocol visibility boundary; not permission grant, compatibility certification, or license approval"
+      }
+    },
+    {
+      "id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "class": "Tool",
+      "label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "工具读取 VS Code 本地 IDE 上下文中的最近终端命令输出与打开标签页；具体读取仍受权限规则、工作目录、沙箱和文件访问规则约束。",
+      "summary": "官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "surface": "VS Code",
+        "tool_inputs": [
+          "recent terminal commands with output",
+          "open editor tabs"
+        ],
+        "retrieval_boundary": "local IDE context tool; not RAG vector retrieval or persistent memory store"
+      }
+    },
+    {
+      "id": "entry_2_1_345_vscode_recent_terminal_tools_permission_boundary",
+      "class": "PermissionBoundary",
+      "label": "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "权限规则可让这些工具逐项询问，或直接关闭；审批边界只控制工具可用性，不额外开放文件系统、终端命令历史之外的数据或网络访问。",
+      "summary": "官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "permission_modes": [
+          "ask per rule",
+          "disable tool"
+        ],
+        "related_tool": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+        "boundary": "approval controls tool availability; does not remove sandbox, directory, filesystem, or network restrictions"
+      }
+    },
+    {
+      "id": "entry_2_1_346_runner_session_queue_wait_seconds_metric",
+      "class": "CIIntegration",
+      "label": "2.1.346 Runner session_queue_wait_seconds 排队等待指标",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "指标只记录会话等待 Runner 的耗时；它不暴露队列排序、调度优先级、SLA 保证或 Runner 主机凭证。",
+      "summary": "官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "metric_name": "claude_code_self_hosted_runner_session_queue_wait_seconds",
+        "metric_endpoint": "/metrics",
+        "observed_subject": "session wait time for a runner",
+        "boundary": "timing metric only; no queue ordering, priority, SLA, credential, or isolation inference"
       }
     }
   ],
@@ -236605,6 +236933,222 @@
       "target_id": "repo_agentscope_github",
       "target_label": "agentscope-ai/agentscope Official GitHub Repository",
       "channel_or_note": "AgentScope official context and memory documentation."
+    },
+    {
+      "source_id": "mem_rule_paths_glob_expansion_budget",
+      "source_label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "mem_path_scoped_rules",
+      "target_label": "paths frontmatter 路径作用域规则",
+      "channel_or_note": "Rule `paths` glob matching boundary; official memory docs"
+    },
+    {
+      "source_id": "skill_description_listing_character_budget",
+      "source_label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cmd_skill_doctor",
+      "target_label": "`/skill-doctor`: skill context cost and usage-frequency diagnostics",
+      "channel_or_note": "Skill description listing cost diagnostic"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_bundled_run_verify_recipe_skills",
+      "target_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
+      "channel_or_note": "Verify/simplify skill naming and commit behavior"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "setting_include_git_instructions",
+      "target_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "channel_or_note": "Built-in commit/PR instruction gate"
+    },
+    {
+      "source_id": "skill_claude_api_cost_optimize",
+      "source_label": "`/claude-api cost-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_latency_optimize",
+      "source_label": "`/claude-api latency-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_build_eval",
+      "source_label": "`/claude-api build-eval`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_preserved_thinking_migration",
+      "source_label": "`/claude-api preserved-thinking-migration`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "source_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "target_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "channel_or_note": "精确名称冲突挂接到已注册 MCP/SDK 工具搜索范围"
+    },
+    {
+      "source_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "source_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "MCP 外部工具发现能力锚点"
+    },
+    {
+      "source_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "source_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "fix_workflow_resume_paused_code_mode_background_race",
+      "target_label": "2.1.332 paused workflow resume in Code Mode does not wait on other background work",
+      "channel_or_note": "工作流恢复行为挂接到既有暂停/后台竞态修复条目"
+    },
+    {
+      "source_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "source_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "复用结果来自子代理编排边界"
+    },
+    {
+      "source_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "source_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "plugin_manifest",
+      "target_label": "插件清单 .claude-plugin/plugin.json",
+      "channel_or_note": "清单字段校验行为挂接到 plugin.json 清单锚点"
+    },
+    {
+      "source_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "source_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "channel_or_note": "插件清单提示由 Claude Code CLI 插件命令面呈现"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "target_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "target_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "插件",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "target_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "source_label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_signal_exporters",
+      "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "channel_or_note": "OpenTelemetry 信号导出分组"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "source_label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_331_otel_llm_request_usage_model_fields",
+      "target_label": "llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段",
+      "channel_or_note": "llm_request span 模型、用量与操作字段后续调整"
+    },
+    {
+      "source_id": "entry_2_1_346_cc_entrypoint_gateway_user_metadata",
+      "source_label": "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo",
+      "target_label": "OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity",
+      "channel_or_note": "OTel 指标入口点与基数归因分组"
+    },
+    {
+      "source_id": "entry_2_1_346_mcp_tool_list_changed_reconnect_boundary",
+      "source_label": "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 协议工具清单通知与连接边界"
+    },
+    {
+      "source_id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "source_label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code 扩展表面"
+    },
+    {
+      "source_id": "entry_2_1_345_vscode_recent_terminal_tools_permission_boundary",
+      "source_label": "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "target_label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "channel_or_note": "权限边界约束对应 VS Code 本地上下文工具"
+    },
+    {
+      "source_id": "entry_2_1_346_runner_session_queue_wait_seconds_metric",
+      "source_label": "2.1.346 Runner session_queue_wait_seconds 排队等待指标",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_self_hosted_runner_health_metrics",
+      "target_label": "Runner /healthz 与 /metrics 健康和指标端点",
+      "channel_or_note": "Runner /healthz 与 /metrics 健康指标分组"
     }
   ],
   "boundaries": [

@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6892** 个实例、**14217** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6898** 个实例、**14224** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -632,6 +632,7 @@
 | entry_2_1_347_code_review_stack_branch_target | 2.1.347 `/code-review` 无目标时审查 Graphite / git-town 栈当前分支 | official-public-docs-derived | Official Claude Code changelog 2.1.347: /code-review with no target reviews only the current branch of a Graphite or git-town stack; to review all changes, use /code-review origin/main...HEAD plus uncommitted changes. This changes review target selection and does not change review permissions, PR creation or repository write scope. |
 | entry_2_1_347_code_review_finding_labels_and_important_removal | 2.1.347 Code Review 发现标签调整：安全与 REVIEW.md 相关发现显式标注，取消 Important 标签 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Code Review 中关于安全或 REVIEW.md 的发现会被标注；“Important”标签被移除，因为没有标签的发现即被视为重要。该变化影响评审发现的展示和标签语义，不改变 Code Review 的验证步骤、是否阻断合并或仓库审批策略。 |
 | entry_2_1_347_runner_session_output_read_failure_exit_fix | 2.1.347 自托管 Runner 读取单会话输出失败不再退出并停止全部会话 | official-public-changelog-entry | 官方 changelog 2.1.347：自托管 Runner 在读取某个会话输出失败时曾退出并停止其所有会话，该故障隔离问题已修复。该条目属于 Runner 会话生命周期与故障隔离，不代表单个会话输出读取失败具备自动重试、持久化或跨 Runner 迁移保证。 |
+| entry_2_1_346_runner_session_queue_wait_seconds_metric | 2.1.346 Runner session_queue_wait_seconds 排队等待指标 | official-public-changelog-entry | 官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。 |
 
 ## 核心能力
 
@@ -3252,6 +3253,9 @@
 | cap_bailian_memory_rule_audit_channels | 百炼记忆库规则、画像模板、观测审计与服务渠道 | official-public-docs-derived | 百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。 |
 | skill_description_listing_character_budget | Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first. | proprietary-all-rights-reserved | Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost. |
 | entry_2_1_326_mcp_tool_search_exact_name_server_collision | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | official-public-changelog-entry | 2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。 |
+| entry_2_1_346_otel_error_status_request_settings_tool_names | 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | official-public-changelog-entry | 官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。 |
+| entry_2_1_346_cc_entrypoint_gateway_user_metadata | 2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段 | official-public-changelog-entry | 官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。 |
+| entry_2_1_346_mcp_tool_list_changed_reconnect_boundary | 2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见 | official-public-changelog-entry | 官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。 |
 
 ## 安全与许可边界
 
@@ -4154,6 +4158,7 @@
 | boundary_skill_permission_rule_name_matching_matrix | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | proprietary-all-rights-reserved | 官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。 |
 | entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | official-public-docs-derived | Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary. |
 | mem_rule_paths_glob_expansion_budget | Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files. | proprietary-all-rights-reserved | Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing. |
+| entry_2_1_345_vscode_recent_terminal_tools_permission_boundary | 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。 |
 
 ## 模型与托管服务
 
@@ -6712,6 +6717,7 @@
 | entry_2_1_347_image_sent_while_working_open_fix | 2.1.347 修复工作进行中发送的图片无法被工具打开 | official-public-changelog-entry | 2.1.347 changelog 修复子代理和工具无法打开 Claude 正在工作时用户发送的图片。边界：该修复针对运行中会话的图片附件可达性；不代表图片会被持久化为长期记忆、可语义检索，或在所有远端/云会话形态下都有相同附件限制。 |
 | tool_adk_consolidate_context | ADK consolidate_context 模型可控上下文压缩工具 | official-public-source-derived | ADK JavaScript v2.6.0 导出的 consolidate_context 工具。模型在子任务完成、希望摘要进度并清理详细历史时调用；可选 detail 参数用于指导历史摘要。工具本身只写入临时内部状态（consolidate_context、当前 invocation/function call 绑定和 detail），由 AgentControlledContextCompactor 在当前 invocation 内触发压缩。它不是删除会话历史或持久记忆，也不是向量检索；压缩结果仍由 ADK 会话事件和摘要机制管理。 |
 | entry_2_1_347_vscode_mention_diff_paste_browser_fixes | 2.1.347 VS Code @引用、差异编辑、粘贴缩进与浏览器标签修复 | official-public-changelog-entry | 官方 changelog 2.1.347：@-mention 文件时可能漏掉未保存更改；发送消息前重绕代码可能删除已输入但未保存的文本；proposed diff 在立即保存、文件变化或慢速 format on save 时可能丢失编辑；@browser 打开或选择的 Chrome 标签无法使用，/clear 会关闭该标签（除非用户选择了页面）；search.followSymlinks 关闭且文件夹很大时，@-mention 建议可能漏文件或把精确名称排低；行首粘贴代码可能丢失首行缩进。以上均为 VS Code 编辑、引用和浏览器集成的正确性修复，不改变文件权限、审批或沙箱边界。 |
+| entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。 |
 
 ## 关系清单
 
@@ -20934,6 +20940,13 @@
 | 能力项 | 归类为 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | TBox class alignment |
 | 会话 | 归类为 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | TBox class alignment |
 | 插件 | 归类为 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | TBox class alignment |
+| 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OpenTelemetry 信号导出分组 |
+| 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | 集成 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | llm_request span 模型、用量与操作字段后续调整 |
+| 2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段 | 集成 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity | OTel 指标入口点与基数归因分组 |
+| 2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见 | 集成 | Model Context Protocol (MCP) | MCP 协议工具清单通知与连接边界 |
+| 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展表面 |
+| 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | 受边界约束 | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 权限边界约束对应 VS Code 本地上下文工具 |
+| 2.1.346 Runner session_queue_wait_seconds 排队等待指标 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | Runner /healthz 与 /metrics 健康指标分组 |
 
 ## 边界规则
 

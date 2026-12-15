@@ -6939,6 +6939,12 @@
 | entry_2_1_326_mcp_tool_search_exact_name_server_collision | 能力项 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | official-public-changelog-entry | 2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。 |
 | entry_2_1_326_workflow_resume_agent_reuse_count_boundary | 会话 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | official-public-changelog-entry | 2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。 |
 | entry_2_1_326_plugin_manifest_malformed_field_ignored_note | 插件 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | official-public-changelog-entry | 2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。 |
+| entry_2_1_346_otel_error_status_request_settings_tool_names | 能力项 | 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | official-public-changelog-entry | 官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。 |
+| entry_2_1_346_cc_entrypoint_gateway_user_metadata | 能力项 | 2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段 | official-public-changelog-entry | 官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。 |
+| entry_2_1_346_mcp_tool_list_changed_reconnect_boundary | 能力项 | 2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见 | official-public-changelog-entry | 官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。 |
+| entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool | 工具 | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。 |
+| entry_2_1_345_vscode_recent_terminal_tools_permission_boundary | 权限边界 | 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。 |
+| entry_2_1_346_runner_session_queue_wait_seconds_metric | 流水线集成 | 2.1.346 Runner session_queue_wait_seconds 排队等待指标 | official-public-changelog-entry | 官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21161,6 +21167,13 @@
 | 能力项 | 归类为 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | TBox class alignment |
 | 会话 | 归类为 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | TBox class alignment |
 | 插件 | 归类为 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | TBox class alignment |
+| 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | 集成 | OpenTelemetry metrics, log events and traces: independent exporter switches and signals | OpenTelemetry 信号导出分组 |
+| 2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态 | 集成 | llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段 | llm_request span 模型、用量与操作字段后续调整 |
+| 2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段 | 集成 | OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity | OTel 指标入口点与基数归因分组 |
+| 2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见 | 集成 | Model Context Protocol (MCP) | MCP 协议工具清单通知与连接边界 |
+| 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 集成 | VS Code / Cursor 扩展 | VS Code 扩展表面 |
+| 2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则 | 受边界约束 | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | 权限边界约束对应 VS Code 本地上下文工具 |
+| 2.1.346 Runner session_queue_wait_seconds 排队等待指标 | 集成 | Runner /healthz 与 /metrics 健康和指标端点 | Runner /healthz 与 /metrics 健康指标分组 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

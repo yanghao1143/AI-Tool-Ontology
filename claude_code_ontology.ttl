@@ -34590,6 +34590,36 @@
     rdfs:comment "2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:entry_2_1_346_otel_error_status_request_settings_tool_names a :Capability ;
+    rdfs:label "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态" ;
+    rdfs:comment "官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_cc_entrypoint_gateway_user_metadata a :Capability ;
+    rdfs:label "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段" ;
+    rdfs:comment "官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_mcp_tool_list_changed_reconnect_boundary a :Capability ;
+    rdfs:label "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见" ;
+    rdfs:comment "官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool a :Tool ;
+    rdfs:label "2.1.345 VS Code 最近终端命令输出与打开标签页工具" ;
+    rdfs:comment "官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_vscode_recent_terminal_tools_permission_boundary a :PermissionBoundary ;
+    rdfs:label "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则" ;
+    rdfs:comment "官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_runner_session_queue_wait_seconds_metric a :CIIntegration ;
+    rdfs:label "2.1.346 Runner session_queue_wait_seconds 排队等待指标" ;
+    rdfs:comment "官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -77240,3 +77270,24 @@
 
 :class:Plugin :instance_of :entry_2_1_326_plugin_manifest_malformed_field_ignored_note ;
     :relationNote "TBox class alignment" .
+
+:entry_2_1_346_otel_error_status_request_settings_tool_names :integrates_with :doc_otel_signal_exporters ;
+    :relationNote "OpenTelemetry 信号导出分组" .
+
+:entry_2_1_346_otel_error_status_request_settings_tool_names :integrates_with :entry_2_1_331_otel_llm_request_usage_model_fields ;
+    :relationNote "llm_request span 模型、用量与操作字段后续调整" .
+
+:entry_2_1_346_cc_entrypoint_gateway_user_metadata :integrates_with :doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo ;
+    :relationNote "OTel 指标入口点与基数归因分组" .
+
+:entry_2_1_346_mcp_tool_list_changed_reconnect_boundary :integrates_with :mcp_protocol ;
+    :relationNote "MCP 协议工具清单通知与连接边界" .
+
+:entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool :integrates_with :surface_vscode ;
+    :relationNote "VS Code 扩展表面" .
+
+:entry_2_1_345_vscode_recent_terminal_tools_permission_boundary :constrained_by :entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool ;
+    :relationNote "权限边界约束对应 VS Code 本地上下文工具" .
+
+:entry_2_1_346_runner_session_queue_wait_seconds_metric :integrates_with :doc_self_hosted_runner_health_metrics ;
+    :relationNote "Runner /healthz 与 /metrics 健康指标分组" .
