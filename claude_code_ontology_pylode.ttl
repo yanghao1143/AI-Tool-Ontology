@@ -12584,6 +12584,21 @@ cc:doc_skill_distribution_scopes a cc:Skill ;
         cc:skill_standard_open_standard ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
+cc:doc_skill_paths_relative_primary_cwd a cc:Skill ;
+    rdfs:label "技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算" ;
+    rdfs:comment "官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。" ;
+    cc:attribute_concept "skill-paths-relative-working-directory" ;
+    cc:attribute_exception_contexts "['subagent or workflow file work', 'outside a Git repository', 'cd into added directory', 'nested repository or worktree']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "skills" ;
+    cc:attribute_pattern_base "primary working directory" ;
+    cc:attribute_retrieval_model "path glob activation; not semantic vector retrieval" ;
+    cc:attribute_worktree_boundary "sibling worktree requires starting there or /cd; /add-dir alone does not change the primary matching directory" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "paths 与目录放置共同决定技能作用域；paths 基准为当前主工作目录" ;
+    cc:rel_integrates_with cc:doc_large_codebase_per_directory_skills ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
 cc:doc_skill_per_directory_scope_skill_md a cc:PluginSkill ;
     rdfs:label "Per-directory skills under .claude/skills scope a package or subsystem and load on demand" ;
     rdfs:comment "Official large-codebase documentation: a subdirectory may define stack-specific skills in its .claude/skills directory; commit SKILL.md with the area's code so clones receive them. In a monorepo this is one set per package; in a single large tree it can be one set per subsystem such as src/db/.claude/skills." ;
@@ -40318,18 +40333,23 @@ cc:mcp_wait_tool a cc:Tool ;
     cc:rel_integrates_with cc:tool_mcp_wait ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:mem_agents_md_excluded_local_override_variants a cc:MemoryFile ;
-    rdfs:label "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录" ;
-    rdfs:comment "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。" ;
-    cc:attribute_concept "agents-md-excluded-local-override-variants" ;
-    cc:attribute_excluded_directory ".agents/" ;
-    cc:attribute_excluded_files "['AGENTS.local.md', 'AGENTS.override.md']" ;
-    cc:attribute_ingestion_phase "05-minute cron round487" ;
-    cc:attribute_mutual_exclusion "CLAUDE.local.md present blocks AGENTS.md; keep both via claude-md-and-agents-md project-instructions mode" ;
+cc:mem_agents_md_availability_and_import_approval_diff a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异" ;
+    rdfs:comment "官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。" ;
+    cc:attribute_additional_directory_behavior "CLAUDE.md loads when env enabled; AGENTS.md does not" ;
+    cc:attribute_concept "agents-md-availability-and-import-approval-difference" ;
+    cc:attribute_external_import_behavior "{'CLAUDE.md': 'interactive terminal first external import prompts for approval', 'AGENTS.md': 'loads only when external imports were already approved for the project; no new prompt'}" ;
     cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "memory" ;
+    cc:attribute_restricted_examples "['Amazon Bedrock', 'telemetry disabled']" ;
+    cc:attribute_restricted_sessions_before_version "2.1.281" ;
+    cc:attribute_unavailable_before_version "2.1.277" ;
     cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_agents_md,
+    cc:note_integrates_with "版本/会话可用性与 Project instructions 模式共同决定 AGENTS.md 是否加载",
+        "补充 AGENTS.local/override/.agents 排除规则之外的版本与导入审批差异",
+        "附加目录中 CLAUDE.md 与 AGENTS.md 的加载差异" ;
+    cc:rel_integrates_with cc:mem_additional_dir_claude_md,
+        cc:mem_agents_md_excluded_local_override_variants,
         cc:mem_project_instructions_mode ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
@@ -40425,6 +40445,23 @@ cc:mem_auto_memory_over_limit_write_error a cc:MemoryContext ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "MEMORY.md index write/load limit" ;
     cc:rel_integrates_with cc:mem_memory_md_index ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
+cc:mem_auto_memory_write_skip_criteria a cc:MemoryContext ;
+    rdfs:label "Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存" ;
+    rdfs:comment "官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。" ;
+    cc:attribute_concept "auto-memory-write-skip-criteria" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "memory" ;
+    cc:attribute_retrieval_model "local Markdown files and on-demand file reads; not vector search" ;
+    cc:attribute_skip_already_documented_in "CLAUDE.md" ;
+    cc:attribute_skip_derivable_from_codebase "['architecture', 'file paths', 'debugging fixes']" ;
+    cc:attribute_write_decision "future usefulness in a later conversation" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "写入筛选是 Auto Memory 机制的一部分",
+        "筛选后的事实写入 user/feedback/project/reference 主题文件" ;
+    cc:rel_integrates_with cc:mem_auto_memory,
+        cc:mem_topic_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_claude_md_4mib_skip a cc:MemoryFile ;
@@ -41883,6 +41920,19 @@ cc:session_gemini_checkpoint a cc:Session ;
     cc:rel_integrates_with cc:product_gemini_cli ;
     cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/checkpointing.md" .
 
+cc:session_gemini_manual_chat_checkpoints a cc:Session ;
+    rdfs:label "Gemini CLI 手动聊天检查点、删除与分享" ;
+    rdfs:comment "除文件修改前的自动检查点外，Gemini CLI 支持命名聊天检查点：/chat save <tag> 保存当前会话，/chat list 列出标签，/chat resume <tag> 恢复，/chat delete <tag> 删除，/chat share file.md|file.json 导出 Markdown 或 JSON。/resume save|list|resume 与 /resume checkpoints 为兼容入口。检查点默认位于 ~/.gemini/tmp/<project_hash>/，仅扫描该项目目录；它与自动文件检查点和 /restore 不同。" ;
+    cc:attribute_commands "['/chat save <tag>', '/chat list', '/chat resume <tag>', '/chat delete <tag>', '/chat share file.md|file.json', '/resume save', '/resume list', '/resume resume', '/resume checkpoints']" ;
+    cc:attribute_distinct_from "automatic file-modification checkpoints and /restore" ;
+    cc:attribute_scope "project-specific manual conversation checkpoints" ;
+    cc:attribute_storage "~/.gemini/tmp/<project_hash>/" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/commands.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md" .
+
 cc:session_gemini_repl a cc:Session ;
     rdfs:label "Gemini CLI terminal REPL session" ;
     rdfs:comment "Gemini CLI 在终端提供交互式 Read-Eval-Print Loop（REPL）会话，用户输入提示词后由客户端 packages/cli 与本地核心 packages/core 编排对 Gemini API 的请求与工具执行。" ;
@@ -41943,6 +41993,22 @@ cc:session_resume_interrupted_tool_call_not_rerun a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:session_resume,
         cc:session_transcript ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:session_resume_state_restoration_boundary a cc:Session ;
+    rdfs:label "会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件" ;
+    rdfs:comment "官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。" ;
+    cc:attribute_concept "resumed-session-state-restoration" ;
+    cc:attribute_launch_flags "see session_resume_unrestored_launch_flags" ;
+    cc:attribute_not_restored "['background Bash tasks', 'monitor tasks', 'ended background subagents/workflows as running work']" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_page "sessions" ;
+    cc:attribute_restored "['conversation history', 'last compaction summary and unsummarized messages', 'model subject to exceptions', 'permission mode subject to exceptions', 'active goal', 'session-scoped scheduled tasks subject to exceptions']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "恢复状态边界是会话恢复机制的细化",
+        "状态恢复与启动标志重传是两组不同边界" ;
+    cc:rel_integrates_with cc:session_resume,
+        cc:session_resume_unrestored_launch_flags ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:session_resumed_missing_prior_notice a cc:Session ;
@@ -44114,12 +44180,21 @@ cc:skill_context_fork a cc:Skill ;
 
 cc:skill_cowork_cloud_no_local_skills a cc:Skill ;
     rdfs:label "Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能" ;
-    rdfs:comment "Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。" ;
+    rdfs:comment """Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。
+
+官方 Skills 文档补充：云端会话还可把技能提交到仓库的 .claude/skills/ 作为回退；仅在用户设置中启用的插件不会在云端会话加载。桌面本地定时任务在本机运行，因此仍会加载 ~/.claude/skills/。""" ;
     cc:attribute_area "skills-doc" ;
+    cc:attribute_desktop_scheduled_tasks_load_local_skills "True" ;
     cc:attribute_note "cowork and cloud sessions do not read local skills" ;
+    cc:attribute_repository_skill_fallback "commit skills to repository .claude/skills/ for cloud sessions" ;
+    cc:attribute_user_only_plugins_in_cloud "False" ;
     cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "cowork and cloud sessions do not read local skills" ;
-    cc:rel_integrates_with cc:cap_skills_hooks_memory ;
+    cc:note_integrates_with "cowork and cloud sessions do not read local skills",
+        "云端定时任务属于云端会话，不读取本机 ~/.claude/skills",
+        "桌面本地定时任务在本机运行，仍加载本地技能" ;
+    cc:rel_integrates_with cc:cap_skills_hooks_memory,
+        cc:sched_cloud,
+        cc:sched_desktop ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_disable_model_invocation_preload_scheduled_boundary a cc:Skill ;
@@ -46874,6 +46949,36 @@ cc:cap_dangerous_rm_variable_target_check a cc:Capability ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:cap_gemini_at_file_injection a cc:Capability ;
+    rdfs:label "Gemini CLI @ 文件/目录注入与 Git 感知过滤" ;
+    rdfs:comment "@<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。" ;
+    cc:attribute_config "context.fileFiltering" ;
+    cc:attribute_default_exclusions "['node_modules', 'dist', '.env', '.git']" ;
+    cc:attribute_failure_modes "['invalid path', 'permission error', 'binary file skipped', 'large file truncated']" ;
+    cc:attribute_internal_tool "read_many_files" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/commands.md" .
+
+cc:cap_gemini_auto_memory_extraction a cc:Capability ;
+    rdfs:label "Gemini CLI Auto Memory 后台抽取与人工审核" ;
+    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。" ;
+    cc:attribute_candidate_types "['memory patch', 'SKILL.md draft']" ;
+    cc:attribute_eligibility "{'idle_hours': 3, 'minimum_user_messages': 10, 'excluded': ['active sessions', 'trivial sessions', 'sub-agent sessions']}" ;
+    cc:attribute_enable_config "experimental.autoMemory=true; restart required" ;
+    cc:attribute_limitations "['does not extract from current session', 'project GEMINI.md is not auto-extractable', 'inbox is per project', 'uses preview Gemini Flash model']" ;
+    cc:attribute_patch_scopes "['private project memory', 'global personal ~/.gemini/GEMINI.md']" ;
+    cc:attribute_review_commands "['/memory inbox']" ;
+    cc:attribute_session_source "~/.gemini/tmp/<project>/chats/" ;
+    cc:attribute_skill_promotion_scopes "['user ~/.gemini/skills/', 'workspace .gemini/skills/']" ;
+    cc:attribute_status "experimental; default off" ;
+    cc:attribute_write_boundary "cannot directly edit active memory files, settings, credentials, or project GEMINI.md" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/auto-memory.md" .
+
 cc:cap_gemini_cli_authentication_methods a cc:Capability ;
     rdfs:label "Gemini CLI Google authentication entry methods" ;
     rdfs:comment "Gemini CLI 通过 Google 服务完成认证；公开文档列出交互式 Google 登录、Gemini API 密钥、Vertex AI、无头（非交互）模式与 Google Cloud Shell 等认证入口。账号、凭证格式、区域可用性与配额仍以 Google 官方文档和对应云服务条款为准；本条目不记录密钥、令牌或凭证解析内部常量。" ;
@@ -46938,11 +47043,13 @@ cc:cap_gemini_thinking a cc:Capability ;
 
 cc:cap_gemini_token_caching a cc:Capability ;
     rdfs:label "Gemini CLI token caching optimization" ;
-    rdfs:comment "使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。" ;
+    rdfs:comment "使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 OAuth 用户（Google Personal/Enterprise 账号）当前不支持缓存内容创建；/stats 可查看 token 使用与缓存节省。" ;
     cc:attribute_applies_to "['API key', 'Vertex AI']" ;
+    cc:attribute_authentication_availability "{'available': ['Gemini API key', 'Vertex AI with project and location'], 'unavailable': ['OAuth users (Google Personal/Enterprise accounts); Code Assist API does not support cached content creation at this time'], 'stats_command': '/stats'}" ;
     cc:attribute_region "international" ;
     cc:licenseStatus "official-documentation-capability" ;
-    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/token-caching.html" .
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/token-caching.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/token-caching.md" .
 
 cc:cap_modelstudio_custom_skill_runtime a cc:Capability ;
     rdfs:label "百炼 Skill 自动匹配、挂载与运行时调用" ;
@@ -49233,16 +49340,6 @@ cc:doc_large_codebase_lsp_code_intelligence_plugin a cc:Plugin ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_large_codebase_reduce_reads ;
-    cc:source "https://code.claude.com/docs/en/large-codebases.md" .
-
-cc:doc_large_codebase_per_directory_skills a cc:Skill ;
-    rdfs:label "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob" ;
-    rdfs:comment "Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary." ;
-    cc:attribute_scoping "['directory placement', 'paths frontmatter glob']" ;
-    cc:attribute_skill_directory ".claude/skills/" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_large_codebase_layered_claude_md ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md" .
 
 cc:doc_large_codebase_reduce_reads a cc:PermissionBoundary ;
@@ -55737,18 +55834,18 @@ cc:mcp_task_poll_ttl_status_fields a cc:IntegrationArtifact ;
     cc:rel_integrates_with cc:doc_mcp_server_task_extension ;
     cc:source "https://code.claude.com/docs/en/mcp" .
 
-cc:mem_additional_dir_claude_md a cc:MemoryFile ;
-    rdfs:label "附加目录 CLAUDE.md 加载开关" ;
-    rdfs:comment "--add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。" ;
-    cc:attribute_area "additional-directory-memory" ;
-    cc:attribute_env_var "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD" ;
-    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:settings_precedence_stack ;
-    cc:rel_integrates_with cc:mem_claude_md ;
-    cc:source "https://code.claude.com/docs/en/memory" .
+cc:mem_adk_inmemory_memory_service a cc:MemoryContext ;
+    rdfs:label "ADK InMemoryMemoryService 本地关键词记忆" ;
+    rdfs:comment "InMemoryMemoryService 是 ADK Python 自带的默认记忆服务，将会话信息保存在应用内存中，搜索采用基础关键词匹配；无需额外设置，适合原型、本地开发和简单测试。它不提供持久化，重启后数据丢失；跨 Runner 共享状态和记忆时，需要让多个 Runner 使用同一 SessionService 与 MemoryService。" ;
+    cc:attribute_implementation "InMemoryMemoryService" ;
+    cc:attribute_persistence "none; data lost on restart" ;
+    cc:attribute_search "basic keyword matching" ;
+    cc:attribute_shared_runner_requirement "same session and memory services across runners" ;
+    cc:attribute_use_case "prototyping, local development, simple testing" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/memory.md" .
 
 cc:mem_adk_memory_bank a cc:MemoryContext ;
     rdfs:label "ADK Memory Bank persistent memory store" ;
@@ -55766,6 +55863,21 @@ cc:mem_adk_memory_bank a cc:MemoryContext ;
     cc:rel_depends_on cc:context_adk_memory ;
     cc:source "https://adk.dev/sessions/memory/",
         "https://google.github.io/adk-docs/sessions/memory/" .
+
+cc:mem_agents_md_excluded_local_override_variants a cc:MemoryFile ;
+    rdfs:label "AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录" ;
+    rdfs:comment "官方 memory 文档：Claude Code 不读取 AGENTS.local.md、AGENTS.override.md，也不读取 .agents/ 目录下的任何文件；子代理在未携带项目指令启动时同样不带这些文件。项目目录中存在 CLAUDE.local.md 会阻止 Claude 读取 AGENTS.md；要同时保留 CLAUDE.local.md 与 AGENTS.md，需把 Project instructions 设为 claude-md-and-agents-md 模式。条目记录公开加载排除与互斥条件，不建模指令文件解析内部实现。" ;
+    cc:attribute_concept "agents-md-excluded-local-override-variants" ;
+    cc:attribute_excluded_directory ".agents/" ;
+    cc:attribute_excluded_files "['AGENTS.local.md', 'AGENTS.override.md']" ;
+    cc:attribute_ingestion_phase "05-minute cron round487" ;
+    cc:attribute_mutual_exclusion "CLAUDE.local.md present blocks AGENTS.md; keep both via claude-md-and-agents-md project-instructions mode" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md,
+        cc:mem_project_instructions_mode ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_at_path_import_depth a cc:MemoryFile ;
     rdfs:label "@path 导入语法：递归引用最多四跳" ;
@@ -56831,6 +56943,57 @@ cc:perm_file_tool_asterisk_working_directory_scope a cc:PermissionBoundary ;
         cc:tool_read,
         cc:tool_write ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:perm_gemini_extension_policy_engine a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI 扩展 Policy Engine 层级与禁止自动批准" ;
+    rdfs:comment "扩展可在 policies/ 目录放置 .toml 策略规则和安全检查器，扩展激活时生效。扩展策略运行在 tier 2，与工作区定义策略同层，优先级高于默认规则，但低于用户或管理员策略。Gemini CLI 出于安全忽略扩展策略中的 allow 决定或 yolo 模式配置，因此扩展不能自动批准工具调用或绕过安全确认。" ;
+    cc:attribute_examples "['ask_user for MCP tool', 'in-process safety checker']" ;
+    cc:attribute_ignored_decisions "['allow decisions', 'yolo mode configurations']" ;
+    cc:attribute_policy_path "policies/*.toml" ;
+    cc:attribute_priority_order "default < extension/workspace tier 2 < user/admin" ;
+    cc:attribute_tier "tier 2; same tier as workspace policies" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md" .
+
+cc:perm_gemini_extension_update_consent a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI 扩展更新变更同意边界" ;
+    rdfs:comment "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。" ;
+    cc:attribute_decline_effect "installed version remains unchanged" ;
+    cc:attribute_ignored_files "['.git', '.gemini-extension-install.json', '.env']" ;
+    cc:attribute_no_reconsent "version-only change" ;
+    cc:attribute_reconsent_changes "['hooks', 'context files and imports', 'agent skills', 'sub-agents', 'custom commands', 'policy files', 'MCP server entries', 'settings and plan directory', 'scripts/modules loaded by hooks or MCP']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md" .
+
+cc:perm_gemini_shell_passthrough a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI `!` Shell 直通权限边界" ;
+    rdfs:comment "`!<shell_command>` 或独立 `!` 进入 Shell 模式时，Gemini CLI 在 Linux/macOS 使用 bash、Windows 使用 cmd.exe 执行命令，输出和错误显示在终端。该模式下命令的权限和影响与用户直接在终端执行相同；子进程环境会设置 GEMINI_CLI=1，供脚本识别是否运行于 Gemini CLI。" ;
+    cc:attribute_environment_marker "GEMINI_CLI=1" ;
+    cc:attribute_permission_model "same permissions and impact as direct terminal execution" ;
+    cc:attribute_shells "{'linux': 'bash', 'macos': 'bash', 'windows': 'cmd.exe'}" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/commands.md" .
+
+cc:perm_gemini_skill_activation_consent a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI Skills 安装与激活同意边界" ;
+    rdfs:comment "从远程 URL 安装技能时需确认来源；每次技能被触发时，代理必须请求激活许可，UI 展示技能名称、用途和将获得访问权的目录。批准后 SKILL.md 正文与文件夹结构进入对话历史，技能目录被加入允许文件路径以读取捆绑资源。技能可执行脚本和访问文件，但其文件、Shell、网络与工具执行仍受 Trusted Folders、沙箱和策略约束；技能激活不是任意命令免审或跨厂商认证。" ;
+    cc:attribute_activation_consent "every trigger requires permission" ;
+    cc:attribute_approval_disclosure "['skill name', 'purpose', 'directory path access']" ;
+    cc:attribute_install_consent "remote URL source confirmation; gemini skills install --consent skips interactive install confirmation" ;
+    cc:attribute_not_exempt_from "['Trusted Folders', 'sandbox', 'tool permission policy']" ;
+    cc:attribute_post_approval "['SKILL.md body and folder structure added to conversation history', 'skill directory added to allowed file paths']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/activate-skill.md" .
 
 cc:perm_plan_hook_approval a cc:PermissionMode ;
     rdfs:label "计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行" ;
@@ -58477,6 +58640,19 @@ cc:selfhost_environment_secret a cc:SecurityBoundary ;
     cc:licenseStatus "official-document-derived-entry" ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments.md" .
 
+cc:session_adk_state_scope_prefixes a cc:Session ;
+    rdfs:label "ADK session.state 作用域前缀与持久化边界" ;
+    rdfs:comment "ADK Session 的 state 是可序列化键值草稿本：无前缀键属于当前会话；user: 前缀按 user_id 在同一 app_name 的所有会话间共享；app: 前缀按 app_name 在所有用户和会话间共享；temp: 前缀仅属于当前 invocation，调用结束后丢弃。状态是否跨重启持久化取决于 SessionService：InMemorySessionService 不持久，DatabaseSessionService 与 VertexAiSessionService 持久。VertexAiSessionService 不支持独立读取 user state，调用 get_user_state 会抛出 NotImplementedError，需要通过 list_sessions/get_session 枚举。指令模板使用 {key}，键缺失会报错；{key?} 表示可选；InstructionProvider 可绕过模板注入并原样返回指令。" ;
+    cc:attribute_instruction_templating "{'required': '{key} errors if missing', 'optional': '{key?}', 'bypass': 'InstructionProvider returns instruction as-is'}" ;
+    cc:attribute_persistence "{'InMemorySessionService': 'lost on restart', 'DatabaseSessionService': 'persistent', 'VertexAiSessionService': 'persistent'}" ;
+    cc:attribute_scopes "{'none': 'current session', 'user:': 'user-scoped across sessions within app_name', 'app:': 'app-scoped across users and sessions', 'temp:': 'current invocation only; discarded after invocation'}" ;
+    cc:attribute_serialization "keys are strings; values must be serializable basic types or containers of those types" ;
+    cc:attribute_vertex_user_state "get_user_state raises NotImplementedError; enumerate sessions instead" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/state.md" .
+
 cc:session_branch_state_inheritance a cc:Session ;
     rdfs:label "会话分支继承：进程内授权随分支；独立进程不继承；后台任务与 Remote Control 跟随分支" ;
     rdfs:comment "官方 Sessions 文档：/branch 复制对话历史；同一进程内的会话授权随分支保留，--fork-session 派生到独立进程则重新审批。后台子代理与 Bash 继续运行，输出进入新分支；已连接的 Remote Control 客户端跟随进入分支。" ;
@@ -58557,21 +58733,6 @@ cc:session_picker_worktree_project_scope a cc:Session ;
         cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
-cc:session_resume_unrestored_launch_flags a cc:Session ;
-    rdfs:label "恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型）" ;
-    rdfs:comment "官方 Sessions 文档：仍在运行的后台会话保留其启动标志；其余 --continue/--resume 路径不会自动还原 --mcp-config、--plugin-dir、--add-dir、--settings 与 --fallback-model，需要调用方再次传入。" ;
-    cc:attribute_area "session-resume" ;
-    cc:attribute_doc_concept "non-restored-launch-flags" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:bg_session,
-        cc:cli_add_dir,
-        cc:flag_plugin_dir,
-        cc:session_resume,
-        cc:set_fallback_model,
-        cc:settings_cli_override ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:set_config_global_file a cc:Capability ;
     rdfs:label "~/.claude.json 全局自持状态文件" ;
     rdfs:comment "Claude Code 自行写入的第五个文件，不需用户编辑；存放账户信息、MCP 配置、项目级信任决策等状态与 /config 写入的全局配置键" ;
@@ -58604,7 +58765,12 @@ cc:set_key_model_settings_entry a cc:Capability ;
 
 cc:set_key_skill_overrides a cc:Capability ;
     rdfs:label "skillOverrides 技能可见性覆盖键" ;
-    rdfs:comment "按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置" ;
+    rdfs:comment """按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置
+
+官方 Skills 文档进一步明确：on 同时进入模型技能列表和 /menu；name-only 只保留名称；user-invocable-only 对模型隐藏但用户仍可手动调用；off 同时从模型列表、/menu、Remote Control 客户端和 Agent SDK 调用方的命令列表中隐藏，通过全名调用会返回 skillOverrides 错误。插件技能不受 skillOverrides 影响；托管设置或 --settings 中的别名只能进一步限制，不能放宽，技能自身名称条目优先于别名条目。""" ;
+    cc:attribute_alias_rule "managed/--settings alias entries can only restrict; own-name entry takes precedence" ;
+    cc:attribute_plugin_skills_affected "False" ;
+    cc:attribute_states "{'on': 'name and description visible to model and /menu', 'name-only': 'name visible; description hidden', 'user-invocable-only': 'hidden from model; user can still invoke manually', 'off': 'hidden from model, /menu, Remote Control clients and Agent SDK callers; full-name invocation errors'}" ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:skill_workflow ;
@@ -59400,6 +59566,19 @@ cc:tool_adk_google_search a cc:Tool ;
     cc:source "https://google.github.io/adk-docs/grounding/google_search_grounding/",
         "https://google.github.io/adk-docs/integrations/google-search/" .
 
+cc:tool_adk_load_skill a cc:Tool ;
+    rdfs:label "ADK load_skill 远程技能加载工具" ;
+    rdfs:comment "load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。" ;
+    cc:attribute_cache "current agent session state" ;
+    cc:attribute_input "{'skill_name': 'remote skill name'}" ;
+    cc:attribute_output "loaded Skill object and session-cached instructions/resources" ;
+    cc:attribute_prompt_effect "instructions appended to system prompt" ;
+    cc:attribute_tool_effect "scripts and tools provided by skill become executable" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
+
 cc:tool_adk_openapi_toolset a cc:Tool ;
     rdfs:label "ADK OpenAPIToolset REST API generated tools" ;
     rdfs:comment "OpenAPIToolset generates callable RestApiTool instances directly from an OpenAPI Specification v3.x, so an agent can call external REST web services without manually defining a separate function tool for each endpoint." ;
@@ -59408,6 +59587,20 @@ cc:tool_adk_openapi_toolset a cc:Tool ;
     cc:attribute_specification "OpenAPI v3.x" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://google.github.io/adk-docs/tools-custom/openapi-tools/" .
+
+cc:tool_adk_search_skills a cc:Tool ;
+    rdfs:label "ADK search_skills 远程技能目录检索工具" ;
+    rdfs:comment "当 SkillToolset 配置 Google Cloud Skill Registry 时，ADK 自动提供 search_skills 工具。代理判断当前指令不足以回答问题时，可传入查询词进行语义或关键词检索，返回技能 frontmatter（名称与描述）列表；与本地已加载技能同名的注册表技能会被过滤，以避免命名空间冲突。使用前需启用 Skill Registry API、配置 Google Cloud 项目与位置、认证并允许访问 Vertex AI 端点；网络不可达时回退到本地文件系统技能。" ;
+    cc:attribute_collision_handling "registry skills duplicating locally loaded skill names are filtered" ;
+    cc:attribute_fallback "local filesystem-loaded skills when registry unreachable" ;
+    cc:attribute_input "{'query': 'search query string'}" ;
+    cc:attribute_output "list of skill frontmatter metadata" ;
+    cc:attribute_prerequisites "['Google Cloud project', 'Skill Registry API enabled', 'authentication', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION', 'network access to Vertex AI endpoints']" ;
+    cc:attribute_search_modes "['semantic', 'keyword']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
 
 cc:tool_adk_vertex_agent_search a cc:Tool ;
     rdfs:label "ADK Vertex AI Agent Search enterprise data-store grounding tool" ;
@@ -59458,6 +59651,18 @@ cc:tool_exit_worktree_remove a cc:Tool ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
+
+cc:tool_gemini_activate_skill a cc:Tool ;
+    rdfs:label "Gemini CLI activate_skill 工具" ;
+    rdfs:comment "activate_skill 是仅供 Gemini 代理调用的技能激活工具，用户不能手动调用。它接受必填枚举参数 name；代理识别任务匹配已发现技能后请求激活，激活后模型按技能说明执行，并可访问技能目录中的脚本、参考资料和资产。" ;
+    cc:attribute_activation_gate "user confirmation" ;
+    cc:attribute_caller "Gemini agent only; not user-invocable" ;
+    cc:attribute_input "{'name': 'required enum; skill name'}" ;
+    cc:attribute_output_effects "['skill instructions become active', 'bundled resources become accessible', 'task-specific tools may be granted by skill runtime']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official documentation source repository." ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/activate-skill.md" .
 
 cc:tool_gemini_cli_tools_api a cc:Tool ;
     rdfs:label "Gemini CLI Core Tools API definition, registry and execution contract" ;
@@ -60834,6 +61039,16 @@ cc:doc_large_codebase_package_scoped_skill_directory a cc:Skill ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_large_codebase_per_directory_skills ;
+    cc:source "https://code.claude.com/docs/en/large-codebases.md" .
+
+cc:doc_large_codebase_per_directory_skills a cc:Skill ;
+    rdfs:label "Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob" ;
+    rdfs:comment "Official large-codebase docs: a subdirectory can define package-scoped skills under its .claude/skills directory, committed beside that area’s code; Claude loads a relevant skill on demand. A repository-root skill can instead be scoped to matching files with the paths frontmatter glob. Skills loaded from --add-dir follow the documented additional-directory skill/CLAUDE.md boundary." ;
+    cc:attribute_scoping "['directory placement', 'paths frontmatter glob']" ;
+    cc:attribute_skill_directory ".claude/skills/" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_large_codebase_layered_claude_md ;
     cc:source "https://code.claude.com/docs/en/large-codebases.md" .
 
 cc:doc_legal_commercial_agreement_baseline_boundary a cc:SecurityBoundary ;
@@ -62576,8 +62791,13 @@ cc:integration_adk_skill_registry a cc:IntegrationArtifact ;
     rdfs:label "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills" ;
     rdfs:comment "Google Cloud Skill Registry integration lets ADK agents dynamically search, discover and fetch remote Skills from a central catalog on demand, loading only the system instructions and tools required by the current prompt to preserve context window; dynamically loaded skills are cached in session state or isolated sandbox." ;
     cc:attribute_cloud "Google Cloud" ;
+    cc:attribute_collision_handling "registry skills with names duplicate to locally loaded skills are filtered" ;
     cc:attribute_extension "remote-skill-registry" ;
     cc:attribute_framework "ADK" ;
+    cc:attribute_language_support "Python v1.27.0; Preview" ;
+    cc:attribute_network_boundary "sandboxed agents without outbound access to Vertex AI endpoints cannot reach registry; fallback is local filesystem skills" ;
+    cc:attribute_prerequisites "['Google Cloud project', 'Skill Registry API enabled', 'application-default credentials', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION']" ;
+    cc:attribute_tools "['search_skills', 'load_skill']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://adk.dev/integrations/skills-registry/",
         "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md" .
@@ -62657,6 +62877,19 @@ cc:mcp_type_sdk_host a cc:Protocol ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:agent_sdk_typescript .
 
+cc:mem_additional_dir_claude_md a cc:MemoryFile ;
+    rdfs:label "附加目录 CLAUDE.md 加载开关" ;
+    rdfs:comment "--add-dir 默认不加载附加目录指令；CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 时加载附加目录 CLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md 与 rules；paths 作用域规则除外；local 来源被 --setting-sources 排除时跳过 CLAUDE.local.md。" ;
+    cc:attribute_area "additional-directory-memory" ;
+    cc:attribute_env_var "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD" ;
+    cc:attribute_provenance_timestamp "2026-11-28T07:33:01Z" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:settings_precedence_stack ;
+    cc:rel_integrates_with cc:mem_claude_md ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mem_local_md a cc:MemoryFile ;
     rdfs:label "CLAUDE.local.md 本地私有指令" ;
     rdfs:comment "不纳入版本控制的项目私有偏好；与 CLAUDE.md 同级加载，建议加入 .gitignore" ;
@@ -62676,14 +62909,6 @@ cc:mem_path_scoped_rules a cc:MemoryFile ;
     cc:note_integrates_with "" ;
     cc:rel_constrained_by cc:mem_claude_md ;
     cc:rel_integrates_with cc:mem_rules_directory ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
-cc:mem_project_instructions_mode a cc:MemoryFile ;
-    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
-    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_agents_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mem_scope_user_project a cc:Capability ;
@@ -64484,6 +64709,21 @@ cc:session_resume_restorable_scheduled_tasks a cc:Session ;
         cc:tool_monitor ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
+cc:session_resume_unrestored_launch_flags a cc:Session ;
+    rdfs:label "恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型）" ;
+    rdfs:comment "官方 Sessions 文档：仍在运行的后台会话保留其启动标志；其余 --continue/--resume 路径不会自动还原 --mcp-config、--plugin-dir、--add-dir、--settings 与 --fallback-model，需要调用方再次传入。" ;
+    cc:attribute_area "session-resume" ;
+    cc:attribute_doc_concept "non-restored-launch-flags" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:bg_session,
+        cc:cli_add_dir,
+        cc:flag_plugin_dir,
+        cc:session_resume,
+        cc:set_fallback_model,
+        cc:settings_cli_override ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:session_title_gen a cc:Session ;
     rdfs:label "标题生成：后台小模型摘要首条提示" ;
     rdfs:comment "未命名会话由后台小/快模型生成标题；计划接受后替换为计划标题；目录名+后缀的默认显示名不能作为 resume 句柄" ;
@@ -65931,12 +66171,12 @@ cc:mem_compaction_reinject a cc:Capability ;
     cc:rel_integrates_with cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
-cc:mem_topic_file a cc:MemoryFile ;
-    rdfs:label "Auto Memory 主题文件" ;
-    rdfs:comment "按主题拆分的记忆条目（user/feedback/project/reference）；启动不加载，按需由文件工具读取" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_connects_via "" ;
-    cc:rel_connects_via cc:mem_auto_memory ;
+cc:mem_project_instructions_mode a cc:MemoryFile ;
+    rdfs:label "项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only）" ;
+    rdfs:comment "/config 中 Project instructions 决定优先读取 CLAUDE.md 还是 AGENTS.md；模式为 claude-md 或 managed-only 时不加载 AGENTS.md；版本与受限环境影响可用范围" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_agents_md ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:model_gte_rerank_v2_hosted a cc:ModelService ;
@@ -67890,6 +68130,14 @@ cc:mem_subagent_memory a cc:MemoryFile ;
     cc:rel_delegates_to cc:cap_subagents ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:mem_topic_file a cc:MemoryFile ;
+    rdfs:label "Auto Memory 主题文件" ;
+    rdfs:comment "按主题拆分的记忆条目（user/feedback/project/reference）；启动不加载，按需由文件工具读取" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_connects_via "" ;
+    cc:rel_connects_via cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/memory" .
+
 cc:mobile_app_surface a cc:Surface ;
     rdfs:label "Claude mobile app 移动端会话形态" ;
     rdfs:comment "iOS/Android Claude 应用形态，可与 Web、桌面和 CLI 会话衔接；远程控制与任务派发属于跨设备会话通道。" ;
@@ -69109,19 +69357,6 @@ cc:perm_rule_ask a cc:PermissionMode ;
         cc:doc_mcp_connector_requires_user_interaction ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
-cc:repo_adk_docs_github a cc:RepositoryArtifact ;
-    rdfs:label "google/adk-docs official ADK documentation source repository" ;
-    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "google/adk-docs" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
-    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:source "https://github.com/google/adk-docs",
-        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
-
 cc:sa_explore a cc:Capability ;
     rdfs:label "Explore 只读探索子代理" ;
     rdfs:comment "快速只读代理，代码库搜索与分析；Write/Edit 被拒；彻底度 quick/medium/very thorough" ;
@@ -69671,16 +69906,6 @@ cc:otel_assistant_response_event a cc:IntegrationArtifact ;
         cc:doc_otel_skill_activated_event ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
-    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
-    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "google-gemini/gemini-cli" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "official-open-source-repository-verify-license" ;
-    cc:source "https://github.com/google-gemini/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
-
 cc:sdk_cap_subagents a cc:AgentSDK ;
     rdfs:label "SDK 子代理派生能力" ;
     rdfs:comment "SDK 内可派生专用子代理处理聚焦子任务；子代理定义与作用域规则同 CLI" ;
@@ -70142,15 +70367,18 @@ cc:model_qwen_series a cc:ModelService ;
     cc:source "https://help.aliyun.com/en/model-studio/qwen-api-via-dashscope",
         "https://help.aliyun.com/en/model-studio/qwen-deep-research" .
 
-cc:sched_desktop a cc:Capability ;
-    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
-    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_exposes "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_exposes cc:tool_update_scheduled_task ;
-    cc:rel_integrates_with cc:sched_loop ;
-    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
+cc:repo_adk_docs_github a cc:RepositoryArtifact ;
+    rdfs:label "google/adk-docs official ADK documentation source repository" ;
+    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "google/adk-docs" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:source "https://github.com/google/adk-docs",
+        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
 
 cc:sdk_stream_response a cc:AgentSDK ;
     rdfs:label "SDK 实时流式响应接口" ;
@@ -70287,6 +70515,16 @@ cc:repo_qwen_code_github a cc:RepositoryArtifact ;
     cc:source "https://github.com/QwenLM/qwen-code",
         "https://qwenlm.github.io/qwen-code-docs/en/blog/quickstart/thinks-like-a-programmer/",
         "https://raw.githubusercontent.com/QwenLM/qwen-code/main/LICENSE" .
+
+cc:sched_desktop a cc:Capability ;
+    rdfs:label "桌面本地定时任务 Desktop Scheduled Tasks" ;
+    rdfs:comment "本机运行，直接访问本地文件与工具；与云端定时任务并列" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_exposes "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_exposes cc:tool_update_scheduled_task ;
+    cc:rel_integrates_with cc:sched_loop ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
 
 cc:session_resume_state a cc:Session ;
     rdfs:label "恢复状态还原：历史/中断工具/模型/后台任务" ;
@@ -70688,10 +70926,17 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "CLI 发布包捆绑 @google/gemini-cli npm 分发包" ;
     cc:note_connects_via "Gemini CLI ACP 模式经由 JSON-RPC over stdio 与 IDE/客户端通信。",
         "Gemini CLI 支持本地或远程 MCP 服务器。" ;
-    cc:note_constrained_by "" ;
+    cc:note_constrained_by "",
+        "Extension policy engine cannot auto-approve tool calls.",
+        "Extension update consent boundary in Gemini CLI.",
+        "Shell passthrough inherits terminal permissions.",
+        "Skill install and activation consent bound to Gemini CLI execution." ;
     cc:note_exposes "",
+        "@-path context injection uses read_many_files in Gemini CLI.",
         "CLI 提供 token 缓存成本优化能力。",
         "Gemini CLI Core exposes the Tools API contract for registered tools.",
+        "Gemini CLI exposes experimental Auto Memory extraction.",
+        "Gemini CLI exposes model-only activate_skill tool.",
         "Gemini CLI exposes the documented Google authentication entry methods." ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface",
         "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
@@ -70714,14 +70959,21 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:tool_gemini_write_file ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:protocol_acp ;
-    cc:rel_constrained_by cc:boundary_gemini_cli_skill_activation_consent ;
-    cc:rel_exposes cc:cap_gemini_cli_authentication_methods,
+    cc:rel_constrained_by cc:boundary_gemini_cli_skill_activation_consent,
+        cc:perm_gemini_extension_policy_engine,
+        cc:perm_gemini_extension_update_consent,
+        cc:perm_gemini_shell_passthrough,
+        cc:perm_gemini_skill_activation_consent ;
+    cc:rel_exposes cc:cap_gemini_at_file_injection,
+        cc:cap_gemini_auto_memory_extraction,
+        cc:cap_gemini_cli_authentication_methods,
         cc:cap_gemini_cli_extension_manifest_runtime,
         cc:cap_gemini_cli_skill_authoring_structure,
         cc:cap_gemini_cli_skill_discovery_management,
         cc:cap_gemini_token_caching,
         cc:session_gemini_cli_manual_chat_checkpoints,
         cc:session_gemini_cli_session_history_retention,
+        cc:tool_gemini_activate_skill,
         cc:tool_gemini_cli_tools_api ;
     cc:rel_exposes_surface cc:surface_cloud_shell,
         cc:surface_gemini_ide_companion ;
@@ -70795,6 +71047,16 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
+
+cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
+    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "google-gemini/gemini-cli" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-open-source-repository-verify-license" ;
+    cc:source "https://github.com/google-gemini/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
@@ -70918,6 +71180,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK exposes the documented Managed Agents runtime capability.",
         "ADK exposes the documented runtime or framework capability.",
         "ADK framework exposes this documented capability.",
+        "ADK framework exposes this documented capability/tool.",
         "ADK framework exposes this documented runtime capability.",
         "ADK framework exposes this documented workflow capability.",
         "ADK 提供内置代理评估能力。",
@@ -70984,8 +71247,12 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:cap_adk_user_simulation,
         cc:cap_adk_visual_builder,
         cc:context_adk_memory,
+        cc:mem_adk_inmemory_memory_service,
         cc:mem_adk_memory_bank,
-        cc:memctx_adk_rag_memory_service ;
+        cc:memctx_adk_rag_memory_service,
+        cc:session_adk_state_scope_prefixes,
+        cc:tool_adk_load_skill,
+        cc:tool_adk_search_skills ;
     cc:rel_exposes_surface cc:api_adk_rest_server ;
     cc:rel_implements cc:sdk_impl_adk_go,
         cc:sdk_impl_adk_java,
@@ -71092,18 +71359,6 @@ cc:doc_mod_api_session_messages_usage a cc:Capability ;
     cc:note_exposes "" ;
     cc:rel_exposes cc:doc_mod_api_model_background_session_messages ;
     cc:source "https://code.claude.com/docs/en/api.md" .
-
-cc:sched_cloud a cc:Capability ;
-    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
-    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:note_depends_on "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_depends_on cc:model_service_claude ;
-    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
-        cc:doc_routine_schedule_trigger,
-        cc:env_disable_session_scoped_cron ;
-    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
 
 cc:surface_terminal_cli a cc:Surface ;
     rdfs:label "Terminal CLI 终端命令行形态" ;
@@ -71217,6 +71472,18 @@ cc:agent_sdk_python a cc:AgentSDK ;
     cc:rel_integrates_with cc:mcp_python_sdk ;
     cc:source "https://code.claude.com/docs/en/agent-sdk" .
 
+cc:sched_cloud a cc:Capability ;
+    rdfs:label "云端定时任务 Cloud Scheduled Tasks" ;
+    rdfs:comment "云端运行，本机关机仍持续；可由 API 调用或 GitHub 事件触发；Web/桌面应用或 CLI /schedule 创建" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:note_depends_on "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_depends_on cc:model_service_claude ;
+    cc:rel_integrates_with cc:doc_routine_prompt_repo_connector_saved_configuration,
+        cc:doc_routine_schedule_trigger,
+        cc:env_disable_session_scoped_cron ;
+    cc:source "https://code.claude.com/docs/en/scheduled-tasks" .
+
 cc:team_teammate a cc:Capability ;
     rdfs:label "Teammate 独立队友会话" ;
     rdfs:comment "独立 Claude Code 实例，各自拥有独立上下文窗口与分配任务；可被直接消息沟通；模型与 fast mode 在派生时固定" ;
@@ -71238,16 +71505,6 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
-
-cc:mem_auto_memory a cc:Capability ;
-    rdfs:label "Auto Memory 自动记忆" ;
-    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
@@ -71299,6 +71556,16 @@ cc:ClientSDK a owl:Class ;
         cc:sdk_openai_python,
         cc:sdk_openai_ruby,
         cc:sdk_openai_typescript .
+
+cc:mem_auto_memory a cc:Capability ;
+    rdfs:label "Auto Memory 自动记忆" ;
+    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:CodingAgent a owl:Class ;
     rdfs:label "编程代理" ;
@@ -71781,11 +72048,13 @@ cc:MemoryContext a owl:Class ;
         cc:entry_2_1_347_memory_write_preserve_unread_and_external_lines,
         cc:entry_2_1_347_purge_worktree_memory_kept_warning,
         cc:fix_memory_dir_outside_block_reads,
+        cc:mem_adk_inmemory_memory_service,
         cc:mem_adk_memory_bank,
         cc:mem_auto_memory_file_read_recall_not_vector,
         cc:mem_auto_memory_go_ahead_persistence,
         cc:mem_auto_memory_machine_local_boundary,
         cc:mem_auto_memory_over_limit_write_error,
+        cc:mem_auto_memory_write_skip_criteria,
         cc:mem_concurrent_memory_write_overwrite_guard,
         cc:mem_import_parser_code_span_html_comment_strip,
         cc:memctx_adk_rag_memory_service,
@@ -72075,90 +72344,6 @@ cc:tool_artifact a cc:Tool ;
         cc:tool_schedule_notify ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:MemoryFile a owl:Class ;
-    rdfs:label "记忆文件" ;
-    cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
-        cc:doc_context_agents_md_loads_in_place_of_claude_md,
-        cc:doc_desktop_scheduled_task_prompt_file,
-        cc:doc_feature_claude_md_skill_composition,
-        cc:doc_large_codebase_rules_versus_per_directory_claude_md,
-        cc:doc_memory_agents_md_hook_import_add_dir_difference,
-        cc:doc_memory_default_project_directory_worktree_share,
-        cc:doc_memory_import_at_path_recursive_depth,
-        cc:doc_memory_memory_command_file_view_edit,
-        cc:doc_memory_project_instructions_file_selector,
-        cc:doc_memory_shared_file_cross_tool_migration,
-        cc:doc_rules_paths_frontmatter_file_scope,
-        cc:doc_rules_user_level_preferences_file,
-        cc:doc_security_review_rule_file_scope_locations_size_cap,
-        cc:doc_subagent_memory_scope_field,
-        cc:entry_2_1_325_temp_scratchpad_folder_kept_files_note,
-        cc:entry_2_1_330_claudemd_memory_html_comment_link_reference_drop,
-        cc:entry_2_1_332_memory_frontmatter_inline_hash_truncation,
-        cc:entry_2_1_332_vscode_compaction_summary_own_prompt_history,
-        cc:entry_2_1_332_worktree_resume_rules_files_not_resent,
-        cc:entry_2_1_334_fix_memory_config_dir_claude_md_naming,
-        cc:entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header,
-        cc:entry_2_1_334_review_md_folder_level_lookup,
-        cc:entry_2_1_336_fix_claude_md_missed_after_btw_resume,
-        cc:entry_2_1_347_config_dir_home_instructions_breaking,
-        cc:feat_memory_critical_warn,
-        cc:fix_335_import_claude_md_non_utf8_existing_file,
-        cc:fix_335_memory_dialog_instructions_row_claude_md_link,
-        cc:fix_concurrent_claude_json_save_corrupt_report,
-        cc:fix_dotclaude_json_concurrent_save_not_corrupted,
-        cc:fix_feedback_transcript_redacted_json_lines,
-        cc:fix_path_scoped_rules_load_on_edit,
-        cc:fix_plan_file_fork_rewind_copy_warning,
-        cc:fix_vscode_ntfs_memory_output_style_creation,
-        cc:glossary_claude_directory,
-        cc:managed_service_reads_both_instructions_local_claude_md_only,
-        cc:mem_additional_dir_claude_md,
-        cc:mem_agents_md,
-        cc:mem_agents_md_excluded_local_override_variants,
-        cc:mem_agents_md_hook_add_dir_difference,
-        cc:mem_agents_md_unavailable_conditions,
-        cc:mem_agents_md_workaround_cleanup,
-        cc:mem_antigravity_skills_discovery,
-        cc:mem_at_path_import_depth,
-        cc:mem_claude_md_4mib_skip,
-        cc:mem_claude_md_excludes_globs,
-        cc:mem_custom_directory,
-        cc:mem_env_additional_dirs_claude_md,
-        cc:mem_env_new_init,
-        cc:mem_frontmatter_timestamp,
-        cc:mem_gemini_md,
-        cc:mem_gemini_memport,
-        cc:mem_init_migrate_other_tool_rules,
-        cc:mem_loaded_file_choice_setting,
-        cc:mem_local_md,
-        cc:mem_managed_claude_md_content_key,
-        cc:mem_memory_md_index,
-        cc:mem_path_scoped_rules,
-        cc:mem_policy_scope_file,
-        cc:mem_project_instructions_mode,
-        cc:mem_review_md,
-        cc:mem_rules_directory,
-        cc:mem_rules_file_character_budget_by_context_window,
-        cc:mem_rules_frontmatter_invalid_yaml_strip,
-        cc:mem_rules_symlink_share,
-        cc:mem_spec_md,
-        cc:mem_subagent_memory,
-        cc:mem_symlink_import,
-        cc:mem_toggle_scope,
-        cc:mem_topic_file,
-        cc:mem_topic_file_frontmatter_contract,
-        cc:memctx_qwen_code_qwen_md,
-        cc:review_instructions_base_default_branch_boundary,
-        cc:review_md_at_included_files_rule,
-        cc:review_md_skill_source_copy_boundary,
-        cc:review_md_subdirectory_exclusion_limit,
-        cc:session_transcript_storage,
-        cc:setting_copy_on_select,
-        cc:setting_global_config_file,
-        cc:setting_pr_status_footer_enabled,
-        cc:settings_state_dotclaude .
-
 cc:plugin_bundle a cc:Plugin ;
     rdfs:label "插件打包单元" ;
     rdfs:comment "聚合 Skills、代理、Hooks、MCP Server；可按本地路径加载，账号级插件可经 ListPlugins/SearchPlugins 检索" ;
@@ -72254,6 +72439,91 @@ cc:Channel a owl:Class ;
         cc:fix_slack_thread_other_channel_follow,
         cc:setting_preferred_notification_channel,
         cc:tool_monitor_ws_subprotocols .
+
+cc:MemoryFile a owl:Class ;
+    rdfs:label "记忆文件" ;
+    cc:rel_instance_of cc:change_automemory_off_background_or_tool_spawned_session,
+        cc:doc_context_agents_md_loads_in_place_of_claude_md,
+        cc:doc_desktop_scheduled_task_prompt_file,
+        cc:doc_feature_claude_md_skill_composition,
+        cc:doc_large_codebase_rules_versus_per_directory_claude_md,
+        cc:doc_memory_agents_md_hook_import_add_dir_difference,
+        cc:doc_memory_default_project_directory_worktree_share,
+        cc:doc_memory_import_at_path_recursive_depth,
+        cc:doc_memory_memory_command_file_view_edit,
+        cc:doc_memory_project_instructions_file_selector,
+        cc:doc_memory_shared_file_cross_tool_migration,
+        cc:doc_rules_paths_frontmatter_file_scope,
+        cc:doc_rules_user_level_preferences_file,
+        cc:doc_security_review_rule_file_scope_locations_size_cap,
+        cc:doc_subagent_memory_scope_field,
+        cc:entry_2_1_325_temp_scratchpad_folder_kept_files_note,
+        cc:entry_2_1_330_claudemd_memory_html_comment_link_reference_drop,
+        cc:entry_2_1_332_memory_frontmatter_inline_hash_truncation,
+        cc:entry_2_1_332_vscode_compaction_summary_own_prompt_history,
+        cc:entry_2_1_332_worktree_resume_rules_files_not_resent,
+        cc:entry_2_1_334_fix_memory_config_dir_claude_md_naming,
+        cc:entry_2_1_334_fix_rules_skills_commands_agents_output_styles_windows_line_endings_header,
+        cc:entry_2_1_334_review_md_folder_level_lookup,
+        cc:entry_2_1_336_fix_claude_md_missed_after_btw_resume,
+        cc:entry_2_1_347_config_dir_home_instructions_breaking,
+        cc:feat_memory_critical_warn,
+        cc:fix_335_import_claude_md_non_utf8_existing_file,
+        cc:fix_335_memory_dialog_instructions_row_claude_md_link,
+        cc:fix_concurrent_claude_json_save_corrupt_report,
+        cc:fix_dotclaude_json_concurrent_save_not_corrupted,
+        cc:fix_feedback_transcript_redacted_json_lines,
+        cc:fix_path_scoped_rules_load_on_edit,
+        cc:fix_plan_file_fork_rewind_copy_warning,
+        cc:fix_vscode_ntfs_memory_output_style_creation,
+        cc:glossary_claude_directory,
+        cc:managed_service_reads_both_instructions_local_claude_md_only,
+        cc:mem_additional_dir_claude_md,
+        cc:mem_agents_md,
+        cc:mem_agents_md_availability_and_import_approval_diff,
+        cc:mem_agents_md_excluded_local_override_variants,
+        cc:mem_agents_md_hook_add_dir_difference,
+        cc:mem_agents_md_unavailable_conditions,
+        cc:mem_agents_md_workaround_cleanup,
+        cc:mem_antigravity_skills_discovery,
+        cc:mem_at_path_import_depth,
+        cc:mem_claude_md_4mib_skip,
+        cc:mem_claude_md_excludes_globs,
+        cc:mem_custom_directory,
+        cc:mem_env_additional_dirs_claude_md,
+        cc:mem_env_new_init,
+        cc:mem_frontmatter_timestamp,
+        cc:mem_gemini_md,
+        cc:mem_gemini_memport,
+        cc:mem_init_migrate_other_tool_rules,
+        cc:mem_loaded_file_choice_setting,
+        cc:mem_local_md,
+        cc:mem_managed_claude_md_content_key,
+        cc:mem_memory_md_index,
+        cc:mem_path_scoped_rules,
+        cc:mem_policy_scope_file,
+        cc:mem_project_instructions_mode,
+        cc:mem_review_md,
+        cc:mem_rules_directory,
+        cc:mem_rules_file_character_budget_by_context_window,
+        cc:mem_rules_frontmatter_invalid_yaml_strip,
+        cc:mem_rules_symlink_share,
+        cc:mem_spec_md,
+        cc:mem_subagent_memory,
+        cc:mem_symlink_import,
+        cc:mem_toggle_scope,
+        cc:mem_topic_file,
+        cc:mem_topic_file_frontmatter_contract,
+        cc:memctx_qwen_code_qwen_md,
+        cc:review_instructions_base_default_branch_boundary,
+        cc:review_md_at_included_files_rule,
+        cc:review_md_skill_source_copy_boundary,
+        cc:review_md_subdirectory_exclusion_limit,
+        cc:session_transcript_storage,
+        cc:setting_copy_on_select,
+        cc:setting_global_config_file,
+        cc:setting_pr_status_footer_enabled,
+        cc:settings_state_dotclaude .
 
 cc:chan_remote_control a cc:Product ;
     rdfs:label "Remote Control 跨设备会话遥控" ;
@@ -72836,6 +73106,7 @@ cc:Skill a owl:Class ;
         cc:doc_security_scan_effort_low_medium_high,
         cc:doc_security_threat_model_command,
         cc:doc_skill_distribution_scopes,
+        cc:doc_skill_paths_relative_primary_cwd,
         cc:doc_skill_reference_vs_action,
         cc:doc_skill_shared_name_location_precedence_resolution,
         cc:doc_skill_visual_output_html_pattern,
@@ -74890,6 +75161,10 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_gemini_cli_enterprise_policy,
+        cc:perm_gemini_extension_policy_engine,
+        cc:perm_gemini_extension_update_consent,
+        cc:perm_gemini_shell_passthrough,
+        cc:perm_gemini_skill_activation_consent,
         cc:perm_gemini_trusted_folders,
         cc:perm_rule_canonical_tool_name,
         cc:perm_rule_specifier,
@@ -75259,8 +75534,10 @@ cc:Tool a owl:Class ;
         cc:tool_adk_files_retrieval,
         cc:tool_adk_function_tool,
         cc:tool_adk_google_search,
+        cc:tool_adk_load_skill,
         cc:tool_adk_openapi_toolset,
         cc:tool_adk_prebuilt_search_codeexec,
+        cc:tool_adk_search_skills,
         cc:tool_adk_vertex_agent_search,
         cc:tool_agent,
         cc:tool_antigravity_browser_subagent,
@@ -75279,6 +75556,7 @@ cc:Tool a owl:Class ;
         cc:tool_exit_plan_mode,
         cc:tool_exit_worktree,
         cc:tool_exit_worktree_remove,
+        cc:tool_gemini_activate_skill,
         cc:tool_gemini_cli_tools_api,
         cc:tool_gemini_code_execution,
         cc:tool_gemini_computer_use,
@@ -76233,6 +76511,7 @@ cc:Session a owl:Class ;
         cc:selfhost_environment_group,
         cc:selfhost_environment_pool_alias,
         cc:session_adk_rewind,
+        cc:session_adk_state_scope_prefixes,
         cc:session_adk_state_scratchpad,
         cc:session_antigravity_conversation_mgmt,
         cc:session_branch,
@@ -76246,6 +76525,7 @@ cc:Session a owl:Class ;
         cc:session_gemini_checkpoint,
         cc:session_gemini_cli_manual_chat_checkpoints,
         cc:session_gemini_cli_session_history_retention,
+        cc:session_gemini_manual_chat_checkpoints,
         cc:session_gemini_repl,
         cc:session_held_message_always_deliver,
         cc:session_naming,
@@ -76263,6 +76543,7 @@ cc:Session a owl:Class ;
         cc:session_resume_interrupted_tool_call_not_rerun,
         cc:session_resume_restorable_scheduled_tasks,
         cc:session_resume_state,
+        cc:session_resume_state_restoration_boundary,
         cc:session_resume_unrestored_launch_flags,
         cc:session_resumed_missing_prior_notice,
         cc:session_save_partial_warning_compact,
@@ -76391,6 +76672,8 @@ cc:Capability a owl:Class ;
         cc:cap_debug_env_variable_ignored_source_naming,
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
+        cc:cap_gemini_at_file_injection,
+        cc:cap_gemini_auto_memory_extraction,
         cc:cap_gemini_cli_authentication_methods,
         cc:cap_gemini_cli_extension_manifest_runtime,
         cc:cap_gemini_cli_release_channels,

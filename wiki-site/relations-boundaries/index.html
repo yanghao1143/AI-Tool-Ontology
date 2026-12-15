@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6700</strong> 个实例、<strong>13747</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6712</strong> 个实例、<strong>13786</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -14118,7 +14118,7 @@
 <td>cap_gemini_token_caching</td>
 <td>Gemini CLI token caching optimization</td>
 <td>official-documentation-capability</td>
-<td>使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。</td>
+<td>使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 OAuth 用户（Google Personal/Enterprise 账号）当前不支持缓存内容创建；/stats 可查看 token 使用与缓存节省。</td>
 </tr>
 <tr>
 <td>cap_openai_function_calling</td>
@@ -20023,6 +20023,18 @@
 <td>插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复</td>
 <td>official-public-documentation</td>
 <td>官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。</td>
+</tr>
+<tr>
+<td>cap_gemini_auto_memory_extraction</td>
+<td>Gemini CLI Auto Memory 后台抽取与人工审核</td>
+<td>official-public-docs-derived</td>
+<td>Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。</td>
+</tr>
+<tr>
+<td>cap_gemini_at_file_injection</td>
+<td>Gemini CLI @ 文件/目录注入与 Git 感知过滤</td>
+<td>official-public-docs-derived</td>
+<td>@<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。</td>
 </tr>
 </tbody>
 </table>
@@ -32171,6 +32183,18 @@
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：/rewind 不再让被移除消息启动的代理继续运行，并会在文件没有可用备份时提示；--rewind-files 在没有恢复任何内容时以状态码 1 退出。该条目记录会话回退、代理生命周期和文件恢复状态，不保证已发生的外部副作用也被回滚。</td>
 </tr>
+<tr>
+<td>session_gemini_manual_chat_checkpoints</td>
+<td>Gemini CLI 手动聊天检查点、删除与分享</td>
+<td>official-public-docs-derived</td>
+<td>除文件修改前的自动检查点外，Gemini CLI 支持命名聊天检查点：/chat save <tag> 保存当前会话，/chat list 列出标签，/chat resume <tag> 恢复，/chat delete <tag> 删除，/chat share file.md|file.json 导出 Markdown 或 JSON。/resume save|list|resume 与 /resume checkpoints 为兼容入口。检查点默认位于 ~/.gemini/tmp/<project_hash>/，仅扫描该项目目录；它与自动文件检查点和 /restore 不同。</td>
+</tr>
+<tr>
+<td>session_adk_state_scope_prefixes</td>
+<td>ADK session.state 作用域前缀与持久化边界</td>
+<td>official-public-docs-derived</td>
+<td>ADK Session 的 state 是可序列化键值草稿本：无前缀键属于当前会话；user: 前缀按 user_id 在同一 app_name 的所有会话间共享；app: 前缀按 app_name 在所有用户和会话间共享；temp: 前缀仅属于当前 invocation，调用结束后丢弃。状态是否跨重启持久化取决于 SessionService：InMemorySessionService 不持久，DatabaseSessionService 与 VertexAiSessionService 持久。VertexAiSessionService 不支持独立读取 user state，调用 get_user_state 会抛出 NotImplementedError，需要通过 list_sessions/get_session 枚举。指令模板使用 {key}，键缺失会报错；{key?} 表示可选；InstructionProvider 可绕过模板注入并原样返回指令。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="_8">记忆上下文<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
@@ -32435,6 +32459,12 @@
 <td>2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖</td>
 <td>official-public-changelog-entry</td>
 <td>2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。</td>
+</tr>
+<tr>
+<td>mem_adk_inmemory_memory_service</td>
+<td>ADK InMemoryMemoryService 本地关键词记忆</td>
+<td>official-public-docs-derived</td>
+<td>InMemoryMemoryService 是 ADK Python 自带的默认记忆服务，将会话信息保存在应用内存中，搜索采用基础关键词匹配；无需额外设置，适合原型、本地开发和简单测试。它不提供持久化，重启后数据丢失；跨 Runner 共享状态和记忆时，需要让多个 Runner 使用同一 SessionService 与 MemoryService。</td>
 </tr>
 </tbody>
 </table>
@@ -37472,6 +37502,24 @@
 <td>2.1.347 修复子代理/工具无法写入 report、summary、findings、analysis 开头的 .md 文件</td>
 <td>official-public-changelog-entry</td>
 <td>Claude Code 2.1.347 changelog：修复子代理和工具无法写入文件名以 report、summary、findings 或 analysis 开头的 Markdown 文件的问题。该条目记录写入路径回归修复，不取消工作目录、文件系统权限、沙箱或人工审批约束。</td>
+</tr>
+<tr>
+<td>tool_gemini_activate_skill</td>
+<td>Gemini CLI activate_skill 工具</td>
+<td>official-public-docs-derived</td>
+<td>activate_skill 是仅供 Gemini 代理调用的技能激活工具，用户不能手动调用。它接受必填枚举参数 name；代理识别任务匹配已发现技能后请求激活，激活后模型按技能说明执行，并可访问技能目录中的脚本、参考资料和资产。</td>
+</tr>
+<tr>
+<td>tool_adk_search_skills</td>
+<td>ADK search_skills 远程技能目录检索工具</td>
+<td>official-public-docs-derived</td>
+<td>当 SkillToolset 配置 Google Cloud Skill Registry 时，ADK 自动提供 search_skills 工具。代理判断当前指令不足以回答问题时，可传入查询词进行语义或关键词检索，返回技能 frontmatter（名称与描述）列表；与本地已加载技能同名的注册表技能会被过滤，以避免命名空间冲突。使用前需启用 Skill Registry API、配置 Google Cloud 项目与位置、认证并允许访问 Vertex AI 端点；网络不可达时回退到本地文件系统技能。</td>
+</tr>
+<tr>
+<td>tool_adk_load_skill</td>
+<td>ADK load_skill 远程技能加载工具</td>
+<td>official-public-docs-derived</td>
+<td>load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。</td>
 </tr>
 </tbody>
 </table>
@@ -119967,6 +120015,240 @@
 <td>集成</td>
 <td>Auto Memory 召回路径：索引加载与主题文件按需读取</td>
 <td>File-based memory write conflict remains distinct from vector semantic recall</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Gemini CLI Auto Memory 后台抽取与人工审核</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI Auto Memory 后台抽取与人工审核</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI Skills 安装与激活同意边界</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI Skills 安装与激活同意边界</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Tool</td>
+<td>归类为</td>
+<td>Gemini CLI activate_skill 工具</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI activate_skill 工具</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI 扩展更新变更同意边界</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI 扩展更新变更同意边界</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI 扩展 Policy Engine 层级与禁止自动批准</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI 扩展 Policy Engine 层级与禁止自动批准</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Session</td>
+<td>归类为</td>
+<td>Gemini CLI 手动聊天检查点、删除与分享</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI 手动聊天检查点、删除与分享</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Capability</td>
+<td>归类为</td>
+<td>Gemini CLI @ 文件/目录注入与 Git 感知过滤</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI @ 文件/目录注入与 Git 感知过滤</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:PermissionBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI <code>!</code> Shell 直通权限边界</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>Gemini CLI <code>!</code> Shell 直通权限边界</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Session</td>
+<td>归类为</td>
+<td>ADK session.state 作用域前缀与持久化边界</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>ADK session.state 作用域前缀与持久化边界</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:MemoryContext</td>
+<td>归类为</td>
+<td>ADK InMemoryMemoryService 本地关键词记忆</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>ADK InMemoryMemoryService 本地关键词记忆</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Tool</td>
+<td>归类为</td>
+<td>ADK search_skills 远程技能目录检索工具</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>ADK search_skills 远程技能目录检索工具</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>class:Tool</td>
+<td>归类为</td>
+<td>ADK load_skill 远程技能加载工具</td>
+<td>TBox class membership; official public documentation.</td>
+</tr>
+<tr>
+<td>ADK load_skill 远程技能加载工具</td>
+<td>documented_by</td>
+<td>google/adk-docs official ADK documentation source repository</td>
+<td>Official documentation source repository.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI Auto Memory 后台抽取与人工审核</td>
+<td>Gemini CLI exposes experimental Auto Memory extraction.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI Skills 安装与激活同意边界</td>
+<td>Skill install and activation consent bound to Gemini CLI execution.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI activate_skill 工具</td>
+<td>Gemini CLI exposes model-only activate_skill tool.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI 扩展更新变更同意边界</td>
+<td>Extension update consent boundary in Gemini CLI.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI 扩展 Policy Engine 层级与禁止自动批准</td>
+<td>Extension policy engine cannot auto-approve tool calls.</td>
+</tr>
+<tr>
+<td>Gemini CLI 手动聊天检查点、删除与分享</td>
+<td>集成</td>
+<td>Gemini CLI</td>
+<td>Manual chat checkpoints are session management in Gemini CLI.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI @ 文件/目录注入与 Git 感知过滤</td>
+<td>@-path context injection uses read_many_files in Gemini CLI.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI <code>!</code> Shell 直通权限边界</td>
+<td>Shell passthrough inherits terminal permissions.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK session.state 作用域前缀与持久化边界</td>
+<td>ADK framework exposes this documented capability/tool.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK InMemoryMemoryService 本地关键词记忆</td>
+<td>ADK framework exposes this documented capability/tool.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK search_skills 远程技能目录检索工具</td>
+<td>ADK framework exposes this documented capability/tool.</td>
+</tr>
+<tr>
+<td>Google Agent Development Kit (ADK)</td>
+<td>暴露能力</td>
+<td>ADK load_skill 远程技能加载工具</td>
+<td>ADK framework exposes this documented capability/tool.</td>
+</tr>
+<tr>
+<td>ADK session.state 作用域前缀与持久化边界</td>
+<td>依赖</td>
+<td>ADK Session Service (session state)</td>
+<td>State persistence and session scopes depend on the selected ADK Session Service.</td>
+</tr>
+<tr>
+<td>ADK search_skills 远程技能目录检索工具</td>
+<td>集成</td>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td>search_skills queries the configured Google Cloud Skill Registry.</td>
+</tr>
+<tr>
+<td>ADK load_skill 远程技能加载工具</td>
+<td>集成</td>
+<td>ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills</td>
+<td>load_skill fetches and caches a remote registry skill.</td>
 </tr>
 </tbody>
 </table>

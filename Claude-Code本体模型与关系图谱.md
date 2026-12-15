@@ -472,7 +472,9 @@
 | set_key_verbose | 能力项 | verbose 完整工具输出键 | configuration-documentation | true 时内联显示每次工具调用完整输入输出；默认折叠为摘要；viewMode 优先；可由 --verbose 单会话覆盖 |
 | set_key_view_mode | 能力项 | viewMode 会话视图模式键 | configuration-documentation | default/verbose/focus 三种启动视图；粘性 /focus 选择与该键优先于 verbose |
 | set_key_editor_mode | 能力项 | editorMode 输入键绑定模式 | configuration-documentation | normal 标准绑定或 vim 模式（NORMAL/INSERT/VISUAL）；/config 中 Editor mode 写入用户设置 |
-| set_key_skill_overrides | 能力项 | skillOverrides 技能可见性覆盖键 | configuration-documentation | 按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置 |
+| set_key_skill_overrides | 能力项 | skillOverrides 技能可见性覆盖键 | configuration-documentation | 按技能名映射 on/name-only/user-invocable-only/off；不编辑 SKILL.md 即可隐藏或折叠技能；/skills 菜单写入项目本地设置
+
+官方 Skills 文档进一步明确：on 同时进入模型技能列表和 /menu；name-only 只保留名称；user-invocable-only 对模型隐藏但用户仍可手动调用；off 同时从模型列表、/menu、Remote Control 客户端和 Agent SDK 调用方的命令列表中隐藏，通过全名调用会返回 skillOverrides 错误。插件技能不受 skillOverrides 影响；托管设置或 --settings 中的别名只能进一步限制，不能放宽，技能自身名称条目优先于别名条目。 |
 | set_key_sync_skills | 能力项 | syncClaudeAiSkills 账号技能同步开关 | configuration-documentation | false 停止下载 claude.ai 账号启用的同步技能并停止加载已同步副本；仅 honor false；作用域 User/local/managed |
 | set_key_allowed_channel_plugins | 能力项 | allowedChannelPlugins 频道插件白名单键 | configuration-documentation | 托管作用域；按 marketplace+plugin 限定可向会话推消息的频道插件；空数组阻断全部频道插件，开发频道除外 |
 | set_key_blocked_marketplaces | 能力项 | blockedMarketplaces 插件市场屏蔽名单 | configuration-documentation | 组织层面屏蔽插件市场来源；Claude Code 加载时检查该屏蔽列表 |
@@ -4301,7 +4303,7 @@
 | repo_gemini_cli_github | 仓库与分发制品 | google-gemini/gemini-cli official GitHub repository | official-open-source-repository-verify-license | Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。 |
 | plugin_gemini_extension | 插件 | Gemini CLI extension package (prompts, MCP servers, custom commands) | official-documentation-extension | Gemini CLI 扩展把 MCP 服务器、自定义命令、GEMINI.md 上下文、Agent Skills、Hooks、主题和子代理打包分发；gemini-extension.json 声明 name、version、mcpServers、contextFileName、settings 等。敏感设置可存入系统 keychain，并仅把显式声明的环境变量注入扩展/MCP 进程；宿主环境变量默认被过滤。 |
 | skill_gemini_custom_command | 技能 | Gemini CLI custom command (reusable prompt shortcut, project or user scope) | official-documentation-command | 自定义命令把常用提示词保存为可复用的斜杠命令快捷方式，分为项目级与用户级；命令 prompt 支持 !{...} Shell 注入与参数替换，TOML 文件位于用户或项目 commands 目录。 |
-| cap_gemini_token_caching | 能力项 | Gemini CLI token caching optimization | official-documentation-capability | 使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 |
+| cap_gemini_token_caching | 能力项 | Gemini CLI token caching optimization | official-documentation-capability | 使用 API key 认证时，Gemini CLI 通过 token 缓存复用前序系统指令与上下文，减少后续请求处理的 token 数量，从而优化 API 成本；缓存命中口径以官方文档为准。 OAuth 用户（Google Personal/Enterprise 账号）当前不支持缓存内容创建；/stats 可查看 token 使用与缓存节省。 |
 | session_gemini_repl | 会话 | Gemini CLI terminal REPL session | official-documentation-session | Gemini CLI 在终端提供交互式 Read-Eval-Print Loop（REPL）会话，用户输入提示词后由客户端 packages/cli 与本地核心 packages/core 编排对 Gemini API 的请求与工具执行。 |
 | surface_gemini_ide_companion | 交互形态 | Gemini CLI IDE companion extension surface | official-documentation-surface | IDE 伴侣插件接口规范定义了让 Gemini CLI 进入 IDE 模式的对接契约，覆盖编辑器上下文、diff 展示等能力；VS Code 场景由官方扩展提供原生支持。 |
 | mem_gemini_memport | 记忆文件 | Gemini CLI Memport @-import processor for GEMINI.md | official-documentation-memory | Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 |
@@ -4674,7 +4676,9 @@
 | skill_scope_enterprise_personal_project_plugin_account | 技能 | Skill 加载范围分层：enterprise / personal / project / nested / additional-directory / plugin / claude.ai 账号 | official-public-documentation-entry | 官方 Skills 文档：保存位置决定哪些会话加载技能；enterprise 托管目录、个人 ~/.claude/skills、项目 .claude/skills、嵌套子目录、--add-dir 附加目录、插件目录与 claude.ai 同步账号各自对应不同可见范围。 |
 | skill_added_directory_loads_commands_agents | 技能 | --add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories（TS）/ add_dirs（Python）加入的目录，除技能外一并加载该目录的 .claude/commands/ 与 .claude/agents/。 |
 | skill_clash_prefixed_name | 技能 | 同名技能冲突：附加目录技能加 <prefix>:<skill-name> 前缀；企业>个人>项目的来源优先级 | official-public-documentation-entry | 附加目录技能文件夹名与 enterprise/personal/project 或更早附加目录技能冲突时，菜单与调用以前缀形式展示；同名技能由来源层级决定 /name 实际运行哪一个。 |
-| skill_cowork_cloud_no_local_skills | 技能 | Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | official-public-documentation-entry | Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。 |
+| skill_cowork_cloud_no_local_skills | 技能 | Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | official-public-documentation-entry | Cowork 会话与云端会话（含云端定时任务）不读取本机个人技能目录；交互式与定时 Cowork 会话加载账号启用的技能，会话启动时同步。
+
+官方 Skills 文档补充：云端会话还可把技能提交到仓库的 .claude/skills/ 作为回退；仅在用户设置中启用的插件不会在云端会话加载。桌面本地定时任务在本机运行，因此仍会加载 ~/.claude/skills/。 |
 | skill_synced_frontmatter_session_wide | 技能 | claude.ai 同步技能的 frontmatter 在各类会话中生效；allowed-tools 走正常权限流程 | official-public-documentation-entry | 同步技能 frontmatter 规则适用于所有会话形态；其工具授权进入正常权限流程；组织开启 allowManagedPermissionRulesOnly 时受托管权限规则约束。 |
 | skill_synced_body_cloud_isolated_container | 技能 | 同步技能正文按会话形态生效：云会话隔离容器内保留本地行为；Cowork 桌面会话受本机边界约束 | official-public-documentation-entry | 同步技能正文行为取决于会话运行位置：云会话在隔离容器中保持本地技能行为；桌面 Cowork 会话正文受本机环境与边界约束。 |
 | skill_mcp_server_unsupported_local_features | 插件技能 | MCP 服务器提供的技能不适用本地技能特性：指定 frontmatter 字段、! 命令与 @ 引用文件被忽略 | official-public-documentation-entry | 服务器供给内容的 MCP 技能中，allowed-tools、disallowed-tools、hooks、model、effort、context、agent、background、shell、paths、metadata 等字段被忽略；! 命令不运行，@ 引用文件不可用。 |
@@ -6743,6 +6747,22 @@
 | doc_mcp_skill_plugin_vs_server_distribution | 能力项 | 插件技能与 MCP 服务器技能的分发分工：通用内容随插件，账户/组织相关内容随服务器；同名会重复 | official-public-documentation | 官方 MCP 文档建议：如果插件和 MCP 服务器发布同一个技能，所有用户通用的技能应放入插件；技能内容依赖用户账户、组织、角色或设置时，应由 MCP 服务器提供。用户需要连接服务器才能获得服务器技能；若同一技能同时放在插件和服务器中，用户会看到重复条目，例如 my-plugin:pdf 与 docs:pdf。该分工是分发、命名空间和账户相关性设计，不表示两类技能具有相同 frontmatter 支持、审批规则、许可证或官方认证。 |
 | doc_skill_compaction_reattach_token_budget | 记忆上下文 | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | official-public-documentation | 官方 Skills 文档规定：自动压缩时，Claude Code 在摘要后重新附加每个技能最近一次调用的内容，每个技能保留前 5,000 tokens；重附技能共享 25,000 tokens 总预算，从最近调用的技能开始填充，若一次会话调用很多技能，较旧技能可能在压缩后被完全丢弃。技能正文在调用时作为单条消息进入上下文，后续轮次不会自动重读文件；相同渲染内容重复调用时只提示技能已加载，参数变化或动态上下文命令产生新输出时才重新追加完整内容。该机制是上下文预算与消息重放，不是向量检索、embedding 语义召回或长期记忆写入。 |
 | entry_2_1_347_memory_write_preserve_unread_and_external_lines | 记忆上下文 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude 覆盖尚未读取的已保存记忆，或覆盖其他会话已加入 MEMORY.md 的行的问题。该条目只证明官方记录的写入冲突/外部追加保护得到修复；不证明记忆系统具备向量检索、跨会话语义召回、事务隔离、多写者强一致或自动合并任意并发编辑的能力。 |
+| cap_gemini_auto_memory_extraction | 能力项 | Gemini CLI Auto Memory 后台抽取与人工审核 | official-public-docs-derived | Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 |
+| perm_gemini_skill_activation_consent | 权限边界 | Gemini CLI Skills 安装与激活同意边界 | official-public-docs-derived | 从远程 URL 安装技能时需确认来源；每次技能被触发时，代理必须请求激活许可，UI 展示技能名称、用途和将获得访问权的目录。批准后 SKILL.md 正文与文件夹结构进入对话历史，技能目录被加入允许文件路径以读取捆绑资源。技能可执行脚本和访问文件，但其文件、Shell、网络与工具执行仍受 Trusted Folders、沙箱和策略约束；技能激活不是任意命令免审或跨厂商认证。 |
+| tool_gemini_activate_skill | 工具 | Gemini CLI activate_skill 工具 | official-public-docs-derived | activate_skill 是仅供 Gemini 代理调用的技能激活工具，用户不能手动调用。它接受必填枚举参数 name；代理识别任务匹配已发现技能后请求激活，激活后模型按技能说明执行，并可访问技能目录中的脚本、参考资料和资产。 |
+| perm_gemini_extension_update_consent | 权限边界 | Gemini CLI 扩展更新变更同意边界 | official-public-docs-derived | 扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。 |
+| perm_gemini_extension_policy_engine | 权限边界 | Gemini CLI 扩展 Policy Engine 层级与禁止自动批准 | official-public-docs-derived | 扩展可在 policies/ 目录放置 .toml 策略规则和安全检查器，扩展激活时生效。扩展策略运行在 tier 2，与工作区定义策略同层，优先级高于默认规则，但低于用户或管理员策略。Gemini CLI 出于安全忽略扩展策略中的 allow 决定或 yolo 模式配置，因此扩展不能自动批准工具调用或绕过安全确认。 |
+| session_gemini_manual_chat_checkpoints | 会话 | Gemini CLI 手动聊天检查点、删除与分享 | official-public-docs-derived | 除文件修改前的自动检查点外，Gemini CLI 支持命名聊天检查点：/chat save <tag> 保存当前会话，/chat list 列出标签，/chat resume <tag> 恢复，/chat delete <tag> 删除，/chat share file.md/file.json 导出 Markdown 或 JSON。/resume save/list/resume 与 /resume checkpoints 为兼容入口。检查点默认位于 ~/.gemini/tmp/<project_hash>/，仅扫描该项目目录；它与自动文件检查点和 /restore 不同。 |
+| cap_gemini_at_file_injection | 能力项 | Gemini CLI @ 文件/目录注入与 Git 感知过滤 | official-public-docs-derived | @<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。 |
+| perm_gemini_shell_passthrough | 权限边界 | Gemini CLI `!` Shell 直通权限边界 | official-public-docs-derived | `!<shell_command>` 或独立 `!` 进入 Shell 模式时，Gemini CLI 在 Linux/macOS 使用 bash、Windows 使用 cmd.exe 执行命令，输出和错误显示在终端。该模式下命令的权限和影响与用户直接在终端执行相同；子进程环境会设置 GEMINI_CLI=1，供脚本识别是否运行于 Gemini CLI。 |
+| session_adk_state_scope_prefixes | 会话 | ADK session.state 作用域前缀与持久化边界 | official-public-docs-derived | ADK Session 的 state 是可序列化键值草稿本：无前缀键属于当前会话；user: 前缀按 user_id 在同一 app_name 的所有会话间共享；app: 前缀按 app_name 在所有用户和会话间共享；temp: 前缀仅属于当前 invocation，调用结束后丢弃。状态是否跨重启持久化取决于 SessionService：InMemorySessionService 不持久，DatabaseSessionService 与 VertexAiSessionService 持久。VertexAiSessionService 不支持独立读取 user state，调用 get_user_state 会抛出 NotImplementedError，需要通过 list_sessions/get_session 枚举。指令模板使用 {key}，键缺失会报错；{key?} 表示可选；InstructionProvider 可绕过模板注入并原样返回指令。 |
+| mem_adk_inmemory_memory_service | 记忆上下文 | ADK InMemoryMemoryService 本地关键词记忆 | official-public-docs-derived | InMemoryMemoryService 是 ADK Python 自带的默认记忆服务，将会话信息保存在应用内存中，搜索采用基础关键词匹配；无需额外设置，适合原型、本地开发和简单测试。它不提供持久化，重启后数据丢失；跨 Runner 共享状态和记忆时，需要让多个 Runner 使用同一 SessionService 与 MemoryService。 |
+| tool_adk_search_skills | 工具 | ADK search_skills 远程技能目录检索工具 | official-public-docs-derived | 当 SkillToolset 配置 Google Cloud Skill Registry 时，ADK 自动提供 search_skills 工具。代理判断当前指令不足以回答问题时，可传入查询词进行语义或关键词检索，返回技能 frontmatter（名称与描述）列表；与本地已加载技能同名的注册表技能会被过滤，以避免命名空间冲突。使用前需启用 Skill Registry API、配置 Google Cloud 项目与位置、认证并允许访问 Vertex AI 端点；网络不可达时回退到本地文件系统技能。 |
+| tool_adk_load_skill | 工具 | ADK load_skill 远程技能加载工具 | official-public-docs-derived | load_skill 接收 skill_name，通过 Vertex AI Client SDK 获取远程技能载荷，解包并解析为可执行 Skill 对象；技能指令和资源会缓存到当前会话状态，后续轮次无需再次请求远程 API。加载后技能指令被追加到系统提示，技能提供的脚本和工具可立即执行。 |
+| doc_skill_paths_relative_primary_cwd | 技能 | 技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算 | official-public-docs-derived | 官方 Skills 文档说明：设置 paths 字段的技能不激活时，应检查模式是否相对主工作目录，以及 Claude 读取、编辑或写入的文件是否位于该目录内。若由 Agent 工具或 workflow 中的子代理处理文件、当前不在 Git 仓库内、Claude cd 到通过 --add-dir 加入的目录或嵌套仓库/工作树，匹配基准可能改为当前目录。要让技能适用于兄弟 Git worktree，应在该 worktree 启动 Claude Code 或用 /cd 切换；若通过 /add-dir 加入，还需让 Claude cd 到该目录。 |
+| mem_agents_md_availability_and_import_approval_diff | 记忆文件 | AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | official-public-docs-derived | 官方 Memory 文档说明：Claude Code v2.1.277 之前、内置 AGENTS.md 插件被 /plugin 禁用时，或从 v2.1.276 及更早升级后的首次会话中，AGENTS.md 支持不可用，/config 也不显示 Project instructions；v2.1.281 之前，Amazon Bedrock 或关闭遥测等部分会话只读取 CLAUDE.md。这些场景可通过 CLAUDE.md 导入 AGENTS.md 作为兼容路径。差异方面，开启 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD 后，附加目录的 CLAUDE.md 会加载，但 AGENTS.md 不会加载；工作目录外的 @path 导入在交互式终端首次加载时会请求批准，而 AGENTS.md 中的外部导入仅在项目已批准该外部导入时加载，不另行弹出提示。 |
+| mem_auto_memory_write_skip_criteria | 记忆上下文 | Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | official-public-docs-derived | 官方 Memory 文档说明：Auto Memory 并非每次会话都保存；Claude 会判断信息在未来会话中是否有用。可从代码库推导的架构、文件路径或调试修复会被跳过，CLAUDE.md 已说明的内容也会跳过。记忆仍按 user、feedback、project、reference 四类写入本地 Markdown 主题文件；该机制是文件型记忆的写入选择，不是 embedding 语义召回或通用知识图谱抽取。 |
+| session_resume_state_restoration_boundary | 会话 | 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | official-public-docs-derived | 官方 Sessions 文档说明：恢复会话时会带回对话历史、工具调用与结果；若会话已压缩，则继续使用最后一次压缩摘要、压缩未覆盖的消息及之后的每条消息。终端通过 --continue、--resume <session-id> 或匹配唯一名称的 --resume <name> 恢复时，除文档列出的例外外会恢复会话使用的模型和权限模式；仍活动的 goal 会延续，会话级定时任务在例外条件下恢复。后台 Bash 与 monitor 任务不会恢复；已结束的后台子代理、Bash 命令或 workflow 只会在转录中留下未完成说明。启动标志不会自动还原，需重新传入。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20495,6 +20515,59 @@
 | 压缩后技能正文重附预算：最近调用技能各保留前 5,000 tokens，合计 25,000 tokens，旧技能可能整体丢弃 | 集成 | 技能列表描述预算溢出时按最少调用优先丢弃 | Skill listing description eviction is a separate budget from body reattachment |
 | MEMORY.md 记忆索引文件 | 受边界约束 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | MEMORY.md writes preserve unread content and lines appended by other sessions |
 | 2.1.347 记忆写入修复：未读取的已存记忆与其他会话新增的 MEMORY.md 行不再被覆盖 | 集成 | Auto Memory 召回路径：索引加载与主题文件按需读取 | File-based memory write conflict remains distinct from vector semantic recall |
+| class:Capability | 归类为 | Gemini CLI Auto Memory 后台抽取与人工审核 | TBox class membership; official public documentation. |
+| Gemini CLI Auto Memory 后台抽取与人工审核 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:PermissionBoundary | 归类为 | Gemini CLI Skills 安装与激活同意边界 | TBox class membership; official public documentation. |
+| Gemini CLI Skills 安装与激活同意边界 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:Tool | 归类为 | Gemini CLI activate_skill 工具 | TBox class membership; official public documentation. |
+| Gemini CLI activate_skill 工具 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:PermissionBoundary | 归类为 | Gemini CLI 扩展更新变更同意边界 | TBox class membership; official public documentation. |
+| Gemini CLI 扩展更新变更同意边界 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:PermissionBoundary | 归类为 | Gemini CLI 扩展 Policy Engine 层级与禁止自动批准 | TBox class membership; official public documentation. |
+| Gemini CLI 扩展 Policy Engine 层级与禁止自动批准 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:Session | 归类为 | Gemini CLI 手动聊天检查点、删除与分享 | TBox class membership; official public documentation. |
+| Gemini CLI 手动聊天检查点、删除与分享 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:Capability | 归类为 | Gemini CLI @ 文件/目录注入与 Git 感知过滤 | TBox class membership; official public documentation. |
+| Gemini CLI @ 文件/目录注入与 Git 感知过滤 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:PermissionBoundary | 归类为 | Gemini CLI `!` Shell 直通权限边界 | TBox class membership; official public documentation. |
+| Gemini CLI `!` Shell 直通权限边界 | 由公开文档说明 | google-gemini/gemini-cli official GitHub repository | Official documentation source repository. |
+| class:Session | 归类为 | ADK session.state 作用域前缀与持久化边界 | TBox class membership; official public documentation. |
+| ADK session.state 作用域前缀与持久化边界 | 由公开文档说明 | google/adk-docs official ADK documentation source repository | Official documentation source repository. |
+| class:MemoryContext | 归类为 | ADK InMemoryMemoryService 本地关键词记忆 | TBox class membership; official public documentation. |
+| ADK InMemoryMemoryService 本地关键词记忆 | 由公开文档说明 | google/adk-docs official ADK documentation source repository | Official documentation source repository. |
+| class:Tool | 归类为 | ADK search_skills 远程技能目录检索工具 | TBox class membership; official public documentation. |
+| ADK search_skills 远程技能目录检索工具 | 由公开文档说明 | google/adk-docs official ADK documentation source repository | Official documentation source repository. |
+| class:Tool | 归类为 | ADK load_skill 远程技能加载工具 | TBox class membership; official public documentation. |
+| ADK load_skill 远程技能加载工具 | 由公开文档说明 | google/adk-docs official ADK documentation source repository | Official documentation source repository. |
+| Gemini CLI | 提供能力 | Gemini CLI Auto Memory 后台抽取与人工审核 | Gemini CLI exposes experimental Auto Memory extraction. |
+| Gemini CLI | 受边界约束 | Gemini CLI Skills 安装与激活同意边界 | Skill install and activation consent bound to Gemini CLI execution. |
+| Gemini CLI | 提供能力 | Gemini CLI activate_skill 工具 | Gemini CLI exposes model-only activate_skill tool. |
+| Gemini CLI | 受边界约束 | Gemini CLI 扩展更新变更同意边界 | Extension update consent boundary in Gemini CLI. |
+| Gemini CLI | 受边界约束 | Gemini CLI 扩展 Policy Engine 层级与禁止自动批准 | Extension policy engine cannot auto-approve tool calls. |
+| Gemini CLI 手动聊天检查点、删除与分享 | 集成 | Gemini CLI | Manual chat checkpoints are session management in Gemini CLI. |
+| Gemini CLI | 提供能力 | Gemini CLI @ 文件/目录注入与 Git 感知过滤 | @-path context injection uses read_many_files in Gemini CLI. |
+| Gemini CLI | 受边界约束 | Gemini CLI `!` Shell 直通权限边界 | Shell passthrough inherits terminal permissions. |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK session.state 作用域前缀与持久化边界 | ADK framework exposes this documented capability/tool. |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK InMemoryMemoryService 本地关键词记忆 | ADK framework exposes this documented capability/tool. |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK search_skills 远程技能目录检索工具 | ADK framework exposes this documented capability/tool. |
+| Google Agent Development Kit (ADK) | 提供能力 | ADK load_skill 远程技能加载工具 | ADK framework exposes this documented capability/tool. |
+| ADK session.state 作用域前缀与持久化边界 | 依赖 | ADK Session Service (session state) | State persistence and session scopes depend on the selected ADK Session Service. |
+| ADK search_skills 远程技能目录检索工具 | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills | search_skills queries the configured Google Cloud Skill Registry. |
+| ADK load_skill 远程技能加载工具 | 集成 | ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills | load_skill fetches and caches a remote registry skill. |
+| class:Skill | 归类为 | 技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算 | TBox 标准类挂载 |
+| class:MemoryFile | 归类为 | AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | TBox 标准类挂载 |
+| class:MemoryContext | 归类为 | Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | TBox 标准类挂载 |
+| class:Session | 归类为 | 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | TBox 标准类挂载 |
+| 技能 paths 匹配基准：相对主工作目录，子代理/切换目录/工作树场景另算 | 集成 | Per-directory monorepo skills: package-scoped .claude/skills directories and frontmatter paths glob | paths 与目录放置共同决定技能作用域；paths 基准为当前主工作目录 |
+| AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | 集成 | 项目指令来源模式（claude-md / claude-md-and-agents-md / managed-only） | 版本/会话可用性与 Project instructions 模式共同决定 AGENTS.md 是否加载 |
+| AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | 集成 | AGENTS.md 不读取的本地 / 覆盖变体：AGENTS.local.md、AGENTS.override.md、.agents/ 目录 | 补充 AGENTS.local/override/.agents 排除规则之外的版本与导入审批差异 |
+| AGENTS.md 可用版本/会话条件，以及附加目录与外部 @path 导入的审批差异 | 集成 | 附加目录 CLAUDE.md 加载开关 | 附加目录中 CLAUDE.md 与 AGENTS.md 的加载差异 |
+| Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | 集成 | Auto Memory 自动记忆 | 写入筛选是 Auto Memory 机制的一部分 |
+| Auto Memory 写入筛选：可从代码/ Git 推导或已被 CLAUDE.md 说明的内容不重复保存 | 集成 | Auto Memory 主题文件 | 筛选后的事实写入 user/feedback/project/reference 主题文件 |
+| 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | 集成 | 会话恢复 Resume/Continue | 恢复状态边界是会话恢复机制的细化 |
+| 会话恢复状态边界：历史、模型、权限模式、活动目标和会话级定时任务的恢复条件 | 集成 | 恢复会话时需重新传入的启动标志（MCP/插件/目录/设置/回退模型） | 状态恢复与启动标志重传是两组不同边界 |
+| Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | 集成 | 云端定时任务 Cloud Scheduled Tasks | 云端定时任务属于云端会话，不读取本机 ~/.claude/skills |
+| Cowork 与云端会话不读取本机 ~/.claude/skills，仅加载 claude.ai 账号启用并在会话启动时同步的技能 | 集成 | 桌面本地定时任务 Desktop Scheduled Tasks | 桌面本地定时任务在本机运行，仍加载本地技能 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
