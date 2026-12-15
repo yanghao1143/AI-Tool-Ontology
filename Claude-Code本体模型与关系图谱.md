@@ -6846,6 +6846,11 @@
 | entry_2_1_347_compaction_hook_removed_messages_return_resume | 记忆上下文 | 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | official-public-changelog-entry | 2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。 |
 | entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start | 安全与许可边界 | 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | official-public-changelog-entry | 2.1.347 changelog 修复 macOS 上网络盘和云盘场景中，通配符 Read 拒绝规则导致沙箱命令启动耗时数分钟的问题。该条目记录沙箱文件规则在高延迟文件系统上的性能边界；不改变通配符 Read 规则的安全语义，也不证明网络盘访问具备本地磁盘的延迟或一致性保证。 |
 | entry_2_1_347_company_cert_ip_restricted_connection_failure | 安全与许可边界 | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | official-public-changelog-entry | 2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。 |
+| entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu | 能力项 | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`claude remote-control --only-plugins claude-science` 下，root 用户可配合 `--dangerously-skip-sandbox` 使用；存在作业调度器时会询问 GPU；多数更新不再重复询问。该条目只记录 Remote Control 插件过滤、root、沙箱与 GPU 调度的交互；`--dangerously-skip-sandbox` 不代表绕过组织策略、权限审批或其他安全控制。 |
+| entry_2_1_347_rm_guard_bazel_path_action_env_workaround | 权限边界 | 2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置 | official-public-changelog-entry | Claude Code 2.1.347 changelog：为新的 rm 检查调整 PATH；若 Bazel 8 或更早版本在 Claude 与用户交替执行时重建，可在 Bazel 配置中设置 `--action_env=PATH=<your PATH>` 与 `--host_action_env=PATH=<your PATH>`。这是构建环境 PATH 兼容说明，不是关闭 rm 防护、绕过审批或允许删除系统目录的方法。 |
+| entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear | 能力项 | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在网关后以及 Bedrock、Vertex、Foundry 上遇到无法解释的 400 错误时，Claude Code 重试一次，随后关闭可选 API 功能，直到执行 `/clear`。该恢复行为不等同于所有 400 都可重试，也不保证请求成功；具体错误仍需结合网关、云厂商与请求体诊断。 |
+| entry_2_1_347_gateway_beta_header_proxy_compatibility | 协议规范 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Bedrock、Google Cloud 与 Claude apps 网关请求会多携带一个 beta 头；若代理拒绝该头，可放行该头，或使用 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部关闭。该条目记录请求头与代理兼容边界，不表示 beta 功能已 GA，也不表示代理可改写请求体；关闭 beta 头后相关实验能力可能不可用。 |
+| entry_2_1_347_effort_ultrathink_prompt_cache_xhigh | 能力项 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -20839,6 +20844,16 @@
 | 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | 集成 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 企业证书 IP 覆盖范围与连接失败修复 |
 | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 类层级：能力项 | 归类为 | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 |  |
+| Claude Code CLI | 提供能力 | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 | 官方 changelog 记录的 CLI 能力/行为 |
+| 类层级：权限边界 | 归类为 | 2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置 |  |
+| Claude Code CLI | 受边界约束 | 2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置 | 官方 changelog 记录的执行/兼容边界 |
+| 类层级：能力项 | 归类为 | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 |  |
+| Claude Code CLI | 提供能力 | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 | 官方 changelog 记录的 CLI 能力/行为 |
+| 类层级：协议规范 | 归类为 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 |  |
+| Claude Code CLI | 经由协议连通 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | 官方 changelog 记录的网关请求兼容协议 |
+| 类层级：能力项 | 归类为 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 |  |
+| Claude Code CLI | 提供能力 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | 官方 changelog 记录的 CLI 能力/行为 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

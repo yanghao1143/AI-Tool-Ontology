@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6799** 个实例、**13988** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6804** 个实例、**13998** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -477,6 +477,7 @@
 | entry_2_1_334_fix_remote_mcp_tool_twice_background_subagent | 后台子代理等待任务时会话转入后台，远程 MCP 工具不再重复调用 | official-public-changelog-entry | 2.1.334 changelog：后台子代理等待任务期间把会话转入后台时，远程 MCP 工具此前会被调用两次（无自定义头的服务器上）；修复后 MCP 工具调用不重复。记录 MCP 协议调用与后台会话衔接边界，不收录内部重试算法。 |
 | fix_335_mcp_oauth_short_lived_token_refresh_half_lifetime | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | official-public-changelog-entry | 2.1.335 Fixed：持有五分钟 OAuth 访问令牌的 MCP 服务器此前在每次请求前刷新令牌；短期令牌现在使用到半个生命周期。属既有 MCP OAuth 令牌生命周期边界的修正细化。 |
 | fix_335_mcp_form_optional_text_field_accept | MCP 表单可选文本字段清空后再次填写，仍可被接受 | official-public-changelog-entry | 2.1.335 Fixed：MCP 表单在可选文本字段被填写又清空后，此前无法被接受；本条目记录该 MCP 交互表单字段校验的修正细化。 |
+| entry_2_1_347_gateway_beta_header_proxy_compatibility | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Bedrock、Google Cloud 与 Claude apps 网关请求会多携带一个 beta 头；若代理拒绝该头，可放行该头，或使用 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部关闭。该条目记录请求头与代理兼容边界，不表示 beta 功能已 GA，也不表示代理可改写请求体；关闭 beta 头后相关实验能力可能不可用。 |
 
 ## 协议 SDK 实现
 
@@ -3217,6 +3218,9 @@
 | entry_2_1_347_prompt_cache_miss_false_status_report | 2.1.347 修复 /cost 与状态栏误报未发生的 prompt cache miss | official-public-changelog-entry | 2.1.347 changelog 修复 /cost 和状态栏在 Advisor 给出建议后报告并未发生的 prompt cache miss 的问题。该条目记录缓存命中/未命中统计展示的正确性；不代表缓存命中率可作为模型能力、上下文召回质量或 AGI 水平的指标。 |
 | entry_2_1_347_plan_mode_headless_missing_tool_turn | 2.1.347 修复 claude -p 计划模式寻找不存在工具而消耗轮次 | official-public-changelog-entry | 2.1.347 changelog 修复 claude -p 中计划模式在给出计划前花费轮次寻找不存在工具的问题。边界：该修复针对无头模式下的工具发现与计划流程；不代表计划模式可绕过权限审批、沙箱、托管策略或用户确认。 |
 | entry_2_1_347_worktree_git_hooks_core_hooks_path | 2.1.347 修复创建 worktree 后仓库 Git hooks 不再运行 | official-public-changelog-entry | 2.1.347 changelog 修复 Claude Code 创建 worktree 后，若仓库设置了 core.hooksPath，原有 Git hooks 不再运行的问题。该条目记录 worktree 与 Git 钩子路径继承的兼容性；不代表 Claude Code 会绕过仓库钩子、签名策略或托管 Git 安全控制。 |
+| entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`claude remote-control --only-plugins claude-science` 下，root 用户可配合 `--dangerously-skip-sandbox` 使用；存在作业调度器时会询问 GPU；多数更新不再重复询问。该条目只记录 Remote Control 插件过滤、root、沙箱与 GPU 调度的交互；`--dangerously-skip-sandbox` 不代表绕过组织策略、权限审批或其他安全控制。 |
+| entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在网关后以及 Bedrock、Vertex、Foundry 上遇到无法解释的 400 错误时，Claude Code 重试一次，随后关闭可选 API 功能，直到执行 `/clear`。该恢复行为不等同于所有 400 都可重试，也不保证请求成功；具体错误仍需结合网关、云厂商与请求体诊断。 |
+| entry_2_1_347_effort_ultrathink_prompt_cache_xhigh | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。 |
 
 ## 安全与许可边界
 
@@ -20207,6 +20211,16 @@
 | 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
 | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | 集成 | CLAUDE_CODE_CERT_STORE 证书信任来源（系统库 / 内置 CA） | 企业证书 IP 覆盖范围与连接失败修复 |
 | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | documented_by | Claude Code 官方公开文档站 | Official Claude Code changelog; mechanism details are recorded in instance summary/attributes. |
+| 类层级：能力项 | 归类为 | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 |  |
+| Claude Code CLI | 暴露能力 | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 | 官方 changelog 记录的 CLI 能力/行为 |
+| 类层级：权限边界 | 归类为 | 2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置 |  |
+| Claude Code CLI | 受边界约束 | 2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置 | 官方 changelog 记录的执行/兼容边界 |
+| 类层级：能力项 | 归类为 | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 |  |
+| Claude Code CLI | 暴露能力 | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 | 官方 changelog 记录的 CLI 能力/行为 |
+| 类层级：协议规范 | 归类为 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 |  |
+| Claude Code CLI | 经由协议连通 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | 官方 changelog 记录的网关请求兼容协议 |
+| 类层级：能力项 | 归类为 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 |  |
+| Claude Code CLI | 暴露能力 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | 官方 changelog 记录的 CLI 能力/行为 |
 
 ## 边界规则
 

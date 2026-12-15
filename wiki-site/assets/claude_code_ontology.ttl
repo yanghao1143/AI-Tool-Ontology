@@ -34125,6 +34125,31 @@
     rdfs:comment "2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu a :Capability ;
+    rdfs:label "2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：`claude remote-control --only-plugins claude-science` 下，root 用户可配合 `--dangerously-skip-sandbox` 使用；存在作业调度器时会询问 GPU；多数更新不再重复询问。该条目只记录 Remote Control 插件过滤、root、沙箱与 GPU 调度的交互；`--dangerously-skip-sandbox` 不代表绕过组织策略、权限审批或其他安全控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_rm_guard_bazel_path_action_env_workaround a :PermissionBoundary ;
+    rdfs:label "2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：为新的 rm 检查调整 PATH；若 Bazel 8 或更早版本在 Claude 与用户交替执行时重建，可在 Bazel 配置中设置 `--action_env=PATH=<your PATH>` 与 `--host_action_env=PATH=<your PATH>`。这是构建环境 PATH 兼容说明，不是关闭 rm 防护、绕过审批或允许删除系统目录的方法。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear a :Capability ;
+    rdfs:label "2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：在网关后以及 Bedrock、Vertex、Foundry 上遇到无法解释的 400 错误时，Claude Code 重试一次，随后关闭可选 API 功能，直到执行 `/clear`。该恢复行为不等同于所有 400 都可重试，也不保证请求成功；具体错误仍需结合网关、云厂商与请求体诊断。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_gateway_beta_header_proxy_compatibility a :Protocol ;
+    rdfs:label "2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：Bedrock、Google Cloud 与 Claude apps 网关请求会多携带一个 beta 头；若代理拒绝该头，可放行该头，或使用 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部关闭。该条目记录请求头与代理兼容边界，不表示 beta 功能已 GA，也不表示代理可改写请求体；关闭 beta 头后相关实验能力可能不可用。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_347_effort_ultrathink_prompt_cache_xhigh a :Capability ;
+    rdfs:label "2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行" ;
+    rdfs:comment "Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -76088,3 +76113,33 @@
 
 :entry_2_1_347_company_cert_ip_restricted_connection_failure :documented_by :doc_claude_code_official_documentation ;
     :relationNote "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes." .
+
+:class:Capability :instance_of :entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu ;
+    :relationNote "" .
+
+:claude_code_cli :exposes :entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu ;
+    :relationNote "官方 changelog 记录的 CLI 能力/行为" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_347_rm_guard_bazel_path_action_env_workaround ;
+    :relationNote "" .
+
+:claude_code_cli :constrained_by :entry_2_1_347_rm_guard_bazel_path_action_env_workaround ;
+    :relationNote "官方 changelog 记录的执行/兼容边界" .
+
+:class:Capability :instance_of :entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear ;
+    :relationNote "" .
+
+:claude_code_cli :exposes :entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear ;
+    :relationNote "官方 changelog 记录的 CLI 能力/行为" .
+
+:class:Protocol :instance_of :entry_2_1_347_gateway_beta_header_proxy_compatibility ;
+    :relationNote "" .
+
+:claude_code_cli :connects_via :entry_2_1_347_gateway_beta_header_proxy_compatibility ;
+    :relationNote "官方 changelog 记录的网关请求兼容协议" .
+
+:class:Capability :instance_of :entry_2_1_347_effort_ultrathink_prompt_cache_xhigh ;
+    :relationNote "" .
+
+:claude_code_cli :exposes :entry_2_1_347_effort_ultrathink_prompt_cache_xhigh ;
+    :relationNote "官方 changelog 记录的 CLI 能力/行为" .

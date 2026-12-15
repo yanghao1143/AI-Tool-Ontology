@@ -106265,6 +106265,125 @@
         "version": "2.1.347",
         "concept": "company-cert-ip-restriction-connection-fix"
       }
+    },
+    {
+      "id": "entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu",
+      "class": "Capability",
+      "label": "2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：`claude remote-control --only-plugins claude-science` 下，root 用户可配合 `--dangerously-skip-sandbox` 使用；存在作业调度器时会询问 GPU；多数更新不再重复询问。该条目只记录 Remote Control 插件过滤、root、沙箱与 GPU 调度的交互；`--dangerously-skip-sandbox` 不代表绕过组织策略、权限审批或其他安全控制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/remote-control"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "command": "claude remote-control --only-plugins claude-science",
+        "root_sandbox_flag": "--dangerously-skip-sandbox",
+        "gpu_scheduler_prompt": true,
+        "update_reprompt": "most updates do not ask again"
+      },
+      "permissions": "公开 changelog 记录的 CLI 行为；root、沙箱、GPU 调度与组织策略仍分别生效，不把该 flag 解释为通用提权或绕过。"
+    },
+    {
+      "id": "entry_2_1_347_rm_guard_bazel_path_action_env_workaround",
+      "class": "PermissionBoundary",
+      "label": "2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：为新的 rm 检查调整 PATH；若 Bazel 8 或更早版本在 Claude 与用户交替执行时重建，可在 Bazel 配置中设置 `--action_env=PATH=<your PATH>` 与 `--host_action_env=PATH=<your PATH>`。这是构建环境 PATH 兼容说明，不是关闭 rm 防护、绕过审批或允许删除系统目录的方法。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "build_tool": "Bazel <=8",
+        "flags": [
+          "--action_env=PATH=<your PATH>",
+          "--host_action_env=PATH=<your PATH>"
+        ],
+        "boundary": "PATH compatibility for dangerous-rm check; not a guard bypass"
+      },
+      "permissions": "该配置只影响 Bazel 重建时的 PATH 传递；rm 防护、权限模式、沙箱、备份与组织策略不因此失效。"
+    },
+    {
+      "id": "entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear",
+      "class": "Capability",
+      "label": "2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：在网关后以及 Bedrock、Vertex、Foundry 上遇到无法解释的 400 错误时，Claude Code 重试一次，随后关闭可选 API 功能，直到执行 `/clear`。该恢复行为不等同于所有 400 都可重试，也不保证请求成功；具体错误仍需结合网关、云厂商与请求体诊断。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "retry_count": 1,
+        "recovery_reset": "/clear",
+        "channels": [
+          "gateway",
+          "Bedrock",
+          "Vertex",
+          "Foundry"
+        ]
+      },
+      "permissions": "错误恢复与功能降级是客户端行为；不改变网关鉴权、云厂商配额、数据处理或服务条款。"
+    },
+    {
+      "id": "entry_2_1_347_gateway_beta_header_proxy_compatibility",
+      "class": "Protocol",
+      "label": "2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：Bedrock、Google Cloud 与 Claude apps 网关请求会多携带一个 beta 头；若代理拒绝该头，可放行该头，或使用 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部关闭。该条目记录请求头与代理兼容边界，不表示 beta 功能已 GA，也不表示代理可改写请求体；关闭 beta 头后相关实验能力可能不可用。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/llm-gateway-protocol"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "channels": [
+          "Bedrock",
+          "Google Cloud",
+          "Claude apps gateway"
+        ],
+        "disable_env": "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1",
+        "proxy_handling": [
+          "allow the additional beta header",
+          "or disable experimental betas"
+        ]
+      },
+      "permissions": "仅记录公开请求头兼容与关闭开关；不收录私有 beta 参数、未发布模型、代理绕过或凭证处理细节。"
+    },
+    {
+      "id": "entry_2_1_347_effort_ultrathink_prompt_cache_xhigh",
+      "class": "Capability",
+      "label": "2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行",
+      "license_status": "official-public-changelog-entry",
+      "summary": "Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/cli-reference"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron 2026-12-15",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.347",
+        "channels": [
+          "Bedrock",
+          "Google Cloud",
+          "Claude apps gateway"
+        ],
+        "model_requirement": "newer models",
+        "cache_behavior": "changing effort keeps prompt cache",
+        "ultrathink_effort": "xhigh"
+      },
+      "permissions": "推理档位与缓存行为受模型能力、网关和云厂商策略约束；不构成性能保证或模型能力排名。"
     }
   ],
   "relations": [
@@ -232171,6 +232290,96 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official Claude Code changelog; mechanism details are recorded in instance summary/attributes."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "类层级：能力项",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu",
+      "target_label": "2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu",
+      "target_label": "2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互",
+      "channel_or_note": "官方 changelog 记录的 CLI 能力/行为"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "类层级：权限边界",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_rm_guard_bazel_path_action_env_workaround",
+      "target_label": "2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "entry_2_1_347_rm_guard_bazel_path_action_env_workaround",
+      "target_label": "2.1.347 危险 rm 检查与 Bazel 构建 PATH 的兼容配置",
+      "channel_or_note": "官方 changelog 记录的执行/兼容边界"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "类层级：能力项",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear",
+      "target_label": "2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear",
+      "target_label": "2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级",
+      "channel_or_note": "官方 changelog 记录的 CLI 能力/行为"
+    },
+    {
+      "source_id": "class:Protocol",
+      "source_label": "类层级：协议规范",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_gateway_beta_header_proxy_compatibility",
+      "target_label": "2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "connects_via",
+      "relation_label": "connects via",
+      "target_id": "entry_2_1_347_gateway_beta_header_proxy_compatibility",
+      "target_label": "2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关",
+      "channel_or_note": "官方 changelog 记录的网关请求兼容协议"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "类层级：能力项",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_347_effort_ultrathink_prompt_cache_xhigh",
+      "target_label": "2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "claude_code_cli",
+      "source_label": "Claude Code CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "entry_2_1_347_effort_ultrathink_prompt_cache_xhigh",
+      "target_label": "2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行",
+      "channel_or_note": "官方 changelog 记录的 CLI 能力/行为"
     }
   ],
   "boundaries": [
