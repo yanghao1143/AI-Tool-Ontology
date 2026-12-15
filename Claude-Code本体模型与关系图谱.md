@@ -6599,6 +6599,20 @@
 | skill_disable_model_invocation_preload_scheduled_boundary | 技能 | disable-model-invocation 的预载与定时触发边界 | official-public-documentation-entry | disable-model-invocation: true 不仅阻止 Claude 自动加载技能，也阻止该技能被预加载进子代理，并阻止会话级定时任务以该技能作为提示触发；用户仍可手动斜杠调用。 |
 | doc_sdk_skill_allowlist_exact_names | 代理 SDK | Agent SDK skills 选项精确白名单与派发旁路 | official-public-documentation-entry | Claude Agent SDK 的 skills 选项接受 "all"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。 |
 | mem_auto_memory_file_read_recall_not_vector | 记忆上下文 | Auto Memory 召回路径：索引加载与主题文件按需读取 | session-context-management | Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。 |
+| skill_openai_agent_skills | 技能 | OpenAI Agent Skills（SKILL.md 技能包） | official-public-docs-derived | OpenAI Agent Skills 是包含 SKILL.md 清单的目录，清单含 name、description、指令，以及可选 references、scripts、templates 等资源；技能用于把可复用工作流、组织规范、模板和脚本打包给 ChatGPT、Codex、Responses API shell 或 Agents API 沙箱使用。模型先看到 name/description 元数据，用户请求匹配或显式调用后才读取完整指令；技能指令作为用户 prompt 输入，而不是 system prompt，与其他用户提供指令同优先级。OpenAI 称其兼容开源 Agent Skills standard。 |
+| cap_openai_skills_runtime | 能力项 | OpenAI Skills 运行时加载与沙箱目录发现 | official-public-docs-derived | Responses API shell 工具把可用技能的 name、description、path 放入用户 prompt 上下文；模型按元数据决定是否调用，再通过 path 读取 SKILL.md。托管容器支持 skill_reference 与内联 zip bundle；Agents API 不使用托管 shell 的 skill_reference 附件格式，而是把技能目录放入沙箱，并在创建 session 时通过 environment.capability_directories 注册父目录。harness 搜索这些目录中的 SKILL.md 并把名称和描述加入上下文。capability directory 必须位于沙箱内、绝对且唯一，不能含 . 或 .. 路径段，每个 session 最多 32 个，且目录必须已存在。 |
+| api_openai_skills | 接入面 | OpenAI Skills API（版本化技能包上传与引用） | official-public-docs-derived | OpenAI Skills API 支持以 multipart 目录上传或上传含单个顶层文件夹的 .zip；上传技能使用版本化 bundle。托管 shell 可通过 skill_id/version 的 skill_reference 引用，也可在容器环境 skills 数组中内联 base64 zip。 |
+| api_openai_agents_memory_history | 接入面 | OpenAI Agents API Memory & History Stores | official-public-docs-derived | Agents API 提供 memory 与 history 两类 store：memory 保存可编辑文本笔记，每条笔记有 path 和 revision，代理可搜索、读取、创建、更新；history 保存挂载到 store 的会话消息，代理可搜索历史对话并读取原始消息。可在创建 agent 或 session 时配置 memory/history 工具，session 可覆盖 agent 工具配置；应用可直接管理笔记、列出 history store 中的 session，并检查工具检索内容。 |
+| memctx_openai_agents_memory_tool | 记忆上下文 | Agents API Memory Tool（路径化文本笔记与版本并发控制） | official-public-docs-derived | memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。 |
+| memctx_openai_agents_history_tool | 记忆上下文 | Agents API History Tool（跨会话原始消息检索） | official-public-docs-derived | history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。 |
+| memctx_chatgpt_memory | 记忆上下文 | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | official-public-docs-derived | ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。 |
+| cap_chatgpt_workspace_agents | 能力项 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） | official-public-docs-derived | ChatGPT Workspace Agents 是 Business、Enterprise 或 Edu 工作区中的共享代理，可连接应用、遵循 skills、按计划运行并与同事共享；技能可打包指令、资源和脚本，可上传已有技能或使用内置 skill builder，官方称技能基于开源 agent skills standard。代理可启用 Memory，通过持久文件夹跨 session 保存 notes、drafts、outputs；ChatGPT 中每个用户有独立 memory，队友可在 agent 页面查看自己的 memory。 |
+| cap_openai_agents_api_long_running_work | 能力项 | Agents API 长程任务与托管状态（自动压缩、多代理、会话项） | official-public-docs-derived | Agents API 由 OpenAI 运行托管 Codex harness，面向长时任务并保存 session 配置、轮次和 items；官方列出自动上下文压缩、多代理编排、programmatic tool calling 和 MCP 支持。Agents SDK 由应用控制代理循环、存储、审批和运行时集成；Responses API 由应用自行管理历史、响应链或 Conversations。Agents API session、Agents SDK session、Responses conversation 与 sandbox 是不同资源。可验证边界是任务规划、工具调用、上下文压缩、状态持久化、多代理编排、沙箱和权限控制，而不是通用智能保证。 |
+| mem_import_parser_code_span_html_comment_strip | 记忆上下文 | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | official-public-docs-derived | Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation. |
+| mem_rules_frontmatter_invalid_yaml_strip | 记忆文件 | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | official-public-docs-derived | Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries. |
+| mem_external_import_approval_user_scope_cowork | 权限边界 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | official-public-docs-derived | Official memory documentation: the first time an interactive terminal session starts in a project with an @path import that resolves outside the working directory, Claude Code shows an approval dialog listing the files. If declined, the imports stay disabled and the dialog does not appear again in that documented flow. User-scope memory files such as ~/.claude/CLAUDE.md and ~/.claude/rules/ are files the user wrote and load without the dialog, except that Cowork sessions on desktop still show the external-import approval dialog. |
+| entry_2_1_280_cowork_memory_write_conflict_middle_drop | 记忆上下文 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | official-public-docs-derived | Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature. |
+| entry_2_1_268_tag_public_channel_memory_isolation | 记忆上下文 | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | official-public-docs-derived | Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee. |
 
 ## 3. 关系表：组件如何连通
 
@@ -19996,6 +20010,41 @@
 | Agent SDK skills 选项精确白名单与派发旁路 | 集成 | SDK 技能/命令/记忆自动加载 | SDK 技能加载与白名单控制 |
 | class:MemoryContext | 归类为 | Auto Memory 召回路径：索引加载与主题文件按需读取 | 类层级：MemoryContext |
 | Auto Memory 召回路径：索引加载与主题文件按需读取 | 集成 | 按需记忆回读（文件工具触发） | 主题文件按需读取的召回路径 |
+| 技能 | 归类为 | OpenAI Agent Skills（SKILL.md 技能包） |  |
+| 能力项 | 归类为 | OpenAI Skills 运行时加载与沙箱目录发现 |  |
+| 接入面 | 归类为 | OpenAI Skills API（版本化技能包上传与引用） |  |
+| 接入面 | 归类为 | OpenAI Agents API Memory & History Stores |  |
+| 记忆上下文 | 归类为 | Agents API Memory Tool（路径化文本笔记与版本并发控制） |  |
+| 记忆上下文 | 归类为 | Agents API History Tool（跨会话原始消息检索） |  |
+| 记忆上下文 | 归类为 | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） |  |
+| 能力项 | 归类为 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） |  |
+| 能力项 | 归类为 | Agents API 长程任务与托管状态（自动压缩、多代理、会话项） |  |
+| OpenAI | 提供 | OpenAI Skills API（版本化技能包上传与引用） | OpenAI 提供 Skills API 接入面。 |
+| OpenAI Skills API（版本化技能包上传与引用） | 提供能力 | OpenAI Skills 运行时加载与沙箱目录发现 | Skills API 与托管 shell/Agents API 技能加载机制配套。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 提供能力 | OpenAI Skills 运行时加载与沙箱目录发现 | Agents API 通过沙箱 capability directories 发现技能。 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 提供能力 | OpenAI Skills 运行时加载与沙箱目录发现 | Responses API shell 工具把技能元数据放入用户 prompt 并支持技能引用/内联包。 |
+| OpenAI Agents SDK | 提供能力 | OpenAI Skills 运行时加载与沙箱目录发现 | Agents SDK ShellTool 支持托管容器技能引用与内联技能包。 |
+| OpenAI | 提供 | OpenAI Agents API Memory & History Stores | OpenAI 提供 Agents API Memory/History Stores 接入面。 |
+| OpenAI Agents API Memory & History Stores | 提供能力 | Agents API Memory Tool（路径化文本笔记与版本并发控制） | Memory store 暴露路径化笔记检索与更新工具。 |
+| OpenAI Agents API Memory & History Stores | 提供能力 | Agents API History Tool（跨会话原始消息检索） | History store 暴露跨会话消息检索工具。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 提供能力 | Agents API Memory Tool（路径化文本笔记与版本并发控制） | Agents API 可在 agent/session 配置中启用 memory 工具。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 提供能力 | Agents API History Tool（跨会话原始消息检索） | Agents API 可在 agent/session 配置中启用 history 工具。 |
+| ChatGPT 消费级应用（Web / 桌面 / 移动） | 提供能力 | ChatGPT Memory（个人偏好、保存记忆与聊天历史引用） | ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。 |
+| ChatGPT Business（原 Team）团队工作区 | 提供能力 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） | Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。 |
+| ChatGPT Enterprise 企业工作区 | 提供能力 | ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务） | Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 提供能力 | Agents API 长程任务与托管状态（自动压缩、多代理、会话项） | Agents API 提供托管长程任务、状态保存、压缩与多代理编排。 |
+| class:MemoryContext | 归类为 | CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 受控 TBox 归类边。 |
+| class:MemoryFile | 归类为 | .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | 受控 TBox 归类边。 |
+| class:PermissionBoundary | 归类为 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 受控 TBox 归类边。 |
+| class:MemoryContext | 归类为 | 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | 受控 TBox 归类边。 |
+| class:MemoryContext | 归类为 | Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | 受控 TBox 归类边。 |
+| CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 导入解析与上下文清洗作用于 CLAUDE.md/AGENTS.md 指令文件。 |
+| CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离 | 集成 | @path 导入语法：递归引用最多四跳 | 与 @path 递归导入深度共同约束导入展开。 |
+| .claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除 | 集成 | paths frontmatter 路径作用域规则 | 补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。 |
+| 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 集成 | CLAUDE.md / AGENTS.md 项目指令记忆 | 外部 @path 导入批准作用于项目指令文件加载。 |
+| 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | 集成 | 设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异 | 补充首次批准、拒绝后的加载状态以及用户级/Cowork 例外。 |
+| 2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段 | 集成 | Auto Memory 自动记忆 | Cowork 会话自动记忆写入冲突的版本修复。 |
+| Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享 | 集成 | Auto Memory 自动记忆 | Claude Tag 公共频道的自动记忆召回作用域隔离。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

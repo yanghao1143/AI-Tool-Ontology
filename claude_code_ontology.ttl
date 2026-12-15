@@ -32910,6 +32910,76 @@
     rdfs:comment "Auto Memory 启动时只加载 MEMORY.md 索引的前 200 行或 25KB；user/feedback/project/reference 主题文件不在启动时加载，Claude 需要时通过标准文件工具读取。界面中的 Recalled memories 对应记忆文件读取/更新，而不是官方文档描述的向量检索。" ;
     :licenseStatus "session-context-management" .
 
+:skill_openai_agent_skills a :Skill ;
+    rdfs:label "OpenAI Agent Skills（SKILL.md 技能包）" ;
+    rdfs:comment "OpenAI Agent Skills 是包含 SKILL.md 清单的目录，清单含 name、description、指令，以及可选 references、scripts、templates 等资源；技能用于把可复用工作流、组织规范、模板和脚本打包给 ChatGPT、Codex、Responses API shell 或 Agents API 沙箱使用。模型先看到 name/description 元数据，用户请求匹配或显式调用后才读取完整指令；技能指令作为用户 prompt 输入，而不是 system prompt，与其他用户提供指令同优先级。OpenAI 称其兼容开源 Agent Skills standard。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_skills_runtime a :Capability ;
+    rdfs:label "OpenAI Skills 运行时加载与沙箱目录发现" ;
+    rdfs:comment "Responses API shell 工具把可用技能的 name、description、path 放入用户 prompt 上下文；模型按元数据决定是否调用，再通过 path 读取 SKILL.md。托管容器支持 skill_reference 与内联 zip bundle；Agents API 不使用托管 shell 的 skill_reference 附件格式，而是把技能目录放入沙箱，并在创建 session 时通过 environment.capability_directories 注册父目录。harness 搜索这些目录中的 SKILL.md 并把名称和描述加入上下文。capability directory 必须位于沙箱内、绝对且唯一，不能含 . 或 .. 路径段，每个 session 最多 32 个，且目录必须已存在。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_openai_skills a :APISurface ;
+    rdfs:label "OpenAI Skills API（版本化技能包上传与引用）" ;
+    rdfs:comment "OpenAI Skills API 支持以 multipart 目录上传或上传含单个顶层文件夹的 .zip；上传技能使用版本化 bundle。托管 shell 可通过 skill_id/version 的 skill_reference 引用，也可在容器环境 skills 数组中内联 base64 zip。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:api_openai_agents_memory_history a :APISurface ;
+    rdfs:label "OpenAI Agents API Memory & History Stores" ;
+    rdfs:comment "Agents API 提供 memory 与 history 两类 store：memory 保存可编辑文本笔记，每条笔记有 path 和 revision，代理可搜索、读取、创建、更新；history 保存挂载到 store 的会话消息，代理可搜索历史对话并读取原始消息。可在创建 agent 或 session 时配置 memory/history 工具，session 可覆盖 agent 工具配置；应用可直接管理笔记、列出 history store 中的 session，并检查工具检索内容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_agents_memory_tool a :MemoryContext ;
+    rdfs:label "Agents API Memory Tool（路径化文本笔记与版本并发控制）" ;
+    rdfs:comment "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_agents_history_tool a :MemoryContext ;
+    rdfs:label "Agents API History Tool（跨会话原始消息检索）" ;
+    rdfs:comment "history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_chatgpt_memory a :MemoryContext ;
+    rdfs:label "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）" ;
+    rdfs:comment "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_chatgpt_workspace_agents a :Capability ;
+    rdfs:label "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）" ;
+    rdfs:comment "ChatGPT Workspace Agents 是 Business、Enterprise 或 Edu 工作区中的共享代理，可连接应用、遵循 skills、按计划运行并与同事共享；技能可打包指令、资源和脚本，可上传已有技能或使用内置 skill builder，官方称技能基于开源 agent skills standard。代理可启用 Memory，通过持久文件夹跨 session 保存 notes、drafts、outputs；ChatGPT 中每个用户有独立 memory，队友可在 agent 页面查看自己的 memory。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_api_long_running_work a :Capability ;
+    rdfs:label "Agents API 长程任务与托管状态（自动压缩、多代理、会话项）" ;
+    rdfs:comment "Agents API 由 OpenAI 运行托管 Codex harness，面向长时任务并保存 session 配置、轮次和 items；官方列出自动上下文压缩、多代理编排、programmatic tool calling 和 MCP 支持。Agents SDK 由应用控制代理循环、存储、审批和运行时集成；Responses API 由应用自行管理历史、响应链或 Conversations。Agents API session、Agents SDK session、Responses conversation 与 sandbox 是不同资源。可验证边界是任务规划、工具调用、上下文压缩、状态持久化、多代理编排、沙箱和权限控制，而不是通用智能保证。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_import_parser_code_span_html_comment_strip a :MemoryContext ;
+    rdfs:label "CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离" ;
+    rdfs:comment "Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_rules_frontmatter_invalid_yaml_strip a :MemoryFile ;
+    rdfs:label ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除" ;
+    rdfs:comment "Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:mem_external_import_approval_user_scope_cowork a :PermissionBoundary ;
+    rdfs:label "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外" ;
+    rdfs:comment "Official memory documentation: the first time an interactive terminal session starts in a project with an @path import that resolves outside the working directory, Claude Code shows an approval dialog listing the files. If declined, the imports stay disabled and the dialog does not appear again in that documented flow. User-scope memory files such as ~/.claude/CLAUDE.md and ~/.claude/rules/ are files the user wrote and load without the dialog, except that Cowork sessions on desktop still show the external-import approval dialog." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_280_cowork_memory_write_conflict_middle_drop a :MemoryContext ;
+    rdfs:label "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段" ;
+    rdfs:comment "Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_268_tag_public_channel_memory_isolation a :MemoryContext ;
+    rdfs:label "Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享" ;
+    rdfs:comment "Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee." ;
+    :licenseStatus "official-public-docs-derived" .
+
 :doc_analytics_team_enterprise_dashboard :constrained_by :doc_analytics_attribution_excluded_generated_files ;
     :relationNote "" .
 
@@ -73085,3 +73155,108 @@
 
 :mem_auto_memory_file_read_recall_not_vector :integrates_with :mem_on_demand_recall ;
     :relationNote "主题文件按需读取的召回路径" .
+
+:class:Skill :instance_of :skill_openai_agent_skills ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_skills_runtime ;
+    :relationNote "" .
+
+:class:APISurface :instance_of :api_openai_skills ;
+    :relationNote "" .
+
+:class:APISurface :instance_of :api_openai_agents_memory_history ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_openai_agents_memory_tool ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_openai_agents_history_tool ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_chatgpt_memory ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_chatgpt_workspace_agents ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_openai_agents_api_long_running_work ;
+    :relationNote "" .
+
+:vendor_openai :offers :api_openai_skills ;
+    :relationNote "OpenAI 提供 Skills API 接入面。" .
+
+:api_openai_skills :exposes :cap_openai_skills_runtime ;
+    :relationNote "Skills API 与托管 shell/Agents API 技能加载机制配套。" .
+
+:api_openai_agents_api :exposes :cap_openai_skills_runtime ;
+    :relationNote "Agents API 通过沙箱 capability directories 发现技能。" .
+
+:api_openai_responses :exposes :cap_openai_skills_runtime ;
+    :relationNote "Responses API shell 工具把技能元数据放入用户 prompt 并支持技能引用/内联包。" .
+
+:product_openai_agents_sdk :exposes :cap_openai_skills_runtime ;
+    :relationNote "Agents SDK ShellTool 支持托管容器技能引用与内联技能包。" .
+
+:vendor_openai :offers :api_openai_agents_memory_history ;
+    :relationNote "OpenAI 提供 Agents API Memory/History Stores 接入面。" .
+
+:api_openai_agents_memory_history :exposes :memctx_openai_agents_memory_tool ;
+    :relationNote "Memory store 暴露路径化笔记检索与更新工具。" .
+
+:api_openai_agents_memory_history :exposes :memctx_openai_agents_history_tool ;
+    :relationNote "History store 暴露跨会话消息检索工具。" .
+
+:api_openai_agents_api :exposes :memctx_openai_agents_memory_tool ;
+    :relationNote "Agents API 可在 agent/session 配置中启用 memory 工具。" .
+
+:api_openai_agents_api :exposes :memctx_openai_agents_history_tool ;
+    :relationNote "Agents API 可在 agent/session 配置中启用 history 工具。" .
+
+:product_chatgpt_app :exposes :memctx_chatgpt_memory ;
+    :relationNote "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。" .
+
+:product_chatgpt_business :exposes :cap_chatgpt_workspace_agents ;
+    :relationNote "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。" .
+
+:product_chatgpt_enterprise :exposes :cap_chatgpt_workspace_agents ;
+    :relationNote "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。" .
+
+:api_openai_agents_api :exposes :cap_openai_agents_api_long_running_work ;
+    :relationNote "Agents API 提供托管长程任务、状态保存、压缩与多代理编排。" .
+
+:class:MemoryContext :instance_of :mem_import_parser_code_span_html_comment_strip ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:MemoryFile :instance_of :mem_rules_frontmatter_invalid_yaml_strip ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:PermissionBoundary :instance_of :mem_external_import_approval_user_scope_cowork ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:MemoryContext :instance_of :entry_2_1_280_cowork_memory_write_conflict_middle_drop ;
+    :relationNote "受控 TBox 归类边。" .
+
+:class:MemoryContext :instance_of :entry_2_1_268_tag_public_channel_memory_isolation ;
+    :relationNote "受控 TBox 归类边。" .
+
+:mem_import_parser_code_span_html_comment_strip :integrates_with :mem_claude_md ;
+    :relationNote "导入解析与上下文清洗作用于 CLAUDE.md/AGENTS.md 指令文件。" .
+
+:mem_import_parser_code_span_html_comment_strip :integrates_with :mem_at_path_import_depth ;
+    :relationNote "与 @path 递归导入深度共同约束导入展开。" .
+
+:mem_rules_frontmatter_invalid_yaml_strip :integrates_with :mem_path_scoped_rules ;
+    :relationNote "补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。" .
+
+:mem_external_import_approval_user_scope_cowork :integrates_with :mem_claude_md ;
+    :relationNote "外部 @path 导入批准作用于项目指令文件加载。" .
+
+:mem_external_import_approval_user_scope_cowork :integrates_with :doc_memory_agents_md_hook_import_add_dir_difference ;
+    :relationNote "补充首次批准、拒绝后的加载状态以及用户级/Cowork 例外。" .
+
+:entry_2_1_280_cowork_memory_write_conflict_middle_drop :integrates_with :mem_auto_memory ;
+    :relationNote "Cowork 会话自动记忆写入冲突的版本修复。" .
+
+:entry_2_1_268_tag_public_channel_memory_isolation :integrates_with :mem_auto_memory ;
+    :relationNote "Claude Tag 公共频道的自动记忆召回作用域隔离。" .

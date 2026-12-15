@@ -98851,6 +98851,376 @@
         "source_channel": "official-public-docs",
         "retrieval_model": "file-index-plus-on-demand-file-read"
       }
+    },
+    {
+      "id": "skill_openai_agent_skills",
+      "class": "Skill",
+      "label": "OpenAI Agent Skills（SKILL.md 技能包）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能内容、脚本、模板与版本化 bundle 的使用范围以 OpenAI 官方文档、账户条款和上传者权限为准；兼容开源 Agent Skills standard 不等于认证、许可授予或安全背书。",
+      "summary": "OpenAI Agent Skills 是包含 SKILL.md 清单的目录，清单含 name、description、指令，以及可选 references、scripts、templates 等资源；技能用于把可复用工作流、组织规范、模板和脚本打包给 ChatGPT、Codex、Responses API shell 或 Agents API 沙箱使用。模型先看到 name/description 元数据，用户请求匹配或显式调用后才读取完整指令；技能指令作为用户 prompt 输入，而不是 system prompt，与其他用户提供指令同优先级。OpenAI 称其兼容开源 Agent Skills standard。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/tools-skills",
+        "https://developers.openai.com/plugins/build/skills",
+        "https://openai.github.io/openai-agents-python/tools/"
+      ],
+      "attributes": {
+        "manifest": [
+          "name",
+          "description",
+          "instructions"
+        ],
+        "optional_assets": [
+          "references",
+          "scripts",
+          "templates"
+        ],
+        "activation": [
+          "metadata-first",
+          "user-request-match",
+          "explicit-invocation"
+        ],
+        "instruction_channel": "user prompt",
+        "standard_compatibility": "open Agent Skills standard",
+        "compatibility_note": "compatibility does not imply certification or license grant"
+      }
+    },
+    {
+      "id": "cap_openai_skills_runtime",
+      "class": "Capability",
+      "label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "license_status": "official-public-docs-derived",
+      "permissions": "技能及其支撑文件在提供给代理前应审查；本地 shell 的文件系统、网络、命令执行和审批由应用执行器与沙箱策略负责，Agents SDK 不自动提供沙箱。",
+      "summary": "Responses API shell 工具把可用技能的 name、description、path 放入用户 prompt 上下文；模型按元数据决定是否调用，再通过 path 读取 SKILL.md。托管容器支持 skill_reference 与内联 zip bundle；Agents API 不使用托管 shell 的 skill_reference 附件格式，而是把技能目录放入沙箱，并在创建 session 时通过 environment.capability_directories 注册父目录。harness 搜索这些目录中的 SKILL.md 并把名称和描述加入上下文。capability directory 必须位于沙箱内、绝对且唯一，不能含 . 或 .. 路径段，每个 session 最多 32 个，且目录必须已存在。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/tools-skills",
+        "https://developers.openai.com/api/docs/guides/agents",
+        "https://openai.github.io/openai-agents-python/tools/"
+      ],
+      "attributes": {
+        "responses_loading": [
+          "name",
+          "description",
+          "path",
+          "user prompt context"
+        ],
+        "hosted_container": [
+          "skill_reference",
+          "inline base64 zip"
+        ],
+        "agents_api_discovery": [
+          "sandbox directories",
+          "environment.capability_directories",
+          "SKILL.md search"
+        ],
+        "limits": {
+          "max_capability_directories_per_session": 32,
+          "path_rules": [
+            "inside sandbox",
+            "absolute",
+            "unique",
+            "no . or .. segments",
+            "must already exist"
+          ]
+        },
+        "local_shell_approval": "SDK approval does not provide a sandbox; application executor enforces permissions and isolation"
+      }
+    },
+    {
+      "id": "api_openai_skills",
+      "class": "APISurface",
+      "label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "API 可用性、计费、版本保留、容器执行和文件限制以 OpenAI 官方控制台与 API 文档为准；密钥不写入本体。",
+      "summary": "OpenAI Skills API 支持以 multipart 目录上传或上传含单个顶层文件夹的 .zip；上传技能使用版本化 bundle。托管 shell 可通过 skill_id/version 的 skill_reference 引用，也可在容器环境 skills 数组中内联 base64 zip。",
+      "sources": [
+        "https://platform.openai.com/docs/guides/tools-skills",
+        "https://openai.github.io/openai-agents-python/tools/"
+      ],
+      "attributes": {
+        "endpoint": "POST /v1/skills",
+        "upload_formats": [
+          "multipart files[]",
+          "zip with a single top-level folder"
+        ],
+        "versioning": "versioned bundles",
+        "reference_formats": [
+          "skill_reference",
+          "inline base64 zip"
+        ]
+      }
+    },
+    {
+      "id": "api_openai_agents_memory_history",
+      "class": "APISurface",
+      "label": "OpenAI Agents API Memory & History Stores",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Store、session、消息和笔记的项目隔离、保留期、计费与访问控制以 OpenAI 官方文档和控制台为准。",
+      "summary": "Agents API 提供 memory 与 history 两类 store：memory 保存可编辑文本笔记，每条笔记有 path 和 revision，代理可搜索、读取、创建、更新；history 保存挂载到 store 的会话消息，代理可搜索历史对话并读取原始消息。可在创建 agent 或 session 时配置 memory/history 工具，session 可覆盖 agent 工具配置；应用可直接管理笔记、列出 history store 中的 session，并检查工具检索内容。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/memory-and-history",
+        "https://platform.openai.com/docs/guides/agents/memory-and-history"
+      ],
+      "attributes": {
+        "stores": [
+          "memory",
+          "history"
+        ],
+        "agent_configuration": [
+          "create agent",
+          "create session override"
+        ],
+        "application_management": [
+          "notes CRUD",
+          "list sessions",
+          "inspect retrieval"
+        ]
+      }
+    },
+    {
+      "id": "memctx_openai_agents_memory_tool",
+      "class": "MemoryContext",
+      "label": "Agents API Memory Tool（路径化文本笔记与版本并发控制）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "笔记内容、路径、revision、并发冲突和保留策略由应用与 OpenAI 服务端控制；不要把笔记当作不可变审计日志。",
+      "summary": "memory 工具让代理按 path 搜索、读取、创建和更新笔记；默认提示代理在相关时查阅并保存或更新有用信息，可通过工具 instructions 覆盖保存条件。更新时需使用读取返回的 revision 作为 expected_revision，防止并发覆盖；若返回 409 或 503，应重新读取并比较内容与 revision 后重试，编辑可能在 API 返回 503 前已生效。memory_store_id 是已弃用别名，请求应使用 store_id。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/memory-and-history",
+        "https://platform.openai.com/docs/guides/agents/memory-and-history"
+      ],
+      "attributes": {
+        "note_fields": [
+          "path",
+          "content",
+          "id",
+          "revision"
+        ],
+        "operations": [
+          "search",
+          "read",
+          "create",
+          "update",
+          "delete"
+        ],
+        "concurrency": "expected_revision optimistic concurrency; reread before 409/503 retry",
+        "instructions_override": true,
+        "deprecated_alias": "memory_store_id"
+      }
+    },
+    {
+      "id": "memctx_openai_agents_history_tool",
+      "class": "MemoryContext",
+      "label": "Agents API History Tool（跨会话原始消息检索）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "历史消息包含用户、工具调用和可能的敏感数据；检索范围、store 隔离、保留与删除以官方文档和项目配置为准。",
+      "summary": "history 工具检索挂载到同一 history store 的会话；代理可搜索过去对话并读取原始消息。要把搜索限制在单个会话，可在 input 中加入 session_id 过滤。应用可列出 history store 中的 sessions，分页获取完整 session 对象，并用 session id 读取消息和工具调用。会话记录需在 agent.session.turn.completed 后再搜索，以避免读到未完成轮次。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents/memory-and-history",
+        "https://platform.openai.com/docs/guides/agents/memory-and-history"
+      ],
+      "attributes": {
+        "retrieval": [
+          "search past conversations",
+          "read original messages",
+          "session_id filter"
+        ],
+        "application_api": [
+          "list sessions",
+          "paginate",
+          "retrieve messages and tool calls"
+        ],
+        "consistency": "search after agent.session.turn.completed"
+      }
+    },
+    {
+      "id": "memctx_chatgpt_memory",
+      "class": "MemoryContext",
+      "label": "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Memory 功能随计划、地区、平台和工作区设置变化；关闭 Memory 不删除历史聊天，删除记忆也不自动删除原始聊天、文件或连接应用中的来源。",
+      "summary": "ChatGPT Memory 可在启用后从过去聊天、保存记忆、自定义指令、Library 文件和已连接应用等来源中选择相关信息；它不会保留每次对话的全部细节，也不是固定存储。Memory summary 是高层视图，可能不展示全部来源；Sources 可显示贡献上下文的聊天、记忆、指令、文件或连接邮件。Saved memories 与聊天历史分开存储，删除原聊天不会自动删除独立保存记忆；关闭 Reference chat history 后，从聊天历史派生的信息会在 30 天内安排删除，但原聊天仍保留。临时聊天不创建或更新记忆。",
+      "sources": [
+        "https://help.openai.com/en/articles/8705355-memory-in-chatgpt"
+      ],
+      "attributes": {
+        "sources": [
+          "past chats",
+          "saved memories",
+          "custom instructions",
+          "Library files",
+          "connected apps"
+        ],
+        "controls": [
+          "memory summary",
+          "saved memories",
+          "reference chat history",
+          "sources",
+          "delete and turn off"
+        ],
+        "retention": {
+          "chat_history_derived_info_deletion_scheduled_days": 30,
+          "deleted_saved_memory_log_retention_days": 30
+        },
+        "separation": "saved memories are separate from chat history",
+        "temporary_chat": "does not create or update memories",
+        "regulated_workspace": "improved memory disabled by default in ChatGPT Healthcare and regulated Enterprise; project-only memory limits cross-project references"
+      }
+    },
+    {
+      "id": "cap_chatgpt_workspace_agents",
+      "class": "Capability",
+      "label": "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "工作区管理员控制可用应用动作、审批、共享范围和账号归属；每个运行使用的连接身份、写入权限和外部系统授权以管理员配置为准。",
+      "summary": "ChatGPT Workspace Agents 是 Business、Enterprise 或 Edu 工作区中的共享代理，可连接应用、遵循 skills、按计划运行并与同事共享；技能可打包指令、资源和脚本，可上传已有技能或使用内置 skill builder，官方称技能基于开源 agent skills standard。代理可启用 Memory，通过持久文件夹跨 session 保存 notes、drafts、outputs；ChatGPT 中每个用户有独立 memory，队友可在 agent 页面查看自己的 memory。",
+      "sources": [
+        "https://developers.openai.com/cookbook/examples/chatgpt/workspace_agents"
+      ],
+      "attributes": {
+        "availability": [
+          "ChatGPT Business",
+          "ChatGPT Enterprise",
+          "ChatGPT Edu"
+        ],
+        "capabilities": [
+          "connected apps",
+          "skills",
+          "scheduled runs",
+          "sharing",
+          "persistent memory folder"
+        ],
+        "memory_scope": "per-user memory in ChatGPT",
+        "permissions": [
+          "admin-controlled app actions",
+          "write action approvals",
+          "agent-owned or per-user connections"
+        ]
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_long_running_work",
+      "class": "Capability",
+      "label": "Agents API 长程任务与托管状态（自动压缩、多代理、会话项）",
+      "license_status": "official-public-docs-derived",
+      "permissions": "长程任务、会话状态、沙箱、工具审批、数据保留和计费以 OpenAI 官方文档与账户配置为准；官方资料未把这些机制定义为 AGI。",
+      "summary": "Agents API 由 OpenAI 运行托管 Codex harness，面向长时任务并保存 session 配置、轮次和 items；官方列出自动上下文压缩、多代理编排、programmatic tool calling 和 MCP 支持。Agents SDK 由应用控制代理循环、存储、审批和运行时集成；Responses API 由应用自行管理历史、响应链或 Conversations。Agents API session、Agents SDK session、Responses conversation 与 sandbox 是不同资源。可验证边界是任务规划、工具调用、上下文压缩、状态持久化、多代理编排、沙箱和权限控制，而不是通用智能保证。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "runtime": "managed Codex harness",
+        "state": [
+          "session configuration",
+          "turns",
+          "items"
+        ],
+        "mechanisms": [
+          "automatic context compaction",
+          "multi-agent orchestration",
+          "programmatic tool calling",
+          "MCP"
+        ],
+        "agi_claim": "not defined as AGI in cited official docs",
+        "distinct_resources": [
+          "Agents API session",
+          "Agents SDK session",
+          "Responses conversation",
+          "sandbox"
+        ]
+      }
+    },
+    {
+      "id": "mem_import_parser_code_span_html_comment_strip",
+      "class": "MemoryContext",
+      "label": "CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离",
+      "license_status": "official-public-docs-derived",
+      "permissions": "仅记录官方文档公开的上下文组装规则；不代表完整 Markdown 解析器实现、安全消毒或跨文件权限绕过。",
+      "summary": "Official memory documentation: @path import parsing skips Markdown code spans and fenced code blocks, so an @path written inside code is treated literally. Block-level HTML comments such as <!-- maintainer notes --> are stripped before content is injected into Claude's context, while comments inside code blocks are preserved. The entry models context preprocessing only, not internal parser implementation.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "round": "694",
+        "concept": "memory-import-context-preprocessing",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "mem_rules_frontmatter_invalid_yaml_strip",
+      "class": "MemoryFile",
+      "label": ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除",
+      "license_status": "official-public-docs-derived",
+      "permissions": "规则文件只影响上下文加载与路径匹配；不是强制权限层，也不保证模型一定遵守。",
+      "summary": "Official memory documentation: paths is the only field Claude Code reads from a rule's YAML frontmatter; any other field is ignored without an error. If the YAML between markers cannot be parsed, Claude Code ignores the frontmatter and loads the rule as if it had no paths. The frontmatter is removed before the rule is loaded into context. Path glob expansion budgets and on-demand loading remain separate documented boundaries.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "round": "694",
+        "concept": "rules-frontmatter-parse-boundary",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "mem_external_import_approval_user_scope_cowork",
+      "class": "PermissionBoundary",
+      "label": "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外",
+      "license_status": "official-public-docs-derived",
+      "permissions": "外部导入批准是客户端信任边界；批准范围、后续提示与企业策略以当前 Claude Code 版本和托管设置为准。",
+      "summary": "Official memory documentation: the first time an interactive terminal session starts in a project with an @path import that resolves outside the working directory, Claude Code shows an approval dialog listing the files. If declined, the imports stay disabled and the dialog does not appear again in that documented flow. User-scope memory files such as ~/.claude/CLAUDE.md and ~/.claude/rules/ are files the user wrote and load without the dialog, except that Cowork sessions on desktop still show the external-import approval dialog.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "round": "694",
+        "concept": "external-memory-import-approval",
+        "source_channel": "official-public-docs"
+      }
+    },
+    {
+      "id": "entry_2_1_280_cowork_memory_write_conflict_middle_drop",
+      "class": "MemoryContext",
+      "label": "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段",
+      "license_status": "official-public-docs-derived",
+      "permissions": "记录已修复的写入冲突现象与版本边界；不推断当前所有记忆写入冲突均已解决，也不公开内部并发实现。",
+      "summary": "Official changelog for Claude Code 2.1.280 states that memory write conflicts in Cowork sessions previously showed Claude only the start and end of a memory file over about 10,800 characters, so a retried write dropped the middle. The fix addresses that documented write-conflict failure; it is not a vector-retrieval or semantic-memory feature.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "round": "694",
+        "version": "2.1.280",
+        "concept": "cowork-memory-write-conflict-fix",
+        "source_channel": "official-public-changelog"
+      }
+    },
+    {
+      "id": "entry_2_1_268_tag_public_channel_memory_isolation",
+      "class": "MemoryContext",
+      "label": "Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享",
+      "license_status": "official-public-docs-derived",
+      "permissions": "这是 Claude Tag 频道作用域的记忆召回隔离；不替代 Slack 频道权限、组织数据策略或企业合规边界。",
+      "summary": "Official changelog for Claude Code 2.1.268 states that memory in public channels is scoped per channel: each channel keeps its own notes, and Claude no longer recalls notes it saved in other public channels. Workspace notes remain shared. The entry records channel-scoped memory retrieval and sharing, not a general-purpose vector database or cross-channel semantic search guarantee.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "round": "694",
+        "version": "2.1.268",
+        "concept": "claude-tag-channel-memory-isolation",
+        "source_channel": "official-public-changelog"
+      }
     }
   ],
   "relations": [
@@ -219393,6 +219763,321 @@
       "target_id": "mem_on_demand_recall",
       "target_label": "按需记忆回读（文件工具触发）",
       "channel_or_note": "主题文件按需读取的召回路径"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "技能",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "skill_openai_agent_skills",
+      "target_label": "OpenAI Agent Skills（SKILL.md 技能包）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_skills_runtime",
+      "target_label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "接入面",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_openai_skills",
+      "target_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:APISurface",
+      "source_label": "接入面",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "api_openai_agents_memory_history",
+      "target_label": "OpenAI Agents API Memory & History Stores",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_memory_tool",
+      "target_label": "Agents API Memory Tool（路径化文本笔记与版本并发控制）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_history_tool",
+      "target_label": "Agents API History Tool（跨会话原始消息检索）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_chatgpt_memory",
+      "target_label": "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_chatgpt_workspace_agents",
+      "target_label": "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_long_running_work",
+      "target_label": "Agents API 长程任务与托管状态（自动压缩、多代理、会话项）",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_skills",
+      "target_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "channel_or_note": "OpenAI 提供 Skills API 接入面。"
+    },
+    {
+      "source_id": "api_openai_skills",
+      "source_label": "OpenAI Skills API（版本化技能包上传与引用）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_runtime",
+      "target_label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "channel_or_note": "Skills API 与托管 shell/Agents API 技能加载机制配套。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_runtime",
+      "target_label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "channel_or_note": "Agents API 通过沙箱 capability directories 发现技能。"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_runtime",
+      "target_label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "channel_or_note": "Responses API shell 工具把技能元数据放入用户 prompt 并支持技能引用/内联包。"
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_skills_runtime",
+      "target_label": "OpenAI Skills 运行时加载与沙箱目录发现",
+      "channel_or_note": "Agents SDK ShellTool 支持托管容器技能引用与内联技能包。"
+    },
+    {
+      "source_id": "vendor_openai",
+      "source_label": "OpenAI",
+      "relation": "offers",
+      "relation_label": "提供",
+      "target_id": "api_openai_agents_memory_history",
+      "target_label": "OpenAI Agents API Memory & History Stores",
+      "channel_or_note": "OpenAI 提供 Agents API Memory/History Stores 接入面。"
+    },
+    {
+      "source_id": "api_openai_agents_memory_history",
+      "source_label": "OpenAI Agents API Memory & History Stores",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_memory_tool",
+      "target_label": "Agents API Memory Tool（路径化文本笔记与版本并发控制）",
+      "channel_or_note": "Memory store 暴露路径化笔记检索与更新工具。"
+    },
+    {
+      "source_id": "api_openai_agents_memory_history",
+      "source_label": "OpenAI Agents API Memory & History Stores",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_history_tool",
+      "target_label": "Agents API History Tool（跨会话原始消息检索）",
+      "channel_or_note": "History store 暴露跨会话消息检索工具。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_memory_tool",
+      "target_label": "Agents API Memory Tool（路径化文本笔记与版本并发控制）",
+      "channel_or_note": "Agents API 可在 agent/session 配置中启用 memory 工具。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_history_tool",
+      "target_label": "Agents API History Tool（跨会话原始消息检索）",
+      "channel_or_note": "Agents API 可在 agent/session 配置中启用 history 工具。"
+    },
+    {
+      "source_id": "product_chatgpt_app",
+      "source_label": "ChatGPT 消费级应用（Web / 桌面 / 移动）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_chatgpt_memory",
+      "target_label": "ChatGPT Memory（个人偏好、保存记忆与聊天历史引用）",
+      "channel_or_note": "ChatGPT 应用提供个人记忆、保存记忆与聊天历史引用控制。"
+    },
+    {
+      "source_id": "product_chatgpt_business",
+      "source_label": "ChatGPT Business（原 Team）团队工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_chatgpt_workspace_agents",
+      "target_label": "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）",
+      "channel_or_note": "Business 工作区提供共享 Workspace Agents、技能、记忆和计划运行。"
+    },
+    {
+      "source_id": "product_chatgpt_enterprise",
+      "source_label": "ChatGPT Enterprise 企业工作区",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_chatgpt_workspace_agents",
+      "target_label": "ChatGPT Workspace Agents（共享工作区代理、技能、记忆与计划任务）",
+      "channel_or_note": "Enterprise 工作区提供共享 Workspace Agents、技能、记忆和管理员控制。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_long_running_work",
+      "target_label": "Agents API 长程任务与托管状态（自动压缩、多代理、会话项）",
+      "channel_or_note": "Agents API 提供托管长程任务、状态保存、压缩与多代理编排。"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_import_parser_code_span_html_comment_strip",
+      "target_label": "CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "class:MemoryFile",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_rules_frontmatter_invalid_yaml_strip",
+      "target_label": ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_external_import_approval_user_scope_cowork",
+      "target_label": "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_280_cowork_memory_write_conflict_middle_drop",
+      "target_label": "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "entry_2_1_268_tag_public_channel_memory_isolation",
+      "target_label": "Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享",
+      "channel_or_note": "受控 TBox 归类边。"
+    },
+    {
+      "source_id": "mem_import_parser_code_span_html_comment_strip",
+      "source_label": "CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "导入解析与上下文清洗作用于 CLAUDE.md/AGENTS.md 指令文件。"
+    },
+    {
+      "source_id": "mem_import_parser_code_span_html_comment_strip",
+      "source_label": "CLAUDE.md 导入解析与上下文清洗：代码跨度不触发 @ 导入，块级 HTML 注释注入前剥离",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_at_path_import_depth",
+      "target_label": "@path 导入语法：递归引用最多四跳",
+      "channel_or_note": "与 @path 递归导入深度共同约束导入展开。"
+    },
+    {
+      "source_id": "mem_rules_frontmatter_invalid_yaml_strip",
+      "source_label": ".claude/rules frontmatter 解析边界：仅 paths 生效；坏 YAML 按无 paths 加载，frontmatter 注入前移除",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_path_scoped_rules",
+      "target_label": "paths frontmatter 路径作用域规则",
+      "channel_or_note": "补充 paths 唯一字段、坏 YAML 回退和 frontmatter 移除边界。"
+    },
+    {
+      "source_id": "mem_external_import_approval_user_scope_cowork",
+      "source_label": "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_claude_md",
+      "target_label": "CLAUDE.md / AGENTS.md 项目指令记忆",
+      "channel_or_note": "外部 @path 导入批准作用于项目指令文件加载。"
+    },
+    {
+      "source_id": "mem_external_import_approval_user_scope_cowork",
+      "source_label": "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_memory_agents_md_hook_import_add_dir_difference",
+      "target_label": "设置读取的 AGENTS.md 与 CLAUDE.md 在 Hook、附加目录和外部导入审批上的差异",
+      "channel_or_note": "补充首次批准、拒绝后的加载状态以及用户级/Cowork 例外。"
+    },
+    {
+      "source_id": "entry_2_1_280_cowork_memory_write_conflict_middle_drop",
+      "source_label": "2.1.280 Cowork 记忆写入冲突修复：超长记忆文件重试写入不再丢失中段",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": "Cowork 会话自动记忆写入冲突的版本修复。"
+    },
+    {
+      "source_id": "entry_2_1_268_tag_public_channel_memory_isolation",
+      "source_label": "Claude Tag 公共频道记忆隔离：各频道独立笔记，不召回其他公共频道；工作区笔记共享",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_auto_memory",
+      "target_label": "Auto Memory 自动记忆",
+      "channel_or_note": "Claude Tag 公共频道的自动记忆召回作用域隔离。"
     }
   ],
   "boundaries": [
