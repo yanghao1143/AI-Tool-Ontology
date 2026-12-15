@@ -6892,6 +6892,7 @@
 | api_bailian_builtin_memory_store | 接入面 | 百炼 Managed Agents 内置 Memory Store 文件树、版本与归档 API | official-public-docs-derived | 内置记忆是独立于会话管理的跨会话文件树资源，通过 AgentStudio Endpoint 的 /memory_stores 系列接口管理：Memory Store 支持创建、查询、更新、归档；Memory 支持在库内按以 / 开头的路径创建、读取、更新、删除和列表；每次创建、修改、删除自动产生 Memory Version，可按 memory_id、operation、创建时间过滤并查看版本，也可对指定版本正文执行 redact 擦除。文件正文为 UTF-8 文本，单文件最大 102400 bytes；更新可携带 content_sha256 作为乐观锁，路径冲突、条件更新冲突或向已归档记忆库写入会返回 409。列表支持 path_prefix、depth 与 view=basic/full，但不支持按正文关键词搜索；该文件树 API 与 provider=agentstudio_memory 的百炼记忆库语义检索服务是两套机制。 |
 | boundary_bailian_builtin_memory_store_lifecycle | 安全与许可边界 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | official-public-docs-derived | 内置记忆仅能在创建会话时挂载，创建后不能新增、卸载或修改挂载；一个会话最多挂载 8 条记忆，且同一会话必须使用同一种 provider，不能同时挂载内置记忆与百炼记忆库。归档不可逆：归档后不能写入、不能绑定新会话，已有会话挂载变为只读；重复归档幂等。Memory Version 的正文擦除不可逆且重复调用幂等，但不影响当前记忆；删除当前 Memory 文件后历史版本仍保留。只读挂载仅支持查询与读取，读写挂载才支持文件写入；shell 不能访问 /mnt/memory 路径，只能使用文件工具。 |
 | entry_2_1_347_linux_seccomp_personality_startup_crash | 安全与许可边界 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Linux 环境下，若 seccomp profile 阻止 personality 系统调用，Claude Code 启动时可能崩溃；该问题已修复。此条目是启动兼容性与沙箱/容器安全边界记录，不表示任意 seccomp、bubblewrap、user namespace 或容器加固配置都受支持；其他系统调用、命名空间、文件系统和网络限制仍可能影响沙箱命令。 |
+| entry_2_1_347_vscode_microphone_ready_first_words_lost | 能力项 | VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | official-public-changelog-entry | 2.1.347 changelog [VSCode] 修复：麦克风按钮在录音尚未真正开始时看起来已就绪，用户说出的开头几个词可能丢失。该条目只记录 VS Code 录音启动状态与首词捕获的时序修复；语音音频仍按既有语音听写边界发送至 Anthropic 服务转写，不改变本地/云端处理范围。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21016,6 +21017,7 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries. |
 | class:SecurityBoundary | 归类为 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | 类层级：SecurityBoundary |
 | Claude Code CLI | 受边界约束 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | Claude Code Linux 启动与沙箱/容器系统调用兼容性边界 |
+| VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | 集成 | 语音口述输入 Tap-mode Voice Dictation | VS Code 麦克风就绪状态与实际录音启动时序修复；不改变语音转写、音频传输或权限边界。 |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

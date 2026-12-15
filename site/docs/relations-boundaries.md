@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6845** 个实例、**14119** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6846** 个实例、**14120** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3235,6 +3235,7 @@
 | cap_openai_conversation_locked_retry_rollback | Agents SDK · conversation_locked 自动重试与本地历史回滚 | open-source-sdk-documented-capability | Agents SDK 对 conversation_locked 错误自动退避重试；服务端会话运行会在重试前回退内部 conversation-tracker 输入，使同一批准备项可重新发送。本地 Session 运行则尽力回滚最近持久化的输入项，以降低重试造成的重复历史。该机制不是通用业务幂等：工具副作用可能已经完成，新的 tool call ID 不能作为原支付、退款或消息发送操作的幂等键。 |
 | cap_openai_reasoning_item_id_policy | Agents SDK · reasoning_item_id_policy 历史推理项 ID 策略 | open-source-sdk-documented-capability | reasoning_item_id_policy 控制 SDK 转发历史时是否保留 reasoning item ID：默认 preserve；omit 用于缓解 Responses API 中 reasoning item 带 ID 但缺少后续必需 item 所导致的 400。该策略只作用于 SDK 生成或转发的后续输入，不重写用户初始输入；call_model_input_filter 仍可重新加入 reasoning ID。 |
 | env_gemini_google_cloud_project_id_fallback | Gemini CLI GOOGLE_CLOUD_PROJECT_ID 项目 ID 回退 | official-public-changelog-entry | Gemini CLI v0.73.0 在 core、CLI、a2a-server、沙箱、遥测和 /about 等路径统一支持 GOOGLE_CLOUD_PROJECT_ID 作为 GOOGLE_CLOUD_PROJECT 的回退。Vertex AI 校验接受该变量；由于 @google/genai 只从环境读取 GOOGLE_CLOUD_PROJECT，创建客户端时会显式传入解析后的 project 与 location。不可信工作区 .env 会把它加入白名单并按规则清洗；Cloud Shell 中保留用户显式值，避免被 cloudshell-gca 默认值覆盖。 |
+| entry_2_1_347_vscode_microphone_ready_first_words_lost | VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | official-public-changelog-entry | 2.1.347 changelog [VSCode] 修复：麦克风按钮在录音尚未真正开始时看起来已就绪，用户说出的开头几个词可能丢失。该条目只记录 VS Code 录音启动状态与首词捕获的时序修复；语音音频仍按既有语音听写边界发送至 Anthropic 服务转写，不改变本地/云端处理范围。 |
 
 ## 安全与许可边界
 
@@ -20791,6 +20792,7 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼内置 Memory Store 挂载不可变、归档只读与版本擦除不可逆边界 | Model Studio built-in memory lifecycle is constrained by mount, archive, version and file-tool boundaries. |
 | class:SecurityBoundary | 归类为 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | 类层级：SecurityBoundary |
 | Claude Code CLI | 受边界约束 | 2.1.347 修复 Linux seccomp 配置阻止 personality 系统调用时的启动崩溃 | Claude Code Linux 启动与沙箱/容器系统调用兼容性边界 |
+| VS Code 麦克风按钮在真正开始录音前显示就绪，导致开头语音丢失的修复 | 集成 | 语音口述输入 Tap-mode Voice Dictation | VS Code 麦克风就绪状态与实际录音启动时序修复；不改变语音转写、音频传输或权限边界。 |
 
 ## 边界规则
 
