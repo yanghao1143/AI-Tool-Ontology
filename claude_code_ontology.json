@@ -106384,6 +106384,162 @@
         "ultrathink_effort": "xhigh"
       },
       "permissions": "推理档位与缓存行为受模型能力、网关和云厂商策略约束；不构成性能保证或模型能力排名。"
+    },
+    {
+      "id": "cap_openai_programmatic_tool_calling",
+      "class": "Capability",
+      "label": "Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Programmatic Tool Calling 允许受支持的 OpenAI Responses 模型生成 JavaScript，在全新托管 V8 环境中调用显式允许的工具、组合结果，并只把最终结果返回模型；适合有循环、分支、并行调用或中间计算的受限工作流。生成程序没有 Node.js API、文件系统或网络访问，也没有持久进程；可调用工具由 allowed_callers 控制。Agent 最多配置一个 ProgrammaticToolCallingTool，且必须至少有一个可程序化调用工具，或一个由 namespace、延迟函数工具或延迟托管 MCP 支撑的 ToolSearchTool；只有裸 ToolSearchTool 会被拒绝。函数、自定义、Shell、ApplyPatch、HostedMCP、CodeInterpreter 可接入；托管 MCP 与代码解释器的 allowed_callers 写在 tool_config。工具输入/输出护栏、Hook、超时、并发、审批、Session 与 RunState 暂停恢复仍生效；模型请求重试采用更严格的重放安全边界，provider 托管重试和 WebSocket 预事件重试被禁用，Runner 仅在提供方明确标记重放安全时重试。",
+      "permissions": "V8 沙箱和 allowed_callers 只限制程序可触达的工具与运行时能力，不替代工具自身授权、审批、数据脱敏或副作用幂等控制；高影响工具仍适合直接调用以便逐次人工审查。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/tools/",
+        "https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling",
+        "https://openai.github.io/openai-agents-python/"
+      ],
+      "attributes": {
+        "runtime": "fresh hosted V8 environment",
+        "runtime_restrictions": [
+          "no Node.js APIs",
+          "no filesystem access",
+          "no network access",
+          "no persistent process"
+        ],
+        "max_programmatic_tools_per_agent": 1,
+        "required_search_surface": [
+          "programmatically callable tool",
+          "ToolSearchTool backed by namespace/deferred function/deferred hosted MCP"
+        ],
+        "allowed_callers": {
+          "omitted": "direct model calls only",
+          "programmatic": "program-only access",
+          "direct_and_programmatic": "both direct and programmatic access"
+        },
+        "supported_tool_types": [
+          "FunctionTool",
+          "CustomTool",
+          "ShellTool",
+          "ApplyPatchTool",
+          "HostedMCPTool",
+          "CodeInterpreterTool"
+        ],
+        "hosted_tool_config_location": "allowed_callers inside tool_config for HostedMCP and CodeInterpreter",
+        "runtime_guarantees": [
+          "guardrails",
+          "hooks",
+          "timeouts",
+          "concurrency limits",
+          "approvals",
+          "sessions",
+          "RunState pause/resume"
+        ],
+        "retry_policy": "provider-managed and WebSocket pre-event retries disabled; Runner retries only when provider advice explicitly marks replay safe",
+        "item_types": [
+          "program",
+          "program-owned child tool calls",
+          "program_output"
+        ],
+        "evidence_version": "official OpenAI Agents SDK Python tools page and platform programmatic tool calling guide accessed 2026-12-15"
+      }
+    },
+    {
+      "id": "boundary_openai_programmatic_tool_calling",
+      "class": "SecurityBoundary",
+      "label": "Programmatic Tool Calling 沙箱、工具授权与重放安全边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "生成代码只能访问显式允许的工具；V8 无网络、文件系统和 Node API 不等于工具副作用安全。程序内子调用仍走 Runner 生命周期、护栏、审批、会话和恢复；若程序在审批后恢复，需要确认暂停期间外部状态未变。重试安全由提供方重放标记、应用幂等键和业务对账共同保证，不能因为模型生成代码就自动获得写操作重试许可。",
+      "permissions": "不得把程序化调用视为绕过审批、工具授权、MCP 服务器鉴权或幂等控制的通道；高风险写操作应保留直接调用、人工确认和可审计的调用记录。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/tools/",
+        "https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling"
+      ],
+      "attributes": {
+        "isolation_scope": "generated JavaScript runtime and explicitly allowed tools",
+        "not_a_side_effect_guarantee": true,
+        "replay_controls": [
+          "provider explicit replay-safe advice",
+          "application idempotency keys",
+          "business reconciliation"
+        ],
+        "approval_resume": "RunState pause/resume still applies"
+      }
+    },
+    {
+      "id": "perm_openai_agents_local_shell_approval",
+      "class": "PermissionBoundary",
+      "label": "Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "本地 ShellTool 与 ApplyPatchTool 默认 needs_approval=False；此时 SDK 可直接调用应用提供的 executor/editor，SDK 审批不提供沙箱，文件、命令、网络和权限隔离必须由执行器实现。需要审查时设置 needs_approval=True 或返回布尔值的 callable policy；若没有 on_approval，运行会在执行前暂停并通过 result.interruptions 返回待审批请求，再用 RunState 批准或拒绝恢复。on_approval 只在调用需要审批且尚无既有审批决定时触发，仅设置回调不会启用审批。持久审批决定可跨 handoff 中同类型、同名工具，或跨复用同一 RunContextWrapper 的独立运行携带；逐次决定与上下文覆盖的作用域不同。托管 Shell 环境不支持本地 needs_approval/on_approval 设置。",
+      "permissions": "SDK 的审批回调只控制是否暂停和如何恢复，不替代操作系统沙箱、文件权限、网络策略、命令白名单或执行器自身的安全检查。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/tools/",
+        "https://developers.openai.com/api/docs/guides/tools-shell"
+      ],
+      "attributes": {
+        "default_needs_approval": false,
+        "approval_mechanisms": [
+          "needs_approval=True",
+          "callable policy",
+          "on_approval callback"
+        ],
+        "pause_resume": "result.interruptions + RunState approve/reject",
+        "persistent_decision_scope": [
+          "same tool type and name across handoffs",
+          "separate runs sharing RunContextWrapper"
+        ],
+        "hosted_shell_exception": "needs_approval and on_approval are not supported in hosted shell environments",
+        "sandbox_responsibility": "application-provided executor/editor"
+      }
+    },
+    {
+      "id": "boundary_openai_agents_cancelled_tool_result_idempotency",
+      "class": "SecurityBoundary",
+      "label": "会话取消/超时后工具调用与输出缺失、副作用幂等边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "若取消或超时发生在工具执行期间，即使某个工具实际已完成，下一次同 Session 运行也可能缺少该工具调用及其输出；多个工具并行执行时尤其需要人工对账。新的 tool call ID 不能标识原始退款或写操作，应用应使用幂等键、唯一业务键和结果对账；若服务不能保证幂等且无法排除已完成或挂起的副作用，应停止自动重试并人工核对。Session 保存用户输入、助手回复、工具调用和工具输出，但取消路径不保证 transcript 与外部副作用一致。",
+      "permissions": "会话历史完整性不能证明外部写操作未发生；重试、退款、下单、发消息等副作用必须由业务幂等键和对账机制兜底。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "failure_mode": "cancellation/timeout while tools are executing can omit tool call and output on next session run",
+        "parallel_tool_risk": true,
+        "tool_call_id_is_not_business_idempotency_key": true,
+        "recommended_controls": [
+          "idempotency keys",
+          "unique business keys",
+          "manual reconciliation",
+          "stop automatic retry when outcome unknown"
+        ],
+        "session_guarantee": "history persistence does not guarantee external side-effect consistency"
+      }
+    },
+    {
+      "id": "memctx_openai_agents_compaction_concurrency_recovery",
+      "class": "MemoryContext",
+      "label": "Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。",
+      "permissions": "压缩是上下文改写与历史替换，不是向量检索、记忆库或完整审计日志；并发写、恢复和流式延迟需要应用层监控、对账与必要的人工介入。",
+      "sources": [
+        "https://openai.github.io/openai-agents-python/sessions/"
+      ],
+      "attributes": {
+        "trigger": "threshold check after each turn",
+        "streaming_effect": "run completion and stream iterator close wait for compaction",
+        "serialized_operations": [
+          "add_items",
+          "pop_item",
+          "clear_session",
+          "remote compaction",
+          "recovery"
+        ],
+        "stale_generation_skip": true,
+        "direct_underlying_mutation_bypasses_wrapper": true,
+        "resume_behavior": "RunState.from_json() approval resume may skip automatic compaction",
+        "pause_window_write_visibility": "saved RunState does not reveal other writers' session changes",
+        "not_vector_retrieval": true
+      }
     }
   ],
   "relations": [
@@ -232380,6 +232536,96 @@
       "target_id": "entry_2_1_347_effort_ultrathink_prompt_cache_xhigh",
       "target_label": "2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行",
       "channel_or_note": "官方 changelog 记录的 CLI 能力/行为"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_programmatic_tool_calling",
+      "target_label": "Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_programmatic_tool_calling",
+      "target_label": "Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_programmatic_tool_calling",
+      "target_label": "Programmatic Tool Calling 沙箱、工具授权与重放安全边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_programmatic_tool_calling",
+      "target_label": "Programmatic Tool Calling 沙箱、工具授权与重放安全边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_openai_agents_local_shell_approval",
+      "target_label": "Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_openai_agents_local_shell_approval",
+      "target_label": "Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_cancelled_tool_result_idempotency",
+      "target_label": "会话取消/超时后工具调用与输出缺失、副作用幂等边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_cancelled_tool_result_idempotency",
+      "target_label": "会话取消/超时后工具调用与输出缺失、副作用幂等边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_compaction_concurrency_recovery",
+      "target_label": "Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
+    },
+    {
+      "source_id": "product_openai_agents_sdk",
+      "source_label": "OpenAI Agents SDK",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_compaction_concurrency_recovery",
+      "target_label": "Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界",
+      "channel_or_note": "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge."
     }
   ],
   "boundaries": [

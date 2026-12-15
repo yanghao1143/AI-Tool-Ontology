@@ -46602,6 +46602,17 @@ cc:boundary_gemini_computer_use_runtime_sandbox a cc:SecurityBoundary ;
     cc:licenseStatus "official-doc-derived" ;
     cc:source "https://ai.google.dev/gemini-api/docs/computer-use" .
 
+cc:boundary_openai_agents_cancelled_tool_result_idempotency a cc:SecurityBoundary ;
+    rdfs:label "会话取消/超时后工具调用与输出缺失、副作用幂等边界" ;
+    rdfs:comment "若取消或超时发生在工具执行期间，即使某个工具实际已完成，下一次同 Session 运行也可能缺少该工具调用及其输出；多个工具并行执行时尤其需要人工对账。新的 tool call ID 不能标识原始退款或写操作，应用应使用幂等键、唯一业务键和结果对账；若服务不能保证幂等且无法排除已完成或挂起的副作用，应停止自动重试并人工核对。Session 保存用户输入、助手回复、工具调用和工具输出，但取消路径不保证 transcript 与外部副作用一致。" ;
+    cc:attribute_failure_mode "cancellation/timeout while tools are executing can omit tool call and output on next session run" ;
+    cc:attribute_parallel_tool_risk "True" ;
+    cc:attribute_recommended_controls "['idempotency keys', 'unique business keys', 'manual reconciliation', 'stop automatic retry when outcome unknown']" ;
+    cc:attribute_session_guarantee "history persistence does not guarantee external side-effect consistency" ;
+    cc:attribute_tool_call_id_is_not_business_idempotency_key "True" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
 cc:boundary_openai_agents_session_storage_trust a cc:SecurityBoundary ;
     rdfs:label "Agents SDK SQLite/会话后端的存储信任、会话 ID 授权与外部篡改边界" ;
     rdfs:comment "SQLiteSession 假设应用信任 SQLite 数据库及其存储；后端不认证已存储行，也不检测外部编辑、删除、重排或回放。session_id 只选择会话历史，不认证用户，也不授权访问该历史。get_items() 按 session_id 选择行、按插入 ID 排序并解码 message_data；无法解析为 JSON 的行会被跳过且不产生完整性错误，修改 created_at 不会改变返回条目或顺序。应用必须自行授权每个会话，并限制数据库文件、所在存储和备份的访问。" ;
@@ -46640,6 +46651,17 @@ cc:boundary_openai_compaction_opaque_context_not_retrieval a cc:SecurityBoundary
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://platform.openai.com/docs/guides/compaction",
         "https://platform.openai.com/docs/guides/conversation-state" .
+
+cc:boundary_openai_programmatic_tool_calling a cc:SecurityBoundary ;
+    rdfs:label "Programmatic Tool Calling 沙箱、工具授权与重放安全边界" ;
+    rdfs:comment "生成代码只能访问显式允许的工具；V8 无网络、文件系统和 Node API 不等于工具副作用安全。程序内子调用仍走 Runner 生命周期、护栏、审批、会话和恢复；若程序在审批后恢复，需要确认暂停期间外部状态未变。重试安全由提供方重放标记、应用幂等键和业务对账共同保证，不能因为模型生成代码就自动获得写操作重试许可。" ;
+    cc:attribute_approval_resume "RunState pause/resume still applies" ;
+    cc:attribute_isolation_scope "generated JavaScript runtime and explicitly allowed tools" ;
+    cc:attribute_not_a_side_effect_guarantee "True" ;
+    cc:attribute_replay_controls "['provider explicit replay-safe advice', 'application idempotency keys', 'business reconciliation']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling",
+        "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:boundary_openai_sandbox_memory_file_retention a cc:SecurityBoundary ;
     rdfs:label "Sandbox Memory 文件保留、敏感内容与跨运行复用边界" ;
@@ -47913,6 +47935,25 @@ cc:cap_openai_multi_agent_orchestration a cc:Capability ;
     cc:note_integrates_with "编排模式包含 Handoff 交接路径" ;
     cc:rel_integrates_with cc:cap_openai_handoffs ;
     cc:source "https://openai.github.io/openai-agents-python/" .
+
+cc:cap_openai_programmatic_tool_calling a cc:Capability ;
+    rdfs:label "Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具）" ;
+    rdfs:comment "Programmatic Tool Calling 允许受支持的 OpenAI Responses 模型生成 JavaScript，在全新托管 V8 环境中调用显式允许的工具、组合结果，并只把最终结果返回模型；适合有循环、分支、并行调用或中间计算的受限工作流。生成程序没有 Node.js API、文件系统或网络访问，也没有持久进程；可调用工具由 allowed_callers 控制。Agent 最多配置一个 ProgrammaticToolCallingTool，且必须至少有一个可程序化调用工具，或一个由 namespace、延迟函数工具或延迟托管 MCP 支撑的 ToolSearchTool；只有裸 ToolSearchTool 会被拒绝。函数、自定义、Shell、ApplyPatch、HostedMCP、CodeInterpreter 可接入；托管 MCP 与代码解释器的 allowed_callers 写在 tool_config。工具输入/输出护栏、Hook、超时、并发、审批、Session 与 RunState 暂停恢复仍生效；模型请求重试采用更严格的重放安全边界，provider 托管重试和 WebSocket 预事件重试被禁用，Runner 仅在提供方明确标记重放安全时重试。" ;
+    cc:attribute_allowed_callers "{'omitted': 'direct model calls only', 'programmatic': 'program-only access', 'direct_and_programmatic': 'both direct and programmatic access'}" ;
+    cc:attribute_evidence_version "official OpenAI Agents SDK Python tools page and platform programmatic tool calling guide accessed 2026-12-15" ;
+    cc:attribute_hosted_tool_config_location "allowed_callers inside tool_config for HostedMCP and CodeInterpreter" ;
+    cc:attribute_item_types "['program', 'program-owned child tool calls', 'program_output']" ;
+    cc:attribute_max_programmatic_tools_per_agent "1" ;
+    cc:attribute_required_search_surface "['programmatically callable tool', 'ToolSearchTool backed by namespace/deferred function/deferred hosted MCP']" ;
+    cc:attribute_retry_policy "provider-managed and WebSocket pre-event retries disabled; Runner retries only when provider advice explicitly marks replay safe" ;
+    cc:attribute_runtime "fresh hosted V8 environment" ;
+    cc:attribute_runtime_guarantees "['guardrails', 'hooks', 'timeouts', 'concurrency limits', 'approvals', 'sessions', 'RunState pause/resume']" ;
+    cc:attribute_runtime_restrictions "['no Node.js APIs', 'no filesystem access', 'no network access', 'no persistent process']" ;
+    cc:attribute_supported_tool_types "['FunctionTool', 'CustomTool', 'ShellTool', 'ApplyPatchTool', 'HostedMCPTool', 'CodeInterpreterTool']" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling",
+        "https://openai.github.io/openai-agents-python/",
+        "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:cap_openai_prompt_templates a cc:Capability ;
     rdfs:label "Agents SDK · Prompt Templates（平台提示词模板与动态提示）" ;
@@ -57138,6 +57179,20 @@ cc:memctx_openai_agents_alternative_session_backends a cc:MemoryContext ;
         cc:memctx_openai_agents_sqlalchemy_session ;
     cc:source "https://openai.github.io/openai-agents-python/sessions/" .
 
+cc:memctx_openai_agents_compaction_concurrency_recovery a cc:MemoryContext ;
+    rdfs:label "Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界" ;
+    rdfs:comment "OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。" ;
+    cc:attribute_direct_underlying_mutation_bypasses_wrapper "True" ;
+    cc:attribute_not_vector_retrieval "True" ;
+    cc:attribute_pause_window_write_visibility "saved RunState does not reveal other writers' session changes" ;
+    cc:attribute_resume_behavior "RunState.from_json() approval resume may skip automatic compaction" ;
+    cc:attribute_serialized_operations "['add_items', 'pop_item', 'clear_session', 'remote compaction', 'recovery']" ;
+    cc:attribute_stale_generation_skip "True" ;
+    cc:attribute_streaming_effect "run completion and stream iterator close wait for compaction" ;
+    cc:attribute_trigger "threshold check after each turn" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://openai.github.io/openai-agents-python/sessions/" .
+
 cc:memctx_openai_memory_search_result a cc:MemoryContext ;
     rdfs:label "OpenAI Memory Tool 行级搜索结果与笔记列表元数据" ;
     rdfs:comment "Memory Tool 的笔记列表只返回 id、path、revision 等元数据；has_more 为 true 时需用 last_id 作为 after 继续分页，读取具体 note_id 才返回 content 与当前 revision。notes.search 结果按 note path 分组，matches 中每对元素给出命中行号和该行文本，并提供 match_count 与 returned_files。官方将其描述为按 path/content 的笔记检索与行级匹配；该结果契约不能证明底层使用向量数据库，也不能替代 History Tool 对会话原始消息的检索。" ;
@@ -58128,6 +58183,19 @@ cc:perm_gemini_skill_activation_consent a cc:PermissionBoundary ;
     cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/activate-skill.md" .
+
+cc:perm_openai_agents_local_shell_approval a cc:PermissionBoundary ;
+    rdfs:label "Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界" ;
+    rdfs:comment "本地 ShellTool 与 ApplyPatchTool 默认 needs_approval=False；此时 SDK 可直接调用应用提供的 executor/editor，SDK 审批不提供沙箱，文件、命令、网络和权限隔离必须由执行器实现。需要审查时设置 needs_approval=True 或返回布尔值的 callable policy；若没有 on_approval，运行会在执行前暂停并通过 result.interruptions 返回待审批请求，再用 RunState 批准或拒绝恢复。on_approval 只在调用需要审批且尚无既有审批决定时触发，仅设置回调不会启用审批。持久审批决定可跨 handoff 中同类型、同名工具，或跨复用同一 RunContextWrapper 的独立运行携带；逐次决定与上下文覆盖的作用域不同。托管 Shell 环境不支持本地 needs_approval/on_approval 设置。" ;
+    cc:attribute_approval_mechanisms "['needs_approval=True', 'callable policy', 'on_approval callback']" ;
+    cc:attribute_default_needs_approval "False" ;
+    cc:attribute_hosted_shell_exception "needs_approval and on_approval are not supported in hosted shell environments" ;
+    cc:attribute_pause_resume "result.interruptions + RunState approve/reject" ;
+    cc:attribute_persistent_decision_scope "['same tool type and name across handoffs', 'separate runs sharing RunContextWrapper']" ;
+    cc:attribute_sandbox_responsibility "application-provided executor/editor" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://developers.openai.com/api/docs/guides/tools-shell",
+        "https://openai.github.io/openai-agents-python/tools/" .
 
 cc:perm_plan_hook_approval a cc:PermissionMode ;
     rdfs:label "计划模式 Hook/Mod 审批受限：只读外调用不被 allow 放行" ;
@@ -70285,7 +70353,8 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:note_connects_via "",
         "OpenAI Agents SDK 支持 stdio、Streamable HTTP、SSE 与托管 MCP 工具接入。" ;
     cc:note_constrained_by "",
-        "Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。" ;
+        "Agents SDK 会话后端不替代应用身份认证、存储完整性和备份访问控制。",
+        "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge." ;
     cc:note_documented_by "Cookbook 官方指南提供 Agents SDK 示例",
         "Python Agents SDK 由官方 openai/openai-agents-python 仓库承载。",
         "TypeScript/JavaScript Agents SDK 官方仓库" ;
@@ -70312,6 +70381,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         "Agents SDK 暴露生命周期回调钩子。",
         "Agents SDK 暴露移交上下文过滤器扩展。",
         "Agents SDK 暴露运行可视化能力。",
+        "OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge.",
         "SDK 接入 Responses API Computer Use 工具。",
         "SDK 接入托管 Code Interpreter 工具。",
         "SDK 接入托管 File Search 工具。",
@@ -70328,8 +70398,11 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
     cc:rel_bundles cc:product_openai_sandbox_agents ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:proto_openai_realtime_transport ;
-    cc:rel_constrained_by cc:boundary_openai_agents_session_storage_trust,
-        cc:boundary_openai_trace_sensitive_data ;
+    cc:rel_constrained_by cc:boundary_openai_agents_cancelled_tool_result_idempotency,
+        cc:boundary_openai_agents_session_storage_trust,
+        cc:boundary_openai_programmatic_tool_calling,
+        cc:boundary_openai_trace_sensitive_data,
+        cc:perm_openai_agents_local_shell_approval ;
     cc:rel_documented_by cc:repo_openai_agents_js,
         cc:repo_openai_agents_python,
         cc:repo_openai_cookbook ;
@@ -70360,6 +70433,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_handoffs,
         cc:cap_openai_human_in_loop,
         cc:cap_openai_multi_agent_orchestration,
+        cc:cap_openai_programmatic_tool_calling,
         cc:cap_openai_prompt_templates,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_realtime_approvals,
@@ -70370,6 +70444,7 @@ cc:product_openai_agents_sdk a cc:AgentSDK ;
         cc:cap_openai_tracing,
         cc:cap_openai_voice_pipeline,
         cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_compaction_concurrency_recovery,
         cc:memctx_openai_agents_context,
         cc:memctx_openai_agents_sqlalchemy_session,
         cc:memctx_openai_responses_compaction_session,
@@ -73567,6 +73642,7 @@ cc:MemoryContext a owl:Class ;
         cc:memctx_chatgpt_locked_chat_memory_scope,
         cc:memctx_chatgpt_memory,
         cc:memctx_openai_agents_alternative_session_backends,
+        cc:memctx_openai_agents_compaction_concurrency_recovery,
         cc:memctx_openai_agents_context,
         cc:memctx_openai_agents_history_tool,
         cc:memctx_openai_agents_memory_tool,
@@ -76616,6 +76692,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_gemini_shell_passthrough,
         cc:perm_gemini_skill_activation_consent,
         cc:perm_gemini_trusted_folders,
+        cc:perm_openai_agents_local_shell_approval,
         cc:perm_rule_canonical_tool_name,
         cc:perm_rule_specifier,
         cc:perm_rule_syntax,
@@ -77109,11 +77186,13 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
+        cc:boundary_openai_agents_cancelled_tool_result_idempotency,
         cc:boundary_openai_agents_session_storage_trust,
         cc:boundary_openai_api_data_policy,
         cc:boundary_openai_codex_skill_path_doc_drift,
         cc:boundary_openai_compaction_opaque_context_not_retrieval,
         cc:boundary_openai_fence,
+        cc:boundary_openai_programmatic_tool_calling,
         cc:boundary_openai_sandbox_memory_file_retention,
         cc:boundary_openai_trace_sensitive_data,
         cc:boundary_otel_logrecord_attribute_count_limit_drop_order,
@@ -78219,6 +78298,7 @@ cc:Capability a owl:Class ;
         cc:cap_openai_human_in_loop,
         cc:cap_openai_multi_agent_orchestration,
         cc:cap_openai_plugin_skill_mcp_division,
+        cc:cap_openai_programmatic_tool_calling,
         cc:cap_openai_prompt_templates,
         cc:cap_openai_realtime_agents,
         cc:cap_openai_realtime_approvals,

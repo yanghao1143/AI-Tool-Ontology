@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6804** 个实例、**13998** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6809** 个实例、**14008** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3221,6 +3221,7 @@
 | entry_2_1_347_remote_control_only_plugins_science_sandbox_gpu | 2.1.347 Remote Control 仅加载 claude-science 插件时的 root 沙箱与 GPU 调度交互 | official-public-changelog-entry | Claude Code 2.1.347 changelog：`claude remote-control --only-plugins claude-science` 下，root 用户可配合 `--dangerously-skip-sandbox` 使用；存在作业调度器时会询问 GPU；多数更新不再重复询问。该条目只记录 Remote Control 插件过滤、root、沙箱与 GPU 调度的交互；`--dangerously-skip-sandbox` 不代表绕过组织策略、权限审批或其他安全控制。 |
 | entry_2_1_347_gateway_400_optional_features_retry_disable_until_clear | 2.1.347 网关/云通道不明 400 错误的一次重试与可选 API 功能降级 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在网关后以及 Bedrock、Vertex、Foundry 上遇到无法解释的 400 错误时，Claude Code 重试一次，随后关闭可选 API 功能，直到执行 `/clear`。该恢复行为不等同于所有 400 都可重试，也不保证请求成功；具体错误仍需结合网关、云厂商与请求体诊断。 |
 | entry_2_1_347_effort_ultrathink_prompt_cache_xhigh | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | official-public-changelog-entry | Claude Code 2.1.347 changelog：在 Bedrock、Google Cloud 与 Claude apps 网关，且使用较新模型时，更改 effort 会保留 prompt cache；ultrathink 回合以 xhigh 运行。该行为受模型、网关和云通道支持限制，不代表所有提供商、旧模型或其他运行环境都有相同缓存与推理档位。 |
+| cap_openai_programmatic_tool_calling | Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具） | official-public-docs-derived | Programmatic Tool Calling 允许受支持的 OpenAI Responses 模型生成 JavaScript，在全新托管 V8 环境中调用显式允许的工具、组合结果，并只把最终结果返回模型；适合有循环、分支、并行调用或中间计算的受限工作流。生成程序没有 Node.js API、文件系统或网络访问，也没有持久进程；可调用工具由 allowed_callers 控制。Agent 最多配置一个 ProgrammaticToolCallingTool，且必须至少有一个可程序化调用工具，或一个由 namespace、延迟函数工具或延迟托管 MCP 支撑的 ToolSearchTool；只有裸 ToolSearchTool 会被拒绝。函数、自定义、Shell、ApplyPatch、HostedMCP、CodeInterpreter 可接入；托管 MCP 与代码解释器的 allowed_callers 写在 tool_config。工具输入/输出护栏、Hook、超时、并发、审批、Session 与 RunState 暂停恢复仍生效；模型请求重试采用更严格的重放安全边界，provider 托管重试和 WebSocket 预事件重试被禁用，Runner 仅在提供方明确标记重放安全时重试。 |
 
 ## 安全与许可边界
 
@@ -3682,6 +3683,8 @@
 | setting_sandbox_credentials_preset | sandbox.credentials.preset：沙箱常见凭证位置隐藏预设（standard/none） | official-public-documentation-derived | 官方设置参考：v2.1.341+ 的 sandbox.credentials.preset 为字符串，默认 standard，隐藏 ~/.ssh、~/.aws 等常见凭证位置，filesystem.allowRead 可逐项重新开放；none 表示这些位置保持可读。托管设置设为 standard 时，只有托管设置能设置 filesystem.disabled；filesystem.allowManagedReadPathsOnly 开启时，none 也只接受托管设置。部分 Claude Desktop Code 标签会话即使配置 standard 仍可能可读，需要用 sandbox.credentials.files 的 deny 条目或 allowRead 显式配置；该预设不覆盖 Read 工具、未沙箱重试以及沙箱外运行的 Hook、MCP 服务器等路径。 |
 | entry_2_1_347_sandbox_network_drive_wildcard_read_slow_start | 2.1.347 修复网络/云盘上通配符 Read 导致沙箱命令启动缓慢 | official-public-changelog-entry | 2.1.347 changelog 修复 macOS 上网络盘和云盘场景中，通配符 Read 拒绝规则导致沙箱命令启动耗时数分钟的问题。该条目记录沙箱文件规则在高延迟文件系统上的性能边界；不改变通配符 Read 规则的安全语义，也不证明网络盘访问具备本地磁盘的延迟或一致性保证。 |
 | entry_2_1_347_company_cert_ip_restricted_connection_failure | 2.1.347 修复公司证书限制 IP 范围时连接失败的诊断 | official-public-changelog-entry | 2.1.347 changelog 修复公司证书限制其覆盖 IP 地址范围时的连接失败问题。该条目记录企业 TLS/证书网络策略与 Claude Code 连接兼容性；不代表自定义证书可绕过 TLS 校验、身份认证、代理审计或组织网络策略。 |
+| boundary_openai_programmatic_tool_calling | Programmatic Tool Calling 沙箱、工具授权与重放安全边界 | official-public-docs-derived | 生成代码只能访问显式允许的工具；V8 无网络、文件系统和 Node API 不等于工具副作用安全。程序内子调用仍走 Runner 生命周期、护栏、审批、会话和恢复；若程序在审批后恢复，需要确认暂停期间外部状态未变。重试安全由提供方重放标记、应用幂等键和业务对账共同保证，不能因为模型生成代码就自动获得写操作重试许可。 |
+| boundary_openai_agents_cancelled_tool_result_idempotency | 会话取消/超时后工具调用与输出缺失、副作用幂等边界 | official-public-docs-derived | 若取消或超时发生在工具执行期间，即使某个工具实际已完成，下一次同 Session 运行也可能缺少该工具调用及其输出；多个工具并行执行时尤其需要人工对账。新的 tool call ID 不能标识原始退款或写操作，应用应使用幂等键、唯一业务键和结果对账；若服务不能保证幂等且无法排除已完成或挂起的副作用，应停止自动重试并人工核对。Session 保存用户输入、助手回复、工具调用和工具输出，但取消路径不保证 transcript 与外部副作用一致。 |
 
 ## 模型与托管服务
 
@@ -5359,6 +5362,7 @@
 | mem_auto_memory_off_runtime_write_stop_fix | Auto Memory 关闭后，已打开会话不再继续保存记忆的运行时写入修复（2.1.345） | official-public-changelog-entry | 2.1.345 changelog Fixed: Claude still saving memories in an open conversation after you turn auto-memory off. 该修复把开关状态与当前会话的运行时写入行为对齐：用户在会话仍打开时关闭 Auto Memory 后，Claude 不应继续写入新的自动记忆。它不代表已有 Markdown 记忆被删除，也不代表关闭后无法通过显式工具、文件编辑或其他授权通道修改记忆。 |
 | entry_2_1_347_effort_gateway_compaction_turn_failure | 2.1.347 修复网关丢弃/改写 effort 设置后压缩导致每轮失败 | official-public-changelog-entry | 2.1.347 changelog 修复 /effort 或压缩之后，位于丢弃或改写 effort 设置的网关后的会话每轮失败的问题。该条目记录模型设置经网关/压缩链路传递时的兼容性修复；不证明网关会保留全部模型参数，也不把 effort 档位等同于推理质量、AGI 能力或可验证验收指标。 |
 | entry_2_1_347_compaction_hook_removed_messages_return_resume | 2.1.347 修复压缩 Hook 删除的消息在 resume 时返回 | official-public-changelog-entry | 2.1.347 changelog 修复 mods 场景下，压缩 Hook 移除的消息在 resume 时重新出现，以及部分第三方工具调用消息的相关问题。该条目记录压缩 Hook 与恢复/转录持久化之间的一致性边界；不证明压缩会永久删除历史、保证语义召回，或让 Hook 改写结果成为唯一上下文真源。 |
+| memctx_openai_agents_compaction_concurrency_recovery | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | official-public-docs-derived | OpenAIResponsesCompactionSession 在每轮后按阈值检查并压缩；自动压缩完成前 Runner.run 不返回、流式事件迭代器也不关闭，因此重压缩可能在最后一个输出 token 后继续阻塞流。包装器把 add_items、pop_item、clear_session 与整个压缩操作串行化；若压缩失败或取消且底层历史已变更，会尝试恢复旧历史，恢复也失败时记录日志且可能无法还原。若另一运行在压缩开始前修改历史，包装器会因 generation 不匹配跳过过期压缩；直接修改底层 Session 会绕过这些包装保证。通过 RunState.from_json() 恢复审批时，Runner 可保存工具结果和最终答案但跳过自动压缩；保存状态不能告知暂停期间是否有其他写入者修改 Session，后续轮次会重新读取历史再压缩。 |
 
 ## Skill
 
@@ -20221,6 +20225,16 @@
 | Claude Code CLI | 经由协议连通 | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | 官方 changelog 记录的网关请求兼容协议 |
 | 类层级：能力项 | 归类为 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 |  |
 | Claude Code CLI | 暴露能力 | 2.1.347 网关/云通道更新模型上 effort 调整保留 prompt cache，ultrathink 以 xhigh 运行 | 官方 changelog 记录的 CLI 能力/行为 |
+| 能力项 | 归类为 | Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具） | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Programmatic Tool Calling（模型生成 JS 编排工具） | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| 安全与许可边界 | 归类为 | Programmatic Tool Calling 沙箱、工具授权与重放安全边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| OpenAI Agents SDK | 受边界约束 | Programmatic Tool Calling 沙箱、工具授权与重放安全边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| 权限边界 | 归类为 | Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK 本地 Shell/ApplyPatch 默认不审批与执行器自管沙箱边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| 安全与许可边界 | 归类为 | 会话取消/超时后工具调用与输出缺失、副作用幂等边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| OpenAI Agents SDK | 受边界约束 | 会话取消/超时后工具调用与输出缺失、副作用幂等边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| 记忆上下文 | 归类为 | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK 压缩会话的并发序列化、流式阻塞与暂停恢复边界 | OpenAI phase32 official-docs leaf; TBox-aligned instance and product edge. |
 
 ## 边界规则
 
