@@ -6936,6 +6936,9 @@
 | skill_claude_api_latency_optimize | 技能 | `/claude-api latency-optimize` | proprietary-all-rights-reserved | `/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319. |
 | skill_claude_api_build_eval | 技能 | `/claude-api build-eval` | proprietary-all-rights-reserved | `/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259. |
 | skill_claude_api_preserved_thinking_migration | 技能 | `/claude-api preserved-thinking-migration` | proprietary-all-rights-reserved | `/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282. |
+| entry_2_1_326_mcp_tool_search_exact_name_server_collision | 能力项 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | official-public-changelog-entry | 2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。 |
+| entry_2_1_326_workflow_resume_agent_reuse_count_boundary | 会话 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | official-public-changelog-entry | 2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。 |
+| entry_2_1_326_plugin_manifest_malformed_field_ignored_note | 插件 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | official-public-changelog-entry | 2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21149,6 +21152,15 @@
 | `/claude-api latency-optimize` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
 | `/claude-api build-eval` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
 | `/claude-api preserved-thinking-migration` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
+| MCP 工具按精确名称检索时跨服务器同名工具命中边界 | 集成 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 精确名称冲突挂接到已注册 MCP/SDK 工具搜索范围 |
+| MCP 工具按精确名称检索时跨服务器同名工具命中边界 | 集成 | MCP 外部工具与上下文接入 | MCP 外部工具发现能力锚点 |
+| 工作流恢复：已完成代理结果复用数量与停止位置边界 | 集成 | 2.1.332 paused workflow resume in Code Mode does not wait on other background work | 工作流恢复行为挂接到既有暂停/后台竞态修复条目 |
+| 工作流恢复：已完成代理结果复用数量与停止位置边界 | 集成 | 子代理编排 | 复用结果来自子代理编排边界 |
+| 插件清单非法 author/homepage 字段被忽略时的界面提示 | 集成 | 插件清单 .claude-plugin/plugin.json | 清单字段校验行为挂接到 plugin.json 清单锚点 |
+| 插件清单非法 author/homepage 字段被忽略时的界面提示 | 集成 | Claude Code CLI | 插件清单提示由 Claude Code CLI 插件命令面呈现 |
+| 能力项 | 归类为 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | TBox class alignment |
+| 会话 | 归类为 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | TBox class alignment |
+| 插件 | 归类为 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | TBox class alignment |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

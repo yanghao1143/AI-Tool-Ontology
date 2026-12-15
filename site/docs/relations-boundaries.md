@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6882** 个实例、**14200** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6892** 个实例、**14217** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3250,6 +3250,8 @@
 | cap_codex_goal_mode | Codex Goal Mode 持久目标、完成标准与暂停恢复 | official-public-docs-derived | Goal mode 让 Codex 围绕跨多步任务的持久目标工作；目标文本同时作为起始提示和完成标准，Codex 据此决定下一步和任务是否完成。可在 Codex app、IDE 扩展和 CLI 中用 /goal 启动；若命令未出现，需要在 config.toml 设置 features.goals=true，或运行 codex features enable goals。App 中可暂停、恢复、编辑或清除目标，也可在目标开始后继续发送约束性后续消息；目标难以预先定义时可先用 /plan 梳理。 |
 | cap_openai_agents_session_transaction_aware_history | Agents SDK 会话历史事务、幂等操作与 RunContext 路由 | open-source-sdk-documented-capability | TypeScript SDK 提供可选的 SessionHistoryTransactionAwareSession 接口，通过 applyHistoryTransaction(operationId, transaction) 原子记录历史变更；事务类型包括 append_items 和 replace_suffix，后者仅在预期历史后缀仍匹配时替换。operationId 与历史变更应在同一后端事务中持久化：相同 operationId 重复提交且事务内容相同时必须幂等，相同 ID 用于不同内容或预期后缀已变化时必须失败且不修改历史。RunContextAwareSession 可在 acceptsRunContext=true 时接收活动 RunContext，用于租户路由、元数据或存储选择；Python 侧要求 get_items、add_items、pop_item、clear_session 四个方法都显式声明兼容的 wrapper 参数，通用 **kwargs 不满足签名检查。OpenAIResponsesCompactionSession 不向底层 session 转发 run context，多上下文作用域应每个作用域保留一个压缩包装器。 |
 | cap_bailian_memory_rule_audit_channels | 百炼记忆库规则、画像模板、观测审计与服务渠道 | official-public-docs-derived | 百炼记忆库按事实记忆、用户画像、技能记忆三类组织。每个账号自带一个默认记忆库且不可删除，可编辑名称、描述和规则；默认记忆库预置一条“默认项目”事实记忆规则，默认有效期 180 天，可调整。每个记忆库最多配置 50 条事实记忆规则和 50 条用户画像规则；事实记忆规则可配置规则指令、自动更新、记忆过期时间与 Pro/Lite 抽取策略，用户画像规则逐字段定义名称、描述、初始值和抽取策略，技能记忆规则用于从可复用轨迹归纳技能。控制台提供记忆观测（对照会话消息与关联记忆变更）、记忆审计（筛选变更事件并查看前后快照）、服务渠道（REST API、MCP Server、CLI、Agent Skill）和用量查看。检索调试通过 messages 提供对话记录，以 top_k 控制最大召回数量；Pro 版本的 min_score 默认值为 0.3。Add 与 Search 均区分 Pro/Lite：Add 对应不同质量的记忆抽取模型，Search 决定是否开启 Rerank。 |
+| skill_description_listing_character_budget | Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first. | proprietary-all-rights-reserved | Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost. |
+| entry_2_1_326_mcp_tool_search_exact_name_server_collision | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | official-public-changelog-entry | 2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。 |
 
 ## 安全与许可边界
 
@@ -4151,6 +4153,7 @@
 | boundary_bailian_cli_skill_memory_side_effects | 百炼 CLI 技能依赖、记忆全量导入与删除操作的副作用边界 | official-public-docs-derived | 官方 CLI 文档明确了三类容易误判的副作用：第一，bl skill add 与 bl mcp connect 默认可能开通未启用 MCP 服务并产生费用，API Key 写入所选 Agent 的本地私有配置；若 MCP 注册项在 connect 后被修改，disconnect 会保留配置并报告冲突。第二，bl memory sync 每次都重新提交全部来源内容，失败、中断或超时前可能已有部分写入；dry-run 只预览提交内容和计划次数，不代表最终记忆条数，重跑前应核对逐项回执与 memory list/search。第三，memory delete 只删除指定节点，不删除用户画像值或画像模板；profile delete 会永久删除模板及其属性定义，使所有用户在该模板下的画像不可访问；skill export 只是导出文本/JSON，不执行安装。 |
 | boundary_skill_permission_rule_name_matching_matrix | Skill 权限规则名称匹配矩阵：别名、嵌套技能、同步技能、插件形态与参数形态 | proprietary-all-rights-reserved | 官方 Skills 与 Permissions 文档规定，Skill(name) 规则不只按磁盘目录名匹配：别名规则可覆盖内置命令别名，非限定名可覆盖嵌套技能，claude.ai 同步技能可按 anthropic-skills 命名空间或插件形态匹配，Skill(skill:<name>) 参数形态会匹配该技能被调用时使用的别名与显示名。allow 规则只匹配技能自身名称和 Claude 实际调用名称；同步技能的免确认需使用保留命名空间。 |
 | entry_2_1_345_sandbox_auto_allow_auto_mode_classifier_boundary | 2.1.345+：sandbox.autoAllowBashIfSandboxed 不再跳过 Auto Mode 分类器 | official-public-docs-derived | Official sandbox setup documentation: in Claude Code v2.1.345 and later, sandbox auto-allow does not approve commands in Auto Mode. On earlier versions, commands approved by sandbox auto-allow could skip the Auto Mode classifier. The sandbox still applies its filesystem and network limits, and ask/deny rules and other permission checks remain separate; this entry records the permission-mode interaction rather than claiming the sandbox itself is a security boundary. |
+| mem_rule_paths_glob_expansion_budget | Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files. | proprietary-all-rights-reserved | Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing. |
 
 ## 模型与托管服务
 
@@ -5287,6 +5290,7 @@
 | skill_directory_plugin_skills_dir_origin | 技能目录可作为 @skills-dir 插件加载：清单、工作区信任与托管屏蔽共同决定加载 | official-public-docs-derived | Official Skills and Plugin loading documentation: adding .claude-plugin/plugin.json to a personal or project skill folder makes Claude Code load it as a plugin with the `<name>@skills-dir` origin; it can carry agents, hooks and MCP servers. Project `.claude/skills/` plugins require the workspace trust dialog, and managed settings such as strictPluginOnlyCustomization or strictKnownMarketplaces/blockedMarketplaces can skip the whole folder. If skills are not among locked kinds, the root SKILL.md may still load as a plain skill while plugin commands, agents, hooks and MCP servers remain unavailable. |
 | plugin_qwen_code_extensions | Qwen Code Extensions 扩展/插件包系统 | official-public-docs-derived | Qwen Code 扩展把提示词、MCP 服务器、子代理、技能和自定义命令打包为可安装、可分享的格式，通过 qwen extensions CLI 与 /extensions 管理，支持 git URL、本地路径/归档、archive URL、npm 包与市场源，运行时安装支持热重载。可安装 Claude Code Marketplace、Gemini CLI Extensions、Qoder 插件，安装时把各自清单、命令、代理、技能与 MCP 配置转换或保留为 Qwen 格式；也可原生加载 portable Agent Plugins v1 包，不重写 plugin.json、mcp.json 与 SKILL.md。 |
 | entry_2_1_347_enabled_plugins_missing_local_load | 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | official-public-changelog-entry | 2.1.347 changelog 修复用户 enabledPlugins 设置中的插件在计算机上尚未就位时不加载的问题。该条目记录插件声明、本地安装状态与启动加载之间的恢复行为；不代表缺失插件会自动下载、安装、授权或绕过市场/托管策略。 |
+| entry_2_1_326_plugin_manifest_malformed_field_ignored_note | 插件清单非法 author/homepage 字段被忽略时的界面提示 | official-public-changelog-entry | 2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。 |
 
 ## Session
 
@@ -5774,6 +5778,7 @@
 | session_agentscope_java_agent_state | AgentScope Java AgentState：无状态引擎、会话快照与 (userId, sessionId) 持久化 | official-public-docs-derived | AgentScope Java 2.0 的 ReActAgent/HarnessAgent 实例只保存不可变配置，会话可变状态位于 AgentState，并按 (userId, sessionId) 寻址。不同用户/会话可并行，同一用户同一会话由逐会话门控串行化。AgentState 包含对话上下文、压缩摘要、权限上下文、Plan Mode、任务列表和工具组激活状态；框架在每次 call() 结束及关闭时写入状态存储，而不是每条消息都写。内置存储包括 InMemoryAgentStateStore、JsonFileAgentStateStore、RedisAgentStateStore 和 MySQLAgentStateStore；JsonFile 为 Harness 默认但仅单机，Redis 等分布式存储用于多副本和跨进程恢复；使用远程或沙箱文件系统时，构建期会拒绝本地状态存储。1.x 的 Memory 接口及实现已 @Deprecated(forRemoval=true)，新代码应使用 AgentState.getContext() 与 AgentStateStore，Memory 仅作为兼容桥接。clearContext 清空模型可见消息缓冲和压缩摘要，但保留权限、工具、任务和 Plan Mode 等非对话状态。 |
 | entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes | 2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复 | official-public-changelog-entry | 官方 changelog 2.1.347：在 Claude 尚未开始执行时按 Stop，消息仍可能运行的问题已修复；Claude Desktop 与 VS Code 会话在 auto mode 提示等待时可能显示为 idle，现已修复；断开的终端会话在发送消息后可能看起来仍在回复，页面现在提示消息会等待重连。该条目记录远程会话状态、取消传播和断连反馈，不保证消息 exactly-once、离线重放或跨设备状态一致。 |
 | entry_2_1_347_vscode_session_history_turn_transcript_fixes | 2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复 | official-public-changelog-entry | 官方 changelog 2.1.347：未回答的问题或权限提示后重开会话可能丢失后续回合；终端中产生的回合在回到面板或 Kill Terminal 后可能消失；/model 可能显示已切回首个模型但提示仍发往其他模型；fork 或 rewind 后子代理可能丢失先前工作并显示 No transcript found。该条目记录会话恢复、终端同步、模型选择显示和 transcript 关联，不代表所有历史消息、未保存输入或子代理外部副作用都能完整恢复。 |
+| entry_2_1_326_workflow_resume_agent_reuse_count_boundary | 工作流恢复：已完成代理结果复用数量与停止位置边界 | official-public-changelog-entry | 2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。 |
 
 ## 记忆上下文
 
@@ -6002,6 +6007,11 @@
 | skill_chatgpt_skills | ChatGPT Skills（可复用、可分享的工作流技能） | official-public-docs-derived | ChatGPT Skills 是可复用、可分享的工作流，可包含 instructions、examples、code、支持文件和脚本。用户可通过对话、编辑器或上传创建；默认提供 skill-creator。技能安装后可被自动使用，也可按产品表面通过显式入口调用。官方说明其面向符合条件的 Business、Enterprise、Healthcare、Edu 用户，并可能在 Codex 等其他产品中提供；可用性、安装方式和同步范围随产品与计划变化。 |
 | skill_command_file_shadows_bundled_command | 同名命令文件覆盖内置技能：.claude/commands 与 bundled skill | official-public-documentation-entry | Agent SDK Skills 文档说明，.claude/commands/ 下的命令文件仍可创建 /deploy 等命令；当命令文件与内置 bundled skill 同名时，例如 .claude/commands/code-review.md，该命令文件会覆盖内置技能，并且 slash_commands 列表只显示一次该名称。该结论针对内置技能；Skills 文档对用户技能与同名命令文件的优先级另有说明：用户技能优先于 .claude/commands/ 文件，不能把“覆盖内置技能”泛化为所有技能同名冲突。 |
 | skill_codex_record_replay | Codex Record & Replay：演示工作流并生成可复用技能 | official-public-docs-derived | Record & Replay 是 macOS Codex app 的功能，符合条件的用户可演示一次工作流，并将其转换为可复用 skill；适用于重复性高或难以用文字描述的流程。官方发布说明未在该段给出完整套餐、地区、版本或跨平台支持，不能外推为所有 Codex 表面或账号均可用。 |
+| skill_verify_simplify_precommit_instruction_gate | `verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions. | proprietary-all-rights-reserved | Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count. |
+| skill_claude_api_cost_optimize | `/claude-api cost-optimize` | proprietary-all-rights-reserved | `/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247. |
+| skill_claude_api_latency_optimize | `/claude-api latency-optimize` | proprietary-all-rights-reserved | `/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319. |
+| skill_claude_api_build_eval | `/claude-api build-eval` | proprietary-all-rights-reserved | `/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259. |
+| skill_claude_api_preserved_thinking_migration | `/claude-api preserved-thinking-migration` | proprietary-all-rights-reserved | `/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282. |
 
 ## Surface
 
@@ -20907,6 +20917,23 @@
 | Qwen Code CLI（开源编程代理终端） | 受边界约束 | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | Qwen Code skill field compatibility, extension hook and argument-file collision boundary. |
 | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code official skills documentation and repository. |
 | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | 由公开文档说明 | agentscope-ai/agentscope Official GitHub Repository | AgentScope official context and memory documentation. |
+| Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files. | 受边界约束 | paths frontmatter 路径作用域规则 | Rule `paths` glob matching boundary; official memory docs |
+| Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first. | 集成 | `/skill-doctor`: skill context cost and usage-frequency diagnostics | Skill description listing cost diagnostic |
+| `verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions. | 集成 | 内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能 | Verify/simplify skill naming and commit behavior |
+| `verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions. | 受边界约束 | `includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate | Built-in commit/PR instruction gate |
+| `/claude-api cost-optimize` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
+| `/claude-api latency-optimize` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
+| `/claude-api build-eval` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
+| `/claude-api preserved-thinking-migration` | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official claude-api skill subcommand table |
+| MCP 工具按精确名称检索时跨服务器同名工具命中边界 | 集成 | Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers | 精确名称冲突挂接到已注册 MCP/SDK 工具搜索范围 |
+| MCP 工具按精确名称检索时跨服务器同名工具命中边界 | 集成 | MCP 外部工具与上下文接入 | MCP 外部工具发现能力锚点 |
+| 工作流恢复：已完成代理结果复用数量与停止位置边界 | 集成 | 2.1.332 paused workflow resume in Code Mode does not wait on other background work | 工作流恢复行为挂接到既有暂停/后台竞态修复条目 |
+| 工作流恢复：已完成代理结果复用数量与停止位置边界 | 集成 | 子代理编排 | 复用结果来自子代理编排边界 |
+| 插件清单非法 author/homepage 字段被忽略时的界面提示 | 集成 | 插件清单 .claude-plugin/plugin.json | 清单字段校验行为挂接到 plugin.json 清单锚点 |
+| 插件清单非法 author/homepage 字段被忽略时的界面提示 | 集成 | Claude Code CLI | 插件清单提示由 Claude Code CLI 插件命令面呈现 |
+| 能力项 | 归类为 | MCP 工具按精确名称检索时跨服务器同名工具命中边界 | TBox class alignment |
+| 会话 | 归类为 | 工作流恢复：已完成代理结果复用数量与停止位置边界 | TBox class alignment |
+| 插件 | 归类为 | 插件清单非法 author/homepage 字段被忽略时的界面提示 | TBox class alignment |
 
 ## 边界规则
 
