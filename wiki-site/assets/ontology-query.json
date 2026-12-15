@@ -71365,7 +71365,7 @@
       "class": "Skill",
       "label": "ADK Agent Skill packaged instructions, resources and tools",
       "license_status": "official-documentation-capability",
-      "summary": "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。",
+      "summary": "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。 官方文档另注明：Python 支持自 v1.25.0 起以实验性功能提供；scripts/ 目录当前不支持脚本执行，可通过 load_skill_from_dir 从目录加载，或用代码内 Skill、Frontmatter、Resources 定义技能。",
       "sources": [
         "https://adk.dev/skills/",
         "https://google.github.io/adk-docs/skills/"
@@ -71387,7 +71387,16 @@
           "TypeScript",
           "Kotlin"
         ],
-        "go_inline_source": "not provided; implement skill.Source"
+        "go_inline_source": "not provided; implement skill.Source",
+        "python_supported_since": "v1.25.0",
+        "python_status": "experimental",
+        "script_execution_supported": false,
+        "loading_apis": [
+          "load_skill_from_dir",
+          "Skill",
+          "Frontmatter",
+          "Resources"
+        ]
       }
     },
     {
@@ -72833,7 +72842,7 @@
       "class": "Capability",
       "label": "ADK EventsCompactionConfig automatic context compression",
       "license_status": "official-public-docs-derived",
-      "summary": "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。",
+      "summary": "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。",
       "sources": [
         "https://adk.dev/context/compaction/",
         "https://google.github.io/adk-docs/context/compaction/"
@@ -72858,7 +72867,21 @@
           "before model call in SingleFlow",
           "after each invocation in Runner"
         ],
-        "summarizer": "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer"
+        "summarizer": "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer",
+        "supported_since": {
+          "python": "v1.16.0",
+          "java": "v0.2.0"
+        },
+        "window_example": {
+          "compaction_interval": 3,
+          "overlap_size": 1,
+          "trigger_points": [
+            3,
+            6,
+            9
+          ]
+        },
+        "summarizer_class": "LlmEventSummarizer"
       }
     },
     {
@@ -102407,7 +102430,7 @@
       "class": "Capability",
       "label": "ADK Skill L1/L2/L3 渐进披露与 SkillToolset",
       "license_status": "official-public-docs-derived",
-      "summary": "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。",
+      "summary": "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。 Python v1.25.0 实验版的已知限制是 scripts/ 目录暂不执行；L1/L2/L3 分层和 SkillToolset 仍用于元数据发现、正文按需加载与资源访问。",
       "sources": [
         "https://adk.dev/skills/"
       ],
@@ -102434,7 +102457,11 @@
           "TypeScript",
           "Kotlin"
         ],
-        "go_inline_source": "custom skill.Source implementation required"
+        "go_inline_source": "custom skill.Source implementation required",
+        "python_supported_since": "v1.25.0",
+        "python_status": "experimental",
+        "script_execution_supported": false,
+        "inline_code_definition": true
       }
     },
     {
@@ -103791,9 +103818,10 @@
       "class": "PermissionBoundary",
       "label": "Gemini CLI 扩展更新变更同意边界",
       "license_status": "official-public-docs-derived",
-      "summary": "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。",
+      "summary": "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。 v0.73.0 changelog 明确：安装或更新扩展时，同意检查覆盖扩展全部内容、签名、工具与 Hooks；--consent 可跳过确认并直接安装，但不代表跳过内容审查或后续权限边界。",
       "sources": [
-        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md"
       ],
       "attributes": {
         "reconsent_changes": [
@@ -103813,7 +103841,14 @@
           ".gemini-extension-install.json",
           ".env"
         ],
-        "decline_effect": "installed version remains unchanged"
+        "decline_effect": "installed version remains unchanged",
+        "install_consent_coverage_v0_73_0": [
+          "all extension contents",
+          "signatures",
+          "tools",
+          "hooks"
+        ],
+        "consent_flag": "--consent skips confirmation and details during installation"
       }
     },
     {
@@ -106673,6 +106708,142 @@
         "path_resolution": "absolute or ~-prefixed; relative path resolves against working directory, not project root",
         "symlinks": "symlinked skill folders are followed; target may be anywhere on disk",
         "risk_control": "only add directories controlled by the user; do not treat shared third-party skill folders as trusted project code"
+      }
+    },
+    {
+      "id": "perm_gemini_cli_policy_engine_rule_matching",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。",
+      "permissions": "Policy Engine 是工具调用前的策略层；它不替代 Shell 命令解析、沙箱、文件系统权限或 MCP 服务器自身授权。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md"
+      ],
+      "attributes": {
+        "rule_fields": [
+          "toolName",
+          "argsPattern",
+          "commandPrefix",
+          "commandRegex",
+          "modes",
+          "interactive"
+        ],
+        "matching": "first matching rule wins; higher-priority policy overrides lower-priority policy",
+        "deny_effect": "blocks tool call; tool excluded from model memory and tool list",
+        "ask_user_noninteractive": "treated as deny in non-interactive mode",
+        "workspace_policy_default": "disabled; administrator must enable via settings",
+        "extension_policy_tier": "tier 2; cannot grant allow or yolo auto-approval",
+        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks"
+      }
+    },
+    {
+      "id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。",
+      "permissions": "OAuth 令牌、issuer、userinfo 与网络可达性由 Gemini CLI 和 MCP 服务器共同约束；客户端校验不能替代服务器端授权。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md"
+      ],
+      "attributes": {
+        "issuer_validation": "RFC 9207 issuer validation when metadata or explicit config provides issuer",
+        "failure_modes": [
+          "missing issuer metadata when required",
+          "issuer mismatch",
+          "userinfo validation failure"
+        ],
+        "private_network_default": "blocked unless explicitly allowed",
+        "transport_rule": "non-loopback HTTP requires HTTPS; loopback/link-local addresses have separate restrictions",
+        "not_equivalent_to": "server-side authorization, audit, or trust in MCP tool behavior"
+      }
+    },
+    {
+      "id": "boundary_gemini_mcp_environment_sanitization",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "license_status": "official-public-docs-derived",
+      "summary": "MCP 服务器继承经过清洗的基础环境；敏感环境变量默认被过滤，只有在服务器配置 env 中显式声明的变量才会注入。扩展提供的 MCP 服务器只获得少量安全变量和扩展 settings 中显式声明的变量；本地 MCP 配置可覆盖扩展服务器配置，但不会因此自动获得完整宿主环境或未声明密钥。",
+      "permissions": "环境变量注入遵循最小暴露；密钥、令牌和宿主路径不应通过未声明的环境变量进入 MCP 进程。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md",
+        "https://google-gemini.github.io/gemini-cli/docs/extensions/index.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md"
+      ],
+      "attributes": {
+        "base_environment": "sanitized",
+        "explicit_env": "server config env or extension settings-declared variables",
+        "extension_env_scope": "small set of safe variables plus explicitly declared settings",
+        "local_override": "can override extension MCP server configuration, but does not broaden host environment by default"
+      }
+    },
+    {
+      "id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "class": "Capability",
+      "label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 支持用 includeTools 白名单和 excludeTools 黑名单过滤 MCP 工具；同时配置时 includeTools 优先。扩展声明的 MCP 服务器不应用扩展侧工具过滤，本地用户配置可定义自己的服务器与过滤规则。工具以 serverName__toolName 的完全限定名暴露；同名工具冲突时后加载者覆盖。Gemini CLI 还会清洗不受支持的 JSON Schema 字段并规范化 schema，以降低模型看到无效参数定义的概率。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md"
+      ],
+      "attributes": {
+        "filters": [
+          "includeTools",
+          "excludeTools"
+        ],
+        "precedence": "includeTools takes precedence when both are configured",
+        "extension_filter_behavior": "tool filtering is ignored for MCP servers defined in extensions",
+        "fully_qualified_name": "serverName__toolName",
+        "collision_behavior": "last loaded tool wins",
+        "schema_handling": "unsupported JSON Schema fields removed and schema normalized"
+      }
+    },
+    {
+      "id": "cap_gemini_acp_session_close",
+      "class": "Capability",
+      "label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 的 ACP 模式通过 JSON-RPC over stdio 与编辑器/IDE 通信，支持 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法；v0.73.0 起增加 session/close 方法和对应能力声明，用于客户端关闭会话时清理代理侧会话状态。session/close 是运行时生命周期清理，不等同于删除本地聊天记录、记忆文件或已保存的会话历史。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md"
+      ],
+      "attributes": {
+        "transport": "JSON-RPC 2.0 over stdio",
+        "methods": [
+          "initialize",
+          "authenticate",
+          "newSession",
+          "loadSession",
+          "prompt",
+          "cancel",
+          "session/close"
+        ],
+        "added_version": "v0.73.0",
+        "scope": "runtime session cleanup; not memory or transcript deletion"
+      }
+    },
+    {
+      "id": "boundary_gemini_acp_filesystem_proxy",
+      "class": "SecurityBoundary",
+      "label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "license_status": "official-public-docs-derived",
+      "summary": "ACP 模式下，文件系统操作可由编辑器/客户端代理执行；实际可访问的文件和目录由客户端暴露范围与权限检查决定，Gemini CLI 本身不把 ACP 等同于独立沙箱。session/request_permission 返回的 metadata 可帮助客户端识别 MCP 服务器和工具，但元数据展示不构成信任授予，也不能绕过用户确认、策略引擎或服务器端授权。",
+      "permissions": "ACP 客户端、Gemini CLI、MCP 服务器和文件系统代理各自承担授权与审计责任；不能把协议连通视为无条件文件访问。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md"
+      ],
+      "attributes": {
+        "filesystem_access": "proxied through ACP client; only explicitly allowed files/directories should be exposed",
+        "permission_metadata": "server/tool identification metadata; not a trust grant",
+        "not_a_sandbox": "client and server must enforce permissions separately"
       }
     }
   ],
@@ -232823,6 +232994,186 @@
       "target_id": "skill_personal_folder_trash_manifest_migration",
       "target_label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
       "channel_or_note": "Claude Code exposes local skill folder migration, trash recovery and cleanup behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "source_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "source_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_environment_sanitization",
+      "source_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "source_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_acp_session_close",
+      "source_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_acp_filesystem_proxy",
+      "source_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "Gemini CLI runtime boundary"
     }
   ],
   "instance_relations": [
@@ -358972,6 +359323,186 @@
       "target_id": "skill_personal_folder_trash_manifest_migration",
       "target_label": "个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复",
       "channel_or_note": "Claude Code exposes local skill folder migration, trash recovery and cleanup behavior"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "source_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_gemini_cli_policy_engine_rule_matching",
+      "target_label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "source_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_oauth_issuer_private_network",
+      "target_label": "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_mcp_environment_sanitization",
+      "source_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI runtime boundary"
+    },
+    {
+      "source_id": "integration_gemini_cli_mcp_tools",
+      "source_label": "Gemini CLI MCP server connector",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_mcp_environment_sanitization",
+      "target_label": "Gemini CLI MCP 环境变量过滤与显式注入",
+      "channel_or_note": "Gemini CLI MCP connector boundary"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "source_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_mcp_tool_filtering_schema_normalization",
+      "target_label": "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "Capability",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "cap_gemini_acp_session_close",
+      "source_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_acp_session_close",
+      "target_label": "Gemini CLI ACP session/close 会话生命周期清理",
+      "channel_or_note": "Gemini CLI public capability"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "SecurityBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "boundary_gemini_acp_filesystem_proxy",
+      "source_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": "Official Gemini CLI repository and docs"
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_acp_filesystem_proxy",
+      "target_label": "Gemini CLI ACP 文件系统代理与权限元数据边界",
+      "channel_or_note": "Gemini CLI runtime boundary"
     }
   ],
   "derived_relations": [
@@ -367427,17 +367958,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6811,
-    "relations": 14015,
+    "instances": 6817,
+    "relations": 14035,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13477,
+    "warnings": 13479,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13477
+  "reasoner_warning_count": 13479
 }

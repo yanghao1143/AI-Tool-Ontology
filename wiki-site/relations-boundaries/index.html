@@ -1079,7 +1079,7 @@
 
 
 <h1 id="_1">实例、关系与边界<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6811</strong> 个实例、<strong>14015</strong> 条关系、<strong>9</strong> 条边界规则。</p>
+<p>本体当前规模：TBox <strong>32</strong> 个类（其中已实例化 <strong>26</strong> 个）、<strong>6817</strong> 个实例、<strong>14035</strong> 条关系、<strong>9</strong> 条边界规则。</p>
 <blockquote>
 <p>TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。</p>
 </blockquote>
@@ -16212,7 +16212,7 @@
 <td>cap_adk_context_compaction</td>
 <td>ADK EventsCompactionConfig automatic context compression</td>
 <td>official-public-docs-derived</td>
-<td>ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。</td>
+<td>ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。</td>
 </tr>
 <tr>
 <td>cap_adk_ambient_agents</td>
@@ -19878,7 +19878,7 @@
 <td>cap_adk_skill_progressive_disclosure</td>
 <td>ADK Skill L1/L2/L3 渐进披露与 SkillToolset</td>
 <td>official-public-docs-derived</td>
-<td>ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。</td>
+<td>ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。 Python v1.25.0 实验版的已知限制是 scripts/ 目录暂不执行；L1/L2/L3 分层和 SkillToolset 仍用于元数据发现、正文按需加载与资源访问。</td>
 </tr>
 <tr>
 <td>skill_sync_check_interval_upload_and_local_edit_boundary</td>
@@ -20281,6 +20281,18 @@
 <td>AgentScope Java 记忆抽取、压缩、合并与提交门控流水线</td>
 <td>official-public-docs-derived</td>
 <td>AgentScope Java Harness 的长期记忆由三条独立 LLM 调用组成：flush 从对话窗口抽取事实并追加到 memory/YYYY-MM-DD.md；consolidation 周期性合并去重并重写 MEMORY.md；compaction 把对话前缀压缩成摘要。flush 可在每次 call() 结束、压缩前或上下文溢出安全网触发；压缩默认 50 条消息、保留最近 20 条，token 阈值默认动态计算。MemoryConfig 默认 MEMORY.md 上限 4000 tokens、后台维护最小间隔 30 分钟、每日日志保留 90 天、会话 JSONL 保留 180 天。Agent 可使用 memory_search 最多返回 30 条命中，并用 memory_get 按行范围读取。</td>
+</tr>
+<tr>
+<td>cap_gemini_mcp_tool_filtering_schema_normalization</td>
+<td>Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI 支持用 includeTools 白名单和 excludeTools 黑名单过滤 MCP 工具；同时配置时 includeTools 优先。扩展声明的 MCP 服务器不应用扩展侧工具过滤，本地用户配置可定义自己的服务器与过滤规则。工具以 serverName__toolName 的完全限定名暴露；同名工具冲突时后加载者覆盖。Gemini CLI 还会清洗不受支持的 JSON Schema 字段并规范化 schema，以降低模型看到无效参数定义的概率。</td>
+</tr>
+<tr>
+<td>cap_gemini_acp_session_close</td>
+<td>Gemini CLI ACP session/close 会话生命周期清理</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI 的 ACP 模式通过 JSON-RPC over stdio 与编辑器/IDE 通信，支持 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法；v0.73.0 起增加 session/close 方法和对应能力声明，用于客户端关闭会话时清理代理侧会话状态。session/close 是运行时生命周期清理，不等同于删除本地聊天记录、记忆文件或已保存的会话历史。</td>
 </tr>
 </tbody>
 </table>
@@ -23048,6 +23060,24 @@
 <td>Qwen Code 共享技能目录的个人技能信任边界</td>
 <td>official-public-docs-derived</td>
 <td>Qwen Code 支持把其他代理的技能目录加入 skills.directories，例如 ~/.claude/skills；路径必须是绝对路径或 ~ 前缀，相对路径按工作目录解析。这些目录作为个人技能加载，因此 allowedTools 和 hooks 不受项目文件夹信任门控；官方建议只指向受控目录。符号链接的技能目录会被跟随，目标可位于磁盘任意位置。</td>
+</tr>
+<tr>
+<td>boundary_gemini_mcp_oauth_issuer_private_network</td>
+<td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
+<td>official-public-docs-derived</td>
+<td>Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。</td>
+</tr>
+<tr>
+<td>boundary_gemini_mcp_environment_sanitization</td>
+<td>Gemini CLI MCP 环境变量过滤与显式注入</td>
+<td>official-public-docs-derived</td>
+<td>MCP 服务器继承经过清洗的基础环境；敏感环境变量默认被过滤，只有在服务器配置 env 中显式声明的变量才会注入。扩展提供的 MCP 服务器只获得少量安全变量和扩展 settings 中显式声明的变量；本地 MCP 配置可覆盖扩展服务器配置，但不会因此自动获得完整宿主环境或未声明密钥。</td>
+</tr>
+<tr>
+<td>boundary_gemini_acp_filesystem_proxy</td>
+<td>Gemini CLI ACP 文件系统代理与权限元数据边界</td>
+<td>official-public-docs-derived</td>
+<td>ACP 模式下，文件系统操作可由编辑器/客户端代理执行；实际可访问的文件和目录由客户端暴露范围与权限检查决定，Gemini CLI 本身不把 ACP 等同于独立沙箱。session/request_permission 返回的 metadata 可帮助客户端识别 MCP 服务器和工具，但元数据展示不构成信任授予，也不能绕过用户确认、策略引擎或服务器端授权。</td>
 </tr>
 </tbody>
 </table>
@@ -33647,7 +33677,7 @@
 <td>skill_adk_agent_skill</td>
 <td>ADK Agent Skill packaged instructions, resources and tools</td>
 <td>official-documentation-capability</td>
-<td>ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。</td>
+<td>ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。 官方文档另注明：Python 支持自 v1.25.0 起以实验性功能提供；scripts/ 目录当前不支持脚本执行，可通过 load_skill_from_dir 从目录加载，或用代码内 Skill、Frontmatter、Resources 定义技能。</td>
 </tr>
 <tr>
 <td>skill_frontmatter_display_text_sanitization</td>
@@ -122169,6 +122199,126 @@
 <td>暴露能力</td>
 <td>个人技能目录迁移：旧 manifest.json 会把技能移入 .trash，可在删除前恢复</td>
 <td>Claude Code exposes local skill folder migration, trash recovery and cleanup behavior</td>
+</tr>
+<tr>
+<td>PermissionBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用</td>
+<td>Gemini CLI runtime boundary</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
+<td>Gemini CLI runtime boundary</td>
+</tr>
+<tr>
+<td>Gemini CLI MCP server connector</td>
+<td>受边界约束</td>
+<td>Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制</td>
+<td>Gemini CLI MCP connector boundary</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI MCP 环境变量过滤与显式注入</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI MCP 环境变量过滤与显式注入</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI MCP 环境变量过滤与显式注入</td>
+<td>Gemini CLI runtime boundary</td>
+</tr>
+<tr>
+<td>Gemini CLI MCP server connector</td>
+<td>受边界约束</td>
+<td>Gemini CLI MCP 环境变量过滤与显式注入</td>
+<td>Gemini CLI MCP connector boundary</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗</td>
+<td>Gemini CLI public capability</td>
+</tr>
+<tr>
+<td>Capability</td>
+<td>归类为</td>
+<td>Gemini CLI ACP session/close 会话生命周期清理</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI ACP session/close 会话生命周期清理</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>暴露能力</td>
+<td>Gemini CLI ACP session/close 会话生命周期清理</td>
+<td>Gemini CLI public capability</td>
+</tr>
+<tr>
+<td>SecurityBoundary</td>
+<td>归类为</td>
+<td>Gemini CLI ACP 文件系统代理与权限元数据边界</td>
+<td>TBox class alignment</td>
+</tr>
+<tr>
+<td>Gemini CLI ACP 文件系统代理与权限元数据边界</td>
+<td>documented_by</td>
+<td>google-gemini/gemini-cli official GitHub repository</td>
+<td>Official Gemini CLI repository and docs</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>受边界约束</td>
+<td>Gemini CLI ACP 文件系统代理与权限元数据边界</td>
+<td>Gemini CLI runtime boundary</td>
 </tr>
 </tbody>
 </table>

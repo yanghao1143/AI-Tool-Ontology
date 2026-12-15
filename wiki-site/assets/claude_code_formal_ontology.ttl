@@ -44277,13 +44277,17 @@ cc:skill_added_directory_loads_commands_agents a cc:Skill ;
 
 cc:skill_adk_agent_skill a cc:Skill ;
     rdfs:label "ADK Agent Skill packaged instructions, resources and tools" ;
-    rdfs:comment "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。" ;
+    rdfs:comment "ADK Agent Skill 是基于 Agent Skill 规范的自包含功能单元，封装指令、资源和工具；SkillToolset 可向代理开放一个或多个技能，支持代码内定义或从文件系统加载。技能分 L1 元数据、L2 指令正文、L3 资源；加载时校验 name/description 与目录名。Python、TypeScript、Go、Java、Kotlin 均有支持版本，TypeScript 与 Kotlin 仍为实验性；Go 暂无标准内联技能 Source，需自行实现 Source 接口。 官方文档另注明：Python 支持自 v1.25.0 起以实验性功能提供；scripts/ 目录当前不支持脚本执行，可通过 load_skill_from_dir 从目录加载，或用代码内 Skill、Frontmatter、Resources 定义技能。" ;
     cc:attribute_experimental "['TypeScript', 'Kotlin']" ;
     cc:attribute_experimental_languages "['TypeScript', 'Kotlin']" ;
     cc:attribute_framework "ADK" ;
     cc:attribute_go_inline_source "not provided; implement skill.Source" ;
     cc:attribute_layers "{'L1': 'frontmatter name/description', 'L2': 'SKILL.md instructions', 'L3': 'references/assets/scripts'}" ;
     cc:attribute_loading "code-defined or filesystem source" ;
+    cc:attribute_loading_apis "['load_skill_from_dir', 'Skill', 'Frontmatter', 'Resources']" ;
+    cc:attribute_python_status "experimental" ;
+    cc:attribute_python_supported_since "v1.25.0" ;
+    cc:attribute_script_execution_supported "False" ;
     cc:attribute_toolset "SkillToolset" ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:note_documented_by "" ;
@@ -46569,6 +46573,18 @@ cc:boundary_codex_local_execution_data_policy a cc:SecurityBoundary ;
     cc:licenseStatus "official-documentation-policy-boundary" ;
     cc:source "https://help.openai.com/en/articles/11132017-openai-codex-cli-getting-started" .
 
+cc:boundary_gemini_acp_filesystem_proxy a cc:SecurityBoundary ;
+    rdfs:label "Gemini CLI ACP 文件系统代理与权限元数据边界" ;
+    rdfs:comment "ACP 模式下，文件系统操作可由编辑器/客户端代理执行；实际可访问的文件和目录由客户端暴露范围与权限检查决定，Gemini CLI 本身不把 ACP 等同于独立沙箱。session/request_permission 返回的 metadata 可帮助客户端识别 MCP 服务器和工具，但元数据展示不构成信任授予，也不能绕过用户确认、策略引擎或服务器端授权。" ;
+    cc:attribute_filesystem_access "proxied through ACP client; only explicitly allowed files/directories should be exposed" ;
+    cc:attribute_not_a_sandbox "client and server must enforce permissions separately" ;
+    cc:attribute_permission_metadata "server/tool identification metadata; not a trust grant" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md" .
+
 cc:boundary_gemini_cli_skill_activation_consent a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI 技能安装与激活同意边界" ;
     rdfs:comment "从远程 URL 安装技能时需确认来源；每次会话触发技能时，代理必须请求激活许可并获得其资源目录访问权限。未信任工作区不会加载本地技能等项目配置；技能本身不构成沙箱豁免、开源许可证明、官方认证或跨厂商兼容保证。" ;
@@ -46906,14 +46922,17 @@ cc:cap_adk_context_caching a cc:Capability ;
 
 cc:cap_adk_context_compaction a cc:Capability ;
     rdfs:label "ADK EventsCompactionConfig automatic context compression" ;
-    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。" ;
+    rdfs:comment "ADK Context Compaction 按 EventsCompactionConfig 压缩旧会话事件，保留近期原始事件。Token 策略在 SingleFlow 模型调用前由 CompactionRequestProcessor 检查，并在 Runner 每次调用后再次检查；滑动窗口策略在 Runner 每次调用完成后运行。若同时配置，token 阈值优先，达到阈值时跳过该轮滑动窗口压缩。Token 配置需 token_threshold 与 event_retention_size；滑动窗口需 compaction_interval 与 overlap_size，也可配置 summarizer。 官方标注 Python 自 v1.16.0、Java 自 v0.2.0 支持；compaction_interval=3、overlap_size=1 时，第 3、6、9 次调用完成后分别压缩对应窗口，重叠区保留上一窗口的最近调用，summarizer 可指定摘要模型。" ;
     cc:attribute_check_points "['before model call in SingleFlow', 'after each invocation in Runner']" ;
     cc:attribute_configuration "EventsCompactionConfig" ;
     cc:attribute_framework "ADK" ;
     cc:attribute_priority "token-based compaction takes precedence when both configured" ;
     cc:attribute_strategies "['token-based', 'sliding-window/turn-based']" ;
     cc:attribute_summarizer "optional LlmEventSummarizer/LlmSummarizer/LLMSummarizer" ;
+    cc:attribute_summarizer_class "LlmEventSummarizer" ;
+    cc:attribute_supported_since "{'python': 'v1.16.0', 'java': 'v0.2.0'}" ;
     cc:attribute_token_fields "['token_threshold', 'event_retention_size']" ;
+    cc:attribute_window_example "{'compaction_interval': 3, 'overlap_size': 1, 'trigger_points': [3, 6, 9]}" ;
     cc:attribute_window_fields "['compaction_interval', 'overlap_size']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://adk.dev/context/compaction/",
@@ -47193,12 +47212,16 @@ cc:cap_adk_skill_frontmatter_validation a cc:Capability ;
 
 cc:cap_adk_skill_progressive_disclosure a cc:Capability ;
     rdfs:label "ADK Skill L1/L2/L3 渐进披露与 SkillToolset" ;
-    rdfs:comment "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。" ;
+    rdfs:comment "ADK 技能结构分三层：L1 是 frontmatter 中的 name/description 元数据，L2 是 SKILL.md 指令正文，L3 是 references、assets、scripts 等资源。SkillToolset 提供默认系统指令，要求代理先使用 Load Skill 工具读取指令，再按技能定义执行，并通过具体工具访问资源。Python、TypeScript、Go、Java、Kotlin 均支持；TypeScript 与 Kotlin 为实验性，Go 当前没有标准内联技能 Source，需自行实现 skill.Source。 Python v1.25.0 实验版的已知限制是 scripts/ 目录暂不执行；L1/L2/L3 分层和 SkillToolset 仍用于元数据发现、正文按需加载与资源访问。" ;
     cc:attribute_default_instruction "use Load Skill before following skill instructions" ;
     cc:attribute_experimental "['TypeScript', 'Kotlin']" ;
     cc:attribute_go_inline_source "custom skill.Source implementation required" ;
+    cc:attribute_inline_code_definition "True" ;
     cc:attribute_layers "{'L1': 'metadata', 'L2': 'instructions', 'L3': 'resources'}" ;
+    cc:attribute_python_status "experimental" ;
+    cc:attribute_python_supported_since "v1.25.0" ;
     cc:attribute_resource_dirs "['references', 'assets', 'scripts']" ;
+    cc:attribute_script_execution_supported "False" ;
     cc:attribute_supported_languages "['Python', 'TypeScript', 'Go', 'Java', 'Kotlin']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "" ;
@@ -47540,6 +47563,20 @@ cc:cap_eval_builder_requirements_scoring a cc:Capability ;
     cc:rel_integrates_with cc:entry_2_1_347_eval_builder_beta ;
     cc:source "https://code.claude.com/docs/en/eval-builder" .
 
+cc:cap_gemini_acp_session_close a cc:Capability ;
+    rdfs:label "Gemini CLI ACP session/close 会话生命周期清理" ;
+    rdfs:comment "Gemini CLI 的 ACP 模式通过 JSON-RPC over stdio 与编辑器/IDE 通信，支持 initialize、authenticate、newSession、loadSession、prompt、cancel 等方法；v0.73.0 起增加 session/close 方法和对应能力声明，用于客户端关闭会话时清理代理侧会话状态。session/close 是运行时生命周期清理，不等同于删除本地聊天记录、记忆文件或已保存的会话历史。" ;
+    cc:attribute_added_version "v0.73.0" ;
+    cc:attribute_methods "['initialize', 'authenticate', 'newSession', 'loadSession', 'prompt', 'cancel', 'session/close']" ;
+    cc:attribute_scope "runtime session cleanup; not memory or transcript deletion" ;
+    cc:attribute_transport "JSON-RPC 2.0 over stdio" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/cli/acp-mode.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/acp-mode.md" .
+
 cc:cap_gemini_at_file_injection a cc:Capability ;
     rdfs:label "Gemini CLI @ 文件/目录注入与 Git 感知过滤" ;
     rdfs:comment "@<path> 会读取指定文件或目录内容，并在发送给模型前插入当前查询；目录读取会递归处理子目录，路径空格需转义。默认排除 git-ignored 文件（如 node_modules、dist、.env、.git），可通过 context.fileFiltering 调整。二进制文件或超大文件可能被跳过或截断，工具会提示跳过情况；路径不存在、无效或权限错误时，查询可能不发送，或在缺少文件内容的情况下发送。" ;
@@ -47624,6 +47661,21 @@ cc:cap_gemini_cli_skill_discovery_management a cc:Capability ;
     cc:rel_documented_by cc:repo_gemini_cli_github ;
     cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills.md",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md" .
+
+cc:cap_gemini_mcp_tool_filtering_schema_normalization a cc:Capability ;
+    rdfs:label "Gemini CLI MCP 工具过滤、FQN 命名与 schema 清洗" ;
+    rdfs:comment "Gemini CLI 支持用 includeTools 白名单和 excludeTools 黑名单过滤 MCP 工具；同时配置时 includeTools 优先。扩展声明的 MCP 服务器不应用扩展侧工具过滤，本地用户配置可定义自己的服务器与过滤规则。工具以 serverName__toolName 的完全限定名暴露；同名工具冲突时后加载者覆盖。Gemini CLI 还会清洗不受支持的 JSON Schema 字段并规范化 schema，以降低模型看到无效参数定义的概率。" ;
+    cc:attribute_collision_behavior "last loaded tool wins" ;
+    cc:attribute_extension_filter_behavior "tool filtering is ignored for MCP servers defined in extensions" ;
+    cc:attribute_filters "['includeTools', 'excludeTools']" ;
+    cc:attribute_fully_qualified_name "serverName__toolName" ;
+    cc:attribute_precedence "includeTools takes precedence when both are configured" ;
+    cc:attribute_schema_handling "unsupported JSON Schema fields removed and schema normalized" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md" .
 
 cc:cap_gemini_thinking a cc:Capability ;
     rdfs:label "Gemini model thinking process and thought-step reasoning capability" ;
@@ -56846,7 +56898,10 @@ cc:integration_gemini_cli_mcp_tools a cc:IntegrationArtifact ;
     cc:attribute_protocol "MCP" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_connects_via "" ;
+    cc:note_constrained_by "Gemini CLI MCP connector boundary" ;
     cc:rel_connects_via cc:mcp_protocol ;
+    cc:rel_constrained_by cc:boundary_gemini_mcp_environment_sanitization,
+        cc:boundary_gemini_mcp_oauth_issuer_private_network ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html" .
 
 cc:internal_prompt_builder a cc:Capability ;
@@ -58154,6 +58209,22 @@ cc:perm_file_tool_asterisk_working_directory_scope a cc:PermissionBoundary ;
         cc:tool_write ;
     cc:source "https://code.claude.com/docs/en/permissions" .
 
+cc:perm_gemini_cli_policy_engine_rule_matching a cc:PermissionBoundary ;
+    rdfs:label "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用" ;
+    rdfs:comment "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。" ;
+    cc:attribute_ask_user_noninteractive "treated as deny in non-interactive mode" ;
+    cc:attribute_deny_effect "blocks tool call; tool excluded from model memory and tool list" ;
+    cc:attribute_extension_policy_tier "tier 2; cannot grant allow or yolo auto-approval" ;
+    cc:attribute_matching "first matching rule wins; higher-priority policy overrides lower-priority policy" ;
+    cc:attribute_rule_fields "['toolName', 'argsPattern', 'commandPrefix', 'commandRegex', 'modes', 'interactive']" ;
+    cc:attribute_shell_safety_scope "command substitution and redirection are evaluated by shell command permission checks" ;
+    cc:attribute_workspace_policy_default "disabled; administrator must enable via settings" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md" .
+
 cc:perm_gemini_extension_policy_engine a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI 扩展 Policy Engine 层级与禁止自动批准" ;
     rdfs:comment "扩展可在 policies/ 目录放置 .toml 策略规则和安全检查器，扩展激活时生效。扩展策略运行在 tier 2，与工作区定义策略同层，优先级高于默认规则，但低于用户或管理员策略。Gemini CLI 出于安全忽略扩展策略中的 allow 决定或 yolo 模式配置，因此扩展不能自动批准工具调用或绕过安全确认。" ;
@@ -58169,15 +58240,18 @@ cc:perm_gemini_extension_policy_engine a cc:PermissionBoundary ;
 
 cc:perm_gemini_extension_update_consent a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI 扩展更新变更同意边界" ;
-    rdfs:comment "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。" ;
+    rdfs:comment "扩展更新若改变 Hooks、上下文文件及其导入、Agent Skills、子代理、自定义命令、策略文件、MCP 服务器条目、设置或 plan 目录，或 Hook/MCP 加载的脚本与模块等扩展文件夹文件，Gemini CLI 会再次请求同意；用户拒绝则保留已安装版本。仅 version 字段变化不会再次提示。.git 文件夹以及 CLI 写入的 .gemini-extension-install.json、.env 不参与该变更提示。 v0.73.0 changelog 明确：安装或更新扩展时，同意检查覆盖扩展全部内容、签名、工具与 Hooks；--consent 可跳过确认并直接安装，但不代表跳过内容审查或后续权限边界。" ;
+    cc:attribute_consent_flag "--consent skips confirmation and details during installation" ;
     cc:attribute_decline_effect "installed version remains unchanged" ;
     cc:attribute_ignored_files "['.git', '.gemini-extension-install.json', '.env']" ;
+    cc:attribute_install_consent_coverage_v0_73_0 "['all extension contents', 'signatures', 'tools', 'hooks']" ;
     cc:attribute_no_reconsent "version-only change" ;
     cc:attribute_reconsent_changes "['hooks', 'context files and imports', 'agent skills', 'sub-agents', 'custom commands', 'policy files', 'MCP server entries', 'settings and plan directory', 'scripts/modules loaded by hooks or MCP']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_documented_by "Official documentation source repository." ;
     cc:rel_documented_by cc:repo_gemini_cli_github ;
-    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md" .
+    cc:source "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md" .
 
 cc:perm_gemini_shell_passthrough a cc:PermissionBoundary ;
     rdfs:label "Gemini CLI `!` Shell 直通权限边界" ;
@@ -61636,6 +61710,35 @@ cc:boundary_chatgpt_skills_upload_scan a cc:SecurityBoundary ;
     cc:attribute_statuses "['Needs Review', 'Blocked']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.openai.com/en/articles/20001066-skills-in-chatgpt" .
+
+cc:boundary_gemini_mcp_environment_sanitization a cc:SecurityBoundary ;
+    rdfs:label "Gemini CLI MCP 环境变量过滤与显式注入" ;
+    rdfs:comment "MCP 服务器继承经过清洗的基础环境；敏感环境变量默认被过滤，只有在服务器配置 env 中显式声明的变量才会注入。扩展提供的 MCP 服务器只获得少量安全变量和扩展 settings 中显式声明的变量；本地 MCP 配置可覆盖扩展服务器配置，但不会因此自动获得完整宿主环境或未声明密钥。" ;
+    cc:attribute_base_environment "sanitized" ;
+    cc:attribute_explicit_env "server config env or extension settings-declared variables" ;
+    cc:attribute_extension_env_scope "small set of safe variables plus explicitly declared settings" ;
+    cc:attribute_local_override "can override extension MCP server configuration, but does not broaden host environment by default" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/extensions/index.html",
+        "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/index.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md" .
+
+cc:boundary_gemini_mcp_oauth_issuer_private_network a cc:SecurityBoundary ;
+    rdfs:label "Gemini CLI MCP OAuth issuer 校验与私网/非 HTTPS 限制" ;
+    rdfs:comment "Gemini CLI 对远程 MCP OAuth 服务器执行 issuer 校验：当服务器元数据声明 issuer，或服务器配置显式提供 issuer 时，客户端会按 RFC 9207 核对 issuer；元数据缺失、issuer 不匹配或 userinfo 校验失败时拒绝继续。默认禁止访问私有网络；非回环 HTTP 地址要求 HTTPS，回环和链路本地地址另有网络限制。该边界只证明客户端连接与身份校验规则，不代表 MCP 服务器已获得用户授权或具备安全审计能力。" ;
+    cc:attribute_failure_modes "['missing issuer metadata when required', 'issuer mismatch', 'userinfo validation failure']" ;
+    cc:attribute_issuer_validation "RFC 9207 issuer validation when metadata or explicit config provides issuer" ;
+    cc:attribute_not_equivalent_to "server-side authorization, audit, or trust in MCP tool behavior" ;
+    cc:attribute_private_network_default "blocked unless explicitly allowed" ;
+    cc:attribute_transport_rule "non-loopback HTTP requires HTTPS; loopback/link-local addresses have separate restrictions" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official Gemini CLI repository and docs" ;
+    cc:rel_documented_by cc:repo_gemini_cli_github ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md" .
 
 cc:boundary_trademark a cc:SecurityBoundary ;
     rdfs:label "商标与品牌边界" ;
@@ -72394,6 +72497,7 @@ cc:product_gemini_cli a cc:CodingAgent ;
     cc:note_constrained_by "",
         "Extension policy engine cannot auto-approve tool calls.",
         "Extension update consent boundary in Gemini CLI.",
+        "Gemini CLI runtime boundary",
         "Shell passthrough inherits terminal permissions.",
         "Skill install and activation consent bound to Gemini CLI execution." ;
     cc:note_exposes "",
@@ -72402,7 +72506,8 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "Gemini CLI Core exposes the Tools API contract for registered tools.",
         "Gemini CLI exposes experimental Auto Memory extraction.",
         "Gemini CLI exposes model-only activate_skill tool.",
-        "Gemini CLI exposes the documented Google authentication entry methods." ;
+        "Gemini CLI exposes the documented Google authentication entry methods.",
+        "Gemini CLI public capability" ;
     cc:note_exposes_surface "CLI runs in Cloud Shell surface",
         "CLI 经 IDE 伴侣插件规范暴露 IDE 接入面。" ;
     cc:note_integrates_with "",
@@ -72424,17 +72529,23 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:tool_gemini_write_file ;
     cc:rel_connects_via cc:mcp_protocol,
         cc:protocol_acp ;
-    cc:rel_constrained_by cc:boundary_gemini_cli_skill_activation_consent,
+    cc:rel_constrained_by cc:boundary_gemini_acp_filesystem_proxy,
+        cc:boundary_gemini_cli_skill_activation_consent,
+        cc:boundary_gemini_mcp_environment_sanitization,
+        cc:boundary_gemini_mcp_oauth_issuer_private_network,
+        cc:perm_gemini_cli_policy_engine_rule_matching,
         cc:perm_gemini_extension_policy_engine,
         cc:perm_gemini_extension_update_consent,
         cc:perm_gemini_shell_passthrough,
         cc:perm_gemini_skill_activation_consent ;
-    cc:rel_exposes cc:cap_gemini_at_file_injection,
+    cc:rel_exposes cc:cap_gemini_acp_session_close,
+        cc:cap_gemini_at_file_injection,
         cc:cap_gemini_auto_memory_extraction,
         cc:cap_gemini_cli_authentication_methods,
         cc:cap_gemini_cli_extension_manifest_runtime,
         cc:cap_gemini_cli_skill_authoring_structure,
         cc:cap_gemini_cli_skill_discovery_management,
+        cc:cap_gemini_mcp_tool_filtering_schema_normalization,
         cc:cap_gemini_token_caching,
         cc:session_gemini_cli_manual_chat_checkpoints,
         cc:session_gemini_cli_session_history_retention,
@@ -72520,16 +72631,6 @@ cc:glossary_cloud_session a cc:Session ;
         cc:entry_2_1_281_web_routine_resume_old_prompt_name_fix,
         cc:entry_2_1_281_web_self_hosted_empty_repo_picker_removed ;
     cc:source "https://code.claude.com/docs/en/glossary.md" .
-
-cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
-    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
-    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
-    cc:attribute_region "international" ;
-    cc:attribute_repository "google-gemini/gemini-cli" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "official-open-source-repository-verify-license" ;
-    cc:source "https://github.com/google-gemini/gemini-cli",
-        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:settings_user a cc:Capability ;
     rdfs:label "用户级用户设置文件 ~/.claude/settings.json" ;
@@ -72988,6 +73089,16 @@ cc:feat_third_party_provider a cc:Capability ;
     cc:licenseStatus "configuration-documentation" ;
     cc:note_connects_via "" ;
     cc:rel_connects_via cc:model_service_claude .
+
+cc:repo_gemini_cli_github a cc:RepositoryArtifact ;
+    rdfs:label "google-gemini/gemini-cli official GitHub repository" ;
+    rdfs:comment "Gemini CLI 官方公开 GitHub 仓库，承载 CLI 源码（packages/cli 客户端与 packages/core 本地核心服务）、文档、示例与 Issue Tracker；Apache 2.0 许可状态以仓库 LICENSE 为准。" ;
+    cc:attribute_region "international" ;
+    cc:attribute_repository "google-gemini/gemini-cli" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "official-open-source-repository-verify-license" ;
+    cc:source "https://github.com/google-gemini/gemini-cli",
+        "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:tool_monitor a cc:Tool ;
     rdfs:label "Monitor 后台监控工具" ;
@@ -76727,6 +76838,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:perm_desktop_scheduled_task_permission_mode,
         cc:perm_file_tool_asterisk_working_directory_scope,
         cc:perm_gemini_cli_enterprise_policy,
+        cc:perm_gemini_cli_policy_engine_rule_matching,
         cc:perm_gemini_extension_policy_engine,
         cc:perm_gemini_extension_update_consent,
         cc:perm_gemini_shell_passthrough,
@@ -77222,7 +77334,10 @@ cc:SecurityBoundary a owl:Class ;
         cc:boundary_chatgpt_skills_upload_scan,
         cc:boundary_cloud_bundle_sensitive_file_uncommitted_exclusion,
         cc:boundary_codex_local_execution_data_policy,
+        cc:boundary_gemini_acp_filesystem_proxy,
         cc:boundary_gemini_computer_use_runtime_sandbox,
+        cc:boundary_gemini_mcp_environment_sanitization,
+        cc:boundary_gemini_mcp_oauth_issuer_private_network,
         cc:boundary_host_identity_vars_ignored_in_config_files,
         cc:boundary_license,
         cc:boundary_network,
@@ -78275,6 +78390,7 @@ cc:Capability a owl:Class ;
         cc:cap_deep_research_scope_required_fields,
         cc:cap_dialog_list_fullscreen_paging_keys,
         cc:cap_eval_builder_requirements_scoring,
+        cc:cap_gemini_acp_session_close,
         cc:cap_gemini_at_file_injection,
         cc:cap_gemini_auto_memory_extraction,
         cc:cap_gemini_cli_authentication_methods,
@@ -78285,6 +78401,7 @@ cc:Capability a owl:Class ;
         cc:cap_gemini_document_understanding,
         cc:cap_gemini_function_calling,
         cc:cap_gemini_headless,
+        cc:cap_gemini_mcp_tool_filtering_schema_normalization,
         cc:cap_gemini_structured_outputs,
         cc:cap_gemini_telemetry,
         cc:cap_gemini_thinking,
