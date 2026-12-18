@@ -9602,16 +9602,6 @@ cc:doc_queued_message_take_back_before_read a cc:Session ;
     cc:rel_integrates_with cc:doc_queue_message_send_now_key_behavior ;
     cc:source "https://code.claude.com/docs/en/claude-code-on-the-web.md" .
 
-cc:doc_rc_connected_device_view a cc:Session ;
-    rdfs:label "What connected devices see：已连接设备可见的会话内容范围" ;
-    rdfs:comment "官方 Remote Control 文档：连接到本机会话的其他设备可看到会话对话与操作内容；可见范围、附件与终端专用命令的限制另由 Mobile / Remote Control 边界条目记录。" ;
-    cc:attribute_area "round120-doc" ;
-    cc:attribute_note "connected device visibility scope" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "connected device visibility scope" ;
-    cc:rel_integrates_with cc:chan_remote_control ;
-    cc:source "https://code.claude.com/docs/en/remote-control" .
-
 cc:doc_rc_connection_status a cc:Capability ;
     rdfs:label "Check connection status：查看 Remote Control 会话连接状态" ;
     rdfs:comment "官方 Remote Control 文档：提供连接状态查看入口，用于判断本机会话与已连接设备之间的链路是否在线；状态只反映遥控通道，不替代云会话运行状态。" ;
@@ -36458,6 +36448,14 @@ cc:fix_collapsed_row_click_not_expanding_fullscreen a cc:Surface ;
     cc:rel_exposes cc:surface_vscode ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_compact_zero_token_usage_not_triggering_autocompact a cc:Session ;
+    rdfs:label "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage" ;
+    rdfs:comment "Official changelog: long conversations previously failed with Prompt is too long instead of auto-compacting when the last reply reported zero token usage. Boundary: compaction trigger based on recorded usage; transcript summarization internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog compaction trigger" ;
+    cc:rel_depends_on cc:fix_background_compact_clear_rewind_target_dialog ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_compaction_repeated_failure_prompt_too_long a cc:Capability ;
     rdfs:label "重复自动压缩失败后上下文极限再压缩可续跑，避免 Prompt is too long 中断" ;
     rdfs:comment "修复此前重复自动压缩失败后，回合在上下文极限处直接以 Prompt is too long 结束；现在再执行一次压缩即可让会话继续运行。" ;
@@ -36944,6 +36942,14 @@ cc:fix_headless_resume_cost_usage_totals_persisted a cc:Session ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "用量统计持久化" ;
     cc:rel_integrates_with cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_headless_sigcont_sigterm_signal_race a cc:Session ;
+    rdfs:label "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it" ;
+    rdfs:comment "Official changelog: headless sessions occasionally ignored SIGTERM when a supervisor such as timeout or systemd sends SIGCONT alongside it. Boundary: process signal handling; supervisor/runner internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog headless signal handling" ;
+    cc:rel_depends_on cc:doc_headless_sigterm_exit ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_history_picker_duplicate_timestamp_rows a cc:Surface ;
@@ -38677,6 +38683,14 @@ cc:fix_push_notification_headless_active_first_minute a cc:Tool ;
     cc:rel_integrates_with cc:tool_push_notification ;
     cc:source "https://code.claude.com/docs/en/changelog?version=2.1.332" .
 
+cc:fix_rc_cleanup_archives_connected_reattached_session a cc:Session ;
+    rdfs:label "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process" ;
+    rdfs:comment "Official changelog: Remote Control cleanup archived a session that was still connected or had just been re-attached by another Claude Code process. Boundary: Remote Control session lifecycle; remote transport internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog Remote Control session lifecycle" ;
+    cc:rel_depends_on cc:doc_rc_connected_device_view ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_read_deny_symlink_ide_atmention a cc:Capability ;
     rdfs:label "Read 拒绝规则对 IDE @提及/改动/符号链接选择文件生效修复" ;
     rdfs:comment "Read deny 规则覆盖 IDE 中 @提及、改动或经符号链接选择的文件；符号链接路径纳入文件访问规则判定。" ;
@@ -38840,6 +38854,22 @@ cc:fix_resume_damaged_cached_message_list_rebuild a cc:Session ;
     cc:rel_integrates_with cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_resume_dropping_files_restored_by_compaction a cc:Session ;
+    rdfs:label "--resume sometimes drops files and other context that a compaction had just restored" ;
+    rdfs:comment "Official changelog: resume sometimes dropped files and other context that a compaction had just restored. Boundary: session resume reconstruction from transcript; session store adapter internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog resume context retention" ;
+    cc:rel_depends_on cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_resume_drops_earlier_thinking_pre_2_1_286 a cc:Session ;
+    rdfs:label "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking" ;
+    rdfs:comment "Official changelog: resuming a conversation started on 2.1.286 or earlier dropped the model earlier thinking. Boundary: resume reconstruction of prior thinking blocks; prompt-cache internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog resume thinking retention" ;
+    cc:rel_depends_on cc:fix_resume_mid_thought_context_resend_cache ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_resume_ended_during_tool_call_outcome_unknown a cc:Session ;
     rdfs:label "Resume after a tool-call ending turn: Claude sees the call and outcome is unknown; manual resume adds no hidden Continue message" ;
     rdfs:comment "When a session ends during a tool call, resume restores the call and marks its outcome unknown; a manual resume no longer inserts a hidden Continue message." ;
@@ -38880,6 +38910,14 @@ cc:fix_resume_large_session_parallel_tool_hooks a cc:Session ;
     cc:rel_integrates_with cc:session_transcript ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_resume_last_response_of_turn_not_saved a cc:Session ;
+    rdfs:label "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered" ;
+    rdfs:comment "Official changelog: a resumed session sometimes did not save the last response of a turn, so the next --resume showed the prompt unanswered. Boundary: transcript write/read on resume; message-store internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog resume transcript persistence" ;
+    cc:rel_depends_on cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_resume_malformed_memory_notice_no_file_list a cc:Session ;
     rdfs:label "Resume crash fix: malformed system message or memory-saved notice without file list no longer crashes session resume" ;
     rdfs:comment "Saved transcript holding a malformed system message or a memory-saved notice without its file list no longer crashes resume; malformed records are tolerated rather than treated as a required list." ;
@@ -38887,17 +38925,6 @@ cc:fix_resume_malformed_memory_notice_no_file_list a cc:Session ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "会话恢复转cript容错边界" ;
     cc:rel_integrates_with cc:session_resume ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:fix_resume_mid_thought_context_resend_cache a cc:Capability ;
-    rdfs:label "Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse" ;
-    rdfs:comment "Official changelog: resuming a session after interrupting Claude mid-thought no longer changes how earlier context was re-sent, which previously hurt prompt-cache reuse. Boundary: session resume context reconstruction; transcript internals excluded." ;
-    cc:attribute_concept "resume_mid_thought_context_resend_cache" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_version "2.1.332" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_depends_on "changelog resume behavior" ;
-    cc:rel_depends_on cc:fix_background_compact_clear_rewind_target_dialog ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_resume_parallel_tool_call_history_loss a cc:Session ;
@@ -38935,6 +38962,14 @@ cc:fix_resume_stop_hook_summary_malformed_list_crash a cc:Session ;
     cc:licenseStatus "official-public-changelog-entry" ;
     cc:note_integrates_with "Stop hook 摘要结构容错" ;
     cc:rel_integrates_with cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_resume_transcript_cut_short_during_load a cc:Session ;
+    rdfs:label "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load" ;
+    rdfs:comment "Official changelog: resume occasionally loaded a transcript cut short when the same session rewrote the transcript file during load. Boundary: transcript load consistency; on-disk JSONL internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog resume transcript consistency" ;
+    cc:rel_depends_on cc:session_resume ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_resume_unfinished_background_agents_no_turn_on_input a cc:Session ;
@@ -39848,16 +39883,12 @@ cc:fix_web_search_empty_duplicate_domain_list a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:boundary_network ;
     cc:source "https://code.claude.com/docs/en/changelog.md" .
 
-cc:fix_windows_piped_raw_mode_exit a cc:Surface ;
-    rdfs:label "Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出" ;
-    rdfs:comment "2.1.289 修复：Windows 上交互式 claude 在输入被管道或重定向时，不再因 Raw mode 不支持而挂起或崩溃；现在说明原因并退出，管道输入应使用 -p。边界：改善 CLI 启动失败诊断，不改变非交互模式的工具与权限语义。" ;
-    cc:attribute_area "cli-pipe-mode" ;
-    cc:attribute_platform "Windows" ;
-    cc:attribute_version "2.1.289" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:surface_terminal,
-        cc:wf_cli_pipe ;
+cc:fix_windows_restart_keyboard_not_working a cc:Surface ;
+    rdfs:label "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)" ;
+    rdfs:comment "Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded." ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_depends_on "changelog Windows client surface" ;
+    cc:rel_depends_on cc:fix_windows_piped_raw_mode_exit ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_windows_wsl_invalid_managed_policy_blocking_user_policy a cc:Capability ;
@@ -48726,6 +48757,15 @@ cc:cap_gemini_mcp_tool_filtering_schema_normalization a cc:Capability ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/tools/mcp-server.html",
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/tools/mcp-server.md" .
 
+cc:cap_gemini_model_rate_limit_fallback a cc:Capability ;
+    rdfs:label "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash" ;
+    rdfs:comment "当默认 Pro 模型被限流时，Gemini CLI 在当前会话自动切换到 Flash 模型以继续工作；该回退只作用于当前会话。它属于模型可用性与限流降级，不等同模型能力认证、开源许可证兼容或商业服务条款兼容。" ;
+    cc:attribute_boundary "availability fallback; not certification, license or service-terms compatibility" ;
+    cc:attribute_scope "current session only" ;
+    cc:attribute_trigger "default pro model rate-limited" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/core/" .
+
 cc:cap_gemini_thinking a cc:Capability ;
     rdfs:label "Gemini model thinking process and thought-step reasoning capability" ;
     rdfs:comment "Gemini 模型在回答前先进行内部推理；Interactions API 将推理表示为 steps 数组中的专用 thought 步骤，包含加密签名与可选 summary。thinking_level 控制推理强度；无状态模式必须原样保留历史 thought 块与签名，以维持跨轮推理连续性。" ;
@@ -52530,6 +52570,16 @@ cc:doc_queue_message_send_now_key_behavior a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_background_bash_memory_pressure_reap ;
     cc:source "https://code.claude.com/docs/en/interactive-mode.md" .
+
+cc:doc_rc_connected_device_view a cc:Session ;
+    rdfs:label "What connected devices see：已连接设备可见的会话内容范围" ;
+    rdfs:comment "官方 Remote Control 文档：连接到本机会话的其他设备可看到会话对话与操作内容；可见范围、附件与终端专用命令的限制另由 Mobile / Remote Control 边界条目记录。" ;
+    cc:attribute_area "round120-doc" ;
+    cc:attribute_note "connected device visibility scope" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "connected device visibility scope" ;
+    cc:rel_integrates_with cc:chan_remote_control ;
+    cc:source "https://code.claude.com/docs/en/remote-control" .
 
 cc:doc_rc_trusted_device_per_client_credential a cc:SecurityBoundary ;
     rdfs:label "Trusted Devices：每个客户端独立登记凭据，登记绑定近期完整登录" ;
@@ -57267,6 +57317,17 @@ cc:fix_remote_upload_retry_timeout_network_5xx a cc:Capability ;
     cc:licenseStatus "capability-derived" ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_resume_mid_thought_context_resend_cache a cc:Capability ;
+    rdfs:label "Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse" ;
+    rdfs:comment "Official changelog: resuming a session after interrupting Claude mid-thought no longer changes how earlier context was re-sent, which previously hurt prompt-cache reuse. Boundary: session resume context reconstruction; transcript internals excluded." ;
+    cc:attribute_concept "resume_mid_thought_context_resend_cache" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_depends_on "changelog resume behavior" ;
+    cc:rel_depends_on cc:fix_background_compact_clear_rewind_target_dialog ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:fix_resume_stop_hook_summary_without_hook_list_crash a cc:Session ;
     rdfs:label "恢复转录含无良好 Hook 列表的 stop hook 摘要时不再崩溃" ;
     rdfs:comment "恢复会话保存转录中若存在 stop hook 摘要，却缺少格式良好的 Hook 列表，原先会触发不可恢复接口错误；修复后恢复路径可处理该残缺记录。" ;
@@ -57361,6 +57422,18 @@ cc:fix_windows_bg_agents_trust_case_insensitive a cc:Capability ;
     cc:attribute_anchor "doc_remote_trusted_devices" ;
     cc:attribute_changelog_version "2.1.332" ;
     cc:licenseStatus "capability-derived" ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:fix_windows_piped_raw_mode_exit a cc:Surface ;
+    rdfs:label "Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出" ;
+    rdfs:comment "2.1.289 修复：Windows 上交互式 claude 在输入被管道或重定向时，不再因 Raw mode 不支持而挂起或崩溃；现在说明原因并退出，管道输入应使用 -p。边界：改善 CLI 启动失败诊断，不改变非交互模式的工具与权限语义。" ;
+    cc:attribute_area "cli-pipe-mode" ;
+    cc:attribute_platform "Windows" ;
+    cc:attribute_version "2.1.289" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:surface_terminal,
+        cc:wf_cli_pipe ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_windows_piped_raw_mode_hang a cc:Capability ;
@@ -62901,9 +62974,11 @@ cc:agent_adk_runner a cc:AgentSDK ;
     cc:attribute_region "international" ;
     cc:licenseStatus "open-source-agent-framework-apache-2.0-verify-repository" ;
     cc:note_depends_on "Runner is a component of the Google ADK" ;
-    cc:note_integrates_with "Runner drives runs against a session service" ;
+    cc:note_integrates_with "Runner drives runs against a session service",
+        "Runner drives runs against the selected session service." ;
     cc:rel_depends_on cc:agent_google_adk ;
-    cc:rel_integrates_with cc:agent_adk_session_service ;
+    cc:rel_integrates_with cc:agent_adk_inmemory_session_service,
+        cc:agent_adk_session_service ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_antigravity_managed a cc:ModelService ;
@@ -63242,6 +63317,16 @@ cc:cap_chatgpt_workspace_agents a cc:Capability ;
     cc:attribute_permissions "['admin-controlled app actions', 'write action approvals', 'agent-owned or per-user connections']" ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://developers.openai.com/cookbook/examples/chatgpt/workspace_agents" .
+
+cc:cap_gemini_cli_auto_history_compression a cc:Capability ;
+    rdfs:label "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）" ;
+    rdfs:comment "Gemini CLI 核心包 packages/core 在对话接近配置模型的 token 上限前自动压缩聊天历史，减少实际发送给模型的 token；官方文档称该压缩在信息传达上设计为无损。这是核心自动历史压缩，区别于用户手动触发的 /compress 摘要替换；它不是向量检索、独立记忆库或完整会话历史保留机制。" ;
+    cc:attribute_distinction "automatic core history compression vs manual /compress" ;
+    cc:attribute_not "vector retrieval, memory store, or full history retention" ;
+    cc:attribute_scope "conversation history" ;
+    cc:attribute_trigger "conversation approaches the configured model token limit" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://google-gemini.github.io/gemini-cli/docs/core/" .
 
 cc:cap_gemini_cli_skill_progressive_disclosure a cc:Capability ;
     rdfs:label "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget" ;
@@ -63937,18 +64022,6 @@ cc:doc_headless_background_wait_exit a cc:Session ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:doc_headless_bare_mode ;
-    cc:source "https://code.claude.com/docs/en/headless.md" .
-
-cc:doc_headless_sigterm_exit a cc:Session ;
-    rdfs:label "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks" ;
-    rdfs:comment "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it." ;
-    cc:attribute_exit_code "143" ;
-    cc:attribute_exit_hooks "['SessionEnd']" ;
-    cc:attribute_resume_continue_flag "CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1" ;
-    cc:attribute_signal "SIGTERM" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:note_constrained_by "" ;
-    cc:rel_constrained_by cc:doc_headless_background_wait_exit ;
     cc:source "https://code.claude.com/docs/en/headless.md" .
 
 cc:doc_hook_io_exit_code_contract a cc:HookEvent ;
@@ -68144,6 +68217,19 @@ cc:adoption_champion_role a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/champion-kit" .
 
+cc:agent_adk_inmemory_session_service a cc:AgentSDK ;
+    rdfs:label "ADK InMemorySessionService 本地开发/测试内存会话服务" ;
+    rdfs:comment "InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。" ;
+    cc:attribute_implementation "InMemorySessionService" ;
+    cc:attribute_persistence "none; session events and state lost on application restart" ;
+    cc:attribute_production_requirement "database or cloud SessionService for persistence and scale" ;
+    cc:attribute_use_case "quick development, local testing, examples" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_documented_by "Official ADK documentation source repository." ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://google.github.io/adk-docs/sessions/",
+        "https://raw.githubusercontent.com/google/adk-docs/refs/heads/main/docs/sessions/session/index.md" .
+
 cc:boundary_chatgpt_plugin_app_authorization a cc:SecurityBoundary ;
     rdfs:label "ChatGPT/Codex 插件安装不豁免应用授权、工作区策略与验证审查" ;
     rdfs:comment "安装插件可能启动应用连接或设置流程，但不能绕过提供商账号授权、工作区权限、角色访问、允许的读写动作、审批要求、已批准账号域、同步和来源限制。应用模板不是开箱即用应用，管理员仍需配置提供商连接、发布工作区应用并分配访问。OpenAI Verified 徽章只表示 OpenAI 对质量、可靠性和有用性进行审查，不替代组织的隐私、安全或供应商审查。禁用应用不一定卸载插件；不依赖该应用的 Skills 仍可能继续工作。Desktop-only 插件不能在 ChatGPT Web 运行；声明 MCP server 的插件即使使用远程 HTTPS URL 也可能被标记为 Desktop only。" ;
@@ -68474,6 +68560,18 @@ cc:doc_goal_noninteractive_loop_boundary a cc:Session ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:claude_code_cli ;
     cc:source "https://code.claude.com/docs/en/goal" .
+
+cc:doc_headless_sigterm_exit a cc:Session ;
+    rdfs:label "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks" ;
+    rdfs:comment "Official headless docs: SIGTERM stops a claude -p run with exit code 143, leaves the in-progress turn unfinished with no recorded result, terminates still-running Bash process trees, then runs SessionEnd hooks and exits. No new tool call, model request, or non-SessionEnd hook starts during exit. Use SIGINT or the Agent SDK interrupt() to end the turn instead; resume keeps the interrupted turn by default unless CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1 continues it." ;
+    cc:attribute_exit_code "143" ;
+    cc:attribute_exit_hooks "['SessionEnd']" ;
+    cc:attribute_resume_continue_flag "CLAUDE_CODE_RESUME_INTERRUPTED_TURN=1" ;
+    cc:attribute_signal "SIGTERM" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:note_constrained_by "" ;
+    cc:rel_constrained_by cc:doc_headless_background_wait_exit ;
+    cc:source "https://code.claude.com/docs/en/headless.md" .
 
 cc:doc_headless_subagent_stream_parent_tool_use_id a cc:AgentSDK ;
     rdfs:label "Streamed subagent and forked-skill messages carry parent_tool_use_id for run ownership" ;
@@ -68989,18 +69087,6 @@ cc:feat_otel_assistant_response_event a cc:Capability ;
     cc:licenseStatus "changelog-derived" ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:feat_otel_prompt_text ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
-cc:fix_background_compact_clear_rewind_target_dialog a cc:Session ;
-    rdfs:label "后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标" ;
-    rdfs:comment "在查看后台代理或队友转录时输入 /compact、/clear 或 /rewind，原先会静默作用于主对话；修复后对话框先命名目标并请求确认。" ;
-    cc:attribute_area "session-command-target" ;
-    cc:attribute_commands "['/compact', '/clear', '/rewind']" ;
-    cc:licenseStatus "changelog-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:checkpoint_rewind_actions,
-        cc:session_clear,
-        cc:session_compact ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:fix_cloud_session_changes_pane_names_repository a cc:Session ;
@@ -71107,6 +71193,18 @@ cc:feat_plugin_options_form a cc:Capability ;
     cc:rel_integrates_with cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
+cc:fix_background_compact_clear_rewind_target_dialog a cc:Session ;
+    rdfs:label "后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标" ;
+    rdfs:comment "在查看后台代理或队友转录时输入 /compact、/clear 或 /rewind，原先会静默作用于主对话；修复后对话框先命名目标并请求确认。" ;
+    cc:attribute_area "session-command-target" ;
+    cc:attribute_commands "['/compact', '/clear', '/rewind']" ;
+    cc:licenseStatus "changelog-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:checkpoint_rewind_actions,
+        cc:session_clear,
+        cc:session_compact ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
+
 cc:flag_plugin_dir a cc:Tool ;
     rdfs:label "--plugin-dir 目录/zip 本地插件加载" ;
     rdfs:comment "本次会话从目录、.zip 或插件文件夹加载插件；每个标志一个路径，可重复；文件夹形态需 v2.1.265 起" ;
@@ -71626,9 +71724,11 @@ cc:agent_adk_session_service a cc:AgentSDK ;
     cc:note_constrained_by "" ;
     cc:note_depends_on "",
         "Session Service is a component of the Google ADK" ;
+    cc:note_integrates_with "In-memory implementation sits behind the ADK Session Service abstraction." ;
     cc:rel_constrained_by cc:boundary_adk_session_state_serialization ;
     cc:rel_depends_on cc:agent_google_adk,
         cc:cap_adk_session_schema_migration ;
+    cc:rel_integrates_with cc:agent_adk_inmemory_session_service ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_sdk_qwen_agent a cc:AgentSDK ;
@@ -73798,10 +73898,12 @@ cc:comp_gemini_cli_core a cc:Product ;
     cc:licenseStatus "open-source-agent-project-apache-2.0-verify-repository" ;
     cc:note_bundles "核心服务对应 @google/gemini-cli-core npm 分发包" ;
     cc:note_depends_on "Core service forwards requests to Gemini model service" ;
-    cc:note_integrates_with "Core package belongs to Gemini CLI" ;
+    cc:note_integrates_with "Core package belongs to Gemini CLI",
+        "Core packages/core performs the automatic history compression." ;
     cc:rel_bundles cc:npm_gemini_cli_core ;
     cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_integrates_with cc:product_gemini_cli ;
+    cc:rel_integrates_with cc:cap_gemini_cli_auto_history_compression,
+        cc:product_gemini_cli ;
     cc:source "https://google-gemini.github.io/gemini-cli/docs/" .
 
 cc:doc_deployment_gcp_agent_platform a cc:ModelService ;
@@ -74026,19 +74128,6 @@ cc:plugin_mod_hooks_module a cc:Capability ;
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
 
-cc:repo_adk_docs_github a cc:RepositoryArtifact ;
-    rdfs:label "google/adk-docs official ADK documentation source repository" ;
-    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "google/adk-docs" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
-    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:source "https://github.com/google/adk-docs",
-        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
-
 cc:tool_lsp a cc:Tool ;
     rdfs:label "LSP 语言服务器工具" ;
     rdfs:comment "经语言服务器提供跳转定义、引用查找、类型错误与警告等代码智能" ;
@@ -74180,7 +74269,9 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "Gemini CLI environment configuration behavior.",
         "Gemini CLI exposes experimental Auto Memory extraction.",
         "Gemini CLI exposes model-only activate_skill tool.",
+        "Gemini CLI exposes the core automatic history compression capability.",
         "Gemini CLI exposes the documented Google authentication entry methods.",
+        "Gemini CLI exposes the rate-limit model fallback capability.",
         "Gemini CLI public capability",
         "Gemini CLI 按安装类型检测扩展更新并支持 migratedTo 仓库迁移。",
         "Gemini CLI 提供基于 GitHub 主题与清单的扩展画廊自动发现。",
@@ -74223,6 +74314,7 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:cap_gemini_at_file_injection,
         cc:cap_gemini_auto_memory_extraction,
         cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_cli_auto_history_compression,
         cc:cap_gemini_cli_context_compress,
         cc:cap_gemini_cli_extension_gallery,
         cc:cap_gemini_cli_extension_lifecycle,
@@ -74233,6 +74325,7 @@ cc:product_gemini_cli a cc:CodingAgent ;
         cc:cap_gemini_cli_skill_progressive_disclosure,
         cc:cap_gemini_extension_manifest_runtime_policy,
         cc:cap_gemini_mcp_tool_filtering_schema_normalization,
+        cc:cap_gemini_model_rate_limit_fallback,
         cc:cap_gemini_token_caching,
         cc:env_gemini_google_cloud_project_id_fallback,
         cc:session_gemini_cli_manual_chat_checkpoints,
@@ -74248,6 +74341,19 @@ cc:product_gemini_cli a cc:CodingAgent ;
     cc:source "https://codelabs.developers.google.cn/gemini-cli-hands-on?hl=en",
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
         "https://google-gemini.github.io/gemini-cli/docs/" .
+
+cc:repo_adk_docs_github a cc:RepositoryArtifact ;
+    rdfs:label "google/adk-docs official ADK documentation source repository" ;
+    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "google/adk-docs" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:source "https://github.com/google/adk-docs",
+        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
 
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
@@ -74688,6 +74794,7 @@ cc:agent_google_adk a cc:AgentSDK ;
         "ADK exposes the Visual Builder graphical authoring capability through its web interface.",
         "ADK exposes the documented Managed Agents runtime capability.",
         "ADK exposes the documented runtime or framework capability.",
+        "ADK framework exposes the in-memory session service implementation.",
         "ADK framework exposes this documented capability.",
         "ADK framework exposes this documented capability/tool.",
         "ADK framework exposes this documented runtime capability.",
@@ -74714,7 +74821,8 @@ cc:agent_google_adk a cc:AgentSDK ;
     cc:rel_constrained_by cc:boundary_adk_guardrails,
         cc:perm_adk_tool_confirmation ;
     cc:rel_depends_on cc:model_gemini_series ;
-    cc:rel_exposes cc:cap_adk_a2a_reliability_extension,
+    cc:rel_exposes cc:agent_adk_inmemory_session_service,
+        cc:cap_adk_a2a_reliability_extension,
         cc:cap_adk_agent_as_mcp_server,
         cc:cap_adk_agent_config,
         cc:cap_adk_agent_optimization,
@@ -76063,15 +76171,6 @@ cc:model_service_claude a cc:ModelService ;
     cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
     cc:source "https://www.anthropic.com/claude-code" .
 
-cc:session_resume a cc:Session ;
-    rdfs:label "会话恢复 Resume/Continue" ;
-    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
-        cc:session_script_json ;
-    cc:source "https://code.claude.com/docs/en/sessions#resume-a-session" .
-
 cc:Protocol a owl:Class ;
     rdfs:label "协议规范" ;
     cc:rel_instance_of cc:bedrock_gateway_assume_role,
@@ -76170,6 +76269,15 @@ cc:Protocol a owl:Class ;
         cc:proto_a2a,
         cc:proto_openai_realtime_transport,
         cc:protocol_acp .
+
+cc:session_resume a cc:Session ;
+    rdfs:label "会话恢复 Resume/Continue" ;
+    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json ;
+    cc:source "https://code.claude.com/docs/en/sessions#resume-a-session" .
 
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
@@ -77683,7 +77791,8 @@ cc:ModelService a owl:Class ;
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_adk_llm_agent,
+    cc:rel_instance_of cc:agent_adk_inmemory_session_service,
+        cc:agent_adk_llm_agent,
         cc:agent_adk_runner,
         cc:agent_adk_session_service,
         cc:agent_adk_workflow_agents,
@@ -78196,6 +78305,7 @@ cc:Surface a owl:Class ;
         cc:fix_vscode_new_conversation_view_scope,
         cc:fix_web_scheduled_task_blank_github_filter_blocked,
         cc:fix_windows_piped_raw_mode_exit,
+        cc:fix_windows_restart_keyboard_not_working,
         cc:improve_thinking_spinner_45_seconds_deep_in_thought,
         cc:mobile_app_surface,
         cc:setting_ax_screen_reader,
@@ -79069,492 +79179,6 @@ cc:Tool a owl:Class ;
         cc:tool_workflow,
         cc:tool_write .
 
-cc:Session a owl:Class ;
-    rdfs:label "会话" ;
-    cc:rel_instance_of cc:bg_session,
-        cc:cap_openai_sessions,
-        cc:change_self_hosted_runner_session_state_removal,
-        cc:checkpoint_external_changes_not_tracked,
-        cc:checkpoint_midturn_message_no_snapshot,
-        cc:checkpoint_recent_snapshot_retention,
-        cc:checkpoint_resume_persist,
-        cc:checkpoint_rewind_actions,
-        cc:checkpoint_snapshot_100,
-        cc:checkpoint_snapshot_retention_days_cleanup,
-        cc:checkpoint_subagent_edits_not_restored,
-        cc:cli_flag_all,
-        cc:cli_flag_bg_background,
-        cc:cli_flag_cloud_session,
-        cc:cli_flag_cwd,
-        cc:cli_flag_from_pr,
-        cc:cli_flag_keep_workers,
-        cc:cli_flag_remote_control,
-        cc:cli_flag_remote_control_name_prefix,
-        cc:cli_flag_remote_deprecated_alias,
-        cc:cli_flag_session_display_name,
-        cc:cli_flag_session_id,
-        cc:cli_flag_tmux_worktree,
-        cc:cmd_tasks_bashes,
-        cc:doc_agent_view_attach_session,
-        cc:doc_agent_view_background_session_kind_vs_interactive,
-        cc:doc_agent_view_background_work_carryover,
-        cc:doc_agent_view_fork_copy_independent_session,
-        cc:doc_agent_view_target_directory,
-        cc:doc_background_bash_memory_pressure_reap,
-        cc:doc_checkpoint_automatic_tracking,
-        cc:doc_checkpoint_bash_only_changes_not_tracked,
-        cc:doc_checkpoint_clear_previous_session_rewind_entry,
-        cc:doc_checkpoint_double_esc_vim_input_history_boundary,
-        cc:doc_checkpoint_external_changes_not_tracked,
-        cc:doc_checkpoint_guide_summary_preserves_files_and_transcript,
-        cc:doc_checkpoint_how_it_works,
-        cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
-        cc:doc_checkpoint_rewind_and_summarize,
-        cc:doc_checkpoint_rewound_messages_return_boundary,
-        cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
-        cc:doc_cloud_environment_default_and_shared,
-        cc:doc_cloud_expired_vm_restoration_boundary,
-        cc:doc_cloud_session_archive_unarchive,
-        cc:doc_cloud_session_per_task_session_and_branch,
-        cc:doc_cloud_team_enterprise_quick_setup_toggle,
-        cc:doc_cloud_web_quickstart_session,
-        cc:doc_cloud_web_setup_local_gh_token_transfer,
-        cc:doc_command_responder_queue_and_immediate,
-        cc:doc_context_window_automatic_compaction_before_limit,
-        cc:doc_context_window_timeline_simulation,
-        cc:doc_cross_session_idle_notice,
-        cc:doc_cross_session_noninteractive_inbound_socket_and_expiry,
-        cc:doc_desktop_saved_environment_selector,
-        cc:doc_desktop_scheduled_task_missed_catchup_run,
-        cc:doc_error_waiting_banner_local_20_seconds,
-        cc:doc_fork_inherits_parent_conversation,
-        cc:doc_fork_panel_observe_and_steer,
-        cc:doc_goal_background_work_checkin,
-        cc:doc_goal_noninteractive_loop_boundary,
-        cc:doc_goal_single_active_per_session_condition_replaces_previous,
-        cc:doc_goal_status_clear_aliases,
-        cc:doc_headless_background_wait_ceiling,
-        cc:doc_headless_background_wait_exit,
-        cc:doc_headless_deleted_working_directory,
-        cc:doc_headless_sigterm_exit,
-        cc:doc_mcp_cloud_session_elicitation_card,
-        cc:doc_mcp_long_call_backgrounding,
-        cc:doc_mcp_task_cloud_session_availability,
-        cc:doc_mcp_task_exit_clear_resume_lifetime,
-        cc:doc_mcp_task_stop_follow_cancel_boundary,
-        cc:doc_project_organization,
-        cc:doc_project_sandbox_pause_resume_fresh_clone,
-        cc:doc_project_thread_instruction_context_overview_status,
-        cc:doc_queue_message_send_now_key_behavior,
-        cc:doc_queued_message_take_back_before_read,
-        cc:doc_rc_connected_device_view,
-        cc:doc_rc_fork_session_from_browser,
-        cc:doc_rc_resume_after_server_stop,
-        cc:doc_rc_vs_cloud_session_runtime,
-        cc:doc_sdk_hosting_ephemeral_task_container_session,
-        cc:doc_sdk_hosting_long_running_persistent_session_query,
-        cc:doc_sdk_session_cross_host_file_move_and_state_fallback,
-        cc:doc_sdk_session_store_compaction_message_chain,
-        cc:doc_sdk_session_store_dual_write_boundary,
-        cc:doc_sdk_session_store_fork_id_remap,
-        cc:doc_sdk_session_store_resume_temp_config_copy,
-        cc:doc_sdk_session_store_resume_temporary_config_dir,
-        cc:doc_sdk_session_store_subagent_subpath,
-        cc:doc_sdk_tool_search_rediscovery_after_compaction,
-        cc:doc_session_delete_data,
-        cc:doc_session_independent_fresh_context,
-        cc:doc_session_naming_methods,
-        cc:doc_session_picker_hidden_loop_p_sdk_bg,
-        cc:doc_session_picker_keyboard_navigation,
-        cc:doc_session_picker_project_worktree_scope,
-        cc:doc_session_plaintext_jsonl_transcript_disk_record,
-        cc:doc_session_purge_background_transcript_retention,
-        cc:doc_session_resume_agent_definition_restriction,
-        cc:doc_session_resume_dialog_usage_estimate,
-        cc:doc_session_resume_id_lookup_order,
-        cc:doc_session_resume_running_background,
-        cc:doc_session_resume_worktree_project_behavior,
-        cc:doc_session_resumed_restored_state,
-        cc:doc_session_store_fresh_run_local_durable_store_copy,
-        cc:doc_session_transcript_on_disk_path_layout,
-        cc:doc_shell_mode_exclamation_prefix,
-        cc:doc_ship_watch_end_cases_checkout_session,
-        cc:doc_ship_watch_non_github_host_7d_limit,
-        cc:doc_stream_json_keep_alive_line,
-        cc:doc_subagent_autocompact_transcript_boundary,
-        cc:doc_subagent_startup_isolated_context,
-        cc:doc_team_enabled_delegation_teammate_boundary,
-        cc:doc_team_in_process_resumption_limit,
-        cc:doc_team_orphaned_tmux_session,
-        cc:doc_team_shutdown_flow,
-        cc:doc_team_task_status_lag_limit,
-        cc:doc_team_teammate_finish_wait_workflow,
-        cc:doc_tool_background_command_lifecycle,
-        cc:doc_tool_end_conversation_lock_noninteractive_exit,
-        cc:doc_troubleshooting_autocompact_thrashing_recovery,
-        cc:doc_troubleshooting_compact_too_few_messages,
-        cc:doc_ultrareview_background_task_tracking,
-        cc:doc_ultrareview_running_review_task,
-        cc:doc_watch_stopped_reason_classification,
-        cc:doc_workflow_usage_limit_pause_scope,
-        cc:doc_worktree_binding_clear_recorded_in_transcript,
-        cc:doc_worktree_existing_name_reuse,
-        cc:doc_worktree_fresh_checkout_environment_setup,
-        cc:doc_worktree_interactive_cleanup_work_preservation,
-        cc:doc_worktree_isolated_subagent_per_agent_checkout,
-        cc:doc_worktree_name_reuse_reset_boundary,
-        cc:doc_worktree_parallel_isolated_sessions,
-        cc:doc_worktree_pr_mr_ref_creation,
-        cc:doc_worktree_subagent_background_cleanup_sweep,
-        cc:doc_worktree_transcript_follows_checkout,
-        cc:entry_2_1_212_background_daemon_control_socket_successor,
-        cc:entry_2_1_212_completed_background_session_remove_via_rm_or_view,
-        cc:entry_2_1_212_idle_parked_background_session_keeps_daemon_alive,
-        cc:entry_2_1_212_non_git_folder_background_session_delete_view,
-        cc:entry_2_1_212_stopped_background_session_unreadable_folder_restore,
-        cc:entry_2_1_289_remote_env_cloud_session_limit,
-        cc:entry_2_1_301_subagent_progress_trail_incremental_render,
-        cc:entry_2_1_302_fork_subagents_default_on_headless_sdk_desktop_ide,
-        cc:entry_2_1_302_idle_compaction_config_row_and_notice,
-        cc:entry_2_1_304_compaction_summary_names_earlier_tools,
-        cc:entry_2_1_310_compaction_memory_large_transcript_noninteractive_sdk,
-        cc:entry_2_1_314_cloud_scheduled_tasks_include_completed_button,
-        cc:entry_2_1_314_idle_compaction_vscode_desktop_code_tab,
-        cc:entry_2_1_314_resume_speed_memory_damaged_transcript,
-        cc:entry_2_1_314_subagent_result_memory_parent_session_turn,
-        cc:entry_2_1_317_disable_nested_session_id_runner_p_in_session_transcript,
-        cc:entry_2_1_317_resume_hint_repeat_launch_flags_before_resume,
-        cc:entry_2_1_325_bg_mcp_task_esc_answer_later_kept_in_tasks,
-        cc:entry_2_1_325_headless_cached_account_data_wait_before_first_request,
-        cc:entry_2_1_325_mcp_task_waiting_answer_told_to_claude_points_tasks,
-        cc:entry_2_1_325_resume_teleport_disconnect_share_link_session,
-        cc:entry_2_1_325_teammate_session_folder_start_dir,
-        cc:entry_2_1_326_workflow_resume_agent_reuse_count_boundary,
-        cc:entry_2_1_327_subagent_resumed_by_sibling_follows_session_permission,
-        cc:entry_2_1_330_background_job_done_while_waiting_approval,
-        cc:entry_2_1_330_background_session_wake_permission_mode_after_plan,
-        cc:entry_2_1_330_claude_daemon_logs_git_repo_no_log_file_exit,
-        cc:entry_2_1_330_cloud_remote_env_reads_newest_20_environments,
-        cc:entry_2_1_330_cloud_session_long_filename_attachment_reaches_session,
-        cc:entry_2_1_330_commit_attribution_reminder_not_resent_tool_output_one_turn_fallback,
-        cc:entry_2_1_330_compact_clear_rewind_background_transcript_target_dialog,
-        cc:entry_2_1_330_compact_long_conversation_freeze_minutes,
-        cc:entry_2_1_330_compacted_long_conversation_freeze,
-        cc:entry_2_1_330_fullscreen_plan_arrive_typing_lost,
-        cc:entry_2_1_330_incomplete_backup_claude_json_disk_full_good_displaced,
-        cc:entry_2_1_330_monitor_keeps_earlier_conversation_in_memory,
-        cc:entry_2_1_330_monitor_keeps_earlier_conversation_memory,
-        cc:entry_2_1_330_remote_control_message_read_arrival_queued_on_resume,
-        cc:entry_2_1_330_remote_file_send_temporary_failure_ask_again_minutes,
-        cc:entry_2_1_330_remote_file_upload_timeout_network_502_503_504_retry_once,
-        cc:entry_2_1_330_remote_large_file_streams_disk_memory_limit_named,
-        cc:entry_2_1_330_resume_empty_session_invalid_timestamp,
-        cc:entry_2_1_330_resume_empty_session_missing_timestamp,
-        cc:entry_2_1_330_rewind_queued_prompts_stacked_skills_file_restore,
-        cc:entry_2_1_330_scheduled_loop_task_30_day_runtime,
-        cc:entry_2_1_330_sleep_two_min_first_prompt_dead_connection_wait_three,
-        cc:entry_2_1_330_subagent_progress_summary_short_notes_gateway_session,
-        cc:entry_2_1_330_vscode_fork_after_last_reply,
-        cc:entry_2_1_330_waiting_stopped_finished_background_agent_app_sdk,
-        cc:entry_2_1_331_cli_freeze_reply_quoted_text_missing_duplicate,
-        cc:entry_2_1_331_cloud_silent_reply_retry_think_timeout,
-        cc:entry_2_1_331_compact_summary_xml_tags_lost_part,
-        cc:entry_2_1_331_oversize_remote_image_scale_down_8000px,
-        cc:entry_2_1_331_remote_attachments_first_16_of_17_to_20_files,
-        cc:entry_2_1_331_remote_control_macos_idle_sleep_session_stop,
-        cc:entry_2_1_331_remote_file_upload_timeout_35s_after_30s,
-        cc:entry_2_1_331_rewind_restore_failed_no_file_delete,
-        cc:entry_2_1_331_vscode_fork_overwrites_original_plan_file,
-        cc:entry_2_1_331_vscode_message_queued_behind_clear_not_lost,
-        cc:entry_2_1_331_vscode_rewind_dialog_overlay_and_focus,
-        cc:entry_2_1_331_windows_almost_out_of_memory_crash,
-        cc:entry_2_1_332_background_empty_session_transcript_load_failure,
-        cc:entry_2_1_332_claude_json_concurrent_save_corrupted,
-        cc:entry_2_1_332_claude_json_concurrent_save_corruption_report,
-        cc:entry_2_1_332_cloud_default_model_refused_non_enforced_list,
-        cc:entry_2_1_332_code_mode_background_slow_command_empty_output,
-        cc:entry_2_1_332_code_mode_esc_message_unanswered,
-        cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
-        cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
-        cc:entry_2_1_332_compact_repeated_failure_prompt_too_long,
-        cc:entry_2_1_332_compaction_summary_attribution_fix,
-        cc:entry_2_1_332_compaction_summary_output_limit_retry,
-        cc:entry_2_1_332_compaction_summary_output_limit_three_cutoff,
-        cc:entry_2_1_332_compaction_summary_three_cutoff,
-        cc:entry_2_1_332_crash_kill_resumed_missing_last_messages,
-        cc:entry_2_1_332_declined_permission_tool_call_counted_done,
-        cc:entry_2_1_332_declined_permission_tool_call_not_done_summary,
-        cc:entry_2_1_332_desktop_needs_input_after_background_report,
-        cc:entry_2_1_332_desktop_needs_input_background_report_status,
-        cc:entry_2_1_332_empty_session_background_transcript_fail,
-        cc:entry_2_1_332_empty_session_background_transcript_load,
-        cc:entry_2_1_332_empty_session_background_transcript_load_failure,
-        cc:entry_2_1_332_empty_session_background_transcript_load_fix,
-        cc:entry_2_1_332_fixed_claude_md_and_rules_files_being_sent_to_the_model_a_second_time_,
-        cc:entry_2_1_332_fixed_keys_lagging_for_seconds_while_stats_reads_large_session_transcr,
-        cc:entry_2_1_332_fixed_resuming_a_session_and_stats_freezing_for_seconds_when_a_transcr,
-        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_call_finished,
-        cc:entry_2_1_332_headless_resume_saves_cost_totals,
-        cc:entry_2_1_332_history_picker_shared_timestamp_stale_rows,
-        cc:entry_2_1_332_idle_compaction_skipped_under_weekly_limit,
-        cc:entry_2_1_332_idle_compaction_skipped_weekly_subscriber,
-        cc:entry_2_1_332_idle_compaction_subscriber_weekly_limit,
-        cc:entry_2_1_332_input_format_stream_json_mcp_startup_wait,
-        cc:entry_2_1_332_language_server_stderr_debug_stats_lag,
-        cc:entry_2_1_332_long_session_resume_memory_improvement,
-        cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds,
-        cc:entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor,
-        cc:entry_2_1_332_partial_session_save_compact_warning,
-        cc:entry_2_1_332_piped_at_long_unbroken_string_freeze,
-        cc:entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery,
-        cc:entry_2_1_332_remote_control_compaction_idle_status,
-        cc:entry_2_1_332_remote_control_dialog_mcp_question_running_status,
-        cc:entry_2_1_332_remote_restart_local_mcp_session_id,
-        cc:entry_2_1_332_resumed_conversation_missing_last_messages_third_party,
-        cc:entry_2_1_332_resumed_missing_last_messages_provider,
-        cc:entry_2_1_332_resumed_session_earlier_messages_loaded_notice,
-        cc:entry_2_1_332_resumed_session_early_messages_notice,
-        cc:entry_2_1_332_resumed_session_messages_not_loaded_notice,
-        cc:entry_2_1_332_resumed_session_missing_early_messages_notice,
-        cc:entry_2_1_332_resumed_session_missing_messages_notice,
-        cc:entry_2_1_332_resumed_workflow_code_mode_waiting_background,
-        cc:entry_2_1_332_rewind_large_tracked_file_rewrite_freeze,
-        cc:entry_2_1_332_rewind_point_large_file_freeze,
-        cc:entry_2_1_332_rewind_point_large_tracked_file_freeze_fix,
-        cc:entry_2_1_332_session_loses_needs_input_after_background_report,
-        cc:entry_2_1_332_session_save_compact_warning,
-        cc:entry_2_1_332_session_save_partial_warning,
-        cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze,
-        cc:entry_2_1_332_subagent_background_reply_missing_usage_model_id,
-        cc:entry_2_1_332_synthetic_relayed_midturn_message_flag,
-        cc:entry_2_1_332_transcript_damaged_lines_resume_stats_freeze,
-        cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report,
-        cc:entry_2_1_332_vscode_rewind_checking_code_changes_hang,
-        cc:entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning,
-        cc:entry_2_1_332_windows_company_pc_no_output_start_stability,
-        cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
-        cc:entry_2_1_332_worktree_rules_files_second_send,
-        cc:entry_2_1_334_changed_cloud_scheduled_task_default_claude_code_task,
-        cc:entry_2_1_334_changed_cloud_session_random_branch_name,
-        cc:entry_2_1_334_changed_open_file_attaches_after_reload,
-        cc:entry_2_1_334_cloud_session_rewind_confirmation_dialog,
-        cc:entry_2_1_334_fix_attachment_lost_midturn_container_move,
-        cc:entry_2_1_334_fix_background_session_status_undone_clear_cd,
-        cc:entry_2_1_334_fix_branch_agent_lost_on_resume,
-        cc:entry_2_1_334_fix_branch_agent_subagent_lost_on_resume,
-        cc:entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact,
-        cc:entry_2_1_334_fix_continue_no_message_load_failed,
-        cc:entry_2_1_334_fix_continue_restore_permission_mode_worktree,
-        cc:entry_2_1_334_fix_deeply_nested_json_transcript_freeze,
-        cc:entry_2_1_334_fix_export_subagent_mod_assistant_message,
-        cc:entry_2_1_334_fix_output_token_limit_no_text_compaction,
-        cc:entry_2_1_334_fix_purge_history_symlink_not_deleted,
-        cc:entry_2_1_334_fix_remote_env_save_failure_reported_success,
-        cc:entry_2_1_334_fix_resume_group_collapse_reopen_wrong_session,
-        cc:entry_2_1_334_fix_resume_session_title_colon,
-        cc:entry_2_1_334_fix_stats_dst_midnight_today_missing,
-        cc:entry_2_1_334_fix_stop_ignored_cloud_refreshed_credentials,
-        cc:entry_2_1_334_fix_teleport_autofixpr_cloud_agent_login_refresh_loop,
-        cc:entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing,
-        cc:entry_2_1_334_fix_undisplayable_message_placeholder,
-        cc:entry_2_1_334_fix_web_archived_tab_latest_only_missing_older,
-        cc:entry_2_1_334_fix_web_changes_pane_renamed_large_diff_listed,
-        cc:entry_2_1_334_fix_web_cloud_session_branch_list_enter_match,
-        cc:entry_2_1_334_fix_web_cloud_session_env_vars_setup_script_preserved,
-        cc:entry_2_1_334_fix_web_cloud_session_idle_no_stop_remote_message,
-        cc:entry_2_1_334_fix_web_create_pr_offered_after_merge_commits,
-        cc:entry_2_1_334_fix_web_files_pane_search_timeout_no_match,
-        cc:entry_2_1_334_fix_web_git_push_rejected_false_403,
-        cc:entry_2_1_334_fix_web_pr_watch_second_update_empty,
-        cc:entry_2_1_334_fix_web_private_share_already_stopped_error,
-        cc:entry_2_1_334_fix_web_uploaded_local_repo_session_resume_inside,
-        cc:entry_2_1_335_host_app_disconnected_tools_unavailable,
-        cc:entry_2_1_336_fix_background_session_repeats_work_after_restart_esc,
-        cc:entry_2_1_336_fix_claude_p_resume_continue_session_saved_name_nontext,
-        cc:entry_2_1_336_fix_cloud_scheduled_task_daylight_saving_time_shift,
-        cc:entry_2_1_336_fix_cloud_session_midturn_mod_many_short_tool_calls,
-        cc:entry_2_1_336_fix_finished_tool_call_rerun_permission_repeat_transcript_5mb,
-        cc:entry_2_1_336_fix_first_run_setup_reauth_after_organization_login,
-        cc:entry_2_1_336_fix_long_history_cloud_session_restart_loop_resume,
-        cc:entry_2_1_336_fix_macos_background_session_folder_access_after_update,
-        cc:entry_2_1_336_fix_macos_resumed_session_scratchpad_files_gone,
-        cc:entry_2_1_336_fix_message_lost_after_send_cloud_sdk_session,
-        cc:entry_2_1_336_fix_messages_wait_slow_network_drive_large_file,
-        cc:entry_2_1_336_fix_old_tool_results_retained_after_clear_compaction,
-        cc:entry_2_1_336_fix_one_shot_p_waiting_background_status_request,
-        cc:entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off,
-        cc:entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload,
-        cc:entry_2_1_336_fix_session_stopped_answering_no_error_regression_335,
-        cc:entry_2_1_336_fix_terminal_title_agents_view_disable_terminal_title,
-        cc:entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error,
-        cc:entry_2_1_336_fix_windows_junction_desktop_session_memory_growth_loop,
-        cc:entry_2_1_347_channels_pre_tool_list_messages_lost,
-        cc:entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes,
-        cc:entry_2_1_347_rewind_running_agents_and_restore_exit_status,
-        cc:entry_2_1_347_vscode_session_history_turn_transcript_fixes,
-        cc:entry_2_1_347_worktree_resume_stale_desktop_conversation,
-        cc:env_bridge_session_id,
-        cc:env_cc_remote_session_id,
-        cc:env_cc_remote_session_uuid,
-        cc:env_claude_code_child_session_nested_detection,
-        cc:env_claudecode_subprocess_marker,
-        cc:env_exit_after_stop_delay,
-        cc:env_remote_session_id_cloud,
-        cc:env_resume_hint_command,
-        cc:env_resume_interrupted_turn,
-        cc:env_resume_interrupted_turn_max_age_ms,
-        cc:env_runner_account_email,
-        cc:env_runner_account_id,
-        cc:env_runner_attempt,
-        cc:env_runner_client_platform,
-        cc:env_runner_correlation_id,
-        cc:env_runner_order_server_time,
-        cc:env_runner_primary_repo_revision,
-        cc:env_runner_primary_repo_url,
-        cc:env_runner_repo_sources,
-        cc:env_runner_repo_url,
-        cc:env_runner_session_uuid,
-        cc:env_runner_spawn_reason,
-        cc:env_runner_work_order_file,
-        cc:env_runner_workspace_paths,
-        cc:env_session_id_subprocess,
-        cc:env_session_id_substitution,
-        cc:env_slack_channel_id,
-        cc:env_slack_thread_ts,
-        cc:env_slack_thread_url,
-        cc:feat_agent_reply_queued_delivery,
-        cc:feat_prompt_draft_recovery,
-        cc:feat_resume_background_session_open_and_accept_prompt,
-        cc:feat_transcript_self_heal,
-        cc:fix_335_autocompact_prompt_over_history_search_menu,
-        cc:fix_335_background_agent_task_lost_no_transcript_session,
-        cc:fix_335_background_command_left_in_conversation,
-        cc:fix_335_background_dev_servers_keep_running_windows,
-        cc:fix_335_cloud_remote_control_focus_view_wake_restart,
-        cc:fix_335_exit_idle_terminal_other_terminal_resumed_turns,
-        cc:fix_335_exit_new_session_empty_conversation_continue,
-        cc:fix_335_ide_message_plugin_question_wait_backlog,
-        cc:fix_335_permission_prompt_reply_rerun_after_restart,
-        cc:fix_335_remote_control_waiting_input_mcp_form_link_after_stop,
-        cc:fix_335_resume_session_zero_width_characters,
-        cc:fix_335_retried_edited_message_reenter_cloud_context,
-        cc:fix_335_rewind_stopped_context_fork_skill_queued_esc,
-        cc:fix_335_sigterm_running_command_missing_transcript,
-        cc:fix_advisor_unreadable_history_repaired_once,
-        cc:fix_background_agent_notification_false_no_live_work,
-        cc:fix_background_compact_clear_rewind_target_dialog,
-        cc:fix_background_session_plugin_reload_timers,
-        cc:fix_background_shell_benign_nonzero_exit_reported_failure,
-        cc:fix_background_subagent_message_lost_headless_sdk,
-        cc:fix_claude3_pdf_entire_conversation_turn_failure,
-        cc:fix_cloud_compaction_restart_history_loss,
-        cc:fix_cloud_large_history_container_wake,
-        cc:fix_cloud_large_history_transcript_container_stop_wake,
-        cc:fix_cloud_session_archived_background_tasks_confirm,
-        cc:fix_cloud_session_attach_file_stays_on_upload_failure,
-        cc:fix_cloud_session_attachments_missing_mid_container_move,
-        cc:fix_cloud_session_branch_default_after_deleted_branch,
-        cc:fix_cloud_session_changes_pane_names_repository,
-        cc:fix_cloud_session_file_links_start_stopped_session,
-        cc:fix_cloud_session_free_linked_shared_session_readable,
-        cc:fix_cloud_session_persisted_folder_one_day,
-        cc:fix_cloud_session_refused_model_reply,
-        cc:fix_code_mode_resume_last_reply_after_script_stop,
-        cc:fix_code_mode_typed_message_esc_unanswered,
-        cc:fix_cowork_webfetch_prompt_unanswered_wait,
-        cc:fix_ctrl_c_two_presses_exit_with_background_subagents,
-        cc:fix_finished_subagent_report_lost_after_compact,
-        cc:fix_fork_plan_mode_keep,
-        cc:fix_fork_receipt_rapid_repeat_click_background_session,
-        cc:fix_fresh_env_model_limit_window,
-        cc:fix_headless_resume_cost_usage_totals_persisted,
-        cc:fix_idle_compaction_subscriber_weekly_limit,
-        cc:fix_messages_typed_while_claude_working_not_ignored,
-        cc:fix_mid_session_repo_skills_plugins_late_load,
-        cc:fix_needs_input_status_after_background_report,
-        cc:fix_noninteractive_partial_response_retry,
-        cc:fix_resume_damaged_cached_message_list_rebuild,
-        cc:fix_resume_ended_during_tool_call_outcome_unknown,
-        cc:fix_resume_interrupted_turn_age_limit,
-        cc:fix_resume_large_session_parallel_tool_hooks,
-        cc:fix_resume_malformed_memory_notice_no_file_list,
-        cc:fix_resume_parallel_tool_call_history_loss,
-        cc:fix_resume_pending_permission_prompt_history_diverges,
-        cc:fix_resume_pre286_thinking_dropped,
-        cc:fix_resume_stop_hook_summary_malformed_list_crash,
-        cc:fix_resume_stop_hook_summary_without_hook_list_crash,
-        cc:fix_resume_unfinished_background_agents_no_turn_on_input,
-        cc:fix_resume_very_large_session_last_messages_only,
-        cc:fix_resumed_session_previous_turns_not_resent_changed_form,
-        cc:fix_scheduled_task_worktree_session_copy,
-        cc:fix_second_copy_background_command_after_compact,
-        cc:fix_session_remote_env_newest_twenty,
-        cc:fix_subagent_progress_summary_replaced_by_runaway_reply,
-        cc:fix_system_before_assistant_message_api_error,
-        cc:fix_tui_restart_finished_teammate,
-        cc:fix_usage_limit_opening_phrases_not_red_error,
-        cc:fix_vscode_rewind_checking_code_changes_process_hang,
-        cc:fix_worktree_subagent_claude_md_second_load,
-        cc:glossary_cloud_session,
-        cc:improvement_long_conversation_resume_memory,
-        cc:improvement_proxy_413_compact_recovery,
-        cc:runner_exit_reason_session_variable,
-        cc:runner_order_id_spawn_key,
-        cc:runner_pool_id_environment_variable,
-        cc:selfhost_environment_group,
-        cc:selfhost_environment_pool_alias,
-        cc:session_adk_rewind,
-        cc:session_adk_state_scope_prefixes,
-        cc:session_adk_state_scratchpad,
-        cc:session_agentscope_java_agent_state,
-        cc:session_antigravity_conversation_mgmt,
-        cc:session_branch,
-        cc:session_branch_state_inheritance,
-        cc:session_checkpoint,
-        cc:session_clear,
-        cc:session_compact,
-        cc:session_concurrent_resume_transcript_fork_guard,
-        cc:session_export,
-        cc:session_flagged_model_footer,
-        cc:session_gemini_checkpoint,
-        cc:session_gemini_cli_manual_chat_checkpoints,
-        cc:session_gemini_cli_session_history_retention,
-        cc:session_gemini_manual_chat_checkpoints,
-        cc:session_gemini_repl,
-        cc:session_held_message_always_deliver,
-        cc:session_naming,
-        cc:session_openai_assistants_run,
-        cc:session_openai_assistants_thread,
-        cc:session_openai_conversation_id,
-        cc:session_openai_previous_response_id,
-        cc:session_openai_realtime_runtime_session,
-        cc:session_perm_resume,
-        cc:session_picker,
-        cc:session_picker_worktree_project_scope,
-        cc:session_purge,
-        cc:session_qwen_code_overview,
-        cc:session_resume,
-        cc:session_resume_active_goal_restore,
-        cc:session_resume_interrupted_tool_call_not_rerun,
-        cc:session_resume_restorable_scheduled_tasks,
-        cc:session_resume_state,
-        cc:session_resume_state_restoration_boundary,
-        cc:session_resume_unrestored_launch_flags,
-        cc:session_resumed_missing_prior_notice,
-        cc:session_save_partial_warning_compact,
-        cc:session_script_export,
-        cc:session_script_json,
-        cc:session_title_gen,
-        cc:session_transcript,
-        cc:session_vscode_archive_reload_retention,
-        cc:setting_auto_compact_enabled,
-        cc:setting_away_summary_enabled,
-        cc:setting_desktop_transcript_cleanup_days,
-        cc:setting_file_checkpointing_enabled,
-        cc:setting_idle_compaction,
-        cc:setting_remote_default_environment_id,
-        cc:subagent_resume .
-
 cc:SecurityBoundary a owl:Class ;
     rdfs:label "安全与许可边界" ;
     cc:rel_instance_of cc:boundary_adk_guardrails,
@@ -80039,6 +79663,499 @@ cc:SecurityBoundary a owl:Class ;
         cc:tool_monitor_ws_binary_frame_boundary,
         cc:workspace_trust_scope .
 
+cc:Session a owl:Class ;
+    rdfs:label "会话" ;
+    cc:rel_instance_of cc:bg_session,
+        cc:cap_openai_sessions,
+        cc:change_self_hosted_runner_session_state_removal,
+        cc:checkpoint_external_changes_not_tracked,
+        cc:checkpoint_midturn_message_no_snapshot,
+        cc:checkpoint_recent_snapshot_retention,
+        cc:checkpoint_resume_persist,
+        cc:checkpoint_rewind_actions,
+        cc:checkpoint_snapshot_100,
+        cc:checkpoint_snapshot_retention_days_cleanup,
+        cc:checkpoint_subagent_edits_not_restored,
+        cc:cli_flag_all,
+        cc:cli_flag_bg_background,
+        cc:cli_flag_cloud_session,
+        cc:cli_flag_cwd,
+        cc:cli_flag_from_pr,
+        cc:cli_flag_keep_workers,
+        cc:cli_flag_remote_control,
+        cc:cli_flag_remote_control_name_prefix,
+        cc:cli_flag_remote_deprecated_alias,
+        cc:cli_flag_session_display_name,
+        cc:cli_flag_session_id,
+        cc:cli_flag_tmux_worktree,
+        cc:cmd_tasks_bashes,
+        cc:doc_agent_view_attach_session,
+        cc:doc_agent_view_background_session_kind_vs_interactive,
+        cc:doc_agent_view_background_work_carryover,
+        cc:doc_agent_view_fork_copy_independent_session,
+        cc:doc_agent_view_target_directory,
+        cc:doc_background_bash_memory_pressure_reap,
+        cc:doc_checkpoint_automatic_tracking,
+        cc:doc_checkpoint_bash_only_changes_not_tracked,
+        cc:doc_checkpoint_clear_previous_session_rewind_entry,
+        cc:doc_checkpoint_double_esc_vim_input_history_boundary,
+        cc:doc_checkpoint_external_changes_not_tracked,
+        cc:doc_checkpoint_guide_summary_preserves_files_and_transcript,
+        cc:doc_checkpoint_how_it_works,
+        cc:doc_checkpoint_mid_turn_message_no_own_checkpoint,
+        cc:doc_checkpoint_rewind_and_summarize,
+        cc:doc_checkpoint_rewound_messages_return_boundary,
+        cc:doc_checkpoint_subagent_edits_restore_depends_on_mode,
+        cc:doc_cloud_environment_default_and_shared,
+        cc:doc_cloud_expired_vm_restoration_boundary,
+        cc:doc_cloud_session_archive_unarchive,
+        cc:doc_cloud_session_per_task_session_and_branch,
+        cc:doc_cloud_team_enterprise_quick_setup_toggle,
+        cc:doc_cloud_web_quickstart_session,
+        cc:doc_cloud_web_setup_local_gh_token_transfer,
+        cc:doc_command_responder_queue_and_immediate,
+        cc:doc_context_window_automatic_compaction_before_limit,
+        cc:doc_context_window_timeline_simulation,
+        cc:doc_cross_session_idle_notice,
+        cc:doc_cross_session_noninteractive_inbound_socket_and_expiry,
+        cc:doc_desktop_saved_environment_selector,
+        cc:doc_desktop_scheduled_task_missed_catchup_run,
+        cc:doc_error_waiting_banner_local_20_seconds,
+        cc:doc_fork_inherits_parent_conversation,
+        cc:doc_fork_panel_observe_and_steer,
+        cc:doc_goal_background_work_checkin,
+        cc:doc_goal_noninteractive_loop_boundary,
+        cc:doc_goal_single_active_per_session_condition_replaces_previous,
+        cc:doc_goal_status_clear_aliases,
+        cc:doc_headless_background_wait_ceiling,
+        cc:doc_headless_background_wait_exit,
+        cc:doc_headless_deleted_working_directory,
+        cc:doc_headless_sigterm_exit,
+        cc:doc_mcp_cloud_session_elicitation_card,
+        cc:doc_mcp_long_call_backgrounding,
+        cc:doc_mcp_task_cloud_session_availability,
+        cc:doc_mcp_task_exit_clear_resume_lifetime,
+        cc:doc_mcp_task_stop_follow_cancel_boundary,
+        cc:doc_project_organization,
+        cc:doc_project_sandbox_pause_resume_fresh_clone,
+        cc:doc_project_thread_instruction_context_overview_status,
+        cc:doc_queue_message_send_now_key_behavior,
+        cc:doc_queued_message_take_back_before_read,
+        cc:doc_rc_connected_device_view,
+        cc:doc_rc_fork_session_from_browser,
+        cc:doc_rc_resume_after_server_stop,
+        cc:doc_rc_vs_cloud_session_runtime,
+        cc:doc_sdk_hosting_ephemeral_task_container_session,
+        cc:doc_sdk_hosting_long_running_persistent_session_query,
+        cc:doc_sdk_session_cross_host_file_move_and_state_fallback,
+        cc:doc_sdk_session_store_compaction_message_chain,
+        cc:doc_sdk_session_store_dual_write_boundary,
+        cc:doc_sdk_session_store_fork_id_remap,
+        cc:doc_sdk_session_store_resume_temp_config_copy,
+        cc:doc_sdk_session_store_resume_temporary_config_dir,
+        cc:doc_sdk_session_store_subagent_subpath,
+        cc:doc_sdk_tool_search_rediscovery_after_compaction,
+        cc:doc_session_delete_data,
+        cc:doc_session_independent_fresh_context,
+        cc:doc_session_naming_methods,
+        cc:doc_session_picker_hidden_loop_p_sdk_bg,
+        cc:doc_session_picker_keyboard_navigation,
+        cc:doc_session_picker_project_worktree_scope,
+        cc:doc_session_plaintext_jsonl_transcript_disk_record,
+        cc:doc_session_purge_background_transcript_retention,
+        cc:doc_session_resume_agent_definition_restriction,
+        cc:doc_session_resume_dialog_usage_estimate,
+        cc:doc_session_resume_id_lookup_order,
+        cc:doc_session_resume_running_background,
+        cc:doc_session_resume_worktree_project_behavior,
+        cc:doc_session_resumed_restored_state,
+        cc:doc_session_store_fresh_run_local_durable_store_copy,
+        cc:doc_session_transcript_on_disk_path_layout,
+        cc:doc_shell_mode_exclamation_prefix,
+        cc:doc_ship_watch_end_cases_checkout_session,
+        cc:doc_ship_watch_non_github_host_7d_limit,
+        cc:doc_stream_json_keep_alive_line,
+        cc:doc_subagent_autocompact_transcript_boundary,
+        cc:doc_subagent_startup_isolated_context,
+        cc:doc_team_enabled_delegation_teammate_boundary,
+        cc:doc_team_in_process_resumption_limit,
+        cc:doc_team_orphaned_tmux_session,
+        cc:doc_team_shutdown_flow,
+        cc:doc_team_task_status_lag_limit,
+        cc:doc_team_teammate_finish_wait_workflow,
+        cc:doc_tool_background_command_lifecycle,
+        cc:doc_tool_end_conversation_lock_noninteractive_exit,
+        cc:doc_troubleshooting_autocompact_thrashing_recovery,
+        cc:doc_troubleshooting_compact_too_few_messages,
+        cc:doc_ultrareview_background_task_tracking,
+        cc:doc_ultrareview_running_review_task,
+        cc:doc_watch_stopped_reason_classification,
+        cc:doc_workflow_usage_limit_pause_scope,
+        cc:doc_worktree_binding_clear_recorded_in_transcript,
+        cc:doc_worktree_existing_name_reuse,
+        cc:doc_worktree_fresh_checkout_environment_setup,
+        cc:doc_worktree_interactive_cleanup_work_preservation,
+        cc:doc_worktree_isolated_subagent_per_agent_checkout,
+        cc:doc_worktree_name_reuse_reset_boundary,
+        cc:doc_worktree_parallel_isolated_sessions,
+        cc:doc_worktree_pr_mr_ref_creation,
+        cc:doc_worktree_subagent_background_cleanup_sweep,
+        cc:doc_worktree_transcript_follows_checkout,
+        cc:entry_2_1_212_background_daemon_control_socket_successor,
+        cc:entry_2_1_212_completed_background_session_remove_via_rm_or_view,
+        cc:entry_2_1_212_idle_parked_background_session_keeps_daemon_alive,
+        cc:entry_2_1_212_non_git_folder_background_session_delete_view,
+        cc:entry_2_1_212_stopped_background_session_unreadable_folder_restore,
+        cc:entry_2_1_289_remote_env_cloud_session_limit,
+        cc:entry_2_1_301_subagent_progress_trail_incremental_render,
+        cc:entry_2_1_302_fork_subagents_default_on_headless_sdk_desktop_ide,
+        cc:entry_2_1_302_idle_compaction_config_row_and_notice,
+        cc:entry_2_1_304_compaction_summary_names_earlier_tools,
+        cc:entry_2_1_310_compaction_memory_large_transcript_noninteractive_sdk,
+        cc:entry_2_1_314_cloud_scheduled_tasks_include_completed_button,
+        cc:entry_2_1_314_idle_compaction_vscode_desktop_code_tab,
+        cc:entry_2_1_314_resume_speed_memory_damaged_transcript,
+        cc:entry_2_1_314_subagent_result_memory_parent_session_turn,
+        cc:entry_2_1_317_disable_nested_session_id_runner_p_in_session_transcript,
+        cc:entry_2_1_317_resume_hint_repeat_launch_flags_before_resume,
+        cc:entry_2_1_325_bg_mcp_task_esc_answer_later_kept_in_tasks,
+        cc:entry_2_1_325_headless_cached_account_data_wait_before_first_request,
+        cc:entry_2_1_325_mcp_task_waiting_answer_told_to_claude_points_tasks,
+        cc:entry_2_1_325_resume_teleport_disconnect_share_link_session,
+        cc:entry_2_1_325_teammate_session_folder_start_dir,
+        cc:entry_2_1_326_workflow_resume_agent_reuse_count_boundary,
+        cc:entry_2_1_327_subagent_resumed_by_sibling_follows_session_permission,
+        cc:entry_2_1_330_background_job_done_while_waiting_approval,
+        cc:entry_2_1_330_background_session_wake_permission_mode_after_plan,
+        cc:entry_2_1_330_claude_daemon_logs_git_repo_no_log_file_exit,
+        cc:entry_2_1_330_cloud_remote_env_reads_newest_20_environments,
+        cc:entry_2_1_330_cloud_session_long_filename_attachment_reaches_session,
+        cc:entry_2_1_330_commit_attribution_reminder_not_resent_tool_output_one_turn_fallback,
+        cc:entry_2_1_330_compact_clear_rewind_background_transcript_target_dialog,
+        cc:entry_2_1_330_compact_long_conversation_freeze_minutes,
+        cc:entry_2_1_330_compacted_long_conversation_freeze,
+        cc:entry_2_1_330_fullscreen_plan_arrive_typing_lost,
+        cc:entry_2_1_330_incomplete_backup_claude_json_disk_full_good_displaced,
+        cc:entry_2_1_330_monitor_keeps_earlier_conversation_in_memory,
+        cc:entry_2_1_330_monitor_keeps_earlier_conversation_memory,
+        cc:entry_2_1_330_remote_control_message_read_arrival_queued_on_resume,
+        cc:entry_2_1_330_remote_file_send_temporary_failure_ask_again_minutes,
+        cc:entry_2_1_330_remote_file_upload_timeout_network_502_503_504_retry_once,
+        cc:entry_2_1_330_remote_large_file_streams_disk_memory_limit_named,
+        cc:entry_2_1_330_resume_empty_session_invalid_timestamp,
+        cc:entry_2_1_330_resume_empty_session_missing_timestamp,
+        cc:entry_2_1_330_rewind_queued_prompts_stacked_skills_file_restore,
+        cc:entry_2_1_330_scheduled_loop_task_30_day_runtime,
+        cc:entry_2_1_330_sleep_two_min_first_prompt_dead_connection_wait_three,
+        cc:entry_2_1_330_subagent_progress_summary_short_notes_gateway_session,
+        cc:entry_2_1_330_vscode_fork_after_last_reply,
+        cc:entry_2_1_330_waiting_stopped_finished_background_agent_app_sdk,
+        cc:entry_2_1_331_cli_freeze_reply_quoted_text_missing_duplicate,
+        cc:entry_2_1_331_cloud_silent_reply_retry_think_timeout,
+        cc:entry_2_1_331_compact_summary_xml_tags_lost_part,
+        cc:entry_2_1_331_oversize_remote_image_scale_down_8000px,
+        cc:entry_2_1_331_remote_attachments_first_16_of_17_to_20_files,
+        cc:entry_2_1_331_remote_control_macos_idle_sleep_session_stop,
+        cc:entry_2_1_331_remote_file_upload_timeout_35s_after_30s,
+        cc:entry_2_1_331_rewind_restore_failed_no_file_delete,
+        cc:entry_2_1_331_vscode_fork_overwrites_original_plan_file,
+        cc:entry_2_1_331_vscode_message_queued_behind_clear_not_lost,
+        cc:entry_2_1_331_vscode_rewind_dialog_overlay_and_focus,
+        cc:entry_2_1_331_windows_almost_out_of_memory_crash,
+        cc:entry_2_1_332_background_empty_session_transcript_load_failure,
+        cc:entry_2_1_332_claude_json_concurrent_save_corrupted,
+        cc:entry_2_1_332_claude_json_concurrent_save_corruption_report,
+        cc:entry_2_1_332_cloud_default_model_refused_non_enforced_list,
+        cc:entry_2_1_332_code_mode_background_slow_command_empty_output,
+        cc:entry_2_1_332_code_mode_esc_message_unanswered,
+        cc:entry_2_1_332_code_mode_resume_script_variables_gone_notice,
+        cc:entry_2_1_332_code_mode_worktree_changes_discard_confirmation,
+        cc:entry_2_1_332_compact_repeated_failure_prompt_too_long,
+        cc:entry_2_1_332_compaction_summary_attribution_fix,
+        cc:entry_2_1_332_compaction_summary_output_limit_retry,
+        cc:entry_2_1_332_compaction_summary_output_limit_three_cutoff,
+        cc:entry_2_1_332_compaction_summary_three_cutoff,
+        cc:entry_2_1_332_crash_kill_resumed_missing_last_messages,
+        cc:entry_2_1_332_declined_permission_tool_call_counted_done,
+        cc:entry_2_1_332_declined_permission_tool_call_not_done_summary,
+        cc:entry_2_1_332_desktop_needs_input_after_background_report,
+        cc:entry_2_1_332_desktop_needs_input_background_report_status,
+        cc:entry_2_1_332_empty_session_background_transcript_fail,
+        cc:entry_2_1_332_empty_session_background_transcript_load,
+        cc:entry_2_1_332_empty_session_background_transcript_load_failure,
+        cc:entry_2_1_332_empty_session_background_transcript_load_fix,
+        cc:entry_2_1_332_fixed_claude_md_and_rules_files_being_sent_to_the_model_a_second_time_,
+        cc:entry_2_1_332_fixed_keys_lagging_for_seconds_while_stats_reads_large_session_transcr,
+        cc:entry_2_1_332_fixed_resuming_a_session_and_stats_freezing_for_seconds_when_a_transcr,
+        cc:entry_2_1_332_headless_cloud_foreground_fork_agent_call_finished,
+        cc:entry_2_1_332_headless_resume_saves_cost_totals,
+        cc:entry_2_1_332_history_picker_shared_timestamp_stale_rows,
+        cc:entry_2_1_332_idle_compaction_skipped_under_weekly_limit,
+        cc:entry_2_1_332_idle_compaction_skipped_weekly_subscriber,
+        cc:entry_2_1_332_idle_compaction_subscriber_weekly_limit,
+        cc:entry_2_1_332_input_format_stream_json_mcp_startup_wait,
+        cc:entry_2_1_332_language_server_stderr_debug_stats_lag,
+        cc:entry_2_1_332_long_session_resume_memory_improvement,
+        cc:entry_2_1_332_named_pipe_no_writer_timed_out_20_seconds,
+        cc:entry_2_1_332_noninteractive_mcp_first_turn_2s_wait_floor,
+        cc:entry_2_1_332_partial_session_save_compact_warning,
+        cc:entry_2_1_332_piped_at_long_unbroken_string_freeze,
+        cc:entry_2_1_332_proxy_gateway_long_conversation_size_limit_recovery,
+        cc:entry_2_1_332_remote_control_compaction_idle_status,
+        cc:entry_2_1_332_remote_control_dialog_mcp_question_running_status,
+        cc:entry_2_1_332_remote_restart_local_mcp_session_id,
+        cc:entry_2_1_332_resumed_conversation_missing_last_messages_third_party,
+        cc:entry_2_1_332_resumed_missing_last_messages_provider,
+        cc:entry_2_1_332_resumed_session_earlier_messages_loaded_notice,
+        cc:entry_2_1_332_resumed_session_early_messages_notice,
+        cc:entry_2_1_332_resumed_session_messages_not_loaded_notice,
+        cc:entry_2_1_332_resumed_session_missing_early_messages_notice,
+        cc:entry_2_1_332_resumed_session_missing_messages_notice,
+        cc:entry_2_1_332_resumed_workflow_code_mode_waiting_background,
+        cc:entry_2_1_332_rewind_large_tracked_file_rewrite_freeze,
+        cc:entry_2_1_332_rewind_point_large_file_freeze,
+        cc:entry_2_1_332_rewind_point_large_tracked_file_freeze_fix,
+        cc:entry_2_1_332_session_loses_needs_input_after_background_report,
+        cc:entry_2_1_332_session_save_compact_warning,
+        cc:entry_2_1_332_session_save_partial_warning,
+        cc:entry_2_1_332_stats_large_damaged_transcript_input_lag_freeze,
+        cc:entry_2_1_332_subagent_background_reply_missing_usage_model_id,
+        cc:entry_2_1_332_synthetic_relayed_midturn_message_flag,
+        cc:entry_2_1_332_transcript_damaged_lines_resume_stats_freeze,
+        cc:entry_2_1_332_usage_limit_already_reset_remote_ide_sdk_report,
+        cc:entry_2_1_332_vscode_rewind_checking_code_changes_hang,
+        cc:entry_2_1_332_vscode_rewind_stops_self_paced_loop_warning,
+        cc:entry_2_1_332_windows_company_pc_no_output_start_stability,
+        cc:entry_2_1_332_windows_company_pc_short_no_output_start_exit,
+        cc:entry_2_1_332_worktree_rules_files_second_send,
+        cc:entry_2_1_334_changed_cloud_scheduled_task_default_claude_code_task,
+        cc:entry_2_1_334_changed_cloud_session_random_branch_name,
+        cc:entry_2_1_334_changed_open_file_attaches_after_reload,
+        cc:entry_2_1_334_cloud_session_rewind_confirmation_dialog,
+        cc:entry_2_1_334_fix_attachment_lost_midturn_container_move,
+        cc:entry_2_1_334_fix_background_session_status_undone_clear_cd,
+        cc:entry_2_1_334_fix_branch_agent_lost_on_resume,
+        cc:entry_2_1_334_fix_branch_agent_subagent_lost_on_resume,
+        cc:entry_2_1_334_fix_cloud_session_status_summary_lost_after_compact,
+        cc:entry_2_1_334_fix_continue_no_message_load_failed,
+        cc:entry_2_1_334_fix_continue_restore_permission_mode_worktree,
+        cc:entry_2_1_334_fix_deeply_nested_json_transcript_freeze,
+        cc:entry_2_1_334_fix_export_subagent_mod_assistant_message,
+        cc:entry_2_1_334_fix_output_token_limit_no_text_compaction,
+        cc:entry_2_1_334_fix_purge_history_symlink_not_deleted,
+        cc:entry_2_1_334_fix_remote_env_save_failure_reported_success,
+        cc:entry_2_1_334_fix_resume_group_collapse_reopen_wrong_session,
+        cc:entry_2_1_334_fix_resume_session_title_colon,
+        cc:entry_2_1_334_fix_stats_dst_midnight_today_missing,
+        cc:entry_2_1_334_fix_stop_ignored_cloud_refreshed_credentials,
+        cc:entry_2_1_334_fix_teleport_autofixpr_cloud_agent_login_refresh_loop,
+        cc:entry_2_1_334_fix_tmux_worktree_flag_after_dash_parsing,
+        cc:entry_2_1_334_fix_undisplayable_message_placeholder,
+        cc:entry_2_1_334_fix_web_archived_tab_latest_only_missing_older,
+        cc:entry_2_1_334_fix_web_changes_pane_renamed_large_diff_listed,
+        cc:entry_2_1_334_fix_web_cloud_session_branch_list_enter_match,
+        cc:entry_2_1_334_fix_web_cloud_session_env_vars_setup_script_preserved,
+        cc:entry_2_1_334_fix_web_cloud_session_idle_no_stop_remote_message,
+        cc:entry_2_1_334_fix_web_create_pr_offered_after_merge_commits,
+        cc:entry_2_1_334_fix_web_files_pane_search_timeout_no_match,
+        cc:entry_2_1_334_fix_web_git_push_rejected_false_403,
+        cc:entry_2_1_334_fix_web_pr_watch_second_update_empty,
+        cc:entry_2_1_334_fix_web_private_share_already_stopped_error,
+        cc:entry_2_1_334_fix_web_uploaded_local_repo_session_resume_inside,
+        cc:entry_2_1_335_host_app_disconnected_tools_unavailable,
+        cc:entry_2_1_336_fix_background_session_repeats_work_after_restart_esc,
+        cc:entry_2_1_336_fix_claude_p_resume_continue_session_saved_name_nontext,
+        cc:entry_2_1_336_fix_cloud_scheduled_task_daylight_saving_time_shift,
+        cc:entry_2_1_336_fix_cloud_session_midturn_mod_many_short_tool_calls,
+        cc:entry_2_1_336_fix_finished_tool_call_rerun_permission_repeat_transcript_5mb,
+        cc:entry_2_1_336_fix_first_run_setup_reauth_after_organization_login,
+        cc:entry_2_1_336_fix_long_history_cloud_session_restart_loop_resume,
+        cc:entry_2_1_336_fix_macos_background_session_folder_access_after_update,
+        cc:entry_2_1_336_fix_macos_resumed_session_scratchpad_files_gone,
+        cc:entry_2_1_336_fix_message_lost_after_send_cloud_sdk_session,
+        cc:entry_2_1_336_fix_messages_wait_slow_network_drive_large_file,
+        cc:entry_2_1_336_fix_old_tool_results_retained_after_clear_compaction,
+        cc:entry_2_1_336_fix_one_shot_p_waiting_background_status_request,
+        cc:entry_2_1_336_fix_resumed_conversation_missing_last_messages_telemetry_off,
+        cc:entry_2_1_336_fix_rewound_messages_return_after_cloud_session_reload,
+        cc:entry_2_1_336_fix_session_stopped_answering_no_error_regression_335,
+        cc:entry_2_1_336_fix_terminal_title_agents_view_disable_terminal_title,
+        cc:entry_2_1_336_fix_web_changes_pane_branch_name_hash_edits_error,
+        cc:entry_2_1_336_fix_windows_junction_desktop_session_memory_growth_loop,
+        cc:entry_2_1_347_channels_pre_tool_list_messages_lost,
+        cc:entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes,
+        cc:entry_2_1_347_rewind_running_agents_and_restore_exit_status,
+        cc:entry_2_1_347_vscode_session_history_turn_transcript_fixes,
+        cc:entry_2_1_347_worktree_resume_stale_desktop_conversation,
+        cc:env_bridge_session_id,
+        cc:env_cc_remote_session_id,
+        cc:env_cc_remote_session_uuid,
+        cc:env_claude_code_child_session_nested_detection,
+        cc:env_claudecode_subprocess_marker,
+        cc:env_exit_after_stop_delay,
+        cc:env_remote_session_id_cloud,
+        cc:env_resume_hint_command,
+        cc:env_resume_interrupted_turn,
+        cc:env_resume_interrupted_turn_max_age_ms,
+        cc:env_runner_account_email,
+        cc:env_runner_account_id,
+        cc:env_runner_attempt,
+        cc:env_runner_client_platform,
+        cc:env_runner_correlation_id,
+        cc:env_runner_order_server_time,
+        cc:env_runner_primary_repo_revision,
+        cc:env_runner_primary_repo_url,
+        cc:env_runner_repo_sources,
+        cc:env_runner_repo_url,
+        cc:env_runner_session_uuid,
+        cc:env_runner_spawn_reason,
+        cc:env_runner_work_order_file,
+        cc:env_runner_workspace_paths,
+        cc:env_session_id_subprocess,
+        cc:env_session_id_substitution,
+        cc:env_slack_channel_id,
+        cc:env_slack_thread_ts,
+        cc:env_slack_thread_url,
+        cc:feat_agent_reply_queued_delivery,
+        cc:feat_prompt_draft_recovery,
+        cc:feat_resume_background_session_open_and_accept_prompt,
+        cc:feat_transcript_self_heal,
+        cc:fix_335_autocompact_prompt_over_history_search_menu,
+        cc:fix_335_background_agent_task_lost_no_transcript_session,
+        cc:fix_335_background_command_left_in_conversation,
+        cc:fix_335_background_dev_servers_keep_running_windows,
+        cc:fix_335_cloud_remote_control_focus_view_wake_restart,
+        cc:fix_335_exit_idle_terminal_other_terminal_resumed_turns,
+        cc:fix_335_exit_new_session_empty_conversation_continue,
+        cc:fix_335_ide_message_plugin_question_wait_backlog,
+        cc:fix_335_permission_prompt_reply_rerun_after_restart,
+        cc:fix_335_remote_control_waiting_input_mcp_form_link_after_stop,
+        cc:fix_335_resume_session_zero_width_characters,
+        cc:fix_335_retried_edited_message_reenter_cloud_context,
+        cc:fix_335_rewind_stopped_context_fork_skill_queued_esc,
+        cc:fix_335_sigterm_running_command_missing_transcript,
+        cc:fix_advisor_unreadable_history_repaired_once,
+        cc:fix_background_agent_notification_false_no_live_work,
+        cc:fix_background_compact_clear_rewind_target_dialog,
+        cc:fix_background_session_plugin_reload_timers,
+        cc:fix_background_shell_benign_nonzero_exit_reported_failure,
+        cc:fix_background_subagent_message_lost_headless_sdk,
+        cc:fix_claude3_pdf_entire_conversation_turn_failure,
+        cc:fix_cloud_compaction_restart_history_loss,
+        cc:fix_cloud_large_history_container_wake,
+        cc:fix_cloud_large_history_transcript_container_stop_wake,
+        cc:fix_cloud_session_archived_background_tasks_confirm,
+        cc:fix_cloud_session_attach_file_stays_on_upload_failure,
+        cc:fix_cloud_session_attachments_missing_mid_container_move,
+        cc:fix_cloud_session_branch_default_after_deleted_branch,
+        cc:fix_cloud_session_changes_pane_names_repository,
+        cc:fix_cloud_session_file_links_start_stopped_session,
+        cc:fix_cloud_session_free_linked_shared_session_readable,
+        cc:fix_cloud_session_persisted_folder_one_day,
+        cc:fix_cloud_session_refused_model_reply,
+        cc:fix_code_mode_resume_last_reply_after_script_stop,
+        cc:fix_code_mode_typed_message_esc_unanswered,
+        cc:fix_compact_zero_token_usage_not_triggering_autocompact,
+        cc:fix_cowork_webfetch_prompt_unanswered_wait,
+        cc:fix_ctrl_c_two_presses_exit_with_background_subagents,
+        cc:fix_finished_subagent_report_lost_after_compact,
+        cc:fix_fork_plan_mode_keep,
+        cc:fix_fork_receipt_rapid_repeat_click_background_session,
+        cc:fix_fresh_env_model_limit_window,
+        cc:fix_headless_resume_cost_usage_totals_persisted,
+        cc:fix_headless_sigcont_sigterm_signal_race,
+        cc:fix_idle_compaction_subscriber_weekly_limit,
+        cc:fix_messages_typed_while_claude_working_not_ignored,
+        cc:fix_mid_session_repo_skills_plugins_late_load,
+        cc:fix_needs_input_status_after_background_report,
+        cc:fix_noninteractive_partial_response_retry,
+        cc:fix_rc_cleanup_archives_connected_reattached_session,
+        cc:fix_resume_damaged_cached_message_list_rebuild,
+        cc:fix_resume_dropping_files_restored_by_compaction,
+        cc:fix_resume_drops_earlier_thinking_pre_2_1_286,
+        cc:fix_resume_ended_during_tool_call_outcome_unknown,
+        cc:fix_resume_interrupted_turn_age_limit,
+        cc:fix_resume_large_session_parallel_tool_hooks,
+        cc:fix_resume_last_response_of_turn_not_saved,
+        cc:fix_resume_malformed_memory_notice_no_file_list,
+        cc:fix_resume_parallel_tool_call_history_loss,
+        cc:fix_resume_pending_permission_prompt_history_diverges,
+        cc:fix_resume_pre286_thinking_dropped,
+        cc:fix_resume_stop_hook_summary_malformed_list_crash,
+        cc:fix_resume_stop_hook_summary_without_hook_list_crash,
+        cc:fix_resume_transcript_cut_short_during_load,
+        cc:fix_resume_unfinished_background_agents_no_turn_on_input,
+        cc:fix_resume_very_large_session_last_messages_only,
+        cc:fix_resumed_session_previous_turns_not_resent_changed_form,
+        cc:fix_scheduled_task_worktree_session_copy,
+        cc:fix_second_copy_background_command_after_compact,
+        cc:fix_session_remote_env_newest_twenty,
+        cc:fix_subagent_progress_summary_replaced_by_runaway_reply,
+        cc:fix_system_before_assistant_message_api_error,
+        cc:fix_tui_restart_finished_teammate,
+        cc:fix_usage_limit_opening_phrases_not_red_error,
+        cc:fix_vscode_rewind_checking_code_changes_process_hang,
+        cc:fix_worktree_subagent_claude_md_second_load,
+        cc:glossary_cloud_session,
+        cc:improvement_long_conversation_resume_memory,
+        cc:improvement_proxy_413_compact_recovery,
+        cc:runner_exit_reason_session_variable,
+        cc:runner_order_id_spawn_key,
+        cc:runner_pool_id_environment_variable,
+        cc:selfhost_environment_group,
+        cc:selfhost_environment_pool_alias,
+        cc:session_adk_rewind,
+        cc:session_adk_state_scope_prefixes,
+        cc:session_adk_state_scratchpad,
+        cc:session_agentscope_java_agent_state,
+        cc:session_antigravity_conversation_mgmt,
+        cc:session_branch,
+        cc:session_branch_state_inheritance,
+        cc:session_checkpoint,
+        cc:session_clear,
+        cc:session_compact,
+        cc:session_concurrent_resume_transcript_fork_guard,
+        cc:session_export,
+        cc:session_flagged_model_footer,
+        cc:session_gemini_checkpoint,
+        cc:session_gemini_cli_manual_chat_checkpoints,
+        cc:session_gemini_cli_session_history_retention,
+        cc:session_gemini_manual_chat_checkpoints,
+        cc:session_gemini_repl,
+        cc:session_held_message_always_deliver,
+        cc:session_naming,
+        cc:session_openai_assistants_run,
+        cc:session_openai_assistants_thread,
+        cc:session_openai_conversation_id,
+        cc:session_openai_previous_response_id,
+        cc:session_openai_realtime_runtime_session,
+        cc:session_perm_resume,
+        cc:session_picker,
+        cc:session_picker_worktree_project_scope,
+        cc:session_purge,
+        cc:session_qwen_code_overview,
+        cc:session_resume,
+        cc:session_resume_active_goal_restore,
+        cc:session_resume_interrupted_tool_call_not_rerun,
+        cc:session_resume_restorable_scheduled_tasks,
+        cc:session_resume_state,
+        cc:session_resume_state_restoration_boundary,
+        cc:session_resume_unrestored_launch_flags,
+        cc:session_resumed_missing_prior_notice,
+        cc:session_save_partial_warning_compact,
+        cc:session_script_export,
+        cc:session_script_json,
+        cc:session_title_gen,
+        cc:session_transcript,
+        cc:session_vscode_archive_reload_retention,
+        cc:setting_auto_compact_enabled,
+        cc:setting_away_summary_enabled,
+        cc:setting_desktop_transcript_cleanup_days,
+        cc:setting_file_checkpointing_enabled,
+        cc:setting_idle_compaction,
+        cc:setting_remote_default_environment_id,
+        cc:subagent_resume .
+
 cc:Capability a owl:Class ;
     rdfs:label "能力项" ;
     cc:rel_instance_of cc:action_automation,
@@ -80173,6 +80290,7 @@ cc:Capability a owl:Class ;
         cc:cap_gemini_at_file_injection,
         cc:cap_gemini_auto_memory_extraction,
         cc:cap_gemini_cli_authentication_methods,
+        cc:cap_gemini_cli_auto_history_compression,
         cc:cap_gemini_cli_context_compress,
         cc:cap_gemini_cli_extension_gallery,
         cc:cap_gemini_cli_extension_lifecycle,
@@ -80187,6 +80305,7 @@ cc:Capability a owl:Class ;
         cc:cap_gemini_function_calling,
         cc:cap_gemini_headless,
         cc:cap_gemini_mcp_tool_filtering_schema_normalization,
+        cc:cap_gemini_model_rate_limit_fallback,
         cc:cap_gemini_structured_outputs,
         cc:cap_gemini_telemetry,
         cc:cap_gemini_thinking,

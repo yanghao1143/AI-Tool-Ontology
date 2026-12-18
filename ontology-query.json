@@ -109563,6 +109563,142 @@
         "missing_named_placeholder": "expands to an empty string",
         "boundary_note": "This is skill argument substitution configuration; it is not memory recall, vector retrieval, RAG, or session-history semantic search."
       }
+    },
+    {
+      "id": "cap_gemini_cli_auto_history_compression",
+      "class": "Capability",
+      "label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI 核心包 packages/core 在对话接近配置模型的 token 上限前自动压缩聊天历史，减少实际发送给模型的 token；官方文档称该压缩在信息传达上设计为无损。这是核心自动历史压缩，区别于用户手动触发的 /compress 摘要替换；它不是向量检索、独立记忆库或完整会话历史保留机制。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/core/"
+      ],
+      "attributes": {
+        "trigger": "conversation approaches the configured model token limit",
+        "scope": "conversation history",
+        "distinction": "automatic core history compression vs manual /compress",
+        "not": "vector retrieval, memory store, or full history retention"
+      }
+    },
+    {
+      "id": "cap_gemini_model_rate_limit_fallback",
+      "class": "Capability",
+      "label": "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash",
+      "license_status": "official-public-docs-derived",
+      "summary": "当默认 Pro 模型被限流时，Gemini CLI 在当前会话自动切换到 Flash 模型以继续工作；该回退只作用于当前会话。它属于模型可用性与限流降级，不等同模型能力认证、开源许可证兼容或商业服务条款兼容。",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/core/"
+      ],
+      "attributes": {
+        "trigger": "default pro model rate-limited",
+        "scope": "current session only",
+        "boundary": "availability fallback; not certification, license or service-terms compatibility"
+      }
+    },
+    {
+      "id": "agent_adk_inmemory_session_service",
+      "class": "AgentSDK",
+      "label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "license_status": "official-public-docs-derived",
+      "summary": "InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。",
+      "sources": [
+        "https://google.github.io/adk-docs/sessions/",
+        "https://raw.githubusercontent.com/google/adk-docs/refs/heads/main/docs/sessions/session/index.md"
+      ],
+      "attributes": {
+        "implementation": "InMemorySessionService",
+        "persistence": "none; session events and state lost on application restart",
+        "use_case": "quick development, local testing, examples",
+        "production_requirement": "database or cloud SessionService for persistence and scale"
+      }
+    },
+    {
+      "id": "fix_headless_sigcont_sigterm_signal_race",
+      "class": "Session",
+      "label": "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: headless sessions occasionally ignored SIGTERM when a supervisor such as timeout or systemd sends SIGCONT alongside it. Boundary: process signal handling; supervisor/runner internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_windows_restart_keyboard_not_working",
+      "class": "Surface",
+      "label": "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_compact_zero_token_usage_not_triggering_autocompact",
+      "class": "Session",
+      "label": "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: long conversations previously failed with Prompt is too long instead of auto-compacting when the last reply reported zero token usage. Boundary: compaction trigger based on recorded usage; transcript summarization internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_resume_dropping_files_restored_by_compaction",
+      "class": "Session",
+      "label": "--resume sometimes drops files and other context that a compaction had just restored",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: resume sometimes dropped files and other context that a compaction had just restored. Boundary: session resume reconstruction from transcript; session store adapter internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_resume_last_response_of_turn_not_saved",
+      "class": "Session",
+      "label": "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: a resumed session sometimes did not save the last response of a turn, so the next --resume showed the prompt unanswered. Boundary: transcript write/read on resume; message-store internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_resume_transcript_cut_short_during_load",
+      "class": "Session",
+      "label": "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: resume occasionally loaded a transcript cut short when the same session rewrote the transcript file during load. Boundary: transcript load consistency; on-disk JSONL internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_resume_drops_earlier_thinking_pre_2_1_286",
+      "class": "Session",
+      "label": "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: resuming a conversation started on 2.1.286 or earlier dropped the model earlier thinking. Boundary: resume reconstruction of prior thinking blocks; prompt-cache internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
+    },
+    {
+      "id": "fix_rc_cleanup_archives_connected_reattached_session",
+      "class": "Session",
+      "label": "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "Official changelog-derived surface or boundary; underlying proprietary runtime, credentials and internal source structure are out of scope.",
+      "summary": "Official changelog: Remote Control cleanup archived a session that was still connected or had just been re-attached by another Claude Code process. Boundary: Remote Control session lifecycle; remote transport internals excluded.",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ]
     }
   ],
   "relations": [
@@ -238367,6 +238503,168 @@
       "target_id": "skill_argument_hint",
       "target_label": "技能 frontmatter: argument-hint 自动补全提示",
       "channel_or_note": "arguments field and argument-hint are separate frontmatter fields"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "Gemini CLI exposes the core automatic history compression capability."
+    },
+    {
+      "source_id": "comp_gemini_cli_core",
+      "source_label": "Gemini CLI local core service (packages/core)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "Core packages/core performs the automatic history compression."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_model_rate_limit_fallback",
+      "target_label": "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_model_rate_limit_fallback",
+      "target_label": "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash",
+      "channel_or_note": "Gemini CLI exposes the rate-limit model fallback capability."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "ADK framework exposes the in-memory session service implementation."
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "In-memory implementation sits behind the ADK Session Service abstraction."
+    },
+    {
+      "source_id": "agent_adk_runner",
+      "source_label": "ADK Runner (agent run orchestration)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "Runner drives runs against the selected session service."
+    },
+    {
+      "source_id": "agent_adk_inmemory_session_service",
+      "source_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": "Official ADK documentation source repository."
+    },
+    {
+      "source_id": "fix_headless_sigcont_sigterm_signal_race",
+      "source_label": "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_headless_sigterm_exit",
+      "target_label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "channel_or_note": "changelog headless signal handling"
+    },
+    {
+      "source_id": "fix_windows_restart_keyboard_not_working",
+      "source_label": "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_windows_piped_raw_mode_exit",
+      "target_label": "Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出",
+      "channel_or_note": "changelog Windows client surface"
+    },
+    {
+      "source_id": "fix_compact_zero_token_usage_not_triggering_autocompact",
+      "source_label": "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_background_compact_clear_rewind_target_dialog",
+      "target_label": "后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标",
+      "channel_or_note": "changelog compaction trigger"
+    },
+    {
+      "source_id": "fix_resume_dropping_files_restored_by_compaction",
+      "source_label": "--resume sometimes drops files and other context that a compaction had just restored",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume context retention"
+    },
+    {
+      "source_id": "fix_resume_last_response_of_turn_not_saved",
+      "source_label": "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume transcript persistence"
+    },
+    {
+      "source_id": "fix_resume_transcript_cut_short_during_load",
+      "source_label": "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume transcript consistency"
+    },
+    {
+      "source_id": "fix_resume_drops_earlier_thinking_pre_2_1_286",
+      "source_label": "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_resume_mid_thought_context_resend_cache",
+      "target_label": "Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse",
+      "channel_or_note": "changelog resume thinking retention"
+    },
+    {
+      "source_id": "fix_rc_cleanup_archives_connected_reattached_session",
+      "source_label": "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_rc_connected_device_view",
+      "target_label": "What connected devices see：已连接设备可见的会话内容范围",
+      "channel_or_note": "changelog Remote Control session lifecycle"
     }
   ],
   "instance_relations": [
@@ -367171,6 +367469,168 @@
       "target_id": "skill_argument_hint",
       "target_label": "技能 frontmatter: argument-hint 自动补全提示",
       "channel_or_note": "arguments field and argument-hint are separate frontmatter fields"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "Gemini CLI exposes the core automatic history compression capability."
+    },
+    {
+      "source_id": "comp_gemini_cli_core",
+      "source_label": "Gemini CLI local core service (packages/core)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cap_gemini_cli_auto_history_compression",
+      "target_label": "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）",
+      "channel_or_note": "Core packages/core performs the automatic history compression."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "cap_gemini_model_rate_limit_fallback",
+      "target_label": "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_gemini_model_rate_limit_fallback",
+      "target_label": "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash",
+      "channel_or_note": "Gemini CLI exposes the rate-limit model fallback capability."
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "class:AgentSDK",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "TBox class membership; official public documentation."
+    },
+    {
+      "source_id": "agent_google_adk",
+      "source_label": "Google Agent Development Kit (ADK)",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "ADK framework exposes the in-memory session service implementation."
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "In-memory implementation sits behind the ADK Session Service abstraction."
+    },
+    {
+      "source_id": "agent_adk_runner",
+      "source_label": "ADK Runner (agent run orchestration)",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "agent_adk_inmemory_session_service",
+      "target_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "channel_or_note": "Runner drives runs against the selected session service."
+    },
+    {
+      "source_id": "agent_adk_inmemory_session_service",
+      "source_label": "ADK InMemorySessionService 本地开发/测试内存会话服务",
+      "relation": "documented_by",
+      "relation_label": "documented_by",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": "Official ADK documentation source repository."
+    },
+    {
+      "source_id": "fix_headless_sigcont_sigterm_signal_race",
+      "source_label": "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_headless_sigterm_exit",
+      "target_label": "SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks",
+      "channel_or_note": "changelog headless signal handling"
+    },
+    {
+      "source_id": "fix_windows_restart_keyboard_not_working",
+      "source_label": "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_windows_piped_raw_mode_exit",
+      "target_label": "Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出",
+      "channel_or_note": "changelog Windows client surface"
+    },
+    {
+      "source_id": "fix_compact_zero_token_usage_not_triggering_autocompact",
+      "source_label": "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_background_compact_clear_rewind_target_dialog",
+      "target_label": "后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标",
+      "channel_or_note": "changelog compaction trigger"
+    },
+    {
+      "source_id": "fix_resume_dropping_files_restored_by_compaction",
+      "source_label": "--resume sometimes drops files and other context that a compaction had just restored",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume context retention"
+    },
+    {
+      "source_id": "fix_resume_last_response_of_turn_not_saved",
+      "source_label": "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume transcript persistence"
+    },
+    {
+      "source_id": "fix_resume_transcript_cut_short_during_load",
+      "source_label": "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "changelog resume transcript consistency"
+    },
+    {
+      "source_id": "fix_resume_drops_earlier_thinking_pre_2_1_286",
+      "source_label": "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "fix_resume_mid_thought_context_resend_cache",
+      "target_label": "Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse",
+      "channel_or_note": "changelog resume thinking retention"
+    },
+    {
+      "source_id": "fix_rc_cleanup_archives_connected_reattached_session",
+      "source_label": "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process",
+      "relation": "depends_on",
+      "relation_label": "depends_on",
+      "target_id": "doc_rc_connected_device_view",
+      "target_label": "What connected devices see：已连接设备可见的会话内容范围",
+      "channel_or_note": "changelog Remote Control session lifecycle"
     }
   ],
   "derived_relations": [
@@ -375626,17 +376086,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6921,
-    "relations": 14310,
+    "instances": 6932,
+    "relations": 14328,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13607,
+    "warnings": 13627,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13607
+  "reasoner_warning_count": 13627
 }

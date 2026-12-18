@@ -34735,6 +34735,61 @@
     rdfs:comment "官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。" ;
     :licenseStatus "configuration-documentation" .
 
+:cap_gemini_cli_auto_history_compression a :Capability ;
+    rdfs:label "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）" ;
+    rdfs:comment "Gemini CLI 核心包 packages/core 在对话接近配置模型的 token 上限前自动压缩聊天历史，减少实际发送给模型的 token；官方文档称该压缩在信息传达上设计为无损。这是核心自动历史压缩，区别于用户手动触发的 /compress 摘要替换；它不是向量检索、独立记忆库或完整会话历史保留机制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_model_rate_limit_fallback a :Capability ;
+    rdfs:label "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash" ;
+    rdfs:comment "当默认 Pro 模型被限流时，Gemini CLI 在当前会话自动切换到 Flash 模型以继续工作；该回退只作用于当前会话。它属于模型可用性与限流降级，不等同模型能力认证、开源许可证兼容或商业服务条款兼容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:agent_adk_inmemory_session_service a :AgentSDK ;
+    rdfs:label "ADK InMemorySessionService 本地开发/测试内存会话服务" ;
+    rdfs:comment "InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_headless_sigcont_sigterm_signal_race a :Session ;
+    rdfs:label "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it" ;
+    rdfs:comment "Official changelog: headless sessions occasionally ignored SIGTERM when a supervisor such as timeout or systemd sends SIGCONT alongside it. Boundary: process signal handling; supervisor/runner internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_windows_restart_keyboard_not_working a :Surface ;
+    rdfs:label "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)" ;
+    rdfs:comment "Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_compact_zero_token_usage_not_triggering_autocompact a :Session ;
+    rdfs:label "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage" ;
+    rdfs:comment "Official changelog: long conversations previously failed with Prompt is too long instead of auto-compacting when the last reply reported zero token usage. Boundary: compaction trigger based on recorded usage; transcript summarization internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_dropping_files_restored_by_compaction a :Session ;
+    rdfs:label "--resume sometimes drops files and other context that a compaction had just restored" ;
+    rdfs:comment "Official changelog: resume sometimes dropped files and other context that a compaction had just restored. Boundary: session resume reconstruction from transcript; session store adapter internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_last_response_of_turn_not_saved a :Session ;
+    rdfs:label "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered" ;
+    rdfs:comment "Official changelog: a resumed session sometimes did not save the last response of a turn, so the next --resume showed the prompt unanswered. Boundary: transcript write/read on resume; message-store internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_transcript_cut_short_during_load a :Session ;
+    rdfs:label "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load" ;
+    rdfs:comment "Official changelog: resume occasionally loaded a transcript cut short when the same session rewrote the transcript file during load. Boundary: transcript load consistency; on-disk JSONL internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_drops_earlier_thinking_pre_2_1_286 a :Session ;
+    rdfs:label "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking" ;
+    rdfs:comment "Official changelog: resuming a conversation started on 2.1.286 or earlier dropped the model earlier thinking. Boundary: resume reconstruction of prior thinking blocks; prompt-cache internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_rc_cleanup_archives_connected_reattached_session a :Session ;
+    rdfs:label "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process" ;
+    rdfs:comment "Official changelog: Remote Control cleanup archived a session that was still connected or had just been re-attached by another Claude Code process. Boundary: Remote Control session lifecycle; remote transport internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -77664,3 +77719,57 @@
 
 :skill_arguments_frontmatter :integrates_with :skill_argument_hint ;
     :relationNote "arguments field and argument-hint are separate frontmatter fields" .
+
+:class:Capability :instance_of :cap_gemini_cli_auto_history_compression ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_gemini_cli :exposes :cap_gemini_cli_auto_history_compression ;
+    :relationNote "Gemini CLI exposes the core automatic history compression capability." .
+
+:comp_gemini_cli_core :integrates_with :cap_gemini_cli_auto_history_compression ;
+    :relationNote "Core packages/core performs the automatic history compression." .
+
+:class:Capability :instance_of :cap_gemini_model_rate_limit_fallback ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_gemini_cli :exposes :cap_gemini_model_rate_limit_fallback ;
+    :relationNote "Gemini CLI exposes the rate-limit model fallback capability." .
+
+:class:AgentSDK :instance_of :agent_adk_inmemory_session_service ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:agent_google_adk :exposes :agent_adk_inmemory_session_service ;
+    :relationNote "ADK framework exposes the in-memory session service implementation." .
+
+:agent_adk_session_service :integrates_with :agent_adk_inmemory_session_service ;
+    :relationNote "In-memory implementation sits behind the ADK Session Service abstraction." .
+
+:agent_adk_runner :integrates_with :agent_adk_inmemory_session_service ;
+    :relationNote "Runner drives runs against the selected session service." .
+
+:agent_adk_inmemory_session_service :documented_by :repo_adk_docs_github ;
+    :relationNote "Official ADK documentation source repository." .
+
+:fix_headless_sigcont_sigterm_signal_race :depends_on :doc_headless_sigterm_exit ;
+    :relationNote "changelog headless signal handling" .
+
+:fix_windows_restart_keyboard_not_working :depends_on :fix_windows_piped_raw_mode_exit ;
+    :relationNote "changelog Windows client surface" .
+
+:fix_compact_zero_token_usage_not_triggering_autocompact :depends_on :fix_background_compact_clear_rewind_target_dialog ;
+    :relationNote "changelog compaction trigger" .
+
+:fix_resume_dropping_files_restored_by_compaction :depends_on :session_resume ;
+    :relationNote "changelog resume context retention" .
+
+:fix_resume_last_response_of_turn_not_saved :depends_on :session_resume ;
+    :relationNote "changelog resume transcript persistence" .
+
+:fix_resume_transcript_cut_short_during_load :depends_on :session_resume ;
+    :relationNote "changelog resume transcript consistency" .
+
+:fix_resume_drops_earlier_thinking_pre_2_1_286 :depends_on :fix_resume_mid_thought_context_resend_cache ;
+    :relationNote "changelog resume thinking retention" .
+
+:fix_rc_cleanup_archives_connected_reattached_session :depends_on :doc_rc_connected_device_view ;
+    :relationNote "changelog Remote Control session lifecycle" .
