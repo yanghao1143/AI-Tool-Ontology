@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6920** 个实例、**14306** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6921** 个实例、**14310** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -6036,6 +6036,7 @@
 | skill_claude_api_preserved_thinking_migration | `/claude-api preserved-thinking-migration` | proprietary-all-rights-reserved | `/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282. |
 | skill_added_dir_commands_agents_watch_restart | 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。 |
 | entry_2_1_352_claude_api_skill_rust_sdk_guidance | 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | official-public-changelog-entry | 2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。 |
+| skill_arguments_frontmatter | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | configuration-documentation | 官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。 |
 
 ## Surface
 
@@ -21051,6 +21052,10 @@
 | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 集成 | 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| Skill | 归类为 | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | TBox Skill alignment |
+| 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能参数占位符 $ARGUMENTS | arguments named arguments connect to $ARGUMENTS invocation context |
+| 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | named $name substitution complements indexed $ARGUMENTS[N]/$N placeholders |
+| 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能 frontmatter: argument-hint 自动补全提示 | arguments field and argument-hint are separate frontmatter fields |
 
 ## 边界规则
 

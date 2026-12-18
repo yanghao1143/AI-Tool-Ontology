@@ -61952,14 +61952,23 @@
       "label": "Gemini CLI Memport @-import processor for GEMINI.md",
       "license_status": "official-documentation-memory",
       "permissions": "被导入文件的可访问范围受项目目录与 Trusted Folders 约束；导入内容与 GEMINI.md 同属项目上下文，不构成模型权重记忆。",
-      "summary": "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。",
+      "summary": "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 导入处理器支持相对与绝对路径、嵌套导入和导入树调试；循环导入会被检测并阻止，导入路径还要经过允许目录校验，默认最大导入深度为 5 层。Markdown 代码块和行内代码中的 @ 导入会被忽略；引用文件缺失时不会中断整体加载，而是在输出中写入错误注释。",
       "sources": [
-        "https://google-gemini.github.io/gemini-cli/docs/core/memport.html"
+        "https://google-gemini.github.io/gemini-cli/docs/core/memport.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/memport.md",
+        "https://google-gemini.github.io/gemini-cli/docs/reference/memport.html"
       ],
       "attributes": {
         "region": "international",
         "syntax": "@file.md",
-        "host_file": "GEMINI.md"
+        "host_file": "GEMINI.md",
+        "import_depth_default": 5,
+        "circular_import_detection": true,
+        "path_validation": "validateImportPath(importPath, basePath, allowedDirectories)",
+        "code_region_ignored": true,
+        "missing_file_behavior": "error comment in output",
+        "import_tree": true,
+        "import_tree_purpose": "debugging import hierarchy; limited relevance to LLM consumption"
       }
     },
     {
@@ -102264,7 +102273,7 @@
       "class": "Session",
       "label": "Gemini CLI 会话历史、恢复与保留策略",
       "license_status": "official-public-docs-derived",
-      "summary": "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。",
+      "summary": "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 删除会话时会同时删除实施计划、任务追踪、工具输出和活动日志等关联数据。默认保留 30 天；maxCount 未配置时不限制数量，minRetention 默认 1 天，新于该期限的会话不会被自动清理。model.maxSessionTurns 默认 -1，即不限制轮数。",
       "sources": [
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/session-management.md"
       ],
@@ -102294,7 +102303,18 @@
         "turn_limit_behavior": {
           "interactive": "stops sending requests and requires new session",
           "non_interactive": "exits with error"
-        }
+        },
+        "deletion_cascade": [
+          "implementation plans",
+          "task trackers",
+          "tool outputs",
+          "activity logs"
+        ],
+        "max_age_default": "30d",
+        "max_count_default": "undefined/unlimited",
+        "min_retention_default": "1d",
+        "max_session_turns_default": -1,
+        "retention_cleanup_behavior": "automatic cleanup; sessions newer than minRetention are never deleted by automatic cleanup"
       }
     },
     {
@@ -103750,7 +103770,7 @@
       "class": "Capability",
       "label": "Gemini CLI Auto Memory 后台抽取与人工审核",
       "license_status": "official-public-docs-derived",
-      "summary": "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。",
+      "summary": "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 多个 CLI 实例通过项目记忆目录中的锁文件协调，确保抽取最多同时运行一次；状态文件记录已处理的会话版本，并对短时间内连续启动做节流。技能更新补丁会先解析并 dry-run，记忆补丁会经过解析、目标允许列表校验，并仅在用户批准后原子应用。",
       "permissions": "候选内容必须经用户审核；自动记忆不直接写入活动上下文。转录摘录可能发送给配置模型，官方要求抽取代理脱敏密钥、令牌和凭证，且不逐字复制大型工具输出。",
       "sources": [
         "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/auto-memory.md"
@@ -103789,7 +103809,16 @@
           "project GEMINI.md is not auto-extractable",
           "inbox is per project",
           "uses preview Gemini Flash model"
-        ]
+        ],
+        "concurrency_control": {
+          "lock_file": "project memory directory lock coordinates multiple CLI instances",
+          "state_file": "records processed session versions",
+          "throttling": "short back-to-back CLI launches do not repeatedly scan history"
+        },
+        "patch_validation": {
+          "skill_update_patches": "parsed and dry-run before surfaced",
+          "memory_patches": "parsed, target-allowlisted, and applied atomically only after user approval"
+        }
       }
     },
     {
@@ -106749,11 +106778,14 @@
       "class": "PermissionBoundary",
       "label": "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用",
       "license_status": "official-public-docs-derived",
-      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。",
+      "summary": "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 v0.73.0 增强 Shell 策略校验，会检查 shell wrapper variants 与嵌套命令替换；这属于命令执行解析和策略检查的一部分，不代表包装器或嵌套命令一定被放行，具体仍取决于策略规则、审批模式和沙箱边界。",
       "permissions": "Policy Engine 是工具调用前的策略层；它不替代 Shell 命令解析、沙箱、文件系统权限或 MCP 服务器自身授权。",
       "sources": [
         "https://google-gemini.github.io/gemini-cli/docs/reference/policy-engine.html",
-        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md"
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/policy-engine.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md",
+        "https://github.com/google-gemini/gemini-cli/pull/30451",
+        "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0"
       ],
       "attributes": {
         "rule_fields": [
@@ -106769,7 +106801,10 @@
         "ask_user_noninteractive": "treated as deny in non-interactive mode",
         "workspace_policy_default": "disabled; administrator must enable via settings",
         "extension_policy_tier": "tier 2; cannot grant allow or yolo auto-approval",
-        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks"
+        "shell_safety_scope": "command substitution and redirection are evaluated by shell command permission checks",
+        "shell_wrapper_inspection_v0_73_0": true,
+        "nested_command_substitution_inspection_v0_73_0": true,
+        "shell_policy_scope": "wrapper variants and nested command substitutions are inspected during shell command policy validation"
       }
     },
     {
@@ -108790,6 +108825,743 @@
         "unsupported_hook_scope": "extension-provided skills",
         "resume_requires_model_tool_call_record": true,
         "argument_filename_sanitization": "non-[A-Za-z0-9._-] characters replaced with underscore"
+      }
+    },
+    {
+      "id": "mem_rule_paths_glob_expansion_budget",
+      "class": "PermissionBoundary",
+      "label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "scope": "paths frontmatter",
+        "budget_patterns": 1000,
+        "budget_bytes": 4194304
+      }
+    },
+    {
+      "id": "skill_description_listing_character_budget",
+      "class": "Capability",
+      "label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "budget": "1% of model context window",
+        "diagnostics": [
+          "/skill-doctor",
+          "/doctor"
+        ]
+      }
+    },
+    {
+      "id": "skill_verify_simplify_precommit_instruction_gate",
+      "class": "Skill",
+      "label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "minimum_version": "2.1.286",
+        "required_sources": [
+          "enterprise",
+          "personal",
+          "project"
+        ],
+        "excluded_sources": [
+          "bundled",
+          "plugin",
+          "claude.ai account"
+        ],
+        "excluded_changes": [
+          "docs",
+          "tests"
+        ]
+      }
+    },
+    {
+      "id": "skill_claude_api_cost_optimize",
+      "class": "Skill",
+      "label": "`/claude-api cost-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.247",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_latency_optimize",
+      "class": "Skill",
+      "label": "`/claude-api latency-optimize`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.319",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_build_eval",
+      "class": "Skill",
+      "label": "`/claude-api build-eval`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.259",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "skill_claude_api_preserved_thinking_migration",
+      "class": "Skill",
+      "label": "`/claude-api preserved-thinking-migration`",
+      "license_status": "proprietary-all-rights-reserved",
+      "summary": "`/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282.",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "claude_code_minimum_version": "2.1.282",
+        "parent_command": "/claude-api"
+      }
+    },
+    {
+      "id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "class": "Capability",
+      "label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "mcp-tool-search",
+        "behavior": "exact-name match may resolve to another configured MCP server and prompt again"
+      }
+    },
+    {
+      "id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "class": "Session",
+      "label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "workflow-resume",
+        "boundary": "report reused-result count and reuse stop point; retention duration not inferred"
+      }
+    },
+    {
+      "id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "class": "Plugin",
+      "label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+      ],
+      "attributes": {
+        "version": "2.1.326",
+        "area": "plugin-manifest",
+        "manifest_fields": [
+          "author",
+          "homepage"
+        ],
+        "behavior": "malformed field ignored and noted in plugin UI/list"
+      }
+    },
+    {
+      "id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "class": "Capability",
+      "label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "OTel 遥测字段只受既有遥测导出与内容开关约束；该条目不授予模型、工具、文件系统或网络额外权限，也不代表记录提示正文。",
+      "summary": "官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "telemetry_fields": [
+          "error.type",
+          "request settings",
+          "tool names"
+        ],
+        "failed_turn_status": "error",
+        "boundary": "telemetry field and turn status; not prompt-content logging, memory retrieval, or AGI delivery evidence"
+      }
+    },
+    {
+      "id": "entry_2_1_346_cc_entrypoint_gateway_user_metadata",
+      "class": "Capability",
+      "label": "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "归因字段随网关请求发送；CLAUDE_CODE_ATTRIBUTION_HEADER=0 可省略。它不构成账号身份证明、许可证认证或跨会话身份授权。",
+      "summary": "官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "gateway_field": "metadata.user_id",
+        "entrypoint_field": "cc_entrypoint",
+        "opt_out_environment_variable": "CLAUDE_CODE_ATTRIBUTION_HEADER=0",
+        "boundary": "attribution label only; not identity proof, license certification, or authorization"
+      }
+    },
+    {
+      "id": "entry_2_1_346_mcp_tool_list_changed_reconnect_boundary",
+      "class": "Capability",
+      "label": "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "工具可见性取决于 MCP 通知与连接状态；该边界不授予工具调用权限、文件访问或网络权限，也不把兼容连接建模成官方认证或许可。",
+      "summary": "官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "mcp_notification": "tools.listChanged",
+        "freshness_boundary": "tool additions or changes remain invisible until reconnect",
+        "boundary": "protocol visibility boundary; not permission grant, compatibility certification, or license approval"
+      }
+    },
+    {
+      "id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "class": "Tool",
+      "label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "工具读取 VS Code 本地 IDE 上下文中的最近终端命令输出与打开标签页；具体读取仍受权限规则、工作目录、沙箱和文件访问规则约束。",
+      "summary": "官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "surface": "VS Code",
+        "tool_inputs": [
+          "recent terminal commands with output",
+          "open editor tabs"
+        ],
+        "retrieval_boundary": "local IDE context tool; not RAG vector retrieval or persistent memory store"
+      }
+    },
+    {
+      "id": "entry_2_1_345_vscode_recent_terminal_tools_permission_boundary",
+      "class": "PermissionBoundary",
+      "label": "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "权限规则可让这些工具逐项询问，或直接关闭；审批边界只控制工具可用性，不额外开放文件系统、终端命令历史之外的数据或网络访问。",
+      "summary": "官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.345",
+        "permission_modes": [
+          "ask per rule",
+          "disable tool"
+        ],
+        "related_tool": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+        "boundary": "approval controls tool availability; does not remove sandbox, directory, filesystem, or network restrictions"
+      }
+    },
+    {
+      "id": "entry_2_1_346_runner_session_queue_wait_seconds_metric",
+      "class": "CIIntegration",
+      "label": "2.1.346 Runner session_queue_wait_seconds 排队等待指标",
+      "license_status": "official-public-changelog-entry",
+      "permissions": "指标只记录会话等待 Runner 的耗时；它不暴露队列排序、调度优先级、SLA 保证或 Runner 主机凭证。",
+      "summary": "官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog"
+      ],
+      "attributes": {
+        "ingestion_phase": "20-minute cron",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.346",
+        "metric_name": "claude_code_self_hosted_runner_session_queue_wait_seconds",
+        "metric_endpoint": "/metrics",
+        "observed_subject": "session wait time for a runner",
+        "boundary": "timing metric only; no queue ordering, priority, SLA, credential, or isolation inference"
+      }
+    },
+    {
+      "id": "cap_gemini_cli_skill_progressive_disclosure",
+      "class": "Capability",
+      "label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/using-agent-skills.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "component": "Gemini CLI Agent Skills",
+        "mechanism": "metadata discovery -> body activation -> resource loading"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "boundary_gemini_skill_secret_scope",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI.",
+      "sources": [
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/skills-best-practices.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/using-agent-skills.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/trusted-folders.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "boundary_type": "secrets, third-party Skill review, least scope"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "cap_gemini_extension_manifest_runtime_policy",
+      "class": "Capability",
+      "label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/extensions/reference.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/reference.md",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/extensions/writing-extensions.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "component": "Gemini CLI extensions",
+        "mechanism": "manifest merge, settings precedence, sensitive setting storage, update-change detection"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "perm_gemini_cli_sandbox",
+      "class": "PermissionBoundary",
+      "label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification.",
+      "sources": [
+        "https://google-gemini.github.io/gemini-cli/docs/cli/sandbox.html",
+        "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/cli/sandbox.md"
+      ],
+      "attributes": {
+        "vendor": "Google Gemini",
+        "boundary_type": "workspace filesystem, process isolation, IDE companion relay"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "tool_adk_skill_registry_search",
+      "class": "Tool",
+      "label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "license_status": "official-public-docs-derived",
+      "summary": "The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded.",
+      "sources": [
+        "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "tool": "search_skills",
+        "retrieval_stage": "metadata discovery"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "tool_adk_skill_registry_load",
+      "class": "Tool",
+      "label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "license_status": "official-public-docs-derived",
+      "summary": "load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store.",
+      "sources": [
+        "https://google.github.io/adk-docs/integrations/skills-registry/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/integrations/skills-registry.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "tool": "load_skill",
+        "retrieval_stage": "remote payload load and session cache"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "boundary_adk_session_state_serialization",
+      "class": "PermissionBoundary",
+      "label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "license_status": "official-public-docs-derived",
+      "summary": "ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation.",
+      "sources": [
+        "https://google.github.io/adk-docs/sessions/state/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/state.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "boundary_type": "serializable state, key prefixes, persistence backend"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "cap_adk_google_search_grounding_metadata",
+      "class": "Capability",
+      "label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "license_status": "official-public-docs-derived",
+      "summary": "When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources.",
+      "sources": [
+        "https://google.github.io/adk-docs/grounding/google_search_grounding/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/grounding/google_search_grounding.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "component": "Google Search grounding",
+        "mechanism": "context injection, grounding chunks, support citations, search entry point"
+      },
+      "fetched_at": "2026-12-15T15:29:23Z"
+    },
+    {
+      "id": "skill_added_dir_commands_agents_watch_restart",
+      "class": "Skill",
+      "label": "附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话",
+      "license_status": "official-public-documentation-entry",
+      "permissions": "仅记录官方公开文档描述的加载与监听范围；具体命令、代理文件变更不推断内部监听实现。",
+      "summary": "通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "area": "skills-doc",
+        "boundary": "added-directory skill watch scope; commands and agents require session restart",
+        "origin": "official-doc"
+      }
+    },
+    {
+      "id": "entry_2_1_348_user_prompt_submit_attachments_input",
+      "class": "HookEvent",
+      "label": "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.347 之后的 2.1.348 changelog：UserPromptSubmit 钩子输入新增 attachments 字段，承载随提示词发送的图片和文档；每张图片附带文件路径。该条目记录钩子在提示词提交阶段可看到的附件输入，不代表附件被写入长期记忆、进入向量索引或获得跨会话语义召回；附件可见性仍受钩子作用域、会话上下文、权限规则和当前版本通道约束。",
+      "permissions": "钩子只能在官方事件输入边界内读取附件元数据与路径；不推断其可访问附件内容、持久化附件或绕过文件系统权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.348",
+        "concept": "user-prompt-submit-attachments-input",
+        "retrieval_model": "hook-event-input-not-persistent-memory"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_348_managed_hook_failure_stderr_warning",
+      "class": "HookEvent",
+      "label": "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.348 changelog：当托管 Hook 无法运行、执行超时或返回非法 JSON 时，claude -p 仍会继续执行，并在 stderr 输出告警；Windows 上仅在终端文本输出场景生效。该告警表示 Hook 执行未成功或输入未被合法解析，不等于 Hook 已通过、被跳过且无影响；托管 Hook 失败边界、命令行会话模式和平台输出条件仍以官方文档为准。",
+      "permissions": "stderr 告警不授予 Hook 额外权限；失败 Hook 的工具、文件和网络访问仍受既有权限与沙箱规则约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.348",
+        "concept": "managed-hook-failure-stderr-warning"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_348_http_mcp_tools_short_network_loss_regression",
+      "class": "Capability",
+      "label": "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.348 changelog 修复项：部分 HTTP MCP 服务器在短暂网络丢失后会丢失工具，该问题为 2.1.347 回归。条目记录网络抖动后的工具列表可见性修复；重连期间、未声明 listChanged 通知或服务器断开时，工具仍不能假定对客户端可见。它不是记忆检索通道，也不改变 MCP 服务器的认证、信任或权限边界。",
+      "permissions": "MCP 工具可用性仍受服务器连接状态、工具列表通知、重连规则、工作区信任和用户批准状态约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.348",
+        "concept": "http-mcp-tools-short-network-loss-regression"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_348_gateway_beta_header_403_regression",
+      "class": "SecurityBoundary",
+      "label": "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.348 changelog 修复项：位于网关或云代理后方的新模型，在代理拒绝某个新 beta 头并返回带该头名称的 403 时，曾导致每条消息失败；该问题为 2.1.347 回归。条目记录网关/代理请求头兼容性边界，不代表模型新增通用智能能力、AGI 交付能力或权限提升；模型可用性、请求头策略和代理放行规则仍由部署环境与官方通道控制。",
+      "permissions": "网关 403 兼容性修复不改变认证、授权、模型访问范围或工具权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/llm-gateway-protocol"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.348",
+        "concept": "gateway-beta-header-403-regression",
+        "agi_boundary": "no-agility-claim"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "class": "Capability",
+      "label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.349 changelog：Claude Code 支持订阅来自 MCP 服务器的事件；该能力为 Pro、Max、Ultra 计划上的可选 beta。事件订阅是 MCP 服务器到客户端的运行时事件通道，不等同于工具结果检索、历史会话查询、RAG 向量召回或长期记忆写入；可用计划、beta 开关、会话类型和服务器实现仍受官方文档与版本通道约束。",
+      "permissions": "事件订阅不扩大 MCP 服务器对本地文件、Shell、网络或其他工具的访问；既有 MCP 信任、认证和权限规则继续适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.349",
+        "concept": "mcp-server-event-subscription",
+        "availability": "opt-in beta on Pro, Max and Ultra",
+        "retrieval_model": "runtime-event-channel-not-memory-search"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_349_mcp_tool_call_authentication_prompt",
+      "class": "PermissionBoundary",
+      "label": "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.349 changelog：当 MCP 服务器或 claude.ai 连接器在工具调用过程中请求认证时，Claude Code 显示登录提示。条目记录工具调用阶段的认证提示边界；提示不等于授予整个会话的通用凭证，也不替代 MCP 服务器信任、工作区批准、连接器作用域或既有权限规则。",
+      "permissions": "认证提示按服务器或连接器作用域处理；不推断其可复用其他服务凭证、读取未授权资源或绕过批准流程。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.349",
+        "concept": "mcp-connector-tool-call-authentication-prompt"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_349_web_search_model_setting",
+      "class": "Tool",
+      "label": "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.349 changelog：CLAUDE_CODE_WEB_SEARCH_MODEL 环境变量用于选择运行网页搜索并汇总结果的模型。条目记录搜索执行与结果汇总阶段的模型选择；它不改变允许或禁止的搜索域名、检索来源策略、上下文压缩预算，也不把搜索结果自动写入长期记忆或向量索引。",
+      "permissions": "网页搜索仍受 WebSearch 权限规则、域名清单、会话上下文和模型服务可用范围约束；模型选择不扩大工具访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.349",
+        "concept": "claude-code-web-search-model",
+        "retrieval_model": "search-model-selection-not-memory-persistence"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_mcp_tool_parameter_permission_rule",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：设置文件支持针对 MCP 工具的单个参数配置 deny 或 ask 规则，示例为 mcp__github__create_pull_request(repo:acme*)。条目记录参数级权限规则的匹配粒度；规则只约束所声明参数和对应工具，不自动授权同一工具的其他参数、其他 MCP 服务器或未批准的文件/网络操作。",
+      "permissions": "参数规则遵循设置文件作用域、权限模式和既有 MCP 信任边界；通配符匹配范围以官方规则语法为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "mcp-tool-parameter-permission-rule"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_plugin_redirects_managed_setting",
+      "class": "Plugin",
+      "label": "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：pluginRedirects 是托管设置，组织可以把用户从一个插件迁移到其受管市场中维护的审核副本；迁移保留插件启用状态和非密钥选项。条目记录组织托管的插件重定向策略；密钥或敏感配置不按该条目推断为可迁移，副本审核、市场来源、插件作用域和用户启用状态仍受托管设置策略约束。",
+      "permissions": "重定向由组织托管策略控制；不推断插件副本继承未审核代码、额外权限或用户未保存的敏感选项。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings",
+        "https://code.claude.com/docs/en/managed-settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "plugin-redirects-managed-setting"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_sandbox_allow_local_ports",
+      "class": "SecurityBoundary",
+      "label": "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：sandbox.network.allowLocalPorts 允许 macOS 上的沙箱命令连接指定 localhost 端口。条目记录沙箱网络的本地端口放行边界；放行范围限于声明端口，不开放任意局域网或广域网访问，也不取消文件系统、进程隔离或其他沙箱约束。",
+      "permissions": "本地端口白名单不授予访问未声明服务、外部网络或主机敏感文件的权限；具体端口、平台和沙箱策略以官方设置参考为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sandboxing.md",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "sandbox-network-allow-local-ports"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "class": "Capability",
+      "label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：OTEL_LOG_TOOL_NAMES 在 OpenTelemetry 的 tool、skill_activated 和 plugin_loaded 事件中记录 MCP、技能和插件名称；不记录工具输入。条目记录遥测事件中的名称级可见性；工具参数、提示词内容和其他输入仍受既有遥测内容开关、导出器配置与截断/脱敏边界约束。遥测事件不是记忆写入或语义检索通道。",
+      "permissions": "名称日志不暴露工具输入；遥测启用、导出目标、内容脱敏和本地/企业策略优先于该名称记录能力。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/monitoring-usage.md"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "otel-log-tool-skill-plugin-names",
+        "retrieval_model": "telemetry-event-not-memory-search"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_claude_api_skill_rust_sdk_guidance",
+      "class": "Skill",
+      "label": "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。",
+      "permissions": "技能引导受项目目录、技能加载规则和 SDK 官方发布状态约束；不推断其自动安装依赖或修改项目凭证。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "claude-api-skill-rust-sdk-guidance"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "entry_2_1_352_mcp_event_subscription_session_duration",
+      "class": "Capability",
+      "label": "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：MCP 服务器事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再于 30 分钟后结束。条目记录特定会话形态下的订阅持续时间边界；它不改变事件内容、服务器认证、工具权限或记忆/检索语义；其他会话类型、服务器实现和 beta 计划限制仍以官方文档为准。",
+      "permissions": "订阅生命周期不扩大 MCP 服务器访问范围；断开、退出会话、清除上下文或服务器停止时的事件可用性仍按官方规则处理。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "mcp-event-subscription-session-duration"
+      },
+      "fetched_at": "2026-12-18T04:16:11Z"
+    },
+    {
+      "id": "skill_arguments_frontmatter",
+      "class": "Skill",
+      "label": "技能 frontmatter: arguments 命名位置参数与 $name 替换",
+      "license_status": "configuration-documentation",
+      "summary": "官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "frontmatter_field": "arguments",
+        "substitution": "$name",
+        "accepted_formats": [
+          "space-separated string",
+          "YAML list"
+        ],
+        "mapping": "declared names map to argument positions in order",
+        "missing_named_placeholder": "expands to an empty string",
+        "boundary_note": "This is skill argument substitution configuration; it is not memory recall, vector retrieval, RAG, or session-history semantic search."
       }
     }
   ],
@@ -236605,6 +237377,996 @@
       "target_id": "repo_agentscope_github",
       "target_label": "agentscope-ai/agentscope Official GitHub Repository",
       "channel_or_note": "AgentScope official context and memory documentation."
+    },
+    {
+      "source_id": "mem_rule_paths_glob_expansion_budget",
+      "source_label": "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "mem_path_scoped_rules",
+      "target_label": "paths frontmatter 路径作用域规则",
+      "channel_or_note": "Rule `paths` glob matching boundary; official memory docs"
+    },
+    {
+      "source_id": "skill_description_listing_character_budget",
+      "source_label": "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "cmd_skill_doctor",
+      "target_label": "`/skill-doctor`: skill context cost and usage-frequency diagnostics",
+      "channel_or_note": "Skill description listing cost diagnostic"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "doc_bundled_run_verify_recipe_skills",
+      "target_label": "内置 /run、/verify、/run-skill-generator：运行应用、验证改动并把启动配方记录为项目技能",
+      "channel_or_note": "Verify/simplify skill naming and commit behavior"
+    },
+    {
+      "source_id": "skill_verify_simplify_precommit_instruction_gate",
+      "source_label": "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions.",
+      "relation": "constrained_by",
+      "relation_label": "constrained_by",
+      "target_id": "setting_include_git_instructions",
+      "target_label": "`includeGitInstructions`: built-in commit/PR instructions and git status snapshot inclusion gate",
+      "channel_or_note": "Built-in commit/PR instruction gate"
+    },
+    {
+      "source_id": "skill_claude_api_cost_optimize",
+      "source_label": "`/claude-api cost-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_latency_optimize",
+      "source_label": "`/claude-api latency-optimize`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_build_eval",
+      "source_label": "`/claude-api build-eval`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "skill_claude_api_preserved_thinking_migration",
+      "source_label": "`/claude-api preserved-thinking-migration`",
+      "relation": "integrates_with",
+      "relation_label": "integrates_with",
+      "target_id": "skill_claude_api",
+      "target_label": "claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源）",
+      "channel_or_note": "Official claude-api skill subcommand table"
+    },
+    {
+      "source_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "source_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_tool_search_registered_tool_scope_mcp_and_custom",
+      "target_label": "Tool search applies to every registered tool, including remote MCP servers and custom SDK MCP servers",
+      "channel_or_note": "精确名称冲突挂接到已注册 MCP/SDK 工具搜索范围"
+    },
+    {
+      "source_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "source_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "MCP 外部工具发现能力锚点"
+    },
+    {
+      "source_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "source_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "fix_workflow_resume_paused_code_mode_background_race",
+      "target_label": "2.1.332 paused workflow resume in Code Mode does not wait on other background work",
+      "channel_or_note": "工作流恢复行为挂接到既有暂停/后台竞态修复条目"
+    },
+    {
+      "source_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "source_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "复用结果来自子代理编排边界"
+    },
+    {
+      "source_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "source_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "plugin_manifest",
+      "target_label": "插件清单 .claude-plugin/plugin.json",
+      "channel_or_note": "清单字段校验行为挂接到 plugin.json 清单锚点"
+    },
+    {
+      "source_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "source_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "claude_code_cli",
+      "target_label": "Claude Code CLI",
+      "channel_or_note": "插件清单提示由 Claude Code CLI 插件命令面呈现"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_mcp_tool_search_exact_name_server_collision",
+      "target_label": "MCP 工具按精确名称检索时跨服务器同名工具命中边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "会话",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_workflow_resume_agent_reuse_count_boundary",
+      "target_label": "工作流恢复：已完成代理结果复用数量与停止位置边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "插件",
+      "relation": "instance_of",
+      "relation_label": "instance_of",
+      "target_id": "entry_2_1_326_plugin_manifest_malformed_field_ignored_note",
+      "target_label": "插件清单非法 author/homepage 字段被忽略时的界面提示",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "source_label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_signal_exporters",
+      "target_label": "OpenTelemetry metrics, log events and traces: independent exporter switches and signals",
+      "channel_or_note": "OpenTelemetry 信号导出分组"
+    },
+    {
+      "source_id": "entry_2_1_346_otel_error_status_request_settings_tool_names",
+      "source_label": "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "entry_2_1_331_otel_llm_request_usage_model_fields",
+      "target_label": "llm_request 追踪 span 增加 gen_ai.usage、response.model 与 operation.name 字段",
+      "channel_or_note": "llm_request span 模型、用量与操作字段后续调整"
+    },
+    {
+      "source_id": "entry_2_1_346_cc_entrypoint_gateway_user_metadata",
+      "source_label": "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo",
+      "target_label": "OTel metric cardinality toggles: session ID, version, account UUID, entrypoint, resource attributes and repository identity",
+      "channel_or_note": "OTel 指标入口点与基数归因分组"
+    },
+    {
+      "source_id": "entry_2_1_346_mcp_tool_list_changed_reconnect_boundary",
+      "source_label": "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "MCP 协议工具清单通知与连接边界"
+    },
+    {
+      "source_id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "source_label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "VS Code 扩展表面"
+    },
+    {
+      "source_id": "entry_2_1_345_vscode_recent_terminal_tools_permission_boundary",
+      "source_label": "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则",
+      "relation": "constrained_by",
+      "relation_label": "constrained by",
+      "target_id": "entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool",
+      "target_label": "2.1.345 VS Code 最近终端命令输出与打开标签页工具",
+      "channel_or_note": "权限边界约束对应 VS Code 本地上下文工具"
+    },
+    {
+      "source_id": "entry_2_1_346_runner_session_queue_wait_seconds_metric",
+      "source_label": "2.1.346 Runner session_queue_wait_seconds 排队等待指标",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "doc_self_hosted_runner_health_metrics",
+      "target_label": "Runner /healthz 与 /metrics 健康和指标端点",
+      "channel_or_note": "Runner /healthz 与 /metrics 健康指标分组"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_gemini_cli_agent_skills",
+      "source_label": "Gemini CLI Agent Skills（按需激活的 SKILL.md 技能包）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "target_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_cli_skill_progressive_disclosure",
+      "source_label": "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_gemini_skill_secret_scope",
+      "target_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_gemini_skill_secret_scope",
+      "target_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_gemini_skill_secret_scope",
+      "source_label": "Gemini CLI Skill authoring and third-party review secret/scope boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "plugin_gemini_extension",
+      "source_label": "Gemini CLI extension package (prompts, MCP servers, custom commands)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_gemini_extension_manifest_runtime_policy",
+      "target_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_gemini_extension_manifest_runtime_policy",
+      "source_label": "Gemini CLI extension manifest fields, settings precedence and update-consent boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "perm_gemini_cli_sandbox",
+      "target_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "product_gemini_cli",
+      "source_label": "Gemini CLI",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "perm_gemini_cli_sandbox",
+      "target_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "perm_gemini_cli_sandbox",
+      "source_label": "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_gemini_cli_github",
+      "target_label": "google-gemini/gemini-cli official GitHub repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_adk_skill_registry_search",
+      "target_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_adk_skill_registry",
+      "target_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_search",
+      "source_label": "ADK Skill Registry search_skills: remote Skill metadata discovery",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_adk_skill_registry_load",
+      "target_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "integration_adk_skill_registry",
+      "target_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_skill_registry_load",
+      "source_label": "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "session_adk_state_scratchpad",
+      "source_label": "ADK session.state per-conversation mutable scratchpad",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_adk_session_state_serialization",
+      "target_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "boundary_adk_session_state_serialization",
+      "source_label": "ADK session.state serializable value, prefix scope and persistence boundary",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_adk_google_search_grounding_metadata",
+      "target_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_google_search",
+      "source_label": "ADK Google Search grounding tool",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_adk_google_search_grounding_metadata",
+      "target_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "cap_adk_google_search_grounding_metadata",
+      "source_label": "ADK Google Search grounding chunks, support citations and search-entry metadata",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_skill_registry",
+      "source_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_skill_registry",
+      "source_label": "ADK Google Cloud Skill Registry: on-demand discovery and fetch of remote Skills",
+      "relation": "bundles",
+      "relation_label": "捆绑",
+      "target_id": "repo_adk_python",
+      "target_label": "ADK python 源码仓库",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_files_retrieval",
+      "source_label": "ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "tool_adk_files_retrieval",
+      "source_label": "ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "model_gemini_embedding",
+      "target_label": "Gemini Embedding model family",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "integration_adk_knowledge_engine",
+      "source_label": "ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_google_adk",
+      "target_label": "Google Agent Development Kit (ADK)",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "skill_added_dir_commands_agents_watch_restart",
+      "source_label": "附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_added_directory_loads_commands_agents",
+      "target_label": "--add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents",
+      "channel_or_note": "附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_348_user_prompt_submit_attachments_input",
+      "target_label": "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_user_prompt_submit_attachments_input",
+      "source_label": "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_user_prompt_submit",
+      "target_label": "UserPromptSubmit 提示词提交事件",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_user_prompt_submit_attachments_input",
+      "source_label": "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_348_managed_hook_failure_stderr_warning",
+      "target_label": "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_managed_hook_failure_stderr_warning",
+      "source_label": "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_lifecycle",
+      "target_label": "Hooks 生命周期钩子",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_managed_hook_failure_stderr_warning",
+      "source_label": "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_348_http_mcp_tools_short_network_loss_regression",
+      "target_label": "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_http_mcp_tools_short_network_loss_regression",
+      "source_label": "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_http_mcp_tools_short_network_loss_regression",
+      "source_label": "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_list_changed_notification_reconnect",
+      "target_label": "MCP v2 list_changed 通知流与重连限制",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_http_mcp_tools_short_network_loss_regression",
+      "source_label": "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_348_gateway_beta_header_403_regression",
+      "target_label": "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_gateway_beta_header_403_regression",
+      "source_label": "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_348_gateway_beta_header_403_regression",
+      "source_label": "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "target_label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "source_label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "source_label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_mcp_tools",
+      "target_label": "MCP 外部工具与上下文接入",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "source_label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_349_mcp_tool_call_authentication_prompt",
+      "target_label": "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_tool_call_authentication_prompt",
+      "source_label": "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_mcp_resources",
+      "target_label": "MCP 资源与工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_tool_call_authentication_prompt",
+      "source_label": "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_mcp_tool_call_authentication_prompt",
+      "source_label": "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_349_web_search_model_setting",
+      "target_label": "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_web_search_model_setting",
+      "source_label": "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_web",
+      "target_label": "WebFetch / WebSearch",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_349_web_search_model_setting",
+      "source_label": "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_tool_parameter_permission_rule",
+      "target_label": "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_tool_parameter_permission_rule",
+      "source_label": "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_mcp_resources",
+      "target_label": "MCP 资源与工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_tool_parameter_permission_rule",
+      "source_label": "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_precedence",
+      "target_label": "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_tool_parameter_permission_rule",
+      "source_label": "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_plugin_redirects_managed_setting",
+      "target_label": "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_redirects_managed_setting",
+      "source_label": "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_redirects_managed_setting",
+      "source_label": "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_redirects_managed_setting",
+      "source_label": "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_sandbox_allow_local_ports",
+      "target_label": "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_sandbox_allow_local_ports",
+      "source_label": "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_sandbox_allow_local_ports",
+      "source_label": "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "target_label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "source_label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_otel_skill_activated_event",
+      "target_label": "claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "source_label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_otel_plugin_loaded_event",
+      "target_label": "claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "source_label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "otel_env_log_tool_details",
+      "target_label": "OTEL_LOG_TOOL_DETAILS 环境变量",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_otel_log_tool_skill_plugin_names",
+      "source_label": "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_claude_api_skill_rust_sdk_guidance",
+      "target_label": "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_api_skill_rust_sdk_guidance",
+      "source_label": "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_api_skill_rust_sdk_guidance",
+      "source_label": "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_event_subscription_session_duration",
+      "target_label": "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_event_subscription_session_duration",
+      "source_label": "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_event_subscription_session_duration",
+      "source_label": "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_349_mcp_server_event_subscription_beta",
+      "target_label": "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_event_subscription_session_duration",
+      "source_label": "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "Skill",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "skill_arguments_frontmatter",
+      "target_label": "技能 frontmatter: arguments 命名位置参数与 $name 替换",
+      "channel_or_note": "TBox Skill alignment"
+    },
+    {
+      "source_id": "skill_arguments_frontmatter",
+      "source_label": "技能 frontmatter: arguments 命名位置参数与 $name 替换",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_arg_placeholder",
+      "target_label": "技能参数占位符 $ARGUMENTS",
+      "channel_or_note": "arguments named arguments connect to $ARGUMENTS invocation context"
+    },
+    {
+      "source_id": "skill_arguments_frontmatter",
+      "source_label": "技能 frontmatter: arguments 命名位置参数与 $name 替换",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_arg_indexed",
+      "target_label": "技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式",
+      "channel_or_note": "named $name substitution complements indexed $ARGUMENTS[N]/$N placeholders"
+    },
+    {
+      "source_id": "skill_arguments_frontmatter",
+      "source_label": "技能 frontmatter: arguments 命名位置参数与 $name 替换",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_argument_hint",
+      "target_label": "技能 frontmatter: argument-hint 自动补全提示",
+      "channel_or_note": "arguments field and argument-hint are separate frontmatter fields"
     }
   ],
   "boundaries": [

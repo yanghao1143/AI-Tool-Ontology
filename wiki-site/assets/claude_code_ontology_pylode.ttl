@@ -44817,22 +44817,6 @@ cc:skill_api_upload_frontmatter_allowlist a cc:PermissionBoundary ;
         cc:skill_frontmatter_inert_spec_fields_metadata_map ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:skill_arg_placeholder a cc:Capability ;
-    rdfs:label "技能参数占位符 $ARGUMENTS" ;
-    rdfs:comment "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:tool_skill_exec ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
-cc:skill_argument_hint a cc:Skill ;
-    rdfs:label "技能 frontmatter: argument-hint 自动补全提示" ;
-    rdfs:comment "补全时显示的参数提示，如 [issue-number]、[filename] [format]" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:skill_arg_indexed ;
-    cc:source "https://code.claude.com/docs/en/skills" .
-
 cc:skill_argument_substitution_single_digit a cc:Capability ;
     rdfs:label "技能参数 $N 仅支持一位数字；第 10 个及以后参数用 $ARGUMENTS[N]" ;
     rdfs:comment "2.1.347 changelog：技能和命令中的 $N 现在是一位数字；类似 ID$1 的写法在一两个大写字母后会保持原样，$20 等价格文本不再被参数覆盖。第 10 个及以后的位置参数应使用 $ARGUMENTS[10]，命名参数仍通过 arguments frontmatter 与 $name 替换。" ;
@@ -44844,6 +44828,24 @@ cc:skill_argument_substitution_single_digit a cc:Capability ;
     cc:note_integrates_with "skill argument substitution" ;
     cc:rel_integrates_with cc:skill_workflow ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:skill_arguments_frontmatter a cc:Skill ;
+    rdfs:label "技能 frontmatter: arguments 命名位置参数与 $name 替换" ;
+    rdfs:comment "官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。" ;
+    cc:attribute_accepted_formats "['space-separated string', 'YAML list']" ;
+    cc:attribute_boundary_note "This is skill argument substitution configuration; it is not memory recall, vector retrieval, RAG, or session-history semantic search." ;
+    cc:attribute_frontmatter_field "arguments" ;
+    cc:attribute_mapping "declared names map to argument positions in order" ;
+    cc:attribute_missing_named_placeholder "expands to an empty string" ;
+    cc:attribute_substitution "$name" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "arguments field and argument-hint are separate frontmatter fields",
+        "arguments named arguments connect to $ARGUMENTS invocation context",
+        "named $name substitution complements indexed $ARGUMENTS[N]/$N placeholders" ;
+    cc:rel_integrates_with cc:skill_arg_indexed,
+        cc:skill_arg_placeholder,
+        cc:skill_argument_hint ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_background_flag a cc:Skill ;
     rdfs:label "技能 frontmatter: background 后台等待开关" ;
@@ -61870,10 +61872,20 @@ cc:skill_antigravity_paper_finder a cc:Skill ;
     cc:licenseStatus "official-documentation-capability" ;
     cc:source "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/" .
 
-cc:skill_arg_indexed a cc:Skill ;
-    rdfs:label "技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式" ;
-    rdfs:comment "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules." ;
+cc:skill_arg_placeholder a cc:Capability ;
+    rdfs:label "技能参数占位符 $ARGUMENTS" ;
+    rdfs:comment "调用技能时技能名之后的实参经 $ARGUMENTS 占位符替换进技能指令；人与模型均可传参" ;
     cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:tool_skill_exec ;
+    cc:source "https://code.claude.com/docs/en/skills" .
+
+cc:skill_argument_hint a cc:Skill ;
+    rdfs:label "技能 frontmatter: argument-hint 自动补全提示" ;
+    rdfs:comment "补全时显示的参数提示，如 [issue-number]、[filename] [format]" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:skill_arg_indexed ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_codex_record_replay a cc:Skill ;
@@ -67840,6 +67852,12 @@ cc:settings_precedence_stack a cc:Capability ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:workspace_trust_scope ;
     cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:skill_arg_indexed a cc:Skill ;
+    rdfs:label "技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式" ;
+    rdfs:comment "按 0 基索引取参数（$ARGUMENTS[0] / $0）；命名参数经 arguments 字段映射位置；索引位置无参数时保留字面文本，命名占位符展开为空字符串 Argument text is not re-expanded: if an argument contains `$ARGUMENTS[1]`, it is passed literally. A literal dollar sign is written as `\\$`; `${CLAUDE_*}` environment-variable substitution still follows the documented environment expansion rules." ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:source "https://code.claude.com/docs/en/skills" .
 
 cc:skill_command_legacy a cc:Skill ;
     rdfs:label "旧版命令文件 .claude/commands/（已并入 Skills 兼容保留）" ;
@@ -76694,6 +76712,7 @@ cc:Skill a owl:Class ;
         cc:skill_antigravity_paper_finder,
         cc:skill_arg_indexed,
         cc:skill_argument_hint,
+        cc:skill_arguments_frontmatter,
         cc:skill_background_flag,
         cc:skill_builtin_security_review_command,
         cc:skill_bundled_summarize_changes,

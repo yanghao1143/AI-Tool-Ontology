@@ -21437,7 +21437,7 @@
 
 :mem_gemini_memport a :MemoryFile ;
     rdfs:label "Gemini CLI Memport @-import processor for GEMINI.md" ;
-    rdfs:comment "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。" ;
+    rdfs:comment "Memport（Memory Import Processor）通过 @file.md 语法把其他文件内容导入 GEMINI.md，将大型项目上下文拆分为可复用的模块化片段；由 CLI 在加载项目上下文时解析。 导入处理器支持相对与绝对路径、嵌套导入和导入树调试；循环导入会被检测并阻止，导入路径还要经过允许目录校验，默认最大导入深度为 5 层。Markdown 代码块和行内代码中的 @ 导入会被忽略；引用文件缺失时不会中断整体加载，而是在输出中写入错误注释。" ;
     :licenseStatus "official-documentation-memory" .
 
 :repo_openai_python a :RepositoryArtifact ;
@@ -33317,7 +33317,7 @@
 
 :session_gemini_cli_session_history_retention a :Session ;
     rdfs:label "Gemini CLI 会话历史、恢复与保留策略" ;
-    rdfs:comment "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。" ;
+    rdfs:comment "会话历史自动保存提示、模型回复、全部工具执行输入输出、token 使用统计，以及可用时的助手思考和推理摘要；默认位于 ~/.gemini/tmp/<project_hash>/chats/，按项目根目录隔离。可通过 gemini --resume、--resume <index|UUID> 或 /resume 会话浏览器恢复。默认保留 30 天；general.sessionRetention 支持 enabled、maxAge、maxCount、minRetention。model.maxSessionTurns 限制单会话轮数，交互模式达到后停止向模型发请求，非交互模式报错退出。 删除会话时会同时删除实施计划、任务追踪、工具输出和活动日志等关联数据。默认保留 30 天；maxCount 未配置时不限制数量，minRetention 默认 1 天，新于该期限的会话不会被自动清理。model.maxSessionTurns 默认 -1，即不限制轮数。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :session_gemini_cli_manual_chat_checkpoints a :Session ;
@@ -33627,7 +33627,7 @@
 
 :cap_gemini_auto_memory_extraction a :Capability ;
     rdfs:label "Gemini CLI Auto Memory 后台抽取与人工审核" ;
-    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。" ;
+    rdfs:comment "Auto Memory 是实验性功能，默认关闭；开启后后台扫描本地会话转录，仅处理空闲至少 3 小时且含至少 10 条用户消息的会话，忽略活跃、琐碎和子代理会话。抽取代理会生成记忆更新 unified diff 补丁和可复用 SKILL.md 草稿，放入项目本地 inbox；它不能直接修改活动记忆文件、设置、凭证或项目 GEMINI.md。用户可应用/拒绝记忆补丁，或提升/丢弃技能草稿；私有补丁面向项目记忆目录，全局补丁仅面向个人 ~/.gemini/GEMINI.md。应用记忆补丁后会重载当前会话记忆，提升的技能在下一会话可被发现。 多个 CLI 实例通过项目记忆目录中的锁文件协调，确保抽取最多同时运行一次；状态文件记录已处理的会话版本，并对短时间内连续启动做节流。技能更新补丁会先解析并 dry-run，记忆补丁会经过解析、目标允许列表校验，并仅在用户批准后原子应用。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :perm_gemini_skill_activation_consent a :PermissionBoundary ;
@@ -34187,7 +34187,7 @@
 
 :perm_gemini_cli_policy_engine_rule_matching a :PermissionBoundary ;
     rdfs:label "Gemini CLI Policy Engine 规则匹配、优先级与工作区策略禁用" ;
-    rdfs:comment "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。" ;
+    rdfs:comment "Gemini CLI Policy Engine 用 toolName 与可选 argsPattern（RE2 正则）匹配工具调用，也支持 commandPrefix/commandRegex、交互模式等条件；规则按顺序匹配，首个命中规则生效，高优先级策略覆盖低优先级。deny 会阻断工具调用并把工具从模型记忆和工具列表中排除；ask_user 在交互模式请求确认，在非交互模式按 deny 处理；allow 允许调用。工作区策略默认关闭，需管理员通过设置启用；扩展策略位于 tier 2，不能自动 allow 或启用 yolo。命令替换与重定向属于 Shell 命令权限检查，不是通用 Policy Engine 字段。 v0.73.0 增强 Shell 策略校验，会检查 shell wrapper variants 与嵌套命令替换；这属于命令执行解析和策略检查的一部分，不代表包装器或嵌套命令一定被放行，具体仍取决于策略规则、审批模式和沙箱边界。" ;
     :licenseStatus "official-public-docs-derived" .
 
 :boundary_gemini_mcp_oauth_issuer_private_network a :SecurityBoundary ;
@@ -34539,6 +34539,201 @@
     rdfs:label "Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界" ;
     rdfs:comment "Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。" ;
     :licenseStatus "official-public-docs-derived" .
+
+:mem_rule_paths_glob_expansion_budget a :PermissionBoundary ;
+    rdfs:label "Path-scoped rule `paths` glob expansion budget: one shared list budget of 1,000 expanded patterns and 4 MiB; oversized braces remain unexpanded and match no files." ;
+    rdfs:comment "Official rule frontmatter section: the whole `paths` list shares 1,000 expanded patterns and 4 MiB; patterns without braces do not count; exceeded patterns use literal braces and match nothing." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_description_listing_character_budget a :Capability ;
+    rdfs:label "Skill listing description character budget scales at 1% of model context; overflow drops least-used skills first." ;
+    rdfs:comment "Official skills troubleshooting: Claude Code drops skill descriptions to fit the listing budget; when overflow occurs it starts from least-invoked skills, preserving descriptions used most. `/skill-doctor` and `/doctor` report context cost." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_verify_simplify_precommit_instruction_gate a :Skill ;
+    rdfs:label "`verify` or `simplify` skill pre-commit instruction gate: session start conditions on source location, model invocability, and includeGitInstructions." ;
+    rdfs:comment "Official skills docs: from v2.1.286, when a same-named enterprise/personal/project skill or command can be invoked and git instructions remain enabled, commit instructions ask Claude to run it before commits except docs or tests; bundled, plugin and claude.ai account skills do not count." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_cost_optimize a :Skill ;
+    rdfs:label "`/claude-api cost-optimize`" ;
+    rdfs:comment "`/claude-api cost-optimize`: profile Claude API spend and propose one change at a time across prompt caching, input/output trimming, batch processing, effort and model choice; minimum v2.1.247." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_latency_optimize a :Skill ;
+    rdfs:label "`/claude-api latency-optimize`" ;
+    rdfs:comment "`/claude-api latency-optimize`: locate latency in an existing Claude API integration and propose changes to reduce wait time; minimum v2.1.319." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_build_eval a :Skill ;
+    rdfs:label "`/claude-api build-eval`" ;
+    rdfs:comment "`/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_preserved_thinking_migration a :Skill ;
+    rdfs:label "`/claude-api preserved-thinking-migration`" ;
+    rdfs:comment "`/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282." ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:entry_2_1_326_mcp_tool_search_exact_name_server_collision a :Capability ;
+    rdfs:label "MCP 工具按精确名称检索时跨服务器同名工具命中边界" ;
+    rdfs:comment "2.1.326 官方 changelog：按工具精确名称请求时，工具搜索偶发加载了另一个 MCP 服务器的工具；此后可能再次向用户确认。该条目只记录工具发现与同名冲突行为，不构成授权或认证；精确名称匹配仍需经过已配置 MCP 服务器及其工具 schema 解析。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_326_workflow_resume_agent_reuse_count_boundary a :Session ;
+    rdfs:label "工作流恢复：已完成代理结果复用数量与停止位置边界" ;
+    rdfs:comment "2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_326_plugin_manifest_malformed_field_ignored_note a :Plugin ;
+    rdfs:label "插件清单非法 author/homepage 字段被忽略时的界面提示" ;
+    rdfs:comment "2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_otel_error_status_request_settings_tool_names a :Capability ;
+    rdfs:label "2.1.346 OTel span：error.type、请求设置、工具名与失败轮次 error 状态" ;
+    rdfs:comment "官方 changelog 2.1.346：OpenTelemetry span 新增 error.type、请求设置与工具名；失败轮次现在标记为 status error，因此统计失败轮次的仪表盘和告警需要识别这一状态。条目记录遥测字段与轮次状态边界，不建模成语义记忆、向量召回或 AGI 能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_cc_entrypoint_gateway_user_metadata a :Capability ;
+    rdfs:label "2.1.346 cc_entrypoint 网关 metadata.user_id 归因字段" ;
+    rdfs:comment "官方 changelog 2.1.346：经过 LLM 网关的请求在 metadata.user_id 中新增 cc_entrypoint，即当前使用的 Claude Code 应用名称；设置 CLAUDE_CODE_ATTRIBUTION_HEADER=0 时不带该字段。该条目只记录入口归因标签与开关边界，不推断企业身份、配额归属或模型能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_mcp_tool_list_changed_reconnect_boundary a :Capability ;
+    rdfs:label "2.1.346 MCP 工具 listChanged 未声明时，工具变更重连前不可见" ;
+    rdfs:comment "官方 changelog 2.1.346：当 MCP 服务器没有声明 tools.listChanged 通知时，Claude Code 在重新连接前看不到服务器工具的新增或变更。条目记录 MCP 工具清单刷新的协议新鲜度边界；提示/资源的 list-changed 修复属于既有节点，不重复建模。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool a :Tool ;
+    rdfs:label "2.1.345 VS Code 最近终端命令输出与打开标签页工具" ;
+    rdfs:comment "官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_345_vscode_recent_terminal_tools_permission_boundary a :PermissionBoundary ;
+    rdfs:label "2.1.345 VS Code 终端命令/标签页工具的权限询问与关闭规则" ;
+    rdfs:comment "官方 changelog 2.1.345：VS Code 最近终端命令输出与打开标签页工具受权限规则控制：规则可要求每次询问，也可以把工具关闭。条目记录工具审批边界；工具被允许不等于绕过既有沙箱、目录限制或其他权限规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_346_runner_session_queue_wait_seconds_metric a :CIIntegration ;
+    rdfs:label "2.1.346 Runner session_queue_wait_seconds 排队等待指标" ;
+    rdfs:comment "官方 changelog 2.1.346：每个自托管 Runner 的 /metrics 新增 claude_code_self_hosted_runner_session_queue_wait_seconds，表示会话等待 Runner 所用时间。条目挂载既有 Runner 健康指标分组；指标时序本身不推导队列排名、服务等级承诺或容器隔离强度。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:cap_gemini_cli_skill_progressive_disclosure a :Capability ;
+    rdfs:label "Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget" ;
+    rdfs:comment "Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_gemini_skill_secret_scope a :PermissionBoundary ;
+    rdfs:label "Gemini CLI Skill authoring and third-party review secret/scope boundary" ;
+    rdfs:comment "Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_extension_manifest_runtime_policy a :Capability ;
+    rdfs:label "Gemini CLI extension manifest fields, settings precedence and update-consent boundary" ;
+    rdfs:comment "The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:perm_gemini_cli_sandbox a :PermissionBoundary ;
+    rdfs:label "Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary" ;
+    rdfs:comment "Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_skill_registry_search a :Tool ;
+    rdfs:label "ADK Skill Registry search_skills: remote Skill metadata discovery" ;
+    rdfs:comment "The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_adk_skill_registry_load a :Tool ;
+    rdfs:label "ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache" ;
+    rdfs:comment "load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_adk_session_state_serialization a :PermissionBoundary ;
+    rdfs:label "ADK session.state serializable value, prefix scope and persistence boundary" ;
+    rdfs:comment "ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_adk_google_search_grounding_metadata a :Capability ;
+    rdfs:label "ADK Google Search grounding chunks, support citations and search-entry metadata" ;
+    rdfs:comment "When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources." ;
+    :licenseStatus "official-public-docs-derived" .
+
+:skill_added_dir_commands_agents_watch_restart a :Skill ;
+    rdfs:label "附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话" ;
+    rdfs:comment "通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。" ;
+    :licenseStatus "official-public-documentation-entry" .
+
+:entry_2_1_348_user_prompt_submit_attachments_input a :HookEvent ;
+    rdfs:label "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径" ;
+    rdfs:comment "2.1.347 之后的 2.1.348 changelog：UserPromptSubmit 钩子输入新增 attachments 字段，承载随提示词发送的图片和文档；每张图片附带文件路径。该条目记录钩子在提示词提交阶段可看到的附件输入，不代表附件被写入长期记忆、进入向量索引或获得跨会话语义召回；附件可见性仍受钩子作用域、会话上下文、权限规则和当前版本通道约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning a :HookEvent ;
+    rdfs:label "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警" ;
+    rdfs:comment "2.1.348 changelog：当托管 Hook 无法运行、执行超时或返回非法 JSON 时，claude -p 仍会继续执行，并在 stderr 输出告警；Windows 上仅在终端文本输出场景生效。该告警表示 Hook 执行未成功或输入未被合法解析，不等于 Hook 已通过、被跳过且无影响；托管 Hook 失败边界、命令行会话模式和平台输出条件仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression a :Capability ;
+    rdfs:label "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）" ;
+    rdfs:comment "2.1.348 changelog 修复项：部分 HTTP MCP 服务器在短暂网络丢失后会丢失工具，该问题为 2.1.347 回归。条目记录网络抖动后的工具列表可见性修复；重连期间、未声明 listChanged 通知或服务器断开时，工具仍不能假定对客户端可见。它不是记忆检索通道，也不改变 MCP 服务器的认证、信任或权限边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_gateway_beta_header_403_regression a :SecurityBoundary ;
+    rdfs:label "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）" ;
+    rdfs:comment "2.1.348 changelog 修复项：位于网关或云代理后方的新模型，在代理拒绝某个新 beta 头并返回带该头名称的 403 时，曾导致每条消息失败；该问题为 2.1.347 回归。条目记录网关/代理请求头兼容性边界，不代表模型新增通用智能能力、AGI 交付能力或权限提升；模型可用性、请求头策略和代理放行规则仍由部署环境与官方通道控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta a :Capability ;
+    rdfs:label "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta" ;
+    rdfs:comment "2.1.349 changelog：Claude Code 支持订阅来自 MCP 服务器的事件；该能力为 Pro、Max、Ultra 计划上的可选 beta。事件订阅是 MCP 服务器到客户端的运行时事件通道，不等同于工具结果检索、历史会话查询、RAG 向量召回或长期记忆写入；可用计划、beta 开关、会话类型和服务器实现仍受官方文档与版本通道约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt a :PermissionBoundary ;
+    rdfs:label "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示" ;
+    rdfs:comment "2.1.349 changelog：当 MCP 服务器或 claude.ai 连接器在工具调用过程中请求认证时，Claude Code 显示登录提示。条目记录工具调用阶段的认证提示边界；提示不等于授予整个会话的通用凭证，也不替代 MCP 服务器信任、工作区批准、连接器作用域或既有权限规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_web_search_model_setting a :Tool ;
+    rdfs:label "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型" ;
+    rdfs:comment "2.1.349 changelog：CLAUDE_CODE_WEB_SEARCH_MODEL 环境变量用于选择运行网页搜索并汇总结果的模型。条目记录搜索执行与结果汇总阶段的模型选择；它不改变允许或禁止的搜索域名、检索来源策略、上下文压缩预算，也不把搜索结果自动写入长期记忆或向量索引。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule a :PermissionBoundary ;
+    rdfs:label "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)" ;
+    rdfs:comment "2.1.352 changelog：设置文件支持针对 MCP 工具的单个参数配置 deny 或 ask 规则，示例为 mcp__github__create_pull_request(repo:acme*)。条目记录参数级权限规则的匹配粒度；规则只约束所声明参数和对应工具，不自动授权同一工具的其他参数、其他 MCP 服务器或未批准的文件/网络操作。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_plugin_redirects_managed_setting a :Plugin ;
+    rdfs:label "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项" ;
+    rdfs:comment "2.1.352 changelog：pluginRedirects 是托管设置，组织可以把用户从一个插件迁移到其受管市场中维护的审核副本；迁移保留插件启用状态和非密钥选项。条目记录组织托管的插件重定向策略；密钥或敏感配置不按该条目推断为可迁移，副本审核、市场来源、插件作用域和用户启用状态仍受托管设置策略约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_sandbox_allow_local_ports a :SecurityBoundary ;
+    rdfs:label "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口" ;
+    rdfs:comment "2.1.352 changelog：sandbox.network.allowLocalPorts 允许 macOS 上的沙箱命令连接指定 localhost 端口。条目记录沙箱网络的本地端口放行边界；放行范围限于声明端口，不开放任意局域网或广域网访问，也不取消文件系统、进程隔离或其他沙箱约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names a :Capability ;
+    rdfs:label "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入" ;
+    rdfs:comment "2.1.352 changelog：OTEL_LOG_TOOL_NAMES 在 OpenTelemetry 的 tool、skill_activated 和 plugin_loaded 事件中记录 MCP、技能和插件名称；不记录工具输入。条目记录遥测事件中的名称级可见性；工具参数、提示词内容和其他输入仍受既有遥测内容开关、导出器配置与截断/脱敏边界约束。遥测事件不是记忆写入或语义检索通道。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance a :Skill ;
+    rdfs:label "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL" ;
+    rdfs:comment "2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration a :Capability ;
+    rdfs:label "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束" ;
+    rdfs:comment "2.1.352 changelog：MCP 服务器事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再于 30 分钟后结束。条目记录特定会话形态下的订阅持续时间边界；它不改变事件内容、服务器认证、工具权限或记忆/检索语义；其他会话类型、服务器实现和 beta 计划限制仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:skill_arguments_frontmatter a :Skill ;
+    rdfs:label "技能 frontmatter: arguments 命名位置参数与 $name 替换" ;
+    rdfs:comment "官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。" ;
+    :licenseStatus "configuration-documentation" .
 
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
@@ -77139,3 +77334,333 @@
 
 :memctx_agentscope_inference_context :documented_by :repo_agentscope_github ;
     :relationNote "AgentScope official context and memory documentation." .
+
+:mem_rule_paths_glob_expansion_budget :constrained_by :mem_path_scoped_rules ;
+    :relationNote "Rule `paths` glob matching boundary; official memory docs" .
+
+:skill_description_listing_character_budget :integrates_with :cmd_skill_doctor ;
+    :relationNote "Skill description listing cost diagnostic" .
+
+:skill_verify_simplify_precommit_instruction_gate :integrates_with :doc_bundled_run_verify_recipe_skills ;
+    :relationNote "Verify/simplify skill naming and commit behavior" .
+
+:skill_verify_simplify_precommit_instruction_gate :constrained_by :setting_include_git_instructions ;
+    :relationNote "Built-in commit/PR instruction gate" .
+
+:skill_claude_api_cost_optimize :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_latency_optimize :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_build_eval :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:skill_claude_api_preserved_thinking_migration :integrates_with :skill_claude_api ;
+    :relationNote "Official claude-api skill subcommand table" .
+
+:entry_2_1_326_mcp_tool_search_exact_name_server_collision :integrates_with :doc_tool_search_registered_tool_scope_mcp_and_custom ;
+    :relationNote "精确名称冲突挂接到已注册 MCP/SDK 工具搜索范围" .
+
+:entry_2_1_326_mcp_tool_search_exact_name_server_collision :integrates_with :cap_mcp_tools ;
+    :relationNote "MCP 外部工具发现能力锚点" .
+
+:entry_2_1_326_workflow_resume_agent_reuse_count_boundary :integrates_with :fix_workflow_resume_paused_code_mode_background_race ;
+    :relationNote "工作流恢复行为挂接到既有暂停/后台竞态修复条目" .
+
+:entry_2_1_326_workflow_resume_agent_reuse_count_boundary :integrates_with :cap_subagents ;
+    :relationNote "复用结果来自子代理编排边界" .
+
+:entry_2_1_326_plugin_manifest_malformed_field_ignored_note :integrates_with :plugin_manifest ;
+    :relationNote "清单字段校验行为挂接到 plugin.json 清单锚点" .
+
+:entry_2_1_326_plugin_manifest_malformed_field_ignored_note :integrates_with :claude_code_cli ;
+    :relationNote "插件清单提示由 Claude Code CLI 插件命令面呈现" .
+
+:class:Capability :instance_of :entry_2_1_326_mcp_tool_search_exact_name_server_collision ;
+    :relationNote "TBox class alignment" .
+
+:class:Session :instance_of :entry_2_1_326_workflow_resume_agent_reuse_count_boundary ;
+    :relationNote "TBox class alignment" .
+
+:class:Plugin :instance_of :entry_2_1_326_plugin_manifest_malformed_field_ignored_note ;
+    :relationNote "TBox class alignment" .
+
+:entry_2_1_346_otel_error_status_request_settings_tool_names :integrates_with :doc_otel_signal_exporters ;
+    :relationNote "OpenTelemetry 信号导出分组" .
+
+:entry_2_1_346_otel_error_status_request_settings_tool_names :integrates_with :entry_2_1_331_otel_llm_request_usage_model_fields ;
+    :relationNote "llm_request span 模型、用量与操作字段后续调整" .
+
+:entry_2_1_346_cc_entrypoint_gateway_user_metadata :integrates_with :doc_otel_cardinality_inclusion_session_version_account_entrypoint_repo ;
+    :relationNote "OTel 指标入口点与基数归因分组" .
+
+:entry_2_1_346_mcp_tool_list_changed_reconnect_boundary :integrates_with :mcp_protocol ;
+    :relationNote "MCP 协议工具清单通知与连接边界" .
+
+:entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool :integrates_with :surface_vscode ;
+    :relationNote "VS Code 扩展表面" .
+
+:entry_2_1_345_vscode_recent_terminal_tools_permission_boundary :constrained_by :entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool ;
+    :relationNote "权限边界约束对应 VS Code 本地上下文工具" .
+
+:entry_2_1_346_runner_session_queue_wait_seconds_metric :integrates_with :doc_self_hosted_runner_health_metrics ;
+    :relationNote "Runner /healthz 与 /metrics 健康指标分组" .
+
+:class:Capability :instance_of :cap_gemini_cli_skill_progressive_disclosure ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :cap_gemini_cli_skill_progressive_disclosure ;
+    :relationNote "" .
+
+:skill_gemini_cli_agent_skills :integrates_with :cap_gemini_cli_skill_progressive_disclosure ;
+    :relationNote "" .
+
+:cap_gemini_cli_skill_progressive_disclosure :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :boundary_gemini_skill_secret_scope ;
+    :relationNote "" .
+
+:product_gemini_cli :constrained_by :boundary_gemini_skill_secret_scope ;
+    :relationNote "" .
+
+:boundary_gemini_skill_secret_scope :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_gemini_extension_manifest_runtime_policy ;
+    :relationNote "" .
+
+:product_gemini_cli :exposes :cap_gemini_extension_manifest_runtime_policy ;
+    :relationNote "" .
+
+:plugin_gemini_extension :integrates_with :cap_gemini_extension_manifest_runtime_policy ;
+    :relationNote "" .
+
+:cap_gemini_extension_manifest_runtime_policy :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :perm_gemini_cli_sandbox ;
+    :relationNote "" .
+
+:product_gemini_cli :constrained_by :perm_gemini_cli_sandbox ;
+    :relationNote "" .
+
+:perm_gemini_cli_sandbox :documented_by :repo_gemini_cli_github ;
+    :relationNote "" .
+
+:class:Tool :instance_of :tool_adk_skill_registry_search ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_search :integrates_with :integration_adk_skill_registry ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_search :integrates_with :agent_google_adk ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_search :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:Tool :instance_of :tool_adk_skill_registry_load ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_load :integrates_with :integration_adk_skill_registry ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_load :integrates_with :agent_google_adk ;
+    :relationNote "" .
+
+:tool_adk_skill_registry_load :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :boundary_adk_session_state_serialization ;
+    :relationNote "" .
+
+:session_adk_state_scratchpad :integrates_with :boundary_adk_session_state_serialization ;
+    :relationNote "" .
+
+:agent_adk_session_service :constrained_by :boundary_adk_session_state_serialization ;
+    :relationNote "" .
+
+:boundary_adk_session_state_serialization :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_adk_google_search_grounding_metadata ;
+    :relationNote "" .
+
+:tool_adk_google_search :integrates_with :cap_adk_google_search_grounding_metadata ;
+    :relationNote "" .
+
+:cap_adk_google_search_grounding_metadata :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:integration_adk_skill_registry :integrates_with :agent_google_adk ;
+    :relationNote "" .
+
+:integration_adk_skill_registry :bundles :repo_adk_python ;
+    :relationNote "" .
+
+:tool_adk_files_retrieval :integrates_with :agent_google_adk ;
+    :relationNote "" .
+
+:tool_adk_files_retrieval :integrates_with :model_gemini_embedding ;
+    :relationNote "" .
+
+:integration_adk_knowledge_engine :integrates_with :agent_google_adk ;
+    :relationNote "" .
+
+:skill_added_dir_commands_agents_watch_restart :integrates_with :skill_added_directory_loads_commands_agents ;
+    :relationNote "附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目" .
+
+:class:HookEvent :instance_of :entry_2_1_348_user_prompt_submit_attachments_input ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_user_prompt_submit_attachments_input :integrates_with :hook_user_prompt_submit ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_user_prompt_submit_attachments_input :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:HookEvent :instance_of :entry_2_1_348_managed_hook_failure_stderr_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning :integrates_with :hook_lifecycle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_348_http_mcp_tools_short_network_loss_regression ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :integrates_with :doc_mcp_list_changed_notification_reconnect ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_348_gateway_beta_header_403_regression ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_gateway_beta_header_403_regression :integrates_with :cap_mcp_tools ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_gateway_beta_header_403_regression :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_349_mcp_server_event_subscription_beta ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :integrates_with :cap_mcp_tools ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_349_mcp_tool_call_authentication_prompt ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :integrates_with :tool_mcp_resources ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_349_web_search_model_setting ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_web_search_model_setting :integrates_with :tool_web ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_web_search_model_setting :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_mcp_tool_parameter_permission_rule ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :integrates_with :tool_mcp_resources ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :integrates_with :settings_precedence ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Plugin :instance_of :entry_2_1_352_plugin_redirects_managed_setting ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :integrates_with :settings_managed ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_sandbox_allow_local_ports ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_sandbox_allow_local_ports :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_sandbox_allow_local_ports :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_otel_log_tool_skill_plugin_names ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :doc_otel_skill_activated_event ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :doc_otel_plugin_loaded_event ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :otel_env_log_tool_details ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :entry_2_1_352_claude_api_skill_rust_sdk_guidance ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance :integrates_with :skill_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_mcp_event_subscription_session_duration ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :integrates_with :entry_2_1_349_mcp_server_event_subscription_beta ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :skill_arguments_frontmatter ;
+    :relationNote "TBox Skill alignment" .
+
+:skill_arguments_frontmatter :integrates_with :skill_arg_placeholder ;
+    :relationNote "arguments named arguments connect to $ARGUMENTS invocation context" .
+
+:skill_arguments_frontmatter :integrates_with :skill_arg_indexed ;
+    :relationNote "named $name substitution complements indexed $ARGUMENTS[N]/$N placeholders" .
+
+:skill_arguments_frontmatter :integrates_with :skill_argument_hint ;
+    :relationNote "arguments field and argument-hint are separate frontmatter fields" .
