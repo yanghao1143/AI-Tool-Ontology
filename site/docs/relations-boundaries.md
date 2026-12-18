@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7003** 个实例、**14558** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7015** 个实例、**14599** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3291,6 +3291,13 @@
 | entry_2_1_352_workflow_agent_resume_after_limit_reset | 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | official-public-changelog-entry | 2.1.352 changelog：Workflow 代理曾在用量限制重置后、或用户恢复工作流时从头开始；现在可从停止位置继续。条目记录动态工作流代理的断点续跑边界；它恢复的是该工作流已有任务状态与执行位置，不等于跨会话长期记忆自动检索、历史对话向量化召回，也不恢复未被工作流保存的代理私有状态。 |
 | entry_2_1_352_pr_opened_notice_missing_review | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | official-public-changelog-entry | 2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。 |
 | doc_doctor_plan_usage_check_boundary | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | official-doc-derived-entry | Official Skills documentation: on Pro, Max, Ultra, Team and Enterprise plans, the /doctor usage review inspects the changes /usage recommends over the last seven days; Claude proposes changes it can make itself and reports the remaining advice, such as a command to run. The usage check requires Claude Code v2.1.305 or later and is omitted while Remote Control is connected. This entry records eligibility, measurement window and exclusion boundary, not a quota audit or any AGI capability claim. |
+| cap_openai_session_history_mutation_ops | Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | official-public-docs-derived | Session 内存操作原语：get_items() 读取全部条目；add_items() 追加新条目；pop_item() 移除并返回最近一条；clear_session() 清空全部条目。pop_item 用于撤销或修正上一轮：先弹出助手回复再弹出用户提问，随后以修正后的问题重跑。这些是历史写入/修正操作，不改变 Session 后端既有的存储信任边界。 |
+| cap_openai_nested_handoff_history_compaction | Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | official-public-docs-derived | RunConfig(nest_handoff_history=True) 或 Handoff.nest_handoff_history 为 opt-in beta：可压缩摘要的历史被整理为有序助手摘要段，原始无损消息项同时保留在原位置；默认关闭，未开启时透传原始 transcript。handoff_history_mapper 可替换内置摘要段；会话/RunState/to_input_list() 按消息出现位置精确跟踪，不按内容去重，分别发生的相同消息仍为独立条目。 |
+| cap_openai_tool_name_collision_policy | Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | official-public-docs-derived | 未命名空间的函数工具与移交名称冲突时，tool_name_collision_policy 默认 warn：记录可操作告警并只暴露当前调度胜者；error 在模型调用前抛出 UserError。命名空间工具与延迟加载工具的严格校验保持不变，不受该策略影响。 |
+| cap_openai_tool_not_found_behavior | Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | official-public-docs-derived | 模型发出的函数工具调用找不到当前代理可用工具时，默认抛出 ModelBehaviorError；设为 return_error_to_model 后，SDK 追加该未解析工具调用的 function_call_output 并重跑模型，使其选择可用工具或放弃调用。该选项目前仅作用于函数工具名称查找失败；其他无效工具载荷沿用既有错误行为。 |
+| cap_openai_tool_execution_concurrency | Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | official-public-docs-derived | ToolExecutionConfig.max_function_tool_concurrency 限制单次运行内 SDK 本地函数工具的并发数量；ModelSettings.parallel_tool_calls 控制模型是否可在单条响应中发出多个工具调用，两者职责分开。pre_approval_tool_input_guardrails 为 True 时，函数工具输入护栏在待审批中断发出前运行；通过预检的调用在审批后执行前仍会再次运行同一输入护栏。 |
+| cap_openai_run_state_pending_input | Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | official-public-docs-derived | RunState.add_input() 在运行暂停或整轮结束后、下次模型调用到达前暂存新用户输入；字符串转为用户消息，多次调用保持插入顺序；暂存输入随 RunState 序列化存活，恢复后作为 durable InputItem 写入 Session 或服务端请求。add_input 拒绝终态、无剩余模型轮次、已接受模型响应待本地处理、以及待处理工具结果可能结束运行的中断状态；终态不可恢复标记跨序列化保留，后续带该状态的运行在 Session 对账、沙箱准备、模型调用、工具、护栏或钩子之前抛出 UserError，应另起新运行而非重放旧状态。 |
+| cap_openai_websocket_provider_ownership | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | official-public-docs-derived | 省略 RunConfig 或 dict 未含 model_provider 时，Runner 持有隐式创建的 provider，并在非流式运行返回后、流式运行结束（含错误与取消路径）后关闭；传入 RunConfig 实例或含 model_provider 的 dict 时，应用拥有该 provider，须最终调用 aclose()。responses_websocket_session() 跨多次运行（含嵌套 agent-as-tool 继承同一 run_config）共享 WebSocket provider 与 RunConfig；每条连接一次只处理一个响应，连接时限 60 分钟；重连后 store=False 与 ZDR 流程无法恢复未缓存的 previous_response_id，需用完整输入上下文或本地 Session 状态重建链条。 |
 
 ## 安全与许可边界
 
@@ -3786,6 +3793,8 @@
 | boundary_bailian_agent_tool_approval_scope | 百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界 | official-public-docs-derived | Agent API 的工具审批策略只作用于主智能体；子智能体不支持工具审批。MCP 工具的审批策略必须随工具项配置，不能在 mcp_servers 引用列表中设置。always_allow 表示直接执行，always_ask 表示每次调用前暂停等待人工确认；逐工具 configs 覆盖工具包 default_config。 |
 | entry_2_1_352_runner_alert_wording_breaking_change | 2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配 | official-public-changelog-entry | 2.1.352 changelog：自托管 Runner 的日志文本发生破坏性变更；旧的“may be severed”和“NOT reaching the child”不再出现，告警规则应查找带 NOT delivered 或 never acked 的 WARNING 行。条目记录可观测性告警匹配边界；这是日志文案与告警条件边界，不改变 Runner 任务隔离、信任或子进程生命周期。 |
 | entry_2_1_352_enter_worktree_unowned_repository_refusal | 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | official-public-changelog-entry | 2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。 |
+| boundary_openai_session_approval_concurrency | Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | official-public-docs-derived | 运行因审批暂停后，须等待该中断运行结束，再用同一 Session 启动另一次运行；否则第二次运行可能把工具调用与其结果之间的消息写入历史，后续 Chat Completions 可能拒绝该历史。审批恢复须复用同一 Session 实例，或使用配置了同一 session_id 与同一底层存储后端的另一实例。 |
+| boundary_openai_approval_decision_scope | Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | official-public-docs-derived | 单次审批决策按调用 ID 作用；函数工具粘性决策按请求审批的代理隔离，不同代理不因同名工具继承决策。ShellTool/ApplyPatchTool 粘性决策按工具类型与名称匹配，不按所属代理、执行者或编辑器；宿主 MCP 粘性决策以 server_label 与工具名组合为键。RunState 保存粘性决策并跨 JSON/字符串序列化存活；换用不同执行权限时应新建 RunContextWrapper，复用持有审批的旧包装器会携带旧决策。 |
 
 ## 权限与操作边界
 
@@ -5938,6 +5947,7 @@
 | memctx_agentscope_inference_context | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | official-public-docs-derived | AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。 |
 | memctx_openai_agents_api_events_items | Agents API 会话事件流与已保存 Items 历史上下文 | official-public-docs-derived | Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。 |
 | memctx_qwen_character_long_term_memory | Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文 | official-public-docs-derived | 角色扮演模型上下文限制为 32K Token；启用长期记忆后定期把历史对话摘要压缩到 1,000 Token 以内，保留关键上下文以支持超长多轮对话。该能力仅支持中文场景。每次请求必须通过 x-dashscope-aca-session 传入唯一会话 ID；系统自动清除 365 天内未使用的 session。人设通过 character_options.profile 传入，messages 只需包含新增消息，系统加载并管理历史记忆与摘要。memory_entries 为触发摘要的未摘要消息条数，范围 20–400，默认 200；skip_save_types 可跳过 user、system、assistant、output 类型消息。摘要异步生成并产生模型调用计费，由 qwen-plus-character 生成；摘要仅汇总关键用户画像与时间信息，不支持直接查询，也无法完整保留全文细节。 |
+| memctx_openai_result_history_app_owned | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | official-public-docs-derived | Runner 状态策略三选一：应用自持 result.history（回放就绪历史，适合小型聊天循环与最大控制权）；Session（SDK 自动加载并保存历史、可恢复审批流，应用控制存储后端）；服务端托管 continuation（conversation_id / previous_response_id / auto_previous_response_id）。无 Session 时应用自行用 to_input_list() 等维护轮次状态。result.history 是对话历史回放视图，不是向量记忆、embedding 检索或自动 RAG。 |
 
 ## Skill
 
@@ -6112,6 +6122,8 @@
 | skill_claude_api_migrate | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api migrate` 更新既有 Claude API 代码以适配更新模型；文档表追踪的最早版本为 v2.1.221 之前。条目记录模型迁移工作流边界；该技能只给出代码适配建议，不更换 API 凭证、不扩大网络或文件权限，也不代表目标模型已通过项目兼容性认证。 |
 | skill_claude_api_upgrade | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api upgrade` 把项目的 Anthropic SDK 升级到新的主版本，并更新代码以适配其破坏性变更；最低 Claude Code 版本为 v2.1.236。条目记录 SDK 主版本迁移工作流边界；技能不自行完成云部署、身份认证或第三方依赖许可核验，依赖兼容性、许可证和锁定版本需单独检查。 |
 | skill_claude_api_managed_agents_onboard | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api managed-agents-onboard` 引导用户创建新的 Managed Agent；基础工作流早于 v2.1.221。v2.1.290 及以后还可接受描述 Managed Agent 的文档 URL，或 Console quickstart 模板名称；无法识别的单词会列出有效模板名。条目记录代理入职引导边界；工作流不预置云资源、不绕过 Managed Agent 设置、权限策略或 `ant` CLI 要求。 |
+| skill_effort_substitution | 技能内容 `${CLAUDE_EFFORT}`：当前推理强度级别替换变量 | official-public-docs-derived | Official Skills documentation: inside skill content, `${CLAUDE_EFFORT}` expands to the active effort level (`low`, `medium`, `high`, `xhigh`, or `max`). A skill can adapt its instructions to that setting. The variable carries effort metadata only; it is not persistent memory retrieval, session-history search, tool authorization, or an AGI capability claim. |
+| skill_project_dir_substitution | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | official-public-docs-derived | Official Skills documentation: `${CLAUDE_PROJECT_DIR}` is usually the directory in which the session started. Skill content can use it to reference project-local scripts or files, such as `${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh`, independently of where the skill itself is installed. This path expansion does not imply directory trust or file-access authorization; for MCP-delivered skills, the official restriction may leave the placeholder literal instead of substituting it. |
 
 ## Surface
 
@@ -21386,6 +21398,47 @@
 | ADK Session Service (session state) | 集成 | ADK DatabaseSessionService relational-database persistent session backend |  |
 | ADK DatabaseSessionService relational-database persistent session backend | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
 | ADK DatabaseSessionService relational-database persistent session backend | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| class:Skill | 归类为 | 技能内容 `${CLAUDE_EFFORT}`：当前推理强度级别替换变量 | TBox class alignment |
+| 技能内容 `${CLAUDE_EFFORT}`：当前推理强度级别替换变量 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills documentation; skill frontmatter substitution variable anchor |
+| 技能内容 `${CLAUDE_EFFORT}`：当前推理强度级别替换变量 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation source |
+| class:Skill | 归类为 | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | TBox class alignment |
+| 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills documentation; skill frontmatter substitution variable anchor |
+| 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation source |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | SDK 提供应用自持历史状态策略 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 与 SDK Session 策略并列对照 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 集成 | Responses API · previousResponseId（响应链续接原语） | 与服务端 continuation ID 策略并列对照 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行与结果 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | SDK Session 提供历史条目操作 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 挂接 Sessions 持久记忆层 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 集成 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | 历史条数限制与合并回调之外的条目级操作 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Sessions |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | SDK Session/审批恢复须遵守并发隔离要求 |
+| Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接 HITL 审批暂停/恢复流程 |
+| Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Sessions 与 HITL |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | SDK 提供嵌套移交历史压缩配置 |
+| Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | 集成 | Agents SDK · Handoffs（代理任务委派） | 挂接 handoff 委派机制 |
+| Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行配置与结果 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | SDK 提供工具命名冲突策略配置 |
+| Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具注册与调度 |
+| Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | SDK 提供未匹配工具容错配置 |
+| Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具查找路径 |
+| Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | SDK 提供工具执行并发与护栏时序配置 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具执行 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 集成 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | 挂接工具使用行为规则 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | SDK 审批决策作用域受边界约束 |
+| Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接 HITL 审批决策流 |
+| Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Human-in-the-loop |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | SDK RunState 提供暂存输入能力 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 集成 | Agents SDK · Results（运行结果、回放项与中断状态） | 挂接运行结果与 RunState 恢复 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接审批中断恢复路径 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Results |
+| OpenAI Agents SDK | 暴露能力 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | SDK 管理 provider 归属与连接生命周期 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · Responses WebSocket 共享连接传输 | 挂接 Responses WebSocket 传输 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 挂接模型提供方选择机制 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
 
 ## 边界规则
 
