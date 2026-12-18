@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7015** 个实例、**14599** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7020** 个实例、**14620** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -4230,6 +4230,7 @@
 | entry_2_1_352_home_repository_trust_prompt_command | 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | official-public-changelog-entry | 2.1.352 changelog（修复 2.1.349 回归）：位于主目录下 Git 仓库内的 Git 命令曾每次都请求批准；权限提示现在命名一个可让用户信任该仓库并结束后续同类追问的命令。条目记录仓库级信任提示的触发与退出边界，不代表信任命令自动授权未列出的命令、文件写入或网络访问；信任范围、提示命令和既有批准规则仍以官方权限文档为准。 |
 | entry_2_1_352_auto_mode_subagent_recent_messages_check | 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | official-public-changelog-entry | 2.1.352 changelog 改进：连接 Bedrock、Vertex、Foundry 或网关时，Auto 模式对子代理动作的安全检查现在读取用户近期消息。条目记录分类安全检查的上下文输入边界；近期消息只用于判断当前动作风险，不构成长期记忆写入、跨会话语义检索或让子代理读取无关历史；模型服务、部署通道、安全策略和可访问消息范围仍受官方权限与代理上下文规则约束。 |
 | entry_2_1_352_recursive_delete_block_despite_ask_rule | 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | official-public-changelog-entry | 2.1.352 changelog：Auto 模式现在会阻断被安全检查标记为递归删除的命令，即使某条 ask 权限规则已覆盖该命令；用户可以允许被阻断的命令重试，规则提示在允许重试后打开一次。条目记录安全分类与权限规则的先后边界；ask 规则不等于预先授权，阻断不改变删除命令本身的文件系统范围，也不授予绕过沙箱或其他目录的权限。 |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号 | official-public-changelog-entry | 2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。 |
 
 ## 模型与托管服务
 
@@ -4495,6 +4496,7 @@
 | entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify | /setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复 | official-public-changelog-entry | 2.1.336 changelog：修复 AWS_BEARER_TOKEN_BEDROCK 已设置但为空时，/setup-bedrock 无法校验 Bedrock profile 或密钥对的问题。边界：记录 Bedrock 认证向导校验行为修复；令牌值、凭证链内部结构与服务端鉴权实现不收录。 |
 | entry_2_1_352_google_cloud_managed_fast_mode_fallback | 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | official-public-changelog-entry | 2.1.352 changelog：Claude Models on Google Cloud（Anthropic managed）提供 /fast 快速模式，Claude Desktop 除外；适用 Opus 5.5 和最新 Fable；若快速模式被拒绝，则回退标准速度。条目记录托管模型通道的速度配置与回退边界；速度档位不改变模型能力声明、工具权限、上下文策略或许可证状态。 |
 | entry_2_1_352_gateway_default_opus_sonnet_env | 2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL | official-public-changelog-entry | 2.1.352 changelog：Claude apps 网关默认值更新；若要继续使用较旧 Opus 或 Sonnet，需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL。条目记录网关默认模型钉选环境变量边界；环境变量只影响默认模型选择，不授予未授权模型访问，也不改变上下文压缩、工具权限或服务条款。 |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型 | official-public-changelog-entry | 2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。 |
 
 ## 仓库/分发制品
 
@@ -5879,6 +5881,9 @@
 | entry_2_1_352_desktop_third_party_auto_compact_500k_window | 2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改 | official-public-changelog-entry | 2.1.352 changelog：Claude Desktop 中第三方提供商的 Claude 标签页自动压缩窗口在 Sonnet 5.5 和 Haiku 5.5 上为 500K（此前 1M）；管理员可设置 autoCompactWindow 更改。条目记录会话上下文压缩窗口配置；压缩窗口不等于向量检索或长期记忆写入，历史消息保留、压缩触发和管理员策略仍以官方文档为准。 |
 | entry_2_1_352_cloud_scheduled_task_disabled_model_fallback | 2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus | official-public-changelog-entry | 2.1.352 changelog：对于组织关闭了模型的 Web 定时任务，例如 Sonnet 任务，通常运行在最新允许的 Sonnet 上，而不是切换到 Opus。条目记录云端定时任务的模型回退边界；回退不改变任务授权、上下文、定时触发条件或工具权限，可用模型清单仍由组织策略控制。 |
 | entry_2_1_352_plan_clear_context_runtime_scope_restored | 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | official-public-changelog-entry | 2.1.352 changelog：带 “clear context” 的计划被批准后，Claude 启动时曾未被告知工作目录、模型、工具、代理和技能；修复后这些运行时作用域信息会被恢复。条目记录上下文清理后的计划执行边界；clear context 清理的是对话上下文，不删除磁盘项目、已批准权限、已安装插件或用户记忆；运行时作用域是否继承仍以计划模式和代理/技能加载规则为准。 |
+| entry_2_1_352_purge_similar_project_session_scope | 2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话 | official-public-changelog-entry | 2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。 |
+| entry_2_1_352_background_move_retains_unsaved_session | 2.1.352 转入后台时未落盘会话保留打开，并说明原因 | official-public-changelog-entry | 2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。 |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | official-public-changelog-entry | 2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。 |
 
 ## 记忆上下文
 
@@ -21439,6 +21444,27 @@
 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · Responses WebSocket 共享连接传输 | 挂接 Responses WebSocket 传输 |
 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 挂接模型提供方选择机制 |
 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| class:Session | 归类为 | 2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话 | Official changelog evidence; ABox-only TBox alignment |
+| class:Session | 归类为 | 2.1.352 转入后台时未落盘会话保留打开，并说明原因 | Official changelog evidence; ABox-only TBox alignment |
+| class:Session | 归类为 | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | Official changelog evidence; ABox-only TBox alignment |
+| class:PermissionBoundary | 归类为 | 2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号 | Official changelog evidence; ABox-only TBox alignment |
+| class:ModelService | 归类为 | 2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 集成 | 会话清理：claude purge / claude rm | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 集成 | 会话 transcript 与相关状态删除命令及保留期清理边界 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 集成 | Background session 后台会话 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 集成 | 会话恢复 Resume/Continue | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 集成 | Background session 后台会话 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 集成 | 会话恢复 Resume/Continue | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 集成 | 桌面应用 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | Subagent model alias family and unknown-family resolution | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | Default model selection steps to an available older model instead of stopping on error | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | 子代理编排 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 边界规则
 

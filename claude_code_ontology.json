@@ -111522,6 +111522,92 @@
         "ingestion_phase": "openai-round712",
         "evidence_file": "candidates/raw/openai_round712/evidence.json"
       }
+    },
+    {
+      "id": "entry_2_1_352_purge_similar_project_session_scope",
+      "class": "Session",
+      "label": "2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。",
+      "sources": [
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+        "https://code.claude.com/docs/en/en/sessions"
+      ],
+      "attributes": {
+        "version": "2.1.352",
+        "area": "session-purge-project-scope",
+        "official_source": "Claude Code CHANGELOG.md"
+      },
+      "permissions": "Purge 的项目作用域受官方会话状态文件与项目目录规则约束；该条目不扩展文件删除、记忆删除或账号授权范围。"
+    },
+    {
+      "id": "entry_2_1_352_background_move_retains_unsaved_session",
+      "class": "Session",
+      "label": "2.1.352 转入后台时未落盘会话保留打开，并说明原因",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。",
+      "sources": [
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+        "https://code.claude.com/docs/en/en/sessions"
+      ],
+      "attributes": {
+        "version": "2.1.352",
+        "area": "background-session-unsaved-state",
+        "official_source": "Claude Code CHANGELOG.md"
+      },
+      "permissions": "后台会话保留不等于长期记忆检索；审批、工具状态与上下文仍受后台会话和权限边界约束。"
+    },
+    {
+      "id": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "class": "Session",
+      "label": "2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。",
+      "sources": [
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+        "https://code.claude.com/docs/en/en/sessions"
+      ],
+      "attributes": {
+        "version": "2.1.352",
+        "area": "background-resume-first-turn",
+        "official_source": "Claude Code CHANGELOG.md"
+      },
+      "permissions": "恢复可挂载的会话历史与未完成工具状态；不改变会话目录、信任、权限或模型选择规则。"
+    },
+    {
+      "id": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。",
+      "sources": [
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+        "https://code.claude.com/docs/en/en/settings",
+        "https://code.claude.com/docs/en/en/sessions"
+      ],
+      "attributes": {
+        "version": "2.1.352",
+        "area": "shared-state-account-isolation",
+        "official_source": "Claude Code CHANGELOG.md"
+      },
+      "permissions": "该边界只记录账号状态文件覆盖风险；不记录凭证内容，不授权跨账号或跨组织访问。"
+    },
+    {
+      "id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "class": "ModelService",
+      "label": "2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。",
+      "sources": [
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+        "https://code.claude.com/docs/en/en/subagents"
+      ],
+      "attributes": {
+        "version": "2.1.352",
+        "area": "agent-model-family-stepdown",
+        "official_source": "Claude Code CHANGELOG.md"
+      },
+      "permissions": "回退只发生在官方支持的 provider 与可用模型范围内；该条目不声明私有模型路由、权重开放或跨提供商自由切换。"
     }
   ],
   "relations": [
@@ -242927,6 +243013,195 @@
       "target_id": "repo_openai_agents_python",
       "target_label": "openai/openai-agents-python 官方代码仓库",
       "channel_or_note": "Python Agents SDK 官方文档：运行代理"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_purge_similar_project_session_scope",
+      "target_label": "2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_background_move_retains_unsaved_session",
+      "target_label": "2.1.352 转入后台时未落盘会话保留打开，并说明原因",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "class:Session",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "target_label": "2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "class:PermissionBoundary",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "target_label": "2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "class:ModelService",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "target_label": "2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_purge_similar_project_session_scope",
+      "source_label": "entry_2_1_352_purge_similar_project_session_scope",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_purge",
+      "target_label": "会话清理：claude purge / claude rm",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_purge_similar_project_session_scope",
+      "source_label": "entry_2_1_352_purge_similar_project_session_scope",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_session_delete_data",
+      "target_label": "会话 transcript 与相关状态删除命令及保留期清理边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_move_retains_unsaved_session",
+      "source_label": "entry_2_1_352_background_move_retains_unsaved_session",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bg_session",
+      "target_label": "Background session 后台会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_move_retains_unsaved_session",
+      "source_label": "entry_2_1_352_background_move_retains_unsaved_session",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "source_label": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bg_session",
+      "target_label": "Background session 后台会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "source_label": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_resume",
+      "target_label": "会话恢复 Resume/Continue",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "source_label": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_state_dotclaude",
+      "target_label": "~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "source_label": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_desktop",
+      "target_label": "桌面应用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "source_label": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_model_alias_family_resolution",
+      "target_label": "Subagent model alias family and unknown-family resolution",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "source_label": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_model_default_stepdown_unavailable",
+      "target_label": "Default model selection steps to an available older model instead of stopping on error",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "source_label": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_purge_similar_project_session_scope",
+      "source_label": "entry_2_1_352_purge_similar_project_session_scope",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_move_retains_unsaved_session",
+      "source_label": "entry_2_1_352_background_move_retains_unsaved_session",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "source_label": "entry_2_1_352_bg_resume_restart_before_first_turn",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "source_label": "entry_2_1_352_desktop_account_overwrites_dotclaude_state",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "source_label": "entry_2_1_352_cli_agent_model_family_unavailable_stepdown",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
     }
   ],
   "boundaries": [

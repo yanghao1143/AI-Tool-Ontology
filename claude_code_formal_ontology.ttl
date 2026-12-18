@@ -21637,17 +21637,6 @@ cc:entry_2_1_332_mod_turn_step_hook_interrupt_label a cc:HookEvent ;
     cc:rel_integrates_with cc:hook_stop_failure ;
     cc:source "https://code.claude.com/docs/en/changelog" .
 
-cc:entry_2_1_332_model_default_stepdown_unavailable a cc:ModelService ;
-    rdfs:label "Default model selection steps to an available older model instead of stopping on error" ;
-    rdfs:comment "Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route." ;
-    cc:attribute_area "model-default-step-down" ;
-    cc:attribute_auto_mode_constraint "only models auto mode accepts" ;
-    cc:attribute_version "2.1.332" ;
-    cc:licenseStatus "official-doc-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping ;
-    cc:source "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" .
-
 cc:entry_2_1_332_model_footer_held_flagged_message a cc:Capability ;
     rdfs:label "Flagged message on a different model keeps footer until `/model` selection" ;
     rdfs:comment "Changelog 2.1.332: when a flagged message leaves the session on another model, a footer line remains while that condition persists until the user picks a model with /model. This records the persistent UI state and selection boundary; it does not record message contents." ;
@@ -29601,6 +29590,21 @@ cc:entry_2_1_352_auto_mode_subagent_safety_recent_messages a cc:PermissionBounda
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/permissions" .
 
+cc:entry_2_1_352_background_move_retains_unsaved_session a cc:Session ;
+    rdfs:label "2.1.352 转入后台时未落盘会话保留打开，并说明原因" ;
+    rdfs:comment "2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。" ;
+    cc:attribute_area "background-session-unsaved-state" ;
+    cc:attribute_official_source "Claude Code CHANGELOG.md" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:note_integrates_with "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:bg_session,
+        cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/en/sessions",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
+
 cc:entry_2_1_352_background_subagent_resume_before_main_turn a cc:AgentSDK ;
     rdfs:label "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复" ;
     rdfs:comment "2.1.352 changelog：桌面应用、VS Code、claude -p 和 SDK 中的后台子代理，在命令或 Monitor 结束后曾直到主会话第一回合结束才恢复。条目记录后台子代理恢复时序边界；该时序不改变子代理工具权限、继承上下文、记忆目录或会话隔离规则。" ;
@@ -29636,6 +29640,21 @@ cc:entry_2_1_352_background_task_posttooluse_empty_success a cc:HookEvent ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/hooks",
         "https://code.claude.com/docs/en/subagents" .
+
+cc:entry_2_1_352_bg_resume_restart_before_first_turn a cc:Session ;
+    rdfs:label "2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话" ;
+    rdfs:comment "2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。" ;
+    cc:attribute_area "background-resume-first-turn" ;
+    cc:attribute_official_source "Claude Code CHANGELOG.md" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:note_integrates_with "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:bg_session,
+        cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/en/sessions",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
 
 cc:entry_2_1_352_claude_api_skill_rust_sdk_guidance a cc:Skill ;
     rdfs:label "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL" ;
@@ -29684,6 +29703,22 @@ cc:entry_2_1_352_claude_tag_slack_effort_command a cc:Capability ;
     cc:rel_integrates_with cc:bp_effort_control ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/slack" .
+
+cc:entry_2_1_352_cli_agent_model_family_unavailable_stepdown a cc:ModelService ;
+    rdfs:label "2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型" ;
+    rdfs:comment "2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。" ;
+    cc:attribute_area "agent-model-family-stepdown" ;
+    cc:attribute_official_source "Claude Code CHANGELOG.md" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:note_integrates_with "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:cap_subagents,
+        cc:doc_subagent_model_alias_family_resolution,
+        cc:entry_2_1_332_model_default_stepdown_unavailable ;
+    cc:source "https://code.claude.com/docs/en/en/subagents",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
 
 cc:entry_2_1_352_cloud_scheduled_task_disabled_model_fallback a cc:Session ;
     rdfs:label "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus" ;
@@ -29749,6 +29784,22 @@ cc:entry_2_1_352_config_dir_tilde_unexpanded_warning a cc:PermissionBoundary ;
     cc:rel_integrates_with cc:settings_config_dir ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/settings" .
+
+cc:entry_2_1_352_desktop_account_overwrites_dotclaude_state a cc:PermissionBoundary ;
+    rdfs:label "2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号" ;
+    rdfs:comment "2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。" ;
+    cc:attribute_area "shared-state-account-isolation" ;
+    cc:attribute_official_source "Claude Code CHANGELOG.md" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:note_integrates_with "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:settings_state_dotclaude,
+        cc:surface_desktop ;
+    cc:source "https://code.claude.com/docs/en/en/sessions",
+        "https://code.claude.com/docs/en/en/settings",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
 
 cc:entry_2_1_352_desktop_third_party_auto_compact_500k_window a cc:Session ;
     rdfs:label "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改" ;
@@ -30169,6 +30220,21 @@ cc:entry_2_1_352_proxy_messages_prefix_path_boundary a cc:SecurityBoundary ;
     cc:rel_integrates_with cc:doc_gateway_required_listen_config ;
     cc:source "https://code.claude.com/docs/en/changelog",
         "https://code.claude.com/docs/en/llm-gateway-protocol" .
+
+cc:entry_2_1_352_purge_similar_project_session_scope a cc:Session ;
+    rdfs:label "2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话" ;
+    rdfs:comment "2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。" ;
+    cc:attribute_area "session-purge-project-scope" ;
+    cc:attribute_official_source "Claude Code CHANGELOG.md" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:note_integrates_with "Official changelog evidence; ABox-only TBox alignment" ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:doc_session_delete_data,
+        cc:session_purge ;
+    cc:source "https://code.claude.com/docs/en/en/sessions",
+        "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md" .
 
 cc:entry_2_1_352_recursive_delete_block_despite_ask_rule a cc:PermissionBoundary ;
     rdfs:label "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次" ;
@@ -56391,6 +56457,17 @@ cc:entry_2_1_332_mcp_server_skills_beta a cc:PluginSkill ;
     cc:rel_integrates_with cc:tool_plugin_skill ;
     cc:source "https://code.claude.com/docs/en/changelog.md" .
 
+cc:entry_2_1_332_model_default_stepdown_unavailable a cc:ModelService ;
+    rdfs:label "Default model selection steps to an available older model instead of stopping on error" ;
+    rdfs:comment "Changelog 2.1.332: --model default and a Default pick move to an older model when the requested model is unavailable; in auto mode, step-downs are limited to models auto mode accepts. This records public selection fallback behavior, not an unlisted model route." ;
+    cc:attribute_area "model-default-step-down" ;
+    cc:attribute_auto_mode_constraint "only models auto mode accepts" ;
+    cc:attribute_version "2.1.332" ;
+    cc:licenseStatus "official-doc-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:entry_2_1_332_foundry_vertex_model_alias_region_mapping ;
+    cc:source "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" .
+
 cc:entry_2_1_332_opus_gateway_refused_model_step_down a cc:ModelService ;
     rdfs:label "`opus` steps down to an answering older model behind a gateway that refuses a model in its own words" ;
     rdfs:comment "网关以自有措辞拒绝某模型时，`opus` 会回退到可应答的旧模型；条目记录模型家族回退边界，不建模网关私有错误策略、未发布模型或服务端路由实现。" ;
@@ -66060,16 +66137,6 @@ cc:doc_self_hosted_session_access_token_jwt_identity_boundary a cc:SecurityBound
     cc:rel_constrained_by cc:doc_remote_control_local_vs_cloud_session_runtime_boundary ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
-cc:doc_session_delete_data a cc:Session ;
-    rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
-    rdfs:comment "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。" ;
-    cc:attribute_document_phase "20-minute cron increment" ;
-    cc:attribute_source_channel "official-public-docs" ;
-    cc:licenseStatus "official-public-documentation-entry" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_purge ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:doc_session_plaintext_jsonl_transcript_disk_record a cc:Session ;
     rdfs:label "Conversation, tool use and results are written as a plaintext JSONL transcript file on disk during the session" ;
     rdfs:comment "Official how-Code-works and directory documentation: Claude Code saves the conversation locally as it works. Each message, tool use and result passes through the session transcript and is recorded in a plaintext JSONL file on disk; this entry records the public transcript persistence boundary and its role in resume/continue/branch/fork, not internal transcript encoding details beyond that public statement." ;
@@ -70262,6 +70329,16 @@ cc:doc_self_hosted_session_token_verification_audience_role_expiry a cc:Security
     cc:rel_constrained_by cc:doc_self_hosted_session_access_token_jwt_identity_boundary ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-identity.md" .
 
+cc:doc_session_delete_data a cc:Session ;
+    rdfs:label "会话 transcript 与相关状态删除命令及保留期清理边界" ;
+    rdfs:comment "transcript 按保留扫描规则过期；`claude purge` 可更早删除项目 transcript 与相关状态；后台会话用 `claude rm <id>` 删除后，其 transcript 仍按既有保留规则留在磁盘。" ;
+    cc:attribute_document_phase "20-minute cron increment" ;
+    cc:attribute_source_channel "official-public-docs" ;
+    cc:licenseStatus "official-public-documentation-entry" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_purge ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
 cc:doc_session_resume_running_background a cc:Session ;
     rdfs:label "恢复仍在运行的后台会话边界" ;
     rdfs:comment "用 --resume 或 /resume 恢复属于后台会话且仍在运行的对话时，Claude Code 打开该运行会话；命令带 --bg 时恢复动作属于后台派发。" ;
@@ -72412,14 +72489,6 @@ cc:doc_steward_repository_start_option_modes a cc:CodingAgent ;
     cc:rel_integrates_with cc:doc_pr_steward_agent ;
     cc:source "https://code.claude.com/docs/en/pr-steward-setup.md" .
 
-cc:doc_subagent_model_alias_family_resolution a cc:ModelService ;
-    rdfs:label "Subagent model alias family and unknown-family resolution" ;
-    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
-    cc:attribute_documented_boundary "模型别名解析边界" ;
-    cc:attribute_source_section "subagents.md" ;
-    cc:licenseStatus "proprietary-all-rights-reserved" ;
-    cc:source "https://code.claude.com/docs/en/subagents.md" .
-
 cc:doc_team_hooks_quality_gates a cc:HookEvent ;
     rdfs:label "Agent Teams quality-gate hooks（TeammateIdle / TaskCreated / TaskCompleted）" ;
     rdfs:comment "队友空闲、任务创建、任务完成三个团队质量门 Hook；TeammateIdle 阻止空闲，TaskCreated/TaskCompleted 阻止对应状态流转。" ;
@@ -72967,14 +73036,6 @@ cc:setting_strict_plugin_only_customization a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:setting_sync_ai_plugins ;
     cc:source "https://code.claude.com/docs/en/settings-reference" .
 
-cc:settings_state_dotclaude a cc:MemoryFile ;
-    rdfs:label "~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键）" ;
-    rdfs:comment "客户端自行写入，用户无需编辑；保存账号详情、MCP 服务器配置、每项目信任决策与 /config 写入的全局配置键" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:settings_user ;
-    cc:source "https://code.claude.com/docs/en/settings" .
-
 cc:skill_reserved_computer_use_macos a cc:Skill ;
     rdfs:label "macOS computer-use 保留 Skill 名称冲突规则" ;
     rdfs:comment "开启 computer use 后，`computer-use` 成为保留 Skill 名称；同名用户 Skill 或命令停止加载，启动通知要求改名。" ;
@@ -73424,6 +73485,14 @@ cc:doc_statusline_shell_script_stdin_json a cc:Surface ;
     cc:rel_integrates_with cc:statusline_setup_agent ;
     cc:source "https://code.claude.com/docs/en/statusline" .
 
+cc:doc_subagent_model_alias_family_resolution a cc:ModelService ;
+    rdfs:label "Subagent model alias family and unknown-family resolution" ;
+    rdfs:comment "家族别名在同家族或无法识别父模型家族时跟随父会话模型；其他提供商需显式完整模型 ID 或环境变量选择版本。" ;
+    cc:attribute_documented_boundary "模型别名解析边界" ;
+    cc:attribute_source_section "subagents.md" ;
+    cc:licenseStatus "proprietary-all-rights-reserved" ;
+    cc:source "https://code.claude.com/docs/en/subagents.md" .
+
 cc:doc_watch_stopped_reason_classification a cc:Session ;
     rdfs:label "PR Steward watch termination reasons: cancellation, session change, command takeover, deny rule, limit or stalled check-in" ;
     rdfs:comment "A running watch ends when the user cancels or stops the task, the original process closes and is not resumed with the watch, the user moves to another session, another loop or command replaces it, a deny rule blocks a watched command, the seven-day time limit is reached, a permission prompt/error/usage limit stalls the check-in, plan mode or background state blocks continuation, or the user stops it. The Stopped watching line reports the reason and any restart command." ;
@@ -73717,6 +73786,14 @@ cc:settings_cloud_session_scope a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:sched_cloud,
         cc:settings_managed ;
+    cc:source "https://code.claude.com/docs/en/settings" .
+
+cc:settings_state_dotclaude a cc:MemoryFile ;
+    rdfs:label "~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键）" ;
+    rdfs:comment "客户端自行写入，用户无需编辑；保存账号详情、MCP 服务器配置、每项目信任决策与 /config 写入的全局配置键" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:settings_user ;
     cc:source "https://code.claude.com/docs/en/settings" .
 
 cc:team_mailbox a cc:Capability ;
@@ -74104,14 +74181,6 @@ cc:selfhost_environment_group a cc:Session ;
     cc:rel_integrates_with cc:selfhost_environment_pool_alias ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments.md" .
 
-cc:session_purge a cc:Session ;
-    rdfs:label "会话清理：claude purge / claude rm" ;
-    rdfs:comment "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:session_transcript_storage ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:set_config_menu a cc:Capability ;
     rdfs:label "/config 配置菜单（主题/编辑器模式/verbose 等个人选项）" ;
     rdfs:comment "终端内 /config 打开 Config 标签；多数选项写入 ~/.claude/settings.json，输出样式写 settings.local.json，全局配置写 ~/.claude.json；VS Code 面板与桌面应用不打开该菜单" ;
@@ -74326,6 +74395,14 @@ cc:perm_manual a cc:PermissionMode ;
     cc:note_constrained_by "" ;
     cc:rel_constrained_by cc:hook_pre_tool_use ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:session_purge a cc:Session ;
+    rdfs:label "会话清理：claude purge / claude rm" ;
+    rdfs:comment "purge 提前删除项目 transcript 与状态；rm 删后台会话后 transcript 仍留盘，可 --resume 找回" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:session_transcript_storage ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:session_script_json a cc:Session ;
     rdfs:label "脚本结构化会话接口 -p JSON / stream-json" ;
@@ -76875,15 +76952,6 @@ cc:tool_mcp_resources a cc:Capability ;
         cc:mcp_protocol ;
     cc:source "https://code.claude.com/docs/en/tools-reference" .
 
-cc:bg_session a cc:Session ;
-    rdfs:label "Background session 后台会话" ;
-    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
-    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
-    cc:attribute_related_docs "background sessions" ;
-    cc:attribute_surface "terminal/IDE/desktop/web" ;
-    cc:licenseStatus "public-product-runtime-concept" ;
-    cc:source "https://code.claude.com/docs/en/sessions" .
-
 cc:model_gemini_series a cc:ModelService ;
     rdfs:label "Google Gemini Model Service" ;
     rdfs:comment "Gemini 模型服务支持提示词、应用与代理构建、复杂编程和多步任务、长上下文、结构化输出、函数调用、Live API、语音/视频及生成能力；CLI 与 Code Assist 可调用 Gemini 模型。" ;
@@ -76916,6 +76984,15 @@ cc:session_transcript a cc:Session ;
     cc:rel_integrates_with cc:doc_session_plaintext_jsonl_transcript_disk_record,
         cc:entry_2_1_332_empty_session_background_transcript_load_failure,
         cc:project_directory_layout ;
+    cc:source "https://code.claude.com/docs/en/sessions" .
+
+cc:bg_session a cc:Session ;
+    rdfs:label "Background session 后台会话" ;
+    rdfs:comment "独立于当前前台会话运行的 Claude Code 会话；可并行处理任务，恢复时可通过 attach 进入运行中的后台会话。" ;
+    cc:attribute_boundary "后台会话不代表后台子代理；独立会话有自身上下文与任务状态。" ;
+    cc:attribute_related_docs "background sessions" ;
+    cc:attribute_surface "terminal/IDE/desktop/web" ;
+    cc:licenseStatus "public-product-runtime-concept" ;
     cc:source "https://code.claude.com/docs/en/sessions" .
 
 cc:tool_bash a cc:Tool ;
@@ -77529,6 +77606,16 @@ cc:claude_code_cli a cc:Product ;
     cc:source "https://code.claude.com/docs/en",
         "https://www.npmjs.com/package/@anthropic-ai/claude-code" .
 
+cc:model_service_claude a cc:ModelService ;
+    rdfs:label "Claude Model / Managed Model Channel" ;
+    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
+    cc:licenseStatus "proprietary-model-weights-not-published" ;
+    cc:note_constrained_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_constrained_by cc:fix_streaming_failure_retry_shares_budget_not_fresh ;
+    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
+    cc:source "https://www.anthropic.com/claude-code" .
+
 cc:cap_subagents a cc:Capability ;
     rdfs:label "子代理编排" ;
     rdfs:comment "主代理拆分专项子任务，生成子代理并汇总结果。" ;
@@ -77548,25 +77635,6 @@ cc:cap_subagents a cc:Capability ;
         cc:env_subagent_max_spawn_depth,
         cc:managed_subagent ;
     cc:source "https://code.claude.com/docs/en/overview" .
-
-cc:model_service_claude a cc:ModelService ;
-    rdfs:label "Claude Model / Managed Model Channel" ;
-    rdfs:comment "Claude 模型及 API / Bedrock / Vertex / Foundry 等模型调用通道；权重不公开。" ;
-    cc:licenseStatus "proprietary-model-weights-not-published" ;
-    cc:note_constrained_by "" ;
-    cc:note_integrates_with "" ;
-    cc:rel_constrained_by cc:fix_streaming_failure_retry_shares_budget_not_fresh ;
-    cc:rel_integrates_with cc:doc_model_adaptive_reasoning_fixed_thinking_budget ;
-    cc:source "https://www.anthropic.com/claude-code" .
-
-cc:session_resume a cc:Session ;
-    rdfs:label "会话恢复 Resume/Continue" ;
-    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
-    cc:licenseStatus "capability-derived" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
-        cc:session_script_json ;
-    cc:source "https://code.claude.com/docs/en/sessions#resume-a-session" .
 
 cc:Protocol a owl:Class ;
     rdfs:label "协议规范" ;
@@ -77668,16 +77736,6 @@ cc:Protocol a owl:Class ;
         cc:proto_openai_realtime_transport,
         cc:protocol_acp .
 
-cc:doc_claude_code_official_documentation a cc:RepositoryArtifact ;
-    rdfs:label "Claude Code 官方公开文档站" ;
-    rdfs:comment "Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。" ;
-    cc:attribute_artifact_type "documentation_site" ;
-    cc:attribute_open_source "not inferred from public access" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_publicly_accessible "True" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/" .
-
 cc:feat_mods a cc:Capability ;
     rdfs:label "Claude Mods 插件深度行为修改机制" ;
     rdfs:comment "2.1.287 起插件可修改更深层行为；Mod 为插件组件，含界面区域与故障隔离" ;
@@ -77708,6 +77766,25 @@ cc:feat_mods a cc:Capability ;
         cc:doc_prompt_library_related_workflows_practices_external_blog,
         cc:plugin_bundle ;
     cc:source "https://code.claude.com/docs/en/plugins" .
+
+cc:session_resume a cc:Session ;
+    rdfs:label "会话恢复 Resume/Continue" ;
+    rdfs:comment "--continue 重开最近会话；--resume 打开选择器或按名称/ID/transcript 路径恢复" ;
+    cc:licenseStatus "capability-derived" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:doc_session_resume_dialog_usage_estimate,
+        cc:session_script_json ;
+    cc:source "https://code.claude.com/docs/en/sessions#resume-a-session" .
+
+cc:doc_claude_code_official_documentation a cc:RepositoryArtifact ;
+    rdfs:label "Claude Code 官方公开文档站" ;
+    rdfs:comment "Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。" ;
+    cc:attribute_artifact_type "documentation_site" ;
+    cc:attribute_open_source "not inferred from public access" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_publicly_accessible "True" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/" .
 
 cc:PermissionMode a owl:Class ;
     rdfs:label "权限模式" ;
@@ -79014,6 +79091,7 @@ cc:ModelService a owl:Class ;
         cc:entry_2_1_332_vscode_model_picker_tab_completion_switch_guard,
         cc:entry_2_1_334_fix_bedrock_profile_picker_nonprofile_sections,
         cc:entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify,
+        cc:entry_2_1_352_cli_agent_model_family_unavailable_stepdown,
         cc:entry_2_1_352_gateway_default_opus_sonnet_env,
         cc:entry_2_1_352_google_cloud_managed_fast_mode_fallback,
         cc:env_anthropic_small_fast_model,
@@ -80488,6 +80566,7 @@ cc:PermissionBoundary a owl:Class ;
         cc:entry_2_1_352_auto_mode_subagent_safety_recent_messages,
         cc:entry_2_1_352_claude_tag_access_bundle_domain_path_patterns,
         cc:entry_2_1_352_config_dir_tilde_unexpanded_warning,
+        cc:entry_2_1_352_desktop_account_overwrites_dotclaude_state,
         cc:entry_2_1_352_home_repository_trust_prompt_command,
         cc:entry_2_1_352_mcp_tool_parameter_permission_rule,
         cc:entry_2_1_352_recursive_delete_block_despite_ask_rule,
@@ -80936,10 +81015,13 @@ cc:Session a owl:Class ;
         cc:entry_2_1_347_rewind_running_agents_and_restore_exit_status,
         cc:entry_2_1_347_vscode_session_history_turn_transcript_fixes,
         cc:entry_2_1_347_worktree_resume_stale_desktop_conversation,
+        cc:entry_2_1_352_background_move_retains_unsaved_session,
+        cc:entry_2_1_352_bg_resume_restart_before_first_turn,
         cc:entry_2_1_352_cloud_scheduled_task_disabled_model_fallback,
         cc:entry_2_1_352_desktop_third_party_auto_compact_500k_window,
         cc:entry_2_1_352_managed_autocompact_window_running_session_follow,
         cc:entry_2_1_352_plan_clear_context_runtime_scope_restored,
+        cc:entry_2_1_352_purge_similar_project_session_scope,
         cc:entry_2_1_352_transcript_compaction_tool_call_list_growth,
         cc:env_bridge_session_id,
         cc:env_cc_remote_session_id,

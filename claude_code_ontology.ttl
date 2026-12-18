@@ -35155,6 +35155,81 @@
     rdfs:comment "Official Skills documentation: `${CLAUDE_PROJECT_DIR}` is usually the directory in which the session started. Skill content can use it to reference project-local scripts or files, such as `${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh`, independently of where the skill itself is installed. This path expansion does not imply directory trust or file-access authorization; for MCP-delivered skills, the official restriction may leave the placeholder literal instead of substituting it." ;
     :licenseStatus "official-public-docs-derived" .
 
+:memctx_openai_result_history_app_owned a :MemoryContext ;
+    rdfs:label "Agents SDK · result.history 应用自持回放历史（无 Session 策略）" ;
+    rdfs:comment "Runner 状态策略三选一：应用自持 result.history（回放就绪历史，适合小型聊天循环与最大控制权）；Session（SDK 自动加载并保存历史、可恢复审批流，应用控制存储后端）；服务端托管 continuation（conversation_id / previous_response_id / auto_previous_response_id）。无 Session 时应用自行用 to_input_list() 等维护轮次状态。result.history 是对话历史回放视图，不是向量记忆、embedding 检索或自动 RAG。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_session_history_mutation_ops a :Capability ;
+    rdfs:label "Agents SDK · Session 历史条目增删操作（get/add/pop/clear）" ;
+    rdfs:comment "Session 内存操作原语：get_items() 读取全部条目；add_items() 追加新条目；pop_item() 移除并返回最近一条；clear_session() 清空全部条目。pop_item 用于撤销或修正上一轮：先弹出助手回复再弹出用户提问，随后以修正后的问题重跑。这些是历史写入/修正操作，不改变 Session 后端既有的存储信任边界。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_session_approval_concurrency a :SecurityBoundary ;
+    rdfs:label "Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界" ;
+    rdfs:comment "运行因审批暂停后，须等待该中断运行结束，再用同一 Session 启动另一次运行；否则第二次运行可能把工具调用与其结果之间的消息写入历史，后续 Chat Completions 可能拒绝该历史。审批恢复须复用同一 Session 实例，或使用配置了同一 session_id 与同一底层存储后端的另一实例。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_nested_handoff_history_compaction a :Capability ;
+    rdfs:label "Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta）" ;
+    rdfs:comment "RunConfig(nest_handoff_history=True) 或 Handoff.nest_handoff_history 为 opt-in beta：可压缩摘要的历史被整理为有序助手摘要段，原始无损消息项同时保留在原位置；默认关闭，未开启时透传原始 transcript。handoff_history_mapper 可替换内置摘要段；会话/RunState/to_input_list() 按消息出现位置精确跟踪，不按内容去重，分别发生的相同消息仍为独立条目。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_tool_name_collision_policy a :Capability ;
+    rdfs:label "Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy）" ;
+    rdfs:comment "未命名空间的函数工具与移交名称冲突时，tool_name_collision_policy 默认 warn：记录可操作告警并只暴露当前调度胜者；error 在模型调用前抛出 UserError。命名空间工具与延迟加载工具的严格校验保持不变，不受该策略影响。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_tool_not_found_behavior a :Capability ;
+    rdfs:label "Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior）" ;
+    rdfs:comment "模型发出的函数工具调用找不到当前代理可用工具时，默认抛出 ModelBehaviorError；设为 return_error_to_model 后，SDK 追加该未解析工具调用的 function_call_output 并重跑模型，使其选择可用工具或放弃调用。该选项目前仅作用于函数工具名称查找失败；其他无效工具载荷沿用既有错误行为。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_tool_execution_concurrency a :Capability ;
+    rdfs:label "Agents SDK · 本地函数工具并发执行与审批护栏时序配置" ;
+    rdfs:comment "ToolExecutionConfig.max_function_tool_concurrency 限制单次运行内 SDK 本地函数工具的并发数量；ModelSettings.parallel_tool_calls 控制模型是否可在单条响应中发出多个工具调用，两者职责分开。pre_approval_tool_input_guardrails 为 True 时，函数工具输入护栏在待审批中断发出前运行；通过预检的调用在审批后执行前仍会再次运行同一输入护栏。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_approval_decision_scope a :SecurityBoundary ;
+    rdfs:label "Agents SDK · 审批粘性决策的作用域与跨代理继承边界" ;
+    rdfs:comment "单次审批决策按调用 ID 作用；函数工具粘性决策按请求审批的代理隔离，不同代理不因同名工具继承决策。ShellTool/ApplyPatchTool 粘性决策按工具类型与名称匹配，不按所属代理、执行者或编辑器；宿主 MCP 粘性决策以 server_label 与工具名组合为键。RunState 保存粘性决策并跨 JSON/字符串序列化存活；换用不同执行权限时应新建 RunContextWrapper，复用持有审批的旧包装器会携带旧决策。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_run_state_pending_input a :Capability ;
+    rdfs:label "Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界" ;
+    rdfs:comment "RunState.add_input() 在运行暂停或整轮结束后、下次模型调用到达前暂存新用户输入；字符串转为用户消息，多次调用保持插入顺序；暂存输入随 RunState 序列化存活，恢复后作为 durable InputItem 写入 Session 或服务端请求。add_input 拒绝终态、无剩余模型轮次、已接受模型响应待本地处理、以及待处理工具结果可能结束运行的中断状态；终态不可恢复标记跨序列化保留，后续带该状态的运行在 Session 对账、沙箱准备、模型调用、工具、护栏或钩子之前抛出 UserError，应另起新运行而非重放旧状态。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_websocket_provider_ownership a :Capability ;
+    rdfs:label "Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束" ;
+    rdfs:comment "省略 RunConfig 或 dict 未含 model_provider 时，Runner 持有隐式创建的 provider，并在非流式运行返回后、流式运行结束（含错误与取消路径）后关闭；传入 RunConfig 实例或含 model_provider 的 dict 时，应用拥有该 provider，须最终调用 aclose()。responses_websocket_session() 跨多次运行（含嵌套 agent-as-tool 继承同一 run_config）共享 WebSocket provider 与 RunConfig；每条连接一次只处理一个响应，连接时限 60 分钟；重连后 store=False 与 ZDR 流程无法恢复未缓存的 previous_response_id，需用完整输入上下文或本地 Session 状态重建链条。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_352_purge_similar_project_session_scope a :Session ;
+    rdfs:label "2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话" ;
+    rdfs:comment "2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_background_move_retains_unsaved_session a :Session ;
+    rdfs:label "2.1.352 转入后台时未落盘会话保留打开，并说明原因" ;
+    rdfs:comment "2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_bg_resume_restart_before_first_turn a :Session ;
+    rdfs:label "2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话" ;
+    rdfs:comment "2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_desktop_account_overwrites_dotclaude_state a :PermissionBoundary ;
+    rdfs:label "2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号" ;
+    rdfs:comment "2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_cli_agent_model_family_unavailable_stepdown a :ModelService ;
+    rdfs:label "2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型" ;
+    rdfs:comment "2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -78846,3 +78921,171 @@
 
 :skill_project_dir_substitution :documented_by :doc_claude_code_official_documentation ;
     :relationNote "Official public Skills documentation source" .
+
+:product_openai_agents_sdk :exposes :memctx_openai_result_history_app_owned ;
+    :relationNote "SDK 提供应用自持历史状态策略" .
+
+:memctx_openai_result_history_app_owned :integrates_with :cap_openai_sessions ;
+    :relationNote "与 SDK Session 策略并列对照" .
+
+:memctx_openai_result_history_app_owned :integrates_with :session_openai_previous_response_id ;
+    :relationNote "与服务端 continuation ID 策略并列对照" .
+
+:memctx_openai_result_history_app_owned :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行与结果" .
+
+:product_openai_agents_sdk :exposes :cap_openai_session_history_mutation_ops ;
+    :relationNote "SDK Session 提供历史条目操作" .
+
+:cap_openai_session_history_mutation_ops :integrates_with :cap_openai_sessions ;
+    :relationNote "挂接 Sessions 持久记忆层" .
+
+:cap_openai_session_history_mutation_ops :integrates_with :cap_openai_agents_session_history_merge_limit ;
+    :relationNote "历史条数限制与合并回调之外的条目级操作" .
+
+:cap_openai_session_history_mutation_ops :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：Sessions" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_session_approval_concurrency ;
+    :relationNote "SDK Session/审批恢复须遵守并发隔离要求" .
+
+:boundary_openai_session_approval_concurrency :integrates_with :cap_openai_human_in_loop ;
+    :relationNote "挂接 HITL 审批暂停/恢复流程" .
+
+:boundary_openai_session_approval_concurrency :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：Sessions 与 HITL" .
+
+:product_openai_agents_sdk :exposes :cap_openai_nested_handoff_history_compaction ;
+    :relationNote "SDK 提供嵌套移交历史压缩配置" .
+
+:cap_openai_nested_handoff_history_compaction :integrates_with :cap_openai_handoffs ;
+    :relationNote "挂接 handoff 委派机制" .
+
+:cap_openai_nested_handoff_history_compaction :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行配置与结果" .
+
+:product_openai_agents_sdk :exposes :cap_openai_tool_name_collision_policy ;
+    :relationNote "SDK 提供工具命名冲突策略配置" .
+
+:cap_openai_tool_name_collision_policy :integrates_with :cap_openai_function_tools ;
+    :relationNote "挂接函数工具注册与调度" .
+
+:cap_openai_tool_name_collision_policy :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行代理" .
+
+:product_openai_agents_sdk :exposes :cap_openai_tool_not_found_behavior ;
+    :relationNote "SDK 提供未匹配工具容错配置" .
+
+:cap_openai_tool_not_found_behavior :integrates_with :cap_openai_function_tools ;
+    :relationNote "挂接函数工具查找路径" .
+
+:cap_openai_tool_not_found_behavior :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行代理" .
+
+:product_openai_agents_sdk :exposes :cap_openai_tool_execution_concurrency ;
+    :relationNote "SDK 提供工具执行并发与护栏时序配置" .
+
+:cap_openai_tool_execution_concurrency :integrates_with :cap_openai_function_tools ;
+    :relationNote "挂接函数工具执行" .
+
+:cap_openai_tool_execution_concurrency :integrates_with :cap_openai_tool_use_behavior ;
+    :relationNote "挂接工具使用行为规则" .
+
+:cap_openai_tool_execution_concurrency :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行代理" .
+
+:product_openai_agents_sdk :constrained_by :boundary_openai_approval_decision_scope ;
+    :relationNote "SDK 审批决策作用域受边界约束" .
+
+:boundary_openai_approval_decision_scope :integrates_with :cap_openai_human_in_loop ;
+    :relationNote "挂接 HITL 审批决策流" .
+
+:boundary_openai_approval_decision_scope :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：Human-in-the-loop" .
+
+:product_openai_agents_sdk :exposes :cap_openai_run_state_pending_input ;
+    :relationNote "SDK RunState 提供暂存输入能力" .
+
+:cap_openai_run_state_pending_input :integrates_with :cap_openai_agents_results ;
+    :relationNote "挂接运行结果与 RunState 恢复" .
+
+:cap_openai_run_state_pending_input :integrates_with :cap_openai_human_in_loop ;
+    :relationNote "挂接审批中断恢复路径" .
+
+:cap_openai_run_state_pending_input :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：Results" .
+
+:product_openai_agents_sdk :exposes :cap_openai_websocket_provider_ownership ;
+    :relationNote "SDK 管理 provider 归属与连接生命周期" .
+
+:cap_openai_websocket_provider_ownership :integrates_with :cap_openai_responses_websocket_transport ;
+    :relationNote "挂接 Responses WebSocket 传输" .
+
+:cap_openai_websocket_provider_ownership :integrates_with :cap_openai_agents_model_provider ;
+    :relationNote "挂接模型提供方选择机制" .
+
+:cap_openai_websocket_provider_ownership :documented_by :repo_openai_agents_python ;
+    :relationNote "Python Agents SDK 官方文档：运行代理" .
+
+:class:Session :instance_of :entry_2_1_352_purge_similar_project_session_scope ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_background_move_retains_unsaved_session ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_bg_resume_restart_before_first_turn ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_desktop_account_overwrites_dotclaude_state ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:ModelService :instance_of :entry_2_1_352_cli_agent_model_family_unavailable_stepdown ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_purge_similar_project_session_scope :integrates_with :session_purge ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_purge_similar_project_session_scope :integrates_with :doc_session_delete_data ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_move_retains_unsaved_session :integrates_with :bg_session ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_move_retains_unsaved_session :integrates_with :session_resume ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_bg_resume_restart_before_first_turn :integrates_with :bg_session ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_bg_resume_restart_before_first_turn :integrates_with :session_resume ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_desktop_account_overwrites_dotclaude_state :integrates_with :settings_state_dotclaude ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_desktop_account_overwrites_dotclaude_state :integrates_with :surface_desktop ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cli_agent_model_family_unavailable_stepdown :integrates_with :doc_subagent_model_alias_family_resolution ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cli_agent_model_family_unavailable_stepdown :integrates_with :entry_2_1_332_model_default_stepdown_unavailable ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cli_agent_model_family_unavailable_stepdown :integrates_with :cap_subagents ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_purge_similar_project_session_scope :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_move_retains_unsaved_session :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_bg_resume_restart_before_first_turn :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_desktop_account_overwrites_dotclaude_state :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cli_agent_model_family_unavailable_stepdown :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .

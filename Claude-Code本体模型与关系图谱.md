@@ -7052,6 +7052,21 @@
 | agent_adk_database_session_service | 代理 SDK | ADK DatabaseSessionService relational-database persistent session backend | official-open-source-agent-framework-verify-repository | DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService. |
 | skill_effort_substitution | 技能 | 技能内容 `${CLAUDE_EFFORT}`：当前推理强度级别替换变量 | official-public-docs-derived | Official Skills documentation: inside skill content, `${CLAUDE_EFFORT}` expands to the active effort level (`low`, `medium`, `high`, `xhigh`, or `max`). A skill can adapt its instructions to that setting. The variable carries effort metadata only; it is not persistent memory retrieval, session-history search, tool authorization, or an AGI capability claim. |
 | skill_project_dir_substitution | 技能 | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | official-public-docs-derived | Official Skills documentation: `${CLAUDE_PROJECT_DIR}` is usually the directory in which the session started. Skill content can use it to reference project-local scripts or files, such as `${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh`, independently of where the skill itself is installed. This path expansion does not imply directory trust or file-access authorization; for MCP-delivered skills, the official restriction may leave the placeholder literal instead of substituting it. |
+| memctx_openai_result_history_app_owned | 记忆上下文 | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | official-public-docs-derived | Runner 状态策略三选一：应用自持 result.history（回放就绪历史，适合小型聊天循环与最大控制权）；Session（SDK 自动加载并保存历史、可恢复审批流，应用控制存储后端）；服务端托管 continuation（conversation_id / previous_response_id / auto_previous_response_id）。无 Session 时应用自行用 to_input_list() 等维护轮次状态。result.history 是对话历史回放视图，不是向量记忆、embedding 检索或自动 RAG。 |
+| cap_openai_session_history_mutation_ops | 能力项 | Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | official-public-docs-derived | Session 内存操作原语：get_items() 读取全部条目；add_items() 追加新条目；pop_item() 移除并返回最近一条；clear_session() 清空全部条目。pop_item 用于撤销或修正上一轮：先弹出助手回复再弹出用户提问，随后以修正后的问题重跑。这些是历史写入/修正操作，不改变 Session 后端既有的存储信任边界。 |
+| boundary_openai_session_approval_concurrency | 安全与许可边界 | Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | official-public-docs-derived | 运行因审批暂停后，须等待该中断运行结束，再用同一 Session 启动另一次运行；否则第二次运行可能把工具调用与其结果之间的消息写入历史，后续 Chat Completions 可能拒绝该历史。审批恢复须复用同一 Session 实例，或使用配置了同一 session_id 与同一底层存储后端的另一实例。 |
+| cap_openai_nested_handoff_history_compaction | 能力项 | Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | official-public-docs-derived | RunConfig(nest_handoff_history=True) 或 Handoff.nest_handoff_history 为 opt-in beta：可压缩摘要的历史被整理为有序助手摘要段，原始无损消息项同时保留在原位置；默认关闭，未开启时透传原始 transcript。handoff_history_mapper 可替换内置摘要段；会话/RunState/to_input_list() 按消息出现位置精确跟踪，不按内容去重，分别发生的相同消息仍为独立条目。 |
+| cap_openai_tool_name_collision_policy | 能力项 | Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | official-public-docs-derived | 未命名空间的函数工具与移交名称冲突时，tool_name_collision_policy 默认 warn：记录可操作告警并只暴露当前调度胜者；error 在模型调用前抛出 UserError。命名空间工具与延迟加载工具的严格校验保持不变，不受该策略影响。 |
+| cap_openai_tool_not_found_behavior | 能力项 | Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | official-public-docs-derived | 模型发出的函数工具调用找不到当前代理可用工具时，默认抛出 ModelBehaviorError；设为 return_error_to_model 后，SDK 追加该未解析工具调用的 function_call_output 并重跑模型，使其选择可用工具或放弃调用。该选项目前仅作用于函数工具名称查找失败；其他无效工具载荷沿用既有错误行为。 |
+| cap_openai_tool_execution_concurrency | 能力项 | Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | official-public-docs-derived | ToolExecutionConfig.max_function_tool_concurrency 限制单次运行内 SDK 本地函数工具的并发数量；ModelSettings.parallel_tool_calls 控制模型是否可在单条响应中发出多个工具调用，两者职责分开。pre_approval_tool_input_guardrails 为 True 时，函数工具输入护栏在待审批中断发出前运行；通过预检的调用在审批后执行前仍会再次运行同一输入护栏。 |
+| boundary_openai_approval_decision_scope | 安全与许可边界 | Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | official-public-docs-derived | 单次审批决策按调用 ID 作用；函数工具粘性决策按请求审批的代理隔离，不同代理不因同名工具继承决策。ShellTool/ApplyPatchTool 粘性决策按工具类型与名称匹配，不按所属代理、执行者或编辑器；宿主 MCP 粘性决策以 server_label 与工具名组合为键。RunState 保存粘性决策并跨 JSON/字符串序列化存活；换用不同执行权限时应新建 RunContextWrapper，复用持有审批的旧包装器会携带旧决策。 |
+| cap_openai_run_state_pending_input | 能力项 | Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | official-public-docs-derived | RunState.add_input() 在运行暂停或整轮结束后、下次模型调用到达前暂存新用户输入；字符串转为用户消息，多次调用保持插入顺序；暂存输入随 RunState 序列化存活，恢复后作为 durable InputItem 写入 Session 或服务端请求。add_input 拒绝终态、无剩余模型轮次、已接受模型响应待本地处理、以及待处理工具结果可能结束运行的中断状态；终态不可恢复标记跨序列化保留，后续带该状态的运行在 Session 对账、沙箱准备、模型调用、工具、护栏或钩子之前抛出 UserError，应另起新运行而非重放旧状态。 |
+| cap_openai_websocket_provider_ownership | 能力项 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | official-public-docs-derived | 省略 RunConfig 或 dict 未含 model_provider 时，Runner 持有隐式创建的 provider，并在非流式运行返回后、流式运行结束（含错误与取消路径）后关闭；传入 RunConfig 实例或含 model_provider 的 dict 时，应用拥有该 provider，须最终调用 aclose()。responses_websocket_session() 跨多次运行（含嵌套 agent-as-tool 继承同一 run_config）共享 WebSocket provider 与 RunConfig；每条连接一次只处理一个响应，连接时限 60 分钟；重连后 store=False 与 ZDR 流程无法恢复未缓存的 previous_response_id，需用完整输入上下文或本地 Session 状态重建链条。 |
+| entry_2_1_352_purge_similar_project_session_scope | 会话 | 2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话 | official-public-changelog-entry | 2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。 |
+| entry_2_1_352_background_move_retains_unsaved_session | 会话 | 2.1.352 转入后台时未落盘会话保留打开，并说明原因 | official-public-changelog-entry | 2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。 |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 会话 | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | official-public-changelog-entry | 2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。 |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 权限边界 | 2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号 | official-public-changelog-entry | 2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。 |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 模型服务 | 2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型 | official-public-changelog-entry | 2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21621,6 +21636,62 @@
 | class:Skill | 归类为 | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | TBox class alignment |
 | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | 集成 | Skill YAML frontmatter 字段集（name/description/shell/allowed-tools/disallowed-tools/agent 等） | Official Skills documentation; skill frontmatter substitution variable anchor |
 | 技能内容 `${CLAUDE_PROJECT_DIR}`：会话启动项目目录替换变量 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation source |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | SDK 提供应用自持历史状态策略 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 与 SDK Session 策略并列对照 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 集成 | Responses API · previousResponseId（响应链续接原语） | 与服务端 continuation ID 策略并列对照 |
+| Agents SDK · result.history 应用自持回放历史（无 Session 策略） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行与结果 |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | SDK Session 提供历史条目操作 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 集成 | Agents SDK · Sessions（会话持久记忆层） | 挂接 Sessions 持久记忆层 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 集成 | Agents SDK Session 历史条数限制、完整轮次保护与输入合并回调 | 历史条数限制与合并回调之外的条目级操作 |
+| Agents SDK · Session 历史条目增删操作（get/add/pop/clear） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Sessions |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | SDK Session/审批恢复须遵守并发隔离要求 |
+| Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接 HITL 审批暂停/恢复流程 |
+| Agents SDK · 审批挂起期间同一 Session 并发写入隔离边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Sessions 与 HITL |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | SDK 提供嵌套移交历史压缩配置 |
+| Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | 集成 | Agents SDK · Handoffs（代理任务委派） | 挂接 handoff 委派机制 |
+| Agents SDK · 嵌套移交历史摘要压缩（nest_handoff_history beta） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行配置与结果 |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | SDK 提供工具命名冲突策略配置 |
+| Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具注册与调度 |
+| Agents SDK · 函数工具与移交同名冲突策略（tool_name_collision_policy） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | SDK 提供未匹配工具容错配置 |
+| Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具查找路径 |
+| Agents SDK · 未匹配工具调用的容错行为（tool_not_found_behavior） | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | SDK 提供工具执行并发与护栏时序配置 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 集成 | Agents SDK · Function Tools（函数工具与 Schema 校验） | 挂接函数工具执行 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 集成 | Agents SDK · Tool Use Behavior（工具结果回灌与停止策略） | 挂接工具使用行为规则 |
+| Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| OpenAI Agents SDK | 受边界约束 | Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | SDK 审批决策作用域受边界约束 |
+| Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接 HITL 审批决策流 |
+| Agents SDK · 审批粘性决策的作用域与跨代理继承边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Human-in-the-loop |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | SDK RunState 提供暂存输入能力 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 集成 | Agents SDK · Results（运行结果、回放项与中断状态） | 挂接运行结果与 RunState 恢复 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 集成 | Agents SDK · Human in the Loop（人工介入） | 挂接审批中断恢复路径 |
+| Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：Results |
+| OpenAI Agents SDK | 提供能力 | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | SDK 管理 provider 归属与连接生命周期 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · Responses WebSocket 共享连接传输 | 挂接 Responses WebSocket 传输 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 集成 | Agents SDK · 模型提供方与模型形态选择（Responses / Chat Completions / 非 OpenAI 提供方） | 挂接模型提供方选择机制 |
+| Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | 由公开文档说明 | openai/openai-agents-python 官方代码仓库 | Python Agents SDK 官方文档：运行代理 |
+| class:Session | 归类为 | 2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话 | Official changelog evidence; ABox-only TBox alignment |
+| class:Session | 归类为 | 2.1.352 转入后台时未落盘会话保留打开，并说明原因 | Official changelog evidence; ABox-only TBox alignment |
+| class:Session | 归类为 | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | Official changelog evidence; ABox-only TBox alignment |
+| class:PermissionBoundary | 归类为 | 2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号 | Official changelog evidence; ABox-only TBox alignment |
+| class:ModelService | 归类为 | 2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 集成 | 会话清理：claude purge / claude rm | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 集成 | 会话 transcript 与相关状态删除命令及保留期清理边界 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 集成 | Background session 后台会话 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 集成 | 会话恢复 Resume/Continue | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 集成 | Background session 后台会话 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 集成 | 会话恢复 Resume/Continue | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 集成 | ~/.claude.json 客户端自持状态文件（账号/MCP/项目信任/全局配置键） | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 集成 | 桌面应用 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | Subagent model alias family and unknown-family resolution | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | Default model selection steps to an available older model instead of stopping on error | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 集成 | 子代理编排 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_purge_similar_project_session_scope | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_background_move_retains_unsaved_session | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_bg_resume_restart_before_first_turn | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_desktop_account_overwrites_dotclaude_state | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
