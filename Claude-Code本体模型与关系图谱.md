@@ -7067,6 +7067,11 @@
 | entry_2_1_352_bg_resume_restart_before_first_turn | 会话 | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | official-public-changelog-entry | 2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。 |
 | entry_2_1_352_desktop_account_overwrites_dotclaude_state | 权限边界 | 2.1.352 Desktop 会话覆盖 `~/.claude.json` 账号状态可能切换同机终端/VS Code 账号 | official-public-changelog-entry | 2.1.352 changelog：Claude Desktop 会话此前会覆盖 `~/.claude.json` 中已登录账号，可能让同一台机器上的终端或 VS Code 会话切换到另一个账号或组织。条目记录共享客户端状态文件的账号隔离边界；登录凭证、作用域和托管设置仍由官方认证与策略规则约束。 |
 | entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 模型服务 | 2.1.352 `--agent` 模型家族不可用时在 Claude API/Bedrock/Vertex/Foundry 降级旧版模型 | official-public-changelog-entry | 2.1.352 changelog：`claude --agent` 此前在 Claude API、Bedrock、Vertex 和 Foundry 上，当代理配置的 `model: opus` 或其他家族不可用时会失败；现在可降级到较旧可用模型。条目记录代理模型家族解析与回退边界；可用模型、提供方允许列表和自动模式约束不由该条目推断。 |
+| cap_qwen_agent_bm25_keyword_rag | 能力项 | Qwen-Agent 内置 BM25 关键词 RAG 检索 | open-source-agent-framework-verify-repository | Qwen-Agent 内置 RAG 接收 .pdf、.docx、.pptx、.txt、.csv、.tsv、.xlsx、.xls、.html 等文件；DocParser 将文档切成文本块，parser_page_size 默认 500 tokens。默认经 rank_bm25 做 BM25 稀疏关键词匹配，rag_searchers 可选择 keyword_search、front_page_search 或混合策略；检索结果受 max_ref_token 默认 20000 tokens 限制。可选 LLM 按 SplitQueryThenGenKeyword 生成中英文结构化关键词；无 LLM 时直接使用原始查询。检索内容经 retrieval 工具以结构化 JSON 返回；该实现不需要 embeddings 或 vector database。 |
+| cap_qwen_agent_context_turn_truncation_folding | 能力项 | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | open-source-agent-framework-verify-repository | Qwen-Agent 在 agent.run(...) 或 llm.call(...) 时自动执行上下文管理；仅当上下文长度达到 max_input_tokens 才修改消息。策略依次为：S1 从最老整轮开始删除；S2 折叠最老工具响应（排除最近步骤）；S3 删除最老工具调用步骤（排除用户 Query 与最终 Response）；S4 渐进折叠最近步骤工具响应；S5 截断本轮 User Query 或最终 Response。官方注明该策略让上下文接近无限长度，但记忆记录仍不理想，更高级上下文记忆模块尚未提供。 |
+| cap_qwen_agent_groupchat_multiagent_orchestration | 能力项 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | open-source-agent-framework-verify-repository | Qwen-Agent GroupChat 是通用多代理类，管理一组 Agents 并自动维持发言顺序。收到外部输入后，它协调内置 Agent 的发言顺序并依次向用户返回响应。Human-in-the-loop 场景中用户也被定义为 Agent，群聊必要时可请求用户反馈；用户可随时中断群聊。 |
+| memctx_bailian_legacy_memory_node_variable | 记忆上下文 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | official-public-docs-derived | 百炼旧版长期记忆通过记忆片段（MemoryNode）和记忆变量（MemoryVariable）管理。MemoryNode 自动提取对话中的用户个性化信息，易受临时性信息干扰；MemoryVariable 是手动定义字段的键值对，值可由模型推理或人工输入，权重高于记忆片段，用于校准片段的不完整性和即时偏差。调用应用时系统按传入 Memory ID 自动召回记忆片段和变量，并与当前提问一起交给模型；不传 Memory ID 时使用应用绑定的默认 Memory ID。Memory ID 在同一阿里云 UID 下唯一，已在其他应用使用的 Memory ID 不能删除。 |
+| cap_qwen_code_project_instructions_context_compaction | 能力项 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | official-public-docs-derived | Qwen Code 准备模型请求时组合对话历史、项目指令、工具定义和任务内容。1.x 文档默认上下文文件名为 AGENTS.md；/init 分析项目并生成指令，提交前需复核。目录级指令受工作区和信任规则约束，访问目录时可加载嵌套指令。settings 的 context.fileName 可设置单个文件名或数组。/context 展示上下文窗口用量及 conversation、system instructions、tool schemas 分解；/context-window 只管理模型支持的窗口偏好；/compact 用摘要替换早期对话上下文，可提供保留指引，但摘要可能遗漏细节。自动记忆与 AGENTS.md、保存的会话转录相互分离。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21692,6 +21697,20 @@
 | entry_2_1_352_bg_resume_restart_before_first_turn | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 | entry_2_1_352_desktop_account_overwrites_dotclaude_state | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 | entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| class:Capability | 归类为 | Qwen-Agent 内置 BM25 关键词 RAG 检索 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent 内置 BM25 关键词 RAG 检索 | Built-in RAG retrieval capability provided by the Qwen-Agent framework. |
+| Qwen-Agent 内置 BM25 关键词 RAG 检索 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent RAG documentation and source repository. |
+| class:Capability | 归类为 | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | Runtime context management strategy executed by Qwen-Agent. |
+| Qwen-Agent 上下文轮次截断与工具响应折叠策略 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent context-management documentation and source repository. |
+| class:Capability | 归类为 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | GroupChat multi-agent orchestration supplied by Qwen-Agent. |
+| Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent GroupChat documentation and source repository. |
+| class:MemoryContext | 归类为 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 提供能力 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | Model Studio hosted long-term MemoryNode/MemoryVariable retrieval context. |
+| class:Capability | 归类为 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | TBox classification edge; official public documentation. |
+| Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | Qwen Code project-instruction discovery, context diagnostic and compaction capability. |
+| Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code context-and-memory documentation repository. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

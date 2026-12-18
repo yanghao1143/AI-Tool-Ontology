@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7020** 个实例、**14620** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7025** 个实例、**14634** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3298,6 +3298,10 @@
 | cap_openai_tool_execution_concurrency | Agents SDK · 本地函数工具并发执行与审批护栏时序配置 | official-public-docs-derived | ToolExecutionConfig.max_function_tool_concurrency 限制单次运行内 SDK 本地函数工具的并发数量；ModelSettings.parallel_tool_calls 控制模型是否可在单条响应中发出多个工具调用，两者职责分开。pre_approval_tool_input_guardrails 为 True 时，函数工具输入护栏在待审批中断发出前运行；通过预检的调用在审批后执行前仍会再次运行同一输入护栏。 |
 | cap_openai_run_state_pending_input | Agents SDK · RunState.add_input 恢复前暂存输入与不可恢复终态边界 | official-public-docs-derived | RunState.add_input() 在运行暂停或整轮结束后、下次模型调用到达前暂存新用户输入；字符串转为用户消息，多次调用保持插入顺序；暂存输入随 RunState 序列化存活，恢复后作为 durable InputItem 写入 Session 或服务端请求。add_input 拒绝终态、无剩余模型轮次、已接受模型响应待本地处理、以及待处理工具结果可能结束运行的中断状态；终态不可恢复标记跨序列化保留，后续带该状态的运行在 Session 对账、沙箱准备、模型调用、工具、护栏或钩子之前抛出 UserError，应另起新运行而非重放旧状态。 |
 | cap_openai_websocket_provider_ownership | Agents SDK · 模型提供方归属、连接生命周期与 WebSocket 复用约束 | official-public-docs-derived | 省略 RunConfig 或 dict 未含 model_provider 时，Runner 持有隐式创建的 provider，并在非流式运行返回后、流式运行结束（含错误与取消路径）后关闭；传入 RunConfig 实例或含 model_provider 的 dict 时，应用拥有该 provider，须最终调用 aclose()。responses_websocket_session() 跨多次运行（含嵌套 agent-as-tool 继承同一 run_config）共享 WebSocket provider 与 RunConfig；每条连接一次只处理一个响应，连接时限 60 分钟；重连后 store=False 与 ZDR 流程无法恢复未缓存的 previous_response_id，需用完整输入上下文或本地 Session 状态重建链条。 |
+| cap_qwen_agent_bm25_keyword_rag | Qwen-Agent 内置 BM25 关键词 RAG 检索 | open-source-agent-framework-verify-repository | Qwen-Agent 内置 RAG 接收 .pdf、.docx、.pptx、.txt、.csv、.tsv、.xlsx、.xls、.html 等文件；DocParser 将文档切成文本块，parser_page_size 默认 500 tokens。默认经 rank_bm25 做 BM25 稀疏关键词匹配，rag_searchers 可选择 keyword_search、front_page_search 或混合策略；检索结果受 max_ref_token 默认 20000 tokens 限制。可选 LLM 按 SplitQueryThenGenKeyword 生成中英文结构化关键词；无 LLM 时直接使用原始查询。检索内容经 retrieval 工具以结构化 JSON 返回；该实现不需要 embeddings 或 vector database。 |
+| cap_qwen_agent_context_turn_truncation_folding | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | open-source-agent-framework-verify-repository | Qwen-Agent 在 agent.run(...) 或 llm.call(...) 时自动执行上下文管理；仅当上下文长度达到 max_input_tokens 才修改消息。策略依次为：S1 从最老整轮开始删除；S2 折叠最老工具响应（排除最近步骤）；S3 删除最老工具调用步骤（排除用户 Query 与最终 Response）；S4 渐进折叠最近步骤工具响应；S5 截断本轮 User Query 或最终 Response。官方注明该策略让上下文接近无限长度，但记忆记录仍不理想，更高级上下文记忆模块尚未提供。 |
+| cap_qwen_agent_groupchat_multiagent_orchestration | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | open-source-agent-framework-verify-repository | Qwen-Agent GroupChat 是通用多代理类，管理一组 Agents 并自动维持发言顺序。收到外部输入后，它协调内置 Agent 的发言顺序并依次向用户返回响应。Human-in-the-loop 场景中用户也被定义为 Agent，群聊必要时可请求用户反馈；用户可随时中断群聊。 |
+| cap_qwen_code_project_instructions_context_compaction | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | official-public-docs-derived | Qwen Code 准备模型请求时组合对话历史、项目指令、工具定义和任务内容。1.x 文档默认上下文文件名为 AGENTS.md；/init 分析项目并生成指令，提交前需复核。目录级指令受工作区和信任规则约束，访问目录时可加载嵌套指令。settings 的 context.fileName 可设置单个文件名或数组。/context 展示上下文窗口用量及 conversation、system instructions、tool schemas 分解；/context-window 只管理模型支持的窗口偏好；/compact 用摘要替换早期对话上下文，可提供保留指引，但摘要可能遗漏细节。自动记忆与 AGENTS.md、保存的会话转录相互分离。 |
 
 ## 安全与许可边界
 
@@ -5953,6 +5957,7 @@
 | memctx_openai_agents_api_events_items | Agents API 会话事件流与已保存 Items 历史上下文 | official-public-docs-derived | Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。 |
 | memctx_qwen_character_long_term_memory | Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文 | official-public-docs-derived | 角色扮演模型上下文限制为 32K Token；启用长期记忆后定期把历史对话摘要压缩到 1,000 Token 以内，保留关键上下文以支持超长多轮对话。该能力仅支持中文场景。每次请求必须通过 x-dashscope-aca-session 传入唯一会话 ID；系统自动清除 365 天内未使用的 session。人设通过 character_options.profile 传入，messages 只需包含新增消息，系统加载并管理历史记忆与摘要。memory_entries 为触发摘要的未摘要消息条数，范围 20–400，默认 200；skip_save_types 可跳过 user、system、assistant、output 类型消息。摘要异步生成并产生模型调用计费，由 qwen-plus-character 生成；摘要仅汇总关键用户画像与时间信息，不支持直接查询，也无法完整保留全文细节。 |
 | memctx_openai_result_history_app_owned | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | official-public-docs-derived | Runner 状态策略三选一：应用自持 result.history（回放就绪历史，适合小型聊天循环与最大控制权）；Session（SDK 自动加载并保存历史、可恢复审批流，应用控制存储后端）；服务端托管 continuation（conversation_id / previous_response_id / auto_previous_response_id）。无 Session 时应用自行用 to_input_list() 等维护轮次状态。result.history 是对话历史回放视图，不是向量记忆、embedding 检索或自动 RAG。 |
+| memctx_bailian_legacy_memory_node_variable | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | official-public-docs-derived | 百炼旧版长期记忆通过记忆片段（MemoryNode）和记忆变量（MemoryVariable）管理。MemoryNode 自动提取对话中的用户个性化信息，易受临时性信息干扰；MemoryVariable 是手动定义字段的键值对，值可由模型推理或人工输入，权重高于记忆片段，用于校准片段的不完整性和即时偏差。调用应用时系统按传入 Memory ID 自动召回记忆片段和变量，并与当前提问一起交给模型；不传 Memory ID 时使用应用绑定的默认 Memory ID。Memory ID 在同一阿里云 UID 下唯一，已在其他应用使用的 Memory ID 不能删除。 |
 
 ## Skill
 
@@ -21465,6 +21470,20 @@
 | entry_2_1_352_bg_resume_restart_before_first_turn | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 | entry_2_1_352_desktop_account_overwrites_dotclaude_state | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 | entry_2_1_352_cli_agent_model_family_unavailable_stepdown | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| class:Capability | 归类为 | Qwen-Agent 内置 BM25 关键词 RAG 检索 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent 内置 BM25 关键词 RAG 检索 | Built-in RAG retrieval capability provided by the Qwen-Agent framework. |
+| Qwen-Agent 内置 BM25 关键词 RAG 检索 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent RAG documentation and source repository. |
+| class:Capability | 归类为 | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | Runtime context management strategy executed by Qwen-Agent. |
+| Qwen-Agent 上下文轮次截断与工具响应折叠策略 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent context-management documentation and source repository. |
+| class:Capability | 归类为 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | TBox classification edge; official public documentation. |
+| Qwen-Agent Framework | 集成 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | GroupChat multi-agent orchestration supplied by Qwen-Agent. |
+| Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | 由公开文档说明 | QwenLM/Qwen-Agent 官方仓库 | Qwen-Agent GroupChat documentation and source repository. |
+| class:MemoryContext | 归类为 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | TBox classification edge; official public documentation. |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | Model Studio hosted long-term MemoryNode/MemoryVariable retrieval context. |
+| class:Capability | 归类为 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | TBox classification edge; official public documentation. |
+| Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | Qwen Code project-instruction discovery, context diagnostic and compaction capability. |
+| Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code context-and-memory documentation repository. |
 
 ## 边界规则
 

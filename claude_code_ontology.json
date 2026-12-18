@@ -111608,6 +111608,150 @@
         "official_source": "Claude Code CHANGELOG.md"
       },
       "permissions": "回退只发生在官方支持的 provider 与可用模型范围内；该条目不声明私有模型路由、权重开放或跨提供商自由切换。"
+    },
+    {
+      "id": "cap_qwen_agent_bm25_keyword_rag",
+      "class": "Capability",
+      "label": "Qwen-Agent 内置 BM25 关键词 RAG 检索",
+      "license_status": "open-source-agent-framework-verify-repository",
+      "permissions": "RAG 属于 Qwen-Agent 框架内的可选检索能力，需安装 qwen-agent[rag]；官方文档只证明文档分块、BM25 稀疏关键词匹配和 retrieval 工具输出，不推断隐藏向量索引、外部持久知识库权限或语料审批机制。",
+      "summary": "Qwen-Agent 内置 RAG 接收 .pdf、.docx、.pptx、.txt、.csv、.tsv、.xlsx、.xls、.html 等文件；DocParser 将文档切成文本块，parser_page_size 默认 500 tokens。默认经 rank_bm25 做 BM25 稀疏关键词匹配，rag_searchers 可选择 keyword_search、front_page_search 或混合策略；检索结果受 max_ref_token 默认 20000 tokens 限制。可选 LLM 按 SplitQueryThenGenKeyword 生成中英文结构化关键词；无 LLM 时直接使用原始查询。检索内容经 retrieval 工具以结构化 JSON 返回；该实现不需要 embeddings 或 vector database。",
+      "sources": [
+        "https://qwenlm.github.io/Qwen-Agent/en/guide/core_moduls/rag/",
+        "https://github.com/QwenLM/Qwen-Agent"
+      ],
+      "attributes": {
+        "supported_file_types": [
+          ".pdf",
+          ".docx",
+          ".pptx",
+          ".txt",
+          ".csv",
+          ".tsv",
+          ".xlsx",
+          ".xls",
+          ".html"
+        ],
+        "parser": "DocParser",
+        "parser_page_size_tokens": 500,
+        "retrieval_algorithm": "BM25 via rank_bm25",
+        "searchers": [
+          "keyword_search",
+          "front_page_search",
+          "hybrid combinations"
+        ],
+        "max_ref_token_tokens": 20000,
+        "optional_keyword_generation": {
+          "default_strategy": "SplitQueryThenGenKeyword",
+          "fallback_without_llm": "original query used directly"
+        },
+        "output": "structured JSON string returned through the retrieval tool",
+        "implementation_boundary": "no embeddings or vector database required by this documented implementation",
+        "extra_dependency": "qwen-agent[rag]"
+      }
+    },
+    {
+      "id": "cap_qwen_agent_context_turn_truncation_folding",
+      "class": "Capability",
+      "label": "Qwen-Agent 上下文轮次截断与工具响应折叠策略",
+      "license_status": "open-source-agent-framework-verify-repository",
+      "permissions": "该机制只在上下文达到 max_input_tokens 时自动修改请求上下文；被删除或折叠的旧轮次、工具记录可能不再完整可见。它是运行时上下文压缩/截断，不是持久记忆存储。",
+      "summary": "Qwen-Agent 在 agent.run(...) 或 llm.call(...) 时自动执行上下文管理；仅当上下文长度达到 max_input_tokens 才修改消息。策略依次为：S1 从最老整轮开始删除；S2 折叠最老工具响应（排除最近步骤）；S3 删除最老工具调用步骤（排除用户 Query 与最终 Response）；S4 渐进折叠最近步骤工具响应；S5 截断本轮 User Query 或最终 Response。官方注明该策略让上下文接近无限长度，但记忆记录仍不理想，更高级上下文记忆模块尚未提供。",
+      "sources": [
+        "https://qwenlm.github.io/Qwen-Agent/en/guide/core_moduls/context/",
+        "https://github.com/QwenLM/Qwen-Agent"
+      ],
+      "attributes": {
+        "trigger": "only when context length reaches max_input_tokens",
+        "entry_points": [
+          "agent.run(...)",
+          "llm.call(...)"
+        ],
+        "stages": [
+          "S1: remove oldest complete conversation turn while over limit",
+          "S2: fold oldest tool response, excluding the most recent step",
+          "S3: remove oldest tool-call step, excluding user Query and final Response",
+          "S4: progressively fold the most recent step's tool response",
+          "S5: truncate this turn's User Query or final Response"
+        ],
+        "memory_boundary": "runtime context truncation/folding; official docs state memory recording remains suboptimal and do not document a durable memory store here"
+      }
+    },
+    {
+      "id": "cap_qwen_agent_groupchat_multiagent_orchestration",
+      "class": "Capability",
+      "label": "Qwen-Agent GroupChat 多代理发言编排与人工反馈循环",
+      "license_status": "open-source-agent-framework-verify-repository",
+      "permissions": "GroupChat 编排其成员 Agent 的发言顺序；官方文档把用户在 human-in-the-loop 中也定义为 Agent，并记录用户可随时中断群聊，但未公开成员优先级、审批矩阵或子代理权限隔离实现。",
+      "summary": "Qwen-Agent GroupChat 是通用多代理类，管理一组 Agents 并自动维持发言顺序。收到外部输入后，它协调内置 Agent 的发言顺序并依次向用户返回响应。Human-in-the-loop 场景中用户也被定义为 Agent，群聊必要时可请求用户反馈；用户可随时中断群聊。",
+      "sources": [
+        "https://qwenlm.github.io/Qwen-Agent/en/guide/core_moduls/agent/",
+        "https://github.com/QwenLM/Qwen-Agent"
+      ],
+      "attributes": {
+        "class": "GroupChat",
+        "members": "configured list of Agents",
+        "input": "external message enters the group chat",
+        "orchestration": "automatically coordinates speaking order and returns member responses sequentially",
+        "human_in_the_loop": "user is also defined as an Agent; group chat may request user feedback when necessary",
+        "interruptible": "user can interrupt the group chat at any time",
+        "unpublished_boundary": "official docs do not specify member priority, approval matrix, or subagent isolation implementation"
+      }
+    },
+    {
+      "id": "memctx_bailian_legacy_memory_node_variable",
+      "class": "MemoryContext",
+      "label": "百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量",
+      "license_status": "official-public-docs-derived",
+      "permissions": "MemoryVariable 值可由模型推理或人工输入；MemoryNode 以 Memory ID 隔离。平台 FAQ 说明不保存原始对话记录，仅按配置的记忆变量字段提取内容；长期记忆内容当前暂无失效日期。访问、写入、删除与计费仍受 Model Studio 托管平台权限和服务条款约束。",
+      "summary": "百炼旧版长期记忆通过记忆片段（MemoryNode）和记忆变量（MemoryVariable）管理。MemoryNode 自动提取对话中的用户个性化信息，易受临时性信息干扰；MemoryVariable 是手动定义字段的键值对，值可由模型推理或人工输入，权重高于记忆片段，用于校准片段的不完整性和即时偏差。调用应用时系统按传入 Memory ID 自动召回记忆片段和变量，并与当前提问一起交给模型；不传 Memory ID 时使用应用绑定的默认 Memory ID。Memory ID 在同一阿里云 UID 下唯一，已在其他应用使用的 Memory ID 不能删除。",
+      "sources": [
+        "https://help.aliyun.com/zh/model-studio/long-term-memory"
+      ],
+      "attributes": {
+        "memory_node": {
+          "name": "MemoryNode / 记忆片段",
+          "creation": "automatically extracted personalized user information from conversation",
+          "bias": "susceptible to temporary information",
+          "isolation": "storage isolated by Memory ID"
+        },
+        "memory_variable": {
+          "name": "MemoryVariable / 记忆变量",
+          "shape": "manually defined key-value fields",
+          "value_source": [
+            "model inference from user query",
+            "manual input or external user behavior data"
+          ],
+          "weight": "higher than MemoryNode; calibrates incomplete or temporarily biased fragments"
+        },
+        "memory_id_scope": "unique within the same Alibaba Cloud UID",
+        "default_memory_id": "when no Memory ID is passed, the application-bound default Memory ID is used",
+        "retrieval": "memory fragments and variables are recalled with the current user query and passed to the model",
+        "record_boundary": "platform does not retain raw conversation records; only configured memory-variable fields are extracted",
+        "expiry": "documented long-term memory content currently has no expiry date"
+      }
+    },
+    {
+      "id": "cap_qwen_code_project_instructions_context_compaction",
+      "class": "Capability",
+      "label": "Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩",
+      "license_status": "official-public-docs-derived",
+      "permissions": "磁盘上存在指令文件不等于已进入当前请求；/context 是上下文诊断而非账单；/context-window 偏好不能扩大 provider 实际模型限制；/compact 摘要可能遗漏细节。非相关任务应另开会话。",
+      "summary": "Qwen Code 准备模型请求时组合对话历史、项目指令、工具定义和任务内容。1.x 文档默认上下文文件名为 AGENTS.md；/init 分析项目并生成指令，提交前需复核。目录级指令受工作区和信任规则约束，访问目录时可加载嵌套指令。settings 的 context.fileName 可设置单个文件名或数组。/context 展示上下文窗口用量及 conversation、system instructions、tool schemas 分解；/context-window 只管理模型支持的窗口偏好；/compact 用摘要替换早期对话上下文，可提供保留指引，但摘要可能遗漏细节。自动记忆与 AGENTS.md、保存的会话转录相互分离。",
+      "sources": [
+        "https://qwenlm.github.io/qwen-code-docs/1.x/en/users/context-memory/"
+      ],
+      "attributes": {
+        "default_context_file": "AGENTS.md",
+        "init_command": "/init analyzes the project and creates tailored instructions; review before committing",
+        "directory_discovery": "scoped by workspace and trust rules; nested instructions load when the agent accesses files in that directory",
+        "file_existence_boundary": "a file on disk does not mean it is already included in the current request",
+        "setting_context_file_name": "context.fileName accepts one filename or an array",
+        "context_diagnostic": "/context shows window usage and conversation, system instructions, tool-schema breakdown; diagnostic, not a billing statement",
+        "window_preference": "/context-window manages preference only; it cannot expand the provider's actual model limit",
+        "compaction": "/compact replaces earlier conversational context with a summary; retention guidance can be supplied; summaries may omit details",
+        "memory_separation": "automatic memory is separate from human-maintained AGENTS.md files and saved conversation transcripts"
+      }
     }
   ],
   "relations": [
@@ -243202,6 +243346,132 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_qwen_agent_bm25_keyword_rag",
+      "target_label": "Qwen-Agent 内置 BM25 关键词 RAG 检索",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "agent_sdk_qwen_agent",
+      "source_label": "Qwen-Agent Framework",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_qwen_agent_bm25_keyword_rag",
+      "target_label": "Qwen-Agent 内置 BM25 关键词 RAG 检索",
+      "channel_or_note": "Built-in RAG retrieval capability provided by the Qwen-Agent framework."
+    },
+    {
+      "source_id": "cap_qwen_agent_bm25_keyword_rag",
+      "source_label": "Qwen-Agent 内置 BM25 关键词 RAG 检索",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_agent_github",
+      "target_label": "QwenLM/Qwen-Agent 官方仓库",
+      "channel_or_note": "Qwen-Agent RAG documentation and source repository."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_qwen_agent_context_turn_truncation_folding",
+      "target_label": "Qwen-Agent 上下文轮次截断与工具响应折叠策略",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "agent_sdk_qwen_agent",
+      "source_label": "Qwen-Agent Framework",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_qwen_agent_context_turn_truncation_folding",
+      "target_label": "Qwen-Agent 上下文轮次截断与工具响应折叠策略",
+      "channel_or_note": "Runtime context management strategy executed by Qwen-Agent."
+    },
+    {
+      "source_id": "cap_qwen_agent_context_turn_truncation_folding",
+      "source_label": "Qwen-Agent 上下文轮次截断与工具响应折叠策略",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_agent_github",
+      "target_label": "QwenLM/Qwen-Agent 官方仓库",
+      "channel_or_note": "Qwen-Agent context-management documentation and source repository."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_qwen_agent_groupchat_multiagent_orchestration",
+      "target_label": "Qwen-Agent GroupChat 多代理发言编排与人工反馈循环",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "agent_sdk_qwen_agent",
+      "source_label": "Qwen-Agent Framework",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "cap_qwen_agent_groupchat_multiagent_orchestration",
+      "target_label": "Qwen-Agent GroupChat 多代理发言编排与人工反馈循环",
+      "channel_or_note": "GroupChat multi-agent orchestration supplied by Qwen-Agent."
+    },
+    {
+      "source_id": "cap_qwen_agent_groupchat_multiagent_orchestration",
+      "source_label": "Qwen-Agent GroupChat 多代理发言编排与人工反馈循环",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_agent_github",
+      "target_label": "QwenLM/Qwen-Agent 官方仓库",
+      "channel_or_note": "Qwen-Agent GroupChat documentation and source repository."
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "class:MemoryContext",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "memctx_bailian_legacy_memory_node_variable",
+      "target_label": "百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_model_studio",
+      "source_label": "Alibaba Cloud Model Studio (Bailian) Managed Platform",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "memctx_bailian_legacy_memory_node_variable",
+      "target_label": "百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量",
+      "channel_or_note": "Model Studio hosted long-term MemoryNode/MemoryVariable retrieval context."
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "class:Capability",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "cap_qwen_code_project_instructions_context_compaction",
+      "target_label": "Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩",
+      "channel_or_note": "TBox classification edge; official public documentation."
+    },
+    {
+      "source_id": "product_qwen_code_cli",
+      "source_label": "Qwen Code CLI（开源编程代理终端）",
+      "relation": "exposes",
+      "relation_label": "exposes",
+      "target_id": "cap_qwen_code_project_instructions_context_compaction",
+      "target_label": "Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩",
+      "channel_or_note": "Qwen Code project-instruction discovery, context diagnostic and compaction capability."
+    },
+    {
+      "source_id": "cap_qwen_code_project_instructions_context_compaction",
+      "source_label": "Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩",
+      "relation": "documented_by",
+      "relation_label": "documented by",
+      "target_id": "repo_qwen_code_github",
+      "target_label": "QwenLM/qwen-code Official GitHub Repository",
+      "channel_or_note": "Qwen Code context-and-memory documentation repository."
     }
   ],
   "boundaries": [
