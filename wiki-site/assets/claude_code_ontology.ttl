@@ -35005,6 +35005,146 @@
     rdfs:comment "2.1.352 changelog：Windows 上 Grep 与 Glob 通过复用一个搜索进程改善速度，包括 Bedrock、Vertex 和 Foundry 环境；要退出该行为，设置 USE_BUILTIN_RIPGREP=0，并在 PATH 上提供 rg。条目记录搜索工具进程复用与开关边界；搜索范围、文件权限、排除规则和结果截断仍遵循既有 Grep/Glob 工具语义。" ;
     :licenseStatus "official-public-changelog-entry" .
 
+:cap_qwen_responses_session_context_cache a :Capability ;
+    rdfs:label "Model Studio Responses 会话链续接与精确匹配 Session Cache" ;
+    rdfs:comment "Responses 兼容接口可用 previous_response_id 沿上一轮响应 ID 续接上下文；响应 ID 有效期 7 天。请求头 x-dashscope-session-cache: enable 开启服务端会话上下文缓存。缓存按精确内容匹配：不支持前缀追加命中，也不支持同义改写的语义命中；低于 1,024 Token 不创建缓存，多轮上下文累计超过 1,024 Token 后才创建。命中量读取 usage.input_tokens_details.cached_tokens，新建缓存量读取 cache_creation_input_tokens。单轮显式 input 最多 1,000 项；经 previous_response_id 自动取回的历史不计入该上限；store=false 时响应不保存，后续不能用 previous_response_id 引用。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_qwen_character_long_term_memory a :MemoryContext ;
+    rdfs:label "Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文" ;
+    rdfs:comment "角色扮演模型上下文限制为 32K Token；启用长期记忆后定期把历史对话摘要压缩到 1,000 Token 以内，保留关键上下文以支持超长多轮对话。该能力仅支持中文场景。每次请求必须通过 x-dashscope-aca-session 传入唯一会话 ID；系统自动清除 365 天内未使用的 session。人设通过 character_options.profile 传入，messages 只需包含新增消息，系统加载并管理历史记忆与摘要。memory_entries 为触发摘要的未摘要消息条数，范围 20–400，默认 200；skip_save_types 可跳过 user、system、assistant、output 类型消息。摘要异步生成并产生模型调用计费，由 qwen-plus-character 生成；摘要仅汇总关键用户画像与时间信息，不支持直接查询，也无法完整保留全文细节。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_agent_api_toolkit_permission_policy a :Capability ;
+    rdfs:label "百炼 Agent API 内置工具包、MCP 工具与逐工具审批策略" ;
+    rdfs:comment "POST /agents 的 tools 按 builtin_toolkit 与 mcp_toolkit 分组；内置工具包括 bash、write、read、edit、glob、grep、web_search、web_fetch、todo_write、mark_artifacts；search_knowledgebases 未配置知识检索服务 ID 时不启用检索。default_config.enabled 控制工具包默认启用范围，configs 可逐工具覆盖 enabled 与 permission_policy。审批类型为 always_allow（直接执行）或 always_ask（调用前暂停等待人工确认）；工具审批仅支持主智能体，不支持子智能体。MCP 工具审批策略配置在工具项的 default_config/configs 中，不在 mcp_servers[] 内设置。skills 可挂载 official 或 customer 技能，skill_id 必须锁定具体版本号；multiagent 当前仅 coordinator 类型。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_bailian_agent_tool_approval_scope a :SecurityBoundary ;
+    rdfs:label "百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界" ;
+    rdfs:comment "Agent API 的工具审批策略只作用于主智能体；子智能体不支持工具审批。MCP 工具的审批策略必须随工具项配置，不能在 mcp_servers 引用列表中设置。always_allow 表示直接执行，always_ask 表示每次调用前暂停等待人工确认；逐工具 configs 覆盖工具包 default_config。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_workflow_knowledge_node_retrieval a :Capability ;
+    rdfs:label "百炼工作流知识库节点：固定/动态知识库选择与调用方式" ;
+    rdfs:comment "工作流知识库节点从指定知识库检索相关片段并作为上下文传给下游大模型节点。输入可为文本 content 或公网可访问图片链接 imageList。知识库选择分固定知识库（每次调用相同库，支持文档、表格、图片三类）与动态引入（由上游 CodeList 变量或变量引用决定知识库列表）。调用方式分必定调用（每轮用户输入都检索）、智能调用（根据用户输入和知识库描述判断，知识库描述必填）与旧版调用（三类库结果混合召回，topK 1–50，默认 10，不支持分别调试）。调试召回仅支持必定调用与智能调用；可选大模型二次智能过滤。节点输出 chunkList（content、title、documentName、score、id、dataId、docUrl、knowledgeBaseId、nid、images、pageNumber）与 rewriteQuery。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_bailian_knowledge_qa_retrieval_modes_controls a :Capability ;
+    rdfs:label "百炼知识问答检索模式、知识库优先级与生成控制边界" ;
+    rdfs:comment "知识问答服务最多绑定同一业务空间 15 个知识库；开启优先级后可按高/中/低设置检索优先级。检索模式分极速（单轮检索后直接生成，支持 Query 改写开关）与多轮智能检索（大模型多轮规划搜索 Agentic，自动意图识别、Query 改写和知识库路由，可配置 ReAct 最大轮次）。生成控制包括文件预解析（全文引用或切片检索）、检索不足时拒答、防止知识库原文直接泄漏、多模态回复与引用来源标注。开启 Wiki 的旗舰版文档知识库采用普通切片检索与 Wiki Page 检索双索引协同；业务侧不能假设回答只来自 Wiki Page 或只来自切片。SSE 事件依次为 plan_start/planning/plan_end、tool_calling/tool_return、generation_start/generating/generation_end；多轮智能检索下规划与工具调用段可重复。平台不保存对话状态，每次请求需传完整 messages；检索建议只基于最新一条 user message，历史建议限制最近 10 轮。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_352_web_github_repo_access_warning a :PermissionBoundary ;
+    rdfs:label "2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警" ;
+    rdfs:comment "2.1.352 changelog：在 Claude Code Web 云会话选择 GitHub 仓库时，如果当前 GitHub 账号可能无法访问或推送该仓库，界面给出告警。条目只记录账号—仓库可达性提醒边界；实际读写与推送权限由 GitHub 授权和仓库策略决定，本体记录不构成仓库可访问、可推送或已认证的结论。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_web_github_setup_skip_for_now a :Surface ;
+    rdfs:label "2.1.352 Web 会话 GitHub 连接步骤可为 Team/Enterprise 成员暂跳过" ;
+    rdfs:comment "2.1.352 changelog：部分 Team 与 Enterprise 成员在云会话设置的 GitHub 步骤可点击“Skip for now”继续，此前必须连接 GitHub 才能继续。条目记录安装/连接流程边界；跳过 GitHub 连接不代表取得仓库访问权，也不替代后续 Git 仓库、连接器或认证状态的独立检查。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_runner_alert_wording_breaking_change a :SecurityBoundary ;
+    rdfs:label "2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配" ;
+    rdfs:comment "2.1.352 changelog：自托管 Runner 的日志文本发生破坏性变更；旧的“may be severed”和“NOT reaching the child”不再出现，告警规则应查找带 NOT delivered 或 never acked 的 WARNING 行。条目记录可观测性告警匹配边界；这是日志文案与告警条件边界，不改变 Runner 任务隔离、信任或子进程生命周期。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_gateway_model_picker_offered_versions a :Capability ;
+    rdfs:label "2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本" ;
+    rdfs:comment "2.1.352 changelog：位于 Claude apps 网关之后时，/model 现在显示网关提供的 Opus、Sonnet 和 Haiku 版本。条目记录模型选择器与网关目录的对接边界；选择项由网关公开提供的模型集合决定，不等于所有账号都可使用某个模型，也不表示模型权限或配额已被本体核验。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_auto_mode_subagent_safety_recent_messages a :PermissionBoundary ;
+    rdfs:label "2.1.352 Auto 模式子代理安全检查读取近期消息" ;
+    rdfs:comment "2.1.352 changelog：在 Bedrock、Vertex、Foundry 与网关环境，Auto 模式对子代理动作的安全检查现在会读取近期消息。条目记录权限分类上下文边界；检查使用近期消息作为上下文，不等于子代理可访问全部历史、外部凭证或越权执行，安全结论仍由官方权限模式和审批流程给出。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_scroll_acceleration_default_off_terminal_guis a :Capability ;
+    rdfs:label "2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复" ;
+    rdfs:comment "2.1.352 changelog：Terminal.app、Ghostty 和 Rex 中全屏滚动加速度默认关闭；将 wheelScrollAccelerationEnabled 设为 true 可重新开启。条目记录终端界面滚动默认值与设置键边界；该设置只影响滚轮加速度呈现，不改变命令执行、会话历史或权限判定。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_skill_stacked_invocation_channel_boundary a :Capability ;
+    rdfs:label "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能" ;
+    rdfs:comment "官方 Skills 文档区分终端交互提示与非交互通道的技能堆叠行为：在终端提示开头堆叠多个技能时，Claude Code 展开首个技能以及其后最多五个技能；尾部文本作为各展开技能的 $ARGUMENTS。通过 Agent SDK 或 claude -p 调用时，只加载第一个技能，该行其余内容作为它的参数。展开在第一个不属于内联用户可调用技能的 token 处停止；遇到 context: fork 技能，或参数可能以另一个命令开头的技能时，后续 token 与全部剩余文本成为每个已展开技能的参数文本。条目记录调用通道、技能可见性与参数传递边界；这不改变技能自身权限、子代理隔离、记忆文件读取或上下文压缩规则。" ;
+    :licenseStatus "official-public-documentation" .
+
+:mem_local_md_worktree_isolation_home_import_share a :MemoryFile ;
+    rdfs:label "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界" ;
+    rdfs:comment "Official Memory docs: a gitignored CLAUDE.local.md exists only in the git worktree where it was created and is not shared across sibling worktrees. To share personal instructions across worktrees, import a home-directory file from project-level memory with @~/.claude/...; that out-of-working-directory import follows the documented external-import approval and user-scope memory rules. This entry records filesystem/worktree scope and the alternative import route, not a vector store, cross-machine sync, or automatic shared preference service." ;
+    :licenseStatus "official-doc-derived" .
+
+:entry_2_1_352_home_repository_trust_prompt_command a :PermissionBoundary ;
+    rdfs:label "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令" ;
+    rdfs:comment "2.1.352 changelog（修复 2.1.349 回归）：位于主目录下 Git 仓库内的 Git 命令曾每次都请求批准；权限提示现在命名一个可让用户信任该仓库并结束后续同类追问的命令。条目记录仓库级信任提示的触发与退出边界，不代表信任命令自动授权未列出的命令、文件写入或网络访问；信任范围、提示命令和既有批准规则仍以官方权限文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_workflow_agent_resume_after_limit_reset a :Capability ;
+    rdfs:label "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始" ;
+    rdfs:comment "2.1.352 changelog：Workflow 代理曾在用量限制重置后、或用户恢复工作流时从头开始；现在可从停止位置继续。条目记录动态工作流代理的断点续跑边界；它恢复的是该工作流已有任务状态与执行位置，不等于跨会话长期记忆自动检索、历史对话向量化召回，也不恢复未被工作流保存的代理私有状态。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_plan_clear_context_runtime_scope_restored a :Session ;
+    rdfs:label "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能" ;
+    rdfs:comment "2.1.352 changelog：带 “clear context” 的计划被批准后，Claude 启动时曾未被告知工作目录、模型、工具、代理和技能；修复后这些运行时作用域信息会被恢复。条目记录上下文清理后的计划执行边界；clear context 清理的是对话上下文，不删除磁盘项目、已批准权限、已安装插件或用户记忆；运行时作用域是否继承仍以计划模式和代理/技能加载规则为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_managed_plugin_missing_mcp_skills_agents a :Plugin ;
+    rdfs:label "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理" ;
+    rdfs:comment "2.1.352 changelog：由服务器托管设置启用的插件，在这些设置未缓存时，曾在 VS Code 和桌面应用中加载时缺少插件所声明的 MCP 服务器、技能或代理。条目记录托管插件加载完整性与缓存状态边界；组件缺失是加载/同步故障记录，不表示插件市场认证、许可证复核、权限继承或 MCP 服务器被批准；各组件作用域仍由插件清单、托管策略、工作区信任和用户启用状态决定。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_auto_mode_subagent_recent_messages_check a :PermissionBoundary ;
+    rdfs:label "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息" ;
+    rdfs:comment "2.1.352 changelog 改进：连接 Bedrock、Vertex、Foundry 或网关时，Auto 模式对子代理动作的安全检查现在读取用户近期消息。条目记录分类安全检查的上下文输入边界；近期消息只用于判断当前动作风险，不构成长期记忆写入、跨会话语义检索或让子代理读取无关历史；模型服务、部署通道、安全策略和可访问消息范围仍受官方权限与代理上下文规则约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_recursive_delete_block_despite_ask_rule a :PermissionBoundary ;
+    rdfs:label "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次" ;
+    rdfs:comment "2.1.352 changelog：Auto 模式现在会阻断被安全检查标记为递归删除的命令，即使某条 ask 权限规则已覆盖该命令；用户可以允许被阻断的命令重试，规则提示在允许重试后打开一次。条目记录安全分类与权限规则的先后边界；ask 规则不等于预先授权，阻断不改变删除命令本身的文件系统范围，也不授予绕过沙箱或其他目录的权限。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_enter_worktree_unowned_repository_refusal a :SecurityBoundary ;
+    rdfs:label "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理" ;
+    rdfs:comment "2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_pr_opened_notice_missing_review a :Capability ;
+    rdfs:label "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审" ;
+    rdfs:comment "2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:doc_doctor_plan_usage_check_boundary a :Capability ;
+    rdfs:label "/doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除" ;
+    rdfs:comment "Official Skills documentation: on Pro, Max, Ultra, Team and Enterprise plans, the /doctor usage review inspects the changes /usage recommends over the last seven days; Claude proposes changes it can make itself and reports the remaining advice, such as a command to run. The usage check requires Claude Code v2.1.305 or later and is omitted while Remote Control is connected. This entry records eligibility, measurement window and exclusion boundary, not a quota audit or any AGI capability claim." ;
+    :licenseStatus "official-doc-derived-entry" .
+
+:skill_claude_api_migrate a :Skill ;
+    rdfs:label "`/claude-api migrate`：把既有 Claude API 代码迁移到更新模型" ;
+    rdfs:comment "官方 Skills 文档子命令表：`/claude-api migrate` 更新既有 Claude API 代码以适配更新模型；文档表追踪的最早版本为 v2.1.221 之前。条目记录模型迁移工作流边界；该技能只给出代码适配建议，不更换 API 凭证、不扩大网络或文件权限，也不代表目标模型已通过项目兼容性认证。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_upgrade a :Skill ;
+    rdfs:label "`/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更" ;
+    rdfs:comment "官方 Skills 文档子命令表：`/claude-api upgrade` 把项目的 Anthropic SDK 升级到新的主版本，并更新代码以适配其破坏性变更；最低 Claude Code 版本为 v2.1.236。条目记录 SDK 主版本迁移工作流边界；技能不自行完成云部署、身份认证或第三方依赖许可核验，依赖兼容性、许可证和锁定版本需单独检查。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:skill_claude_api_managed_agents_onboard a :Skill ;
+    rdfs:label "`/claude-api managed-agents-onboard`：引导创建新的 Managed Agent" ;
+    rdfs:comment "官方 Skills 文档子命令表：`/claude-api managed-agents-onboard` 引导用户创建新的 Managed Agent；基础工作流早于 v2.1.221。v2.1.290 及以后还可接受描述 Managed Agent 的文档 URL，或 Console quickstart 模板名称；无法识别的单词会列出有效模板名。条目记录代理入职引导边界；工作流不预置云资源、不绕过 Managed Agent 设置、权限策略或 `ant` CLI 要求。" ;
+    :licenseStatus "proprietary-all-rights-reserved" .
+
+:agent_adk_vertex_session_service a :AgentSDK ;
+    rdfs:label "ADK VertexAiSessionService persistent Agent Runtime session backend" ;
+    rdfs:comment "VertexAiSessionService is the ADK persistent SessionService implementation backed by Google Cloud Agent Platform infrastructure through API calls. Session data is retained reliably and scalably through Agent Runtime; it requires a Google Cloud project, the ADK Python gcp extra, a configured Cloud Storage bucket and an Agent Runtime resource, with Agent Platform Express Mode as an alternate documented setup path. The official session document lists Python, Go, Java and Kotlin support; TypeScript is not listed for this implementation. It is a session-state backend, not a long-term MemoryService." ;
+    :licenseStatus "official-open-source-agent-framework-verify-repository" .
+
+:agent_adk_database_session_service a :AgentSDK ;
+    rdfs:label "ADK DatabaseSessionService relational-database persistent session backend" ;
+    rdfs:comment "DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService." ;
+    :licenseStatus "official-open-source-agent-framework-verify-repository" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -78387,3 +78527,294 @@
 
 :entry_2_1_352_windows_grep_glob_shared_search_process :documented_by :doc_claude_code_official_documentation ;
     :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :cap_qwen_responses_session_context_cache ;
+    :relationNote "" .
+
+:product_model_studio :exposes :cap_qwen_responses_session_context_cache ;
+    :relationNote "" .
+
+:class:MemoryContext :instance_of :memctx_qwen_character_long_term_memory ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_bailian_agent_api_toolkit_permission_policy ;
+    :relationNote "" .
+
+:product_model_studio :exposes :cap_bailian_agent_api_toolkit_permission_policy ;
+    :relationNote "" .
+
+:class:SecurityBoundary :instance_of :boundary_bailian_agent_tool_approval_scope ;
+    :relationNote "" .
+
+:product_model_studio :constrained_by :boundary_bailian_agent_tool_approval_scope ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_bailian_workflow_knowledge_node_retrieval ;
+    :relationNote "" .
+
+:product_model_studio :exposes :cap_bailian_workflow_knowledge_node_retrieval ;
+    :relationNote "" .
+
+:class:Capability :instance_of :cap_bailian_knowledge_qa_retrieval_modes_controls ;
+    :relationNote "" .
+
+:product_model_studio :exposes :cap_bailian_knowledge_qa_retrieval_modes_controls ;
+    :relationNote "" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_web_github_repo_access_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_web_github_repo_access_warning :integrates_with :surface_web ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_web_github_repo_access_warning :integrates_with :glossary_cloud_session ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_web_github_repo_access_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Surface :instance_of :entry_2_1_352_web_github_setup_skip_for_now ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_web_github_setup_skip_for_now :integrates_with :surface_web ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_web_github_setup_skip_for_now :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_runner_alert_wording_breaking_change ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_alert_wording_breaking_change :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_alert_wording_breaking_change :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_gateway_model_picker_offered_versions ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_gateway_model_picker_offered_versions :integrates_with :cli_cmd_gateway ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_gateway_model_picker_offered_versions :integrates_with :cfg_model_picker_unsaved ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_gateway_model_picker_offered_versions :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_auto_mode_subagent_safety_recent_messages ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_safety_recent_messages :integrates_with :feat_auto_mode_default_start ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_safety_recent_messages :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_scroll_acceleration_default_off_terminal_guis ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_scroll_acceleration_default_off_terminal_guis :integrates_with :setting_wheel_scroll_acceleration_enabled ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_scroll_acceleration_default_off_terminal_guis :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :doc_skill_stacked_invocation_channel_boundary ;
+    :relationNote "Official Skills documentation evidence; ABox-only TBox alignment" .
+
+:doc_skill_stacked_invocation_channel_boundary :integrates_with :tool_skill_exec ;
+    :relationNote "Official Skills documentation evidence; ABox-only TBox alignment" .
+
+:doc_skill_stacked_invocation_channel_boundary :integrates_with :skill_context_fork_execution_wait_checkpoint_boundary ;
+    :relationNote "Official Skills documentation evidence; ABox-only TBox alignment" .
+
+:doc_skill_stacked_invocation_channel_boundary :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official Skills documentation evidence; ABox-only TBox alignment" .
+
+:class:MemoryFile :instance_of :mem_local_md_worktree_isolation_home_import_share ;
+    :relationNote "TBox 标准类挂载" .
+
+:mem_local_md_worktree_isolation_home_import_share :integrates_with :mem_local_md ;
+    :relationNote "本地私有 CLAUDE.local.md 的 worktree 隔离边界" .
+
+:mem_local_md_worktree_isolation_home_import_share :integrates_with :mem_scope_user_project ;
+    :relationNote "与用户、项目和 worktree 记忆作用域对齐" .
+
+:mem_local_md_worktree_isolation_home_import_share :integrates_with :mem_external_import_approval_user_scope_cowork ;
+    :relationNote "home 目录导入位于工作目录外，按外部导入审批或用户级记忆规则处理" .
+
+:mem_local_md_worktree_isolation_home_import_share :connects_via :mem_at_path_import_depth ;
+    :relationNote "跨 worktree 共享替代路径使用 @~/.claude/... 导入语法" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_home_repository_trust_prompt_command ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_home_repository_trust_prompt_command :integrates_with :perm_workspace_trust ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_home_repository_trust_prompt_command :integrates_with :cap_git_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_home_repository_trust_prompt_command :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_workflow_agent_resume_after_limit_reset ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_workflow_agent_resume_after_limit_reset :integrates_with :tool_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_workflow_agent_resume_after_limit_reset :integrates_with :doc_workflow_usage_limit_pause_scope ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_workflow_agent_resume_after_limit_reset :integrates_with :setting_auto_continue_at_usage_limit ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_workflow_agent_resume_after_limit_reset :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_plan_clear_context_runtime_scope_restored ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plan_clear_context_runtime_scope_restored :integrates_with :session_clear ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plan_clear_context_runtime_scope_restored :integrates_with :skill_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plan_clear_context_runtime_scope_restored :integrates_with :cap_subagents ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plan_clear_context_runtime_scope_restored :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Plugin :instance_of :entry_2_1_352_managed_plugin_missing_mcp_skills_agents ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_missing_mcp_skills_agents :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_missing_mcp_skills_agents :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_missing_mcp_skills_agents :integrates_with :tool_plugin_skill ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_missing_mcp_skills_agents :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_auto_mode_subagent_recent_messages_check ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_recent_messages_check :integrates_with :cap_subagents ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_recent_messages_check :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_recent_messages_check :integrates_with :hook_permission ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_subagent_recent_messages_check :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_recursive_delete_block_despite_ask_rule ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_recursive_delete_block_despite_ask_rule :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_recursive_delete_block_despite_ask_rule :integrates_with :hook_permission ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_recursive_delete_block_despite_ask_rule :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_enter_worktree_unowned_repository_refusal ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_enter_worktree_unowned_repository_refusal :integrates_with :tool_enter_worktree ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_enter_worktree_unowned_repository_refusal :integrates_with :workspace_trust_scope ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_enter_worktree_unowned_repository_refusal :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_pr_opened_notice_missing_review ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_pr_opened_notice_missing_review :integrates_with :cap_git_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_pr_opened_notice_missing_review :integrates_with :review_runs_once_after_pr_creation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_pr_opened_notice_missing_review :integrates_with :bp_code_review_subagent ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_pr_opened_notice_missing_review :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :doc_doctor_plan_usage_check_boundary ;
+    :relationNote "TBox class alignment: official public documentation Capability" .
+
+:doc_doctor_plan_usage_check_boundary :integrates_with :cli_cmd_doctor ;
+    :relationNote "Official Skills documentation: plan usage review is part of the /doctor session checkup" .
+
+:doc_doctor_plan_usage_check_boundary :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Source trace: official Claude Code public Skills documentation" .
+
+:class:Skill :instance_of :skill_claude_api_migrate ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_migrate :integrates_with :skill_claude_api ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_migrate :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :skill_claude_api_upgrade ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_upgrade :integrates_with :skill_claude_api ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_upgrade :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :skill_claude_api_managed_agents_onboard ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_managed_agents_onboard :integrates_with :skill_claude_api ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:skill_claude_api_managed_agents_onboard :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official public Skills documentation; ABox-only TBox alignment" .
+
+:class:AgentSDK :instance_of :agent_adk_vertex_session_service ;
+    :relationNote "" .
+
+:agent_adk_session_service :integrates_with :agent_adk_vertex_session_service ;
+    :relationNote "" .
+
+:agent_adk_vertex_session_service :integrates_with :channel_vertex_agent_platform ;
+    :relationNote "" .
+
+:agent_adk_vertex_session_service :documented_by :repo_adk_docs_github ;
+    :relationNote "" .
+
+:class:AgentSDK :instance_of :agent_adk_database_session_service ;
+    :relationNote "" .
+
+:agent_adk_session_service :integrates_with :agent_adk_database_session_service ;
+    :relationNote "" .
+
+:agent_adk_database_session_service :depends_on :cap_adk_session_schema_migration ;
+    :relationNote "" .
+
+:agent_adk_database_session_service :documented_by :repo_adk_docs_github ;
+    :relationNote "" .

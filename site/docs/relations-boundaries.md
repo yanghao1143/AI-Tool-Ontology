@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7001** 个实例、**14550** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7003** 个实例、**14558** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -351,6 +351,8 @@
 | agent_adk_inmemory_session_service | ADK InMemorySessionService 本地开发/测试内存会话服务 | official-public-docs-derived | InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。 |
 | entry_2_1_352_background_subagent_resume_before_main_turn | 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | official-public-changelog-entry | 2.1.352 changelog：桌面应用、VS Code、claude -p 和 SDK 中的后台子代理，在命令或 Monitor 结束后曾直到主会话第一回合结束才恢复。条目记录后台子代理恢复时序边界；该时序不改变子代理工具权限、继承上下文、记忆目录或会话隔离规则。 |
 | entry_2_1_352_stopped_teammate_queued_tool_calls | 2.1.352 修复已停止的队友仍继续运行排队中的工具调用 | official-public-changelog-entry | 2.1.352 changelog：修复一个已停止的队友仍运行其排队工具调用的问题。条目记录 Agent Teams 停止信号到排队工具调用的传播边界；停止后排队调用不应继续执行，队友独立上下文、工具清单和权限作用域仍按既有 Agent Teams 规则建模。 |
+| agent_adk_vertex_session_service | ADK VertexAiSessionService persistent Agent Runtime session backend | official-open-source-agent-framework-verify-repository | VertexAiSessionService is the ADK persistent SessionService implementation backed by Google Cloud Agent Platform infrastructure through API calls. Session data is retained reliably and scalably through Agent Runtime; it requires a Google Cloud project, the ADK Python gcp extra, a configured Cloud Storage bucket and an Agent Runtime resource, with Agent Platform Express Mode as an alternate documented setup path. The official session document lists Python, Go, Java and Kotlin support; TypeScript is not listed for this implementation. It is a session-state backend, not a long-term MemoryService. |
+| agent_adk_database_session_service | ADK DatabaseSessionService relational-database persistent session backend | official-open-source-agent-framework-verify-repository | DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService. |
 
 ## 模型 Client SDK
 
@@ -21376,6 +21378,14 @@
 | TBox 类 | 归类为 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | Official public Skills documentation; ABox-only TBox alignment |
 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | ADK VertexAiSessionService persistent Agent Runtime session backend |  |
+| ADK Session Service (session state) | 集成 | ADK VertexAiSessionService persistent Agent Runtime session backend |  |
+| ADK VertexAiSessionService persistent Agent Runtime session backend | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| ADK VertexAiSessionService persistent Agent Runtime session backend | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| TBox 类 | 归类为 | ADK DatabaseSessionService relational-database persistent session backend |  |
+| ADK Session Service (session state) | 集成 | ADK DatabaseSessionService relational-database persistent session backend |  |
+| ADK DatabaseSessionService relational-database persistent session backend | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| ADK DatabaseSessionService relational-database persistent session backend | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
 
 ## 边界规则
 

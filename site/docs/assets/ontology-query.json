@@ -111258,6 +111258,67 @@
         "agi_boundary": "no-agility-claim"
       },
       "fetched_at": "2026-12-18T05:22:13Z"
+    },
+    {
+      "id": "agent_adk_vertex_session_service",
+      "class": "AgentSDK",
+      "label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "license_status": "official-open-source-agent-framework-verify-repository",
+      "summary": "VertexAiSessionService is the ADK persistent SessionService implementation backed by Google Cloud Agent Platform infrastructure through API calls. Session data is retained reliably and scalably through Agent Runtime; it requires a Google Cloud project, the ADK Python gcp extra, a configured Cloud Storage bucket and an Agent Runtime resource, with Agent Platform Express Mode as an alternate documented setup path. The official session document lists Python, Go, Java and Kotlin support; TypeScript is not listed for this implementation. It is a session-state backend, not a long-term MemoryService.",
+      "sources": [
+        "https://google.github.io/adk-docs/sessions/session/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/index.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "component": "SessionService",
+        "implementation": "VertexAiSessionService",
+        "persistence": "persistent; managed by Google Cloud Agent Runtime",
+        "supported_languages": [
+          "Python",
+          "Go",
+          "Java",
+          "Kotlin"
+        ],
+        "cloud_requirements": [
+          "Google Cloud project",
+          "gcp extra",
+          "Cloud Storage bucket",
+          "Agent Runtime resource"
+        ]
+      },
+      "fetched_at": "2026-12-18T05:28:26Z"
+    },
+    {
+      "id": "agent_adk_database_session_service",
+      "class": "AgentSDK",
+      "label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "license_status": "official-open-source-agent-framework-verify-repository",
+      "summary": "DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService.",
+      "sources": [
+        "https://google.github.io/adk-docs/sessions/session/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/index.md"
+      ],
+      "attributes": {
+        "framework": "ADK",
+        "component": "SessionService",
+        "implementation": "DatabaseSessionService",
+        "persistence": "persistent; survives application restart",
+        "databases": [
+          "PostgreSQL",
+          "MySQL",
+          "SQLite"
+        ],
+        "concurrency": [
+          "in-process session lock",
+          "row-level locking for PostgreSQL/MySQL/MariaDB"
+        ],
+        "supported_languages": [
+          "Python",
+          "Go"
+        ]
+      },
+      "fetched_at": "2026-12-18T05:28:26Z"
     }
   ],
   "relations": [
@@ -242222,6 +242283,78 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official public Skills documentation; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "agent_adk_vertex_session_service",
+      "target_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_adk_vertex_session_service",
+      "target_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_vertex_session_service",
+      "source_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "channel_vertex_agent_platform",
+      "target_label": "Vertex AI / Gemini Enterprise Agent Platform",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_vertex_session_service",
+      "source_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "agent_adk_database_session_service",
+      "target_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_adk_database_session_service",
+      "target_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_database_session_service",
+      "source_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "cap_adk_session_schema_migration",
+      "target_label": "ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_database_session_service",
+      "source_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
     }
   ],
   "instance_relations": [
@@ -373186,6 +373319,78 @@
       "target_id": "doc_claude_code_official_documentation",
       "target_label": "Claude Code 官方公开文档站",
       "channel_or_note": "Official public Skills documentation; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "agent_adk_vertex_session_service",
+      "target_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_adk_vertex_session_service",
+      "target_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_vertex_session_service",
+      "source_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "channel_vertex_agent_platform",
+      "target_label": "Vertex AI / Gemini Enterprise Agent Platform",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_vertex_session_service",
+      "source_label": "ADK VertexAiSessionService persistent Agent Runtime session backend",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "agent_adk_database_session_service",
+      "target_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_session_service",
+      "source_label": "ADK Session Service (session state)",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "agent_adk_database_session_service",
+      "target_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_database_session_service",
+      "source_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "cap_adk_session_schema_migration",
+      "target_label": "ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON",
+      "channel_or_note": ""
+    },
+    {
+      "source_id": "agent_adk_database_session_service",
+      "source_label": "ADK DatabaseSessionService relational-database persistent session backend",
+      "relation": "documented_by",
+      "relation_label": "由公开文档说明",
+      "target_id": "repo_adk_docs_github",
+      "target_label": "google/adk-docs official ADK documentation source repository",
+      "channel_or_note": ""
     }
   ],
   "derived_relations": [
@@ -381641,17 +381846,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 7001,
-    "relations": 14550,
+    "instances": 7003,
+    "relations": 14558,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13798,
+    "warnings": 13804,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13798
+  "reasoner_warning_count": 13804
 }

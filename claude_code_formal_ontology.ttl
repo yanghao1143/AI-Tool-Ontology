@@ -47594,6 +47594,41 @@ cc:action_interactive a cc:Capability ;
     cc:rel_integrates_with cc:claude_code_action ;
     cc:source "https://code.claude.com/docs/en/github-actions" .
 
+cc:agent_adk_database_session_service a cc:AgentSDK ;
+    rdfs:label "ADK DatabaseSessionService relational-database persistent session backend" ;
+    rdfs:comment "DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService." ;
+    cc:attribute_component "SessionService" ;
+    cc:attribute_concurrency "['in-process session lock', 'row-level locking for PostgreSQL/MySQL/MariaDB']" ;
+    cc:attribute_databases "['PostgreSQL', 'MySQL', 'SQLite']" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_implementation "DatabaseSessionService" ;
+    cc:attribute_persistence "persistent; survives application restart" ;
+    cc:attribute_supported_languages "['Python', 'Go']" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:note_depends_on "" ;
+    cc:note_documented_by "" ;
+    cc:rel_depends_on cc:cap_adk_session_schema_migration ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:source "https://google.github.io/adk-docs/sessions/session/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/index.md" .
+
+cc:agent_adk_vertex_session_service a cc:AgentSDK ;
+    rdfs:label "ADK VertexAiSessionService persistent Agent Runtime session backend" ;
+    rdfs:comment "VertexAiSessionService is the ADK persistent SessionService implementation backed by Google Cloud Agent Platform infrastructure through API calls. Session data is retained reliably and scalably through Agent Runtime; it requires a Google Cloud project, the ADK Python gcp extra, a configured Cloud Storage bucket and an Agent Runtime resource, with Agent Platform Express Mode as an alternate documented setup path. The official session document lists Python, Go, Java and Kotlin support; TypeScript is not listed for this implementation. It is a session-state backend, not a long-term MemoryService." ;
+    cc:attribute_cloud_requirements "['Google Cloud project', 'gcp extra', 'Cloud Storage bucket', 'Agent Runtime resource']" ;
+    cc:attribute_component "SessionService" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_implementation "VertexAiSessionService" ;
+    cc:attribute_persistence "persistent; managed by Google Cloud Agent Runtime" ;
+    cc:attribute_supported_languages "['Python', 'Go', 'Java', 'Kotlin']" ;
+    cc:licenseStatus "official-open-source-agent-framework-verify-repository" ;
+    cc:note_documented_by "" ;
+    cc:note_integrates_with "" ;
+    cc:rel_documented_by cc:repo_adk_docs_github ;
+    cc:rel_integrates_with cc:channel_vertex_agent_platform ;
+    cc:source "https://google.github.io/adk-docs/sessions/session/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/index.md" .
+
 cc:agent_adk_workflow_agents a cc:AgentSDK ;
     rdfs:label "ADK Workflow Agents（Sequential / Parallel / Loop 流水线编排）" ;
     rdfs:comment "ADK 工作流代理以 Sequential、Parallel、Loop 组合可预测的流水线；与 LLM 驱动的动态路由 transfer 相区别，属于固定编排模式。" ;
@@ -64330,16 +64365,6 @@ cc:bp_worktree_include a cc:Capability ;
     cc:rel_integrates_with cc:tool_enter_worktree ;
     cc:source "https://code.claude.com/docs/en/skills" .
 
-cc:cap_adk_session_schema_migration a cc:Capability ;
-    rdfs:label "ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON" ;
-    rdfs:comment "For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL)." ;
-    cc:attribute_component "DatabaseSessionService" ;
-    cc:attribute_framework "ADK" ;
-    cc:attribute_migration "v0-pickle -> v1-json" ;
-    cc:licenseStatus "official-public-docs-derived" ;
-    cc:source "https://adk.dev/sessions/session/migrate/",
-        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/migrate.md" .
-
 cc:cap_chatgpt_skills a cc:Capability ;
     rdfs:label "ChatGPT Skills 创建、安装、分享与调用能力" ;
     rdfs:comment "ChatGPT Skills 支持创建、上传、安装、分享和发布；安装后可自动使用。管理员可在 Admin Skills 页面查看 Owner、Access、Users、Invocations (30d)、Created、Updated 等字段，并控制 create、use、upload、share、publish、install 等权限。技能在上传前会经过扫描，扫描状态可能为 Needs Review 或 Blocked。" ;
@@ -69348,6 +69373,16 @@ cc:boundary_chatgpt_plugin_app_authorization a cc:SecurityBoundary ;
     cc:licenseStatus "official-public-docs-derived" ;
     cc:source "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt-and-codex" .
 
+cc:cap_adk_session_schema_migration a cc:Capability ;
+    rdfs:label "ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON" ;
+    rdfs:comment "For DatabaseSessionService on ADK Python v1.22.0+, the session database schema moved from v0 pickle-based serialization to v1 JSON-based serialization; v0 databases keep working on newer releases but v1 may be required later. The ADK CLI  script reads the source database, converts the format and writes a destination database (SQLite or PostgreSQL)." ;
+    cc:attribute_component "DatabaseSessionService" ;
+    cc:attribute_framework "ADK" ;
+    cc:attribute_migration "v0-pickle -> v1-json" ;
+    cc:licenseStatus "official-public-docs-derived" ;
+    cc:source "https://adk.dev/sessions/session/migrate/",
+        "https://raw.githubusercontent.com/google/adk-docs/main/docs/sessions/session/migrate.md" .
+
 cc:cap_openai_agents_model_settings a cc:Capability ;
     rdfs:label "Agents SDK · ModelSettings 模型调用参数" ;
     rdfs:comment "ModelSettings 保存调用 LLM 时的可选模型参数，例如 temperature、top_p、惩罚项与截断设置；并非所有模型或提供方都支持全部参数，使用前需对照具体模型 API 文档。模型选择与提供方路径可由 Agent、RunConfig 或默认模型提供方决定。" ;
@@ -72878,11 +72913,14 @@ cc:agent_adk_session_service a cc:AgentSDK ;
     cc:note_constrained_by "" ;
     cc:note_depends_on "",
         "Session Service is a component of the Google ADK" ;
-    cc:note_integrates_with "In-memory implementation sits behind the ADK Session Service abstraction." ;
+    cc:note_integrates_with "",
+        "In-memory implementation sits behind the ADK Session Service abstraction." ;
     cc:rel_constrained_by cc:boundary_adk_session_state_serialization ;
     cc:rel_depends_on cc:agent_google_adk,
         cc:cap_adk_session_schema_migration ;
-    cc:rel_integrates_with cc:agent_adk_inmemory_session_service ;
+    cc:rel_integrates_with cc:agent_adk_database_session_service,
+        cc:agent_adk_inmemory_session_service,
+        cc:agent_adk_vertex_session_service ;
     cc:source "https://google.github.io/adk-docs/agents/llm-agents/" .
 
 cc:agent_sdk_qwen_agent a cc:AgentSDK ;
@@ -75479,19 +75517,6 @@ cc:product_gemini_cli a cc:CodingAgent ;
         "https://developers.google.cn/gemini-code-assist/docs/gemini-cli",
         "https://google-gemini.github.io/gemini-cli/docs/" .
 
-cc:repo_adk_docs_github a cc:RepositoryArtifact ;
-    rdfs:label "google/adk-docs official ADK documentation source repository" ;
-    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
-    cc:attribute_license "Apache-2.0" ;
-    cc:attribute_repository "google/adk-docs" ;
-    cc:attribute_vendor "Google" ;
-    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
-    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
-    cc:rel_documented_by cc:agent_google_adk ;
-    cc:source "https://github.com/google/adk-docs",
-        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
-        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
-
 cc:sa_general a cc:Capability ;
     rdfs:label "General-purpose 通用子代理" ;
     rdfs:comment "复杂多步任务，兼具探索与修改；可用全部子代理工具；模型继承主会话或按 CLAUDE_CODE_SUBAGENT_MODEL 指定" ;
@@ -75641,6 +75666,19 @@ cc:perm_plan a cc:PermissionMode ;
     cc:rel_exposes cc:tool_plan_worktree ;
     cc:rel_integrates_with cc:doc_perm_p_mode_read_plan_approval ;
     cc:source "https://code.claude.com/docs/en/permissions" .
+
+cc:repo_adk_docs_github a cc:RepositoryArtifact ;
+    rdfs:label "google/adk-docs official ADK documentation source repository" ;
+    rdfs:comment "Official public source repository for the Google Agent Development Kit documentation and supporting ADK project assets. The README introduces ADK as an open-source, code-first toolkit for building, evaluating and deploying AI agents; the root LICENSE identifies Apache-2.0. This artifact anchors the public documentation source for the existing ADK framework instance." ;
+    cc:attribute_license "Apache-2.0" ;
+    cc:attribute_repository "google/adk-docs" ;
+    cc:attribute_vendor "Google" ;
+    cc:licenseStatus "apache-2.0-open-source-repository-verify-license" ;
+    cc:note_documented_by "The ADK documentation repository anchors the existing ADK framework documentation entry." ;
+    cc:rel_documented_by cc:agent_google_adk ;
+    cc:source "https://github.com/google/adk-docs",
+        "https://raw.githubusercontent.com/google/adk-docs/main/LICENSE",
+        "https://raw.githubusercontent.com/google/adk-docs/main/README.md" .
 
 cc:session_branch a cc:Session ;
     rdfs:label "会话分支 Branch / Fork" ;
@@ -76123,13 +76161,6 @@ cc:CodingAgent a owl:Class ;
         cc:product_openai_codex,
         cc:product_qwen_code_cli .
 
-cc:channel_vertex_agent_platform a cc:Channel ;
-    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
-    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
-    cc:licenseStatus "cloud-enterprise-channel-entry" ;
-    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
-        "https://google.github.io/adk-docs/" .
-
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
     rdfs:comment "Official Mod interface documentation: each drawable location is a render site; Claude Code fires ui.render before drawing it and the hook returns the element to draw. A pane sits beside the transcript in a wide terminal or above the prompt in a narrow one; state can persist across redraws and sessions." ;
@@ -76140,6 +76171,13 @@ cc:mod_render_site_interface_layout a cc:Capability ;
     cc:note_integrates_with "" ;
     cc:rel_integrates_with cc:plugin_mod_hooks_module ;
     cc:source "https://code.claude.com/docs/en/plugins/mods/interface.md" .
+
+cc:channel_vertex_agent_platform a cc:Channel ;
+    rdfs:label "Vertex AI / Gemini Enterprise Agent Platform" ;
+    rdfs:comment "Vertex AI（现 Google Cloud Agent Platform / Gemini Enterprise Agent Platform）是企业级托管通道，提供 Agent Engine、Cloud Run/Docker 部署承接 ADK 代理，以及企业账号、配额、审计与数据边界；区别于个人 Gemini API 与 AI Studio。" ;
+    cc:licenseStatus "cloud-enterprise-channel-entry" ;
+    cc:source "https://codelabs.developers.google.cn/gemini-for-developers",
+        "https://google.github.io/adk-docs/" .
 
 cc:settings_precedence a cc:Capability ;
     rdfs:label "设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户）" ;
@@ -78963,10 +79001,12 @@ cc:ModelService a owl:Class ;
 
 cc:AgentSDK a owl:Class ;
     rdfs:label "代理 SDK" ;
-    cc:rel_instance_of cc:agent_adk_inmemory_session_service,
+    cc:rel_instance_of cc:agent_adk_database_session_service,
+        cc:agent_adk_inmemory_session_service,
         cc:agent_adk_llm_agent,
         cc:agent_adk_runner,
         cc:agent_adk_session_service,
+        cc:agent_adk_vertex_session_service,
         cc:agent_adk_workflow_agents,
         cc:agent_google_adk,
         cc:agent_sdk_agentscope,

@@ -7048,6 +7048,8 @@
 | skill_claude_api_migrate | 技能 | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api migrate` 更新既有 Claude API 代码以适配更新模型；文档表追踪的最早版本为 v2.1.221 之前。条目记录模型迁移工作流边界；该技能只给出代码适配建议，不更换 API 凭证、不扩大网络或文件权限，也不代表目标模型已通过项目兼容性认证。 |
 | skill_claude_api_upgrade | 技能 | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api upgrade` 把项目的 Anthropic SDK 升级到新的主版本，并更新代码以适配其破坏性变更；最低 Claude Code 版本为 v2.1.236。条目记录 SDK 主版本迁移工作流边界；技能不自行完成云部署、身份认证或第三方依赖许可核验，依赖兼容性、许可证和锁定版本需单独检查。 |
 | skill_claude_api_managed_agents_onboard | 技能 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api managed-agents-onboard` 引导用户创建新的 Managed Agent；基础工作流早于 v2.1.221。v2.1.290 及以后还可接受描述 Managed Agent 的文档 URL，或 Console quickstart 模板名称；无法识别的单词会列出有效模板名。条目记录代理入职引导边界；工作流不预置云资源、不绕过 Managed Agent 设置、权限策略或 `ant` CLI 要求。 |
+| agent_adk_vertex_session_service | 代理 SDK | ADK VertexAiSessionService persistent Agent Runtime session backend | official-open-source-agent-framework-verify-repository | VertexAiSessionService is the ADK persistent SessionService implementation backed by Google Cloud Agent Platform infrastructure through API calls. Session data is retained reliably and scalably through Agent Runtime; it requires a Google Cloud project, the ADK Python gcp extra, a configured Cloud Storage bucket and an Agent Runtime resource, with Agent Platform Express Mode as an alternate documented setup path. The official session document lists Python, Go, Java and Kotlin support; TypeScript is not listed for this implementation. It is a session-state backend, not a long-term MemoryService. |
+| agent_adk_database_session_service | 代理 SDK | ADK DatabaseSessionService relational-database persistent session backend | official-open-source-agent-framework-verify-repository | DatabaseSessionService stores ADK session data in a relational database such as PostgreSQL, MySQL or SQLite; data survives application restarts. Python requires an async database driver and the ADK db extra; Go uses a GORM dialector, and the Go service requires database.AutoMigrate on every startup to create missing tables/columns without dropping existing data. Python concurrent append_event calls are serialized by an in-process lock, with row-level locking (SELECT ... FOR UPDATE) for PostgreSQL, MySQL and MariaDB across processes or replicas. This backend owns session history and state; it does not replace the cross-session MemoryService. |
 
 ## 3. 关系表：组件如何连通
 
@@ -21603,6 +21605,14 @@
 | TBox 类 | 归类为 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | Official public Skills documentation; ABox-only TBox alignment |
 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | ADK VertexAiSessionService persistent Agent Runtime session backend |  |
+| ADK Session Service (session state) | 集成 | ADK VertexAiSessionService persistent Agent Runtime session backend |  |
+| ADK VertexAiSessionService persistent Agent Runtime session backend | 集成 | Vertex AI / Gemini Enterprise Agent Platform |  |
+| ADK VertexAiSessionService persistent Agent Runtime session backend | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
+| TBox 类 | 归类为 | ADK DatabaseSessionService relational-database persistent session backend |  |
+| ADK Session Service (session state) | 集成 | ADK DatabaseSessionService relational-database persistent session backend |  |
+| ADK DatabaseSessionService relational-database persistent session backend | 依赖 | ADK DatabaseSessionService session schema migration v0 pickle to v1 JSON |  |
+| ADK DatabaseSessionService relational-database persistent session backend | 由公开文档说明 | google/adk-docs official ADK documentation source repository |  |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
