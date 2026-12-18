@@ -110949,6 +110949,218 @@
         "concept": "scroll-acceleration-default-off-terminal-guis"
       },
       "fetched_at": "2026-12-18T04:52:42Z"
+    },
+    {
+      "id": "doc_skill_stacked_invocation_channel_boundary",
+      "class": "Capability",
+      "label": "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能",
+      "license_status": "official-public-documentation",
+      "summary": "官方 Skills 文档区分终端交互提示与非交互通道的技能堆叠行为：在终端提示开头堆叠多个技能时，Claude Code 展开首个技能以及其后最多五个技能；尾部文本作为各展开技能的 $ARGUMENTS。通过 Agent SDK 或 claude -p 调用时，只加载第一个技能，该行其余内容作为它的参数。展开在第一个不属于内联用户可调用技能的 token 处停止；遇到 context: fork 技能，或参数可能以另一个命令开头的技能时，后续 token 与全部剩余文本成为每个已展开技能的参数文本。条目记录调用通道、技能可见性与参数传递边界；这不改变技能自身权限、子代理隔离、记忆文件读取或上下文压缩规则。",
+      "permissions": "堆叠调用不扩大技能 allowed-tools 授权；非交互通道只加载首个技能，其余技能不会因命令行并列而获得额外执行机会。",
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/agent-sdk",
+        "https://code.claude.com/docs/en/sub-agents"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "05",
+        "source_channel": "official-public-skills-documentation",
+        "concept": "stacked-skill-invocation-channel-boundary",
+        "stack_limit": "first skill plus up to five more in the terminal prompt",
+        "non_interactive_behavior": "Agent SDK and claude -p load only the first skill; remainder is its arguments"
+      },
+      "fetched_at": "2026-12-18T05:12:01Z"
+    },
+    {
+      "id": "mem_local_md_worktree_isolation_home_import_share",
+      "class": "MemoryFile",
+      "label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "license_status": "official-doc-derived",
+      "permissions": "仅记录文件所在 worktree 的可见范围与官方替代导入路径；不新增文件执行权限，也不表示跨机器记忆同步。",
+      "summary": "Official Memory docs: a gitignored CLAUDE.local.md exists only in the git worktree where it was created and is not shared across sibling worktrees. To share personal instructions across worktrees, import a home-directory file from project-level memory with @~/.claude/...; that out-of-working-directory import follows the documented external-import approval and user-scope memory rules. This entry records filesystem/worktree scope and the alternative import route, not a vector store, cross-machine sync, or automatic shared preference service.",
+      "sources": [
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "concept": "local-md-worktree-isolation-and-home-import",
+        "worktree_scope": "gitignored CLAUDE.local.md exists only in the worktree where created",
+        "share_alternative": "home-directory @~/.claude/... file imported from project-level memory",
+        "import_classification": "external import because it resolves outside the working directory",
+        "retrieval_model": "local Markdown file and @import route; not an embedding or vector index",
+        "boundary_note": "Does not model memory synchronization across machines or worktrees."
+      }
+    },
+    {
+      "id": "entry_2_1_352_home_repository_trust_prompt_command",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog（修复 2.1.349 回归）：位于主目录下 Git 仓库内的 Git 命令曾每次都请求批准；权限提示现在命名一个可让用户信任该仓库并结束后续同类追问的命令。条目记录仓库级信任提示的触发与退出边界，不代表信任命令自动授权未列出的命令、文件写入或网络访问；信任范围、提示命令和既有批准规则仍以官方权限文档为准。",
+      "permissions": "仓库信任只覆盖被信任仓库所声明的工作区与命令匹配范围；Shell、文件编辑、MCP、网络和其他工具仍受独立权限规则约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "home-folder-git-repository-trust-prompt-command",
+        "agi_boundary": "no-agility-claim"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "class": "Capability",
+      "label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Workflow 代理曾在用量限制重置后、或用户恢复工作流时从头开始；现在可从停止位置继续。条目记录动态工作流代理的断点续跑边界；它恢复的是该工作流已有任务状态与执行位置，不等于跨会话长期记忆自动检索、历史对话向量化召回，也不恢复未被工作流保存的代理私有状态。",
+      "permissions": "续跑仍受工作流工具、子代理作用域、可用模型/计划额度、已批准工具和会话上下文边界约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "workflow-agent-resume-after-usage-limit-reset",
+        "retrieval_model": "workflow-task-resume-not-long-term-memory-search",
+        "agi_boundary": "no-agility-claim"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "class": "Session",
+      "label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：带 “clear context” 的计划被批准后，Claude 启动时曾未被告知工作目录、模型、工具、代理和技能；修复后这些运行时作用域信息会被恢复。条目记录上下文清理后的计划执行边界；clear context 清理的是对话上下文，不删除磁盘项目、已批准权限、已安装插件或用户记忆；运行时作用域是否继承仍以计划模式和代理/技能加载规则为准。",
+      "permissions": "恢复工作目录、模型、工具、代理和技能上下文不代表自动授予这些组件的执行权限；权限批准、工作区信任和工具白名单继续独立生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/subagents",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "plan-clear-context-runtime-scope-restored"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "class": "Plugin",
+      "label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：由服务器托管设置启用的插件，在这些设置未缓存时，曾在 VS Code 和桌面应用中加载时缺少插件所声明的 MCP 服务器、技能或代理。条目记录托管插件加载完整性与缓存状态边界；组件缺失是加载/同步故障记录，不表示插件市场认证、许可证复核、权限继承或 MCP 服务器被批准；各组件作用域仍由插件清单、托管策略、工作区信任和用户启用状态决定。",
+      "permissions": "插件声明的 MCP、技能和代理不自动获得文件、Shell、网络或其他工具访问；缺失组件不能反推其可用，既有 MCP 信任、技能目录规则和代理权限继续适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings",
+        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "managed-plugin-missing-mcp-skills-agents"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog 改进：连接 Bedrock、Vertex、Foundry 或网关时，Auto 模式对子代理动作的安全检查现在读取用户近期消息。条目记录分类安全检查的上下文输入边界；近期消息只用于判断当前动作风险，不构成长期记忆写入、跨会话语义检索或让子代理读取无关历史；模型服务、部署通道、安全策略和可访问消息范围仍受官方权限与代理上下文规则约束。",
+      "permissions": "安全检查读取近期消息不扩大子代理工具权限；子代理仍受其父代理/任务指令、工具白名单、工作区信任、MCP 边界和批准规则限制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "auto-mode-subagent-recent-messages-safety-check",
+        "retrieval_model": "recent-message-context-not-persistent-memory",
+        "agi_boundary": "no-agility-claim"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_recursive_delete_block_despite_ask_rule",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Auto 模式现在会阻断被安全检查标记为递归删除的命令，即使某条 ask 权限规则已覆盖该命令；用户可以允许被阻断的命令重试，规则提示在允许重试后打开一次。条目记录安全分类与权限规则的先后边界；ask 规则不等于预先授权，阻断不改变删除命令本身的文件系统范围，也不授予绕过沙箱或其他目录的权限。",
+      "permissions": "递归删除阻断覆盖常规 ask 匹配；允许重试仍是单次/规则作用域决策，受命令参数、工作区信任、沙箱规则和拒绝历史约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "auto-mode-recursive-delete-block-despite-ask-rule"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_enter_worktree_unowned_repository_refusal",
+      "class": "SecurityBoundary",
+      "label": "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。",
+      "permissions": "仓库来源校验不替代后续文件读写、Shell 和网络权限；外部目录需按官方 --add-dir、工作区信任与批准规则单独纳入。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "enter-worktree-unowned-repository-refusal",
+        "compatibility_note": "breaking runtime-boundary change on self-hosted runners; not a license or authentication claim"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
+    },
+    {
+      "id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "class": "Capability",
+      "label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。",
+      "permissions": "评审触发依赖 GitHub App/通知、仓库访问、评审配置和子代理工具权限；标签、评审人或编辑只作为补救触发信号，不扩大读取未授权文件的范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/github-actions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "10",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "code-review-pr-opened-notice-missing-trigger"
+      },
+      "fetched_at": "2026-12-18T05:13:19Z"
     }
   ],
   "relations": [
@@ -241386,6 +241598,420 @@
     {
       "source_id": "entry_2_1_352_scroll_acceleration_default_off_terminal_guis",
       "source_label": "2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "doc_skill_stacked_invocation_channel_boundary",
+      "target_label": "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能",
+      "channel_or_note": "Official Skills documentation evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "doc_skill_stacked_invocation_channel_boundary",
+      "source_label": "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_skill_exec",
+      "target_label": "Skill 技能执行工具",
+      "channel_or_note": "Official Skills documentation evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "doc_skill_stacked_invocation_channel_boundary",
+      "source_label": "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_context_fork_execution_wait_checkpoint_boundary",
+      "target_label": "context: fork 技能的后台执行、等待、排队与检查点边界",
+      "channel_or_note": "Official Skills documentation evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "doc_skill_stacked_invocation_channel_boundary",
+      "source_label": "技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official Skills documentation evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:MemoryFile",
+      "source_label": "记忆文件",
+      "relation": "instance_of",
+      "relation_label": "instance of",
+      "target_id": "mem_local_md_worktree_isolation_home_import_share",
+      "target_label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "channel_or_note": "TBox 标准类挂载"
+    },
+    {
+      "source_id": "mem_local_md_worktree_isolation_home_import_share",
+      "source_label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_local_md",
+      "target_label": "CLAUDE.local.md 本地私有指令",
+      "channel_or_note": "本地私有 CLAUDE.local.md 的 worktree 隔离边界"
+    },
+    {
+      "source_id": "mem_local_md_worktree_isolation_home_import_share",
+      "source_label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_scope_user_project",
+      "target_label": "记忆作用域：用户级 / 项目级 / 仓库 worktree 共享",
+      "channel_or_note": "与用户、项目和 worktree 记忆作用域对齐"
+    },
+    {
+      "source_id": "mem_local_md_worktree_isolation_home_import_share",
+      "source_label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "relation": "integrates_with",
+      "relation_label": "integrates with",
+      "target_id": "mem_external_import_approval_user_scope_cowork",
+      "target_label": "工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外",
+      "channel_or_note": "home 目录导入位于工作目录外，按外部导入审批或用户级记忆规则处理"
+    },
+    {
+      "source_id": "mem_local_md_worktree_isolation_home_import_share",
+      "source_label": "CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界",
+      "relation": "connects_via",
+      "relation_label": "connects via",
+      "target_id": "mem_at_path_import_depth",
+      "target_label": "@path 导入语法：递归引用最多四跳",
+      "channel_or_note": "跨 worktree 共享替代路径使用 @~/.claude/... 导入语法"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_home_repository_trust_prompt_command",
+      "target_label": "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_home_repository_trust_prompt_command",
+      "source_label": "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "perm_workspace_trust",
+      "target_label": "工作区信任对话框与 allow 规则生效前提",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_home_repository_trust_prompt_command",
+      "source_label": "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_git_workflow",
+      "target_label": "Git 分支、提交与 PR 协作",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_home_repository_trust_prompt_command",
+      "source_label": "2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "target_label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "source_label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_workflow",
+      "target_label": "Workflow 动态工作流工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "source_label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_workflow_usage_limit_pause_scope",
+      "target_label": "Workflow usage-limit pause scope versus failing agent",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "source_label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_continue_at_usage_limit",
+      "target_label": "autoContinueAtUsageLimit: continue the open session after a usage-limit reset",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_workflow_agent_resume_after_limit_reset",
+      "source_label": "2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "target_label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "source_label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "session_clear",
+      "target_label": "上下文清理 Clear",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "source_label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_workflow",
+      "target_label": "可复用技能工作流",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "source_label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plan_clear_context_runtime_scope_restored",
+      "source_label": "2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "target_label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "source_label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "source_label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "source_label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_plugin_skill",
+      "target_label": "Skill / Plugin 检索与执行",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_missing_mcp_skills_agents",
+      "source_label": "2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "target_label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "source_label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_subagents",
+      "target_label": "子代理编排",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "source_label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "source_label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_permission",
+      "target_label": "PermissionRequest / PermissionDenied",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_subagent_recent_messages_check",
+      "source_label": "2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_recursive_delete_block_despite_ask_rule",
+      "target_label": "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_recursive_delete_block_despite_ask_rule",
+      "source_label": "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_recursive_delete_block_despite_ask_rule",
+      "source_label": "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_permission",
+      "target_label": "PermissionRequest / PermissionDenied",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_recursive_delete_block_despite_ask_rule",
+      "source_label": "2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_enter_worktree_unowned_repository_refusal",
+      "target_label": "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_enter_worktree_unowned_repository_refusal",
+      "source_label": "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_enter_worktree",
+      "target_label": "EnterWorktree 进入 Git Worktree 工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_enter_worktree_unowned_repository_refusal",
+      "source_label": "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "workspace_trust_scope",
+      "target_label": "工作区信任范围：仓库根目录、目录起点与会话级主目录信任",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_enter_worktree_unowned_repository_refusal",
+      "source_label": "2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "target_label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "source_label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cap_git_workflow",
+      "target_label": "Git 分支、提交与 PR 协作",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "source_label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "review_runs_once_after_pr_creation",
+      "target_label": "Review runs once after PR creation on open, reopen, or ready-for-review",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "source_label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_code_review_subagent",
+      "target_label": "/code-review 独立子代理评审（未见对话历史）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_pr_opened_notice_missing_review",
+      "source_label": "2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审",
       "relation": "documented_by",
       "relation_label": "文档来源",
       "target_id": "doc_claude_code_official_documentation",

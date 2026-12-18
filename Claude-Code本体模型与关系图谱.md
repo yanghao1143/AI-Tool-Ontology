@@ -7034,6 +7034,16 @@
 | entry_2_1_352_gateway_model_picker_offered_versions | 能力项 | 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | official-public-changelog-entry | 2.1.352 changelog：位于 Claude apps 网关之后时，/model 现在显示网关提供的 Opus、Sonnet 和 Haiku 版本。条目记录模型选择器与网关目录的对接边界；选择项由网关公开提供的模型集合决定，不等于所有账号都可使用某个模型，也不表示模型权限或配额已被本体核验。 |
 | entry_2_1_352_auto_mode_subagent_safety_recent_messages | 权限边界 | 2.1.352 Auto 模式子代理安全检查读取近期消息 | official-public-changelog-entry | 2.1.352 changelog：在 Bedrock、Vertex、Foundry 与网关环境，Auto 模式对子代理动作的安全检查现在会读取近期消息。条目记录权限分类上下文边界；检查使用近期消息作为上下文，不等于子代理可访问全部历史、外部凭证或越权执行，安全结论仍由官方权限模式和审批流程给出。 |
 | entry_2_1_352_scroll_acceleration_default_off_terminal_guis | 能力项 | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | official-public-changelog-entry | 2.1.352 changelog：Terminal.app、Ghostty 和 Rex 中全屏滚动加速度默认关闭；将 wheelScrollAccelerationEnabled 设为 true 可重新开启。条目记录终端界面滚动默认值与设置键边界；该设置只影响滚轮加速度呈现，不改变命令执行、会话历史或权限判定。 |
+| doc_skill_stacked_invocation_channel_boundary | 能力项 | 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | official-public-documentation | 官方 Skills 文档区分终端交互提示与非交互通道的技能堆叠行为：在终端提示开头堆叠多个技能时，Claude Code 展开首个技能以及其后最多五个技能；尾部文本作为各展开技能的 $ARGUMENTS。通过 Agent SDK 或 claude -p 调用时，只加载第一个技能，该行其余内容作为它的参数。展开在第一个不属于内联用户可调用技能的 token 处停止；遇到 context: fork 技能，或参数可能以另一个命令开头的技能时，后续 token 与全部剩余文本成为每个已展开技能的参数文本。条目记录调用通道、技能可见性与参数传递边界；这不改变技能自身权限、子代理隔离、记忆文件读取或上下文压缩规则。 |
+| mem_local_md_worktree_isolation_home_import_share | 记忆文件 | CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | official-doc-derived | Official Memory docs: a gitignored CLAUDE.local.md exists only in the git worktree where it was created and is not shared across sibling worktrees. To share personal instructions across worktrees, import a home-directory file from project-level memory with @~/.claude/...; that out-of-working-directory import follows the documented external-import approval and user-scope memory rules. This entry records filesystem/worktree scope and the alternative import route, not a vector store, cross-machine sync, or automatic shared preference service. |
+| entry_2_1_352_home_repository_trust_prompt_command | 权限边界 | 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | official-public-changelog-entry | 2.1.352 changelog（修复 2.1.349 回归）：位于主目录下 Git 仓库内的 Git 命令曾每次都请求批准；权限提示现在命名一个可让用户信任该仓库并结束后续同类追问的命令。条目记录仓库级信任提示的触发与退出边界，不代表信任命令自动授权未列出的命令、文件写入或网络访问；信任范围、提示命令和既有批准规则仍以官方权限文档为准。 |
+| entry_2_1_352_workflow_agent_resume_after_limit_reset | 能力项 | 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | official-public-changelog-entry | 2.1.352 changelog：Workflow 代理曾在用量限制重置后、或用户恢复工作流时从头开始；现在可从停止位置继续。条目记录动态工作流代理的断点续跑边界；它恢复的是该工作流已有任务状态与执行位置，不等于跨会话长期记忆自动检索、历史对话向量化召回，也不恢复未被工作流保存的代理私有状态。 |
+| entry_2_1_352_plan_clear_context_runtime_scope_restored | 会话 | 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | official-public-changelog-entry | 2.1.352 changelog：带 “clear context” 的计划被批准后，Claude 启动时曾未被告知工作目录、模型、工具、代理和技能；修复后这些运行时作用域信息会被恢复。条目记录上下文清理后的计划执行边界；clear context 清理的是对话上下文，不删除磁盘项目、已批准权限、已安装插件或用户记忆；运行时作用域是否继承仍以计划模式和代理/技能加载规则为准。 |
+| entry_2_1_352_managed_plugin_missing_mcp_skills_agents | 插件 | 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | official-public-changelog-entry | 2.1.352 changelog：由服务器托管设置启用的插件，在这些设置未缓存时，曾在 VS Code 和桌面应用中加载时缺少插件所声明的 MCP 服务器、技能或代理。条目记录托管插件加载完整性与缓存状态边界；组件缺失是加载/同步故障记录，不表示插件市场认证、许可证复核、权限继承或 MCP 服务器被批准；各组件作用域仍由插件清单、托管策略、工作区信任和用户启用状态决定。 |
+| entry_2_1_352_auto_mode_subagent_recent_messages_check | 权限边界 | 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | official-public-changelog-entry | 2.1.352 changelog 改进：连接 Bedrock、Vertex、Foundry 或网关时，Auto 模式对子代理动作的安全检查现在读取用户近期消息。条目记录分类安全检查的上下文输入边界；近期消息只用于判断当前动作风险，不构成长期记忆写入、跨会话语义检索或让子代理读取无关历史；模型服务、部署通道、安全策略和可访问消息范围仍受官方权限与代理上下文规则约束。 |
+| entry_2_1_352_recursive_delete_block_despite_ask_rule | 权限边界 | 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | official-public-changelog-entry | 2.1.352 changelog：Auto 模式现在会阻断被安全检查标记为递归删除的命令，即使某条 ask 权限规则已覆盖该命令；用户可以允许被阻断的命令重试，规则提示在允许重试后打开一次。条目记录安全分类与权限规则的先后边界；ask 规则不等于预先授权，阻断不改变删除命令本身的文件系统范围，也不授予绕过沙箱或其他目录的权限。 |
+| entry_2_1_352_enter_worktree_unowned_repository_refusal | 安全与许可边界 | 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | official-public-changelog-entry | 2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。 |
+| entry_2_1_352_pr_opened_notice_missing_review | 能力项 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | official-public-changelog-entry | 2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21531,6 +21541,52 @@
 | TBox 类 | 归类为 | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | 集成 | wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | Official Skills documentation evidence; ABox-only TBox alignment |
+| 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | 集成 | Skill 技能执行工具 | Official Skills documentation evidence; ABox-only TBox alignment |
+| 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | 集成 | context: fork 技能的后台执行、等待、排队与检查点边界 | Official Skills documentation evidence; ABox-only TBox alignment |
+| 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | 由公开文档说明 | Claude Code 官方公开文档站 | Official Skills documentation evidence; ABox-only TBox alignment |
+| 记忆文件 | 归类为 | CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | TBox 标准类挂载 |
+| CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | 集成 | CLAUDE.local.md 本地私有指令 | 本地私有 CLAUDE.local.md 的 worktree 隔离边界 |
+| CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | 集成 | 记忆作用域：用户级 / 项目级 / 仓库 worktree 共享 | 与用户、项目和 worktree 记忆作用域对齐 |
+| CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | 集成 | 工作目录外 @path 导入首次交互会话需批准；用户级记忆与 Cowork 桌面会话存在例外 | home 目录导入位于工作目录外，按外部导入审批或用户级记忆规则处理 |
+| CLAUDE.local.md worktree 私有隔离与 home 目录 @import 共享边界 | 经由协议连通 | @path 导入语法：递归引用最多四跳 | 跨 worktree 共享替代路径使用 @~/.claude/... 导入语法 |
+| TBox 类 | 归类为 | 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | 集成 | 工作区信任对话框与 allow 规则生效前提 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | 集成 | Git 分支、提交与 PR 协作 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 主目录下 Git 仓库命令重复提示：提示中给出可信任该仓库并结束追问的命令 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | 集成 | Workflow 动态工作流工具 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | 集成 | Workflow usage-limit pause scope versus failing agent | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | 集成 | autoContinueAtUsageLimit: continue the open session after a usage-limit reset | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | 集成 | 上下文清理 Clear | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | 集成 | 可复用技能工作流 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | 集成 | 子代理编排 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 计划以 clear context 批准后启动时，补告工作目录、模型、工具、代理与技能 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | 集成 | 插件打包单元 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | 集成 | Skill / Plugin 检索与执行 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 服务器托管设置启用的插件在设置未缓存时，VS Code 与桌面应用漏掉其 MCP 服务器、技能或代理 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | 集成 | 子代理编排 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | 集成 | 权限与沙箱边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | 集成 | PermissionRequest / PermissionDenied | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Bedrock、Vertex、Foundry 与网关 Auto 模式：子代理动作安全检查可读取近期消息 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | 集成 | 权限与沙箱边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | 集成 | PermissionRequest / PermissionDenied | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | 集成 | EnterWorktree 进入 Git Worktree 工具 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | 集成 | 工作区信任范围：仓库根目录、目录起点与会话级主目录信任 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | Git 分支、提交与 PR 协作 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | Review runs once after PR creation on open, reopen, or ready-for-review | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | /code-review 独立子代理评审（未见对话历史） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
