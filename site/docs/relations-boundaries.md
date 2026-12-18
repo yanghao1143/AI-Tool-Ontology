@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6997** 个实例、**14538** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6998** 个实例、**14541** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3288,6 +3288,7 @@
 | doc_skill_stacked_invocation_channel_boundary | 技能堆叠调用边界：终端可展开最多六个技能；Agent SDK 与 claude -p 只加载首个技能 | official-public-documentation | 官方 Skills 文档区分终端交互提示与非交互通道的技能堆叠行为：在终端提示开头堆叠多个技能时，Claude Code 展开首个技能以及其后最多五个技能；尾部文本作为各展开技能的 $ARGUMENTS。通过 Agent SDK 或 claude -p 调用时，只加载第一个技能，该行其余内容作为它的参数。展开在第一个不属于内联用户可调用技能的 token 处停止；遇到 context: fork 技能，或参数可能以另一个命令开头的技能时，后续 token 与全部剩余文本成为每个已展开技能的参数文本。条目记录调用通道、技能可见性与参数传递边界；这不改变技能自身权限、子代理隔离、记忆文件读取或上下文压缩规则。 |
 | entry_2_1_352_workflow_agent_resume_after_limit_reset | 2.1.352 Workflow 代理在用量限制重置或恢复工作流后从中断位置继续，不再从头开始 | official-public-changelog-entry | 2.1.352 changelog：Workflow 代理曾在用量限制重置后、或用户恢复工作流时从头开始；现在可从停止位置继续。条目记录动态工作流代理的断点续跑边界；它恢复的是该工作流已有任务状态与执行位置，不等于跨会话长期记忆自动检索、历史对话向量化召回，也不恢复未被工作流保存的代理私有状态。 |
 | entry_2_1_352_pr_opened_notice_missing_review | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | official-public-changelog-entry | 2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。 |
+| doc_doctor_plan_usage_check_boundary | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | official-doc-derived-entry | Official Skills documentation: on Pro, Max, Ultra, Team and Enterprise plans, the /doctor usage review inspects the changes /usage recommends over the last seven days; Claude proposes changes it can make itself and reports the remaining advice, such as a command to run. The usage check requires Claude Code v2.1.305 or later and is omitted while Remote Control is connected. This entry records eligibility, measurement window and exclusion boundary, not a quota audit or any AGI capability claim. |
 
 ## 安全与许可边界
 
@@ -21360,6 +21361,9 @@
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | Review runs once after PR creation on open, reopen, or ready-for-review | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | /code-review 独立子代理评审（未见对话历史） | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| class:Capability | 归类为 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | TBox class alignment: official public documentation Capability |
+| /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 集成 | claude doctor 安装与设置只读诊断 | Official Skills documentation: plan usage review is part of the /doctor session checkup |
+| /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 由公开文档说明 | Claude Code 官方公开文档站 | Source trace: official Claude Code public Skills documentation |
 
 ## 边界规则
 

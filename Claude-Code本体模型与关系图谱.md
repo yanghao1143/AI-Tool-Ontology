@@ -7044,6 +7044,7 @@
 | entry_2_1_352_recursive_delete_block_despite_ask_rule | 权限边界 | 2.1.352 Auto 模式阻断安全检查标记的递归删除；即使 ask 规则覆盖，也需允许后重试，规则提示仅在允许后打开一次 | official-public-changelog-entry | 2.1.352 changelog：Auto 模式现在会阻断被安全检查标记为递归删除的命令，即使某条 ask 权限规则已覆盖该命令；用户可以允许被阻断的命令重试，规则提示在允许重试后打开一次。条目记录安全分类与权限规则的先后边界；ask 规则不等于预先授权，阻断不改变删除命令本身的文件系统范围，也不授予绕过沙箱或其他目录的权限。 |
 | entry_2_1_352_enter_worktree_unowned_repository_refusal | 安全与许可边界 | 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | official-public-changelog-entry | 2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。 |
 | entry_2_1_352_pr_opened_notice_missing_review | 能力项 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | official-public-changelog-entry | 2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。 |
+| doc_doctor_plan_usage_check_boundary | 能力项 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | official-doc-derived-entry | Official Skills documentation: on Pro, Max, Ultra, Team and Enterprise plans, the /doctor usage review inspects the changes /usage recommends over the last seven days; Claude proposes changes it can make itself and reports the remaining advice, such as a command to run. The usage check requires Claude Code v2.1.305 or later and is omitted while Remote Control is connected. This entry records eligibility, measurement window and exclusion boundary, not a quota audit or any AGI capability claim. |
 
 ## 3. 关系表：组件如何连通
 
@@ -21587,6 +21588,9 @@
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | Review runs once after PR creation on open, reopen, or ready-for-review | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 集成 | /code-review 独立子代理评审（未见对话历史） | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| class:Capability | 归类为 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | TBox class alignment: official public documentation Capability |
+| /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 集成 | claude doctor 安装与设置只读诊断 | Official Skills documentation: plan usage review is part of the /doctor session checkup |
+| /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 由公开文档说明 | Claude Code 官方公开文档站 | Source trace: official Claude Code public Skills documentation |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
