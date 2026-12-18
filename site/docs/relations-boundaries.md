@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6907** 个实例、**14259** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6920** 个实例、**14306** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3259,6 +3259,10 @@
 | cap_gemini_cli_skill_progressive_disclosure | Gemini CLI Skill L1/L2/L3 progressive disclosure and context budget | official-public-docs-derived | Gemini CLI Agent Skills use three on-demand context layers. L1 frontmatter name/description remains available for discovery; the description carries keywords that trigger the model. L2 SKILL.md instructions load only after the Skill is invoked; official guidance keeps it near 100 words. L3 references, assets and scripts load when the Skill needs them; scripts handle deterministic reusable tasks, references hold detailed documentation, and assets hold templates/schemas. This is distinct from GEMINI.md, whose instructions enter the session context before task activation. |
 | cap_gemini_extension_manifest_runtime_policy | Gemini CLI extension manifest fields, settings precedence and update-consent boundary | official-public-docs-derived | The gemini-extension.json manifest declares extension identity and runtime contributions: name, version, description, mcpServers, contextFileName, excludeTools, plan directory and settings. A settings entry maps a value to envVar; sensitive entries are stored in the system keychain and injected only as declared to the MCP server process. Workspace configuration has higher precedence than extension configuration, and settings.json MCP server entries win over extension MCP entries. Extension update consent is re-prompted when hooks, context files/imports, Skills, subagents, commands, policy files, MCP entries, settings, plan directory or loaded files change; a version-only bump or ignored install metadata/.env change does not. |
 | cap_adk_google_search_grounding_metadata | ADK Google Search grounding chunks, support citations and search-entry metadata | official-public-docs-derived | When the ADK Google Search tool grounds a response, retrieved web pages and snippets are injected into model context before generation. The response carries groundingMetadata: groundingChunks list consulted web titles and URIs; groundingSupports connect specific answer segments to chunk indices; searchEntryPoint contains preformatted related-query suggestion HTML. The LLM decides whether the time-sensitive or training-window-external information requires the search tool; the metadata preserves a citation link between generated text and retrieved sources. |
+| entry_2_1_348_http_mcp_tools_short_network_loss_regression | 2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归） | official-public-changelog-entry | 2.1.348 changelog 修复项：部分 HTTP MCP 服务器在短暂网络丢失后会丢失工具，该问题为 2.1.347 回归。条目记录网络抖动后的工具列表可见性修复；重连期间、未声明 listChanged 通知或服务器断开时，工具仍不能假定对客户端可见。它不是记忆检索通道，也不改变 MCP 服务器的认证、信任或权限边界。 |
+| entry_2_1_349_mcp_server_event_subscription_beta | 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | official-public-changelog-entry | 2.1.349 changelog：Claude Code 支持订阅来自 MCP 服务器的事件；该能力为 Pro、Max、Ultra 计划上的可选 beta。事件订阅是 MCP 服务器到客户端的运行时事件通道，不等同于工具结果检索、历史会话查询、RAG 向量召回或长期记忆写入；可用计划、beta 开关、会话类型和服务器实现仍受官方文档与版本通道约束。 |
+| entry_2_1_352_otel_log_tool_skill_plugin_names | 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | official-public-changelog-entry | 2.1.352 changelog：OTEL_LOG_TOOL_NAMES 在 OpenTelemetry 的 tool、skill_activated 和 plugin_loaded 事件中记录 MCP、技能和插件名称；不记录工具输入。条目记录遥测事件中的名称级可见性；工具参数、提示词内容和其他输入仍受既有遥测内容开关、导出器配置与截断/脱敏边界约束。遥测事件不是记忆写入或语义检索通道。 |
+| entry_2_1_352_mcp_event_subscription_session_duration | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | official-public-changelog-entry | 2.1.352 changelog：MCP 服务器事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再于 30 分钟后结束。条目记录特定会话形态下的订阅持续时间边界；它不改变事件内容、服务器认证、工具权限或记忆/检索语义；其他会话类型、服务器实现和 beta 计划限制仍以官方文档为准。 |
 
 ## 安全与许可边界
 
@@ -3743,6 +3747,8 @@
 | boundary_openai_agents_output_guardrail_history_ownership | Agents SDK 输出护栏拒绝后的历史归属、占位项与副作用边界 | open-source-sdk-documented-capability | 当输出护栏拒绝终止性函数工具结果时，Runner 不会把原始被拒结果加入新的会话历史；SDK 会为可识别的 function call/result 对保存 replay-safe placeholder，并省略无法证明当前响应归属的模糊后缀。该保护不撤销外部工具副作用，也不删除应用在会话管道之外存储的数据。旧 RunState 快照缺少、无效或归属模糊时会 fail closed；应从安全输入开始新运行，不能通过重放原始 item 绕过归属检查。 |
 | boundary_openai_encrypted_session_integrity | EncryptedSession 只提供加密/TTL，不保证历史完整性或顺序 | open-source-sdk-documented-capability | EncryptedSession 是叠加在任意底层 Session 上的透明加密与 TTL 包装器；官方 Python 文档明确它不验证已存储会话历史的完整性或顺序，并接受未加密 item。它不能替代防篡改、防重放、行级授权或备份保护。session_id 只选择会话历史，不认证用户；应用仍需自行授权访问、保护数据库文件、存储和备份，并在需要篡改检测时使用存储控制或自定义 Session 实现。 |
 | boundary_qwen_code_skill_frontmatter_compat | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | official-public-docs-derived | Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。 |
+| entry_2_1_348_gateway_beta_header_403_regression | 2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归） | official-public-changelog-entry | 2.1.348 changelog 修复项：位于网关或云代理后方的新模型，在代理拒绝某个新 beta 头并返回带该头名称的 403 时，曾导致每条消息失败；该问题为 2.1.347 回归。条目记录网关/代理请求头兼容性边界，不代表模型新增通用智能能力、AGI 交付能力或权限提升；模型可用性、请求头策略和代理放行规则仍由部署环境与官方通道控制。 |
+| entry_2_1_352_sandbox_allow_local_ports | 2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口 | official-public-changelog-entry | 2.1.352 changelog：sandbox.network.allowLocalPorts 允许 macOS 上的沙箱命令连接指定 localhost 端口。条目记录沙箱网络的本地端口放行边界；放行范围限于声明端口，不开放任意局域网或广域网访问，也不取消文件系统、进程隔离或其他沙箱约束。 |
 
 ## 权限与操作边界
 
@@ -4165,6 +4171,8 @@
 | boundary_gemini_skill_secret_scope | Gemini CLI Skill authoring and third-party review secret/scope boundary | official-public-docs-derived | Official Skill guidance forbids hardcoding API keys, passwords or other secrets in Skill scripts or documentation. Before installing a third-party SKILL.md or Skill scripts, the user should inspect what the Skill requests and what its code does. A Skill should be narrowly scoped to its task; Skill activation or consent does not remove file-system, Shell, network, policy or Trusted Folder constraints imposed elsewhere by the CLI. |
 | perm_gemini_cli_sandbox | Gemini CLI sandbox isolation: provider precedence, workspace mount and IDE companion boundary | official-public-docs-derived | Gemini CLI sandboxing isolates potentially dangerous Shell commands and file modifications from the host. Configuration precedence is command flag -s/--sandbox, then GEMINI_SANDBOX environment variable, then tools.sandbox in settings.json. macOS uses Seatbelt profiles; Docker/Podman mount the workspace at the same absolute path inside the container. In IDE integration, the companion port and authentication token remain on the host and only required IDE calls are relayed into the container. The sandbox provides process/filesystem isolation for configured operations; it does not by itself certify network isolation, license compliance or product security certification. |
 | boundary_adk_session_state_serialization | ADK session.state serializable value, prefix scope and persistence boundary | official-public-docs-derived | ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation. |
+| entry_2_1_349_mcp_tool_call_authentication_prompt | 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | official-public-changelog-entry | 2.1.349 changelog：当 MCP 服务器或 claude.ai 连接器在工具调用过程中请求认证时，Claude Code 显示登录提示。条目记录工具调用阶段的认证提示边界；提示不等于授予整个会话的通用凭证，也不替代 MCP 服务器信任、工作区批准、连接器作用域或既有权限规则。 |
+| entry_2_1_352_mcp_tool_parameter_permission_rule | 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | official-public-changelog-entry | 2.1.352 changelog：设置文件支持针对 MCP 工具的单个参数配置 deny 或 ask 规则，示例为 mcp__github__create_pull_request(repo:acme*)。条目记录参数级权限规则的匹配粒度；规则只约束所声明参数和对应工具，不自动授权同一工具的其他参数、其他 MCP 服务器或未批准的文件/网络操作。 |
 
 ## 模型与托管服务
 
@@ -4933,6 +4941,8 @@
 | entry_2_1_345_hook_context_model_context_window | 工具、权限与 Stop Hook 输入新增 `model` 与 `context_window.context_window_size` | official-public-changelog-entry | Claude Code 2.1.345 changelog：工具、权限和 Stop Hook 接收到的输入新增 `model` 与 `context_window.context_window_size` 字段。Hook 可依据当前模型和上下文窗口大小做决策；这是 Hook 输入上下文扩展，不是自动记忆写入、语义召回或压缩算法本身。 |
 | entry_2_1_347_sessionstart_clear_mcp_tool_hook_messages | 2.1.347 修复 /clear 后 SessionStart 消息与 mcp_tool Hook 纯文本展示 | official-public-changelog-entry | 2.1.347 changelog 修复 /clear 后 SessionStart hook 消息不显示，以及 prompt 上 mcp_tool hook 的纯文本消息展示问题。该条目只记录 Hook 输出在特定会话生命周期和消息类型下的可见性修复；不改变 Hook 执行权限、失败阻断语义或 Hook 输出进入上下文的规则。 |
 | entry_2_1_347_watchpaths_large_folder_typing_freeze | 2.1.347 修复 watchPaths 指向超大目录时输入卡顿 | official-public-changelog-entry | 2.1.347 changelog 修复 Hook 的 watchPaths 指向巨大文件夹时，输入卡顿数秒以及启动时键盘输入卡顿的问题。边界：该修复针对文件监听范围和 Hook 执行的性能回归；不代表 watchPaths 能替代文件系统事件、增量索引或大规模仓库的完整变更捕获。 |
+| entry_2_1_348_user_prompt_submit_attachments_input | 2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径 | official-public-changelog-entry | 2.1.347 之后的 2.1.348 changelog：UserPromptSubmit 钩子输入新增 attachments 字段，承载随提示词发送的图片和文档；每张图片附带文件路径。该条目记录钩子在提示词提交阶段可看到的附件输入，不代表附件被写入长期记忆、进入向量索引或获得跨会话语义召回；附件可见性仍受钩子作用域、会话上下文、权限规则和当前版本通道约束。 |
+| entry_2_1_348_managed_hook_failure_stderr_warning | 2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警 | official-public-changelog-entry | 2.1.348 changelog：当托管 Hook 无法运行、执行超时或返回非法 JSON 时，claude -p 仍会继续执行，并在 stderr 输出告警；Windows 上仅在终端文本输出场景生效。该告警表示 Hook 执行未成功或输入未被合法解析，不等于 Hook 已通过、被跳过且无影响；托管 Hook 失败边界、命令行会话模式和平台输出条件仍以官方文档为准。 |
 
 ## MemoryFile
 
@@ -5302,6 +5312,7 @@
 | plugin_qwen_code_extensions | Qwen Code Extensions 扩展/插件包系统 | official-public-docs-derived | Qwen Code 扩展把提示词、MCP 服务器、子代理、技能和自定义命令打包为可安装、可分享的格式，通过 qwen extensions CLI 与 /extensions 管理，支持 git URL、本地路径/归档、archive URL、npm 包与市场源，运行时安装支持热重载。可安装 Claude Code Marketplace、Gemini CLI Extensions、Qoder 插件，安装时把各自清单、命令、代理、技能与 MCP 配置转换或保留为 Qwen 格式；也可原生加载 portable Agent Plugins v1 包，不重写 plugin.json、mcp.json 与 SKILL.md。 |
 | entry_2_1_347_enabled_plugins_missing_local_load | 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | official-public-changelog-entry | 2.1.347 changelog 修复用户 enabledPlugins 设置中的插件在计算机上尚未就位时不加载的问题。该条目记录插件声明、本地安装状态与启动加载之间的恢复行为；不代表缺失插件会自动下载、安装、授权或绕过市场/托管策略。 |
 | entry_2_1_326_plugin_manifest_malformed_field_ignored_note | 插件清单非法 author/homepage 字段被忽略时的界面提示 | official-public-changelog-entry | 2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。 |
+| entry_2_1_352_plugin_redirects_managed_setting | 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | official-public-changelog-entry | 2.1.352 changelog：pluginRedirects 是托管设置，组织可以把用户从一个插件迁移到其受管市场中维护的审核副本；迁移保留插件启用状态和非密钥选项。条目记录组织托管的插件重定向策略；密钥或敏感配置不按该条目推断为可迁移，副本审核、市场来源、插件作用域和用户启用状态仍受托管设置策略约束。 |
 
 ## Session
 
@@ -6024,6 +6035,7 @@
 | skill_claude_api_build_eval | `/claude-api build-eval` | proprietary-all-rights-reserved | `/claude-api build-eval`: build an evaluation set for a Claude-powered application; minimum v2.1.259. |
 | skill_claude_api_preserved_thinking_migration | `/claude-api preserved-thinking-migration` | proprietary-all-rights-reserved | `/claude-api preserved-thinking-migration`: detect integration edits to earlier turns, system prompt or tool list that invalidate preserved-thinking blocks, measure dropped reasoning and propose one fix before re-measuring; minimum v2.1.282. |
 | skill_added_dir_commands_agents_watch_restart | 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。 |
+| entry_2_1_352_claude_api_skill_rust_sdk_guidance | 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | official-public-changelog-entry | 2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。 |
 
 ## Surface
 
@@ -6727,6 +6739,7 @@
 | entry_2_1_345_vscode_recent_terminal_commands_open_tabs_tool | 2.1.345 VS Code 最近终端命令输出与打开标签页工具 | official-public-changelog-entry | 官方 changelog 2.1.345：VS Code 新增让 Claude 查看最近终端命令及其输出、并列出打开标签页的工具。这是 IDE 本地上下文工具；不是跨会话 RAG、向量记忆检索或持久记忆写入机制。 |
 | tool_adk_skill_registry_search | ADK Skill Registry search_skills: remote Skill metadata discovery | official-public-docs-derived | The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded. |
 | tool_adk_skill_registry_load | ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | official-public-docs-derived | load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store. |
+| entry_2_1_349_web_search_model_setting | 2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型 | official-public-changelog-entry | 2.1.349 changelog：CLAUDE_CODE_WEB_SEARCH_MODEL 环境变量用于选择运行网页搜索并汇总结果的模型。条目记录搜索执行与结果汇总阶段的模型选择；它不改变允许或禁止的搜索域名、检索来源策略、上下文压缩预算，也不把搜索结果自动写入长期记忆或向量索引。 |
 
 ## 关系清单
 
@@ -20991,6 +21004,53 @@
 | ADK FilesRetrieval local-directory RAG tool: LlamaIndex index over project files with Gemini embeddings | 集成 | Gemini Embedding model family |  |
 | ADK Knowledge Engine tool: vertex_ai_rag_retrieval private data retrieval over a prepared RAG corpus | 集成 | Google Agent Development Kit (ADK) |  |
 | 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | 集成 | --add-dir / additionalDirectories 附加目录同时加载其 .claude/skills、commands 与 agents | 附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目 |
+| TBox 类 | 归类为 | 2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径 | 集成 | UserPromptSubmit 提示词提交事件 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警 | 集成 | Hooks 生命周期钩子 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归） | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归） | 集成 | MCP v2 list_changed 通知流与重连限制 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归） | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归） | 集成 | MCP 外部工具与上下文接入 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归） | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | 集成 | MCP 外部工具与上下文接入 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | 集成 | MCP 资源与工具调用 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型 | 集成 | WebFetch / WebSearch | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | 集成 | MCP 资源与工具调用 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | 集成 | 设置优先级栈（托管 > 命令行 > 项目本地 > 共享项目 > 用户） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | 集成 | 插件打包单元 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口 | 集成 | 权限与沙箱边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | 集成 | claude_code.skill_activated: invocation trigger, source and kind; owning plugin and marketplace appear under official-marketplace or OTEL_LOG_TOOL_DETAILS conditions | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | 集成 | claude_code.plugin_loaded: session-start enabled-plugin inventory with scope, enablement source, hook/MCP flags, path counts, id hash and safe-mode inventory | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | 集成 | OTEL_LOG_TOOL_DETAILS 环境变量 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | 集成 | 可复用技能工作流 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 集成 | 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 边界规则
 

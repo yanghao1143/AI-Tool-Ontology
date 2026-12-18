@@ -34665,6 +34665,71 @@
     rdfs:comment "通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。" ;
     :licenseStatus "official-public-documentation-entry" .
 
+:entry_2_1_348_user_prompt_submit_attachments_input a :HookEvent ;
+    rdfs:label "2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径" ;
+    rdfs:comment "2.1.347 之后的 2.1.348 changelog：UserPromptSubmit 钩子输入新增 attachments 字段，承载随提示词发送的图片和文档；每张图片附带文件路径。该条目记录钩子在提示词提交阶段可看到的附件输入，不代表附件被写入长期记忆、进入向量索引或获得跨会话语义召回；附件可见性仍受钩子作用域、会话上下文、权限规则和当前版本通道约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning a :HookEvent ;
+    rdfs:label "2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警" ;
+    rdfs:comment "2.1.348 changelog：当托管 Hook 无法运行、执行超时或返回非法 JSON 时，claude -p 仍会继续执行，并在 stderr 输出告警；Windows 上仅在终端文本输出场景生效。该告警表示 Hook 执行未成功或输入未被合法解析，不等于 Hook 已通过、被跳过且无影响；托管 Hook 失败边界、命令行会话模式和平台输出条件仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression a :Capability ;
+    rdfs:label "2.1.348 修复 HTTP MCP 服务器短暂网络丢失后工具列表丢失（2.1.347 回归）" ;
+    rdfs:comment "2.1.348 changelog 修复项：部分 HTTP MCP 服务器在短暂网络丢失后会丢失工具，该问题为 2.1.347 回归。条目记录网络抖动后的工具列表可见性修复；重连期间、未声明 listChanged 通知或服务器断开时，工具仍不能假定对客户端可见。它不是记忆检索通道，也不改变 MCP 服务器的认证、信任或权限边界。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_348_gateway_beta_header_403_regression a :SecurityBoundary ;
+    rdfs:label "2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归）" ;
+    rdfs:comment "2.1.348 changelog 修复项：位于网关或云代理后方的新模型，在代理拒绝某个新 beta 头并返回带该头名称的 403 时，曾导致每条消息失败；该问题为 2.1.347 回归。条目记录网关/代理请求头兼容性边界，不代表模型新增通用智能能力、AGI 交付能力或权限提升；模型可用性、请求头策略和代理放行规则仍由部署环境与官方通道控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta a :Capability ;
+    rdfs:label "2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta" ;
+    rdfs:comment "2.1.349 changelog：Claude Code 支持订阅来自 MCP 服务器的事件；该能力为 Pro、Max、Ultra 计划上的可选 beta。事件订阅是 MCP 服务器到客户端的运行时事件通道，不等同于工具结果检索、历史会话查询、RAG 向量召回或长期记忆写入；可用计划、beta 开关、会话类型和服务器实现仍受官方文档与版本通道约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt a :PermissionBoundary ;
+    rdfs:label "2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示" ;
+    rdfs:comment "2.1.349 changelog：当 MCP 服务器或 claude.ai 连接器在工具调用过程中请求认证时，Claude Code 显示登录提示。条目记录工具调用阶段的认证提示边界；提示不等于授予整个会话的通用凭证，也不替代 MCP 服务器信任、工作区批准、连接器作用域或既有权限规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_349_web_search_model_setting a :Tool ;
+    rdfs:label "2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型" ;
+    rdfs:comment "2.1.349 changelog：CLAUDE_CODE_WEB_SEARCH_MODEL 环境变量用于选择运行网页搜索并汇总结果的模型。条目记录搜索执行与结果汇总阶段的模型选择；它不改变允许或禁止的搜索域名、检索来源策略、上下文压缩预算，也不把搜索结果自动写入长期记忆或向量索引。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule a :PermissionBoundary ;
+    rdfs:label "2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*)" ;
+    rdfs:comment "2.1.352 changelog：设置文件支持针对 MCP 工具的单个参数配置 deny 或 ask 规则，示例为 mcp__github__create_pull_request(repo:acme*)。条目记录参数级权限规则的匹配粒度；规则只约束所声明参数和对应工具，不自动授权同一工具的其他参数、其他 MCP 服务器或未批准的文件/网络操作。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_plugin_redirects_managed_setting a :Plugin ;
+    rdfs:label "2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项" ;
+    rdfs:comment "2.1.352 changelog：pluginRedirects 是托管设置，组织可以把用户从一个插件迁移到其受管市场中维护的审核副本；迁移保留插件启用状态和非密钥选项。条目记录组织托管的插件重定向策略；密钥或敏感配置不按该条目推断为可迁移，副本审核、市场来源、插件作用域和用户启用状态仍受托管设置策略约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_sandbox_allow_local_ports a :SecurityBoundary ;
+    rdfs:label "2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口" ;
+    rdfs:comment "2.1.352 changelog：sandbox.network.allowLocalPorts 允许 macOS 上的沙箱命令连接指定 localhost 端口。条目记录沙箱网络的本地端口放行边界；放行范围限于声明端口，不开放任意局域网或广域网访问，也不取消文件系统、进程隔离或其他沙箱约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names a :Capability ;
+    rdfs:label "2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入" ;
+    rdfs:comment "2.1.352 changelog：OTEL_LOG_TOOL_NAMES 在 OpenTelemetry 的 tool、skill_activated 和 plugin_loaded 事件中记录 MCP、技能和插件名称；不记录工具输入。条目记录遥测事件中的名称级可见性；工具参数、提示词内容和其他输入仍受既有遥测内容开关、导出器配置与截断/脱敏边界约束。遥测事件不是记忆写入或语义检索通道。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance a :Skill ;
+    rdfs:label "2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL" ;
+    rdfs:comment "2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration a :Capability ;
+    rdfs:label "2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束" ;
+    rdfs:comment "2.1.352 changelog：MCP 服务器事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再于 30 分钟后结束。条目记录特定会话形态下的订阅持续时间边界；它不改变事件内容、服务器认证、工具权限或记忆/检索语义；其他会话类型、服务器实现和 beta 计划限制仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -77441,3 +77506,144 @@
 
 :skill_added_dir_commands_agents_watch_restart :integrates_with :skill_added_directory_loads_commands_agents ;
     :relationNote "附加目录技能热监听范围与 commands/agents 重启边界挂到既有附加目录加载条目" .
+
+:class:HookEvent :instance_of :entry_2_1_348_user_prompt_submit_attachments_input ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_user_prompt_submit_attachments_input :integrates_with :hook_user_prompt_submit ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_user_prompt_submit_attachments_input :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:HookEvent :instance_of :entry_2_1_348_managed_hook_failure_stderr_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning :integrates_with :hook_lifecycle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_managed_hook_failure_stderr_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_348_http_mcp_tools_short_network_loss_regression ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :integrates_with :doc_mcp_list_changed_notification_reconnect ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_http_mcp_tools_short_network_loss_regression :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_348_gateway_beta_header_403_regression ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_gateway_beta_header_403_regression :integrates_with :cap_mcp_tools ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_348_gateway_beta_header_403_regression :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_349_mcp_server_event_subscription_beta ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :integrates_with :cap_mcp_tools ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_server_event_subscription_beta :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_349_mcp_tool_call_authentication_prompt ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :integrates_with :tool_mcp_resources ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_mcp_tool_call_authentication_prompt :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_349_web_search_model_setting ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_web_search_model_setting :integrates_with :tool_web ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_349_web_search_model_setting :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_mcp_tool_parameter_permission_rule ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :integrates_with :tool_mcp_resources ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :integrates_with :settings_precedence ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_tool_parameter_permission_rule :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Plugin :instance_of :entry_2_1_352_plugin_redirects_managed_setting ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :integrates_with :settings_managed ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_redirects_managed_setting :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_sandbox_allow_local_ports ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_sandbox_allow_local_ports :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_sandbox_allow_local_ports :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_otel_log_tool_skill_plugin_names ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :doc_otel_skill_activated_event ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :doc_otel_plugin_loaded_event ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :integrates_with :otel_env_log_tool_details ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_otel_log_tool_skill_plugin_names :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :entry_2_1_352_claude_api_skill_rust_sdk_guidance ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance :integrates_with :skill_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_api_skill_rust_sdk_guidance :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_mcp_event_subscription_session_duration ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :integrates_with :entry_2_1_349_mcp_server_event_subscription_beta ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_event_subscription_session_duration :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
