@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6981** 个实例、**14472** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6987** 个实例、**14492** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3283,6 +3283,8 @@
 | cap_bailian_agent_api_toolkit_permission_policy | 百炼 Agent API 内置工具包、MCP 工具与逐工具审批策略 | official-public-docs-derived | POST /agents 的 tools 按 builtin_toolkit 与 mcp_toolkit 分组；内置工具包括 bash、write、read、edit、glob、grep、web_search、web_fetch、todo_write、mark_artifacts；search_knowledgebases 未配置知识检索服务 ID 时不启用检索。default_config.enabled 控制工具包默认启用范围，configs 可逐工具覆盖 enabled 与 permission_policy。审批类型为 always_allow（直接执行）或 always_ask（调用前暂停等待人工确认）；工具审批仅支持主智能体，不支持子智能体。MCP 工具审批策略配置在工具项的 default_config/configs 中，不在 mcp_servers[] 内设置。skills 可挂载 official 或 customer 技能，skill_id 必须锁定具体版本号；multiagent 当前仅 coordinator 类型。 |
 | cap_bailian_workflow_knowledge_node_retrieval | 百炼工作流知识库节点：固定/动态知识库选择与调用方式 | official-public-docs-derived | 工作流知识库节点从指定知识库检索相关片段并作为上下文传给下游大模型节点。输入可为文本 content 或公网可访问图片链接 imageList。知识库选择分固定知识库（每次调用相同库，支持文档、表格、图片三类）与动态引入（由上游 CodeList 变量或变量引用决定知识库列表）。调用方式分必定调用（每轮用户输入都检索）、智能调用（根据用户输入和知识库描述判断，知识库描述必填）与旧版调用（三类库结果混合召回，topK 1–50，默认 10，不支持分别调试）。调试召回仅支持必定调用与智能调用；可选大模型二次智能过滤。节点输出 chunkList（content、title、documentName、score、id、dataId、docUrl、knowledgeBaseId、nid、images、pageNumber）与 rewriteQuery。 |
 | cap_bailian_knowledge_qa_retrieval_modes_controls | 百炼知识问答检索模式、知识库优先级与生成控制边界 | official-public-docs-derived | 知识问答服务最多绑定同一业务空间 15 个知识库；开启优先级后可按高/中/低设置检索优先级。检索模式分极速（单轮检索后直接生成，支持 Query 改写开关）与多轮智能检索（大模型多轮规划搜索 Agentic，自动意图识别、Query 改写和知识库路由，可配置 ReAct 最大轮次）。生成控制包括文件预解析（全文引用或切片检索）、检索不足时拒答、防止知识库原文直接泄漏、多模态回复与引用来源标注。开启 Wiki 的旗舰版文档知识库采用普通切片检索与 Wiki Page 检索双索引协同；业务侧不能假设回答只来自 Wiki Page 或只来自切片。SSE 事件依次为 plan_start/planning/plan_end、tool_calling/tool_return、generation_start/generating/generation_end；多轮智能检索下规划与工具调用段可重复。平台不保存对话状态，每次请求需传完整 messages；检索建议只基于最新一条 user message，历史建议限制最近 10 轮。 |
+| entry_2_1_352_gateway_model_picker_offered_versions | 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | official-public-changelog-entry | 2.1.352 changelog：位于 Claude apps 网关之后时，/model 现在显示网关提供的 Opus、Sonnet 和 Haiku 版本。条目记录模型选择器与网关目录的对接边界；选择项由网关公开提供的模型集合决定，不等于所有账号都可使用某个模型，也不表示模型权限或配额已被本体核验。 |
+| entry_2_1_352_scroll_acceleration_default_off_terminal_guis | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | official-public-changelog-entry | 2.1.352 changelog：Terminal.app、Ghostty 和 Rex 中全屏滚动加速度默认关闭；将 wheelScrollAccelerationEnabled 设为 true 可重新开启。条目记录终端界面滚动默认值与设置键边界；该设置只影响滚轮加速度呈现，不改变命令执行、会话历史或权限判定。 |
 
 ## 安全与许可边界
 
@@ -3776,6 +3778,7 @@
 | entry_2_1_352_proxy_messages_prefix_path_boundary | 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | official-public-changelog-entry | 2.1.352 changelog：Pro、Max、Ultra 中使用自定义证书或 TLS 设置的会话，部分模型请求现在使用 /v1/messages/ 下路径；代理规则应匹配 /v1/messages 前缀。2027 年 1 月 5 日或之后，代理或自定义 CA 后方的付费订阅也会向该前缀路径发送部分请求。条目记录代理路由前缀边界；路径匹配不改变认证、授权、请求内容隔离或模型访问范围。 |
 | entry_2_1_352_runner_worktree_submodule_repository_refusal | 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | official-public-changelog-entry | 2.1.352 changelog：Runner 破坏性变更：带工作区信任的 EnterWorktree 会拒绝子模块或会话启动时不属于原始仓库的仓库；可使用 cd，或在包装器中添加 --add-dir <path>。条目记录工作树进入的仓库边界；拒绝规则不替代 Git 权限、文件系统隔离或后续目录审批。 |
 | boundary_bailian_agent_tool_approval_scope | 百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界 | official-public-docs-derived | Agent API 的工具审批策略只作用于主智能体；子智能体不支持工具审批。MCP 工具的审批策略必须随工具项配置，不能在 mcp_servers 引用列表中设置。always_allow 表示直接执行，always_ask 表示每次调用前暂停等待人工确认；逐工具 configs 覆盖工具包 default_config。 |
+| entry_2_1_352_runner_alert_wording_breaking_change | 2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配 | official-public-changelog-entry | 2.1.352 changelog：自托管 Runner 的日志文本发生破坏性变更；旧的“may be severed”和“NOT reaching the child”不再出现，告警规则应查找带 NOT delivered 或 never acked 的 WARNING 行。条目记录可观测性告警匹配边界；这是日志文案与告警条件边界，不改变 Runner 任务隔离、信任或子进程生命周期。 |
 
 ## 权限与操作边界
 
@@ -4206,6 +4209,8 @@
 | entry_2_1_352_claude_tag_access_bundle_domain_path_patterns | 2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径 | official-public-changelog-entry | 2.1.352 changelog：访问包（access bundles）为允许域名增加路径模式，管理员可以只放行某个域名上的部分路径。条目记录域名授权细化到路径的边界；路径规则不自动授权同域其他路径、子域或未列入的外部服务。 |
 | entry_2_1_352_auto_mode_recursive_delete_safety_block | 2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试 | official-public-changelog-entry | 2.1.352 changelog：Auto 模式会阻止安全检查标记的递归删除，即使存在覆盖该命令的 ask 规则；用户可以允许被阻塞的命令，规则提示会在允许重试时打开一次。条目记录自动模式下删除操作的安全阻断边界；安全阻断不取消文件系统权限、命令审批或沙箱隔离。 |
 | entry_2_1_352_remote_control_trust_menu_default_no | 2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单 | official-public-changelog-entry | 2.1.352 changelog：claude remote-control 和 claude ultrareview 中的文件夹信任询问改为菜单，默认起始选项为 No。条目记录远程控制/评审会话的工作区信任默认边界；默认拒绝不代表后续批准已被授予，目录信任、会话连接和命令执行仍按官方权限流程处理。 |
+| entry_2_1_352_web_github_repo_access_warning | 2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警 | official-public-changelog-entry | 2.1.352 changelog：在 Claude Code Web 云会话选择 GitHub 仓库时，如果当前 GitHub 账号可能无法访问或推送该仓库，界面给出告警。条目只记录账号—仓库可达性提醒边界；实际读写与推送权限由 GitHub 授权和仓库策略决定，本体记录不构成仓库可访问、可推送或已认证的结论。 |
+| entry_2_1_352_auto_mode_subagent_safety_recent_messages | 2.1.352 Auto 模式子代理安全检查读取近期消息 | official-public-changelog-entry | 2.1.352 changelog：在 Bedrock、Vertex、Foundry 与网关环境，Auto 模式对子代理动作的安全检查现在会读取近期消息。条目记录权限分类上下文边界；检查使用近期消息作为上下文，不等于子代理可访问全部历史、外部凭证或越权执行，安全结论仍由官方权限模式和审批流程给出。 |
 
 ## 模型与托管服务
 
@@ -6370,6 +6375,7 @@
 | entry_2_1_336_statusline_used_remaining_percentage_against_compact_window | Status line used_percentage / remaining_percentage count against the auto-compact window like /context | official-public-changelog-entry | 2.1.336 changelog fix: the status line's `used_percentage` and `remaining_percentage` now count against the auto-compact window, matching `/context`; the full-window measure uses `total_input_tokens` per the status-line JSON payload. Boundary: status-line payload field semantics only; token budget eviction policy and compaction internals are not expanded. |
 | entry_2_1_336_desktop_terminal_clickable_filenames_links | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | official-public-changelog-entry | 2.1.336 changelog：Claude Code Desktop 终端在 macOS/Linux 下把文件名渲染为可点击项，并提供带标签链接。边界：记录桌面终端表面的链接呈现能力，不记录内部渲染实现。 |
 | fix_windows_restart_keyboard_not_working | Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui) | official-public-changelog-entry | Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded. |
+| entry_2_1_352_web_github_setup_skip_for_now | 2.1.352 Web 会话 GitHub 连接步骤可为 Team/Enterprise 成员暂跳过 | official-public-changelog-entry | 2.1.352 changelog：部分 Team 与 Enterprise 成员在云会话设置的 GitHub 步骤可点击“Skip for now”继续，此前必须连接 GitHub 才能继续。条目记录安装/连接流程边界；跳过 GitHub 连接不代表取得仓库访问权，也不替代后续 Git 仓库、连接器或认证状态的独立检查。 |
 
 ## Tool
 
@@ -21278,6 +21284,26 @@
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼工作流知识库节点：固定/动态知识库选择与调用方式 |  |
 | TBox class Capability | 归类为 | 百炼知识问答检索模式、知识库优先级与生成控制边界 |  |
 | Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼知识问答检索模式、知识库优先级与生成控制边界 |  |
+| TBox 类 | 归类为 | 2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警 | 集成 | Web 浏览器形态 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警 | 集成 | Cloud session: session kept running on cloud infrastructure after the laptop closes | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 云会话所选 GitHub 仓库可能无访问或推送权限的告警 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Web 会话 GitHub 连接步骤可为 Team/Enterprise 成员暂跳过 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 会话 GitHub 连接步骤可为 Team/Enterprise 成员暂跳过 | 集成 | Web 浏览器形态 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 会话 GitHub 连接步骤可为 Team/Enterprise 成员暂跳过 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Runner 后台告警措辞变更：旧短语移除，按 NOT delivered 或 never acked 匹配 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | 集成 | claude gateway 自托管 Claude apps 网关服务 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | 集成 | /model 选择器 s 键切换不保存为用户默认 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 网关后的 /model 显示网关实际提供的 Opus、Sonnet 与 Haiku 版本 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Auto 模式子代理安全检查读取近期消息 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式子代理安全检查读取近期消息 | 集成 | 未配置权限模式时终端/VS Code 默认进入 auto mode | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式子代理安全检查读取近期消息 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | 集成 | wheelScrollAccelerationEnabled 全屏鼠标滚轮滚动加速度开关 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 终端 GUI 全屏滚动加速度默认关闭，可用设置恢复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 边界规则
 
