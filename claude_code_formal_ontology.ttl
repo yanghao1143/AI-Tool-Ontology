@@ -42160,6 +42160,29 @@ cc:mem_topic_file_frontmatter_contract a cc:MemoryFile ;
         cc:mem_topic_file ;
     cc:source "https://code.claude.com/docs/en/memory" .
 
+cc:memctx_352_resumed_session_auto_memory_disabled_write_stop a cc:MemoryContext ;
+    rdfs:label "2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复" ;
+    rdfs:comment "2.1.352 changelog: Fixed Claude still saving memories in a conversation resumed with auto-memory turned off by CLAUDE_CODE_DISABLE_AUTO_MEMORY or --safe-mode. 该修复把禁用状态带入恢复会话的运行时记忆写入路径：会话由环境变量 CLAUDE_CODE_DISABLE_AUTO_MEMORY 或 --safe-mode 禁用自动记忆后，恢复会话不应继续生成新的自动记忆条目。边界上，它不删除既有记忆文件，不构成向量库、RAG 语义索引或跨账号长期记忆；恢复会话的记忆目录、作用域和既有文件仍受官方记忆作用域规则约束。" ;
+    cc:attribute_area "Auto Memory / resumed session write control" ;
+    cc:attribute_does_not_delete_existing_files "True" ;
+    cc:attribute_failure_mode "resumed conversation continued saving memories despite CLAUDE_CODE_DISABLE_AUTO_MEMORY or --safe-mode" ;
+    cc:attribute_fix_scope "carry disabled auto-memory write state into resumed session runtime" ;
+    cc:attribute_ingested_at "2026-12-18T05:49:32.410928+00:00" ;
+    cc:attribute_ingestion_phase "45-minute cron" ;
+    cc:attribute_not_vector_or_rag_memory "True" ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official public changelog source." ;
+    cc:note_integrates_with "Environment variable and --safe-mode disable state are carried into resumed sessions.",
+        "The fix belongs to the Auto Memory write-control path." ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:env_disable_auto_memory,
+        cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" .
+
 cc:memctx_agentscope_inference_context a cc:MemoryContext ;
     rdfs:label "AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果" ;
     rdfs:comment "AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。" ;
@@ -43410,6 +43433,26 @@ cc:security_gitlab_token_family_secret_redaction a cc:SecurityBoundary ;
     cc:rel_constrained_by cc:boundary_permission_sandbox ;
     cc:rel_integrates_with cc:ci_gitlab_pipeline ;
     cc:source "https://code.claude.com/docs/en/changelog" .
+
+cc:session_352_resume_history_after_empty_message_or_background_report a cc:Session ;
+    rdfs:label "2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复" ;
+    rdfs:comment "2.1.352 changelog: Fixed headless, SDK and cloud sessions losing their earlier conversation on resume, for example after an empty message or a background job's report. 条目记录无头 CLI、Agent SDK 与云端会话的 resume 历史连续性边界：空消息回合或后台任务报告之后恢复会话时，早期对话不再丢失。该机制恢复的是既有会话历史和会话状态，不是跨会话长期记忆、嵌入向量检索或 RAG；未持久化的代理私有状态、后台子代理结果和工具权限仍按各自会话与权限规则保留或丢弃。" ;
+    cc:attribute_area "Session resume / transcript history continuity" ;
+    cc:attribute_failure_mode "headless, SDK or cloud session lost earlier conversation after an empty message or background job report on resume" ;
+    cc:attribute_fix_scope "preserve resumed session history across empty message and background report boundaries" ;
+    cc:attribute_ingested_at "2026-12-18T05:49:32.410955+00:00" ;
+    cc:attribute_ingestion_phase "45-minute cron" ;
+    cc:attribute_not_long_term_semantic_memory "True" ;
+    cc:attribute_origin "official-public-changelog" ;
+    cc:attribute_source_channel "official-public-changelog" ;
+    cc:attribute_version "2.1.352" ;
+    cc:licenseStatus "official-public-changelog-entry" ;
+    cc:note_documented_by "Official public changelog source." ;
+    cc:note_integrates_with "Fix covers resumed transcript history across empty-message and background-report boundaries." ;
+    cc:rel_documented_by cc:doc_claude_code_official_documentation ;
+    cc:rel_integrates_with cc:session_resume ;
+    cc:source "https://code.claude.com/docs/en/changelog",
+        "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" .
 
 cc:session_adk_rewind a cc:Session ;
     rdfs:label "ADK session Rewind prior request state restoration" ;
@@ -57605,14 +57648,6 @@ cc:env_disable_artifact_tool a cc:Capability ;
     cc:source "https://code.claude.com/docs/en/artifacts.md",
         "https://code.claude.com/docs/en/env-vars.md" .
 
-cc:env_disable_auto_memory a cc:Capability ;
-    rdfs:label "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关" ;
-    rdfs:comment "官方 memory 文档：置 1 通过环境变量关闭 Auto Memory 自动记忆。边界：只关闭自动记忆写入，不删除已有记忆文件，也不影响手动读取记忆。" ;
-    cc:licenseStatus "configuration-documentation" ;
-    cc:note_integrates_with "" ;
-    cc:rel_integrates_with cc:mem_auto_memory ;
-    cc:source "https://code.claude.com/docs/en/changelog" .
-
 cc:env_disable_autoupdater a cc:Capability ;
     rdfs:label "DISABLE_AUTOUPDATER 关闭后台自动更新开关" ;
     rdfs:comment "官方 env-vars：置 1 关闭后台自动更新；手动 claude update 仍可用；要阻断整块更新使用 DISABLE_UPDATES。" ;
@@ -66553,6 +66588,14 @@ cc:env_cc_mcp_startup_wait_ms a cc:Capability ;
     cc:note_integrates_with "MCP 启动等待时间窗配置" ;
     cc:rel_integrates_with cc:mcp_managed_config ;
     cc:source "https://code.claude.com/docs/en/self-hosted-environments-configuration" .
+
+cc:env_disable_auto_memory a cc:Capability ;
+    rdfs:label "CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关" ;
+    rdfs:comment "官方 memory 文档：置 1 通过环境变量关闭 Auto Memory 自动记忆。边界：只关闭自动记忆写入，不删除已有记忆文件，也不影响手动读取记忆。" ;
+    cc:licenseStatus "configuration-documentation" ;
+    cc:note_integrates_with "" ;
+    cc:rel_integrates_with cc:mem_auto_memory ;
+    cc:source "https://code.claude.com/docs/en/changelog" .
 
 cc:env_disable_background_tasks a cc:Capability ;
     rdfs:label "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关" ;
@@ -76487,16 +76530,6 @@ cc:agent_google_adk a cc:AgentSDK ;
         cc:tool_adk_vertex_agent_search ;
     cc:source "https://google.github.io/adk-docs/" .
 
-cc:mem_auto_memory a cc:Capability ;
-    rdfs:label "Auto Memory 自动记忆" ;
-    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
-    cc:licenseStatus "local-markdown-files" ;
-    cc:note_constrained_by "" ;
-    cc:note_exposes "" ;
-    cc:rel_constrained_by cc:boundary_network ;
-    cc:rel_exposes cc:ctx_session_transcript ;
-    cc:source "https://code.claude.com/docs/en/memory" .
-
 cc:CodingAgent a owl:Class ;
     rdfs:label "编程代理" ;
     cc:rel_instance_of cc:doc_builtin_explore_plan_subagents,
@@ -76524,6 +76557,16 @@ cc:CodingAgent a owl:Class ;
         cc:product_gemini_cli,
         cc:product_openai_codex,
         cc:product_qwen_code_cli .
+
+cc:mem_auto_memory a cc:Capability ;
+    rdfs:label "Auto Memory 自动记忆" ;
+    rdfs:comment "Claude 按 user/feedback/project/reference 四类自动记录偏好、反馈、项目决策和外部参考位置；存储在项目 memory 目录。" ;
+    cc:licenseStatus "local-markdown-files" ;
+    cc:note_constrained_by "" ;
+    cc:note_exposes "" ;
+    cc:rel_constrained_by cc:boundary_network ;
+    cc:rel_exposes cc:ctx_session_transcript ;
+    cc:source "https://code.claude.com/docs/en/memory" .
 
 cc:mod_render_site_interface_layout a cc:Capability ;
     rdfs:label "Mod render sites: pane, prompt band, spinner and other UI locations supplied through ui.render" ;
@@ -77162,6 +77205,7 @@ cc:MemoryContext a owl:Class ;
         cc:mem_auto_memory_write_skip_criteria,
         cc:mem_concurrent_memory_write_overwrite_guard,
         cc:mem_import_parser_code_span_html_comment_strip,
+        cc:memctx_352_resumed_session_auto_memory_disabled_write_stop,
         cc:memctx_adk_rag_memory_service,
         cc:memctx_agentscope_inference_context,
         cc:memctx_agentscope_java_workspace_memory,
@@ -77865,16 +77909,6 @@ cc:session_resume a cc:Session ;
         cc:session_script_json ;
     cc:source "https://code.claude.com/docs/en/sessions#resume-a-session" .
 
-cc:doc_claude_code_official_documentation a cc:RepositoryArtifact ;
-    rdfs:label "Claude Code 官方公开文档站" ;
-    rdfs:comment "Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。" ;
-    cc:attribute_artifact_type "documentation_site" ;
-    cc:attribute_open_source "not inferred from public access" ;
-    cc:attribute_origin "official-public-docs" ;
-    cc:attribute_publicly_accessible "True" ;
-    cc:licenseStatus "official-document-derived-entry" ;
-    cc:source "https://code.claude.com/docs/en/" .
-
 cc:PermissionMode a owl:Class ;
     rdfs:label "权限模式" ;
     cc:rel_instance_of cc:agent_team_experimental_flag,
@@ -77982,6 +78016,16 @@ cc:PermissionMode a owl:Class ;
         cc:setting_deny_instead_prompting,
         cc:setting_permissions_disable_bypass_permissions_mode,
         cc:setting_skip_dangerous_mode_permission_prompt .
+
+cc:doc_claude_code_official_documentation a cc:RepositoryArtifact ;
+    rdfs:label "Claude Code 官方公开文档站" ;
+    rdfs:comment "Anthropic 公开维护的 Claude Code 文档站，覆盖 CLI、Agent SDK、Skills、Memory、Sessions、Hooks、权限、设置、工作流、MCP 与 changelog 等公开机制；公开可访问不等于开源、授权或可再分发。" ;
+    cc:attribute_artifact_type "documentation_site" ;
+    cc:attribute_open_source "not inferred from public access" ;
+    cc:attribute_origin "official-public-docs" ;
+    cc:attribute_publicly_accessible "True" ;
+    cc:licenseStatus "official-document-derived-entry" ;
+    cc:source "https://code.claude.com/docs/en/" .
 
 cc:surface_vscode a cc:Surface ;
     rdfs:label "VS Code / Cursor 扩展" ;
@@ -81229,6 +81273,7 @@ cc:Session a owl:Class ;
         cc:runner_pool_id_environment_variable,
         cc:selfhost_environment_group,
         cc:selfhost_environment_pool_alias,
+        cc:session_352_resume_history_after_empty_message_or_background_report,
         cc:session_adk_rewind,
         cc:session_adk_state_scope_prefixes,
         cc:session_adk_state_scratchpad,

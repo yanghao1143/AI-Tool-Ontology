@@ -7072,6 +7072,8 @@
 | cap_qwen_agent_groupchat_multiagent_orchestration | 能力项 | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | open-source-agent-framework-verify-repository | Qwen-Agent GroupChat 是通用多代理类，管理一组 Agents 并自动维持发言顺序。收到外部输入后，它协调内置 Agent 的发言顺序并依次向用户返回响应。Human-in-the-loop 场景中用户也被定义为 Agent，群聊必要时可请求用户反馈；用户可随时中断群聊。 |
 | memctx_bailian_legacy_memory_node_variable | 记忆上下文 | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | official-public-docs-derived | 百炼旧版长期记忆通过记忆片段（MemoryNode）和记忆变量（MemoryVariable）管理。MemoryNode 自动提取对话中的用户个性化信息，易受临时性信息干扰；MemoryVariable 是手动定义字段的键值对，值可由模型推理或人工输入，权重高于记忆片段，用于校准片段的不完整性和即时偏差。调用应用时系统按传入 Memory ID 自动召回记忆片段和变量，并与当前提问一起交给模型；不传 Memory ID 时使用应用绑定的默认 Memory ID。Memory ID 在同一阿里云 UID 下唯一，已在其他应用使用的 Memory ID 不能删除。 |
 | cap_qwen_code_project_instructions_context_compaction | 能力项 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | official-public-docs-derived | Qwen Code 准备模型请求时组合对话历史、项目指令、工具定义和任务内容。1.x 文档默认上下文文件名为 AGENTS.md；/init 分析项目并生成指令，提交前需复核。目录级指令受工作区和信任规则约束，访问目录时可加载嵌套指令。settings 的 context.fileName 可设置单个文件名或数组。/context 展示上下文窗口用量及 conversation、system instructions、tool schemas 分解；/context-window 只管理模型支持的窗口偏好；/compact 用摘要替换早期对话上下文，可提供保留指引，但摘要可能遗漏细节。自动记忆与 AGENTS.md、保存的会话转录相互分离。 |
+| memctx_352_resumed_session_auto_memory_disabled_write_stop | 记忆上下文 | 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | official-public-changelog-entry | 2.1.352 changelog: Fixed Claude still saving memories in a conversation resumed with auto-memory turned off by CLAUDE_CODE_DISABLE_AUTO_MEMORY or --safe-mode. 该修复把禁用状态带入恢复会话的运行时记忆写入路径：会话由环境变量 CLAUDE_CODE_DISABLE_AUTO_MEMORY 或 --safe-mode 禁用自动记忆后，恢复会话不应继续生成新的自动记忆条目。边界上，它不删除既有记忆文件，不构成向量库、RAG 语义索引或跨账号长期记忆；恢复会话的记忆目录、作用域和既有文件仍受官方记忆作用域规则约束。 |
+| session_352_resume_history_after_empty_message_or_background_report | 会话 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | official-public-changelog-entry | 2.1.352 changelog: Fixed headless, SDK and cloud sessions losing their earlier conversation on resume, for example after an empty message or a background job's report. 条目记录无头 CLI、Agent SDK 与云端会话的 resume 历史连续性边界：空消息回合或后台任务报告之后恢复会话时，早期对话不再丢失。该机制恢复的是既有会话历史和会话状态，不是跨会话长期记忆、嵌入向量检索或 RAG；未持久化的代理私有状态、后台子代理结果和工具权限仍按各自会话与权限规则保留或丢弃。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21711,6 +21713,13 @@
 | class:Capability | 归类为 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | TBox classification edge; official public documentation. |
 | Qwen Code CLI（开源编程代理终端） | 提供能力 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | Qwen Code project-instruction discovery, context diagnostic and compaction capability. |
 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code context-and-memory documentation repository. |
+| MemoryContext | 归类为 | 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | Official changelog evidence; ABox-only TBox alignment. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 集成 | Auto Memory 自动记忆 | The fix belongs to the Auto Memory write-control path. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 集成 | CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关 | Environment variable and --safe-mode disable state are carried into resumed sessions. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public changelog source. |
+| Session | 归类为 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | Official changelog evidence; ABox-only TBox alignment. |
+| 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 集成 | 会话恢复 Resume/Continue | Fix covers resumed transcript history across empty-message and background-report boundaries. |
+| 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public changelog source. |
 
 ## 4. 边界情况：隔离点、许可证与风险
 

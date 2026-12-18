@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7025** 个实例、**14634** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7027** 个实例、**14641** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -5888,6 +5888,7 @@
 | entry_2_1_352_purge_similar_project_session_scope | 2.1.352 purge 按目标项目隔离会话删除；相似路径项目不再误删会话 | official-public-changelog-entry | 2.1.352 changelog：`claude purge` 此前可能删除路径相似的另一个项目会话（如 `my_app` 与 `my-app`）；修复后会话删除限定在目标项目作用域。两个项目共享的记忆仍按删除规则处理。条目记录项目路径与会话删除隔离边界，不推断跨项目记忆一定保留。 |
 | entry_2_1_352_background_move_retains_unsaved_session | 2.1.352 转入后台时未落盘会话保留打开，并说明原因 | official-public-changelog-entry | 2.1.352 changelog：通过 `←`、`/background` 或退出对话框把会话转入后台时，此前会丢弃尚未写入磁盘的对话；修复后会话保持打开并说明原因。条目记录未保存会话状态的保留边界；后台挂载与恢复仍取决于 transcript 状态和既有 resume 流程。 |
 | entry_2_1_352_bg_resume_restart_before_first_turn | 2.1.352 `--bg --resume` 后台副本首回合前重启不再丢失对话 | official-public-changelog-entry | 2.1.352 changelog：用 `claude --bg --resume <id>` 生成的后台副本，若在首个回合前重启，此前会丢失对话；修复覆盖该重启前状态。条目记录后台 resume 的状态持久化边界，不等同跨会话长期记忆或向量语义召回。 |
+| session_352_resume_history_after_empty_message_or_background_report | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | official-public-changelog-entry | 2.1.352 changelog: Fixed headless, SDK and cloud sessions losing their earlier conversation on resume, for example after an empty message or a background job's report. 条目记录无头 CLI、Agent SDK 与云端会话的 resume 历史连续性边界：空消息回合或后台任务报告之后恢复会话时，早期对话不再丢失。该机制恢复的是既有会话历史和会话状态，不是跨会话长期记忆、嵌入向量检索或 RAG；未持久化的代理私有状态、后台子代理结果和工具权限仍按各自会话与权限规则保留或丢弃。 |
 
 ## 记忆上下文
 
@@ -5958,6 +5959,7 @@
 | memctx_qwen_character_long_term_memory | Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文 | official-public-docs-derived | 角色扮演模型上下文限制为 32K Token；启用长期记忆后定期把历史对话摘要压缩到 1,000 Token 以内，保留关键上下文以支持超长多轮对话。该能力仅支持中文场景。每次请求必须通过 x-dashscope-aca-session 传入唯一会话 ID；系统自动清除 365 天内未使用的 session。人设通过 character_options.profile 传入，messages 只需包含新增消息，系统加载并管理历史记忆与摘要。memory_entries 为触发摘要的未摘要消息条数，范围 20–400，默认 200；skip_save_types 可跳过 user、system、assistant、output 类型消息。摘要异步生成并产生模型调用计费，由 qwen-plus-character 生成；摘要仅汇总关键用户画像与时间信息，不支持直接查询，也无法完整保留全文细节。 |
 | memctx_openai_result_history_app_owned | Agents SDK · result.history 应用自持回放历史（无 Session 策略） | official-public-docs-derived | Runner 状态策略三选一：应用自持 result.history（回放就绪历史，适合小型聊天循环与最大控制权）；Session（SDK 自动加载并保存历史、可恢复审批流，应用控制存储后端）；服务端托管 continuation（conversation_id / previous_response_id / auto_previous_response_id）。无 Session 时应用自行用 to_input_list() 等维护轮次状态。result.history 是对话历史回放视图，不是向量记忆、embedding 检索或自动 RAG。 |
 | memctx_bailian_legacy_memory_node_variable | 百炼旧版长期记忆 MemoryNode 片段与 MemoryVariable 变量 | official-public-docs-derived | 百炼旧版长期记忆通过记忆片段（MemoryNode）和记忆变量（MemoryVariable）管理。MemoryNode 自动提取对话中的用户个性化信息，易受临时性信息干扰；MemoryVariable 是手动定义字段的键值对，值可由模型推理或人工输入，权重高于记忆片段，用于校准片段的不完整性和即时偏差。调用应用时系统按传入 Memory ID 自动召回记忆片段和变量，并与当前提问一起交给模型；不传 Memory ID 时使用应用绑定的默认 Memory ID。Memory ID 在同一阿里云 UID 下唯一，已在其他应用使用的 Memory ID 不能删除。 |
+| memctx_352_resumed_session_auto_memory_disabled_write_stop | 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | official-public-changelog-entry | 2.1.352 changelog: Fixed Claude still saving memories in a conversation resumed with auto-memory turned off by CLAUDE_CODE_DISABLE_AUTO_MEMORY or --safe-mode. 该修复把禁用状态带入恢复会话的运行时记忆写入路径：会话由环境变量 CLAUDE_CODE_DISABLE_AUTO_MEMORY 或 --safe-mode 禁用自动记忆后，恢复会话不应继续生成新的自动记忆条目。边界上，它不删除既有记忆文件，不构成向量库、RAG 语义索引或跨账号长期记忆；恢复会话的记忆目录、作用域和既有文件仍受官方记忆作用域规则约束。 |
 
 ## Skill
 
@@ -21484,6 +21486,13 @@
 | class:Capability | 归类为 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | TBox classification edge; official public documentation. |
 | Qwen Code CLI（开源编程代理终端） | 暴露能力 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | Qwen Code project-instruction discovery, context diagnostic and compaction capability. |
 | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | 由公开文档说明 | QwenLM/qwen-code Official GitHub Repository | Qwen Code context-and-memory documentation repository. |
+| MemoryContext | 归类为 | 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | Official changelog evidence; ABox-only TBox alignment. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 集成 | Auto Memory 自动记忆 | The fix belongs to the Auto Memory write-control path. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 集成 | CLAUDE_CODE_DISABLE_AUTO_MEMORY 关闭自动记忆写入开关 | Environment variable and --safe-mode disable state are carried into resumed sessions. |
+| 2.1.352 恢复会话在环境变量或 --safe-mode 关闭自动记忆后仍写入记忆的修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public changelog source. |
+| Session | 归类为 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | Official changelog evidence; ABox-only TBox alignment. |
+| 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 集成 | 会话恢复 Resume/Continue | Fix covers resumed transcript history across empty-message and background-report boundaries. |
+| 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public changelog source. |
 
 ## 边界规则
 
