@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6975** 个实例、**14461** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6981** 个实例、**14472** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3279,6 +3279,10 @@
 | entry_2_1_352_claude_tag_slack_effort_command | 2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度 | official-public-changelog-entry | 2.1.352 changelog：在 Slack 中提及 Claude 时可附带 !effort 和级别，例如 !effort xhigh，用于设置该线程中的工作强度。条目记录聊天线程内的推理强度命令；强度档位不扩大工具、文件或网络访问，也不改变模型服务的许可证与服务条款。 |
 | entry_2_1_352_code_review_nits_preexisting_flags | 2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示 | official-public-changelog-entry | 2.1.352 changelog：在 claude -p 和 VS Code 中，Opus 5.5 与 Fable 在低于最大强度时，/code-review 会查找遗漏缺陷并隐藏次要发现；--include-nits 或 --include-pre-existing 可显示这些发现。条目记录评审结果筛选开关；筛选不改变代码读取范围、评审权限或 PR 评论授权。 |
 | entry_2_1_352_mcp_pending_rejected_project_server_list | 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | official-public-changelog-entry | 2.1.352 changelog：/mcp 可列出项目 .mcp.json 中处于待批准或已拒绝状态的服务器，并说明各自下一步处理方式。条目记录 MCP 项目配置状态可见性；列出待批准服务器不等于批准其工具，已拒绝服务器也不会因清单显示而恢复连接。 |
+| cap_qwen_responses_session_context_cache | Model Studio Responses 会话链续接与精确匹配 Session Cache | official-public-docs-derived | Responses 兼容接口可用 previous_response_id 沿上一轮响应 ID 续接上下文；响应 ID 有效期 7 天。请求头 x-dashscope-session-cache: enable 开启服务端会话上下文缓存。缓存按精确内容匹配：不支持前缀追加命中，也不支持同义改写的语义命中；低于 1,024 Token 不创建缓存，多轮上下文累计超过 1,024 Token 后才创建。命中量读取 usage.input_tokens_details.cached_tokens，新建缓存量读取 cache_creation_input_tokens。单轮显式 input 最多 1,000 项；经 previous_response_id 自动取回的历史不计入该上限；store=false 时响应不保存，后续不能用 previous_response_id 引用。 |
+| cap_bailian_agent_api_toolkit_permission_policy | 百炼 Agent API 内置工具包、MCP 工具与逐工具审批策略 | official-public-docs-derived | POST /agents 的 tools 按 builtin_toolkit 与 mcp_toolkit 分组；内置工具包括 bash、write、read、edit、glob、grep、web_search、web_fetch、todo_write、mark_artifacts；search_knowledgebases 未配置知识检索服务 ID 时不启用检索。default_config.enabled 控制工具包默认启用范围，configs 可逐工具覆盖 enabled 与 permission_policy。审批类型为 always_allow（直接执行）或 always_ask（调用前暂停等待人工确认）；工具审批仅支持主智能体，不支持子智能体。MCP 工具审批策略配置在工具项的 default_config/configs 中，不在 mcp_servers[] 内设置。skills 可挂载 official 或 customer 技能，skill_id 必须锁定具体版本号；multiagent 当前仅 coordinator 类型。 |
+| cap_bailian_workflow_knowledge_node_retrieval | 百炼工作流知识库节点：固定/动态知识库选择与调用方式 | official-public-docs-derived | 工作流知识库节点从指定知识库检索相关片段并作为上下文传给下游大模型节点。输入可为文本 content 或公网可访问图片链接 imageList。知识库选择分固定知识库（每次调用相同库，支持文档、表格、图片三类）与动态引入（由上游 CodeList 变量或变量引用决定知识库列表）。调用方式分必定调用（每轮用户输入都检索）、智能调用（根据用户输入和知识库描述判断，知识库描述必填）与旧版调用（三类库结果混合召回，topK 1–50，默认 10，不支持分别调试）。调试召回仅支持必定调用与智能调用；可选大模型二次智能过滤。节点输出 chunkList（content、title、documentName、score、id、dataId、docUrl、knowledgeBaseId、nid、images、pageNumber）与 rewriteQuery。 |
+| cap_bailian_knowledge_qa_retrieval_modes_controls | 百炼知识问答检索模式、知识库优先级与生成控制边界 | official-public-docs-derived | 知识问答服务最多绑定同一业务空间 15 个知识库；开启优先级后可按高/中/低设置检索优先级。检索模式分极速（单轮检索后直接生成，支持 Query 改写开关）与多轮智能检索（大模型多轮规划搜索 Agentic，自动意图识别、Query 改写和知识库路由，可配置 ReAct 最大轮次）。生成控制包括文件预解析（全文引用或切片检索）、检索不足时拒答、防止知识库原文直接泄漏、多模态回复与引用来源标注。开启 Wiki 的旗舰版文档知识库采用普通切片检索与 Wiki Page 检索双索引协同；业务侧不能假设回答只来自 Wiki Page 或只来自切片。SSE 事件依次为 plan_start/planning/plan_end、tool_calling/tool_return、generation_start/generating/generation_end；多轮智能检索下规划与工具调用段可重复。平台不保存对话状态，每次请求需传完整 messages；检索建议只基于最新一条 user message，历史建议限制最近 10 轮。 |
 
 ## 安全与许可边界
 
@@ -3771,6 +3775,7 @@
 | entry_2_1_352_runner_managed_mcp_settings_warnings | 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | official-public-changelog-entry | 2.1.352 changelog：自托管 Runner 会为以下情况记录日志告警：损坏的 managed-mcp.json、无效托管设置、settings.json 中的 mcpServers（在该处被忽略），以及主机 MCP 服务器失败或需要登录。条目记录 Runner 配置与 MCP 服务器健康告警边界；告警不表示服务器已被批准、登录已完成或故障配置已被修复。 |
 | entry_2_1_352_proxy_messages_prefix_path_boundary | 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | official-public-changelog-entry | 2.1.352 changelog：Pro、Max、Ultra 中使用自定义证书或 TLS 设置的会话，部分模型请求现在使用 /v1/messages/ 下路径；代理规则应匹配 /v1/messages 前缀。2027 年 1 月 5 日或之后，代理或自定义 CA 后方的付费订阅也会向该前缀路径发送部分请求。条目记录代理路由前缀边界；路径匹配不改变认证、授权、请求内容隔离或模型访问范围。 |
 | entry_2_1_352_runner_worktree_submodule_repository_refusal | 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | official-public-changelog-entry | 2.1.352 changelog：Runner 破坏性变更：带工作区信任的 EnterWorktree 会拒绝子模块或会话启动时不属于原始仓库的仓库；可使用 cd，或在包装器中添加 --add-dir <path>。条目记录工作树进入的仓库边界；拒绝规则不替代 Git 权限、文件系统隔离或后续目录审批。 |
+| boundary_bailian_agent_tool_approval_scope | 百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界 | official-public-docs-derived | Agent API 的工具审批策略只作用于主智能体；子智能体不支持工具审批。MCP 工具的审批策略必须随工具项配置，不能在 mcp_servers 引用列表中设置。always_allow 表示直接执行，always_ask 表示每次调用前暂停等待人工确认；逐工具 configs 覆盖工具包 default_config。 |
 
 ## 权限与操作边界
 
@@ -5914,6 +5919,7 @@
 | memctx_openai_agents_js_memory_session | Agents SDK TypeScript MemorySession 进程内会话 | open-source-sdk-documented-capability | TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。 |
 | memctx_agentscope_inference_context | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | official-public-docs-derived | AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。 |
 | memctx_openai_agents_api_events_items | Agents API 会话事件流与已保存 Items 历史上下文 | official-public-docs-derived | Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。 |
+| memctx_qwen_character_long_term_memory | Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文 | official-public-docs-derived | 角色扮演模型上下文限制为 32K Token；启用长期记忆后定期把历史对话摘要压缩到 1,000 Token 以内，保留关键上下文以支持超长多轮对话。该能力仅支持中文场景。每次请求必须通过 x-dashscope-aca-session 传入唯一会话 ID；系统自动清除 365 天内未使用的 session。人设通过 character_options.profile 传入，messages 只需包含新增消息，系统加载并管理历史记忆与摘要。memory_entries 为触发摘要的未摘要消息条数，范围 20–400，默认 200；skip_save_types 可跳过 user、system、assistant、output 类型消息。摘要异步生成并产生模型调用计费，由 qwen-plus-character 生成；摘要仅汇总关键用户画像与时间信息，不支持直接查询，也无法完整保留全文细节。 |
 
 ## Skill
 
@@ -21261,6 +21267,17 @@
 | 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 集成 | Grep 基于 ripgrep 语法与三种输出模式 | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 集成 | USE_BUILTIN_RIPGREP 内置 ripgrep 开关 | Official changelog evidence; ABox-only TBox alignment |
 | 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox class Capability | 归类为 | Model Studio Responses 会话链续接与精确匹配 Session Cache |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | Model Studio Responses 会话链续接与精确匹配 Session Cache |  |
+| TBox class MemoryContext | 归类为 | Qwen-Character 角色扮演长期记忆摘要与会话绑定上下文 |  |
+| TBox class Capability | 归类为 | 百炼 Agent API 内置工具包、MCP 工具与逐工具审批策略 |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼 Agent API 内置工具包、MCP 工具与逐工具审批策略 |  |
+| TBox class SecurityBoundary | 归类为 | 百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界 |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 受边界约束 | 百炼 Agent 工具审批仅主代理生效与 MCP 策略配置边界 |  |
+| TBox class Capability | 归类为 | 百炼工作流知识库节点：固定/动态知识库选择与调用方式 |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼工作流知识库节点：固定/动态知识库选择与调用方式 |  |
+| TBox class Capability | 归类为 | 百炼知识问答检索模式、知识库优先级与生成控制边界 |  |
+| Alibaba Cloud Model Studio (Bailian) Managed Platform | 暴露能力 | 百炼知识问答检索模式、知识库优先级与生成控制边界 |  |
 
 ## 边界规则
 
