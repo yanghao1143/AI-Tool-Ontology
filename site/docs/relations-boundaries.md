@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7027** 个实例、**14641** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7028** 个实例、**14644** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -3302,6 +3302,7 @@
 | cap_qwen_agent_context_turn_truncation_folding | Qwen-Agent 上下文轮次截断与工具响应折叠策略 | open-source-agent-framework-verify-repository | Qwen-Agent 在 agent.run(...) 或 llm.call(...) 时自动执行上下文管理；仅当上下文长度达到 max_input_tokens 才修改消息。策略依次为：S1 从最老整轮开始删除；S2 折叠最老工具响应（排除最近步骤）；S3 删除最老工具调用步骤（排除用户 Query 与最终 Response）；S4 渐进折叠最近步骤工具响应；S5 截断本轮 User Query 或最终 Response。官方注明该策略让上下文接近无限长度，但记忆记录仍不理想，更高级上下文记忆模块尚未提供。 |
 | cap_qwen_agent_groupchat_multiagent_orchestration | Qwen-Agent GroupChat 多代理发言编排与人工反馈循环 | open-source-agent-framework-verify-repository | Qwen-Agent GroupChat 是通用多代理类，管理一组 Agents 并自动维持发言顺序。收到外部输入后，它协调内置 Agent 的发言顺序并依次向用户返回响应。Human-in-the-loop 场景中用户也被定义为 Agent，群聊必要时可请求用户反馈；用户可随时中断群聊。 |
 | cap_qwen_code_project_instructions_context_compaction | Qwen Code 项目指令发现、/context 诊断与 /compact 上下文压缩 | official-public-docs-derived | Qwen Code 准备模型请求时组合对话历史、项目指令、工具定义和任务内容。1.x 文档默认上下文文件名为 AGENTS.md；/init 分析项目并生成指令，提交前需复核。目录级指令受工作区和信任规则约束，访问目录时可加载嵌套指令。settings 的 context.fileName 可设置单个文件名或数组。/context 展示上下文窗口用量及 conversation、system instructions、tool schemas 分解；/context-window 只管理模型支持的窗口偏好；/compact 用摘要替换早期对话上下文，可提供保留指引，但摘要可能遗漏细节。自动记忆与 AGENTS.md、保存的会话转录相互分离。 |
+| doc_doctor_prompt_audit_path_scope_and_default_inventory | /doctor prompt-audit 路径参数、默认审计清单与只读提议边界 | official-public-documentation | 官方 memory 文档记录：默认审计覆盖 CLAUDE.md、CLAUDE.local.md、AGENTS.md，以及 .claude/ 和 ~/.claude/ 下的 rules、skills、commands、subagents 与 output styles；向 /doctor prompt-audit 传入单个文件或目录路径可把审计范围收窄到该路径。条目记录输入参数、默认清单、只读报告与 diff 应用边界；不建模未公开的审计算法、评分或模型内部过程。该提示审计能力要求 Claude Code v2.1.283 或更高版本。 |
 
 ## 安全与许可边界
 
@@ -21493,6 +21494,9 @@
 | Session | 归类为 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | Official changelog evidence; ABox-only TBox alignment. |
 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 集成 | 会话恢复 Resume/Continue | Fix covers resumed transcript history across empty-message and background-report boundaries. |
 | 2.1.352 无头、SDK 与云端会话在空消息或后台任务报告后恢复时丢失早期对话的修复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public changelog source. |
+| Capability | 归类为 | /doctor prompt-audit 路径参数、默认审计清单与只读提议边界 | Official public documentation; ABox-only alignment to the existing Capability TBox class. |
+| /doctor prompt-audit 路径参数、默认审计清单与只读提议边界 | 集成 | /doctor prompt-audit（别名 /checkup prompt-audit）提示词审计 | Path argument and default inventory are sub-mechanisms of the existing prompt-audit command. |
+| /doctor prompt-audit 路径参数、默认审计清单与只读提议边界 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public memory and Skills documentation. |
 
 ## 边界规则
 
