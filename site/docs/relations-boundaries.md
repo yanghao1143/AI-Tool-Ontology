@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6998** 个实例、**14541** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**7001** 个实例、**14550** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -6107,6 +6107,9 @@
 | entry_2_1_352_claude_api_skill_rust_sdk_guidance | 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | official-public-changelog-entry | 2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。 |
 | skill_arguments_frontmatter | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | configuration-documentation | 官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。 |
 | entry_2_1_352_synced_skill_plugin_account_renewal_boundary | 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | official-public-changelog-entry | 2.1.352 changelog：从 claude.ai 同步的技能在另一个会话续期登录后可能失败并显示 Unknown；在登录了两个账号或组织的电脑上，同步插件也可能消失。条目记录账号/会话凭证续期与同步组件可见性边界；这不是本地技能被删除、插件清单损坏，也不代表同步内容进入向量索引或获得跨账号语义召回。 |
+| skill_claude_api_migrate | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api migrate` 更新既有 Claude API 代码以适配更新模型；文档表追踪的最早版本为 v2.1.221 之前。条目记录模型迁移工作流边界；该技能只给出代码适配建议，不更换 API 凭证、不扩大网络或文件权限，也不代表目标模型已通过项目兼容性认证。 |
+| skill_claude_api_upgrade | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api upgrade` 把项目的 Anthropic SDK 升级到新的主版本，并更新代码以适配其破坏性变更；最低 Claude Code 版本为 v2.1.236。条目记录 SDK 主版本迁移工作流边界；技能不自行完成云部署、身份认证或第三方依赖许可核验，依赖兼容性、许可证和锁定版本需单独检查。 |
+| skill_claude_api_managed_agents_onboard | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api managed-agents-onboard` 引导用户创建新的 Managed Agent；基础工作流早于 v2.1.221。v2.1.290 及以后还可接受描述 Managed Agent 的文档 URL，或 Console quickstart 模板名称；无法识别的单词会列出有效模板名。条目记录代理入职引导边界；工作流不预置云资源、不绕过 Managed Agent 设置、权限策略或 `ant` CLI 要求。 |
 
 ## Surface
 
@@ -21364,6 +21367,15 @@
 | class:Capability | 归类为 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | TBox class alignment: official public documentation Capability |
 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 集成 | claude doctor 安装与设置只读诊断 | Official Skills documentation: plan usage review is part of the /doctor session checkup |
 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 由公开文档说明 | Claude Code 官方公开文档站 | Source trace: official Claude Code public Skills documentation |
+| TBox 类 | 归类为 | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
 
 ## 边界规则
 

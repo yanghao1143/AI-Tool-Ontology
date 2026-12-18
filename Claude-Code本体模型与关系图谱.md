@@ -7045,6 +7045,9 @@
 | entry_2_1_352_enter_worktree_unowned_repository_refusal | 安全与许可边界 | 2.1.352 自托管 Runner：受工作区信任的 EnterWorktree 拒绝子模块或会话未启动时所属仓库；可用 cd 或 --add-dir 处理 | official-public-changelog-entry | 2.1.352 changelog（自托管 Runner，破坏性变更）：在工作区信任条件下，EnterWorktree 改为拒绝子模块，或拒绝会话启动时未携带的其他仓库；包装脚本可改用 cd，或加入 --add-dir <path>。条目记录 Worktree 入口的仓库来源与目录边界；该拒绝不表示子模块或外部仓库本身不可信，只是不能在 EnterWorktree 边界内作为未声明工作目录接入。 |
 | entry_2_1_352_pr_opened_notice_missing_review | 能力项 | 2.1.352 Code Review：未收到新 PR 打开通知时评审不触发；稍后标签、评审人或编辑可启动一次评审 | official-public-changelog-entry | 2.1.352 changelog Code Review 修复：部分新 pull request 在 Claude 未收到其已打开的通知时不会获得评审；此后添加标签、评审人，或很快编辑 PR，可以启动评审。条目记录基于事件通知触发的 PR 评审工作流边界；通知缺失不是代码缺陷被人工忽略的证据，补触发动作也不改变评审子代理的可见历史、仓库权限或计费范围。 |
 | doc_doctor_plan_usage_check_boundary | 能力项 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | official-doc-derived-entry | Official Skills documentation: on Pro, Max, Ultra, Team and Enterprise plans, the /doctor usage review inspects the changes /usage recommends over the last seven days; Claude proposes changes it can make itself and reports the remaining advice, such as a command to run. The usage check requires Claude Code v2.1.305 or later and is omitted while Remote Control is connected. This entry records eligibility, measurement window and exclusion boundary, not a quota audit or any AGI capability claim. |
+| skill_claude_api_migrate | 技能 | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api migrate` 更新既有 Claude API 代码以适配更新模型；文档表追踪的最早版本为 v2.1.221 之前。条目记录模型迁移工作流边界；该技能只给出代码适配建议，不更换 API 凭证、不扩大网络或文件权限，也不代表目标模型已通过项目兼容性认证。 |
+| skill_claude_api_upgrade | 技能 | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api upgrade` 把项目的 Anthropic SDK 升级到新的主版本，并更新代码以适配其破坏性变更；最低 Claude Code 版本为 v2.1.236。条目记录 SDK 主版本迁移工作流边界；技能不自行完成云部署、身份认证或第三方依赖许可核验，依赖兼容性、许可证和锁定版本需单独检查。 |
+| skill_claude_api_managed_agents_onboard | 技能 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | proprietary-all-rights-reserved | 官方 Skills 文档子命令表：`/claude-api managed-agents-onboard` 引导用户创建新的 Managed Agent；基础工作流早于 v2.1.221。v2.1.290 及以后还可接受描述 Managed Agent 的文档 URL，或 Console quickstart 模板名称；无法识别的单词会列出有效模板名。条目记录代理入职引导边界；工作流不预置云资源、不绕过 Managed Agent 设置、权限策略或 `ant` CLI 要求。 |
 
 ## 3. 关系表：组件如何连通
 
@@ -21591,6 +21594,15 @@
 | class:Capability | 归类为 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | TBox class alignment: official public documentation Capability |
 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 集成 | claude doctor 安装与设置只读诊断 | Official Skills documentation: plan usage review is part of the /doctor session checkup |
 | /doctor 计划用量检查：7 天窗口、v2.1.305+ 与 Remote Control 连接排除 | 由公开文档说明 | Claude Code 官方公开文档站 | Source trace: official Claude Code public Skills documentation |
+| TBox 类 | 归类为 | `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api migrate`：把既有 Claude API 代码迁移到更新模型 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api upgrade`：升级 Anthropic SDK 主版本并适配破坏性变更 | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
+| TBox 类 | 归类为 | `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 集成 | claude-api 技能（推荐 ant apply 版本化管理 Managed Agents 资源） | Official public Skills documentation; ABox-only TBox alignment |
+| `/claude-api managed-agents-onboard`：引导创建新的 Managed Agent | 由公开文档说明 | Claude Code 官方公开文档站 | Official public Skills documentation; ABox-only TBox alignment |
 
 ## 4. 边界情况：隔离点、许可证与风险
 
