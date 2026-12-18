@@ -34735,6 +34735,276 @@
     rdfs:comment "官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。" ;
     :licenseStatus "configuration-documentation" .
 
+:cap_gemini_cli_auto_history_compression a :Capability ;
+    rdfs:label "Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发）" ;
+    rdfs:comment "Gemini CLI 核心包 packages/core 在对话接近配置模型的 token 上限前自动压缩聊天历史，减少实际发送给模型的 token；官方文档称该压缩在信息传达上设计为无损。这是核心自动历史压缩，区别于用户手动触发的 /compress 摘要替换；它不是向量检索、独立记忆库或完整会话历史保留机制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_gemini_model_rate_limit_fallback a :Capability ;
+    rdfs:label "Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash" ;
+    rdfs:comment "当默认 Pro 模型被限流时，Gemini CLI 在当前会话自动切换到 Flash 模型以继续工作；该回退只作用于当前会话。它属于模型可用性与限流降级，不等同模型能力认证、开源许可证兼容或商业服务条款兼容。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:agent_adk_inmemory_session_service a :AgentSDK ;
+    rdfs:label "ADK InMemorySessionService 本地开发/测试内存会话服务" ;
+    rdfs:comment "InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:fix_headless_sigcont_sigterm_signal_race a :Session ;
+    rdfs:label "Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it" ;
+    rdfs:comment "Official changelog: headless sessions occasionally ignored SIGTERM when a supervisor such as timeout or systemd sends SIGCONT alongside it. Boundary: process signal handling; supervisor/runner internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_windows_restart_keyboard_not_working a :Surface ;
+    rdfs:label "Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui)" ;
+    rdfs:comment "Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_compact_zero_token_usage_not_triggering_autocompact a :Session ;
+    rdfs:label "Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage" ;
+    rdfs:comment "Official changelog: long conversations previously failed with Prompt is too long instead of auto-compacting when the last reply reported zero token usage. Boundary: compaction trigger based on recorded usage; transcript summarization internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_dropping_files_restored_by_compaction a :Session ;
+    rdfs:label "--resume sometimes drops files and other context that a compaction had just restored" ;
+    rdfs:comment "Official changelog: resume sometimes dropped files and other context that a compaction had just restored. Boundary: session resume reconstruction from transcript; session store adapter internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_last_response_of_turn_not_saved a :Session ;
+    rdfs:label "Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered" ;
+    rdfs:comment "Official changelog: a resumed session sometimes did not save the last response of a turn, so the next --resume showed the prompt unanswered. Boundary: transcript write/read on resume; message-store internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_transcript_cut_short_during_load a :Session ;
+    rdfs:label "Resume occasionally loads a transcript cut short when the same session rewrote the file during the load" ;
+    rdfs:comment "Official changelog: resume occasionally loaded a transcript cut short when the same session rewrote the transcript file during load. Boundary: transcript load consistency; on-disk JSONL internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_resume_drops_earlier_thinking_pre_2_1_286 a :Session ;
+    rdfs:label "Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking" ;
+    rdfs:comment "Official changelog: resuming a conversation started on 2.1.286 or earlier dropped the model earlier thinking. Boundary: resume reconstruction of prior thinking blocks; prompt-cache internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:fix_rc_cleanup_archives_connected_reattached_session a :Session ;
+    rdfs:label "Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process" ;
+    rdfs:comment "Official changelog: Remote Control cleanup archived a session that was still connected or had just been re-attached by another Claude Code process. Boundary: Remote Control session lifecycle; remote transport internals excluded." ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:cap_openai_agents_api_vaults a :Capability ;
+    rdfs:label "Agents API Vaults 凭证保管与按主机注入能力" ;
+    rdfs:comment "Agents API Vaults 把代理指令、工具配置和会话配置之外的凭证集中保存；会话通过 vault_ids 挂载。OpenAI 发起的 MCP 连接可用 static_bearer 或 mcp_oauth；OpenAI 托管沙箱发起的 API 请求可用 environment_variable。读取 vault 或 credential 不返回 secret 值。应用密钥需要 api.vaults.read 列出/检索、api.vaults.write 创建/更新/删除。沙箱代码读取占位符，网络代理只向批准主机替换真实 secret；allowed_hosts 是精确主机名，不含 scheme、path、port 或 wildcard；secret 只提供给 HTTPS 443/8443 目的地；占位符不能用于本地计算签名。环境变量凭证工作流要求 openai_hosted，不向自托管环境或应用内 function tools 提供；同一环境凭证 secret_name 必须唯一，且不能同时在 environment.env 中定义。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_agents_api_vault_credential_isolation a :SecurityBoundary ;
+    rdfs:label "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界" ;
+    rdfs:comment "该边界区分 Vault 凭证、应用密钥、executor 连接密钥和工具结果：Vault secret 不通过检索接口返回明文；沙箱代码只看到占位符，真实值由网络代理在批准主机边界内替换。executor environment key 仅用于环境连接，不能授权其他 API 操作。自托管环境不能假定 OpenAI 提供等价 secret 注入，必须由应用基础设施提供可信代理或服务器；function tool 的凭证由调用方应用保管，工具输出只返回业务结果。长期凭证注入沙箱仍会暴露给代理生成代码，需要轮换、撤销和最小权限控制。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:channel_openai_agents_session_webhooks a :Channel ;
+    rdfs:label "Agents API 会话状态 Webhook 事件通道" ;
+    rdfs:comment "Webhook 用于在不保持事件流打开的情况下响应会话状态变化。支持 agent.session.created、agent.session.action_required、agent.session.in_progress、agent.session.idle、agent.session.failed；action_required 的 required_action.type 可为 function_call、environment_connection、computer_use_approval_request。Webhook 事件省略 call ID、arguments、environment ID 或审批细节，需要检索会话并检查 required_actions。idle 只表示会话可接收更多输入，不代表上一轮成功；轮次成功也不保证所有工具调用成功；failed 报告失败会话，不代表每个失败轮次。会话删除没有对应 Webhook，也不会停止 provider compute。自托管会话的 created 事件携带 environment ID 和连接 URL 用于启动 executor；API 等待连接最多五分钟，连接等待不提供持久输入队列；进程崩溃或客户端断开可能需要重试。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:memctx_openai_agents_api_events_items a :MemoryContext ;
+    rdfs:label "Agents API 会话事件流与已保存 Items 历史上下文" ;
+    rdfs:comment "Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_api_outcomes a :Capability ;
+    rdfs:label "Agents API Outcomes 成功标准、独立评审与自动修订循环" ;
+    rdfs:comment "Outcome 定义会话成功标准；主代理成功完成一轮后，独立 evaluator 按标准检查工作。不达标时 evaluator 告知主代理需要修复什么，代理自动修订，直到通过或达到设置上限。max_iterations 为 1 到 10，计数包含首次检查。evaluator 可读取共享工作区文件，但看不到代理对话；需要验证的事实应写入 outcome.input 或指向源文件。相关事件包括 agent.session.outcome.set、agent.session.outcome.evaluation.completed、agent.session.outcome.evaluation.failed、agent.session.outcome.evaluation.interrupted。Outcomes 用于判断性事后检查；动作运行前审查对应 Automatic review。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_agents_api_outcome_evaluator_scope a :SecurityBoundary ;
+    rdfs:label "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界" ;
+    rdfs:comment "Outcome evaluator 与主代理对话上下文分离：它可读取共享工作区文件以核验交付物，但不能查看代理对话。需要模型或代理核验的事实应通过 outcome.input 提供，或引用工作区源文件。该边界防止把评审者的文件读取权限误读为对话历史、工具调用参数、提示词或内部推理的访问授权。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_api_prewarmed_sandbox a :Capability ;
+    rdfs:label "Agents API 预热托管沙箱环境、挂载与生命周期能力" ;
+    rdfs:comment "预热环境可在代理会话创建前创建 OpenAI 托管沙箱、安装包、加载文件并运行 setup 命令；流程为创建环境、等待 readiness、创建会话时挂载环境 ID。环境是代理运行工具的工作区，会话保存代理配置和对话。setup 运行中状态为 pending，ready 表示工作区已准备好，不代表代理已连接。可在 setup 仍运行时挂载，代理对工作区的访问等待 setup 完成。未挂载的预热沙箱五分钟后过期；挂载后适用标准容器计费。新创建的共享环境最多支持 128 个挂载会话，复用环境时这些会话共享工作区。环境配置可保存为模板并在创建环境时引用；浏览器任务可在环境中启用 desktop，会话挂载该环境并给代理 computer_use 工具。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:cap_openai_agents_api_files_artifacts a :Capability ;
+    rdfs:label "Agents API 环境文件、输出 Artifact 发布与下载能力" ;
+    rdfs:comment "文件位于代理环境中；Artifact 是 OpenAI 托管环境发布出来的文件副本，可在环境过期后下载。自托管文件通过提供商文件 API 或挂载文件系统检索；none 环境没有文件系统，输出从 session items 读取。托管输入文件在 environment.files 中提供，使用 Files API 的 file_id 或 inline base64，并给出 /workspace 下路径；环境连接后可通过 environment Files API 添加文件。代理把输出保存到 /workspace/outputs 后，托管环境在轮次完成时发布不可变 artifact；列表和下载按 turn ID 与路径匹配。API 没有批量下载端点，多个文件可由代理打包为 ZIP 后下载。Artifact 在环境过期后仍保留；不能通过 API 上传或编辑，新版本需要代理完成另一轮；删除 artifact 不删除环境中的原文件。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:tool_openai_async_tool_calling a :Tool ;
+    rdfs:label "Responses API 异步工具调用（async function / custom tool）" ;
+    rdfs:comment "Function 或 custom tool 定义设置 async: true 后，模型发出调用可继续工作，不必等待工具结果；工具仍由应用执行，OpenAI 不接管后台作业管理。作业完成后，在后续 Responses 请求中按原始 call_id 回填输出：function_call 对应 function_call_output，custom_tool_call 对应 custom_tool_call_output。响应可同时包含异步调用和答案；若其他对话轮次先完成，应在保留原始 call_id 的同时把 latest_response_id 更新为最新响应。流式模式在完整 call item 到达时启动作业。可选 wait tool 由应用定义，用 task_handle 绑定 call_id 与运行作业；wait_for_tasks 不是内置 Responses 工具；handle 在整个对话内唯一，包括已完成任务和重复查询。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_agents_api_automatic_review a :PermissionBoundary ;
+    rdfs:label "Agents API Automatic Review 审批范围、网络隔离与模式切换边界" ;
+    rdfs:comment "review=auto_review 对受支持审批请求自动批准或拒绝；none 为默认，且不把动作转交应用人工审批。设置适用于根轮次及其创建的子代理。OpenAI 托管评审模型结合对话上下文评估动作风险与用户意图；评审 token 用量在代理模型用量之外单独计费。Automatic Review 不覆盖环境出站网络限制；浏览器 origin 访问、登录、MCP 表单和 URL 跳转仍走应用既有处理流程。OpenAI 托管执行需新建环境；复用既有 hosted environment_id 不支持该功能；自托管执行必须先满足沙箱前置条件，仅设置 review 不会配置沙箱。主任务空闲且输入提交结算后才能切换模式；活动中或未结算时更新返回 409，该请求不应用任何更新；响应省略 review 字段时按 none 处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:boundary_openai_agents_api_sandbox_lifecycle a :SecurityBoundary ;
+    rdfs:label "Agents API 沙箱生命周期、会话存活、重连与清理边界" ;
+    rdfs:comment "代理会话可以比环境存活更久；自托管环境的应用管理计算与文件。使用一个组件管理每个会话的环境，保存会话与 provider compute 的映射；重复或并发请求不得创建重复环境。环境可由 webhook 在 agent.session.action_required 的 environment_connection 类型触发启动或重连；处理器先验证签名、排队请求，worker 再检索当前会话并忽略已删除或已解决动作。空闲事件不是安全停机信号；关闭计算需与到达中的工作协调，连接请求或执行开始时取消待停机安排，并在停止前复查状态。轮次中途断开即使轮次完成也可能导致工具失败，应检查工具结果和最终响应；断开不会通过 webhook 自动请求重连，也不会重启被杀掉的命令。API 等待输入时连接最多五分钟；超时后提交失败，初始输入可能异步失败并留下 failed 会话。进程崩溃后不保证恢复待处理输入；原始请求等待时不要重新提交，迟到连接不会重放超时输入。复用环境 ID 不会在替换计算中恢复文件，需使用 provider 存储或快照；删除会话和停止 provider compute 必须分别处理。" ;
+    :licenseStatus "official-public-docs-derived" .
+
+:entry_2_1_352_managed_plugin_components_missing_uncached a :Plugin ;
+    rdfs:label "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理" ;
+    rdfs:comment "2.1.352 changelog：服务器托管设置启用的插件，在 VS Code 和桌面应用中若托管设置尚未缓存，可能加载插件本体却缺少其 MCP 服务器、技能或代理组件。条目记录托管插件组件加载与缓存状态边界；组件缺失不等于插件被卸载、权限被撤销或组件在其他会话中不可用，实际可用组件仍受托管设置、市场来源、插件清单和会话通道约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_managed_autocompact_window_running_session_follow a :Session ;
+    rdfs:label "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更" ;
+    rdfs:comment "2.1.352 changelog：服务器托管的 autoCompactWindow 在未缓存托管设置启动的会话中曾被忽略；修复后运行中的会话也会跟随托管压缩窗口的变更。条目记录自动压缩窗口的会话生命周期与托管配置边界；压缩窗口控制上下文何时压缩和保留多少上下文，不是向量检索、RAG、长期记忆写入或跨会话历史语义召回。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_synced_skill_plugin_account_renewal_boundary a :Skill ;
+    rdfs:label "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失" ;
+    rdfs:comment "2.1.352 changelog：从 claude.ai 同步的技能在另一个会话续期登录后可能失败并显示 Unknown；在登录了两个账号或组织的电脑上，同步插件也可能消失。条目记录账号/会话凭证续期与同步组件可见性边界；这不是本地技能被删除、插件清单损坏，也不代表同步内容进入向量索引或获得跨账号语义召回。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_background_subagent_resume_before_main_turn a :AgentSDK ;
+    rdfs:label "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复" ;
+    rdfs:comment "2.1.352 changelog：桌面应用、VS Code、claude -p 和 SDK 中的后台子代理，在命令或 Monitor 结束后曾直到主会话第一回合结束才恢复。条目记录后台子代理恢复时序边界；该时序不改变子代理工具权限、继承上下文、记忆目录或会话隔离规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_stopped_teammate_queued_tool_calls a :AgentSDK ;
+    rdfs:label "2.1.352 修复已停止的队友仍继续运行排队中的工具调用" ;
+    rdfs:comment "2.1.352 changelog：修复一个已停止的队友仍运行其排队工具调用的问题。条目记录 Agent Teams 停止信号到排队工具调用的传播边界；停止后排队调用不应继续执行，队友独立上下文、工具清单和权限作用域仍按既有 Agent Teams 规则建模。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_listing a :Tool ;
+    rdfs:label "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式" ;
+    rdfs:comment "2.1.352 changelog：/mcp 改进为列出项目 .mcp.json 中处于待批准或已拒绝状态的 MCP 服务器，并显示对应处理方式。条目记录审批状态在 MCP 界面中的可见性；列出服务器不等于批准、连接或授予其工具访问，待批准与已拒绝状态仍受工作区信任、项目配置和用户批准流程约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_posttooluse_empty_success_background_moved_command a :HookEvent ;
+    rdfs:label "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为" ;
+    rdfs:comment "2.1.352 changelog：当子代理带有消息时，超过一分钟的命令会转入后台（claude -p 与自托管 runner 除外）；PostToolUse 钩子对这类命令看到空成功且没有输出。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会同时关闭所有后台任务。条目记录后台迁移对钩子事件载荷的边界；空成功不代表命令输出被持久化、写入记忆或可供跨会话检索。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_transcript_compaction_tool_call_list_growth a :Session ;
+    rdfs:label "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢" ;
+    rdfs:comment "2.1.352 changelog：超长会话的 transcript 曾因每次压缩都再保存一份全部工具调用列表而增长数 GB，并使恢复变慢。条目记录 transcript 存储与压缩记账边界；工具调用列表是会话历史/ transcript 数据，不是向量库、嵌入索引或 RAG 检索记忆，压缩与恢复行为仍受会话窗口、模型上下文和本地 transcript 保留规则约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_code_review_stack_branches a :Capability ;
+    rdfs:label "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR" ;
+    rdfs:comment "2.1.352 changelog：/code-review --stack 可在一次运行中评审当前分支和它堆叠在其上的分支，发现按分支分组；配合 --comment 时，每条发现进入对应分支的 Pull Request。条目记录堆叠分支评审与 PR 评论落点；评审范围、代码读取权限、审批流程和 PR 写入权限仍由官方规则与仓库权限控制，不代表代理具备通用智能或 AGI 交付能力。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_diff_session_repository_tabs a :Capability ;
+    rdfs:label "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话" ;
+    rdfs:comment "2.1.352 changelog：/diff 为会话中的仓库提供标签页，例如通过 /add-dir 加入的仓库；/diff 也支持在包含多个仓库的文件夹中启动的会话。条目记录会话内多仓库差异视图的组织方式；仓库访问、分支选择和文件读取仍受工作区信任与权限规则约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_google_cloud_managed_fast_mode_fallback a :ModelService ;
+    rdfs:label "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度" ;
+    rdfs:comment "2.1.352 changelog：Claude Models on Google Cloud（Anthropic managed）提供 /fast 快速模式，Claude Desktop 除外；适用 Opus 5.5 和最新 Fable；若快速模式被拒绝，则回退标准速度。条目记录托管模型通道的速度配置与回退边界；速度档位不改变模型能力声明、工具权限、上下文策略或许可证状态。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_config_dir_tilde_unexpanded_warning a :PermissionBoundary ;
+    rdfs:label "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录" ;
+    rdfs:comment "2.1.352 changelog：启动时若 CLAUDE_CONFIG_DIR 以 ~ 开头会发出告警；该波浪号不会被展开，因此每个项目会得到自己的配置文件夹。条目记录配置目录路径解析边界；配置目录隔离不自动迁移已有记忆、凭证或设置，路径展开、项目目录命名和凭证作用域仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_doctor_file_watch_memory_shell_startup_warning a :Capability ;
+    rdfs:label "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢" ;
+    rdfs:comment "2.1.352 changelog：/doctor 和 claude doctor 会在 macOS 文件监听服务占用过多内存、或 Shell 即使不加载启动文件也启动缓慢时给出告警。条目记录安装诊断覆盖的运行环境健康信号；诊断告警不等于配置错误已自动修复，也不授予修改系统服务、Shell 配置或其他用户文件的权限。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_runner_managed_mcp_settings_warnings a :SecurityBoundary ;
+    rdfs:label "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警" ;
+    rdfs:comment "2.1.352 changelog：自托管 Runner 会为以下情况记录日志告警：损坏的 managed-mcp.json、无效托管设置、settings.json 中的 mcpServers（在该处被忽略），以及主机 MCP 服务器失败或需要登录。条目记录 Runner 配置与 MCP 服务器健康告警边界；告警不表示服务器已被批准、登录已完成或故障配置已被修复。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_vscode_signin_expiry_three_day_warning a :PermissionBoundary ;
+    rdfs:label "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接" ;
+    rdfs:comment "2.1.352 changelog：VS Code 在登录到期前最后 3 天显示告警，并提供重新登录链接。条目记录 IDE 会话的凭证到期提醒边界；提醒不等于凭证已刷新，也不替代 MCP 服务器、连接器或组织策略的独立认证状态。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_claude_tag_slack_effort_command a :Capability ;
+    rdfs:label "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度" ;
+    rdfs:comment "2.1.352 changelog：在 Slack 中提及 Claude 时可附带 !effort 和级别，例如 !effort xhigh，用于设置该线程中的工作强度。条目记录聊天线程内的推理强度命令；强度档位不扩大工具、文件或网络访问，也不改变模型服务的许可证与服务条款。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_claude_tag_access_bundle_domain_path_patterns a :PermissionBoundary ;
+    rdfs:label "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径" ;
+    rdfs:comment "2.1.352 changelog：访问包（access bundles）为允许域名增加路径模式，管理员可以只放行某个域名上的部分路径。条目记录域名授权细化到路径的边界；路径规则不自动授权同域其他路径、子域或未列入的外部服务。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_gateway_default_opus_sonnet_env a :ModelService ;
+    rdfs:label "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL" ;
+    rdfs:comment "2.1.352 changelog：Claude apps 网关默认值更新；若要继续使用较旧 Opus 或 Sonnet，需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL。条目记录网关默认模型钉选环境变量边界；环境变量只影响默认模型选择，不授予未授权模型访问，也不改变上下文压缩、工具权限或服务条款。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_code_review_nits_preexisting_flags a :Capability ;
+    rdfs:label "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示" ;
+    rdfs:comment "2.1.352 changelog：在 claude -p 和 VS Code 中，Opus 5.5 与 Fable 在低于最大强度时，/code-review 会查找遗漏缺陷并隐藏次要发现；--include-nits 或 --include-pre-existing 可显示这些发现。条目记录评审结果筛选开关；筛选不改变代码读取范围、评审权限或 PR 评论授权。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_auto_mode_recursive_delete_safety_block a :PermissionBoundary ;
+    rdfs:label "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试" ;
+    rdfs:comment "2.1.352 changelog：Auto 模式会阻止安全检查标记的递归删除，即使存在覆盖该命令的 ask 规则；用户可以允许被阻塞的命令，规则提示会在允许重试时打开一次。条目记录自动模式下删除操作的安全阻断边界；安全阻断不取消文件系统权限、命令审批或沙箱隔离。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_background_task_posttooluse_empty_success a :HookEvent ;
+    rdfs:label "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为" ;
+    rdfs:comment "2.1.352 changelog：在 Bedrock、Vertex、Foundry 或关闭遥测时，若子代理有消息，超过一分钟的命令会转入后台（claude -p 与自托管 Runner 除外）；PostToolUse 钩子会看到无输出的空成功。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会关闭所有后台任务。条目记录后台调度对钩子可见性的影响；钩子输入不构成长期记忆或语义检索。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_proxy_messages_prefix_path_boundary a :SecurityBoundary ;
+    rdfs:label "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀" ;
+    rdfs:comment "2.1.352 changelog：Pro、Max、Ultra 中使用自定义证书或 TLS 设置的会话，部分模型请求现在使用 /v1/messages/ 下路径；代理规则应匹配 /v1/messages 前缀。2027 年 1 月 5 日或之后，代理或自定义 CA 后方的付费订阅也会向该前缀路径发送部分请求。条目记录代理路由前缀边界；路径匹配不改变认证、授权、请求内容隔离或模型访问范围。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_remote_control_trust_menu_default_no a :PermissionBoundary ;
+    rdfs:label "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单" ;
+    rdfs:comment "2.1.352 changelog：claude remote-control 和 claude ultrareview 中的文件夹信任询问改为菜单，默认起始选项为 No。条目记录远程控制/评审会话的工作区信任默认边界；默认拒绝不代表后续批准已被授予，目录信任、会话连接和命令执行仍按官方权限流程处理。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders a :Plugin ;
+    rdfs:label "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符" ;
+    rdfs:comment "2.1.352 changelog：claude plugin list --json 会为插件的 .mcpb 或 .dxt 服务器显示 ${user_config.*} 占位符，与其他插件服务器一致。条目记录插件配置占位符在 JSON 清单中的展示边界；占位符不等于已填入密钥，实际配置值、敏感选项和服务器作用域仍由插件安装与托管策略管理。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_artifact_publish_32_mib_limit a :Tool ;
+    rdfs:label "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB" ;
+    rdfs:comment "2.1.352 changelog：Artifact 工具发布页面和文件的上限提高到 32 MiB，此前为 23 MiB。条目记录制品发布体积边界；体积上限不改变 Artifact 可见性、提供商策略、组织权限、文件类型限制或监听会话规则。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_desktop_third_party_auto_compact_500k_window a :Session ;
+    rdfs:label "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改" ;
+    rdfs:comment "2.1.352 changelog：Claude Desktop 中第三方提供商的 Claude 标签页自动压缩窗口在 Sonnet 5.5 和 Haiku 5.5 上为 500K（此前 1M）；管理员可设置 autoCompactWindow 更改。条目记录会话上下文压缩窗口配置；压缩窗口不等于向量检索或长期记忆写入，历史消息保留、压缩触发和管理员策略仍以官方文档为准。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_xaa_experimental_signin_removed a :Protocol ;
+    rdfs:label "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录" ;
+    rdfs:comment "2.1.352 changelog：实验性 CLAUDE_CODE_ENABLE_XAA MCP 登录（claude mcp xaa、--xaa、oauth.xaa、xaaIdp）已移除；这些服务器现在使用 /mcp 中的普通 OAuth 登录。条目记录 MCP 认证机制更替边界；OAuth 授权范围、服务器信任和连接器权限不因旧实验开关移除而自动放宽。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_runner_worktree_submodule_repository_refusal a :SecurityBoundary ;
+    rdfs:label "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径" ;
+    rdfs:comment "2.1.352 changelog：Runner 破坏性变更：带工作区信任的 EnterWorktree 会拒绝子模块或会话启动时不属于原始仓库的仓库；可使用 cd，或在包装器中添加 --add-dir <path>。条目记录工作树进入的仓库边界；拒绝规则不替代 Git 权限、文件系统隔离或后续目录审批。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_cloud_scheduled_task_disabled_model_fallback a :Session ;
+    rdfs:label "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus" ;
+    rdfs:comment "2.1.352 changelog：对于组织关闭了模型的 Web 定时任务，例如 Sonnet 任务，通常运行在最新允许的 Sonnet 上，而不是切换到 Opus。条目记录云端定时任务的模型回退边界；回退不改变任务授权、上下文、定时触发条件或工具权限，可用模型清单仍由组织策略控制。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_list a :Capability ;
+    rdfs:label "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤" ;
+    rdfs:comment "2.1.352 changelog：/mcp 可列出项目 .mcp.json 中处于待批准或已拒绝状态的服务器，并说明各自下一步处理方式。条目记录 MCP 项目配置状态可见性；列出待批准服务器不等于批准其工具，已拒绝服务器也不会因清单显示而恢复连接。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_node_fetch_sandbox_proxy_env_retry a :Tool ;
+    rdfs:label "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试" ;
+    rdfs:comment "2.1.352 changelog：macOS 与 Linux 沙箱内的 Node fetch 和 https 在无法到达允许主机时，Claude 会收到以 NODE_USE_ENV_PROXY=1 重试的提示，沙箱自动允许接受该重试。条目记录沙箱网络代理环境变量重试边界；代理变量不放开未授权主机，Node 工具访问仍受沙箱、主机白名单和会话权限约束。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
+:entry_2_1_352_windows_grep_glob_shared_search_process a :Tool ;
+    rdfs:label "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出" ;
+    rdfs:comment "2.1.352 changelog：Windows 上 Grep 与 Glob 通过复用一个搜索进程改善速度，包括 Bedrock、Vertex 和 Foundry 环境；要退出该行为，设置 USE_BUILTIN_RIPGREP=0，并在 PATH 上提供 rg。条目记录搜索工具进程复用与开关边界；搜索范围、文件权限、排除规则和结果截断仍遵循既有 Grep/Glob 工具语义。" ;
+    :licenseStatus "official-public-changelog-entry" .
+
 :class:Capability :instance_of :skill_personal_folder_trash_manifest_migration ;
     :relationNote "TBox class alignment" .
 
@@ -77664,3 +77934,456 @@
 
 :skill_arguments_frontmatter :integrates_with :skill_argument_hint ;
     :relationNote "arguments field and argument-hint are separate frontmatter fields" .
+
+:class:Capability :instance_of :cap_gemini_cli_auto_history_compression ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_gemini_cli :exposes :cap_gemini_cli_auto_history_compression ;
+    :relationNote "Gemini CLI exposes the core automatic history compression capability." .
+
+:comp_gemini_cli_core :integrates_with :cap_gemini_cli_auto_history_compression ;
+    :relationNote "Core packages/core performs the automatic history compression." .
+
+:class:Capability :instance_of :cap_gemini_model_rate_limit_fallback ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:product_gemini_cli :exposes :cap_gemini_model_rate_limit_fallback ;
+    :relationNote "Gemini CLI exposes the rate-limit model fallback capability." .
+
+:class:AgentSDK :instance_of :agent_adk_inmemory_session_service ;
+    :relationNote "TBox class membership; official public documentation." .
+
+:agent_google_adk :exposes :agent_adk_inmemory_session_service ;
+    :relationNote "ADK framework exposes the in-memory session service implementation." .
+
+:agent_adk_session_service :integrates_with :agent_adk_inmemory_session_service ;
+    :relationNote "In-memory implementation sits behind the ADK Session Service abstraction." .
+
+:agent_adk_runner :integrates_with :agent_adk_inmemory_session_service ;
+    :relationNote "Runner drives runs against the selected session service." .
+
+:agent_adk_inmemory_session_service :documented_by :repo_adk_docs_github ;
+    :relationNote "Official ADK documentation source repository." .
+
+:fix_headless_sigcont_sigterm_signal_race :depends_on :doc_headless_sigterm_exit ;
+    :relationNote "changelog headless signal handling" .
+
+:fix_windows_restart_keyboard_not_working :depends_on :fix_windows_piped_raw_mode_exit ;
+    :relationNote "changelog Windows client surface" .
+
+:fix_compact_zero_token_usage_not_triggering_autocompact :depends_on :fix_background_compact_clear_rewind_target_dialog ;
+    :relationNote "changelog compaction trigger" .
+
+:fix_resume_dropping_files_restored_by_compaction :depends_on :session_resume ;
+    :relationNote "changelog resume context retention" .
+
+:fix_resume_last_response_of_turn_not_saved :depends_on :session_resume ;
+    :relationNote "changelog resume transcript persistence" .
+
+:fix_resume_transcript_cut_short_during_load :depends_on :session_resume ;
+    :relationNote "changelog resume transcript consistency" .
+
+:fix_resume_drops_earlier_thinking_pre_2_1_286 :depends_on :fix_resume_mid_thought_context_resend_cache ;
+    :relationNote "changelog resume thinking retention" .
+
+:fix_rc_cleanup_archives_connected_reattached_session :depends_on :doc_rc_connected_device_view ;
+    :relationNote "changelog Remote Control session lifecycle" .
+
+:class:Capability :instance_of :cap_openai_agents_api_vaults ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_agents_api_vault_credential_isolation ;
+    :relationNote "TBox class alignment" .
+
+:class:Channel :instance_of :channel_openai_agents_session_webhooks ;
+    :relationNote "TBox class alignment" .
+
+:class:MemoryContext :instance_of :memctx_openai_agents_api_events_items ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_agents_api_outcomes ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_agents_api_outcome_evaluator_scope ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_agents_api_prewarmed_sandbox ;
+    :relationNote "TBox class alignment" .
+
+:class:Capability :instance_of :cap_openai_agents_api_files_artifacts ;
+    :relationNote "TBox class alignment" .
+
+:class:Tool :instance_of :tool_openai_async_tool_calling ;
+    :relationNote "TBox class alignment" .
+
+:class:PermissionBoundary :instance_of :boundary_openai_agents_api_automatic_review ;
+    :relationNote "TBox class alignment" .
+
+:class:SecurityBoundary :instance_of :boundary_openai_agents_api_sandbox_lifecycle ;
+    :relationNote "TBox class alignment" .
+
+:api_openai_agents_api :exposes :cap_openai_agents_api_vaults ;
+    :relationNote "Vault 凭证保管与按主机注入能力。" .
+
+:api_openai_agents_api :constrained_by :boundary_openai_agents_api_vault_credential_isolation ;
+    :relationNote "Vault 凭证、应用密钥与沙箱代码可见性受隔离边界约束。" .
+
+:api_openai_agents_api :integrates_with :channel_openai_agents_session_webhooks ;
+    :relationNote "Agents API 经会话状态 Webhook 通道推送事件。" .
+
+:api_openai_agents_api :exposes :memctx_openai_agents_api_events_items ;
+    :relationNote "会话事件流与已保存 items 构成可恢复历史上下文。" .
+
+:api_openai_agents_api :exposes :cap_openai_agents_api_outcomes ;
+    :relationNote "Outcomes 提供成功标准、独立评审与自动修订循环。" .
+
+:api_openai_agents_api :constrained_by :boundary_openai_agents_api_outcome_evaluator_scope ;
+    :relationNote "Evaluator 工作区文件可见性不得推导为对话访问。" .
+
+:api_openai_agents_api :exposes :cap_openai_agents_api_prewarmed_sandbox ;
+    :relationNote "预热托管沙箱在会话创建前准备工作区并挂载。" .
+
+:cap_openai_agents_api_hosted_sandbox :depends_on :cap_openai_agents_api_prewarmed_sandbox ;
+    :relationNote "托管沙箱能力依赖预热环境生命周期。" .
+
+:api_openai_agents_api :exposes :cap_openai_agents_api_files_artifacts ;
+    :relationNote "环境文件与不可变输出 artifact 的发布、检索和下载由 API 提供。" .
+
+:api_openai_responses :exposes :tool_openai_async_tool_calling ;
+    :relationNote "Responses API 暴露 async function/custom tool 调用机制。" .
+
+:api_openai_agents_api :constrained_by :boundary_openai_agents_api_automatic_review ;
+    :relationNote "Automatic Review 审批范围、网络隔离与模式切换受权限边界约束。" .
+
+:api_openai_agents_api :constrained_by :boundary_openai_agents_api_sandbox_lifecycle ;
+    :relationNote "沙箱计算、文件、重连和清理生命周期受安全边界约束。" .
+
+:class:Plugin :instance_of :entry_2_1_352_managed_plugin_components_missing_uncached ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_components_missing_uncached :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_components_missing_uncached :integrates_with :doc_plugin_component_supported_component_type_set ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_plugin_components_missing_uncached :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_managed_autocompact_window_running_session_follow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_autocompact_window_running_session_follow :integrates_with :setting_auto_compact_enabled ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_autocompact_window_running_session_follow :integrates_with :doc_subagent_autocompact_transcript_boundary ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_managed_autocompact_window_running_session_follow :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Skill :instance_of :entry_2_1_352_synced_skill_plugin_account_renewal_boundary ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_synced_skill_plugin_account_renewal_boundary :integrates_with :skill_sync_check_interval_upload_and_local_edit_boundary ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_synced_skill_plugin_account_renewal_boundary :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_synced_skill_plugin_account_renewal_boundary :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:AgentSDK :instance_of :entry_2_1_352_background_subagent_resume_before_main_turn ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_subagent_resume_before_main_turn :integrates_with :bg_subagent ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_subagent_resume_before_main_turn :integrates_with :doc_team_teammate_finish_wait_workflow ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_subagent_resume_before_main_turn :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:AgentSDK :instance_of :entry_2_1_352_stopped_teammate_queued_tool_calls ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_stopped_teammate_queued_tool_calls :integrates_with :team_teammate ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_stopped_teammate_queued_tool_calls :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_352_mcp_pending_rejected_project_server_listing ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_listing :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_listing :integrates_with :doc_mcp_project_server_trust_approvals ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_listing :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:HookEvent :instance_of :entry_2_1_352_posttooluse_empty_success_background_moved_command ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_posttooluse_empty_success_background_moved_command :integrates_with :hook_post_tool_use ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_posttooluse_empty_success_background_moved_command :integrates_with :doc_mcp_long_call_backgrounding ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_posttooluse_empty_success_background_moved_command :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_transcript_compaction_tool_call_list_growth ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_transcript_compaction_tool_call_list_growth :integrates_with :env_transcript_local_gc ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_transcript_compaction_tool_call_list_growth :integrates_with :setting_auto_compact_enabled ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_transcript_compaction_tool_call_list_growth :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_code_review_stack_branches ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_code_review_stack_branches :integrates_with :bp_code_review_subagent ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_code_review_stack_branches :integrates_with :local_review_target_pr_branch_path_commit_range ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_code_review_stack_branches :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_diff_session_repository_tabs ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_diff_session_repository_tabs :integrates_with :feat_cloud_compare_branch ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_diff_session_repository_tabs :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:ModelService :instance_of :entry_2_1_352_google_cloud_managed_fast_mode_fallback ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_google_cloud_managed_fast_mode_fallback :integrates_with :feat_fast_mode_remote ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_google_cloud_managed_fast_mode_fallback :integrates_with :doc_fast_mode_speed_configuration_same_model ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_google_cloud_managed_fast_mode_fallback :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_config_dir_tilde_unexpanded_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_config_dir_tilde_unexpanded_warning :integrates_with :settings_config_dir ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_config_dir_tilde_unexpanded_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_doctor_file_watch_memory_shell_startup_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_doctor_file_watch_memory_shell_startup_warning :integrates_with :cli_cmd_doctor ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_doctor_file_watch_memory_shell_startup_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_runner_managed_mcp_settings_warnings ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_managed_mcp_settings_warnings :integrates_with :mcp_managed_config ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_managed_mcp_settings_warnings :integrates_with :cli_cmd_self_hosted_runner ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_managed_mcp_settings_warnings :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_vscode_signin_expiry_three_day_warning ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_vscode_signin_expiry_three_day_warning :integrates_with :surface_vscode ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_vscode_signin_expiry_three_day_warning :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_claude_tag_slack_effort_command ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_tag_slack_effort_command :integrates_with :bp_effort_control ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_tag_slack_effort_command :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_claude_tag_access_bundle_domain_path_patterns ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_tag_access_bundle_domain_path_patterns :integrates_with :settings_managed ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_claude_tag_access_bundle_domain_path_patterns :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:ModelService :instance_of :entry_2_1_352_gateway_default_opus_sonnet_env ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_gateway_default_opus_sonnet_env :integrates_with :doc_cloud_provider_default_model_pin_env_vars ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_gateway_default_opus_sonnet_env :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_code_review_nits_preexisting_flags ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_code_review_nits_preexisting_flags :integrates_with :bp_code_review_subagent ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_code_review_nits_preexisting_flags :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_auto_mode_recursive_delete_safety_block ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_recursive_delete_safety_block :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_auto_mode_recursive_delete_safety_block :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:HookEvent :instance_of :entry_2_1_352_background_task_posttooluse_empty_success ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_task_posttooluse_empty_success :integrates_with :hook_post_tool_use ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_task_posttooluse_empty_success :integrates_with :env_disable_background_tasks ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_background_task_posttooluse_empty_success :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_proxy_messages_prefix_path_boundary ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_proxy_messages_prefix_path_boundary :integrates_with :doc_gateway_required_listen_config ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_proxy_messages_prefix_path_boundary :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:PermissionBoundary :instance_of :entry_2_1_352_remote_control_trust_menu_default_no ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_remote_control_trust_menu_default_no :integrates_with :entry_2_1_332_remote_control_trust_terminal_prompt ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_remote_control_trust_menu_default_no :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Plugin :instance_of :entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders :integrates_with :entry_2_1_325_plugin_mcp_bundle_unpack_location_readonly_folder ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders :integrates_with :plugin_bundle ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_352_artifact_publish_32_mib_limit ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_artifact_publish_32_mib_limit :integrates_with :tool_artifact ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_artifact_publish_32_mib_limit :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_desktop_third_party_auto_compact_500k_window ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_desktop_third_party_auto_compact_500k_window :integrates_with :setting_auto_compact_enabled ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_desktop_third_party_auto_compact_500k_window :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Protocol :instance_of :entry_2_1_352_mcp_xaa_experimental_signin_removed ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_xaa_experimental_signin_removed :integrates_with :mcp_protocol ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_xaa_experimental_signin_removed :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:SecurityBoundary :instance_of :entry_2_1_352_runner_worktree_submodule_repository_refusal ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_worktree_submodule_repository_refusal :integrates_with :tool_enter_worktree ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_runner_worktree_submodule_repository_refusal :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Session :instance_of :entry_2_1_352_cloud_scheduled_task_disabled_model_fallback ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cloud_scheduled_task_disabled_model_fallback :integrates_with :sched_cloud ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_cloud_scheduled_task_disabled_model_fallback :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Capability :instance_of :entry_2_1_352_mcp_pending_rejected_project_server_list ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_list :integrates_with :mcp_managed_config ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_list :integrates_with :tool_mcp_resources ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_mcp_pending_rejected_project_server_list :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_352_node_fetch_sandbox_proxy_env_retry ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_node_fetch_sandbox_proxy_env_retry :integrates_with :boundary_permission_sandbox ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_node_fetch_sandbox_proxy_env_retry :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:class:Tool :instance_of :entry_2_1_352_windows_grep_glob_shared_search_process ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_windows_grep_glob_shared_search_process :integrates_with :doc_tool_grep_ripgrep_modes ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_windows_grep_glob_shared_search_process :integrates_with :env_use_builtin_ripgrep ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .
+
+:entry_2_1_352_windows_grep_glob_shared_search_process :documented_by :doc_claude_code_official_documentation ;
+    :relationNote "Official changelog evidence; ABox-only TBox alignment" .

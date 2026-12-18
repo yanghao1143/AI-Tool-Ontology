@@ -1,6 +1,6 @@
 # 实例、关系与边界
 
-本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6921** 个实例、**14310** 条关系、**9** 条边界规则。
+本体当前规模：TBox **32** 个类（其中已实例化 **26** 个）、**6975** 个实例、**14461** 条关系、**9** 条边界规则。
 
 > TBox：类层次、对象属性、数据属性与公理；ABox：实例类型、实例间关系与边界条目。关系可沿 source → relation → target 查询，instance_of 边用于从类检索全部实例。社区逆向来源条目以 unverified-community-source 标记，仅记主题与可信度，不收录内部实现细节。
 
@@ -348,6 +348,9 @@
 | entry_2_1_334_fix_agent_team_teammate_lead_approval | Agent Teams：队友在同回合先前工具调用先应答时，不再错误显示等待 Lead 批准 | official-public-changelog-entry | 2.1.334 changelog Fixed：agent team 队友状态在同回合先前工具调用被先应答时，不再误显示等待 Lead 批准；只记录团队批准状态显示边界，不建模内部调度队列。 |
 | entry_2_1_334_fix_agent_sdk_cwd_missing_libc_error | Agent SDK 在当前工作目录不存在时，不再误报 libc 不匹配错误（claude-code#97275） | official-public-changelog-entry | 2.1.334 changelog：当 cwd 不存在时，Agent SDK 不再把环境问题归因为 libc 版本不匹配；记录 SDK 启动错误归因边界。 |
 | doc_sdk_skill_allowlist_exact_names | Agent SDK skills 选项精确白名单与派发旁路 | official-public-documentation-entry | Claude Agent SDK 的 skills 选项接受 "all"、技能名精确列表或 []；省略时默认启用已发现技能。未列入的技能对模型不可见且 Skill 工具会拒绝，但直接发送 /<name> 仍可派发用户可调用技能，且该限制不约束子代理。 |
+| agent_adk_inmemory_session_service | ADK InMemorySessionService 本地开发/测试内存会话服务 | official-public-docs-derived | InMemorySessionService 将会话事件与 session.state 保存在应用内存中，无需额外存储后端；面向快速开发、本地测试和示例场景，应用重启后会话数据全部丢失。生产持久化与横向扩展需改用数据库或云端 SessionService。它是会话服务组件，与 InMemoryMemoryService 长期记忆服务对应但不属于同一类组件。 |
+| entry_2_1_352_background_subagent_resume_before_main_turn | 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | official-public-changelog-entry | 2.1.352 changelog：桌面应用、VS Code、claude -p 和 SDK 中的后台子代理，在命令或 Monitor 结束后曾直到主会话第一回合结束才恢复。条目记录后台子代理恢复时序边界；该时序不改变子代理工具权限、继承上下文、记忆目录或会话隔离规则。 |
+| entry_2_1_352_stopped_teammate_queued_tool_calls | 2.1.352 修复已停止的队友仍继续运行排队中的工具调用 | official-public-changelog-entry | 2.1.352 changelog：修复一个已停止的队友仍运行其排队工具调用的问题。条目记录 Agent Teams 停止信号到排队工具调用的传播边界；停止后排队调用不应继续执行，队友独立上下文、工具清单和权限作用域仍按既有 Agent Teams 规则建模。 |
 
 ## 模型 Client SDK
 
@@ -478,6 +481,7 @@
 | fix_335_mcp_oauth_short_lived_token_refresh_half_lifetime | 五分钟有效期的 MCP OAuth 访问令牌改为在半个生命周期内使用，不再每次请求前刷新 | official-public-changelog-entry | 2.1.335 Fixed：持有五分钟 OAuth 访问令牌的 MCP 服务器此前在每次请求前刷新令牌；短期令牌现在使用到半个生命周期。属既有 MCP OAuth 令牌生命周期边界的修正细化。 |
 | fix_335_mcp_form_optional_text_field_accept | MCP 表单可选文本字段清空后再次填写，仍可被接受 | official-public-changelog-entry | 2.1.335 Fixed：MCP 表单在可选文本字段被填写又清空后，此前无法被接受；本条目记录该 MCP 交互表单字段校验的修正细化。 |
 | entry_2_1_347_gateway_beta_header_proxy_compatibility | 2.1.347 Bedrock/Google/Claude apps 网关请求新增 beta 头及代理兼容开关 | official-public-changelog-entry | Claude Code 2.1.347 changelog：Bedrock、Google Cloud 与 Claude apps 网关请求会多携带一个 beta 头；若代理拒绝该头，可放行该头，或使用 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部关闭。该条目记录请求头与代理兼容边界，不表示 beta 功能已 GA，也不表示代理可改写请求体；关闭 beta 头后相关实验能力可能不可用。 |
+| entry_2_1_352_mcp_xaa_experimental_signin_removed | 2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录 | official-public-changelog-entry | 2.1.352 changelog：实验性 CLAUDE_CODE_ENABLE_XAA MCP 登录（claude mcp xaa、--xaa、oauth.xaa、xaaIdp）已移除；这些服务器现在使用 /mcp 中的普通 OAuth 登录。条目记录 MCP 认证机制更替边界；OAuth 授权范围、服务器信任和连接器权限不因旧实验开关移除而自动放宽。 |
 
 ## 协议 SDK 实现
 
@@ -3263,6 +3267,18 @@
 | entry_2_1_349_mcp_server_event_subscription_beta | 2.1.349 订阅 MCP 服务器事件：Pro、Max、Ultra 可选 beta | official-public-changelog-entry | 2.1.349 changelog：Claude Code 支持订阅来自 MCP 服务器的事件；该能力为 Pro、Max、Ultra 计划上的可选 beta。事件订阅是 MCP 服务器到客户端的运行时事件通道，不等同于工具结果检索、历史会话查询、RAG 向量召回或长期记忆写入；可用计划、beta 开关、会话类型和服务器实现仍受官方文档与版本通道约束。 |
 | entry_2_1_352_otel_log_tool_skill_plugin_names | 2.1.352 OTEL_LOG_TOOL_NAMES：在 tool、skill_activated、plugin_loaded 事件中记录 MCP、技能与插件名称，不含工具输入 | official-public-changelog-entry | 2.1.352 changelog：OTEL_LOG_TOOL_NAMES 在 OpenTelemetry 的 tool、skill_activated 和 plugin_loaded 事件中记录 MCP、技能和插件名称；不记录工具输入。条目记录遥测事件中的名称级可见性；工具参数、提示词内容和其他输入仍受既有遥测内容开关、导出器配置与截断/脱敏边界约束。遥测事件不是记忆写入或语义检索通道。 |
 | entry_2_1_352_mcp_event_subscription_session_duration | 2.1.352 MCP 事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再 30 分钟后结束 | official-public-changelog-entry | 2.1.352 changelog：MCP 服务器事件订阅在 Remote Control、VS Code 和 Claude Desktop 会话中不再于 30 分钟后结束。条目记录特定会话形态下的订阅持续时间边界；它不改变事件内容、服务器认证、工具权限或记忆/检索语义；其他会话类型、服务器实现和 beta 计划限制仍以官方文档为准。 |
+| cap_gemini_cli_auto_history_compression | Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发） | official-public-docs-derived | Gemini CLI 核心包 packages/core 在对话接近配置模型的 token 上限前自动压缩聊天历史，减少实际发送给模型的 token；官方文档称该压缩在信息传达上设计为无损。这是核心自动历史压缩，区别于用户手动触发的 /compress 摘要替换；它不是向量检索、独立记忆库或完整会话历史保留机制。 |
+| cap_gemini_model_rate_limit_fallback | Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash | official-public-docs-derived | 当默认 Pro 模型被限流时，Gemini CLI 在当前会话自动切换到 Flash 模型以继续工作；该回退只作用于当前会话。它属于模型可用性与限流降级，不等同模型能力认证、开源许可证兼容或商业服务条款兼容。 |
+| cap_openai_agents_api_vaults | Agents API Vaults 凭证保管与按主机注入能力 | official-public-docs-derived | Agents API Vaults 把代理指令、工具配置和会话配置之外的凭证集中保存；会话通过 vault_ids 挂载。OpenAI 发起的 MCP 连接可用 static_bearer 或 mcp_oauth；OpenAI 托管沙箱发起的 API 请求可用 environment_variable。读取 vault 或 credential 不返回 secret 值。应用密钥需要 api.vaults.read 列出/检索、api.vaults.write 创建/更新/删除。沙箱代码读取占位符，网络代理只向批准主机替换真实 secret；allowed_hosts 是精确主机名，不含 scheme、path、port 或 wildcard；secret 只提供给 HTTPS 443/8443 目的地；占位符不能用于本地计算签名。环境变量凭证工作流要求 openai_hosted，不向自托管环境或应用内 function tools 提供；同一环境凭证 secret_name 必须唯一，且不能同时在 environment.env 中定义。 |
+| cap_openai_agents_api_outcomes | Agents API Outcomes 成功标准、独立评审与自动修订循环 | official-public-docs-derived | Outcome 定义会话成功标准；主代理成功完成一轮后，独立 evaluator 按标准检查工作。不达标时 evaluator 告知主代理需要修复什么，代理自动修订，直到通过或达到设置上限。max_iterations 为 1 到 10，计数包含首次检查。evaluator 可读取共享工作区文件，但看不到代理对话；需要验证的事实应写入 outcome.input 或指向源文件。相关事件包括 agent.session.outcome.set、agent.session.outcome.evaluation.completed、agent.session.outcome.evaluation.failed、agent.session.outcome.evaluation.interrupted。Outcomes 用于判断性事后检查；动作运行前审查对应 Automatic review。 |
+| cap_openai_agents_api_prewarmed_sandbox | Agents API 预热托管沙箱环境、挂载与生命周期能力 | official-public-docs-derived | 预热环境可在代理会话创建前创建 OpenAI 托管沙箱、安装包、加载文件并运行 setup 命令；流程为创建环境、等待 readiness、创建会话时挂载环境 ID。环境是代理运行工具的工作区，会话保存代理配置和对话。setup 运行中状态为 pending，ready 表示工作区已准备好，不代表代理已连接。可在 setup 仍运行时挂载，代理对工作区的访问等待 setup 完成。未挂载的预热沙箱五分钟后过期；挂载后适用标准容器计费。新创建的共享环境最多支持 128 个挂载会话，复用环境时这些会话共享工作区。环境配置可保存为模板并在创建环境时引用；浏览器任务可在环境中启用 desktop，会话挂载该环境并给代理 computer_use 工具。 |
+| cap_openai_agents_api_files_artifacts | Agents API 环境文件、输出 Artifact 发布与下载能力 | official-public-docs-derived | 文件位于代理环境中；Artifact 是 OpenAI 托管环境发布出来的文件副本，可在环境过期后下载。自托管文件通过提供商文件 API 或挂载文件系统检索；none 环境没有文件系统，输出从 session items 读取。托管输入文件在 environment.files 中提供，使用 Files API 的 file_id 或 inline base64，并给出 /workspace 下路径；环境连接后可通过 environment Files API 添加文件。代理把输出保存到 /workspace/outputs 后，托管环境在轮次完成时发布不可变 artifact；列表和下载按 turn ID 与路径匹配。API 没有批量下载端点，多个文件可由代理打包为 ZIP 后下载。Artifact 在环境过期后仍保留；不能通过 API 上传或编辑，新版本需要代理完成另一轮；删除 artifact 不删除环境中的原文件。 |
+| entry_2_1_352_code_review_stack_branches | 2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR | official-public-changelog-entry | 2.1.352 changelog：/code-review --stack 可在一次运行中评审当前分支和它堆叠在其上的分支，发现按分支分组；配合 --comment 时，每条发现进入对应分支的 Pull Request。条目记录堆叠分支评审与 PR 评论落点；评审范围、代码读取权限、审批流程和 PR 写入权限仍由官方规则与仓库权限控制，不代表代理具备通用智能或 AGI 交付能力。 |
+| entry_2_1_352_diff_session_repository_tabs | 2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话 | official-public-changelog-entry | 2.1.352 changelog：/diff 为会话中的仓库提供标签页，例如通过 /add-dir 加入的仓库；/diff 也支持在包含多个仓库的文件夹中启动的会话。条目记录会话内多仓库差异视图的组织方式；仓库访问、分支选择和文件读取仍受工作区信任与权限规则约束。 |
+| entry_2_1_352_doctor_file_watch_memory_shell_startup_warning | 2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢 | official-public-changelog-entry | 2.1.352 changelog：/doctor 和 claude doctor 会在 macOS 文件监听服务占用过多内存、或 Shell 即使不加载启动文件也启动缓慢时给出告警。条目记录安装诊断覆盖的运行环境健康信号；诊断告警不等于配置错误已自动修复，也不授予修改系统服务、Shell 配置或其他用户文件的权限。 |
+| entry_2_1_352_claude_tag_slack_effort_command | 2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度 | official-public-changelog-entry | 2.1.352 changelog：在 Slack 中提及 Claude 时可附带 !effort 和级别，例如 !effort xhigh，用于设置该线程中的工作强度。条目记录聊天线程内的推理强度命令；强度档位不扩大工具、文件或网络访问，也不改变模型服务的许可证与服务条款。 |
+| entry_2_1_352_code_review_nits_preexisting_flags | 2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示 | official-public-changelog-entry | 2.1.352 changelog：在 claude -p 和 VS Code 中，Opus 5.5 与 Fable 在低于最大强度时，/code-review 会查找遗漏缺陷并隐藏次要发现；--include-nits 或 --include-pre-existing 可显示这些发现。条目记录评审结果筛选开关；筛选不改变代码读取范围、评审权限或 PR 评论授权。 |
+| entry_2_1_352_mcp_pending_rejected_project_server_list | 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | official-public-changelog-entry | 2.1.352 changelog：/mcp 可列出项目 .mcp.json 中处于待批准或已拒绝状态的服务器，并说明各自下一步处理方式。条目记录 MCP 项目配置状态可见性；列出待批准服务器不等于批准其工具，已拒绝服务器也不会因清单显示而恢复连接。 |
 
 ## 安全与许可边界
 
@@ -3749,6 +3765,12 @@
 | boundary_qwen_code_skill_frontmatter_compat | Qwen Code Skill 字段兼容、扩展 Hook 限制与技能参数文件碰撞边界 | official-public-docs-derived | Qwen Code 读取技能 frontmatter 的 allowedTools；为其他代理编写的 allowed-tools 字段会被忽略。hooks 适用于 project、user 和 bundled 技能，扩展提供的技能不支持 hooks，需要使用扩展自身 manifest 级 Hook。会话恢复时，只有模型经 Skill 工具加载且记录为工具调用的技能会重新应用 allowedTools 与 hooks；用户通过 /<skill-name> 启动的技能作为普通 prompt 提交，不留下工具调用记录，恢复后不会自动重新武装。技能被禁用、被 disable-model-invocation 隐藏、paths 尚未激活、项目目录失去信任、正文变化或因过长被截断、来自 exec 脚本、已删除或重命名时，恢复不会重新应用；仅 frontmatter 变化而正文匹配时，仍会使用新的 allowedTools 与 hooks 重新应用。技能调用参数文件名会把 [A-Za-z0-9._-] 之外的字符替换为下划线，因此冒号与下划线可能折叠为同一文件名，例如 rust:pdf 与 rust_pdf 都可能映射到 qwen-skill-args-rust_pdf.txt。无效 YAML 会阻止技能元数据正确加载。 |
 | entry_2_1_348_gateway_beta_header_403_regression | 2.1.348 修复网关或云代理拒绝新 beta 头并返回 403 时，新模型每条消息失败（2.1.347 回归） | official-public-changelog-entry | 2.1.348 changelog 修复项：位于网关或云代理后方的新模型，在代理拒绝某个新 beta 头并返回带该头名称的 403 时，曾导致每条消息失败；该问题为 2.1.347 回归。条目记录网关/代理请求头兼容性边界，不代表模型新增通用智能能力、AGI 交付能力或权限提升；模型可用性、请求头策略和代理放行规则仍由部署环境与官方通道控制。 |
 | entry_2_1_352_sandbox_allow_local_ports | 2.1.352 sandbox.network.allowLocalPorts：macOS 沙箱命令可连接指定 localhost 端口 | official-public-changelog-entry | 2.1.352 changelog：sandbox.network.allowLocalPorts 允许 macOS 上的沙箱命令连接指定 localhost 端口。条目记录沙箱网络的本地端口放行边界；放行范围限于声明端口，不开放任意局域网或广域网访问，也不取消文件系统、进程隔离或其他沙箱约束。 |
+| boundary_openai_agents_api_vault_credential_isolation | Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界 | official-public-docs-derived | 该边界区分 Vault 凭证、应用密钥、executor 连接密钥和工具结果：Vault secret 不通过检索接口返回明文；沙箱代码只看到占位符，真实值由网络代理在批准主机边界内替换。executor environment key 仅用于环境连接，不能授权其他 API 操作。自托管环境不能假定 OpenAI 提供等价 secret 注入，必须由应用基础设施提供可信代理或服务器；function tool 的凭证由调用方应用保管，工具输出只返回业务结果。长期凭证注入沙箱仍会暴露给代理生成代码，需要轮换、撤销和最小权限控制。 |
+| boundary_openai_agents_api_outcome_evaluator_scope | Agents API Outcome Evaluator 工作区文件可见性与对话访问边界 | official-public-docs-derived | Outcome evaluator 与主代理对话上下文分离：它可读取共享工作区文件以核验交付物，但不能查看代理对话。需要模型或代理核验的事实应通过 outcome.input 提供，或引用工作区源文件。该边界防止把评审者的文件读取权限误读为对话历史、工具调用参数、提示词或内部推理的访问授权。 |
+| boundary_openai_agents_api_sandbox_lifecycle | Agents API 沙箱生命周期、会话存活、重连与清理边界 | official-public-docs-derived | 代理会话可以比环境存活更久；自托管环境的应用管理计算与文件。使用一个组件管理每个会话的环境，保存会话与 provider compute 的映射；重复或并发请求不得创建重复环境。环境可由 webhook 在 agent.session.action_required 的 environment_connection 类型触发启动或重连；处理器先验证签名、排队请求，worker 再检索当前会话并忽略已删除或已解决动作。空闲事件不是安全停机信号；关闭计算需与到达中的工作协调，连接请求或执行开始时取消待停机安排，并在停止前复查状态。轮次中途断开即使轮次完成也可能导致工具失败，应检查工具结果和最终响应；断开不会通过 webhook 自动请求重连，也不会重启被杀掉的命令。API 等待输入时连接最多五分钟；超时后提交失败，初始输入可能异步失败并留下 failed 会话。进程崩溃后不保证恢复待处理输入；原始请求等待时不要重新提交，迟到连接不会重放超时输入。复用环境 ID 不会在替换计算中恢复文件，需使用 provider 存储或快照；删除会话和停止 provider compute 必须分别处理。 |
+| entry_2_1_352_runner_managed_mcp_settings_warnings | 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | official-public-changelog-entry | 2.1.352 changelog：自托管 Runner 会为以下情况记录日志告警：损坏的 managed-mcp.json、无效托管设置、settings.json 中的 mcpServers（在该处被忽略），以及主机 MCP 服务器失败或需要登录。条目记录 Runner 配置与 MCP 服务器健康告警边界；告警不表示服务器已被批准、登录已完成或故障配置已被修复。 |
+| entry_2_1_352_proxy_messages_prefix_path_boundary | 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | official-public-changelog-entry | 2.1.352 changelog：Pro、Max、Ultra 中使用自定义证书或 TLS 设置的会话，部分模型请求现在使用 /v1/messages/ 下路径；代理规则应匹配 /v1/messages 前缀。2027 年 1 月 5 日或之后，代理或自定义 CA 后方的付费订阅也会向该前缀路径发送部分请求。条目记录代理路由前缀边界；路径匹配不改变认证、授权、请求内容隔离或模型访问范围。 |
+| entry_2_1_352_runner_worktree_submodule_repository_refusal | 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | official-public-changelog-entry | 2.1.352 changelog：Runner 破坏性变更：带工作区信任的 EnterWorktree 会拒绝子模块或会话启动时不属于原始仓库的仓库；可使用 cd，或在包装器中添加 --add-dir <path>。条目记录工作树进入的仓库边界；拒绝规则不替代 Git 权限、文件系统隔离或后续目录审批。 |
 
 ## 权限与操作边界
 
@@ -4173,6 +4195,12 @@
 | boundary_adk_session_state_serialization | ADK session.state serializable value, prefix scope and persistence boundary | official-public-docs-derived | ADK session.state is a mutable key-value scratchpad for one conversation. Values must be serializable; functions, database connections and other non-serializable objects must not be stored. State prefixes define scope: bare session state, user: for cross-session user information, app: for application-wide information, and temp: for invocation-only information discarded after the invocation ends. Subagents share the parent invocation ID and temp: state. Whether state survives an application restart depends on the selected SessionService implementation. |
 | entry_2_1_349_mcp_tool_call_authentication_prompt | 2.1.349 MCP 服务器或 claude.ai 连接器在工具调用期间请求认证时显示登录提示 | official-public-changelog-entry | 2.1.349 changelog：当 MCP 服务器或 claude.ai 连接器在工具调用过程中请求认证时，Claude Code 显示登录提示。条目记录工具调用阶段的认证提示边界；提示不等于授予整个会话的通用凭证，也不替代 MCP 服务器信任、工作区批准、连接器作用域或既有权限规则。 |
 | entry_2_1_352_mcp_tool_parameter_permission_rule | 2.1.352 设置文件支持对 MCP 工具单个参数配置 deny/ask 规则，如 mcp__github__create_pull_request(repo:acme*) | official-public-changelog-entry | 2.1.352 changelog：设置文件支持针对 MCP 工具的单个参数配置 deny 或 ask 规则，示例为 mcp__github__create_pull_request(repo:acme*)。条目记录参数级权限规则的匹配粒度；规则只约束所声明参数和对应工具，不自动授权同一工具的其他参数、其他 MCP 服务器或未批准的文件/网络操作。 |
+| boundary_openai_agents_api_automatic_review | Agents API Automatic Review 审批范围、网络隔离与模式切换边界 | official-public-docs-derived | review=auto_review 对受支持审批请求自动批准或拒绝；none 为默认，且不把动作转交应用人工审批。设置适用于根轮次及其创建的子代理。OpenAI 托管评审模型结合对话上下文评估动作风险与用户意图；评审 token 用量在代理模型用量之外单独计费。Automatic Review 不覆盖环境出站网络限制；浏览器 origin 访问、登录、MCP 表单和 URL 跳转仍走应用既有处理流程。OpenAI 托管执行需新建环境；复用既有 hosted environment_id 不支持该功能；自托管执行必须先满足沙箱前置条件，仅设置 review 不会配置沙箱。主任务空闲且输入提交结算后才能切换模式；活动中或未结算时更新返回 409，该请求不应用任何更新；响应省略 review 字段时按 none 处理。 |
+| entry_2_1_352_config_dir_tilde_unexpanded_warning | 2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录 | official-public-changelog-entry | 2.1.352 changelog：启动时若 CLAUDE_CONFIG_DIR 以 ~ 开头会发出告警；该波浪号不会被展开，因此每个项目会得到自己的配置文件夹。条目记录配置目录路径解析边界；配置目录隔离不自动迁移已有记忆、凭证或设置，路径展开、项目目录命名和凭证作用域仍以官方文档为准。 |
+| entry_2_1_352_vscode_signin_expiry_three_day_warning | 2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接 | official-public-changelog-entry | 2.1.352 changelog：VS Code 在登录到期前最后 3 天显示告警，并提供重新登录链接。条目记录 IDE 会话的凭证到期提醒边界；提醒不等于凭证已刷新，也不替代 MCP 服务器、连接器或组织策略的独立认证状态。 |
+| entry_2_1_352_claude_tag_access_bundle_domain_path_patterns | 2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径 | official-public-changelog-entry | 2.1.352 changelog：访问包（access bundles）为允许域名增加路径模式，管理员可以只放行某个域名上的部分路径。条目记录域名授权细化到路径的边界；路径规则不自动授权同域其他路径、子域或未列入的外部服务。 |
+| entry_2_1_352_auto_mode_recursive_delete_safety_block | 2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试 | official-public-changelog-entry | 2.1.352 changelog：Auto 模式会阻止安全检查标记的递归删除，即使存在覆盖该命令的 ask 规则；用户可以允许被阻塞的命令，规则提示会在允许重试时打开一次。条目记录自动模式下删除操作的安全阻断边界；安全阻断不取消文件系统权限、命令审批或沙箱隔离。 |
+| entry_2_1_352_remote_control_trust_menu_default_no | 2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单 | official-public-changelog-entry | 2.1.352 changelog：claude remote-control 和 claude ultrareview 中的文件夹信任询问改为菜单，默认起始选项为 No。条目记录远程控制/评审会话的工作区信任默认边界；默认拒绝不代表后续批准已被授予，目录信任、会话连接和命令执行仍按官方权限流程处理。 |
 
 ## 模型与托管服务
 
@@ -4436,6 +4464,8 @@
 | model_qwen25_math_open_weights | Qwen2.5-Math Open-Weight Mathematical Reasoning Model Series (Qwen) | open-weight-apache-2.0-verify-per-model-card | Qwen2.5-Math 是 Qwen2.5 架构上的开放权重数学推理模型系列，覆盖 1.5B/7B/72B base 与 Instruct，以及 Qwen2.5-Math-RM-72B 奖励模型；支持 CoT 与工具集成推理（TIR）解决中英文数学问题。开放权重条目与百炼托管调用服务分开建模。 |
 | fix_335_subagent_model_project_settings_desktop_code_tab | 项目设置中子代理模型在 Claude Desktop Code 标签页不再失效 | official-public-changelog-entry | 2.1.335 Fixed：项目设置中为 Haiku、Sonnet 或 Opus 子代理设定的模型此前在 Claude Desktop 的 Code 标签页不生效；本条目记录该子代理模型配置在桌面表面的继承修正。 |
 | entry_2_1_336_fix_setup_bedrock_empty_bearer_token_verify | /setup-bedrock 在 AWS_BEARER_TOKEN_BEDROCK 为空字符串时 profile 或密钥对校验失败修复 | official-public-changelog-entry | 2.1.336 changelog：修复 AWS_BEARER_TOKEN_BEDROCK 已设置但为空时，/setup-bedrock 无法校验 Bedrock profile 或密钥对的问题。边界：记录 Bedrock 认证向导校验行为修复；令牌值、凭证链内部结构与服务端鉴权实现不收录。 |
+| entry_2_1_352_google_cloud_managed_fast_mode_fallback | 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | official-public-changelog-entry | 2.1.352 changelog：Claude Models on Google Cloud（Anthropic managed）提供 /fast 快速模式，Claude Desktop 除外；适用 Opus 5.5 和最新 Fable；若快速模式被拒绝，则回退标准速度。条目记录托管模型通道的速度配置与回退边界；速度档位不改变模型能力声明、工具权限、上下文策略或许可证状态。 |
+| entry_2_1_352_gateway_default_opus_sonnet_env | 2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL | official-public-changelog-entry | 2.1.352 changelog：Claude apps 网关默认值更新；若要继续使用较旧 Opus 或 Sonnet，需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL。条目记录网关默认模型钉选环境变量边界；环境变量只影响默认模型选择，不授予未授权模型访问，也不改变上下文压缩、工具权限或服务条款。 |
 
 ## 仓库/分发制品
 
@@ -4687,6 +4717,7 @@
 | entry_2_1_334_tag_env_default_setting_inherited_source | Claude Tag：频道/工作区环境设置继承来源在另设时显示 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：当频道或 Slack 工作区页面另设了环境设置时，此前会误标为组织默认；修复后页面显示该设置的继承来源。条目记录 Tag 管理频道设置继承与展示边界，不建模后台配置解析或权限推断。 |
 | entry_2_1_334_tag_access_bundle_create_when_attached | Claude Tag：另一访问包已附到频道时仍可为频道创建自有访问包 | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：频道 Configure 页在另一访问包已附到频道时，此前未给频道管理员提供创建频道自有访问包的入口；修复后管理员可在该情形下创建频道访问包。条目记录访问包频道绑定与管理入口边界，不记录私有包内容、成员权限或包内部结构。 |
 | entry_2_1_334_tag_slack_thread_early_start_failure_notice | Claude Tag：频道启动的 Slack 线程任务开局即失败时不再保持静默，改发失败通知（Slack thread early-start failure notice） | official-public-changelog-entry | 2.1.334 changelog [Claude Tag] Fixed：Claude 从频道在 Slack 线程启动任务，若在最初阶段即失败，线程此前有时保持静默；修复后 Claude 发布一条失败通知。条目记录线程早期失败的通知可达性边界，不建模 Runner 排队、重试策略或会话恢复算法，不收录未发布模型代号或内部调度结构。 |
+| channel_openai_agents_session_webhooks | Agents API 会话状态 Webhook 事件通道 | official-public-docs-derived | Webhook 用于在不保持事件流打开的情况下响应会话状态变化。支持 agent.session.created、agent.session.action_required、agent.session.in_progress、agent.session.idle、agent.session.failed；action_required 的 required_action.type 可为 function_call、environment_connection、computer_use_approval_request。Webhook 事件省略 call ID、arguments、environment ID 或审批细节，需要检索会话并检查 required_actions。idle 只表示会话可接收更多输入，不代表上一轮成功；轮次成功也不保证所有工具调用成功；failed 报告失败会话，不代表每个失败轮次。会话删除没有对应 Webhook，也不会停止 provider compute。自托管会话的 created 事件携带 environment ID 和连接 URL 用于启动 executor；API 等待连接最多五分钟，连接等待不提供持久输入队列；进程崩溃或客户端断开可能需要重试。 |
 
 ## HookEvent
 
@@ -4943,6 +4974,8 @@
 | entry_2_1_347_watchpaths_large_folder_typing_freeze | 2.1.347 修复 watchPaths 指向超大目录时输入卡顿 | official-public-changelog-entry | 2.1.347 changelog 修复 Hook 的 watchPaths 指向巨大文件夹时，输入卡顿数秒以及启动时键盘输入卡顿的问题。边界：该修复针对文件监听范围和 Hook 执行的性能回归；不代表 watchPaths 能替代文件系统事件、增量索引或大规模仓库的完整变更捕获。 |
 | entry_2_1_348_user_prompt_submit_attachments_input | 2.1.348 UserPromptSubmit 钩子输入新增 attachments：提示词附带图片与文档，图片带文件路径 | official-public-changelog-entry | 2.1.347 之后的 2.1.348 changelog：UserPromptSubmit 钩子输入新增 attachments 字段，承载随提示词发送的图片和文档；每张图片附带文件路径。该条目记录钩子在提示词提交阶段可看到的附件输入，不代表附件被写入长期记忆、进入向量索引或获得跨会话语义召回；附件可见性仍受钩子作用域、会话上下文、权限规则和当前版本通道约束。 |
 | entry_2_1_348_managed_hook_failure_stderr_warning | 2.1.348 托管 Hook 无法运行、超时或返回非法 JSON 时，claude -p 继续执行并在 stderr 告警 | official-public-changelog-entry | 2.1.348 changelog：当托管 Hook 无法运行、执行超时或返回非法 JSON 时，claude -p 仍会继续执行，并在 stderr 输出告警；Windows 上仅在终端文本输出场景生效。该告警表示 Hook 执行未成功或输入未被合法解析，不等于 Hook 已通过、被跳过且无影响；托管 Hook 失败边界、命令行会话模式和平台输出条件仍以官方文档为准。 |
+| entry_2_1_352_posttooluse_empty_success_background_moved_command | 2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为 | official-public-changelog-entry | 2.1.352 changelog：当子代理带有消息时，超过一分钟的命令会转入后台（claude -p 与自托管 runner 除外）；PostToolUse 钩子对这类命令看到空成功且没有输出。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会同时关闭所有后台任务。条目记录后台迁移对钩子事件载荷的边界；空成功不代表命令输出被持久化、写入记忆或可供跨会话检索。 |
+| entry_2_1_352_background_task_posttooluse_empty_success | 2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为 | official-public-changelog-entry | 2.1.352 changelog：在 Bedrock、Vertex、Foundry 或关闭遥测时，若子代理有消息，超过一分钟的命令会转入后台（claude -p 与自托管 Runner 除外）；PostToolUse 钩子会看到无输出的空成功。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会关闭所有后台任务。条目记录后台调度对钩子可见性的影响；钩子输入不构成长期记忆或语义检索。 |
 
 ## MemoryFile
 
@@ -5313,6 +5346,8 @@
 | entry_2_1_347_enabled_plugins_missing_local_load | 2.1.347 修复 enabledPlugins 中本地尚未就位插件不加载 | official-public-changelog-entry | 2.1.347 changelog 修复用户 enabledPlugins 设置中的插件在计算机上尚未就位时不加载的问题。该条目记录插件声明、本地安装状态与启动加载之间的恢复行为；不代表缺失插件会自动下载、安装、授权或绕过市场/托管策略。 |
 | entry_2_1_326_plugin_manifest_malformed_field_ignored_note | 插件清单非法 author/homepage 字段被忽略时的界面提示 | official-public-changelog-entry | 2.1.326 官方 changelog：`/plugin` 与 `claude plugin list` 会提示 `plugin.json` 中类似 `author`、`homepage` 的畸形字段被忽略。该条目记录清单校验与界面报告行为；被忽略字段不会改变工具权限，也不能仅凭字段被忽略推断缺少许可证或存在兼容性问题。 |
 | entry_2_1_352_plugin_redirects_managed_setting | 2.1.352 pluginRedirects 托管设置：组织将用户从插件迁移到受管市场中的审核副本，保留启用状态与非密钥选项 | official-public-changelog-entry | 2.1.352 changelog：pluginRedirects 是托管设置，组织可以把用户从一个插件迁移到其受管市场中维护的审核副本；迁移保留插件启用状态和非密钥选项。条目记录组织托管的插件重定向策略；密钥或敏感配置不按该条目推断为可迁移，副本审核、市场来源、插件作用域和用户启用状态仍受托管设置策略约束。 |
+| entry_2_1_352_managed_plugin_components_missing_uncached | 2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理 | official-public-changelog-entry | 2.1.352 changelog：服务器托管设置启用的插件，在 VS Code 和桌面应用中若托管设置尚未缓存，可能加载插件本体却缺少其 MCP 服务器、技能或代理组件。条目记录托管插件组件加载与缓存状态边界；组件缺失不等于插件被卸载、权限被撤销或组件在其他会话中不可用，实际可用组件仍受托管设置、市场来源、插件清单和会话通道约束。 |
+| entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders | 2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符 | official-public-changelog-entry | 2.1.352 changelog：claude plugin list --json 会为插件的 .mcpb 或 .dxt 服务器显示 ${user_config.*} 占位符，与其他插件服务器一致。条目记录插件配置占位符在 JSON 清单中的展示边界；占位符不等于已填入密钥，实际配置值、敏感选项和服务器作用域仍由插件安装与托管策略管理。 |
 
 ## Session
 
@@ -5801,6 +5836,17 @@
 | entry_2_1_347_remote_control_stop_idle_disconnect_status_fixes | 2.1.347 Remote Control 停止前执行、等待审批空闲态与断连状态提示修复 | official-public-changelog-entry | 官方 changelog 2.1.347：在 Claude 尚未开始执行时按 Stop，消息仍可能运行的问题已修复；Claude Desktop 与 VS Code 会话在 auto mode 提示等待时可能显示为 idle，现已修复；断开的终端会话在发送消息后可能看起来仍在回复，页面现在提示消息会等待重连。该条目记录远程会话状态、取消传播和断连反馈，不保证消息 exactly-once、离线重放或跨设备状态一致。 |
 | entry_2_1_347_vscode_session_history_turn_transcript_fixes | 2.1.347 VS Code 会话历史、终端回合、模型显示与子代理 transcript 修复 | official-public-changelog-entry | 官方 changelog 2.1.347：未回答的问题或权限提示后重开会话可能丢失后续回合；终端中产生的回合在回到面板或 Kill Terminal 后可能消失；/model 可能显示已切回首个模型但提示仍发往其他模型；fork 或 rewind 后子代理可能丢失先前工作并显示 No transcript found。该条目记录会话恢复、终端同步、模型选择显示和 transcript 关联，不代表所有历史消息、未保存输入或子代理外部副作用都能完整恢复。 |
 | entry_2_1_326_workflow_resume_agent_reuse_count_boundary | 工作流恢复：已完成代理结果复用数量与停止位置边界 | official-public-changelog-entry | 2.1.326 官方 changelog：某次调用失败后，工作流恢复此前会告知 Claude 所有已完成代理都会被复用；修复后改为说明复用了多少条结果以及复用在何处停止。该机制属于恢复中的工作流与会话历史重建；条目不推断已完成代理的完整 transcript 或结果会被无限期保留。 |
+| fix_headless_sigcont_sigterm_signal_race | Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it | official-public-changelog-entry | Official changelog: headless sessions occasionally ignored SIGTERM when a supervisor such as timeout or systemd sends SIGCONT alongside it. Boundary: process signal handling; supervisor/runner internals excluded. |
+| fix_compact_zero_token_usage_not_triggering_autocompact | Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage | official-public-changelog-entry | Official changelog: long conversations previously failed with Prompt is too long instead of auto-compacting when the last reply reported zero token usage. Boundary: compaction trigger based on recorded usage; transcript summarization internals excluded. |
+| fix_resume_dropping_files_restored_by_compaction | --resume sometimes drops files and other context that a compaction had just restored | official-public-changelog-entry | Official changelog: resume sometimes dropped files and other context that a compaction had just restored. Boundary: session resume reconstruction from transcript; session store adapter internals excluded. |
+| fix_resume_last_response_of_turn_not_saved | Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered | official-public-changelog-entry | Official changelog: a resumed session sometimes did not save the last response of a turn, so the next --resume showed the prompt unanswered. Boundary: transcript write/read on resume; message-store internals excluded. |
+| fix_resume_transcript_cut_short_during_load | Resume occasionally loads a transcript cut short when the same session rewrote the file during the load | official-public-changelog-entry | Official changelog: resume occasionally loaded a transcript cut short when the same session rewrote the transcript file during load. Boundary: transcript load consistency; on-disk JSONL internals excluded. |
+| fix_resume_drops_earlier_thinking_pre_2_1_286 | Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking | official-public-changelog-entry | Official changelog: resuming a conversation started on 2.1.286 or earlier dropped the model earlier thinking. Boundary: resume reconstruction of prior thinking blocks; prompt-cache internals excluded. |
+| fix_rc_cleanup_archives_connected_reattached_session | Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process | official-public-changelog-entry | Official changelog: Remote Control cleanup archived a session that was still connected or had just been re-attached by another Claude Code process. Boundary: Remote Control session lifecycle; remote transport internals excluded. |
+| entry_2_1_352_managed_autocompact_window_running_session_follow | 2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更 | official-public-changelog-entry | 2.1.352 changelog：服务器托管的 autoCompactWindow 在未缓存托管设置启动的会话中曾被忽略；修复后运行中的会话也会跟随托管压缩窗口的变更。条目记录自动压缩窗口的会话生命周期与托管配置边界；压缩窗口控制上下文何时压缩和保留多少上下文，不是向量检索、RAG、长期记忆写入或跨会话历史语义召回。 |
+| entry_2_1_352_transcript_compaction_tool_call_list_growth | 2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢 | official-public-changelog-entry | 2.1.352 changelog：超长会话的 transcript 曾因每次压缩都再保存一份全部工具调用列表而增长数 GB，并使恢复变慢。条目记录 transcript 存储与压缩记账边界；工具调用列表是会话历史/ transcript 数据，不是向量库、嵌入索引或 RAG 检索记忆，压缩与恢复行为仍受会话窗口、模型上下文和本地 transcript 保留规则约束。 |
+| entry_2_1_352_desktop_third_party_auto_compact_500k_window | 2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改 | official-public-changelog-entry | 2.1.352 changelog：Claude Desktop 中第三方提供商的 Claude 标签页自动压缩窗口在 Sonnet 5.5 和 Haiku 5.5 上为 500K（此前 1M）；管理员可设置 autoCompactWindow 更改。条目记录会话上下文压缩窗口配置；压缩窗口不等于向量检索或长期记忆写入，历史消息保留、压缩触发和管理员策略仍以官方文档为准。 |
+| entry_2_1_352_cloud_scheduled_task_disabled_model_fallback | 2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus | official-public-changelog-entry | 2.1.352 changelog：对于组织关闭了模型的 Web 定时任务，例如 Sonnet 任务，通常运行在最新允许的 Sonnet 上，而不是切换到 Opus。条目记录云端定时任务的模型回退边界；回退不改变任务授权、上下文、定时触发条件或工具权限，可用模型清单仍由组织策略控制。 |
 
 ## 记忆上下文
 
@@ -5867,6 +5913,7 @@
 | memctx_openai_computer_history | ChatGPT/Codex Computer History 交互事件流与本地记忆时间线 | official-public-docs-derived | Computer History 把允许的应用和网站活动转换为记忆与时间线，供 ChatGPT 和 Codex 引用；事件包括点击、输入、键盘快捷键、应用切换，以及 macOS 无障碍能力暴露的文本和其他上下文。它可帮助识别文件、Slack 对话、Google Doc 等更适合的来源并直接读取，也可从重复工作流建议 skill 或 automation。临时事件文件保存在 Mac App Group 中，最多保留 48 小时；生成的 Markdown 记忆文件位于 $CODEX_HOME/memories/extensions/skysight/，用户可在时间线中查看、在 Finder 中显示或删除。 |
 | memctx_openai_agents_js_memory_session | Agents SDK TypeScript MemorySession 进程内会话 | open-source-sdk-documented-capability | TypeScript Agents SDK 内置 MemorySession，用于本地开发、测试或进程内聊天状态；它实现 Session 接口，构造参数包括 sessionId、initialItems 和 logger。所有 item 保存在本地进程内存中，进程退出后重置；它与 OpenAIConversationsSession 的服务端会话不同。Runner 在每次运行前读取历史并与新输入合并；非流式运行完成后通过 addItems 保存，流式运行先写入用户输入、轮次完成后追加流式输出；从 RunState 恢复审批时需继续传入同一 session。 |
 | memctx_agentscope_inference_context | AgentScope 单次推理上下文组装：系统指令、当前消息、短期历史、长期记忆与工具结果 | official-public-docs-derived | AgentScope 将 Context 定义为一次模型推理调用的最终输入，通常由系统指令、当前用户 Msg、选定的短期历史、检索到的长期记忆和工具结果组装；Context 受 token 预算限制。短期记忆由 MemoryBase 实现保存 Msg 对象，例如 InMemoryMemory、RedisMemory、AsyncSQLAlchemyMemory；长期记忆由 LongTermMemoryBase 实现负责跨会话存储与检索。典型回合先加载近期短期记忆，按需检索长期记忆，再组装模型上下文并执行推理，随后把新消息写回短期记忆，并可选地把关键事实持久化到长期记忆。记忆管理关注存储、检索、标记和更新；上下文管理关注选择并组装进入当前推理窗口的信息子集，二者是相关但不同的层。 |
+| memctx_openai_agents_api_events_items | Agents API 会话事件流与已保存 Items 历史上下文 | official-public-docs-derived | Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。 |
 
 ## Skill
 
@@ -6037,6 +6084,7 @@
 | skill_added_dir_commands_agents_watch_restart | 附加目录仅监听 .claude/skills；commands/agents 修改后需重启会话 | official-public-documentation-entry | 通过 --add-dir 或 Agent SDK additionalDirectories/add_dirs 加入的目录，会话内只监听其中 .claude/skills/；同目录 .claude/commands/ 与 .claude/agents/ 不在热监听范围内，修改命令或代理文件后需重启会话才生效。 |
 | entry_2_1_352_claude_api_skill_rust_sdk_guidance | 2.1.352 /claude-api 技能新增 Rust 支持：Rust 项目使用 Anthropic Rust SDK，不再建议 cURL | official-public-changelog-entry | 2.1.352 changelog：/claude-api 技能新增 Rust 支持；在 Rust 项目中，Claude 会使用 Anthropic SDK for Rust，而不是建议 cURL。条目记录技能对项目语言与官方 SDK 用法的引导；技能选择 SDK 不代表 SDK 已被项目集成、许可证已完成复核，也不替代依赖审查、API 版本匹配或构建配置。 |
 | skill_arguments_frontmatter | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | configuration-documentation | 官方 Skills 文档：arguments 字段声明命名位置参数，供技能正文中的 $name 占位符替换；接受空格分隔字符串或 YAML 列表，名称按顺序映射到参数位置。它区别于 argument-hint 提示和 $ARGUMENTS[N]/$N 索引参数；命名占位符缺少对应参数时展开为空字符串。 |
+| entry_2_1_352_synced_skill_plugin_account_renewal_boundary | 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | official-public-changelog-entry | 2.1.352 changelog：从 claude.ai 同步的技能在另一个会话续期登录后可能失败并显示 Unknown；在登录了两个账号或组织的电脑上，同步插件也可能消失。条目记录账号/会话凭证续期与同步组件可见性边界；这不是本地技能被删除、插件清单损坏，也不代表同步内容进入向量索引或获得跨账号语义召回。 |
 
 ## Surface
 
@@ -6315,6 +6363,7 @@
 | entry_2_1_334_vscode_working_line_elapsed_time_phase_label | VS Code 新外观：工作行显示已耗时间并标注思考、启动、慢 Stop 钩子或服务器过载等阶段 | official-public-changelog-entry | 2.1.334 changelog [VSCode] Improved：新外观工作行展示已耗时间，并标明 Claude 正在思考、Claude Code 正在启动、Stop 钩子运行缓慢，或服务器过载/静默；边界：仅记录工作行表面状态反馈，不建模 spinner 内部计时实现。 |
 | entry_2_1_336_statusline_used_remaining_percentage_against_compact_window | Status line used_percentage / remaining_percentage count against the auto-compact window like /context | official-public-changelog-entry | 2.1.336 changelog fix: the status line's `used_percentage` and `remaining_percentage` now count against the auto-compact window, matching `/context`; the full-window measure uses `total_input_tokens` per the status-line JSON payload. Boundary: status-line payload field semantics only; token budget eviction policy and compaction internals are not expanded. |
 | entry_2_1_336_desktop_terminal_clickable_filenames_links | 桌面终端（macOS/Linux）可点击文件名与带标签链接 | official-public-changelog-entry | 2.1.336 changelog：Claude Code Desktop 终端在 macOS/Linux 下把文件名渲染为可点击项，并提供带标签链接。边界：记录桌面终端表面的链接呈现能力，不记录内部渲染实现。 |
+| fix_windows_restart_keyboard_not_working | Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui) | official-public-changelog-entry | Official changelog: on Windows the keyboard stopped working after Claude Code restarted itself, after first sign-in to a Claude apps gateway, provider setup, or entering /tui. Boundary: client UI surface; terminal input internals excluded. |
 
 ## Tool
 
@@ -6741,6 +6790,11 @@
 | tool_adk_skill_registry_search | ADK Skill Registry search_skills: remote Skill metadata discovery | official-public-docs-derived | The Google Cloud Skill Registry integration exposes search_skills for remote Skill discovery. Given a query, it returns matching Skill frontmatter metadata such as name and description; Skills already loaded locally are filtered by name to avoid namespace collisions. This tool returns discovery metadata before activation; the remote SKILL.md body, references, assets and scripts are fetched only when the Skill is loaded. |
 | tool_adk_skill_registry_load | ADK Skill Registry load_skill: remote Skill fetch, parse and session-state cache | official-public-docs-derived | load_skill(skill_name) fetches a remote Skill through the Vertex AI Client SDK, unpacks and parses the payload into an executable Skill object. The loaded Skill's instructions are appended to the system prompt, its bundled scripts/tools become available to the agent, and the Skill is cached in the current agent session state so later turns do not repeat the remote fetch. Session-state caching is a per-session runtime boundary, not a persistent cross-session memory store. |
 | entry_2_1_349_web_search_model_setting | 2.1.349 CLAUDE_CODE_WEB_SEARCH_MODEL：选择执行网页搜索并汇总结果的模型 | official-public-changelog-entry | 2.1.349 changelog：CLAUDE_CODE_WEB_SEARCH_MODEL 环境变量用于选择运行网页搜索并汇总结果的模型。条目记录搜索执行与结果汇总阶段的模型选择；它不改变允许或禁止的搜索域名、检索来源策略、上下文压缩预算，也不把搜索结果自动写入长期记忆或向量索引。 |
+| tool_openai_async_tool_calling | Responses API 异步工具调用（async function / custom tool） | official-public-docs-derived | Function 或 custom tool 定义设置 async: true 后，模型发出调用可继续工作，不必等待工具结果；工具仍由应用执行，OpenAI 不接管后台作业管理。作业完成后，在后续 Responses 请求中按原始 call_id 回填输出：function_call 对应 function_call_output，custom_tool_call 对应 custom_tool_call_output。响应可同时包含异步调用和答案；若其他对话轮次先完成，应在保留原始 call_id 的同时把 latest_response_id 更新为最新响应。流式模式在完整 call item 到达时启动作业。可选 wait tool 由应用定义，用 task_handle 绑定 call_id 与运行作业；wait_for_tasks 不是内置 Responses 工具；handle 在整个对话内唯一，包括已完成任务和重复查询。 |
+| entry_2_1_352_mcp_pending_rejected_project_server_listing | 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式 | official-public-changelog-entry | 2.1.352 changelog：/mcp 改进为列出项目 .mcp.json 中处于待批准或已拒绝状态的 MCP 服务器，并显示对应处理方式。条目记录审批状态在 MCP 界面中的可见性；列出服务器不等于批准、连接或授予其工具访问，待批准与已拒绝状态仍受工作区信任、项目配置和用户批准流程约束。 |
+| entry_2_1_352_artifact_publish_32_mib_limit | 2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB | official-public-changelog-entry | 2.1.352 changelog：Artifact 工具发布页面和文件的上限提高到 32 MiB，此前为 23 MiB。条目记录制品发布体积边界；体积上限不改变 Artifact 可见性、提供商策略、组织权限、文件类型限制或监听会话规则。 |
+| entry_2_1_352_node_fetch_sandbox_proxy_env_retry | 2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试 | official-public-changelog-entry | 2.1.352 changelog：macOS 与 Linux 沙箱内的 Node fetch 和 https 在无法到达允许主机时，Claude 会收到以 NODE_USE_ENV_PROXY=1 重试的提示，沙箱自动允许接受该重试。条目记录沙箱网络代理环境变量重试边界；代理变量不放开未授权主机，Node 工具访问仍受沙箱、主机白名单和会话权限约束。 |
+| entry_2_1_352_windows_grep_glob_shared_search_process | 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | official-public-changelog-entry | 2.1.352 changelog：Windows 上 Grep 与 Glob 通过复用一个搜索进程改善速度，包括 Bedrock、Vertex 和 Foundry 环境；要退出该行为，设置 USE_BUILTIN_RIPGREP=0，并在 PATH 上提供 rg。条目记录搜索工具进程复用与开关边界；搜索范围、文件权限、排除规则和结果截断仍遵循既有 Grep/Glob 工具语义。 |
 
 ## 关系清单
 
@@ -21056,6 +21110,157 @@
 | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能参数占位符 $ARGUMENTS | arguments named arguments connect to $ARGUMENTS invocation context |
 | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能参数占位符：$ARGUMENTS[N] 与 $N 索引形式 | named $name substitution complements indexed $ARGUMENTS[N]/$N placeholders |
 | 技能 frontmatter: arguments 命名位置参数与 $name 替换 | 集成 | 技能 frontmatter: argument-hint 自动补全提示 | arguments field and argument-hint are separate frontmatter fields |
+| class:Capability | 归类为 | Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发） | TBox class membership; official public documentation. |
+| Gemini CLI | 暴露能力 | Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发） | Gemini CLI exposes the core automatic history compression capability. |
+| Gemini CLI local core service (packages/core) | 集成 | Gemini CLI 核心自动聊天历史压缩（接近模型 token 上限时触发） | Core packages/core performs the automatic history compression. |
+| class:Capability | 归类为 | Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash | TBox class membership; official public documentation. |
+| Gemini CLI | 暴露能力 | Gemini CLI 默认 Pro 模型限流时当前会话回退 Flash | Gemini CLI exposes the rate-limit model fallback capability. |
+| class:AgentSDK | 归类为 | ADK InMemorySessionService 本地开发/测试内存会话服务 | TBox class membership; official public documentation. |
+| Google Agent Development Kit (ADK) | 暴露能力 | ADK InMemorySessionService 本地开发/测试内存会话服务 | ADK framework exposes the in-memory session service implementation. |
+| ADK Session Service (session state) | 集成 | ADK InMemorySessionService 本地开发/测试内存会话服务 | In-memory implementation sits behind the ADK Session Service abstraction. |
+| ADK Runner (agent run orchestration) | 集成 | ADK InMemorySessionService 本地开发/测试内存会话服务 | Runner drives runs against the selected session service. |
+| ADK InMemorySessionService 本地开发/测试内存会话服务 | 由公开文档说明 | google/adk-docs official ADK documentation source repository | Official ADK documentation source repository. |
+| Headless (`-p` / SDK) SIGTERM ignored when supervisor sends SIGCONT alongside it | 依赖 | SIGTERM non-interactive exit: unfinished turn, exit 143, process-tree termination and SessionEnd hooks | changelog headless signal handling |
+| Windows keyboard stops working after Claude Code restarts itself (gateway sign-in, provider setup, /tui) | 依赖 | Windows 管道或重定向输入下交互式 Raw mode 挂起崩溃改为说明退出 | changelog Windows client surface |
+| Long conversation fails Prompt-is-too-long instead of auto-compacting when last reply reports zero token usage | 依赖 | 后台代理或队友转录中执行 /compact、/clear、/rewind 前先弹窗确认目标 | changelog compaction trigger |
+| --resume sometimes drops files and other context that a compaction had just restored | 依赖 | 会话恢复 Resume/Continue | changelog resume context retention |
+| Resumed session sometimes does not save the last response of a turn, so the next resume shows the prompt unanswered | 依赖 | 会话恢复 Resume/Continue | changelog resume transcript persistence |
+| Resume occasionally loads a transcript cut short when the same session rewrote the file during the load | 依赖 | 会话恢复 Resume/Continue | changelog resume transcript consistency |
+| Resuming a conversation started on 2.1.286 or earlier drops the model earlier thinking | 依赖 | Resuming after an interrupt mid-thought no longer changes how earlier context is re-sent, protecting prompt-cache reuse | changelog resume thinking retention |
+| Remote Control cleanup archives a session still connected or just re-attached by another Claude Code process | 依赖 | What connected devices see：已连接设备可见的会话内容范围 | changelog Remote Control session lifecycle |
+| 能力项 | 归类为 | Agents API Vaults 凭证保管与按主机注入能力 | TBox class alignment |
+| 安全与许可边界 | 归类为 | Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界 | TBox class alignment |
+| 通信通道 | 归类为 | Agents API 会话状态 Webhook 事件通道 | TBox class alignment |
+| 记忆上下文 | 归类为 | Agents API 会话事件流与已保存 Items 历史上下文 | TBox class alignment |
+| 能力项 | 归类为 | Agents API Outcomes 成功标准、独立评审与自动修订循环 | TBox class alignment |
+| 安全与许可边界 | 归类为 | Agents API Outcome Evaluator 工作区文件可见性与对话访问边界 | TBox class alignment |
+| 能力项 | 归类为 | Agents API 预热托管沙箱环境、挂载与生命周期能力 | TBox class alignment |
+| 能力项 | 归类为 | Agents API 环境文件、输出 Artifact 发布与下载能力 | TBox class alignment |
+| 工具 | 归类为 | Responses API 异步工具调用（async function / custom tool） | TBox class alignment |
+| 权限边界 | 归类为 | Agents API Automatic Review 审批范围、网络隔离与模式切换边界 | TBox class alignment |
+| 安全与许可边界 | 归类为 | Agents API 沙箱生命周期、会话存活、重连与清理边界 | TBox class alignment |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API Vaults 凭证保管与按主机注入能力 | Vault 凭证保管与按主机注入能力。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 受边界约束 | Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界 | Vault 凭证、应用密钥与沙箱代码可见性受隔离边界约束。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 集成 | Agents API 会话状态 Webhook 事件通道 | Agents API 经会话状态 Webhook 通道推送事件。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API 会话事件流与已保存 Items 历史上下文 | 会话事件流与已保存 items 构成可恢复历史上下文。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API Outcomes 成功标准、独立评审与自动修订循环 | Outcomes 提供成功标准、独立评审与自动修订循环。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 受边界约束 | Agents API Outcome Evaluator 工作区文件可见性与对话访问边界 | Evaluator 工作区文件可见性不得推导为对话访问。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API 预热托管沙箱环境、挂载与生命周期能力 | 预热托管沙箱在会话创建前准备工作区并挂载。 |
+| Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱） | 依赖 | Agents API 预热托管沙箱环境、挂载与生命周期能力 | 托管沙箱能力依赖预热环境生命周期。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 暴露能力 | Agents API 环境文件、输出 Artifact 发布与下载能力 | 环境文件与不可变输出 artifact 的发布、检索和下载由 API 提供。 |
+| OpenAI Responses API（响应与代理工具调用接入面） | 暴露能力 | Responses API 异步工具调用（async function / custom tool） | Responses API 暴露 async function/custom tool 调用机制。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 受边界约束 | Agents API Automatic Review 审批范围、网络隔离与模式切换边界 | Automatic Review 审批范围、网络隔离与模式切换受权限边界约束。 |
+| OpenAI Agents API（托管 Codex harness 云端代理服务，公测） | 受边界约束 | Agents API 沙箱生命周期、会话存活、重连与清理边界 | 沙箱计算、文件、重连和清理生命周期受安全边界约束。 |
+| TBox 类 | 归类为 | 2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理 | 集成 | 插件打包单元 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理 | 集成 | Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更 | 集成 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更 | 集成 | 子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | 集成 | 同步技能检查间隔、只下载不上传与本地编辑覆盖边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | 集成 | 插件打包单元 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | 集成 | Background subagent 后台子代理 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | 集成 | Agent Teams 等待队友完成与收尾流程（wait for teammates to finish） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 修复已停止的队友仍继续运行排队中的工具调用 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 修复已停止的队友仍继续运行排队中的工具调用 | 集成 | Teammate 独立队友会话 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 修复已停止的队友仍继续运行排队中的工具调用 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式 | 集成 | 项目 MCP Server 审批与工作区信任边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为 | 集成 | 长时间 MCP 工具调用自动转入后台任务 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢 | 集成 | CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢 | 集成 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR | 集成 | /code-review 独立子代理评审（未见对话历史） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR | 集成 | Local review target accepts PR number, branch, path, or Git revision range | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话 | 集成 | 云会话 diff 视图“Compare against”分支选择器 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | 集成 | Remote 会话 Fast mode（host 设置或 /fast） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | 集成 | Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录 | 集成 | CLAUDE_CONFIG_DIR 自定义配置目录 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢 | 集成 | claude doctor 安装与设置只读诊断 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | 集成 | claude self-hosted-runner 自托管环境注册进程 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接 | 集成 | VS Code / Cursor 扩展 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度 | 集成 | 推理强度由 effort level 控制，普通措辞不提升档位 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径 | 集成 | 托管设置 managed-settings.json / MDM / 控制台 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL | 集成 | 云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示 | 集成 | /code-review 独立子代理评审（未见对话历史） | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试 | 集成 | 权限与沙箱边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为 | 集成 | PostToolUse / PostToolUseFailure / PostToolBatch | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为 | 集成 | CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | 集成 | Gateway required listen block: bind address, public origin and optional TLS | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单 | 集成 | claude remote-control asks for workspace trust on the terminal in an untrusted folder instead of exiting | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符 | 集成 | 插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符 | 集成 | 插件打包单元 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB | 集成 | Artifact 制品发布工具 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改 | 集成 | autoCompactEnabled: automatic near-limit conversation compaction on/off setting | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录 | 集成 | Model Context Protocol (MCP) | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | 集成 | EnterWorktree 进入 Git Worktree 工具 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus | 集成 | 云端定时任务 Cloud Scheduled Tasks | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | 集成 | 托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | 集成 | MCP 资源与工具调用 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试 | 集成 | 权限与沙箱边界 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
+| TBox 类 | 归类为 | 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 集成 | Grep 基于 ripgrep 语法与三种输出模式 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 集成 | USE_BUILTIN_RIPGREP 内置 ripgrep 开关 | Official changelog evidence; ABox-only TBox alignment |
+| 2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出 | 由公开文档说明 | Claude Code 官方公开文档站 | Official changelog evidence; ABox-only TBox alignment |
 
 ## 边界规则
 

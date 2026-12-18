@@ -109699,6 +109699,951 @@
       "sources": [
         "https://code.claude.com/docs/en/changelog"
       ]
+    },
+    {
+      "id": "cap_openai_agents_api_vaults",
+      "class": "Capability",
+      "label": "Agents API Vaults 凭证保管与按主机注入能力",
+      "license_status": "official-public-docs-derived",
+      "summary": "Agents API Vaults 把代理指令、工具配置和会话配置之外的凭证集中保存；会话通过 vault_ids 挂载。OpenAI 发起的 MCP 连接可用 static_bearer 或 mcp_oauth；OpenAI 托管沙箱发起的 API 请求可用 environment_variable。读取 vault 或 credential 不返回 secret 值。应用密钥需要 api.vaults.read 列出/检索、api.vaults.write 创建/更新/删除。沙箱代码读取占位符，网络代理只向批准主机替换真实 secret；allowed_hosts 是精确主机名，不含 scheme、path、port 或 wildcard；secret 只提供给 HTTPS 443/8443 目的地；占位符不能用于本地计算签名。环境变量凭证工作流要求 openai_hosted，不向自托管环境或应用内 function tools 提供；同一环境凭证 secret_name 必须唯一，且不能同时在 environment.env 中定义。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/tools/vaults",
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/security"
+      ],
+      "attributes": {
+        "mounting": "vault_ids",
+        "openai_initiated_mcp_auth": [
+          "static_bearer",
+          "mcp_oauth"
+        ],
+        "hosted_sandbox_request_auth": "environment_variable",
+        "required_scopes": [
+          "api.vaults.read",
+          "api.vaults.write"
+        ],
+        "allowed_hosts_match": "exact hostname; no scheme, path, port, or wildcard",
+        "secret_destination_ports": [
+          443,
+          8443
+        ],
+        "unsupported_contexts": [
+          "self_hosted environment",
+          "in-app function tools"
+        ]
+      }
+    },
+    {
+      "id": "boundary_openai_agents_api_vault_credential_isolation",
+      "class": "SecurityBoundary",
+      "label": "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Vault 检索不暴露明文 secret；应用 API key 必须留在环境外；executor environment key 只能连接环境，不能授权其他 API 动作；第三方凭证应留在环境外。自托管环境由应用提供可信代理或服务器注入 secret；function tool 凭证留在处理调用的应用内，只返回结果。长期凭证存入 secrets manager；把 secret 注入环境仍会暴露给代理生成代码，疑似泄露时应轮换或撤销。",
+      "summary": "该边界区分 Vault 凭证、应用密钥、executor 连接密钥和工具结果：Vault secret 不通过检索接口返回明文；沙箱代码只看到占位符，真实值由网络代理在批准主机边界内替换。executor environment key 仅用于环境连接，不能授权其他 API 操作。自托管环境不能假定 OpenAI 提供等价 secret 注入，必须由应用基础设施提供可信代理或服务器；function tool 的凭证由调用方应用保管，工具输出只返回业务结果。长期凭证注入沙箱仍会暴露给代理生成代码，需要轮换、撤销和最小权限控制。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/tools/vaults",
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/security"
+      ],
+      "attributes": {
+        "plaintext_secret_returned_by_vault_read": false,
+        "executor_key_scope": "connect environment only; no other API authorization",
+        "self_hosted_secret_provider": "application-provided trusted proxy or server",
+        "function_tool_credential_location": "application handling the call; only result returned",
+        "long_lived_secret_injection_exposure": "agent-generated code in sandbox can read injected secret"
+      }
+    },
+    {
+      "id": "channel_openai_agents_session_webhooks",
+      "class": "Channel",
+      "label": "Agents API 会话状态 Webhook 事件通道",
+      "license_status": "official-public-docs-derived",
+      "permissions": "端点必须保存签名 secret 并验证签名；Webhook 负载省略 call ID、arguments、environment ID 与审批细节，应用需检索会话并检查 required_actions。",
+      "summary": "Webhook 用于在不保持事件流打开的情况下响应会话状态变化。支持 agent.session.created、agent.session.action_required、agent.session.in_progress、agent.session.idle、agent.session.failed；action_required 的 required_action.type 可为 function_call、environment_connection、computer_use_approval_request。Webhook 事件省略 call ID、arguments、environment ID 或审批细节，需要检索会话并检查 required_actions。idle 只表示会话可接收更多输入，不代表上一轮成功；轮次成功也不保证所有工具调用成功；failed 报告失败会话，不代表每个失败轮次。会话删除没有对应 Webhook，也不会停止 provider compute。自托管会话的 created 事件携带 environment ID 和连接 URL 用于启动 executor；API 等待连接最多五分钟，连接等待不提供持久输入队列；进程崩溃或客户端断开可能需要重试。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/webhooks",
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle"
+      ],
+      "attributes": {
+        "session_events": [
+          "agent.session.created",
+          "agent.session.action_required",
+          "agent.session.in_progress",
+          "agent.session.idle",
+          "agent.session.failed"
+        ],
+        "required_action_types": [
+          "function_call",
+          "environment_connection",
+          "computer_use_approval_request"
+        ],
+        "verification": "store signing secret and verify webhook signature",
+        "connection_wait_minutes": 5,
+        "limits": [
+          "no deletion webhook",
+          "deleting a session does not stop provider compute",
+          "no persistent input queue during connection wait",
+          "idle does not prove prior turn success"
+        ]
+      }
+    },
+    {
+      "id": "memctx_openai_agents_api_events_items",
+      "class": "MemoryContext",
+      "label": "Agents API 会话事件流与已保存 Items 历史上下文",
+      "license_status": "official-public-docs-derived",
+      "summary": "Events 报告代理工作过程中的实时更新；Items 是后续可检索的已保存消息和工具调用。应用应在提交工作前订阅事件。根代理轮次完成、失败或取消事件结束流；子代理轮次事件不结束流。文本增量用 item_id、output_index、content_index 关联同一内容部分。流断开后可通过新流缓冲事件、检索会话和已保存 items、按 item ID 恢复本地状态。空闲会话、关闭的流或完成轮次本身不能证明成功；已保存 items 可恢复已完成工作，但不能恢复错过的每个中间事件；历史 items 不指示哪些请求仍待响应。失败会话重连后流会报告已保存失败并关闭，应停止重连并按错误恢复指引处理。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/events"
+      ],
+      "attributes": {
+        "live_events": "real-time updates while agent works",
+        "saved_items": "later retrievable messages and tool calls",
+        "text_delta_links": [
+          "item_id",
+          "output_index",
+          "content_index"
+        ],
+        "reconnect_recovery": [
+          "new buffered stream",
+          "retrieve session",
+          "retrieve saved items",
+          "restore local state by item ID"
+        ],
+        "saved_items_limit": "recover completed work; every missed intermediate event cannot be reconstructed",
+        "pending_request_signal_from_history_items": false
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_outcomes",
+      "class": "Capability",
+      "label": "Agents API Outcomes 成功标准、独立评审与自动修订循环",
+      "license_status": "official-public-docs-derived",
+      "summary": "Outcome 定义会话成功标准；主代理成功完成一轮后，独立 evaluator 按标准检查工作。不达标时 evaluator 告知主代理需要修复什么，代理自动修订，直到通过或达到设置上限。max_iterations 为 1 到 10，计数包含首次检查。evaluator 可读取共享工作区文件，但看不到代理对话；需要验证的事实应写入 outcome.input 或指向源文件。相关事件包括 agent.session.outcome.set、agent.session.outcome.evaluation.completed、agent.session.outcome.evaluation.failed、agent.session.outcome.evaluation.interrupted。Outcomes 用于判断性事后检查；动作运行前审查对应 Automatic review。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes",
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/approvals"
+      ],
+      "attributes": {
+        "evaluation_scope": "independent evaluator checks work against outcome criteria",
+        "revision_loop": "agent revises after evaluator feedback until pass or configured limit",
+        "max_iterations_range": "1 to 10; first evaluation counts toward the limit",
+        "evaluator_workspace_access": "can read shared workspace files",
+        "evaluator_conversation_access": false,
+        "events": [
+          "agent.session.outcome.set",
+          "agent.session.outcome.evaluation.completed",
+          "agent.session.outcome.evaluation.failed",
+          "agent.session.outcome.evaluation.interrupted"
+        ]
+      }
+    },
+    {
+      "id": "boundary_openai_agents_api_outcome_evaluator_scope",
+      "class": "SecurityBoundary",
+      "label": "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Evaluator 对共享工作区文件的读取权不等于代理对话历史访问权；需要核验的事实必须显式写入 outcome.input 或指向源文件，不能把文件可见性推导为聊天记录、工具参数或内部推理可见。",
+      "summary": "Outcome evaluator 与主代理对话上下文分离：它可读取共享工作区文件以核验交付物，但不能查看代理对话。需要模型或代理核验的事实应通过 outcome.input 提供，或引用工作区源文件。该边界防止把评审者的文件读取权限误读为对话历史、工具调用参数、提示词或内部推理的访问授权。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes"
+      ],
+      "attributes": {
+        "workspace_files_readable": true,
+        "agent_conversation_visible": false,
+        "fact_sources": [
+          "outcome.input",
+          "referenced source file in shared workspace"
+        ]
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_prewarmed_sandbox",
+      "class": "Capability",
+      "label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "license_status": "official-public-docs-derived",
+      "summary": "预热环境可在代理会话创建前创建 OpenAI 托管沙箱、安装包、加载文件并运行 setup 命令；流程为创建环境、等待 readiness、创建会话时挂载环境 ID。环境是代理运行工具的工作区，会话保存代理配置和对话。setup 运行中状态为 pending，ready 表示工作区已准备好，不代表代理已连接。可在 setup 仍运行时挂载，代理对工作区的访问等待 setup 完成。未挂载的预热沙箱五分钟后过期；挂载后适用标准容器计费。新创建的共享环境最多支持 128 个挂载会话，复用环境时这些会话共享工作区。环境配置可保存为模板并在创建环境时引用；浏览器任务可在环境中启用 desktop，会话挂载该环境并给代理 computer_use 工具。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/prewarmed"
+      ],
+      "attributes": {
+        "prewarm_steps": [
+          "create environment",
+          "wait readiness",
+          "mount environment ID when creating session"
+        ],
+        "setup_states": [
+          "pending",
+          "ready"
+        ],
+        "ready_semantics": "workspace prepared; agent is not connected",
+        "unmounted_expiry_minutes": 5,
+        "max_mounted_sessions_new_shared_environment": 128,
+        "shared_workspace_when_reused": true,
+        "browser_desktop_option": "enable desktop in environment; session mounts it and agent receives computer_use tool"
+      }
+    },
+    {
+      "id": "cap_openai_agents_api_files_artifacts",
+      "class": "Capability",
+      "label": "Agents API 环境文件、输出 Artifact 发布与下载能力",
+      "license_status": "official-public-docs-derived",
+      "summary": "文件位于代理环境中；Artifact 是 OpenAI 托管环境发布出来的文件副本，可在环境过期后下载。自托管文件通过提供商文件 API 或挂载文件系统检索；none 环境没有文件系统，输出从 session items 读取。托管输入文件在 environment.files 中提供，使用 Files API 的 file_id 或 inline base64，并给出 /workspace 下路径；环境连接后可通过 environment Files API 添加文件。代理把输出保存到 /workspace/outputs 后，托管环境在轮次完成时发布不可变 artifact；列表和下载按 turn ID 与路径匹配。API 没有批量下载端点，多个文件可由代理打包为 ZIP 后下载。Artifact 在环境过期后仍保留；不能通过 API 上传或编辑，新版本需要代理完成另一轮；删除 artifact 不删除环境中的原文件。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/files"
+      ],
+      "attributes": {
+        "self_hosted_file_access": "provider file API or mounted filesystem",
+        "none_environment_file_system": false,
+        "input_file_modes": [
+          "file_id from Files API",
+          "inline base64 data"
+        ],
+        "output_directory": "/workspace/outputs",
+        "artifact_mutability": "published artifact is immutable",
+        "artifact_survives_environment_expiry": true,
+        "artifact_delete_env_file_preserved": true,
+        "limits": {
+          "files_per_session_creation_request": 50,
+          "inline_file_size_mib": 5,
+          "inline_total_size_mib_per_creation_request": 10,
+          "files_api_copied_file_size_mib": 50,
+          "published_artifact_file_size_mib": 200,
+          "published_outputs_total_size_mib": 500
+        }
+      }
+    },
+    {
+      "id": "tool_openai_async_tool_calling",
+      "class": "Tool",
+      "label": "Responses API 异步工具调用（async function / custom tool）",
+      "license_status": "official-public-docs-derived",
+      "summary": "Function 或 custom tool 定义设置 async: true 后，模型发出调用可继续工作，不必等待工具结果；工具仍由应用执行，OpenAI 不接管后台作业管理。作业完成后，在后续 Responses 请求中按原始 call_id 回填输出：function_call 对应 function_call_output，custom_tool_call 对应 custom_tool_call_output。响应可同时包含异步调用和答案；若其他对话轮次先完成，应在保留原始 call_id 的同时把 latest_response_id 更新为最新响应。流式模式在完整 call item 到达时启动作业。可选 wait tool 由应用定义，用 task_handle 绑定 call_id 与运行作业；wait_for_tasks 不是内置 Responses 工具；handle 在整个对话内唯一，包括已完成任务和重复查询。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/async-tool-calling"
+      ],
+      "attributes": {
+        "async_flag": "async: true on function or custom tool definition",
+        "tool_execution_owner": "application; OpenAI does not manage background jobs",
+        "call_output_pairs": {
+          "function_call": "function_call_output",
+          "custom_tool_call": "custom_tool_call_output"
+        },
+        "matching_key": "original API call_id",
+        "wait_tool": "application-defined; wait_for_tasks is not a built-in Responses tool",
+        "task_handle_scope": "unique throughout the conversation, including completed tasks and repeated lookups"
+      }
+    },
+    {
+      "id": "boundary_openai_agents_api_automatic_review",
+      "class": "PermissionBoundary",
+      "label": "Agents API Automatic Review 审批范围、网络隔离与模式切换边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "Automatic Review 只处理受支持审批请求，不替代环境出站网络限制、凭证控制、浏览器 origin 审批或登录流程。review 模式切换必须在主任务空闲且输入提交结算后进行；活动中更新返回 409 且不应用更新。",
+      "summary": "review=auto_review 对受支持审批请求自动批准或拒绝；none 为默认，且不把动作转交应用人工审批。设置适用于根轮次及其创建的子代理。OpenAI 托管评审模型结合对话上下文评估动作风险与用户意图；评审 token 用量在代理模型用量之外单独计费。Automatic Review 不覆盖环境出站网络限制；浏览器 origin 访问、登录、MCP 表单和 URL 跳转仍走应用既有处理流程。OpenAI 托管执行需新建环境；复用既有 hosted environment_id 不支持该功能；自托管执行必须先满足沙箱前置条件，仅设置 review 不会配置沙箱。主任务空闲且输入提交结算后才能切换模式；活动中或未结算时更新返回 409，该请求不应用任何更新；响应省略 review 字段时按 none 处理。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/sessions/approvals",
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/security"
+      ],
+      "attributes": {
+        "review_modes": [
+          "auto_review",
+          "none"
+        ],
+        "default_mode": "none",
+        "applies_to": [
+          "root turns",
+          "subagents created by root turns"
+        ],
+        "review_tokens_billed_separately": true,
+        "does_not_override_network_restrictions": true,
+        "remaining_app_handlers": [
+          "browser origin approval",
+          "sign-in",
+          "MCP forms",
+          "URL redirects"
+        ],
+        "hosted_constraint": "automatic review not supported when reusing an existing hosted environment through environment_id",
+        "mode_conflict_status": "409 Conflict; no update applied while main task active or input unsettled"
+      }
+    },
+    {
+      "id": "boundary_openai_agents_api_sandbox_lifecycle",
+      "class": "SecurityBoundary",
+      "label": "Agents API 沙箱生命周期、会话存活、重连与清理边界",
+      "license_status": "official-public-docs-derived",
+      "permissions": "自托管环境的计算、文件、会话到 provider compute 的映射由应用管理；重复或并发请求不得创建重复环境。idle 事件不能作为安全停机信号；删除会话不会停止 provider compute，也没有删除 Webhook。",
+      "summary": "代理会话可以比环境存活更久；自托管环境的应用管理计算与文件。使用一个组件管理每个会话的环境，保存会话与 provider compute 的映射；重复或并发请求不得创建重复环境。环境可由 webhook 在 agent.session.action_required 的 environment_connection 类型触发启动或重连；处理器先验证签名、排队请求，worker 再检索当前会话并忽略已删除或已解决动作。空闲事件不是安全停机信号；关闭计算需与到达中的工作协调，连接请求或执行开始时取消待停机安排，并在停止前复查状态。轮次中途断开即使轮次完成也可能导致工具失败，应检查工具结果和最终响应；断开不会通过 webhook 自动请求重连，也不会重启被杀掉的命令。API 等待输入时连接最多五分钟；超时后提交失败，初始输入可能异步失败并留下 failed 会话。进程崩溃后不保证恢复待处理输入；原始请求等待时不要重新提交，迟到连接不会重放超时输入。复用环境 ID 不会在替换计算中恢复文件，需使用 provider 存储或快照；删除会话和停止 provider compute 必须分别处理。",
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle"
+      ],
+      "attributes": {
+        "self_hosted_compute_owner": "application",
+        "session_environment_mapping_owner": "application",
+        "duplicate_environment_on_repeated_or_concurrent_request": false,
+        "idle_event_safe_shutdown_signal": false,
+        "mid_turn_disconnect_can_fail_tool": true,
+        "input_connection_wait_minutes": 5,
+        "pending_input_recovered_after_crash": false,
+        "late_connection_replays_timed_out_input": false,
+        "environment_id_reuse_restores_files": false,
+        "delete_session_stops_provider_compute": false
+      }
+    },
+    {
+      "id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "class": "Plugin",
+      "label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：服务器托管设置启用的插件，在 VS Code 和桌面应用中若托管设置尚未缓存，可能加载插件本体却缺少其 MCP 服务器、技能或代理组件。条目记录托管插件组件加载与缓存状态边界；组件缺失不等于插件被卸载、权限被撤销或组件在其他会话中不可用，实际可用组件仍受托管设置、市场来源、插件清单和会话通道约束。",
+      "permissions": "组件可见性与运行权限遵循既有托管插件策略、MCP 信任规则和技能/代理作用域；该修复不授予未批准组件额外访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "managed-plugin-components-missing-uncached"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "class": "Session",
+      "label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：服务器托管的 autoCompactWindow 在未缓存托管设置启动的会话中曾被忽略；修复后运行中的会话也会跟随托管压缩窗口的变更。条目记录自动压缩窗口的会话生命周期与托管配置边界；压缩窗口控制上下文何时压缩和保留多少上下文，不是向量检索、RAG、长期记忆写入或跨会话历史语义召回。",
+      "permissions": "托管窗口变更不改变记忆文件写入规则、工具权限或会话批准状态；窗口大小和可用模型仍以官方设置参考为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings",
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "managed-autocompact-window-running-session-follow",
+        "retrieval_model": "compaction-window-not-memory-search"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "class": "Skill",
+      "label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：从 claude.ai 同步的技能在另一个会话续期登录后可能失败并显示 Unknown；在登录了两个账号或组织的电脑上，同步插件也可能消失。条目记录账号/会话凭证续期与同步组件可见性边界；这不是本地技能被删除、插件清单损坏，也不代表同步内容进入向量索引或获得跨账号语义召回。",
+      "permissions": "同步组件的账号归属、组织作用域和本地缓存仍由官方登录与同步规则控制；不推断其可跨账号复制技能、插件或敏感配置。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/plugins"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "synced-skill-plugin-account-renewal-boundary"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "class": "AgentSDK",
+      "label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：桌面应用、VS Code、claude -p 和 SDK 中的后台子代理，在命令或 Monitor 结束后曾直到主会话第一回合结束才恢复。条目记录后台子代理恢复时序边界；该时序不改变子代理工具权限、继承上下文、记忆目录或会话隔离规则。",
+      "permissions": "子代理恢复后仍只继承官方规则允许的工具、上下文和权限；恢复时序不扩大后台任务访问范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/subagents",
+        "https://code.claude.com/docs/en/agent-sdk"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "background-subagent-resume-before-main-turn"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "class": "AgentSDK",
+      "label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：修复一个已停止的队友仍运行其排队工具调用的问题。条目记录 Agent Teams 停止信号到排队工具调用的传播边界；停止后排队调用不应继续执行，队友独立上下文、工具清单和权限作用域仍按既有 Agent Teams 规则建模。",
+      "permissions": "停止传播不授予队友额外工具权限；排队调用的批准状态、工具范围和会话隔离仍受官方规则约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/subagents",
+        "https://code.claude.com/docs/en/agent-teams"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "stopped-teammate-queued-tool-calls"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "class": "Tool",
+      "label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/mcp 改进为列出项目 .mcp.json 中处于待批准或已拒绝状态的 MCP 服务器，并显示对应处理方式。条目记录审批状态在 MCP 界面中的可见性；列出服务器不等于批准、连接或授予其工具访问，待批准与已拒绝状态仍受工作区信任、项目配置和用户批准流程约束。",
+      "permissions": "服务器连接和工具调用必须先通过既有 MCP 信任与批准规则；界面状态展示不改变服务器权限范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "mcp-pending-rejected-project-server-listing"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "class": "HookEvent",
+      "label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：当子代理带有消息时，超过一分钟的命令会转入后台（claude -p 与自托管 runner 除外）；PostToolUse 钩子对这类命令看到空成功且没有输出。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会同时关闭所有后台任务。条目记录后台迁移对钩子事件载荷的边界；空成功不代表命令输出被持久化、写入记忆或可供跨会话检索。",
+      "permissions": "钩子只能在官方事件载荷边界内观察后台命令状态；后台任务、命令输出和工具访问仍受权限、沙箱与会话规则约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "posttooluse-empty-success-background-moved-command",
+        "background_disable_env": "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "class": "Session",
+      "label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：超长会话的 transcript 曾因每次压缩都再保存一份全部工具调用列表而增长数 GB，并使恢复变慢。条目记录 transcript 存储与压缩记账边界；工具调用列表是会话历史/ transcript 数据，不是向量库、嵌入索引或 RAG 检索记忆，压缩与恢复行为仍受会话窗口、模型上下文和本地 transcript 保留规则约束。",
+      "permissions": "Transcript 增长修复不改变文件读取、工具批准或记忆写入权限；本地历史保留与清理以官方会话和设置规则为准。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sessions",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "30",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "transcript-compaction-tool-call-list-growth",
+        "retrieval_model": "transcript-history-not-vector-memory"
+      },
+      "fetched_at": "2026-12-18T04:40:51Z"
+    },
+    {
+      "id": "entry_2_1_352_code_review_stack_branches",
+      "class": "Capability",
+      "label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/code-review --stack 可在一次运行中评审当前分支和它堆叠在其上的分支，发现按分支分组；配合 --comment 时，每条发现进入对应分支的 Pull Request。条目记录堆叠分支评审与 PR 评论落点；评审范围、代码读取权限、审批流程和 PR 写入权限仍由官方规则与仓库权限控制，不代表代理具备通用智能或 AGI 交付能力。",
+      "permissions": "评审评论只能写入已获授权的目标 PR；分支读取和代码评审不扩大文件、Shell 或网络权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/code-review"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "code-review-stack-branches"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_diff_session_repository_tabs",
+      "class": "Capability",
+      "label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/diff 为会话中的仓库提供标签页，例如通过 /add-dir 加入的仓库；/diff 也支持在包含多个仓库的文件夹中启动的会话。条目记录会话内多仓库差异视图的组织方式；仓库访问、分支选择和文件读取仍受工作区信任与权限规则约束。",
+      "permissions": "差异视图只展示已授权仓库中的可读改动；不推断可访问未加入目录或未批准仓库。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sessions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "diff-session-repository-tabs"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "class": "ModelService",
+      "label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Claude Models on Google Cloud（Anthropic managed）提供 /fast 快速模式，Claude Desktop 除外；适用 Opus 5.5 和最新 Fable；若快速模式被拒绝，则回退标准速度。条目记录托管模型通道的速度配置与回退边界；速度档位不改变模型能力声明、工具权限、上下文策略或许可证状态。",
+      "permissions": "模型速度配置受托管通道、计划、模型版本和部署策略约束；不扩大模型对本地资源的访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/model"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "google-cloud-managed-fast-mode-fallback"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：启动时若 CLAUDE_CONFIG_DIR 以 ~ 开头会发出告警；该波浪号不会被展开，因此每个项目会得到自己的配置文件夹。条目记录配置目录路径解析边界；配置目录隔离不自动迁移已有记忆、凭证或设置，路径展开、项目目录命名和凭证作用域仍以官方文档为准。",
+      "permissions": "配置目录告警不授予读取其他项目配置或凭证的权限；敏感配置仍受文件系统与托管设置边界约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "config-dir-tilde-unexpanded-warning"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "class": "Capability",
+      "label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/doctor 和 claude doctor 会在 macOS 文件监听服务占用过多内存、或 Shell 即使不加载启动文件也启动缓慢时给出告警。条目记录安装诊断覆盖的运行环境健康信号；诊断告警不等于配置错误已自动修复，也不授予修改系统服务、Shell 配置或其他用户文件的权限。",
+      "permissions": "诊断命令按只读检查边界运行；修复动作仍需用户在授权环境中执行。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "doctor-file-watch-memory-shell-startup-warning"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "class": "SecurityBoundary",
+      "label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：自托管 Runner 会为以下情况记录日志告警：损坏的 managed-mcp.json、无效托管设置、settings.json 中的 mcpServers（在该处被忽略），以及主机 MCP 服务器失败或需要登录。条目记录 Runner 配置与 MCP 服务器健康告警边界；告警不表示服务器已被批准、登录已完成或故障配置已被修复。",
+      "permissions": "Runner 告警不扩大 MCP 服务器工具权限；服务器信任、登录状态、工作区批准和托管设置优先级继续适用。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp",
+        "https://code.claude.com/docs/en/self-hosted-runners"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "runner-managed-mcp-settings-warnings"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：VS Code 在登录到期前最后 3 天显示告警，并提供重新登录链接。条目记录 IDE 会话的凭证到期提醒边界；提醒不等于凭证已刷新，也不替代 MCP 服务器、连接器或组织策略的独立认证状态。",
+      "permissions": "重新登录按官方认证流程完成；提醒不授予复用其他服务凭证或绕过批准流程的权限。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "vscode-signin-expiry-three-day-warning"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "class": "Capability",
+      "label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：在 Slack 中提及 Claude 时可附带 !effort 和级别，例如 !effort xhigh，用于设置该线程中的工作强度。条目记录聊天线程内的推理强度命令；强度档位不扩大工具、文件或网络访问，也不改变模型服务的许可证与服务条款。",
+      "permissions": "Slack 命令只作用于已接入线程；模型工具调用仍受连接器授权、工作区权限和会话边界约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/slack"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "claude-tag-slack-effort-command"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：访问包（access bundles）为允许域名增加路径模式，管理员可以只放行某个域名上的部分路径。条目记录域名授权细化到路径的边界；路径规则不自动授权同域其他路径、子域或未列入的外部服务。",
+      "permissions": "路径放行遵循组织托管策略、域名匹配规则和会话信任状态；不推断规则覆盖认证后的私有资源。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/managed-settings"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "access-bundle-domain-path-patterns"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "class": "ModelService",
+      "label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Claude apps 网关默认值更新；若要继续使用较旧 Opus 或 Sonnet，需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL。条目记录网关默认模型钉选环境变量边界；环境变量只影响默认模型选择，不授予未授权模型访问，也不改变上下文压缩、工具权限或服务条款。",
+      "permissions": "模型默认值受网关部署、组织策略、可用模型清单和环境变量作用域约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/model"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "gateway-default-opus-sonnet-env"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "class": "Capability",
+      "label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：在 claude -p 和 VS Code 中，Opus 5.5 与 Fable 在低于最大强度时，/code-review 会查找遗漏缺陷并隐藏次要发现；--include-nits 或 --include-pre-existing 可显示这些发现。条目记录评审结果筛选开关；筛选不改变代码读取范围、评审权限或 PR 评论授权。",
+      "permissions": "评审发现展示规则受命令参数、模型档位和仓库权限约束；不推断被隐藏条目已被批准或修复。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/code-review"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "code-review-nits-preexisting-flags"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Auto 模式会阻止安全检查标记的递归删除，即使存在覆盖该命令的 ask 规则；用户可以允许被阻塞的命令，规则提示会在允许重试时打开一次。条目记录自动模式下删除操作的安全阻断边界；安全阻断不取消文件系统权限、命令审批或沙箱隔离。",
+      "permissions": "递归删除仍需符合安全检查、权限规则和用户授权；允许重试不代表后续删除命令自动放行。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions",
+        "https://code.claude.com/docs/en/sandboxing"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "auto-mode-recursive-delete-safety-block"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "class": "HookEvent",
+      "label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：在 Bedrock、Vertex、Foundry 或关闭遥测时，若子代理有消息，超过一分钟的命令会转入后台（claude -p 与自托管 Runner 除外）；PostToolUse 钩子会看到无输出的空成功。CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 可避免该行为，但会关闭所有后台任务。条目记录后台调度对钩子可见性的影响；钩子输入不构成长期记忆或语义检索。",
+      "permissions": "后台任务状态不扩大钩子权限；命令、文件和网络访问仍受工具权限、沙箱与会话规则约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks",
+        "https://code.claude.com/docs/en/subagents"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "background-task-posttooluse-empty-success"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "class": "SecurityBoundary",
+      "label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Pro、Max、Ultra 中使用自定义证书或 TLS 设置的会话，部分模型请求现在使用 /v1/messages/ 下路径；代理规则应匹配 /v1/messages 前缀。2027 年 1 月 5 日或之后，代理或自定义 CA 后方的付费订阅也会向该前缀路径发送部分请求。条目记录代理路由前缀边界；路径匹配不改变认证、授权、请求内容隔离或模型访问范围。",
+      "permissions": "代理规则只控制网络路由；不推断代理可读取请求体、凭证或绕过 TLS 终止策略。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/llm-gateway-protocol"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "proxy-messages-prefix-path-boundary"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "class": "PermissionBoundary",
+      "label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：claude remote-control 和 claude ultrareview 中的文件夹信任询问改为菜单，默认起始选项为 No。条目记录远程控制/评审会话的工作区信任默认边界；默认拒绝不代表后续批准已被授予，目录信任、会话连接和命令执行仍按官方权限流程处理。",
+      "permissions": "信任选择只作用于对应会话目录；批准后也不自动授予其他目录、文件或网络访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "remote-control-trust-menu-default-no"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "class": "Plugin",
+      "label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：claude plugin list --json 会为插件的 .mcpb 或 .dxt 服务器显示 ${user_config.*} 占位符，与其他插件服务器一致。条目记录插件配置占位符在 JSON 清单中的展示边界；占位符不等于已填入密钥，实际配置值、敏感选项和服务器作用域仍由插件安装与托管策略管理。",
+      "permissions": "清单占位符不暴露已保存密钥；插件服务器访问仍受 MCP 信任、用户批准和配置作用域约束。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/plugins"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "plugin-list-user-config-mcpb-dxt-placeholders"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "class": "Tool",
+      "label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Artifact 工具发布页面和文件的上限提高到 32 MiB，此前为 23 MiB。条目记录制品发布体积边界；体积上限不改变 Artifact 可见性、提供商策略、组织权限、文件类型限制或监听会话规则。",
+      "permissions": "发布内容仍受 Artifact 工具开关、会话授权和组织策略约束；不推断超限文件可被拆分绕过限制。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "artifact-publish-32-mib-limit"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "class": "Session",
+      "label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Claude Desktop 中第三方提供商的 Claude 标签页自动压缩窗口在 Sonnet 5.5 和 Haiku 5.5 上为 500K（此前 1M）；管理员可设置 autoCompactWindow 更改。条目记录会话上下文压缩窗口配置；压缩窗口不等于向量检索或长期记忆写入，历史消息保留、压缩触发和管理员策略仍以官方文档为准。",
+      "permissions": "压缩窗口设置受桌面端提供商、模型版本和组织管理员策略约束；不扩大会话历史访问范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sessions",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "desktop-third-party-auto-compact-500k-window",
+        "retrieval_model": "session-compaction-window-not-vector-memory"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "class": "Protocol",
+      "label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：实验性 CLAUDE_CODE_ENABLE_XAA MCP 登录（claude mcp xaa、--xaa、oauth.xaa、xaaIdp）已移除；这些服务器现在使用 /mcp 中的普通 OAuth 登录。条目记录 MCP 认证机制更替边界；OAuth 授权范围、服务器信任和连接器权限不因旧实验开关移除而自动放宽。",
+      "permissions": "普通 OAuth 仍按服务器请求范围、用户同意和会话作用域授权；不推断旧 XAA 配置继续生效。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "mcp-xaa-experimental-signin-removed"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "class": "SecurityBoundary",
+      "label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Runner 破坏性变更：带工作区信任的 EnterWorktree 会拒绝子模块或会话启动时不属于原始仓库的仓库；可使用 cd，或在包装器中添加 --add-dir <path>。条目记录工作树进入的仓库边界；拒绝规则不替代 Git 权限、文件系统隔离或后续目录审批。",
+      "permissions": "添加目录仍需符合工作区信任和 Runner 策略；不推断被拒绝仓库中的文件可通过其他命令访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/checkpointing",
+        "https://code.claude.com/docs/en/permissions"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "runner-worktree-submodule-repository-refusal"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "class": "Session",
+      "label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：对于组织关闭了模型的 Web 定时任务，例如 Sonnet 任务，通常运行在最新允许的 Sonnet 上，而不是切换到 Opus。条目记录云端定时任务的模型回退边界；回退不改变任务授权、上下文、定时触发条件或工具权限，可用模型清单仍由组织策略控制。",
+      "permissions": "定时任务只能使用已批准模型；模型回退不授予未批准模型或额外工具访问。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/scheduled-tasks"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "cloud-scheduled-task-disabled-model-fallback"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "class": "Capability",
+      "label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：/mcp 可列出项目 .mcp.json 中处于待批准或已拒绝状态的服务器，并说明各自下一步处理方式。条目记录 MCP 项目配置状态可见性；列出待批准服务器不等于批准其工具，已拒绝服务器也不会因清单显示而恢复连接。",
+      "permissions": "MCP 服务器工具访问仍需完成信任、批准和认证；项目配置清单不扩大目录读取范围。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "mcp-pending-rejected-project-server-list"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "class": "Tool",
+      "label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：macOS 与 Linux 沙箱内的 Node fetch 和 https 在无法到达允许主机时，Claude 会收到以 NODE_USE_ENV_PROXY=1 重试的提示，沙箱自动允许接受该重试。条目记录沙箱网络代理环境变量重试边界；代理变量不放开未授权主机，Node 工具访问仍受沙箱、主机白名单和会话权限约束。",
+      "permissions": "重试只针对已允许主机的网络连接；不推断代理变量可访问私有内网、凭证或未批准外部服务。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/sandboxing"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "node-fetch-sandbox-proxy-env-retry"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
+    },
+    {
+      "id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "class": "Tool",
+      "label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "license_status": "official-public-changelog-entry",
+      "summary": "2.1.352 changelog：Windows 上 Grep 与 Glob 通过复用一个搜索进程改善速度，包括 Bedrock、Vertex 和 Foundry 环境；要退出该行为，设置 USE_BUILTIN_RIPGREP=0，并在 PATH 上提供 rg。条目记录搜索工具进程复用与开关边界；搜索范围、文件权限、排除规则和结果截断仍遵循既有 Grep/Glob 工具语义。",
+      "permissions": "搜索进程配置不扩大可遍历目录；工具只能读取会话权限覆盖的文件。",
+      "sources": [
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/tools-reference"
+      ],
+      "attributes": {
+        "origin": "official-public-docs",
+        "phase": "35",
+        "source_channel": "official-public-changelog",
+        "version": "2.1.352",
+        "concept": "windows-grep-glob-shared-search-process"
+      },
+      "fetched_at": "2026-12-18T04:40:52Z"
     }
   ],
   "relations": [
@@ -238665,6 +239610,1203 @@
       "target_id": "doc_rc_connected_device_view",
       "target_label": "What connected devices see：已连接设备可见的会话内容范围",
       "channel_or_note": "changelog Remote Control session lifecycle"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_vaults",
+      "target_label": "Agents API Vaults 凭证保管与按主机注入能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_vault_credential_isolation",
+      "target_label": "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "通信通道",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "channel_openai_agents_session_webhooks",
+      "target_label": "Agents API 会话状态 Webhook 事件通道",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_api_events_items",
+      "target_label": "Agents API 会话事件流与已保存 Items 历史上下文",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_outcomes",
+      "target_label": "Agents API Outcomes 成功标准、独立评审与自动修订循环",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_outcome_evaluator_scope",
+      "target_label": "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_files_artifacts",
+      "target_label": "Agents API 环境文件、输出 Artifact 发布与下载能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "工具",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_openai_async_tool_calling",
+      "target_label": "Responses API 异步工具调用（async function / custom tool）",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_automatic_review",
+      "target_label": "Agents API Automatic Review 审批范围、网络隔离与模式切换边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_sandbox_lifecycle",
+      "target_label": "Agents API 沙箱生命周期、会话存活、重连与清理边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_vaults",
+      "target_label": "Agents API Vaults 凭证保管与按主机注入能力",
+      "channel_or_note": "Vault 凭证保管与按主机注入能力。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_vault_credential_isolation",
+      "target_label": "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界",
+      "channel_or_note": "Vault 凭证、应用密钥与沙箱代码可见性受隔离边界约束。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "channel_openai_agents_session_webhooks",
+      "target_label": "Agents API 会话状态 Webhook 事件通道",
+      "channel_or_note": "Agents API 经会话状态 Webhook 通道推送事件。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_api_events_items",
+      "target_label": "Agents API 会话事件流与已保存 Items 历史上下文",
+      "channel_or_note": "会话事件流与已保存 items 构成可恢复历史上下文。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_outcomes",
+      "target_label": "Agents API Outcomes 成功标准、独立评审与自动修订循环",
+      "channel_or_note": "Outcomes 提供成功标准、独立评审与自动修订循环。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_outcome_evaluator_scope",
+      "target_label": "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界",
+      "channel_or_note": "Evaluator 工作区文件可见性不得推导为对话访问。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "预热托管沙箱在会话创建前准备工作区并挂载。"
+    },
+    {
+      "source_id": "cap_openai_agents_api_hosted_sandbox",
+      "source_label": "Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱）",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "托管沙箱能力依赖预热环境生命周期。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_files_artifacts",
+      "target_label": "Agents API 环境文件、输出 Artifact 发布与下载能力",
+      "channel_or_note": "环境文件与不可变输出 artifact 的发布、检索和下载由 API 提供。"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_async_tool_calling",
+      "target_label": "Responses API 异步工具调用（async function / custom tool）",
+      "channel_or_note": "Responses API 暴露 async function/custom tool 调用机制。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_automatic_review",
+      "target_label": "Agents API Automatic Review 审批范围、网络隔离与模式切换边界",
+      "channel_or_note": "Automatic Review 审批范围、网络隔离与模式切换受权限边界约束。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_sandbox_lifecycle",
+      "target_label": "Agents API 沙箱生命周期、会话存活、重连与清理边界",
+      "channel_or_note": "沙箱计算、文件、重连和清理生命周期受安全边界约束。"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "target_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_component_supported_component_type_set",
+      "target_label": "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "target_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_autocompact_transcript_boundary",
+      "target_label": "子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "target_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "target_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bg_subagent",
+      "target_label": "Background subagent 后台子代理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_team_teammate_finish_wait_workflow",
+      "target_label": "Agent Teams 等待队友完成与收尾流程（wait for teammates to finish）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "target_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "source_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "source_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "target_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_project_server_trust_approvals",
+      "target_label": "项目 MCP Server 审批与工作区信任边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "target_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_post_tool_use",
+      "target_label": "PostToolUse / PostToolUseFailure / PostToolBatch",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_long_call_backgrounding",
+      "target_label": "长时间 MCP 工具调用自动转入后台任务",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "target_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_transcript_local_gc",
+      "target_label": "CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_code_review_stack_branches",
+      "target_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_code_review_subagent",
+      "target_label": "/code-review 独立子代理评审（未见对话历史）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "local_review_target_pr_branch_path_commit_range",
+      "target_label": "Local review target accepts PR number, branch, path, or Git revision range",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_diff_session_repository_tabs",
+      "target_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_diff_session_repository_tabs",
+      "source_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_cloud_compare_branch",
+      "target_label": "云会话 diff 视图“Compare against”分支选择器",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_diff_session_repository_tabs",
+      "source_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "target_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_fast_mode_remote",
+      "target_label": "Remote 会话 Fast mode（host 设置或 /fast）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_fast_mode_speed_configuration_same_model",
+      "target_label": "Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "target_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "source_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_config_dir",
+      "target_label": "CLAUDE_CONFIG_DIR 自定义配置目录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "source_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "target_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "source_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_doctor",
+      "target_label": "claude doctor 安装与设置只读诊断",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "source_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "target_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "target_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "source_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "source_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "target_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "source_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_effort_control",
+      "target_label": "推理强度由 effort level 控制，普通措辞不提升档位",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "source_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "target_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "source_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "source_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "target_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "source_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cloud_provider_default_model_pin_env_vars",
+      "target_label": "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "source_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "target_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "source_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_code_review_subagent",
+      "target_label": "/code-review 独立子代理评审（未见对话历史）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "source_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "target_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "source_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "source_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "target_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_post_tool_use",
+      "target_label": "PostToolUse / PostToolUseFailure / PostToolBatch",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_disable_background_tasks",
+      "target_label": "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "target_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "source_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_required_listen_config",
+      "target_label": "Gateway required listen block: bind address, public origin and optional TLS",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "source_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "target_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "source_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_remote_control_trust_terminal_prompt",
+      "target_label": "claude remote-control asks for workspace trust on the terminal in an untrusted folder instead of exiting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "source_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "target_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_325_plugin_mcp_bundle_unpack_location_readonly_folder",
+      "target_label": "插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "target_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "source_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "source_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "target_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "source_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "source_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Protocol",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "target_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "source_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "source_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "target_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "source_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_enter_worktree",
+      "target_label": "EnterWorktree 进入 Git Worktree 工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "source_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "target_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "source_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_cloud",
+      "target_label": "云端定时任务 Cloud Scheduled Tasks",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "source_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "target_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_mcp_resources",
+      "target_label": "MCP 资源与工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "target_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "source_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "source_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "target_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_grep_ripgrep_modes",
+      "target_label": "Grep 基于 ripgrep 语法与三种输出模式",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_use_builtin_ripgrep",
+      "target_label": "USE_BUILTIN_RIPGREP 内置 ripgrep 开关",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
     }
   ],
   "instance_relations": [
@@ -367631,6 +369773,1203 @@
       "target_id": "doc_rc_connected_device_view",
       "target_label": "What connected devices see：已连接设备可见的会话内容范围",
       "channel_or_note": "changelog Remote Control session lifecycle"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_vaults",
+      "target_label": "Agents API Vaults 凭证保管与按主机注入能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_vault_credential_isolation",
+      "target_label": "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Channel",
+      "source_label": "通信通道",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "channel_openai_agents_session_webhooks",
+      "target_label": "Agents API 会话状态 Webhook 事件通道",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:MemoryContext",
+      "source_label": "记忆上下文",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "memctx_openai_agents_api_events_items",
+      "target_label": "Agents API 会话事件流与已保存 Items 历史上下文",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_outcomes",
+      "target_label": "Agents API Outcomes 成功标准、独立评审与自动修订循环",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_outcome_evaluator_scope",
+      "target_label": "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "能力项",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "cap_openai_agents_api_files_artifacts",
+      "target_label": "Agents API 环境文件、输出 Artifact 发布与下载能力",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "工具",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "tool_openai_async_tool_calling",
+      "target_label": "Responses API 异步工具调用（async function / custom tool）",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "权限边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_automatic_review",
+      "target_label": "Agents API Automatic Review 审批范围、网络隔离与模式切换边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "安全与许可边界",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "boundary_openai_agents_api_sandbox_lifecycle",
+      "target_label": "Agents API 沙箱生命周期、会话存活、重连与清理边界",
+      "channel_or_note": "TBox class alignment"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_vaults",
+      "target_label": "Agents API Vaults 凭证保管与按主机注入能力",
+      "channel_or_note": "Vault 凭证保管与按主机注入能力。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_vault_credential_isolation",
+      "target_label": "Agents API Vault 凭证隔离、密钥存放与代理代码可见性边界",
+      "channel_or_note": "Vault 凭证、应用密钥与沙箱代码可见性受隔离边界约束。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "channel_openai_agents_session_webhooks",
+      "target_label": "Agents API 会话状态 Webhook 事件通道",
+      "channel_or_note": "Agents API 经会话状态 Webhook 通道推送事件。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "memctx_openai_agents_api_events_items",
+      "target_label": "Agents API 会话事件流与已保存 Items 历史上下文",
+      "channel_or_note": "会话事件流与已保存 items 构成可恢复历史上下文。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_outcomes",
+      "target_label": "Agents API Outcomes 成功标准、独立评审与自动修订循环",
+      "channel_or_note": "Outcomes 提供成功标准、独立评审与自动修订循环。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_outcome_evaluator_scope",
+      "target_label": "Agents API Outcome Evaluator 工作区文件可见性与对话访问边界",
+      "channel_or_note": "Evaluator 工作区文件可见性不得推导为对话访问。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "预热托管沙箱在会话创建前准备工作区并挂载。"
+    },
+    {
+      "source_id": "cap_openai_agents_api_hosted_sandbox",
+      "source_label": "Agents API · 代理运行环境选择（托管沙箱 / 自有基础设施 / 合作方沙箱）",
+      "relation": "depends_on",
+      "relation_label": "依赖",
+      "target_id": "cap_openai_agents_api_prewarmed_sandbox",
+      "target_label": "Agents API 预热托管沙箱环境、挂载与生命周期能力",
+      "channel_or_note": "托管沙箱能力依赖预热环境生命周期。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "cap_openai_agents_api_files_artifacts",
+      "target_label": "Agents API 环境文件、输出 Artifact 发布与下载能力",
+      "channel_or_note": "环境文件与不可变输出 artifact 的发布、检索和下载由 API 提供。"
+    },
+    {
+      "source_id": "api_openai_responses",
+      "source_label": "OpenAI Responses API（响应与代理工具调用接入面）",
+      "relation": "exposes",
+      "relation_label": "提供能力",
+      "target_id": "tool_openai_async_tool_calling",
+      "target_label": "Responses API 异步工具调用（async function / custom tool）",
+      "channel_or_note": "Responses API 暴露 async function/custom tool 调用机制。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_automatic_review",
+      "target_label": "Agents API Automatic Review 审批范围、网络隔离与模式切换边界",
+      "channel_or_note": "Automatic Review 审批范围、网络隔离与模式切换受权限边界约束。"
+    },
+    {
+      "source_id": "api_openai_agents_api",
+      "source_label": "OpenAI Agents API（托管 Codex harness 云端代理服务，公测）",
+      "relation": "constrained_by",
+      "relation_label": "受边界约束",
+      "target_id": "boundary_openai_agents_api_sandbox_lifecycle",
+      "target_label": "Agents API 沙箱生命周期、会话存活、重连与清理边界",
+      "channel_or_note": "沙箱计算、文件、重连和清理生命周期受安全边界约束。"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "target_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_plugin_component_supported_component_type_set",
+      "target_label": "Plugin supported components: skills, commands, agents, hooks, MCP/LSP, executables, themes, channels, monitors",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_plugin_components_missing_uncached",
+      "source_label": "2.1.352 托管插件在 VS Code 与桌面端缓存缺失时，可能只加载插件而缺少 MCP 服务器、技能或代理",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "target_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_subagent_autocompact_transcript_boundary",
+      "target_label": "子代理自动压缩：上下文压缩触发、transcript compact_boundary 与 autoCompactWindow",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_managed_autocompact_window_running_session_follow",
+      "source_label": "2.1.352 未缓存托管设置的会话曾忽略 autoCompactWindow；运行中会话现在跟随托管窗口变更",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Skill",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "target_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "skill_sync_check_interval_upload_and_local_edit_boundary",
+      "target_label": "同步技能检查间隔、只下载不上传与本地编辑覆盖边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_synced_skill_plugin_account_renewal_boundary",
+      "source_label": "2.1.352 另一会话续期登录后，claude.ai 同步技能可能报 Unknown；双账号或组织下同步插件可能消失",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "target_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bg_subagent",
+      "target_label": "Background subagent 后台子代理",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_team_teammate_finish_wait_workflow",
+      "target_label": "Agent Teams 等待队友完成与收尾流程（wait for teammates to finish）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_subagent_resume_before_main_turn",
+      "source_label": "2.1.352 桌面端、VS Code、claude -p 与 SDK 的后台子代理，曾要等主会话第一回合结束后才恢复",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:AgentSDK",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "target_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "source_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "team_teammate",
+      "target_label": "Teammate 独立队友会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_stopped_teammate_queued_tool_calls",
+      "source_label": "2.1.352 修复已停止的队友仍继续运行排队中的工具调用",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "target_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_project_server_trust_approvals",
+      "target_label": "项目 MCP Server 审批与工作区信任边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_listing",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并说明各自处理方式",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "target_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_post_tool_use",
+      "target_label": "PostToolUse / PostToolUseFailure / PostToolBatch",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_mcp_long_call_backgrounding",
+      "target_label": "长时间 MCP 工具调用自动转入后台任务",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_posttooluse_empty_success_background_moved_command",
+      "source_label": "2.1.352 转入后台的命令对 PostToolUse 钩子呈现空成功与无输出；禁用后台任务可关闭该行为",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "target_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_transcript_local_gc",
+      "target_label": "CLAUDE_CODE_TRANSCRIPT_LOCAL_GC: cap long -p or Agent SDK session transcript growth",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_transcript_compaction_tool_call_list_growth",
+      "source_label": "2.1.352 修复每次压缩都保存全部工具调用列表，导致超长会话 transcript 膨胀且恢复缓慢",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_code_review_stack_branches",
+      "target_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_code_review_subagent",
+      "target_label": "/code-review 独立子代理评审（未见对话历史）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "local_review_target_pr_branch_path_commit_range",
+      "target_label": "Local review target accepts PR number, branch, path, or Git revision range",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_stack_branches",
+      "source_label": "2.1.352 /code-review --stack：一次评审当前分支及其堆叠分支，发现按分支分组；--comment 分别写入各分支 PR",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_diff_session_repository_tabs",
+      "target_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_diff_session_repository_tabs",
+      "source_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_cloud_compare_branch",
+      "target_label": "云会话 diff 视图“Compare against”分支选择器",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_diff_session_repository_tabs",
+      "source_label": "2.1.352 /diff 为会话仓库提供标签页，并支持启动于多仓库文件夹的会话",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "target_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "feat_fast_mode_remote",
+      "target_label": "Remote 会话 Fast mode（host 设置或 /fast）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_fast_mode_speed_configuration_same_model",
+      "target_label": "Fast mode: same model under a speed-prioritized API configuration, with unchanged quality and capabilities",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_google_cloud_managed_fast_mode_fallback",
+      "source_label": "2.1.352 Google Cloud 上 Anthropic 托管模型的 /fast 快速模式；被拒绝时回退标准速度",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "target_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "source_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_config_dir",
+      "target_label": "CLAUDE_CONFIG_DIR 自定义配置目录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_config_dir_tilde_unexpanded_warning",
+      "source_label": "2.1.352 CLAUDE_CONFIG_DIR 以 ~ 开头时启动告警：波浪号不会展开，各项目会得到独立配置目录",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "target_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "source_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_doctor",
+      "target_label": "claude doctor 安装与设置只读诊断",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_doctor_file_watch_memory_shell_startup_warning",
+      "source_label": "2.1.352 /doctor 与 claude doctor 告警文件监听内存占用过高或 Shell 启动缓慢",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "target_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "cli_cmd_self_hosted_runner",
+      "target_label": "claude self-hosted-runner 自托管环境注册进程",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_managed_mcp_settings_warnings",
+      "source_label": "2.1.352 自托管 Runner 对损坏 managed-mcp.json、无效托管设置、被忽略的 settings.json mcpServers 及故障/待登录 MCP 服务器记录告警",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "target_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "source_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "surface_vscode",
+      "target_label": "VS Code / Cursor 扩展",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_vscode_signin_expiry_three_day_warning",
+      "source_label": "2.1.352 VS Code 在登录到期前 3 天内显示重新登录提醒与链接",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "target_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "source_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_effort_control",
+      "target_label": "推理强度由 effort level 控制，普通措辞不提升档位",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_slack_effort_command",
+      "source_label": "2.1.352 Claude Tag 在 Slack 中通过 !effort 与级别控制线程推理强度",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "target_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "source_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "settings_managed",
+      "target_label": "托管设置 managed-settings.json / MDM / 控制台",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_claude_tag_access_bundle_domain_path_patterns",
+      "source_label": "2.1.352 访问包允许在域名规则上配置路径模式，管理员可只放行域名下部分路径",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:ModelService",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "target_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "source_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_cloud_provider_default_model_pin_env_vars",
+      "target_label": "云提供商模型版本钉选环境变量：Fable、Opus、Sonnet、Haiku 默认模型覆盖",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_gateway_default_opus_sonnet_env",
+      "source_label": "2.1.352 网关默认模型更新；保留旧 Opus 或 Sonnet 需设置 ANTHROPIC_DEFAULT_OPUS_MODEL 或 ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "target_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "source_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "bp_code_review_subagent",
+      "target_label": "/code-review 独立子代理评审（未见对话历史）",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_code_review_nits_preexisting_flags",
+      "source_label": "2.1.352 /code-review 隐藏次要发现；--include-nits 或 --include-pre-existing 可显示",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "target_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "source_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_auto_mode_recursive_delete_safety_block",
+      "source_label": "2.1.352 Auto 模式阻止安全检查标记的递归删除；即使 ask 规则覆盖，也需允许被阻塞命令后重试",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:HookEvent",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "target_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "hook_post_tool_use",
+      "target_label": "PostToolUse / PostToolUseFailure / PostToolBatch",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_disable_background_tasks",
+      "target_label": "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS 关闭后台任务等待开关",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_background_task_posttooluse_empty_success",
+      "source_label": "2.1.352 超过一分钟的命令在子代理消息时转入后台；PostToolUse 钩子看到无输出的空成功；禁用后台任务可关闭该行为",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "target_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "source_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_gateway_required_listen_config",
+      "target_label": "Gateway required listen block: bind address, public origin and optional TLS",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_proxy_messages_prefix_path_boundary",
+      "source_label": "2.1.352 自定义证书或 TLS 会话的部分模型请求走 /v1/messages/ 路径；代理规则应匹配该前缀",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:PermissionBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "target_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "source_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_332_remote_control_trust_terminal_prompt",
+      "target_label": "claude remote-control asks for workspace trust on the terminal in an untrusted folder instead of exiting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_remote_control_trust_menu_default_no",
+      "source_label": "2.1.352 claude remote-control 与 claude ultrareview 的文件夹信任问题改为默认 No 的菜单",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Plugin",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "target_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "entry_2_1_325_plugin_mcp_bundle_unpack_location_readonly_folder",
+      "target_label": "插件 MCP 包（.mcpb/.dxt）解包到插件目录而非 .mcpb-cache，支持只读插件文件夹加载",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "plugin_bundle",
+      "target_label": "插件打包单元",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_plugin_list_user_config_mcpb_dxt_placeholders",
+      "source_label": "2.1.352 claude plugin list --json 为 .mcpb 或 .dxt 插件服务器显示 ${user_config.*} 占位符",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "target_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "source_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_artifact",
+      "target_label": "Artifact 制品发布工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_artifact_publish_32_mib_limit",
+      "source_label": "2.1.352 Artifact 工具可发布最大 32 MiB 的页面与文件，此前为 23 MiB",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "target_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "source_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "setting_auto_compact_enabled",
+      "target_label": "autoCompactEnabled: automatic near-limit conversation compaction on/off setting",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_desktop_third_party_auto_compact_500k_window",
+      "source_label": "2.1.352 桌面端第三方提供商 Claude 标签页自动压缩窗口调整为 Sonnet 5.5 / Haiku 5.5 的 500K；管理员可用 autoCompactWindow 修改",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Protocol",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "target_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "source_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_protocol",
+      "target_label": "Model Context Protocol (MCP)",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_xaa_experimental_signin_removed",
+      "source_label": "2.1.352 实验性 MCP XAA 登录移除；服务器改用 /mcp 中的普通 OAuth 登录",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:SecurityBoundary",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "target_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "source_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_enter_worktree",
+      "target_label": "EnterWorktree 进入 Git Worktree 工具",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_runner_worktree_submodule_repository_refusal",
+      "source_label": "2.1.352 Runner EnterWorktree 拒绝会话未启动时所属的子模块或仓库；可用 cd 或包装器 --add-dir 指定路径",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Session",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "target_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "source_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "sched_cloud",
+      "target_label": "云端定时任务 Cloud Scheduled Tasks",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_cloud_scheduled_task_disabled_model_fallback",
+      "source_label": "2.1.352 Web 定时任务模型被组织关闭时，通常回退同系列最新允许的 Sonnet，而不是切换到 Opus",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Capability",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "target_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "mcp_managed_config",
+      "target_label": "托管 MCP 配置 managed-mcp.json / allowed / denied 服务器清单",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "tool_mcp_resources",
+      "target_label": "MCP 资源与工具调用",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_mcp_pending_rejected_project_server_list",
+      "source_label": "2.1.352 /mcp 列出项目 .mcp.json 中待批准或已拒绝的服务器，并显示对应处理步骤",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "target_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "source_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "boundary_permission_sandbox",
+      "target_label": "权限与沙箱边界",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_node_fetch_sandbox_proxy_env_retry",
+      "source_label": "2.1.352 macOS/Linux 沙箱中 Node fetch 与 https 无法到达允许主机时，提示以 NODE_USE_ENV_PROXY=1 重试；沙箱自动允许接受该重试",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "class:Tool",
+      "source_label": "TBox 类",
+      "relation": "instance_of",
+      "relation_label": "归类为",
+      "target_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "target_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "doc_tool_grep_ripgrep_modes",
+      "target_label": "Grep 基于 ripgrep 语法与三种输出模式",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "integrates_with",
+      "relation_label": "集成",
+      "target_id": "env_use_builtin_ripgrep",
+      "target_label": "USE_BUILTIN_RIPGREP 内置 ripgrep 开关",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
+    },
+    {
+      "source_id": "entry_2_1_352_windows_grep_glob_shared_search_process",
+      "source_label": "2.1.352 Windows Grep 与 Glob 复用同一搜索进程提速；可用 USE_BUILTIN_RIPGREP=0 并在 PATH 放置 rg 退出",
+      "relation": "documented_by",
+      "relation_label": "文档来源",
+      "target_id": "doc_claude_code_official_documentation",
+      "target_label": "Claude Code 官方公开文档站",
+      "channel_or_note": "Official changelog evidence; ABox-only TBox alignment"
     }
   ],
   "derived_relations": [
@@ -376086,17 +379425,17 @@
     }
   ],
   "reasoner_counts": {
-    "instances": 6932,
-    "relations": 14328,
+    "instances": 6975,
+    "relations": 14461,
     "boundaries": 9,
     "tbox_classes": 32,
     "tbox_relations": 14,
     "errors": 0,
-    "warnings": 13627,
+    "warnings": 13722,
     "duplicate_relations": 0,
     "derived_relations": 698,
     "class_ancestor_edges": 48
   },
   "reasoner_errors": 0,
-  "reasoner_warning_count": 13627
+  "reasoner_warning_count": 13722
 }
